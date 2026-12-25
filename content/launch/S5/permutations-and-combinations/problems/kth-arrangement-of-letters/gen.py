@@ -5,6 +5,10 @@
 #   edges   k is 1, n!, or next to a block border: m * (n - 1)! and m * (n - 1)! + 1
 #   big     k is in the top half of 1..n! (huge k: aimed at stepping k - 1 times)
 #   shuffle like random, and the letters are written in a shuffled order
+#   borders n is large and k sits one step around a block border m * (n - 1)! (aimed at
+#           floating point division)
+#   inner   k = a multiple of a small factorial, so a border is met deep in the recursion
+#           (aimed at taking k % block, which is 0 at a border)
 import random
 import sys
 from math import factorial
@@ -24,6 +28,12 @@ for _ in range(t):
         b = factorial(n - 1)
         m = rng.randint(1, n)
         k = rng.choice([1, f, m * b, min(f, m * b + 1), max(1, m * b - 1)])
+    elif mode == "borders":
+        m = rng.randint(1, n - 1) if n > 1 else 1
+        k = max(1, min(f, m * factorial(n - 1) + rng.choice([0, 1])))
+    elif mode == "inner":
+        b = factorial(rng.randint(1, max(1, n - 1)))
+        k = b * rng.randint(1, f // b)
     elif mode == "big":
         k = rng.randint(max(1, f // 2), f)
     else:

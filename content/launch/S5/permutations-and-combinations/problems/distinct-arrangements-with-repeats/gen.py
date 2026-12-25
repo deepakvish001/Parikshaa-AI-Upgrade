@@ -4,6 +4,11 @@
 #   heavy   one letter fills about half the word, the rest from m letters: many repeats
 #   pairs   letters come in pairs (and one single if n is odd): aimed at the skip rule
 #   desc    like random, but the word is written in decreasing order (input is not sorted)
+#   groups  three letters, each repeated (needs n >= 6): aimed at a count that divides by
+#           only one group's factorial
+#   many    all letters different but for one pair: the most words, aimed at slow duplicate checks
+#   split   a repeated letter that is neither the smallest nor the largest: aimed at a
+#           duplicate check remembered across seats
 # Every test is checked to have at most 70000 distinct arrangements.
 import random
 import sys
@@ -34,6 +39,15 @@ while True:
             w += [rng.choice(letters)] * 2
         if len(w) < n:
             w.append(rng.choice(letters))
+    elif mode == "groups":
+        w = [letters[0]] * 2 + [letters[1]] * 2 + [letters[2]] * 2
+        w += [rng.choice(letters[:3]) for _ in range(n - 6)]
+    elif mode == "many":
+        letters = rng.sample("abcdefghijklmnopqrstuvwxyz", n - 1)
+        w = letters + [rng.choice(letters)]
+    elif mode == "split":
+        lo, mid, hi = sorted(rng.sample("abcdefghijklmnopqrstuvwxyz", 3))
+        w = [mid] * (n - 4) + [lo] * 2 + [hi] * 2
     else:
         w = [rng.choice(letters) for _ in range(n)]
     rng.shuffle(w)

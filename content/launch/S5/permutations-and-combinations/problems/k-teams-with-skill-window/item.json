@@ -1,7 +1,7 @@
 {
   "schema": "parikshaa.content/dsa-problem@1",
   "slug": "k-teams-with-skill-window",
-  "version": 2,
+  "version": 3,
   "title": "K teams with a skill window",
   "tier": "public",
   "text_language": "en",
@@ -43,9 +43,9 @@
   "statement": {
     "$file": "statement.md"
   },
-  "input_format": "The first line has four integers `n`, `k`, `L` and `R`: the number of players, the team size, and the lowest and highest allowed team total.\n\nThe second line has `n` integers `s_1 … s_n`: the skill points of the players.",
+  "input_format": "The first line has four integers `n`, `k`, `L` and `R`: the number of players, the team size, and the lowest and highest allowed team total.\n\nThe second line has `n` integers `s_1 \u2026 s_n`: the skill points of the players.",
   "output_format": "Print one integer: the number of teams of exactly `k` players whose skill total is at least `L` and at most `R`.",
-  "constraints": "- `1 ≤ k ≤ min(8, n)`, `1 ≤ n ≤ 40`\n- `1 ≤ s_i ≤ 10^6`\n- `1 ≤ L ≤ R ≤ 8 · 10^6`\n- The search described in the statement (with the \"too strong\" and \"too weak\" checks) makes at most 300000 calls on every test. So the answer is at most 300000 too, but `C(40, 8) ≈ 7.7 · 10^7` teams exist.\n- The recursion is at most `k + 1 ≤ 9` calls deep.",
+  "constraints": "- `1 \u2264 k \u2264 min(8, n)`, `1 \u2264 n \u2264 40`\n- `1 \u2264 s_i \u2264 10^6`\n- `1 \u2264 L \u2264 R \u2264 8 \u00b7 10^6`\n- The search described in the statement (with the \"too strong\" and \"too weak\" checks) makes at most 300000 calls on every test. So the answer is at most 300000 too, but `C(40, 8) \u2248 7.7 \u00b7 10^7` teams exist.\n- The recursion is at most `k + 1 \u2264 9` calls deep.",
   "constraints_structured": [
     {
       "name": "n",
@@ -58,7 +58,7 @@
       "type": "int",
       "min": 1,
       "max": 8,
-      "note": "k ≤ n; recursion depth at most k + 1"
+      "note": "k \u2264 n; recursion depth at most k + 1"
     },
     {
       "name": "s_i",
@@ -72,7 +72,7 @@
       "type": "int",
       "min": 1,
       "max": 8000000,
-      "note": "L ≤ R; a team total is at most 8 · 10^6"
+      "note": "L \u2264 R; a team total is at most 8 \u00b7 10^6"
     },
     {
       "name": "calls",
@@ -160,7 +160,7 @@
         "$file": "solutions/wrong-no-prune.py"
       },
       "expect": "TLE",
-      "why": "Builds every one of the C(n, k) teams and checks the total at the end: correct, but C(40, 8) ≈ 7.7 · 10^7 teams is far too many for Python."
+      "why": "Builds every one of the C(n, k) teams and checks the total at the end: correct, but C(40, 8) \u2248 7.7 \u00b7 10^7 teams is far too many for Python."
     },
     {
       "role": "wrong",
@@ -178,7 +178,7 @@
         "$file": "solutions/wrong-off-by-one.cpp"
       },
       "expect": "WA",
-      "why": "Loops while i < n − need instead of i <= n − need, so the last player who could still start the rest of the team is never tried, and teams using the strongest players are lost."
+      "why": "Loops while i < n \u2212 need instead of i <= n \u2212 need, so the last player who could still start the rest of the team is never tried, and teams using the strongest players are lost."
     },
     {
       "role": "wrong",
@@ -188,6 +188,33 @@
       },
       "expect": "WA",
       "why": "Forgets to sort, so \"the next players\" are not the weakest left and \"the last players\" are not the strongest; the checks then cut branches that still hold good teams."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skip-equal.py"
+      },
+      "expect": "WA",
+      "why": "Skips equal skills in the same seat, although players with equal skill are different people."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-weak-le.cpp"
+      },
+      "expect": "WA",
+      "why": "Cuts a branch when its best possible total is <= L, so teams whose total is exactly L can be lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-high-prune.py"
+      },
+      "expect": "TLE",
+      "why": "Prunes only too-high totals, so a window near the strongest teams makes it visit tens of millions of teams."
     }
   ],
   "generators": [
@@ -257,7 +284,7 @@
         },
         {
           "input": "8 8 8000000 8000000\n1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000\n",
-          "note": "k = n = 8, skills 10^6, R = 8 · 10^6: one team"
+          "note": "k = n = 8, skills 10^6, R = 8 \u00b7 10^6: one team"
         },
         {
           "input": "40 1 1 1000000\n1000000 999993 999986 999979 999972 999965 999958 999951 999944 999937 999930 999923 999916 999909 999902 999895 999888 999881 999874 999867 999860 999853 999846 999839 999832 999825 999818 999811 999804 999797 999790 999783 999776 999769 999762 999755 999748 999741 999734 999727\n",
@@ -502,6 +529,33 @@
           8,
           "edge",
           1000
+        ],
+        [
+          401,
+          40,
+          8,
+          "top"
+        ],
+        [
+          402,
+          40,
+          7,
+          "atl",
+          0
+        ],
+        [
+          403,
+          40,
+          7,
+          "atr",
+          0
+        ],
+        [
+          404,
+          18,
+          7,
+          "twins",
+          100
         ]
       ]
     },
@@ -535,21 +589,21 @@
   },
   "hints": [
     "Write the combination search with a start index: pick the next player from a[start..], recurse with i + 1. Now sort the skills. If you still need m players, what is the smallest total you can still reach, and what is the largest?",
-    "Three checks. Too few players left (n − start < need): stop. Even the strongest `need` players left keep you below L: stop the whole call. Even the weakest `need` players from i on push you above R: break the loop, because a later i only gets stronger.",
-    "With prefix sums pre[], the weakest completion from i is pre[i + need] − pre[i] and the strongest is pre[n] − pre[n − need]. The loop runs i = start … n − need. Base case need == 0: count 1 if L ≤ total ≤ R."
+    "Three checks. Too few players left (n \u2212 start < need): stop. Even the strongest `need` players left keep you below L: stop the whole call. Even the weakest `need` players from i on push you above R: break the loop, because a later i only gets stronger.",
+    "With prefix sums pre[], the weakest completion from i is pre[i + need] \u2212 pre[i] and the strongest is pre[n] \u2212 pre[n \u2212 need]. The loop runs i = start \u2026 n \u2212 need. Base case need == 0: count 1 if L \u2264 total \u2264 R."
   ],
   "approaches": [
     {
       "name": "brute",
-      "time": "O(C(n, k) · k)",
+      "time": "O(C(n, k) \u00b7 k)",
       "space": "O(k) stack",
-      "summary": "Enumerate every team of exactly k players (a combination search or itertools.combinations) and count the ones whose total is in [L, R]. Correct, but C(40, 8) ≈ 7.7 · 10^7 teams."
+      "summary": "Enumerate every team of exactly k players (a combination search or itertools.combinations) and count the ones whose total is in [L, R]. Correct, but C(40, 8) \u2248 7.7 \u00b7 10^7 teams."
     },
     {
       "name": "optimal",
-      "time": "O(calls) ≤ 300000 here, plus O(n log n) for the sort",
+      "time": "O(calls) \u2264 300000 here, plus O(n log n) for the sort",
       "space": "O(n) for the prefix sums, O(k) stack",
-      "summary": "Sort, build prefix sums. count(start, need, total): need == 0 → in window? Stop if fewer than need players are left, or if even the strongest need players left stay below L. Loop i from start to n − need: break as soon as the weakest need players from i would pass R; else recurse with i + 1."
+      "summary": "Sort, build prefix sums. count(start, need, total): need == 0 \u2192 in window? Stop if fewer than need players are left, or if even the strongest need players left stay below L. Loop i from start to n \u2212 need: break as soon as the weakest need players from i would pass R; else recurse with i + 1."
     }
   ],
   "editorial": {
@@ -578,7 +632,7 @@
         ],
         "steps": {
           "done": {
-            "caption": "The team is full with total {total}. It counts only if {low} ≤ {total} ≤ {high}.",
+            "caption": "The team is full with total {total}. It counts only if {low} \u2264 {total} \u2264 {high}.",
             "focus": {
               "layer": "vars",
               "at": "'total'"
@@ -653,8 +707,8 @@
     }
   ],
   "revision_card": {
-    "front": "Count teams of exactly k ≤ 8 of n ≤ 40 players with total in [L, R]. Which three checks make the combination search fast, and why does each need the sort?",
-    "back": "Sort, prefix sums. count(start, need, total): need == 0 → L ≤ total ≤ R. Stop if n − start < need. Stop if total + (strongest need left) < L. Loop i = start..n−need: break if total + (weakest need from i) > R; else recurse (i + 1). Sorted order makes 'next need' the weakest and 'last need' the strongest. Traps: no pruning (C(40, 8) ≈ 7.7·10^7, TLE), a bound in the wrong direction, i < n − need, no sort."
+    "front": "Count teams of exactly k \u2264 8 of n \u2264 40 players with total in [L, R]. Which three checks make the combination search fast, and why does each need the sort?",
+    "back": "Sort, prefix sums. count(start, need, total): need == 0 \u2192 L \u2264 total \u2264 R. Stop if n \u2212 start < need. Stop if total + (strongest need left) < L. Loop i = start..n\u2212need: break if total + (weakest need from i) > R; else recurse (i + 1). Sorted order makes 'next need' the weakest and 'last need' the strongest. Traps: no pruning (C(40, 8) \u2248 7.7\u00b710^7, TLE), a bound in the wrong direction, i < n \u2212 need, no sort."
   },
   "related": [
     "team-picks-k-of-n",
@@ -667,26 +721,26 @@
       "statement": {
         "$file": "statement.hg.md"
       },
-      "input_format": "Pehli line me chaar integers `n`, `k`, `L` aur `R`: khiladiyon ki ginti, team ka size, aur team ke total ki sabse kam aur sabse zyada allowed value.\n\nDoosri line me `n` integers `s_1 … s_n`: khiladiyon ke skill points.",
+      "input_format": "Pehli line me chaar integers `n`, `k`, `L` aur `R`: khiladiyon ki ginti, team ka size, aur team ke total ki sabse kam aur sabse zyada allowed value.\n\nDoosri line me `n` integers `s_1 \u2026 s_n`: khiladiyon ke skill points.",
       "output_format": "Ek integer print karo: theek `k` khiladiyon ki un teams ki ginti jinka skill total kam se kam `L` aur zyada se zyada `R` ho.",
-      "constraints": "- `1 ≤ k ≤ min(8, n)`, `1 ≤ n ≤ 40`\n- `1 ≤ s_i ≤ 10^6`\n- `1 ≤ L ≤ R ≤ 8 · 10^6`\n- Statement me batayi search (\"bahut tagda\" aur \"bahut kamzor\" checks ke saath) har test par zyada se zyada 300000 calls karti hai. To jawab bhi zyada se zyada 300000 hai, par `C(40, 8) ≈ 7.7 · 10^7` teams maujood hain.\n- Recursion zyada se zyada `k + 1 ≤ 9` calls gehri hai.",
+      "constraints": "- `1 \u2264 k \u2264 min(8, n)`, `1 \u2264 n \u2264 40`\n- `1 \u2264 s_i \u2264 10^6`\n- `1 \u2264 L \u2264 R \u2264 8 \u00b7 10^6`\n- Statement me batayi search (\"bahut tagda\" aur \"bahut kamzor\" checks ke saath) har test par zyada se zyada 300000 calls karti hai. To jawab bhi zyada se zyada 300000 hai, par `C(40, 8) \u2248 7.7 \u00b7 10^7` teams maujood hain.\n- Recursion zyada se zyada `k + 1 \u2264 9` calls gehri hai.",
       "statement_rules": {
         "output_when_empty": "Agar k khiladiyon ki kisi team ka total [L, R] me nahi, to 0 print karo.",
         "ties": "Khiladi alag log hain chahe unke skill barabar hon: do teams alag hain agar kam se kam ek khiladi me farak ho. L ya R ke barabar total allowed hai."
       },
       "hints": [
         "Start index ke saath combination search likho: agla khiladi a[start..] se chuno, i + 1 ke saath recurse karo. Ab skills sort karo. Agar abhi m khiladi chahiye, to sabse chhota total kya hai jo tum abhi bhi pa sakte ho, aur sabse bada kya?",
-        "Teen checks. Bahut kam khiladi bache (n − start < need): ruko. Bache hue sabse tagde `need` khiladi bhi tumhe L se neeche rakhte hain: poori call roko. i se sabse kamzor `need` khiladi bhi tumhe R ke upar le jaate hain: loop break karo, kyunki baad ka i sirf tagda hota hai.",
-        "Prefix sums pre[] ke saath i se sabse kamzor completion pre[i + need] − pre[i] hai aur sabse tagda pre[n] − pre[n − need]. Loop i = start … n − need chalta hai. Base case need == 0: agar L ≤ total ≤ R to 1 gino."
+        "Teen checks. Bahut kam khiladi bache (n \u2212 start < need): ruko. Bache hue sabse tagde `need` khiladi bhi tumhe L se neeche rakhte hain: poori call roko. i se sabse kamzor `need` khiladi bhi tumhe R ke upar le jaate hain: loop break karo, kyunki baad ka i sirf tagda hota hai.",
+        "Prefix sums pre[] ke saath i se sabse kamzor completion pre[i + need] \u2212 pre[i] hai aur sabse tagda pre[n] \u2212 pre[n \u2212 need]. Loop i = start \u2026 n \u2212 need chalta hai. Base case need == 0: agar L \u2264 total \u2264 R to 1 gino."
       ],
       "approaches": [
         {
           "name": "brute",
-          "summary": "Theek k khiladiyon ki har team banao (combination search ya itertools.combinations) aur un teams ko gino jinka total [L, R] me ho. Sahi hai, par C(40, 8) ≈ 7.7 · 10^7 teams."
+          "summary": "Theek k khiladiyon ki har team banao (combination search ya itertools.combinations) aur un teams ko gino jinka total [L, R] me ho. Sahi hai, par C(40, 8) \u2248 7.7 \u00b7 10^7 teams."
         },
         {
           "name": "optimal",
-          "summary": "Sort karo, prefix sums banao. count(start, need, total): need == 0 → window me? Ruko agar need se kam khiladi bache, ya agar bache hue sabse tagde need khiladi bhi L se neeche rahein. i ko start se n − need tak loop karo: jaise hi i se sabse kamzor need khiladi R paar karein, break; warna i + 1 ke saath recurse."
+          "summary": "Sort karo, prefix sums banao. count(start, need, total): need == 0 \u2192 window me? Ruko agar need se kam khiladi bache, ya agar bache hue sabse tagde need khiladi bhi L se neeche rahein. i ko start se n \u2212 need tak loop karo: jaise hi i se sabse kamzor need khiladi R paar karein, break; warna i + 1 ke saath recurse."
         }
       ],
       "editorial": {
@@ -712,7 +766,7 @@
           "data": {
             "steps": {
               "done": {
-                "caption": "Team {total} total ke saath bhar gayi. Ye tabhi ginti hai jab {low} ≤ {total} ≤ {high}."
+                "caption": "Team {total} total ke saath bhar gayi. Ye tabhi ginti hai jab {low} \u2264 {total} \u2264 {high}."
               },
               "weak": {
                 "caption": "Ab tak total {total}, index {start} se {need} aur chunne hain: bache hue {need} sabse tagde khiladi bhi {low} tak nahi pahunch sakte. Poori call roko."
@@ -734,8 +788,8 @@
         }
       ],
       "revision_card": {
-        "front": "n ≤ 40 khiladiyon me se theek k ≤ 8 ki wo teams gino jinka total [L, R] me ho. Kaunse teen checks combination search ko tez banate hain, aur har ek ko sort kyun chahiye?",
-        "back": "Sort, prefix sums. count(start, need, total): need == 0 → L ≤ total ≤ R. Ruko agar n − start < need. Ruko agar total + (bache sabse tagde need) < L. Loop i = start..n−need: break agar total + (i se sabse kamzor need) > R; warna recurse (i + 1). Sorted kram 'agle need' ko sabse kamzor aur 'aakhri need' ko sabse tagda banata hai. Jaal: pruning nahi (C(40, 8) ≈ 7.7·10^7, TLE), galat disha ki seema, i < n − need, sort nahi."
+        "front": "n \u2264 40 khiladiyon me se theek k \u2264 8 ki wo teams gino jinka total [L, R] me ho. Kaunse teen checks combination search ko tez banate hain, aur har ek ko sort kyun chahiye?",
+        "back": "Sort, prefix sums. count(start, need, total): need == 0 \u2192 L \u2264 total \u2264 R. Ruko agar n \u2212 start < need. Ruko agar total + (bache sabse tagde need) < L. Loop i = start..n\u2212need: break agar total + (i se sabse kamzor need) > R; warna recurse (i + 1). Sorted kram 'agle need' ko sabse kamzor aur 'aakhri need' ko sabse tagda banata hai. Jaal: pruning nahi (C(40, 8) \u2248 7.7\u00b710^7, TLE), galat disha ki seema, i < n \u2212 need, sort nahi."
       }
     }
   }

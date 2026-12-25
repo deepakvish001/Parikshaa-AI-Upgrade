@@ -6,6 +6,11 @@
 #           (aimed at a search without the duplicate skip)
 #   none    every price is even and k is odd: no order, the answer is 0
 #   spread  n different prices from 1..vhi, k a little above the dearest price (n <= vhi)
+#   digits  prices with one, two and three digits together (aimed at sorting prices or lines
+#           as text)
+#   copies  one price many times plus a few others, k a multiple of it: orders need several
+#           equal items (aimed at skipping with i > 0)
+#   bulk    many items of two cheap prices, k large: many index sets for each order
 # Every test is checked: at most 5000 orders with total k, and at most 100000
 # different price lists with total at most k.
 import random
@@ -54,6 +59,18 @@ while True:
     elif mode == "spread":
         a = rng.sample(range(1, vhi + 1), n)
         k = rng.randint(min(a) + max(a), 3 * max(a))
+    elif mode == "digits":
+        pool = [2, 3, 5, 9, 10, 11, 20, 30, 100]
+        a = pool + [rng.choice(pool) for _ in range(n - len(pool))]
+        k = rng.randint(100, 130)
+    elif mode == "copies":
+        v = rng.randint(2, min(vhi, 20))
+        c = n - 5
+        a = [v] * c + [rng.randint(1, 3 * v) for _ in range(5)]
+        k = v * rng.randint(3, c)
+    elif mode == "bulk":
+        a = [3] * (n // 2) + [6] * (n - n // 2)
+        k = 3 * rng.randint(n // 2, n - 3)
     else:
         a = [rng.randint(1, vhi) for _ in range(n)]
         k = subset_total(a)
