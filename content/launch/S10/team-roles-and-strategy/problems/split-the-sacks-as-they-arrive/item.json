@@ -1,0 +1,686 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "split-the-sacks-as-they-arrive",
+  "version": 1,
+  "title": "Sharing the sacks as they keep coming",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "greedy",
+      "fenwick-tree",
+      "sorting"
+    ],
+    "patterns": [
+      "ratio-order",
+      "fenwick-descent",
+      "offline-ranks"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of two members who can share any lot between them while new lots keep arriving, with our own numbers and tests; splitting divisible work by the ratio of speeds is a classic idea, asked here after every arrival.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Starting an ICPC team: format and roles",
+      "position": 113
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has `n` integers `a[1..n]`. The third line has `n` integers `b[1..n]`. Lots arrive in this order.",
+  "output_format": "Print `n` lines. Line `i` has `p q`: the time after the first `i` lots is `p/q`, with `gcd(p, q) = 1`.",
+  "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `1 ≤ a[i], b[i] ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one lot.",
+    "floating": "Do not print decimals. Print the exact fraction; a whole time has q = 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorted-by-meera.py"
+      },
+      "expect": "WA",
+      "why": "Orders the lots by Meera's minutes alone instead of by how her minutes compare with Kabir's."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-lot-halved-alike.py"
+      },
+      "expect": "WA",
+      "why": "Shares every single lot so that both spend equal time on it, although giving whole lots to the better member is faster."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-numerator.cpp"
+      },
+      "expect": "WA",
+      "why": "Computes the top of the fraction in 32-bit numbers, which overflows when many lots have arrived."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-the-sorted-list.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps the arrived lots sorted and walks from the front after every arrival, which is about 450 million steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n2 6 3 1\n6 2 3 5\n",
+          "expected": "3 2\n2 1\n7 2\n4 1\n",
+          "explanation": "After lot 3, Meera cleans lot 1, Kabir lot 2, and they share lot 3 half and half: each works 3.5 minutes. After lot 4 both work 4 minutes."
+        },
+        {
+          "input": "2\n4 4\n4 4\n",
+          "expected": "2 1\n4 1\n",
+          "explanation": "One lot is split in two halves; two lots are one each."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n7\n",
+          "note": "one lot with different speeds"
+        },
+        {
+          "input": "1\n1\n1\n",
+          "note": "one lot, smallest values"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000\n1\n",
+          "note": "one lot with the largest and smallest values"
+        },
+        {
+          "input": "2\n1 1000\n1000 1\n",
+          "note": "two lots with opposite speeds"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n10 20\n1 100\n",
+          "note": "order by Meera's minutes alone is wrong"
+        },
+        {
+          "input": "4\n2 4 6 8\n3 6 9 12\n",
+          "note": "all lots with the same ratio"
+        },
+        {
+          "input": "4\n5 1 1 1\n5 9 9 9\n",
+          "note": "the shared lot moves backwards after a new lot"
+        },
+        {
+          "input": "4\n5 9 9 9\n5 1 1 1\n",
+          "note": "the shared lot moves forwards after a new lot"
+        },
+        {
+          "input": "3\n2 2 4\n2 2 4\n",
+          "note": "the split falls exactly between two lots"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n6 6 6 6 6 6\n6 6 6 6 6 6\n",
+          "note": "whole numbers print with denominator one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          "mix"
+        ],
+        [
+          7,
+          7,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          "mix"
+        ],
+        [
+          9,
+          4,
+          "tiny"
+        ],
+        [
+          10,
+          6,
+          "tiny"
+        ],
+        [
+          11,
+          8,
+          "tiny"
+        ],
+        [
+          12,
+          3,
+          "ratio"
+        ],
+        [
+          13,
+          5,
+          "ratio"
+        ],
+        [
+          14,
+          8,
+          "ratio"
+        ],
+        [
+          15,
+          4,
+          "equal"
+        ],
+        [
+          16,
+          7,
+          "equal"
+        ],
+        [
+          17,
+          3,
+          "lop"
+        ],
+        [
+          18,
+          5,
+          "lop"
+        ],
+        [
+          19,
+          6,
+          "lop"
+        ],
+        [
+          20,
+          7,
+          "lop"
+        ],
+        [
+          21,
+          8,
+          "lop"
+        ],
+        [
+          22,
+          5,
+          "big"
+        ],
+        [
+          23,
+          6,
+          "big"
+        ],
+        [
+          24,
+          7,
+          "big"
+        ],
+        [
+          25,
+          8,
+          "big"
+        ],
+        [
+          26,
+          6,
+          "up"
+        ],
+        [
+          27,
+          6,
+          "down"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          "big"
+        ],
+        [
+          42,
+          30000,
+          "mix"
+        ],
+        [
+          43,
+          30000,
+          "lop"
+        ],
+        [
+          44,
+          29999,
+          "tiny"
+        ],
+        [
+          45,
+          30000,
+          "full"
+        ],
+        [
+          46,
+          30000,
+          "skew"
+        ],
+        [
+          47,
+          30000,
+          "ratio"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          "up"
+        ],
+        [
+          52,
+          30000,
+          "down"
+        ],
+        [
+          53,
+          30000,
+          "max"
+        ],
+        [
+          54,
+          30000,
+          "full"
+        ],
+        [
+          55,
+          30000,
+          "equal"
+        ],
+        [
+          56,
+          30000,
+          "big"
+        ],
+        [
+          57,
+          30000,
+          "skew"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If you must hand some work of Meera's to Kabir, which lot is the cheapest to move?",
+    "Sort lots by `a / b`. Meera takes the start of this order, Kabir the end, and only one lot is shared. Both finish together.",
+    "You know all lots in advance, so give each its place in the sorted order. Keep sums of `a` and `b` in a Fenwick tree and descend it to find the shared lot."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · 2^n)",
+      "space": "O(n)",
+      "summary": "For every prefix, try every lot as the only shared one and every way to give the other lots to Meera."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Fix each lot's place by a/b; after an arrival, descend a Fenwick tree to the lot where the sum of a + b reaches the total of b."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "split-the-sacks-as-they-arrive-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each arrival updates the two trees and a descent finds the shared lot.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "total_b",
+          "pos",
+          "first",
+          "second",
+          "p",
+          "q",
+          "answer",
+          "tree_a",
+          "tree_b"
+        ],
+        "steps": {
+          "time": {
+            "caption": "{pos} places go wholly to Meera ({first} minutes); the next lot is shared, giving {p}/{q}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'pos'"
+            }
+          }
+        },
+        "end": {
+          "caption": "One exact time was printed after each of the four arrivals."
+        },
+        "view": [
+          {
+            "id": "tree_a",
+            "layer": "array",
+            "label": "Fenwick sums of Meera's minutes, by place in the a/b order",
+            "value": "tree_a"
+          },
+          {
+            "id": "tree_b",
+            "layer": "array",
+            "label": "Fenwick sums of Kabir's minutes",
+            "value": "tree_b"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "total_b",
+              "pos",
+              "first",
+              "second"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two workers, divisible tasks with times a and b, and tasks keep arriving. How to get the best finish each time?",
+    "back": "Order tasks by a/b: the first worker gets a prefix, the second the rest, one task is shared. It is where prefix sum of a+b reaches the total of b. Offline ranks + Fenwick descent, O(n log n)."
+  },
+  "related": [
+    "upsolve-time-budget",
+    "weakest-category-in-days"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aate rehte bore do logon me baantna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Doosri line me `n` integers `a[1..n]`. Teesri line me `n` integers `b[1..n]`. Lots isi order me aate hain.",
+      "output_format": "`n` lines print karo. Line `i` me `p q`: pehle `i` lots ke baad time `p/q` hai, jahan `gcd(p, q) = 1`.",
+      "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `1 ≤ a[i], b[i] ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek lot hamesha hota hai.",
+        "floating": "Decimal print mat karo. Exact fraction print karo; poora number ho to q = 1."
+      },
+      "hints": [
+        "Agar Meera ka kuch kaam Kabir ko dena pade, to kaunsa lot dena sabse sasta hai?",
+        "Lots ko `a / b` se sort karo. Is order ka shuru Meera leti hai, aakhir Kabir, aur sirf ek lot baanta jaata hai. Dono saath khatam karte hain.",
+        "Saare lots pehle se pata hain, to har ek ko sorted order me uski jagah do. `a` aur `b` ke sums Fenwick tree me rakho aur usme neeche utar kar baanta jaane wala lot dhoondo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har prefix ke liye har lot ko ek matra baanta jaane wala maano aur baaki lots Meera ko dene ka har tareeka try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har lot ki jagah a/b se tay karo; arrival ke baad Fenwick tree me us lot tak utro jahan a + b ka sum b ke total tak pahunchta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Lot 3 ke baad Meera lot 1 saaf karti hai, Kabir lot 2, aur lot 3 aadha aadha: dono 3.5 minute kaam karte hain. Lot 4 ke baad dono 4 minute."
+            },
+            {
+              "explanation": "Ek lot do aadhe hisson me baanta jaata hai; do lots me ek ek."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "split-the-sacks-as-they-arrive-run",
+          "alt": "Pehla sample. Har arrival dono trees update karta hai aur neeche utarne se baanta jaane wala lot milta hai.",
+          "data": {
+            "steps": {
+              "time": {
+                "caption": "{pos} jagah poori Meera ko ({first} minute); agla lot baanta jaata hai, time {p}/{q}."
+              }
+            },
+            "end": {
+              "caption": "Chaaron arrivals me har ek ke baad ek exact time print hua."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do workers, baante ja sakne wale kaam (times a aur b), aur kaam aate rehte hain. Har baar best finish kaise?",
+        "back": "Kaam a/b se order karo: pehle wale ko prefix, doosre ko baaki, ek kaam baanta jaata hai. Wo wahan hai jahan a+b ka prefix sum b ke total tak pahunchta hai. Offline ranks + Fenwick descent, O(n log n)."
+      }
+    }
+  }
+}
