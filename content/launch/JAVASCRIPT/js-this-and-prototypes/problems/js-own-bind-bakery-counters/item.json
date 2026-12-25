@@ -1,0 +1,509 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-own-bind-bakery-counters",
+  "version": 1,
+  "title": "Order buttons at the bakery",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1420,
+  "tags": {
+    "topics": [
+      "this-keyword",
+      "functions"
+    ],
+    "patterns": [
+      "bind",
+      "partial-application"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of writing bind with preset arguments.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Prototypes and classes",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `q` lines, each one of:\n- `bind f c k items...` makes a new button from button `f` (`f = 0` means `bill` itself) for counter `c`. Buttons are numbered 1, 2, … in the order they are made.\n- `run f k items...` calls button `f` on its own.\n- `give f c k items...` places button `f` on counter `c` and calls it as that counter's method.",
+  "output_format": "For each `run` and `give` one line with five numbers: the counter that was billed, its number of orders so far, its total money so far, the number of items in this order, and the check code of the order. The program computes the code from the items in their order. If there is no `run` or `give`, print `none`.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 2500`\n- `0 ≤ k ≤ 25000`, a button never presets more than `25000` items, the sum of all `k` is at most `100000`\n- a button is bound again at most `50` times in a row\n- `0 ≤ item ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2500
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 25000
+    },
+    {
+      "name": "item",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `none` when nothing is ever called."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-grows-preset.js"
+      },
+      "expect": "WA",
+      "why": "Pushes the new items into the preset list, so every use makes the button longer."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-caller-wins.js"
+      },
+      "expect": "WA",
+      "why": "Uses the object the button is called on when there is one, so a button moved to another counter bills the wrong one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-later-first.js"
+      },
+      "expect": "WA",
+      "why": "Puts the new items before the preset items."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-front-insert-one-by-one.js"
+      },
+      "expect": "TLE",
+      "why": "Adds the preset items to the front of the list one at a time, moving the whole list every time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\nbind 0 1 1 40\nrun 1 1 10\ngive 1 2 0\n",
+          "expected": "1 1 50 2 1250\n1 2 90 1 40\n",
+          "explanation": "Button 1 belongs to counter 1 with price 40. The first order is 40 and 10. The second is given to counter 2 but still bills counter 1, with only 40."
+        },
+        {
+          "input": "3 3\nbind 0 2 1 5\nbind 1 3 1 6\nrun 2 0\n",
+          "expected": "2 1 11 2 161\n",
+          "explanation": "Button 2 is button 1 bound again. Counter 2 stays, counter 3 is ignored, and the items are 5 then 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nbind 0 1 0\n",
+          "note": "only a binding, nothing runs"
+        },
+        {
+          "input": "1 2\nbind 0 1 0\nrun 1 0\n",
+          "note": "empty button, empty order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\nbind 0 1 2 1000 1000\nrun 1 1 1000\nrun 1 0\n",
+          "note": "largest prices"
+        },
+        {
+          "input": "1000 2\nbind 0 1000 1 1\ngive 1 1 1 2\n",
+          "note": "last counter"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\nbind 0 1 1 2\nrun 1 1 3\nrun 1 1 4\nrun 1 0\n",
+          "note": "one button used many times"
+        },
+        {
+          "input": "3 4\nbind 0 1 1 7\ngive 1 2 0\ngive 1 3 1 1\nrun 1 0\n",
+          "note": "moved to another counter"
+        },
+        {
+          "input": "4 5\nbind 0 4 1 1\nbind 1 1 1 2\nbind 2 2 1 3\nrun 3 1 4\ngive 3 3 0\n",
+          "note": "bound three times"
+        },
+        {
+          "input": "2 5\nbind 0 1 1 1\nbind 1 2 1 2\nrun 2 0\nrun 1 0\nrun 2 1 9\n",
+          "note": "the older button stays as it was"
+        },
+        {
+          "input": "2 5\nbind 0 1 0\nbind 0 2 0\ngive 1 2 1 5\ngive 2 1 1 6\nrun 1 1 1\n",
+          "note": "two buttons of two counters"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\nbind 0 1 1 1\nbind 1 2 1 2\nbind 0 3 0\n",
+          "note": "nothing is ever called"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          6,
+          "give"
+        ],
+        [
+          4,
+          2,
+          7,
+          "run"
+        ],
+        [
+          5,
+          3,
+          8,
+          "chain"
+        ],
+        [
+          6,
+          2,
+          8,
+          "same"
+        ],
+        [
+          7,
+          4,
+          6,
+          "nopreset"
+        ],
+        [
+          8,
+          1,
+          9,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          9,
+          "give"
+        ],
+        [
+          10,
+          2,
+          10,
+          "chain"
+        ],
+        [
+          11,
+          5,
+          4,
+          "onlybind"
+        ],
+        [
+          12,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          2,
+          6,
+          "same"
+        ],
+        [
+          14,
+          4,
+          8,
+          "run"
+        ],
+        [
+          15,
+          3,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          2,
+          12,
+          "give"
+        ],
+        [
+          17,
+          1,
+          7,
+          "nopreset"
+        ],
+        [
+          18,
+          6,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          2000,
+          "big"
+        ],
+        [
+          22,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          23,
+          1000,
+          2500,
+          "chain"
+        ],
+        [
+          24,
+          5,
+          2000,
+          "give"
+        ],
+        [
+          25,
+          1000,
+          2000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2000,
+          "long"
+        ],
+        [
+          32,
+          2,
+          1500,
+          "long"
+        ],
+        [
+          33,
+          1,
+          2500,
+          "long"
+        ],
+        [
+          34,
+          1000,
+          2500,
+          "chain"
+        ],
+        [
+          35,
+          3,
+          2000,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A function can return another function that still sees the variables around it.",
+    "Keep the original function, the counter and the preset list; use `apply` inside the returned function.",
+    "Inside `myBind` the original function is `this`. Build a new array `preset.concat(later)` on every call."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total items per call)",
+      "space": "O(total preset items)",
+      "summary": "Store for every button its counter and full item list, and add up the order from these lists."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total items per call)",
+      "space": "O(total preset items)",
+      "summary": "The returned function closes over the original, the counter and the preset list, and applies them with a fresh joined array."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must your own `bind` remember?",
+    "back": "The original function, the chosen `this` and the preset arguments; each call joins them into a new array."
+  },
+  "related": [
+    "js-own-call-and-apply-bank",
+    "js-prototype-chain-metro-settings"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bakery ke order buttons",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `q` lines, har ek in mein se:\n- `bind f c k items...` button `f` se (`f = 0` matlab `bill` khud) counter `c` ke liye naya button banata hai. Buttons banne ke order mein 1, 2, … number paate hain.\n- `run f k items...` button `f` ko akele call karta hai.\n- `give f c k items...` button `f` ko counter `c` par rakhta hai aur us counter ke method ki tarah call karta hai.",
+      "output_format": "Har `run` aur `give` ke liye ek line mein paanch numbers: jis counter par bill bana, ab tak uske orders, ab tak uska total paisa, is order mein items ki ginti, aur order ka check code. Code items ke order se program nikalta hai. Koi `run` ya `give` na ho to `none` print karo.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 2500`\n- `0 ≤ k ≤ 25000`, ek button `25000` se zyada items preset nahi karta, saare `k` ka sum zyada se zyada `100000` hai\n- ek button lagaataar zyada se zyada `50` baar dobara bind hota hai\n- `0 ≤ item ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kabhi kuch call na ho to `none` print karo."
+      },
+      "hints": [
+        "Ek function doosra function return kar sakta hai jo aas paas ke variables dekhta rehta hai.",
+        "Original function, counter aur preset list sambhal kar rakho; return hue function mein `apply` use karo.",
+        "`myBind` ke andar original function `this` hai. Har call par naya array `preset.concat(later)` banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har button ka counter aur poori item list rakho, aur order inhi lists se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Return hua function original, counter aur preset list ko closure mein rakhta hai, aur naye jode hue array ke saath apply karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Button 1 counter 1 ka hai aur usme price 40 hai. Pehla order 40 aur 10 ka hai. Doosra counter 2 ko diya gaya par bill counter 1 par hi banta hai, sirf 40 ka."
+            },
+            {
+              "explanation": "Button 2, button 1 ki dobara binding hai. Counter 2 rehta hai, counter 3 ignore hota hai, aur items 5 phir 6 hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Apne `bind` ko kya yaad rakhna hota hai?",
+        "back": "Original function, chuna hua `this` aur preset arguments; har call unhe naye array mein jodti hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,481 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-prototype-chain-metro-settings",
+  "version": 1,
+  "title": "Settings of the metro stations",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1480,
+  "tags": {
+    "topics": [
+      "prototypes",
+      "objects"
+    ],
+    "patterns": [
+      "prototype-chain",
+      "property-shadowing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of looking up and shadowing properties along the prototype chain.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Prototypes and classes",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines, each one of: `new p` (a child of object `p`; objects are numbered 2, 3, … as they are made), `set i key v` (object `i` gets its own `key` with value `v`), `add i key d` (calls `change`), `del i key` (calls `remove`), `get i key` (calls `find`).",
+  "output_format": "`get` prints the value seen by object `i`, then `steps` and `holders`, or `none`. `add` prints the value object `i` sees afterwards, or `none`. `del` prints `1` or `0` for the result, then the value object `i` sees afterwards or `none`. `new` and `set` print nothing. If nothing is printed at all, print `done`.",
+  "constraints": "- `1 ≤ q ≤ 8000`\n- at most `3000` objects in all\n- `key` is a word of 1 to 20 English letters\n- `-1000 ≤ v, d ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 8000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `done` when no line prints anything."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-writes-on-the-child.js"
+      },
+      "expect": "WA",
+      "why": "Adds with obj[key] += d, which gives the object its own copy instead of changing the holder."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-counts-built-ins.js"
+      },
+      "expect": "WA",
+      "why": "Walks past the line object into Object.prototype, so names like toString are reported as settings."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-trusts-delete.js"
+      },
+      "expect": "WA",
+      "why": "delete returns true even when the object did not own the key."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-walks-again-for-every-level.js"
+      },
+      "expect": "TLE",
+      "why": "Starts again from the object to reach each next level, which is quadratic in the length of the chain."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nset 1 fare 30\nnew 1\nnew 2\nget 3 fare\nadd 3 fare 5\nget 1 fare\n",
+          "expected": "30 2 1\n35\n35 0 1\n",
+          "explanation": "Gate 3 finds `fare` two links up, in the line. The addition changes the line's own value, so the line now shows 35."
+        },
+        {
+          "input": "6\nset 1 open 1\nnew 1\nset 2 open 0\nget 2 open\ndel 2 open\nget 2 open\n",
+          "expected": "0 0 2\n1 1\n1 1 1\n",
+          "explanation": "Station 2 hides the line's value with its own. Both objects hold `open`. After deleting its own, the line's value shows again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nget 1 fare\n",
+          "note": "one read of nothing"
+        },
+        {
+          "input": "1\nset 1 fare 0\n",
+          "note": "nothing is printed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nset 1 fare 1000\nadd 1 fare 1000\nset 1 open -1000\nadd 1 open -1000\n",
+          "note": "largest and smallest values"
+        },
+        {
+          "input": "2\nset 1 abcdefghijklmnopqrst 1\nget 1 abcdefghijklmnopqrst\n",
+          "note": "longest key"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nnew 1\nget 2 toString\nadd 2 constructor 1\ndel 2 valueOf\nget 1 hasOwnProperty\n",
+          "note": "built in names are not settings"
+        },
+        {
+          "input": "6\nnew 1\nset 1 toString 4\nget 2 toString\nadd 2 toString 1\ndel 2 toString\ndel 1 toString\n",
+          "note": "a built in name that was set"
+        },
+        {
+          "input": "5\nset 1 fare 0\nnew 1\nget 2 fare\nadd 2 fare 0\nget 2 fare\n",
+          "note": "zero is a real value"
+        },
+        {
+          "input": "5\nset 1 fare 2\nnew 1\ndel 2 fare\nget 2 fare\ndel 1 fare\n",
+          "note": "delete something inherited"
+        },
+        {
+          "input": "8\nnew 1\nnew 1\nset 2 fare 5\nget 3 fare\nset 1 fare 9\nget 3 fare\nget 2 fare\nadd 3 fare 1\n",
+          "note": "a later change of the parent is seen, siblings do not mix"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nget 1 fare\nadd 1 fare 3\ndel 1 fare\nnew 1\n",
+          "note": "every answer is none"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          "builtin"
+        ],
+        [
+          4,
+          12,
+          "builtin"
+        ],
+        [
+          5,
+          14,
+          "own"
+        ],
+        [
+          6,
+          10,
+          "zero"
+        ],
+        [
+          7,
+          12,
+          "chain"
+        ],
+        [
+          8,
+          16,
+          "chain"
+        ],
+        [
+          9,
+          9,
+          "onlyset"
+        ],
+        [
+          10,
+          15,
+          "wide"
+        ],
+        [
+          11,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          18,
+          "builtin"
+        ],
+        [
+          13,
+          14,
+          "zero"
+        ],
+        [
+          14,
+          25,
+          "chain"
+        ],
+        [
+          15,
+          20,
+          "own"
+        ],
+        [
+          16,
+          11,
+          "mix"
+        ],
+        [
+          17,
+          30,
+          "wide"
+        ],
+        [
+          18,
+          24,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          8000,
+          "mix"
+        ],
+        [
+          22,
+          8000,
+          "wide"
+        ],
+        [
+          23,
+          8000,
+          "chain"
+        ],
+        [
+          24,
+          7000,
+          "builtin"
+        ],
+        [
+          25,
+          8000,
+          "zero"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          7998,
+          "deep"
+        ],
+        [
+          32,
+          8000,
+          "deep"
+        ],
+        [
+          33,
+          6000,
+          "deepset"
+        ],
+        [
+          34,
+          8000,
+          "deepset"
+        ],
+        [
+          35,
+          7000,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which function gives you the next object up the chain, and which tells whether a key is an object's own?",
+    "Walk up with `Object.getPrototypeOf` and stop when you reach `Object.prototype`.",
+    "In one walk count the steps to the first `Object.hasOwn` hit and count all hits; `change` writes into the first hit."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * depth)",
+      "space": "O(objects + settings)",
+      "summary": "Keep a parent number and a dictionary for every object and follow the parent numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * depth)",
+      "space": "O(objects + settings)",
+      "summary": "Walk the real chain once, checking own keys only, and write into the object that owns the key."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens on `obj.x = 1` when `x` is only in the prototype?",
+    "back": "`obj` gets its own `x`, which hides the inherited one; the prototype is not changed."
+  },
+  "related": [
+    "js-what-new-does-museum",
+    "js-own-bind-bakery-counters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Metro station ki settings",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines, har ek in mein se: `new p` (object `p` ka child; objects banne ke saath 2, 3, … number paate hain), `set i key v` (object `i` ko apni `key` milti hai value `v` ke saath), `add i key d` (`change` call), `del i key` (`remove` call), `get i key` (`find` call).",
+      "output_format": "`get` object `i` ko dikhne wali value, phir `steps` aur `holders` print karta hai, ya `none`. `add` baad mein object `i` ko dikhne wali value ya `none` print karta hai. `del` result ke liye `1` ya `0`, phir baad mein object `i` ko dikhne wali value ya `none` print karta hai. `new` aur `set` kuch print nahi karte. Kuch bhi print na hua ho to `done` print karo.",
+      "constraints": "- `1 ≤ q ≤ 8000`\n- kul milakar zyada se zyada `3000` objects\n- `key` 1 se 20 English letters ka ek word hai\n- `-1000 ≤ v, d ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi line kuch print na kare to `done` print karo."
+      },
+      "hints": [
+        "Chain mein upar wala object kaunsa function deta hai, aur key object ki apni hai ye kaun batata hai?",
+        "`Object.getPrototypeOf` se upar chalo aur `Object.prototype` par ruk jaao.",
+        "Ek hi walk mein pehle `Object.hasOwn` hit tak steps gino aur saare hits gino; `change` pehle hit mein likhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har object ke liye parent number aur ek dictionary rakho aur parent numbers follow karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Asli chain par ek baar chalo, sirf own keys dekho, aur usi object mein likho jiski wo key hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gate 3 ko `fare` do link upar line mein milta hai. Jodne se line ki apni value badalti hai, isliye line par ab 35 dikhta hai."
+            },
+            {
+              "explanation": "Station 2 apni value se line ki value chhupa deta hai. Dono objects mein `open` hai. Apni delete karne ke baad line ki value phir dikhti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`x` sirf prototype mein ho to `obj.x = 1` se kya hota hai?",
+        "back": "`obj` ko apni `x` milti hai jo upar wali ko chhupa deti hai; prototype nahi badalta."
+      }
+    }
+  }
+}

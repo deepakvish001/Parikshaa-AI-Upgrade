@@ -1,0 +1,476 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-orchestra-family-check",
+  "version": 1,
+  "title": "Which section do you play in",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "prototypes"
+    ],
+    "patterns": [
+      "own-instanceof",
+      "prototype-chain"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic exercise of writing instanceof by walking the prototype chain.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Prototypes and classes",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each next line is one command:\n- `family F P` : new section `F` under section `P` (`-` for no parent)\n- `player x F` : new object `x` from `F.prototype`\n- `clone x y` : new object `x` whose prototype is object `y`\n- `proto x F` : `x` now names the object `F.prototype`\n- `move x F` : set the prototype of player or clone `x` to `F.prototype`\n- `swap F` : give `F` a brand new prototype under the same parent\n- `ask x C` : is object `x` a `C`?\n- `lit v C` : is a fresh value of kind `v` a `C`?\n\n`C` is a section, or `Object`, `Array`, `Function`, `String`, `Number`. `v` is `number`, `string`, `boolean`, `null`, `undefined`, `object`, `bare` (made by `Object.create(null)`), `array` or `function`.",
+  "output_format": "For every `ask` and `lit` line print `yes` or `no`.",
+  "constraints": "- `1 ≤ q ≤ 4000`\n- names are letters and digits, at most 8 characters; every name used was made before\n- there is at least one `ask` or `lit`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-first-link-only.js"
+      },
+      "expect": "WA",
+      "why": "It looks only at the direct prototype, not the whole chain."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-primitives-walk-too.js"
+      },
+      "expect": "WA",
+      "why": "getPrototypeOf wraps a number or string, so \"ab\" looks like a String."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-value-is-in-its-own-chain.js"
+      },
+      "expect": "WA",
+      "why": "It starts at the value, so a prototype object counts as an instance of its own section."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-functions-are-not-objects.js"
+      },
+      "expect": "WA",
+      "why": "typeof a function is \"function\", so functions are refused by mistake."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nfamily Strings -\nfamily Violin Strings\nplayer asha Violin\nask asha Violin\nask asha Strings\nask asha Array\nlit string String\n",
+          "expected": "yes\nyes\nno\nno\n",
+          "explanation": "Asha's chain is Violin, Strings, Object. A string is a primitive, so the answer for it is `no`."
+        },
+        {
+          "input": "7\nfamily Brass -\nplayer ravi Brass\nswap Brass\nask ravi Brass\nask ravi Object\nproto top Brass\nask top Brass\n",
+          "expected": "no\nyes\nno\n",
+          "explanation": "After `swap`, Ravi still hangs under the old prototype. The new `Brass.prototype` is not a `Brass` itself."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nlit null Object\n",
+          "note": "one literal question"
+        },
+        {
+          "input": "1\nlit object Object\n",
+          "note": "one literal object"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nlit number Object\nlit string Object\nlit boolean Object\nlit null Object\nlit undefined Object\nlit object Object\nlit bare Object\nlit array Object\nlit function Object\n",
+          "note": "every literal against Object"
+        },
+        {
+          "input": "8\nlit number Number\nlit string String\nlit array Array\nlit function Function\nlit object Function\nlit bare Object\nlit undefined Array\nlit null Function\n",
+          "note": "every literal against its own built-in"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nfamily A -\nplayer p A\nclone c p\nclone d c\nask d A\nask d Object\n",
+          "note": "clone of a clone"
+        },
+        {
+          "input": "7\nfamily A -\nfamily B -\nplayer p A\nclone c p\nmove p B\nask c A\nask c B\n",
+          "note": "moved player takes its clone along"
+        },
+        {
+          "input": "7\nfamily A -\nfamily B A\nplayer p B\nswap A\nask p A\nask p B\nask p Object\n",
+          "note": "swapped parent, old child section stays"
+        },
+        {
+          "input": "6\nfamily A -\nfamily B A\nproto x B\nask x B\nask x A\nask x Object\n",
+          "note": "prototype objects themselves"
+        },
+        {
+          "input": "7\nfamily A -\nplayer p A\nswap A\nask p A\nmove p A\nask p A\nask p Array\n",
+          "note": "a player moved back after a swap"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nfamily A -\nplayer p A\nask p Array\nask p String\n",
+          "note": "every answer is no"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          "change"
+        ],
+        [
+          4,
+          12,
+          "change"
+        ],
+        [
+          5,
+          10,
+          "lit"
+        ],
+        [
+          6,
+          14,
+          "lit"
+        ],
+        [
+          7,
+          8,
+          "deep"
+        ],
+        [
+          8,
+          14,
+          "deep"
+        ],
+        [
+          9,
+          15,
+          "mix"
+        ],
+        [
+          10,
+          20,
+          "change"
+        ],
+        [
+          11,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          18,
+          "change"
+        ],
+        [
+          13,
+          9,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          "change"
+        ],
+        [
+          16,
+          16,
+          "lit"
+        ],
+        [
+          17,
+          12,
+          "deep"
+        ],
+        [
+          18,
+          22,
+          "mix"
+        ],
+        [
+          19,
+          40,
+          "change"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4000,
+          "mix"
+        ],
+        [
+          22,
+          4000,
+          "change"
+        ],
+        [
+          23,
+          4000,
+          "lit"
+        ],
+        [
+          24,
+          4000,
+          "deep"
+        ],
+        [
+          25,
+          3999,
+          "mix"
+        ],
+        [
+          26,
+          3000,
+          "change"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4000,
+          "deep"
+        ],
+        [
+          32,
+          4000,
+          "deep"
+        ],
+        [
+          33,
+          4000,
+          "change"
+        ],
+        [
+          34,
+          4000,
+          "change"
+        ],
+        [
+          35,
+          4000,
+          "lit"
+        ],
+        [
+          36,
+          2000,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`Object.getPrototypeOf(v)` gives the next link; the chain ends at `null`.",
+    "Refuse primitives first, then start from the prototype of the value.",
+    "Loop while the link is not `null`, and return `true` when a link is `C.prototype`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * d)",
+      "space": "O(q)",
+      "summary": "Collect the whole chain of the value in a list and search it for the prototype, where `d` is the chain length."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * d)",
+      "space": "O(q)",
+      "summary": "Walk the chain once with a loop and stop at the first link equal to `C.prototype`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `value instanceof C` check?",
+    "back": "Whether `C.prototype` is somewhere in the prototype chain of `value`; primitives are never instances."
+  },
+  "related": [
+    "js-toy-factory-own-new",
+    "js-kite-club-super-calls"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aap kis section mein bajate ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Har agli line ek command hai:\n- `family F P` : section `P` ke neeche naya section `F` (`-` matlab koi parent nahi)\n- `player x F` : `F.prototype` se naya object `x`\n- `clone x y` : naya object `x` jiska prototype object `y` hai\n- `proto x F` : ab `x` object `F.prototype` ka naam hai\n- `move x F` : player ya clone `x` ka prototype `F.prototype` karo\n- `swap F` : `F` ko usi parent ke neeche bilkul naya prototype do\n- `ask x C` : kya object `x` ek `C` hai?\n- `lit v C` : kya `v` kind ki nayi value ek `C` hai?\n\n`C` koi section, ya `Object`, `Array`, `Function`, `String`, `Number` hai. `v` hai `number`, `string`, `boolean`, `null`, `undefined`, `object`, `bare` (`Object.create(null)` se bana), `array` ya `function`.",
+      "output_format": "Har `ask` aur `lit` line ke liye `yes` ya `no` print karo.",
+      "constraints": "- `1 ≤ q ≤ 4000`\n- naam letters aur digits hain, zyada se zyada 8 characters; har use hua naam pehle banaya gaya hai\n- kam se kam ek `ask` ya `lit` hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hamesha hota hai."
+      },
+      "hints": [
+        "`Object.getPrototypeOf(v)` agla link deta hai; chain `null` par khatam hoti hai.",
+        "Pehle primitives ko mana karo, phir value ke prototype se shuru karo.",
+        "Jab tak link `null` nahi, loop chalao, aur link `C.prototype` ho to `true` do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Value ki poori chain ek list mein jama karo aur usme prototype dhoondo, jahan `d` chain ki lambai hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Loop se chain ek baar chalo aur pehle link par ruk jao jo `C.prototype` ke barabar ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha ki chain Violin, Strings, Object hai. String primitive hai, isliye uska jawab `no` hai."
+            },
+            {
+              "explanation": "`swap` ke baad Ravi purane prototype ke neeche hi hai. Naya `Brass.prototype` khud `Brass` nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`value instanceof C` kya check karta hai?",
+        "back": "Ki `C.prototype` `value` ki prototype chain mein kahin hai ya nahi; primitives kabhi instance nahi hote."
+      }
+    }
+  }
+}
