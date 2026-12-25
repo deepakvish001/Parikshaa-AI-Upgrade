@@ -1,0 +1,51 @@
+import sys
+
+
+class CallLog:
+    def __init__(self, k):
+        self.k = k
+        self.items = [0] * k
+        self.start = 0
+        self.held = 0
+
+    def add(self, number):
+        place = (self.start + self.held) % self.k
+        self.items[place] = number
+        if self.held < self.k:
+            self.held += 1
+        else:
+            self.start = (self.start + 1) % self.k
+
+    def at(self, i):
+        if i > self.k or self.held == 0:
+            return -1
+        place = (self.start + self.held - i) % self.k
+        return self.items[place]
+
+    def drop(self):
+        if self.held == 0:
+            return -1
+        place = self.start
+        number = self.items[place]
+        self.start = (self.start + 1) % self.k
+        self.held -= 1
+        return number
+
+
+def main():
+    data = iter(sys.stdin.read().split())
+    q, k = int(next(data)), int(next(data))
+    log = CallLog(k)
+    out = []
+    for _ in range(q):
+        op = next(data)
+        if op == "add":
+            log.add(int(next(data)))
+        elif op == "at":
+            out.append(log.at(int(next(data))))
+        else:
+            out.append(log.drop())
+    print(*out, sep="\n")
+
+
+main()

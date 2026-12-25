@@ -28,7 +28,32 @@ n, mode = A[1], A[2]
 label = perm(n)
 cables = []
 kind = ["."] * n
-if mode == "line":
+# Args: seed n mode. Modes: tree, some, dense, deep, double, line (wards then labs on one path),
+# alldouble (every cable twice, so nothing is cut off), rings (triangles joined by single
+# cables), lopsided (a path where the wards and labs sit near one end), reversed (labs at the
+# far side of the path from room 1, wards beside it), thick (a path with most cables doubled)
+if mode in ("rings", "lopsided", "reversed", "thick", "alldouble"):
+    cables = [(label[i], label[i + 1]) for i in range(n - 1)]
+    if mode == "rings":
+        cables += [(label[i], label[i + 2]) for i in range(0, n - 2, 3)]
+        kind = [rng.choice("WL.") for _ in range(n)]
+    elif mode == "lopsided":
+        a, b = n // 20, n // 10
+        for i in range(n):
+            kind[label[i] - 1] = "W" if i < a else "L" if i < b else "."
+    elif mode == "reversed":
+        label[label.index(1)], label[0] = label[0], 1
+        cables = [(label[i], label[i + 1]) for i in range(n - 1)]
+        for i in range(n):
+            kind[label[i] - 1] = "W" if i < n // 2 else "L"
+    elif mode == "thick":
+        kind = [rng.choice("WL.") for _ in range(n)]
+        single = {n // 7, n // 5}
+        cables += [c for i, c in enumerate(cables) if i not in single]
+    else:
+        kind = [rng.choice("WL") for _ in range(n)]
+        cables += cables
+elif mode == "line":
     cables = [(label[i], label[i + 1]) for i in range(n - 1)]
     for i in range(n):
         kind[label[i] - 1] = "W" if i < n // 2 else "L"
