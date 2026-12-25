@@ -1,0 +1,535 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-orchard-walkers-with-peek",
+  "version": 1,
+  "title": "Many walkers in one orchard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "iterators",
+      "classes"
+    ],
+    "patterns": [
+      "iterator-protocol",
+      "iterable-vs-iterator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic split between an iterable and its iterators, with a peek method and growing rows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Iterators and generators",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `r`, `c` and `q`. Then `r` lines with `c` numbers. Then `q` commands:\n\n- `new`: make a walker; walkers are numbered 1, 2, …\n- `next i`: print the value from walker `i`, or `stop`.\n- `peek i`: print `peek()` of walker `i`.\n- `set a b v`: the tree in row `a`, column `b` (from the left, from 1) now has `v` fruits.\n- `row v1 … vc`: append a row.\n- `rest i`: a `for` loop takes all that walker `i` has left; print the count and the sum.\n- `twin`: print how many steps of `zip(orchard, orchard)` give two equal numbers.",
+  "output_format": "One line for every `next`, `peek`, `rest` and `twin`.",
+  "constraints": "- `1 ≤ r`, `1 ≤ c`, and all rows together hold at most `60000` trees.\n- `1 ≤ q ≤ 30000`\n- `0 ≤ v ≤ 1000`\n- At most `10` commands are `rest` or `twin`.\n- A command names a walker that exists. There is at least one command that prints.",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one printing command."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-shared-walker.py"
+      },
+      "expect": "WA",
+      "why": "Every call of iter returns the same walker, so workers move each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wakes-up-again.py"
+      },
+      "expect": "WA",
+      "why": "Does not remember that it has stopped, so a new row brings a finished walker back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuilds-the-path.py"
+      },
+      "expect": "TLE",
+      "why": "Builds the whole snake path again for every single look."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2 7\n1 2\n3 4\nnew\nnext 1\nnew\nnext 1\nnext 2\npeek 1\nrest 1\n",
+          "expected": "1\n2\n1\n4\n2 7\n",
+          "explanation": "Walker 2 starts at the first tree. Walker 1 goes on to row 2, which is walked from the right: 4, then 3."
+        },
+        {
+          "input": "1 1 6\n5\nnew\nnext 1\nnext 1\nrow 8\npeek 1\ntwin\n",
+          "expected": "5\nstop\n-1\n2\n",
+          "explanation": "The walker stopped before the row was added, so it stays finished. Two new walkers see both trees."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 2\n0\nnew\npeek 1\n",
+          "note": "one tree, one look"
+        },
+        {
+          "input": "1 1 1\n7\ntwin\n",
+          "note": "zip over two walkers"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5 4\n1000 0 1000 0 1\nnew\nnext 1\nrest 1\nnext 1\n",
+          "note": "one long row"
+        },
+        {
+          "input": "4 1 7\n1\n2\n3\n4\nnew\nnext 1\nnext 1\nnext 1\nnext 1\nnext 1\ntwin\n",
+          "note": "one column"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 7\n1 2\nnew\nrest 1\nnew\nnext 2\nnext 2\npeek 2\nrow 3 4\n",
+          "note": "peek at the end does not finish the walker"
+        },
+        {
+          "input": "1 1 6\n9\nnew\nnext 1\npeek 1\nrow 6\nnext 1\npeek 1\n",
+          "note": "peek gave -1, then a row arrives"
+        },
+        {
+          "input": "2 2 6\n1 2\n3 4\nnew\npeek 1\nset 1 1 50\nnext 1\nset 2 2 60\nrest 1\n",
+          "note": "a change under a standing walker"
+        },
+        {
+          "input": "3 2 8\n1 2\n3 4\n5 6\nnew\nnew\nrest 1\nnext 2\nnext 2\nnext 2\nnext 2\nrest 2\n",
+          "note": "three snake rows with two walkers"
+        },
+        {
+          "input": "1 2 6\n1 1\nnew\nrest 1\nrow 2 2\nrest 1\npeek 1\nnext 1\n",
+          "note": "rest of a finished walker after new rows"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 5\n0\nnew\nnext 1\nnext 1\nnext 1\nnext 1\n",
+          "note": "only stop lines"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          4,
+          14,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          2,
+          18,
+          "add"
+        ],
+        [
+          4,
+          2,
+          2,
+          16,
+          "end"
+        ],
+        [
+          5,
+          1,
+          1,
+          12,
+          "add"
+        ],
+        [
+          6,
+          3,
+          3,
+          20,
+          "mix"
+        ],
+        [
+          7,
+          2,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          8,
+          1,
+          4,
+          14,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          2,
+          18,
+          "add"
+        ],
+        [
+          10,
+          2,
+          2,
+          16,
+          "end"
+        ],
+        [
+          11,
+          1,
+          1,
+          12,
+          "add"
+        ],
+        [
+          12,
+          3,
+          3,
+          20,
+          "mix"
+        ],
+        [
+          13,
+          2,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          14,
+          1,
+          4,
+          14,
+          "mix"
+        ],
+        [
+          15,
+          3,
+          2,
+          18,
+          "add"
+        ],
+        [
+          16,
+          2,
+          2,
+          16,
+          "end"
+        ],
+        [
+          17,
+          1,
+          1,
+          12,
+          "add"
+        ],
+        [
+          18,
+          3,
+          3,
+          20,
+          "mix"
+        ],
+        [
+          19,
+          2,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          20,
+          1,
+          4,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200,
+          200,
+          30000,
+          "mix"
+        ],
+        [
+          102,
+          100,
+          300,
+          30000,
+          "add"
+        ],
+        [
+          103,
+          1,
+          40000,
+          30000,
+          "mix"
+        ],
+        [
+          104,
+          200,
+          200,
+          30000,
+          "mix"
+        ],
+        [
+          105,
+          100,
+          300,
+          30000,
+          "add"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          250,
+          200,
+          30000,
+          "walk"
+        ],
+        [
+          202,
+          1,
+          50000,
+          30000,
+          "walk"
+        ],
+        [
+          203,
+          500,
+          100,
+          30000,
+          "walk"
+        ],
+        [
+          204,
+          250,
+          200,
+          30000,
+          "walk"
+        ],
+        [
+          205,
+          1,
+          50000,
+          30000,
+          "walk"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who should remember the place: the orchard or each walker?",
+    "A walker keeps its row, its place in that row and a flag that it is finished.",
+    "Let `peek` compute the value without changing anything, and let `__next__` use `peek` and then move."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q + total trees)",
+      "space": "O(total trees)",
+      "summary": "Keep for each walker the number of trees passed and a finished flag; find the tree from that number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q + total trees)",
+      "space": "O(walkers)",
+      "summary": "The orchard only makes walkers; each walker holds its own row, column and finished flag over the shared list."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the difference between an iterable and an iterator?",
+    "back": "An iterable makes a new iterator on every iter call; the iterator holds the position, returns itself from __iter__, and stays finished after StopIteration."
+  },
+  "related": [
+    "py-film-prop-trunks-walk",
+    "py-film-reel-exact-cuts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek bagh, kai walkers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `r`, `c` aur `q`. Phir `r` lines, har ek mein `c` numbers. Phir `q` commands:\n\n- `new`: walker banao; walkers 1, 2, … number hote hain.\n- `next i`: walker `i` ki value print karo, ya `stop`.\n- `peek i`: walker `i` ka `peek()` print karo.\n- `set a b v`: row `a`, column `b` (left se, 1 se) wale ped par ab `v` fal hain.\n- `row v1 … vc`: ek row jodo.\n- `rest i`: `for` loop walker `i` ka bacha sab leta hai; ginti aur sum print karo.\n- `twin`: print karo ki `zip(orchard, orchard)` ke kitne steps do barabar numbers dete hain.",
+      "output_format": "Har `next`, `peek`, `rest` aur `twin` ke liye ek line.",
+      "constraints": "- `1 ≤ r`, `1 ≤ c`, aur saari rows milakar zyada se zyada `60000` ped.\n- `1 ≤ q ≤ 30000`\n- `0 ≤ v ≤ 1000`\n- Zyada se zyada `10` commands `rest` ya `twin` hain.\n- Command maujood walker ka hi naam leti hai. Kam se kam ek command print karti hai.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek print karne wali command hoti hai."
+      },
+      "hints": [
+        "Jagah kisko yaad rakhni chahiye: bagh ko ya har walker ko?",
+        "Walker apni row, row mein jagah aur khatam hone ka flag rakhta hai.",
+        "`peek` bina kuch badle value nikale, aur `__next__` `peek` use karke aage badhe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har walker ke liye paar kiye pedon ki ginti aur khatam flag rakho; ginti se ped nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Orchard sirf walkers banata hai; har walker shared list par apni row, column aur khatam flag rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Walker 2 pehle ped se shuru hota hai. Walker 1 row 2 mein jaata hai, jo right se chalti hai: 4, phir 3."
+            },
+            {
+              "explanation": "Walker row judne se pehle ruk chuka tha, isliye khatam hi rehta hai. Do naye walkers dono ped dekhte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Iterable aur iterator mein kya farak hai?",
+        "back": "Iterable har iter call par naya iterator banata hai; iterator position rakhta hai, __iter__ se khud ko deta hai, aur StopIteration ke baad khatam hi rehta hai."
+      }
+    }
+  }
+}
