@@ -1,0 +1,3 @@
+Do scorers, A aur B, same innings likhte hain, ek line par ek ball, jaise `4`, `W` ya `1 nb`. Match ke baad umpire dekhna chahta hai ki dono kahan alag hain. Ho sakta hai ek scorer pehle ruk gaya ho, ya usne kuch likha hi na ho.
+
+Aapke function ke aas paas ka program dono books ko do files mein save karta hai. **Function `compare` ki body likho**, jise A ki file `$1` aur B ki file `$2` milti hai. Har ball number jahan lines alag hain, `ball K: A=x B=y` print karo, `K` badhte order mein, jis book mein wahan line nahi hai uske liye `-`. Poori line ginti hai, isliye `1` aur `1 nb` alag hain. Phir `mismatches M` print karo.

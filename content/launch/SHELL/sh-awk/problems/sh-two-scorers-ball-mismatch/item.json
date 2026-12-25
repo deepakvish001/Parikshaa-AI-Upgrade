@@ -1,0 +1,432 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-two-scorers-ball-mismatch",
+  "version": 1,
+  "title": "Where the two scorers disagree",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "awk",
+      "text-processing"
+    ],
+    "patterns": [
+      "awk-fnr",
+      "two-files",
+      "end-block"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cricket story and tests; the classic idea of reading two files in one awk program with FNR.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The lines of book A, then a line `--`, then the lines of book B. Either book may be empty.",
+  "output_format": "The differing balls, then `mismatches M`.",
+  "constraints": "- `0 ≤` lines in a book `≤ 3000`\n- A line is `0` to `6` or `W`, optionally followed by a space and `wd`, `nb` or `lb`.",
+  "constraints_structured": [
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 3000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no difference, print only `mismatches 0`."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-nr-equals-fnr.sh"
+      },
+      "expect": "WA",
+      "why": "With an empty book A, NR equals FNR all through book B, so B is taken as A."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-forgets-rest-of-a.sh"
+      },
+      "expect": "WA",
+      "why": "It only reports while reading B, so balls that only A wrote are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-first-word-only.sh"
+      },
+      "expect": "WA",
+      "why": "It compares only the first word, so a run and a no-ball with the same number look equal."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\nW\n--\n1\n6\nW\n",
+          "expected": "ball 2: A=4 B=6\nmismatches 1\n",
+          "explanation": "Only the second ball differs."
+        },
+        {
+          "input": "0\n2\n--\n0\n2\n1 wd\n",
+          "expected": "ball 3: A=- B=1 wd\nmismatches 1\n",
+          "explanation": "B wrote a third ball that A does not have."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "--\n",
+          "note": "both books empty"
+        },
+        {
+          "input": "W\n--\nW\n",
+          "note": "one equal ball"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\nW\n--\n",
+          "note": "only A wrote"
+        },
+        {
+          "input": "--\n4\n4 nb\n",
+          "note": "only B wrote"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n3\n4\n--\n1\n2\n",
+          "note": "A is longer"
+        },
+        {
+          "input": "1\n2 lb\n--\n1 nb\n2\n",
+          "note": "only the tag differs"
+        },
+        {
+          "input": "0\n1\n--\n1\n0\n",
+          "note": "every ball differs"
+        },
+        {
+          "input": "6\n6\n6\n--\n0\n",
+          "note": "B is one ball and A many"
+        },
+        {
+          "input": "2\nW\n1 wd\n--\n2\nW\n1 wd\n",
+          "note": "identical books"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n--\n",
+          "note": "zero against a missing ball"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small"
+        ],
+        [
+          2,
+          "small"
+        ],
+        [
+          3,
+          "small"
+        ],
+        [
+          4,
+          "small"
+        ],
+        [
+          5,
+          "small"
+        ],
+        [
+          6,
+          "extra"
+        ],
+        [
+          7,
+          "extra"
+        ],
+        [
+          8,
+          "extra"
+        ],
+        [
+          9,
+          "extra"
+        ],
+        [
+          10,
+          "emptya"
+        ],
+        [
+          11,
+          "emptya"
+        ],
+        [
+          12,
+          "emptyb"
+        ],
+        [
+          13,
+          "emptyb"
+        ],
+        [
+          14,
+          "tag"
+        ],
+        [
+          15,
+          "tag"
+        ],
+        [
+          16,
+          "tag"
+        ],
+        [
+          17,
+          "small"
+        ],
+        [
+          18,
+          "extra"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          19,
+          "big"
+        ],
+        [
+          20,
+          "big"
+        ],
+        [
+          21,
+          "big"
+        ],
+        [
+          22,
+          "big"
+        ],
+        [
+          23,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          24,
+          "emptya"
+        ],
+        [
+          25,
+          "extra"
+        ],
+        [
+          26,
+          "tag"
+        ],
+        [
+          27,
+          "emptya"
+        ],
+        [
+          28,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "awk can read two files in one run. Which counter starts again at each file, and which does not?",
+    "Store book A in an array indexed by `FNR`, then compare while reading book B.",
+    "Test `FILENAME == ARGV[1]` for the first file (an empty file breaks `NR == FNR`), and report the extra balls of A in `END`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * n)",
+      "space": "O(1)",
+      "summary": "For every ball number, run sed on both files to fetch that line and compare the two."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "awk keeps book A by FNR, compares each line of B with it and prints the rest of A at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In awk, how do you tell the first of two files apart safely?",
+    "back": "`FILENAME == ARGV[1]`. `NR == FNR` fails when the first file is empty. `FNR` is the line number inside the current file."
+  },
+  "related": [
+    "sh-batting-tally-from-ball-log",
+    "sh-over-by-over-run-sheet"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do scorers kahan alag hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Book A ki lines, phir ek line `--`, phir book B ki lines. Koi bhi book khaali ho sakti hai.",
+      "output_format": "Alag balls, phir `mismatches M`.",
+      "constraints": "- `0 ≤` ek book ki lines `≤ 3000`\n- Line `0` se `6` ya `W` hai, jiske baad space aur `wd`, `nb` ya `lb` aa sakta hai.",
+      "statement_rules": {
+        "output_when_empty": "Koi fark na ho to sirf `mismatches 0` print karo."
+      },
+      "hints": [
+        "awk ek hi run mein do files padh sakta hai. Kaunsa counter har file par dobara shuru hota hai, aur kaunsa nahi?",
+        "Book A ko `FNR` se index hone wale array mein rakho, phir book B padhte hue compare karo.",
+        "Pehli file ke liye `FILENAME == ARGV[1]` test karo (khaali file `NR == FNR` ko tod deti hai), aur A ki extra balls `END` mein print karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ball number ke liye dono files par sed chalakar wo line nikaalo aur compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "awk book A ko FNR se rakhta hai, B ki har line us se compare karta hai aur A ka bacha hissa aakhir mein print karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf doosri ball alag hai."
+            },
+            {
+              "explanation": "B ne teesri ball likhi jo A mein nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "awk mein do files mein se pehli ko safely kaise pehchanein?",
+        "back": "`FILENAME == ARGV[1]`. Pehli file khaali ho to `NR == FNR` fail hota hai. `FNR` current file ke andar line number hai."
+      }
+    }
+  }
+}

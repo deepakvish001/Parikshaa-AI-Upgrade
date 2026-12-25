@@ -1,0 +1,532 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-mess-week-grid-with-totals",
+  "version": 1,
+  "title": "The mess week on one grid",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "awk",
+      "shell"
+    ],
+    "patterns": [
+      "pivot-table",
+      "two-file-join",
+      "sorting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess story and tests; turns a long ledger into a grid with totals, joined to a price list.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `p` and `e`. Then `p` price lines and `e` ledger lines follow. Every item of the ledger is in the price list, once. The program around your function puts them into two files.",
+  "output_format": "The header, the item rows and the `TOTAL` line.",
+  "constraints": "- `1 ≤ p ≤ 100`\n- `1 ≤ e ≤ 5000`\n- at most `14` different days\n- `0 ≤ price ≤ 500`\n- `-50 ≤ plates ≤ 100`\n- day and item names are lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "plates",
+      "type": "int",
+      "min": -50,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one ledger line."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-zero-shown-as-dash.sh"
+      },
+      "expect": "WA",
+      "why": "Testing the cell's value hides a real sum of 0 behind a dash."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-last-line-wins.sh"
+      },
+      "expect": "WA",
+      "why": "Stores the plates instead of adding them, so a repeated item and day keeps only the last line."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-days-from-for-in.sh"
+      },
+      "expect": "WA",
+      "why": "Reads the days back with for-in, which gives them in no fixed order instead of first appearance."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-rows-not-sorted.sh"
+      },
+      "expect": "WA",
+      "why": "Prints the item rows straight from for-in, which has no fixed order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\nidli 10\ndosa 30\nmon idli 5\ntue dosa 2\nmon idli -1\n",
+          "expected": "item,mon,tue,plates,money\ndosa,-,2,2,60\nidli,4,-,4,40\nTOTAL,4,2,6,100\n",
+          "explanation": "Idli on Monday is 5 - 1 = 4. There is no line for dosa on Monday, so that cell is a dash."
+        },
+        {
+          "input": "2 4\nrice 20\ndal 15\nsat rice 3\nsat rice -3\nsun dal 1\nsun rice 2\n",
+          "expected": "item,sat,sun,plates,money\ndal,-,1,1,15\nrice,0,2,2,40\nTOTAL,0,3,3,55\n",
+          "explanation": "Rice on Saturday sums to 0 and is printed as 0. Dal has no Saturday line."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\ntea 5\nmon tea 1\n",
+          "note": "one line"
+        },
+        {
+          "input": "1 1\ntea 5\nmon tea 0\n",
+          "note": "one line of zero plates"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\nfeast 500\nwater 0\nmon feast 100\ntue feast -50\nmon water 100\n",
+          "note": "largest and smallest plates"
+        },
+        {
+          "input": "1 14\ntea 1\nn tea 1\nm tea 2\nl tea 3\nk tea 4\nj tea 5\ni tea 6\nh tea 7\ng tea 8\nf tea 9\ne tea 10\nd tea 11\nc tea 12\nb tea 13\na tea 14\n",
+          "note": "fourteen days"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\ntea 5\nmon tea 2\nmon tea -2\ntue tea -1\ntue tea 1\n",
+          "note": "everything cancels out"
+        },
+        {
+          "input": "1 2\ntea 5\nmon tea -4\ntue tea 1\n",
+          "note": "more returned than served"
+        },
+        {
+          "input": "3 3\ndalfry 2\ndal 1\nda 3\nmon dalfry 1\nmon dal 1\nmon da 1\n",
+          "note": "names where one is a start of another"
+        },
+        {
+          "input": "2 4\ntea 5\nmilk 8\nsun tea 1\nfri milk 2\nsun milk 3\nmon tea 4\n",
+          "note": "days not in calendar order"
+        },
+        {
+          "input": "3 1\na 1\nb 2\nc 3\nmon b 2\n",
+          "note": "listed items that were never served"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 8\nh 1\ng 2\nf 3\ne 4\nd 5\nc 6\nb 7\na 8\nmon h 1\nmon g 1\nmon f 1\nmon e 1\nmon d 1\nmon c 1\nmon b 1\nmon a 1\n",
+          "note": "many items on one day"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          1,
+          "mix"
+        ],
+        [
+          101,
+          3,
+          "cancel"
+        ],
+        [
+          102,
+          6,
+          "zero"
+        ],
+        [
+          103,
+          10,
+          "money"
+        ],
+        [
+          104,
+          18,
+          "mix"
+        ],
+        [
+          105,
+          1,
+          "mix"
+        ],
+        [
+          106,
+          3,
+          "cancel"
+        ],
+        [
+          107,
+          6,
+          "zero"
+        ],
+        [
+          108,
+          10,
+          "money"
+        ],
+        [
+          109,
+          18,
+          "mix"
+        ],
+        [
+          110,
+          1,
+          "mix"
+        ],
+        [
+          111,
+          3,
+          "cancel"
+        ],
+        [
+          112,
+          6,
+          "zero"
+        ],
+        [
+          113,
+          10,
+          "money"
+        ],
+        [
+          114,
+          18,
+          "mix"
+        ],
+        [
+          115,
+          1,
+          "mix"
+        ],
+        [
+          116,
+          3,
+          "cancel"
+        ],
+        [
+          117,
+          6,
+          "zero"
+        ],
+        [
+          118,
+          10,
+          "money"
+        ],
+        [
+          119,
+          18,
+          "mix"
+        ],
+        [
+          120,
+          1,
+          "mix"
+        ],
+        [
+          121,
+          3,
+          "cancel"
+        ],
+        [
+          122,
+          6,
+          "zero"
+        ],
+        [
+          123,
+          10,
+          "money"
+        ],
+        [
+          124,
+          18,
+          "mix"
+        ],
+        [
+          125,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          500,
+          1500,
+          "mix"
+        ],
+        [
+          501,
+          3000,
+          "cancel"
+        ],
+        [
+          502,
+          5000,
+          "zero"
+        ],
+        [
+          503,
+          4000,
+          "money"
+        ],
+        [
+          504,
+          5000,
+          "mix"
+        ],
+        [
+          505,
+          1500,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          900,
+          1500,
+          "cancel"
+        ],
+        [
+          901,
+          3000,
+          "zero"
+        ],
+        [
+          902,
+          5000,
+          "mix"
+        ],
+        [
+          903,
+          4000,
+          "money"
+        ],
+        [
+          904,
+          5000,
+          "cancel"
+        ],
+        [
+          905,
+          1500,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A cell is found by two names, the item and the day.",
+    "Keep the days in your own numbered list, and use `(item, day) in cell` to know whether a pair ever came.",
+    "Print the header, send the item rows to `sort`, `close` it, and only then print the totals."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(items * days * e)",
+      "space": "O(e)",
+      "summary": "For every cell, read the whole ledger again and add the matching lines."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p + e + items * days)",
+      "space": "O(items * days)",
+      "summary": "One pass adds every ledger line into its cell and totals; the grid is then printed, with `sort` ordering the rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you build a grid with totals in POSIX awk, with sorted rows?",
+    "back": "Add into `cell[row, col]`, test a pair with `(r, c) in cell`, keep columns in your own list, send rows to `sort` and `close` it before the total line."
+  },
+  "related": [
+    "sh-tiffin-sheet-turned-sideways",
+    "sh-hostel-wise-meal-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ka hafta ek grid mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `p` aur `e` hain. Phir `p` price lines aur `e` ledger lines hain. Ledger ka har item price list mein ek baar hai. Function ke bahar ka program inhe do files mein daalta hai.",
+      "output_format": "Header, item rows aur `TOTAL` line.",
+      "constraints": "- `1 ≤ p ≤ 100`\n- `1 ≤ e ≤ 5000`\n- zyada se zyada `14` alag days\n- `0 ≤ price ≤ 500`\n- `-50 ≤ plates ≤ 100`\n- day aur item ke naam lowercase letters hain",
+      "statement_rules": {
+        "output_when_empty": "Ledger mein kam se kam ek line hamesha hoti hai."
+      },
+      "hints": [
+        "Ek cell do naamon se milta hai: item aur day.",
+        "Days ko apni numbered list mein rakho, aur jodi aayi ya nahi ye `(item, day) in cell` se jaano.",
+        "Header print karo, item rows `sort` mein bhejo, use `close` karo, aur tabhi totals print karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cell ke liye poori ledger dobara padho aur matching lines jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pass har ledger line ko uske cell aur totals mein jodta hai; phir grid print hota hai aur `sort` rows ko order karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Monday ko idli 5 - 1 = 4 hai. Monday ko dosa ki koi line nahi, isliye wo cell dash hai."
+            },
+            {
+              "explanation": "Saturday ko rice ka jod 0 hai aur 0 hi print hota hai. Dal ki Saturday wali koi line nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "POSIX awk mein totals wali grid, sorted rows ke saath, kaise banate hain?",
+        "back": "`cell[row, col]` mein jodo, jodi ko `(r, c) in cell` se check karo, columns apni list mein rakho, rows `sort` mein bhejo aur total line se pehle `close` karo."
+      }
+    }
+  }
+}

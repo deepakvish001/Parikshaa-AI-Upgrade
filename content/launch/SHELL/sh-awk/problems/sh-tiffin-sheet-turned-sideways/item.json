@@ -1,0 +1,454 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-tiffin-sheet-turned-sideways",
+  "version": 1,
+  "title": "Turn the tiffin sheet sideways",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "awk",
+      "shell"
+    ],
+    "patterns": [
+      "transpose",
+      "associative-arrays"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess story and tests; the classic idea of transposing a table, with ragged rows and empty cells.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `r`. Then `r` lines follow, each with cells separated by commas. A cell is made of letters and digits and can be empty.",
+  "output_format": "`W` lines, each with `r` cells joined by commas.",
+  "constraints": "- `1 ≤ r ≤ 200`\n- every row has `2` to `100` cells\n- a cell has `0` to `8` characters",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two output lines."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-width-of-last-row.sh"
+      },
+      "expect": "WA",
+      "why": "Takes the number of columns from the last row, so longer earlier rows are cut off."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-zero-becomes-dash.sh"
+      },
+      "expect": "WA",
+      "why": "Testing the cell as true or false turns a real 0 into a dash."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-only-short-rows-dashed.sh"
+      },
+      "expect": "WA",
+      "why": "Puts a dash only where the row has no such cell, and leaves typed empty cells blank."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nname,Mon,Tue\nasha,idli,dosa\nravi,poha,upma\n",
+          "expected": "name,asha,ravi\nMon,idli,poha\nTue,dosa,upma\n",
+          "explanation": "Each column of the sheet becomes one line."
+        },
+        {
+          "input": "3\nday,eggs,milk\nMon,0\nTue,,2\n",
+          "expected": "day,Mon,Tue\neggs,0,-\nmilk,-,2\n",
+          "explanation": "The second row has no third cell and the third row has an empty cell. Both become a dash. The 0 stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na,b\n",
+          "note": "one row"
+        },
+        {
+          "input": "1\n,\n",
+          "note": "one row of empty cells"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\na,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a\nb,c\n",
+          "note": "one hundred cells in a row"
+        },
+        {
+          "input": "2\nabcdefgh,12345678\nABCDEFGH,00000000\n",
+          "note": "cells of eight characters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\na,b\nc,d,e,f,g\nh,i\n",
+          "note": "the longest row is in the middle"
+        },
+        {
+          "input": "3\n0,0,0\n0,00,0\n0,0,0\n",
+          "note": "zeros everywhere"
+        },
+        {
+          "input": "2\na,,\nb,c,\n",
+          "note": "empty cells at the end"
+        },
+        {
+          "input": "2\n,,x\n,y\n",
+          "note": "empty cells at the start"
+        },
+        {
+          "input": "3\np,q,r,s\nt,u\nv,w\n",
+          "note": "every row shorter than the first"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p\n",
+          "note": "a wide sheet becomes many lines"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          1,
+          "mix"
+        ],
+        [
+          101,
+          2,
+          "empty"
+        ],
+        [
+          102,
+          3,
+          "zero"
+        ],
+        [
+          103,
+          4,
+          "lastshort"
+        ],
+        [
+          104,
+          6,
+          "even"
+        ],
+        [
+          105,
+          1,
+          "mix"
+        ],
+        [
+          106,
+          2,
+          "empty"
+        ],
+        [
+          107,
+          3,
+          "zero"
+        ],
+        [
+          108,
+          4,
+          "lastshort"
+        ],
+        [
+          109,
+          6,
+          "even"
+        ],
+        [
+          110,
+          1,
+          "mix"
+        ],
+        [
+          111,
+          2,
+          "empty"
+        ],
+        [
+          112,
+          3,
+          "zero"
+        ],
+        [
+          113,
+          4,
+          "lastshort"
+        ],
+        [
+          114,
+          6,
+          "even"
+        ],
+        [
+          115,
+          1,
+          "mix"
+        ],
+        [
+          116,
+          2,
+          "empty"
+        ],
+        [
+          117,
+          3,
+          "zero"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          500,
+          80,
+          "mix"
+        ],
+        [
+          501,
+          150,
+          "empty"
+        ],
+        [
+          502,
+          200,
+          "zero"
+        ],
+        [
+          503,
+          120,
+          "lastshort"
+        ],
+        [
+          504,
+          200,
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          900,
+          80,
+          "lastshort"
+        ],
+        [
+          901,
+          150,
+          "zero"
+        ],
+        [
+          902,
+          200,
+          "empty"
+        ],
+        [
+          903,
+          120,
+          "mix"
+        ],
+        [
+          904,
+          200,
+          "lastshort"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You cannot print column 1 until the last row has been read, so store the cells.",
+    "Store cell by its row and column, and remember the longest row you have seen.",
+    "In `END` loop over columns outside and rows inside, and print `-` when the stored text is empty."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r * W)",
+      "space": "O(W)",
+      "summary": "Run `cut` once for every column and join its lines."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r * W)",
+      "space": "O(r * W)",
+      "summary": "One pass stores every cell under (row, column), then the grid is printed column by column."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you transpose a table in awk when rows have different lengths?",
+    "back": "Store `cell[NR, j]`, keep the largest `NF`, and print column by column in `END`. Test for an empty text with `== \"\"`, never with `!v`."
+  },
+  "related": [
+    "sh-canteen-counter-report",
+    "sh-mess-week-grid-with-totals"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tiffin sheet ko aada karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `r` hai. Phir `r` lines hain, har ek mein commas se alag cells. Cell letters aur digits se banta hai aur khaali ho sakta hai.",
+      "output_format": "`W` lines, har ek mein commas se jude `r` cells.",
+      "constraints": "- `1 ≤ r ≤ 200`\n- har row mein `2` se `100` cells\n- ek cell mein `0` se `8` characters",
+      "statement_rules": {
+        "output_when_empty": "Output mein hamesha kam se kam do lines hoti hain."
+      },
+      "hints": [
+        "Aakhri row padhne se pehle column 1 print nahi ho sakta, isliye cells store karo.",
+        "Cell ko uski row aur column se store karo, aur sabse lambi row yaad rakho.",
+        "`END` mein bahar columns aur andar rows par loop chalao, aur stored text khaali ho to `-` print karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har column ke liye ek baar `cut` chalao aur uski lines jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pass mein har cell (row, column) ke naam par store hota hai, phir grid column ke hisaab se print hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sheet ka har column ek line ban jaata hai."
+            },
+            {
+              "explanation": "Doosri row mein teesra cell nahi hai aur teesri row mein ek cell khaali hai. Dono dash bante hain. 0 wahi rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Rows ki lambai alag ho to awk mein table transpose kaise karte hain?",
+        "back": "`cell[NR, j]` store karo, sabse bada `NF` rakho, aur `END` mein column ke hisaab se print karo. Khaali text `== \"\"` se check karo, `!v` se kabhi nahi."
+      }
+    }
+  }
+}

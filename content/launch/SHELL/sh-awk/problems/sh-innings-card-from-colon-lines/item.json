@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-innings-card-from-colon-lines",
+  "version": 1,
+  "title": "Innings card from colon lines",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "awk",
+      "text-processing"
+    ],
+    "patterns": [
+      "awk-fields",
+      "field-separator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cricket story and tests; the classic idea of splitting records into fields.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line for each player: `name:r1:r2:...:rk` with at least one innings.",
+  "output_format": "One line `name|innings|last` for each input line.",
+  "constraints": "- `1 ≤ lines ≤ 3000`\n- `1 ≤ k ≤ 40`\n- `0 ≤ runs ≤ 300`\n- A name has letters and single spaces, at most `20` characters.",
+  "constraints_structured": [
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-last-is-third.sh"
+      },
+      "expect": "WA",
+      "why": "It takes the third field as the last innings, which holds only for players with two innings."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-spaces-split-names.sh"
+      },
+      "expect": "WA",
+      "why": "It turns colons into spaces and lets awk split on blanks, so a name of two words becomes two fields."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-first-innings.sh"
+      },
+      "expect": "WA",
+      "why": "It prints the second field, the first innings, instead of the last one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "Aman:12:30\nBina:7:0\n",
+          "expected": "Aman|2|30\nBina|2|0\n",
+          "explanation": "Each player has two innings, and the last values are 30 and 0."
+        },
+        {
+          "input": "Ravi Kumar:4:18:55\nZoya:61\n",
+          "expected": "Ravi Kumar|3|55\nZoya|1|61\n",
+          "explanation": "The name with a space stays one field; Zoya has a single innings."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "A:0\n",
+          "note": "one player, one innings"
+        },
+        {
+          "input": "Om:1:2\n",
+          "note": "one player, two innings"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Kiran:1:2:3:4:5:6:7:8:9:10:11:12:13:14:15:16:17:18:19:20:21:22:23:24:25:26:27:28:29:30:31:32:33:34:35:36:37:38:39:300\n",
+          "note": "forty innings"
+        },
+        {
+          "input": "Abcdefghij Klmnopqrs:300:0\n",
+          "note": "longest name"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Ali:0:0:0\nBo:0\n",
+          "note": "all zeros"
+        },
+        {
+          "input": "Sam:1\nSam:2:3\n",
+          "note": "same name twice keeps both lines"
+        },
+        {
+          "input": "Mohan Lal Verma:10:20:30:40\n",
+          "note": "three word names"
+        },
+        {
+          "input": "Asha:9\nRavi Teja:8\n",
+          "note": "single innings for all"
+        },
+        {
+          "input": "Nia:5:5:5:5\n",
+          "note": "repeated equal scores"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Vik Roy:200:199:0\n",
+          "note": "last innings zero after big scores"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small"
+        ],
+        [
+          2,
+          "small"
+        ],
+        [
+          3,
+          "small"
+        ],
+        [
+          4,
+          "small"
+        ],
+        [
+          5,
+          "one"
+        ],
+        [
+          6,
+          "one"
+        ],
+        [
+          7,
+          "two"
+        ],
+        [
+          8,
+          "two"
+        ],
+        [
+          9,
+          "spaces"
+        ],
+        [
+          10,
+          "spaces"
+        ],
+        [
+          11,
+          "small"
+        ],
+        [
+          12,
+          "small"
+        ],
+        [
+          13,
+          "small"
+        ],
+        [
+          14,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          15,
+          "big"
+        ],
+        [
+          16,
+          "big"
+        ],
+        [
+          17,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          18,
+          "spaces"
+        ],
+        [
+          19,
+          "one"
+        ],
+        [
+          20,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which tool cuts each line into fields, and how do you tell it what separates them?",
+    "With `-F:` the name is the first field and `NF` tells how many fields there are.",
+    "The innings are `NF - 1`, the last one is `$NF`, and `OFS` puts `|` between printed values."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total characters)",
+      "space": "O(1)",
+      "summary": "Read each line in a shell loop, split it by hand and count the parts; correct but slow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total characters)",
+      "space": "O(1)",
+      "summary": "One awk pass with the colon as field separator prints the name, `NF - 1` and `$NF`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you print the first and the last field of colon separated lines?",
+    "back": "`awk -F: -v OFS='|' '{ print $1, NF - 1, $NF }'`. `NF` counts the fields and `$NF` is the last."
+  },
+  "related": [
+    "sh-over-by-over-run-sheet",
+    "sh-strike-rate-honour-board"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Colon wali lines se innings card",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Har player ki ek line: `name:r1:r2:...:rk`, kam se kam ek innings ke saath.",
+      "output_format": "Har input line ke liye ek line `name|innings|last`.",
+      "constraints": "- `1 ≤ lines ≤ 3000`\n- `1 ≤ k ≤ 40`\n- `0 ≤ runs ≤ 300`\n- Naam mein letters aur single spaces hote hain, zyada se zyada `20` characters.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai."
+      },
+      "hints": [
+        "Kaunsa tool har line ko fields mein kaatta hai, aur usse separator kaise batate hain?",
+        "`-F:` ke saath naam pehla field hai aur `NF` batata hai kitne fields hain.",
+        "Innings `NF - 1` hain, aakhri wali `$NF` hai, aur `OFS` print ki values ke beech `|` rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Shell loop mein har line padho, haath se todo aur tukde gino; sahi hai par slow."
+        },
+        {
+          "name": "optimal",
+          "summary": "Colon ko field separator banakar ek awk pass naam, `NF - 1` aur `$NF` print karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har player ki do innings hain, aur aakhri values 30 aur 0 hain."
+            },
+            {
+              "explanation": "Space wala naam ek hi field rehta hai; Zoya ki sirf ek innings hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Colon se judi lines ka pehla aur aakhri field kaise print karte hain?",
+        "back": "`awk -F: -v OFS='|' '{ print $1, NF - 1, $NF }'`. `NF` fields ginta hai aur `$NF` aakhri field hai."
+      }
+    }
+  }
+}
