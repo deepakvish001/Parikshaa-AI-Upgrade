@@ -1,0 +1,232 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-certificate-roll-batch-rank",
+  "version": 1,
+  "title": "Certificate list with batch ranks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "aggregation",
+      "window-functions",
+      "subqueries"
+    ],
+    "patterns": [
+      "relational-division",
+      "ranking"
+    ],
+    "extra": [
+      "rank",
+      "null",
+      "deadline"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Interview and top level",
+      "position": 6
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A learning app gives a certificate to every student who clears **all** the required modules in time, and ranks the certificate holders inside their batch.\n\n**Table** `students`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `student_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | may repeat |\n| `batch` | TEXT, not null | |\n\n**Table** `required_modules`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `module_id` | INTEGER, primary key | |\n| `title` | TEXT, not null | |\n| `pass_mark` | INTEGER, not null | |\n| `deadline` | TEXT, not null | ISO date, the last day that counts |\n\n**Table** `attempts`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `attempt_id` | INTEGER, primary key | |\n| `student_id` | INTEGER, not null | |\n| `module_id` | INTEGER, not null | may be a module that is not required |\n| `attempted_on` | TEXT, not null | ISO date |\n| `score` | INTEGER | NULL means not graded |\n\n**Rules**\n\n- An attempt **counts** only if its module is required, `score` is not NULL and `attempted_on` is on or before that module's `deadline`.\n- A module is **cleared** if some counted attempt has `score` >= `pass_mark`.\n- A student gets the certificate only if every required module is cleared. If there are no required modules, nobody gets it.\n- `total_score` is the sum, over the required modules, of the student's **best** counted score.\n- `completed_on` is the day the last module was first cleared: take the first clearing date of each module, then the latest of those.\n\n**Task:** return `batch`, `rank_in_batch`, `student_id`, `name`, `total_score`, `completed_on` for certificate holders only. Inside a batch, a higher `total_score` ranks first; on equal totals the earlier `completed_on` ranks first. Students equal on both share a rank and the following ranks are skipped (1, 1, 3). Sort by `batch`, `rank_in_batch`, `student_id`.",
+  "schema_sql": "CREATE TABLE students (\n  student_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  batch TEXT NOT NULL\n);\nCREATE TABLE required_modules (\n  module_id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  pass_mark INTEGER NOT NULL,\n  deadline TEXT NOT NULL\n);\nCREATE TABLE attempts (\n  attempt_id INTEGER PRIMARY KEY,\n  student_id INTEGER NOT NULL,\n  module_id INTEGER NOT NULL,\n  attempted_on TEXT NOT NULL,\n  score INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Aarav', 'morning'), (2, 'Bhavna', 'morning'), (3, 'Chirag', 'morning'), (4, 'Divya', 'evening'), (5, 'Eshan', 'evening');\nINSERT INTO required_modules VALUES (10, 'SQL Basics', 40, '2026-11-30'), (20, 'Joins', 50, '2026-11-30');\nINSERT INTO attempts VALUES (1, 1, 10, '2026-11-02', 80), (2, 1, 20, '2026-11-05', 70), (3, 2, 10, '2026-11-03', 90), (4, 2, 20, '2026-11-09', 45), (5, 3, 10, '2026-11-04', 95), (6, 3, 20, '2026-12-02', 90), (7, 4, 10, '2026-11-10', 60), (8, 4, 20, '2026-11-12', 65), (9, 5, 10, '2026-11-01', 70), (10, 5, 20, '2026-11-08', 80);",
+      "explanation": "Aarav clears both (total 150). Bhavna scores 45 on Joins, below 50. Chirag cleared Joins after the deadline. In the evening batch Eshan (150) ranks above Divya (125)."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Aarav', 'morning'), (2, 'Bhavna', 'morning');\nINSERT INTO required_modules VALUES (10, 'SQL Basics', 40, '2026-11-30'), (20, 'Joins', 50, '2026-11-30');\nINSERT INTO attempts VALUES (1, 1, 10, '2026-11-02', 30), (2, 1, 10, '2026-11-06', 55), (3, 1, 20, '2026-11-07', 50), (4, 2, 10, '2026-11-03', 75), (5, 2, 20, '2026-11-08', NULL);",
+      "explanation": "Aarav fails SQL Basics once and then clears it, so his best is 55 and he finishes on 7 November. Bhavna's Joins attempt is not graded."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "ungraded",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Aarav', 'morning'), (2, 'Bhavna', 'morning'), (3, 'Chirag', 'morning'), (4, 'Divya', 'evening'), (5, 'Eshan', 'evening');\nINSERT INTO required_modules VALUES (10, 'SQL Basics', 40, '2026-11-30'), (20, 'Joins', 50, '2026-11-30');\nINSERT INTO attempts VALUES (1, 1, 10, '2026-11-02', NULL), (2, 1, 20, '2026-11-05', 70), (3, 2, 10, '2026-11-03', NULL), (4, 2, 10, '2026-11-04', 40), (5, 2, 20, '2026-11-09', 50), (6, 2, 20, '2026-11-10', NULL), (7, 3, 10, '2026-11-04', NULL), (8, 3, 20, '2026-11-04', NULL);"
+    },
+    {
+      "id": "tied-toppers",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Aarav', 'morning'), (2, 'Bhavna', 'morning'), (3, 'Chirag', 'morning'), (4, 'Divya', 'evening'), (5, 'Eshan', 'evening');\nINSERT INTO required_modules VALUES (10, 'SQL Basics', 40, '2026-11-30'), (20, 'Joins', 50, '2026-11-30');\nINSERT INTO attempts VALUES (1, 1, 10, '2026-11-02', 80), (2, 1, 20, '2026-11-05', 70), (3, 2, 10, '2026-11-05', 90), (4, 2, 20, '2026-11-03', 60), (5, 3, 10, '2026-11-01', 60), (6, 3, 20, '2026-11-02', 50), (7, 4, 10, '2026-11-02', 70), (8, 4, 20, '2026-11-04', 70), (9, 5, 10, '2026-11-02', 60), (10, 5, 20, '2026-11-09', 80);"
+    },
+    {
+      "id": "many-retakes",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Aarav', 'morning'), (2, 'Bhavna', 'morning'), (3, 'Chirag', 'morning'), (4, 'Divya', 'evening'), (5, 'Eshan', 'evening');\nINSERT INTO required_modules VALUES (10, 'SQL Basics', 40, '2026-11-30'), (20, 'Joins', 50, '2026-11-30');\nINSERT INTO attempts VALUES (1, 1, 10, '2026-11-02', 80), (2, 1, 10, '2026-11-09', 85), (3, 1, 10, '2026-11-20', 99), (4, 2, 10, '2026-11-03', 70), (5, 2, 20, '2026-11-04', 70), (6, 2, 20, '2026-11-25', 90), (7, 3, 10, '2026-11-04', 65), (8, 3, 20, '2026-11-05', 55), (9, 3, 20, '2026-11-05', 55);"
+    },
+    {
+      "id": "no-required-modules",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Aarav', 'morning'), (2, 'Bhavna', 'morning'), (3, 'Chirag', 'morning'), (4, 'Divya', 'evening'), (5, 'Eshan', 'evening');\nINSERT INTO attempts VALUES (1, 1, 10, '2026-11-02', 80), (2, 2, 20, '2026-11-05', 90);"
+    },
+    {
+      "id": "on-the-deadline",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Aarav', 'morning'), (2, 'Bhavna', 'morning'), (3, 'Chirag', 'morning'), (4, 'Divya', 'evening'), (5, 'Eshan', 'evening');\nINSERT INTO required_modules VALUES (10, 'SQL Basics', 40, '2026-11-30'), (20, 'Joins', 50, '2026-11-30');\nINSERT INTO attempts VALUES (1, 1, 10, '2026-11-30', 40), (2, 1, 20, '2026-11-30', 50), (3, 2, 10, '2026-11-30', 80), (4, 2, 20, '2026-12-01', 80), (5, 3, 10, '2026-11-29', 80), (6, 3, 20, '2026-11-29', 80);"
+    },
+    {
+      "id": "extra-module",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Aarav', 'morning'), (2, 'Bhavna', 'morning'), (3, 'Chirag', 'morning'), (4, 'Divya', 'evening'), (5, 'Eshan', 'evening');\nINSERT INTO required_modules VALUES (10, 'SQL Basics', 40, '2026-11-30'), (20, 'Joins', 50, '2026-11-30');\nINSERT INTO attempts VALUES (1, 1, 10, '2026-11-02', 80), (2, 1, 99, '2026-11-05', 100), (3, 2, 10, '2026-11-03', 70), (4, 2, 20, '2026-11-04', 70), (5, 2, 99, '2026-11-05', 100), (6, 3, 20, '2026-11-05', 90);"
+    },
+    {
+      "id": "later-improvement",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Aarav', 'morning'), (2, 'Bhavna', 'morning'), (3, 'Chirag', 'morning'), (4, 'Divya', 'evening'), (5, 'Eshan', 'evening');\nINSERT INTO required_modules VALUES (10, 'SQL Basics', 40, '2026-11-30'), (20, 'Joins', 50, '2026-11-30');\nINSERT INTO attempts VALUES (1, 1, 10, '2026-11-02', 60), (2, 1, 20, '2026-11-05', 60), (3, 1, 10, '2026-11-28', 80), (4, 2, 10, '2026-11-03', 80), (5, 2, 20, '2026-11-10', 60);"
+    },
+    {
+      "id": "leap-deadlines",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Aarav', 'morning'), (2, 'Bhavna', 'morning'), (3, 'Chirag', 'morning'), (4, 'Divya', 'evening'), (5, 'Eshan', 'evening');\nINSERT INTO required_modules VALUES (10, 'SQL Basics', 0, '2028-02-29'), (20, 'Joins', 50, '2028-03-01');\nINSERT INTO attempts VALUES (1, 1, 10, '2028-02-29', 0), (2, 1, 20, '2028-03-01', 50), (3, 2, 10, '2028-03-01', 90), (4, 2, 20, '2028-02-28', 90), (5, 4, 10, '2028-02-01', 0), (6, 4, 20, '2028-02-02', 49);"
+    },
+    {
+      "id": "nobody-qualifies",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Aarav', 'morning'), (2, 'Bhavna', 'morning'), (3, 'Chirag', 'morning'), (4, 'Divya', 'evening'), (5, 'Eshan', 'evening');\nINSERT INTO required_modules VALUES (10, 'SQL Basics', 40, '2026-11-30'), (20, 'Joins', 50, '2026-11-30');\nINSERT INTO attempts VALUES (1, 1, 10, '2026-11-02', 80), (2, 2, 20, '2026-11-05', 90), (3, 3, 10, '2026-11-05', 39), (4, 3, 20, '2026-11-05', 90);"
+    },
+    {
+      "id": "bulk-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 300"
+      }
+    },
+    {
+      "id": "bulk-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 900"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-not-exists.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-counts-attempts.sql"
+      },
+      "why": "Counts passing attempts instead of cleared modules, so two passes in one module replace a module never passed."
+    },
+    {
+      "src": {
+        "$file": "wrong-strict-deadline.sql"
+      },
+      "why": "Uses < on the deadline and drops attempts made on the last day."
+    },
+    {
+      "src": {
+        "$file": "wrong-dense-rank.sql"
+      },
+      "why": "DENSE_RANK does not skip ranks after a tie."
+    },
+    {
+      "src": {
+        "$file": "wrong-latest-pass.sql"
+      },
+      "why": "Takes the latest passing attempt as the clearing date, so a later improvement pushes the student down."
+    }
+  ],
+  "starter": "-- batch, rank_in_batch, student_id, name, total_score, completed_on\n-- Sorted by batch, rank_in_batch, student_id.\nSELECT batch, 1 AS rank_in_batch, student_id, name, 0 AS total_score, NULL AS completed_on\nFROM students\nORDER BY batch, student_id;",
+  "hints": [
+    "First decide which attempts count at all: required module, graded, not after the deadline.",
+    "Make one row per student and module with `MAX(score)` and the first date on which `score` >= `pass_mark`. Then group by student and compare the number of cleared modules with the number of required ones.",
+    "Use `HAVING COUNT(cleared_on) = (SELECT COUNT(*) FROM required_modules)`, then `RANK()` partitioned by `batch`, ordered by total descending and `completed_on` ascending."
+  ],
+  "approaches": [
+    {
+      "name": "Layered grouping + RANK",
+      "summary": "Filter counted attempts, group to one row per student and module, group again per student, then rank."
+    },
+    {
+      "name": "Double NOT EXISTS + counting rank",
+      "summary": "Keep students with no uncleared required module, and compute the rank as one more than the number of better students in the batch."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 230
+  },
+  "revision_card": {
+    "front": "How do you test \"cleared ALL required modules\" when retakes exist?",
+    "back": "Reduce to one row per student and module first, then compare the count of cleared modules with the count of required ones (or use double NOT EXISTS)."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Certificate list aur batch rank",
+      "stem": "Ek learning app har us student ko certificate deta hai jo **saare** required modules time par clear kare, aur certificate walon ko unke batch ke andar rank karta hai.\n\n**Table** `students`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `student_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | repeat ho sakta hai |\n| `batch` | TEXT, not null | |\n\n**Table** `required_modules`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `module_id` | INTEGER, primary key | |\n| `title` | TEXT, not null | |\n| `pass_mark` | INTEGER, not null | |\n| `deadline` | TEXT, not null | ISO date, aakhri din jo gina jata hai |\n\n**Table** `attempts`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `attempt_id` | INTEGER, primary key | |\n| `student_id` | INTEGER, not null | |\n| `module_id` | INTEGER, not null | aisa module bhi ho sakta hai jo required nahi |\n| `attempted_on` | TEXT, not null | ISO date |\n| `score` | INTEGER | NULL matlab abhi grade nahi hua |\n\n**Niyam**\n\n- Attempt tabhi **gina jata hai** jab uska module required ho, `score` NULL na ho aur `attempted_on` us module ki `deadline` ko ya usse pehle ho.\n- Module **clear** hai agar kisi gine hue attempt mein `score` >= `pass_mark` ho.\n- Certificate tabhi milta hai jab har required module clear ho. Agar koi required module hi nahi, to kisi ko nahi milta.\n- `total_score` required modules par student ke **best** gine hue score ka jod hai.\n- `completed_on` wo din hai jab aakhri module pehli baar clear hua: har module ki pehli clear date lo, phir unme sabse baad wali.\n\n**Kaam:** sirf certificate walon ke liye `batch`, `rank_in_batch`, `student_id`, `name`, `total_score`, `completed_on` do. Batch ke andar zyada `total_score` pehle; total barabar ho to jaldi wala `completed_on` pehle. Dono barabar hon to rank same, aur agle rank skip hote hain (1, 1, 3). Sort `batch`, `rank_in_batch`, `student_id` se.",
+      "hints": [
+        "Pehle tay karo ki kaun se attempts gine jayenge: required module, graded, deadline ke baad nahi.",
+        "Har student aur module ki ek row banao: `MAX(score)` aur pehli date jab `score` >= `pass_mark` hua. Phir student par group karke clear modules ki ginti ko required modules ki ginti se milao.",
+        "`HAVING COUNT(cleared_on) = (SELECT COUNT(*) FROM required_modules)` lagao, phir `batch` par partition karke `RANK()`: total descending aur `completed_on` ascending."
+      ],
+      "approaches": [
+        {
+          "name": "Layered grouping + RANK",
+          "summary": "Gine jane wale attempts filter karo, student aur module par ek row banao, phir student par group karke rank do."
+        },
+        {
+          "name": "Double NOT EXISTS + counting rank",
+          "summary": "Un students ko rakho jinka koi required module baaki nahi, aur rank ko batch ke behtar students ki ginti se ek zyada nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Retakes ke saath \"SAARE required modules clear\" kaise jaanchte hain?",
+        "back": "Pehle har student aur module ki ek row banao, phir clear modules ki ginti ko required ginti se milao (ya double NOT EXISTS)."
+      }
+    }
+  }
+}
