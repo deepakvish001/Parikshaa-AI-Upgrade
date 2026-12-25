@@ -391,6 +391,13 @@ const readCurriculum = (name) => JSON.parse(readFileSync(join(ROOT, "docs", "con
  * its slots, the first set's of every test and then the retakes'.
  */
 export function pool(name, data = readCurriculum("checkpoints.json")) {
+  const company = /^mocks-([a-z0-9-]+)$/.exec(name)?.[1];
+  if (company !== undefined) {
+    // A company's practice assessments (company-mocks.json): reserved, one set each.
+    const c = readCurriculum("company-mocks.json").companies.find((x) => x.slug === company) ?? bad(`no company ${company} in company-mocks.json`);
+    const slots = c.tests.flatMap((test) => test.slots.map((slot) => ({ ...slot, set: 0, test: test.id })));
+    return { chapter: company, name, kind: "mocks", stage: "COMPANIES", reserved: true, hard: true, tests: c.tests, slots, company: c, sets: Object.fromEntries(c.tests.map((t) => [t.id, 1])) };
+  }
   const [, kind, id] = /^(checkpoints|contests)-(s\d+)$/.exec(name) ?? [];
   if (kind === undefined) return null;
   const stage = id.toUpperCase();
@@ -454,19 +461,22 @@ export function relatedOf(chapters, level) {
 /** What a writer of a stage's reserved problems needs: each slot, and what the stage teaches with problems to name in `related`. */
 export function poolCard(name) {
   const p = pool(name);
-  const level = readCurriculum("dsa-cp.json").levels.find((l) => l.id === p.stage);
-  const taught = level.modules.flatMap((m) =>
+  // A company's mock may test any chapter of the job path.
+  const levels = readCurriculum("dsa-cp.json").levels.filter((l) => (p.company === undefined ? l.id === p.stage : ["S4", "S5", "S6", "S7", "S8"].includes(l.id)));
+  const taught = levels.flatMap((level) => level.modules.flatMap((m) =>
     m.chapters.map((c) => {
+      if (p.company !== undefined) return `  ${c.slug}`;
       const dir = join(ROOT, "content", "launch", p.stage, c.slug, "problems");
       const slugs = existsSync(dir) ? readdirSync(dir).sort() : [];
       return `  ${c.slug}${slugs.length > 0 ? `: ${slugs.slice(0, 6).join(", ")}` : ` (${c.title})`}`;
     }),
-  );
+  ));
   const rows = p.slots.map((s, i) => {
     const t = p.tests.find((x) => x.id === s.test);
     return `  n ${i + 1}: ${s.level}, rating ${s.rating} · ${t.title}${s.set > 0 ? " (retake)" : ""} · ${s.note}`;
   });
-  return [`RESERVED PROBLEMS of stage ${p.stage}: ${p.slots.length}, for its ${p.kind === "contests" ? "practice contests" : "timed tests"}. Never seen before.`, "slots:", ...rows, "chapters of the stage (for `chapters:` and `related:`):", ...taught].join("\n");
+  const what = p.company === undefined ? `RESERVED PROBLEMS of stage ${p.stage}: ${p.slots.length}, for its ${p.kind === "contests" ? "practice contests" : "timed tests"}. Never seen before.` : `RESERVED PROBLEMS for ${p.company.name}-style mocks: ${p.slots.length}. The round, as it is widely described: ${p.company.about}.`;
+  return [what, "slots:", ...rows, "chapters of the stage (for `chapters:` and `related:`):", ...taught].join("\n");
 }
 
 /** The stage's tests as its manifest keeps them; `slugs` has the slug at each slot's number. */
