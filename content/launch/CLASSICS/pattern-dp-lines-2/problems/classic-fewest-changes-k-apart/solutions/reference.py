@@ -8,11 +8,7 @@ def fewest_changes(k, a):
         ends = []
         for x in a[route::k]:
             i = bisect_right(ends, x)
-            if i == len(ends):
-                ends.append(x)
-            else:
-                ends[i] = x
-            last = i  # viz: place
+            ends[i:i + 1] = [x]  # viz: place
         changes += len(a[route::k]) - len(ends)
     return changes
 
