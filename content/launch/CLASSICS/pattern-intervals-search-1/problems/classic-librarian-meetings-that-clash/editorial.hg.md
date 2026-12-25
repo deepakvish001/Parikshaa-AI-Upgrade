@@ -4,16 +4,16 @@
 
 ```text
 Input   Output
-6       5 6
-30 45
-10 20
-70 90
-20 30
-50 60
+6       4 5
+10 18
+20 28
+31 40
+45 60
 55 65
+2 8
 ```
 
-Kram hai meetings 2, 4, 1, 5, 6, 3. Pehli teen padosi jodiyan sirf chhooti hain ya beech me gap hai. Meeting 6 55 par shuru hoti hai jabki meeting 5 60 tak chalti hai.
+Kram hai meetings 6, 1, 2, 3, 4, 5. Pehli teen padosi jodiyon ke beech gap hai. Meeting 5 55 par shuru hoti hai jabki meeting 4 60 tak chalti hai.
 
 ## Samasya samjho
 

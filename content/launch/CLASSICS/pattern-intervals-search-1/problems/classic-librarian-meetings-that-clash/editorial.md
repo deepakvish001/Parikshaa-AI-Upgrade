@@ -4,16 +4,16 @@
 
 ```text
 Input   Output
-6       5 6
-30 45
-10 20
-70 90
-20 30
-50 60
+6       4 5
+10 18
+20 28
+31 40
+45 60
 55 65
+2 8
 ```
 
-The order is meetings 2, 4, 1, 5, 6, 3. The first three neighbour pairs only touch or leave a gap. Meeting 6 begins at 55 while meeting 5 runs till 60.
+The order is meetings 6, 1, 2, 3, 4, 5. The first three neighbour pairs leave a gap. Meeting 5 begins at 55 while meeting 4 runs till 60.
 
 ## Understand The Problem
 
