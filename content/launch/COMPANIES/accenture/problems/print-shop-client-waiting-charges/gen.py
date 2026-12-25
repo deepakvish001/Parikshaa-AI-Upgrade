@@ -5,6 +5,15 @@ A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().spli
 rng = random.Random(A[0])
 
 kind = A[1]
+if kind == "float":
+    # two clients whose minutes per rupee differ by 1/9900 near 20000: equal in 32-bit float
+    print(2, 60000, 0)
+    print(100, 99)
+    for c, total in ((1, 2000099), (2, 1980098)):
+        for j in range(30000):
+            print(c, total // 30000 + (j < total % 30000))
+    sys.exit()
+
 if kind in ("small", "equal", "nosetup"):
     n = rng.randint(1, A[2])
     m = rng.randint(n, max(n, A[3]))
@@ -18,7 +27,9 @@ if kind in ("small", "equal", "nosetup"):
 else:
     m = 6 * 10**4
     if kind == "singles":
-        n = m
+        n = m = 75000
+    elif kind == "float":
+        n = 2
     elif kind == "one":
         n = 1
     else:

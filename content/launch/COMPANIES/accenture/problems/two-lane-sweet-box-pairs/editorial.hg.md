@@ -19,7 +19,7 @@ Input   Output
 
 - Har quantity ka sirf remainder matter karta hai.
 - Ek hi gali ke do orders kabhi nahi ginte, chahe jod perfect ho.
-- Pairs karib 2.4 billion ho sakte hain, to answer 64 bit ka chahiye.
+- Pairs karib 4 billion ho sakte hain, to answer 64 bit ka chahiye.
 
 > **Note:** Remainder 0 ko doosra 0 chahiye, `k` nahi. `(k - r) % k` likhne se ye apne aap sambhal jaata hai.
 
@@ -33,7 +33,7 @@ Input   Output
 
 ### Brute force
 
-Har pair par dono niyam check karo. Ye simple aur sahi hai, par 70000 orders par karib 2.4 billion checks.
+Har pair par dono niyam check karo. Ye simple aur sahi hai, par 90000 orders par karib 4 billion checks.
 
 ### Optimal
 

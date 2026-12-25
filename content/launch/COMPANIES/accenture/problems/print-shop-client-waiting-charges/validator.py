@@ -32,13 +32,13 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n, m, s = ints(3, 0, 6 * 10**4)
-need(1 <= n <= m <= 6 * 10**4, "n or m out of range")
+n, m, s = ints(3, 0, 75000)
+need(1 <= n <= m <= 75000, "n or m out of range")
 need(s <= 100, "s out of range")
 ints(n, 1, 100)
 seen = set()
 for _ in range(m):
-    c, t = ints(2, 1, 6 * 10**4)
+    c, t = ints(2, 1, 75000)
     need(c <= n and t <= 100, "file out of range")
     seen.add(c)
 need(len(seen) == n, "a client has no file")

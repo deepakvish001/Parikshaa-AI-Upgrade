@@ -19,7 +19,7 @@ With boxes of 5, the remainders are 3, 2, 2, 3, 0 and 0. A 3 pairs with a 2, and
 
 - Only the remainder of each quantity matters.
 - Two orders of the same lane never count, even with a perfect sum.
-- There can be about 2.4 billion pairs, so the answer needs 64 bits.
+- There can be about 4 billion pairs, so the answer needs 64 bits.
 
 > **Note:** A remainder of 0 needs another 0, not `k`. Writing `(k - r) % k` handles it.
 
@@ -33,7 +33,7 @@ Take `k` = 4 with orders 1 (lane 1), 3 (lane 1) and 7 (lane 2). The order 7 has 
 
 ### Brute force
 
-Test every pair for both rules. That is simple and right, but about 2.4 billion tests for 70000 orders.
+Test every pair for both rules. That is simple and right, but about 4 billion tests for 90000 orders.
 
 ### Optimal
 
