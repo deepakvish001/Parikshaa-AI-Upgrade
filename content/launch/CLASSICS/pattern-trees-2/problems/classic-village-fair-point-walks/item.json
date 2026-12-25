@@ -1,0 +1,633 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "classic-village-fair-point-walks",
+  "version": 1,
+  "title": "Every walk with the exact score",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "trees",
+      "recursion"
+    ],
+    "patterns": [
+      "path-sum",
+      "dfs-undo"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a walking game at a village fair, with our own numbers and tests; listing the root-to-leaf paths of a given sum is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "interview-classics",
+      "module": "Trees and search trees",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `target`. The second line has `n` integers `val[1..n]`. Then `n` lines follow; line `i` has `left[i]` and `right[i]`, with `0` for no post. A child always has a larger number than its parent.",
+  "output_format": "First print `k`, the number of walks found. Then print `k` lines, one walk a line, as its points from post `1` downwards.",
+  "constraints": "- `1 ≤ n ≤ 5000`\n- `-1000 ≤ val[i] ≤ 1000`\n- `-10^7 ≤ target ≤ 10^7`\n- The lengths of all matching walks add up to at most `10^5`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "target",
+      "type": "int",
+      "min": -10000000,
+      "max": 10000000
+    },
+    {
+      "name": "val",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "left",
+      "type": "int",
+      "min": 0,
+      "max": 5000,
+      "note": "0 means no left post"
+    },
+    {
+      "name": "right",
+      "type": "int",
+      "min": 0,
+      "max": 5000,
+      "note": "0 means no right post"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no walk has the score target, print only 0.",
+    "multiple_answers": "Two walks with the same points are both listed, each in its own place."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-inside.py"
+      },
+      "expect": "WA",
+      "why": "Records a walk as soon as the points reach target, even at a post that still has a path further on."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cuts-when-over.cpp"
+      },
+      "expect": "WA",
+      "why": "Gives up a walk once the points pass target, though negative posts further down can bring the total back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-side-is-an-end.py"
+      },
+      "expect": "WA",
+      "why": "Treats every missing side as the end of a walk, so an end post is listed twice and a post with one path counts as an end."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 11\n5 4 6 2 7\n2 3\n4 5\n0 0\n0 0\n0 0\n",
+          "expected": "2\n5 4 2\n5 6\n",
+          "explanation": "There are three walks: 5 4 2 scores 11, 5 4 7 scores 16, and 5 6 scores 11. The first and the third match, and 5 4 2 goes left, so it comes first."
+        },
+        {
+          "input": "3 3\n3 5 6\n2 3\n0 0\n0 0\n",
+          "expected": "0\n",
+          "explanation": "Post 1 alone has 3 points, but it is not an end post. The two walks score 8 and 9, so nothing matches."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 -7\n-7\n0 0\n",
+          "note": "one post that matches"
+        },
+        {
+          "input": "1 0\n5\n0 0\n",
+          "note": "one post that does not match"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n4 0\n2 0\n0 0\n",
+          "note": "only a left side, so the top is not an end post"
+        },
+        {
+          "input": "3 0\n1 -1 -1\n2 3\n0 0\n0 0\n",
+          "note": "score zero with negative points"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n9 -3 -4\n2 0\n3 0\n0 0\n",
+          "note": "the total goes over the target and comes back"
+        },
+        {
+          "input": "4 5\n2 3 4 -4\n2 4\n3 0\n0 0\n0 0\n",
+          "note": "an inside post already reaches the target"
+        },
+        {
+          "input": "3 8\n5 3 3\n2 3\n0 0\n0 0\n",
+          "note": "two walks with the same points"
+        },
+        {
+          "input": "4 10\n1 2 3 4\n0 2\n0 3\n0 4\n0 0\n",
+          "note": "only right sides"
+        },
+        {
+          "input": "7 7\n1 2 2 3 4 4 9\n2 3\n4 5\n6 7\n0 0\n0 0\n0 0\n0 0\n",
+          "note": "a match in the middle of the left to right order"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 6\n2 2 2 2 2 2 2\n2 3\n4 5\n6 7\n0 0\n0 0\n0 0\n0 0\n",
+          "note": "every walk of a full tree matches"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "pos",
+          "random",
+          "leaf"
+        ],
+        [
+          2,
+          7,
+          "tiny",
+          "random",
+          "leaf"
+        ],
+        [
+          3,
+          9,
+          "tiny",
+          "deep",
+          "inner"
+        ],
+        [
+          4,
+          12,
+          "mixed",
+          "random",
+          "leaf"
+        ],
+        [
+          5,
+          12,
+          "mixed",
+          "deep",
+          "inner"
+        ],
+        [
+          6,
+          15,
+          "same",
+          "full",
+          "leaf"
+        ],
+        [
+          7,
+          10,
+          "tiny",
+          "chain",
+          "leaf"
+        ],
+        [
+          8,
+          11,
+          "tiny",
+          "comb",
+          "leaf"
+        ],
+        [
+          9,
+          8,
+          "pos",
+          "random",
+          "none"
+        ],
+        [
+          10,
+          20,
+          "tiny",
+          "random",
+          "leaf"
+        ],
+        [
+          11,
+          25,
+          "mixed",
+          "random",
+          "inner"
+        ],
+        [
+          12,
+          6,
+          "pos",
+          "random",
+          "inner"
+        ],
+        [
+          13,
+          30,
+          "tiny",
+          "full",
+          "leaf"
+        ],
+        [
+          14,
+          18,
+          "mixed",
+          "comb",
+          "leaf"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5000,
+          "big",
+          "random",
+          "leaf"
+        ],
+        [
+          22,
+          5000,
+          "tiny",
+          "full",
+          "leaf"
+        ],
+        [
+          23,
+          5000,
+          "mixed",
+          "deep",
+          "leaf"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5000,
+          "tiny",
+          "comb",
+          "inner"
+        ],
+        [
+          32,
+          5000,
+          "big",
+          "deep",
+          "leaf"
+        ],
+        [
+          33,
+          5000,
+          "same",
+          "full",
+          "leaf"
+        ],
+        [
+          34,
+          5000,
+          "top",
+          "chain",
+          "leaf"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A walk is fixed by its end post. Think about carrying the points collected so far while you go down.",
+    "Keep one list for the current walk: add a post when you step into it, and look at the total only at an end post.",
+    "After both sides of a post are done, remove it from the list. Save a copy of the list, not the list itself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · h), h is the longest walk",
+      "space": "O(n)",
+      "summary": "For every end post, climb up to post 1, add the points, and sort the matching walks by their left and right turns."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + s), s is the length of the output",
+      "space": "O(h)",
+      "summary": "One depth first walk keeps a single list and the points still needed; it copies the list at a matching end post and removes the post on the way back. An interviewer may next ask for paths that start anywhere, which needs counts of prefix sums."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "classic-village-fair-point-wal-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The walk goes down to post 2 and on to post 4, saves 5 4 2, tries post 5, then goes to post 3 and saves 5 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "post",
+          "need",
+          "path",
+          "found",
+          "val"
+        ],
+        "steps": {
+          "down": {
+            "caption": "Step into post {post} with {val[post]} points: still needed {need}.",
+            "focus": {
+              "layer": "val",
+              "at": "post"
+            }
+          },
+          "keep": {
+            "caption": "Post {post} is an end post and nothing is left to collect, so the walk is saved.",
+            "focus": {
+              "layer": "val",
+              "at": "post"
+            }
+          }
+        },
+        "end": {
+          "caption": "Both matching walks were saved, the left one first."
+        },
+        "view": [
+          {
+            "id": "val",
+            "layer": "array",
+            "label": "points of each post (index 0 is not used)",
+            "value": "val"
+          },
+          {
+            "id": "path",
+            "layer": "stack",
+            "label": "the current walk",
+            "value": "path"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "post",
+              "need"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you list every root-to-leaf path with a given sum?",
+    "back": "Go down with one list and the sum still needed; at a leaf with 0 left, save a copy; on return, pop the node."
+  },
+  "related": [
+    "classic-mess-dues-running-board",
+    "classic-railway-nearby-halt-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Theek utne score wale saare raaste",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `target` hain. Doosri line me `n` integers `val[1..n]` hain. Phir `n` lines aati hain; line `i` me `left[i]` aur `right[i]` hain, `0` matlab koi post nahi. Child ka number hamesha parent se bada hota hai.",
+      "output_format": "Pehle `k` print karo, yaani mili hui walks ki ginti. Phir `k` lines print karo, har line me ek walk ke points, post `1` se neeche tak.",
+      "constraints": "- `1 ≤ n ≤ 5000`\n- `-1000 ≤ val[i] ≤ 1000`\n- `-10^7 ≤ target ≤ 10^7`\n- Saari match hone wali walks ki lengths ka total zyada se zyada `10^5` hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi walk ka score target nahi hai, to sirf 0 print karo.",
+        "multiple_answers": "Ek jaise points wali do walks dono list hoti hain, apni apni jagah par."
+      },
+      "hints": [
+        "Walk apne end post se tay hoti hai. Neeche jaate waqt ab tak ke points saath le jaane ke baare me socho.",
+        "Abhi wali walk ke liye ek hi list rakho: post me kadam rakhte hi use jodo, aur total sirf end post par dekho.",
+        "Jab post ke dono taraf ka kaam ho jaaye, to use list se hata do. List khud nahi, uski copy save karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har end post se post 1 tak upar chadho, points jodo, aur match hone wali walks ko unke left-right mod se sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek depth first walk ek hi list aur baaki zaroori points rakhti hai; match wale end post par list copy karti hai aur laut te waqt post hata deti hai. Interviewer aage kahin se bhi shuru hone wale paths pooch sakta hai, jisme prefix sums ki ginti lagti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen walks hain: 5 4 2 ka score 11, 5 4 7 ka 16, aur 5 6 ka 11 hai. Pehli aur teesri match karti hain, aur 5 4 2 left jaati hai, isliye wo pehle aati hai."
+            },
+            {
+              "explanation": "Sirf post 1 ke 3 points hain, par wo end post nahi hai. Dono walks ka score 8 aur 9 hai, to kuch match nahi karta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "classic-village-fair-point-wal-run",
+          "alt": "Pehla sample. Walk post 2 aur phir post 4 tak jaati hai, 5 4 2 save karti hai, post 5 dekhti hai, phir post 3 par 5 6 save karti hai.",
+          "data": {
+            "steps": {
+              "down": {
+                "caption": "Post {post} me gaye, {val[post]} points: ab chahiye {need}."
+              },
+              "keep": {
+                "caption": "Post {post} end post hai aur kuch baaki nahi, to walk save hoti hai."
+              }
+            },
+            "end": {
+              "caption": "Dono match wali walks save hui, left wali pehle."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Diye gaye sum wale saare root-to-leaf paths kaise list karoge?",
+        "back": "Ek list aur baaki sum ke saath neeche jao; leaf par 0 bache to copy save karo; lautte waqt node pop karo."
+      }
+    }
+  }
+}
