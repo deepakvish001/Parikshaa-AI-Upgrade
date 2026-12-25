@@ -80,10 +80,13 @@ vector<long long> jamRecords(int n, const vector<long long>& score, const vector
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    int n, q;
-    cin >> n >> q;
+    int n, k, q;
+    cin >> n >> k >> q;
     vector<long long> score(n);
-    for (auto& s : score) cin >> s;
+    for (int i = 0; i < n; i++) {
+        if (i < k) cin >> score[i];
+        else score[i] = score[i - k];
+    }
     vector<vector<int>> events(q);
     for (auto& e : events) {
         int kind;

@@ -3,8 +3,8 @@
 #include <string.h>
 
 static int size;
-static long long total[1 << 16], low[1 << 16]; /* sum of the block, its lowest running total */
-static int fresh[1 << 16];                     /* lows of the right half not above the lowest of the left half */
+static long long total[1 << 17], low[1 << 17]; /* sum of the block, its lowest running total */
+static int fresh[1 << 17];                     /* lows of the right half not above the lowest of the left half */
 
 /* How many running totals of block x are at most bar and at most all earlier ones of the block. */
 static int lows(int x, long long bar) {
@@ -80,14 +80,23 @@ void empty_minutes(int n, const int* people, int m, int (*minutes)[3], int k, in
 }
 
 int main(void) {
-    int n, m, k;
-    if (scanf("%d %d %d", &n, &m, &k) != 3) return 0;
+    int n, w, d, c, h;
+    if (scanf("%d %d %d %d %d", &n, &w, &d, &c, &h) != 5) return 0;
+    int m = w * d, k = c * h;
     int* people = (int*)malloc(n * sizeof(int));
     for (int i = 0; i < n; i++) scanf("%d", &people[i]);
     int (*minutes)[3] = malloc(m * sizeof(*minutes));
     int (*questions)[3] = malloc(k * sizeof(*questions));
-    for (int j = 0; j < m; j++) scanf("%d %d %d", &minutes[j][0], &minutes[j][1], &minutes[j][2]);
-    for (int i = 0; i < k; i++) scanf("%d %d %d", &questions[i][0], &questions[i][1], &questions[i][2]);
+    for (int j = 0; j < w; j++) scanf("%d %d %d", &minutes[j][0], &minutes[j][1], &minutes[j][2]);
+    for (int j = w; j < m; j++) memcpy(minutes[j], minutes[j - w], sizeof(minutes[j]));
+    for (int i = 0; i < k; i++) {
+        if (i % h == 0) {
+            scanf("%d %d %d", &questions[i][0], &questions[i][1], &questions[i][2]);
+        } else {
+            memcpy(questions[i], questions[i - 1], sizeof(questions[i]));
+            questions[i][0]++;
+        }
+    }
     int* out = (int*)malloc(k * sizeof(int));
     empty_minutes(n, people, m, minutes, k, questions, out);
     for (int i = 0; i < k; i++) printf("%d\n", out[i]);

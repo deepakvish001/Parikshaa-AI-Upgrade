@@ -4,7 +4,7 @@
 
 ```text
 Input         Output
-4 6           4
+4 1 6         4
 60 80 60 40   2
 1 1 4 70      2
 3 1 4
@@ -33,7 +33,7 @@ Limits 20 90 90 50 lo. Cap 60 se 20 60 60 50 banta hai: 60, 50 se upar hai, orde
 
 ### Brute force
 
-Ek ek part badlo aur compare karo. Ye 40000 · 20000 = 800 million steps hain.
+Ek ek part badlo aur compare karo. Ye 400000 · 25000 = 10 billion steps hain.
 
 ### Optimal
 

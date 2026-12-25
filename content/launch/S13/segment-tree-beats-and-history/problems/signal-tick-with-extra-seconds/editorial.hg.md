@@ -4,7 +4,7 @@
 
 ```text
 Input         Output
-4 6           2
+4 4 6         2
 26 98 56 26   30
 3 1 4 0       15
 1 1 2 86      48
@@ -33,7 +33,7 @@ Cycles 7, 13, 25, 40 lo. Sabse lamba 40 hai, doosra 25, aur 7, 13, 25 ke differe
 
 ### Brute force
 
-Har sawaal ke liye range par gcd lo. Ye 40000 · 20000 = 800 million steps hain.
+Har sawaal ke liye range par gcd lo. Ye 500000 · 35000 = 17.5 billion steps hain.
 
 ### Optimal
 

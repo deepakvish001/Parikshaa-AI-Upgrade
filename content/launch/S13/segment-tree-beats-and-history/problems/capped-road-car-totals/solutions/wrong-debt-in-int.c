@@ -7,7 +7,7 @@ typedef struct {
     long long big_flow, big_debt, rest_flow, rest_debt;
 } Block;
 
-static Block b[1 << 17];
+static Block b[1 << 20];
 
 static void pull(int x) {
     const Block *p = &b[2 * x], *q = &b[2 * x + 1];
@@ -103,10 +103,14 @@ int car_totals(int n, const int* flow, int q, int (*events)[5], long long* out) 
 }
 
 int main(void) {
-    int n, q;
-    if (scanf("%d %d", &n, &q) != 2) return 0;
+    int k, g, q;
+    if (scanf("%d %d %d", &k, &g, &q) != 3) return 0;
+    int n = k * g;
     int* flow = (int*)malloc(n * sizeof(int));
-    for (int i = 0; i < n; i++) scanf("%d", &flow[i]);
+    for (int j = 0; j < k; j++) {
+        scanf("%d", &flow[j * g]);
+        for (int i = j * g + 1; i < (j + 1) * g; i++) flow[i] = flow[j * g];
+    }
     int (*events)[5] = calloc(q, sizeof(*events));
     for (int i = 0; i < q; i++) {
         scanf("%d %d %d %d", &events[i][0], &events[i][1], &events[i][2], &events[i][3]);

@@ -95,9 +95,9 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         In in = new In();
-        int n = in.nextInt(), q = in.nextInt();
+        int n = in.nextInt(), k = in.nextInt(), q = in.nextInt();
         int[] cycle = new int[n];
-        for (int i = 0; i < n; i++) cycle[i] = in.nextInt();
+        for (int i = 0; i < n; i++) cycle[i] = i < k ? in.nextInt() : cycle[i - k];
         int[][] orders = new int[q][];
         for (int i = 0; i < q; i++) {
             int kind = in.nextInt();

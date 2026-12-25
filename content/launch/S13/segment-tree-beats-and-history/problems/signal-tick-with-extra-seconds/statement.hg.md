@@ -1,5 +1,7 @@
 Bhopal ki ek lambi road par `n` traffic signals hain. Signal `i` har `c_i` second me dohrata hai. Ye uska **cycle** hai.
 
+Shuru ke cycles `k` lambai ke ek **pattern** me chalte hain: input sirf `c_1` se `c_k` deta hai, aur `i > k` ke liye `c_i = c_{i-k}` hai. Aapke function ke bahar ka code poori list pehle se bana deta hai.
+
 Control room signals ke ek group ko ek hi ghadi se chala sakta hai agar ghadi ka **tick** (seconds ka poora number) group ke har cycle ko divide karta ho. Tick jitna bada ho utna achha.
 
 `q` orders hain:

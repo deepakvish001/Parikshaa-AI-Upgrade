@@ -32,9 +32,11 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n, q = ints(2, 1)
-need(n <= 40000 and q <= 20000, "n or q is too large")
-ints(n, 0, 500000)
+k, g, q = ints(3, 1)
+n = k * g
+need(n <= 400000 and q <= 20000, "n or q is too large")
+need(k <= 5000, "k is too large")
+ints(k, 0, 50000)
 asked = grown = clock = 0
 for _ in range(q):
     e = ints()
@@ -48,6 +50,6 @@ for _ in range(q):
         grown += e[4]
     asked += e[0] == 3
 need(asked > 0, "no event of type 3")
-need(grown <= 500000, "the sum of all v is above 500000")
+need(grown <= 50000, "the sum of all v is above 50000")
 
 need(AT == len(DATA), "extra lines at the end")

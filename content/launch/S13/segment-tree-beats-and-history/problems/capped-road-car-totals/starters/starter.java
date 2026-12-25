@@ -11,7 +11,19 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         In in = new In();
-        // read the input, solve, print
+        int k = in.nextInt(), g = in.nextInt(), q = in.nextInt(), n = k * g;
+        int[] flow = new int[n];
+        for (int i = 0; i < n; i++) flow[i] = i % g == 0 ? in.nextInt() : flow[i - 1];
+        int[][] events = new int[q][];
+        for (int i = 0; i < q; i++) {
+            int kind = in.nextInt();
+            events[i] = new int[kind == 3 ? 4 : 5];
+            events[i][0] = kind;
+            for (int j = 1; j < events[i].length; j++) events[i][j] = in.nextInt();
+        }
+        StringBuilder sb = new StringBuilder();
+        for (long a : carTotals(n, flow, events)) sb.append(a).append('\n');
+        System.out.print(sb);
     }
 }
 

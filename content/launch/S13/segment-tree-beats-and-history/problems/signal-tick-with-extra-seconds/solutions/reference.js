@@ -74,12 +74,13 @@ function commonTicks(n, cycle, orders) {
   return out;
 }
 
-const [n, q] = data;
-let at = 2 + n;
+const [n, k, q] = data;
+const cycle = Array.from({ length: n }, (_, i) => data[3 + (i % k)]);
+let at = 3 + k;
 const orders = [];
 for (let i = 0; i < q; i++) {
   const size = data[at] === 2 ? 3 : 4;
   orders.push(data.slice(at, at + size));
   at += size;
 }
-console.log(commonTicks(n, data.slice(2, 2 + n), orders).join("\n"));
+console.log(commonTicks(n, cycle, orders).join("\n"));

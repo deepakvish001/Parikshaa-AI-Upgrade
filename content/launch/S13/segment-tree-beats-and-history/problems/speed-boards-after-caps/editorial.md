@@ -4,7 +4,7 @@
 
 ```text
 Input         Output
-4 6           4
+4 1 6         4
 60 80 60 40   2
 1 1 4 70      2
 3 1 4
@@ -33,7 +33,7 @@ Take limits 20 90 90 50. The cap 60 gives 20 60 60 50: 60 is above 50, the order
 
 ### Brute force
 
-Change and compare part by part. That is 40000 · 20000 = 800 million steps.
+Change and compare part by part. That is 400000 · 25000 = 10 billion steps.
 
 ### Optimal
 

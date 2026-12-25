@@ -37,15 +37,30 @@
   "statement": {
     "$file": "statement.md"
   },
-  "input_format": "The first line has two integers `n` and `q`. The second line has `n` integers `f_1, ..., f_n`. Each of the next `q` lines has one event: `1 t l r x`, `2 t l r v` or `3 t l r`. There is at least one event of type 3.",
+  "input_format": "The first line has three integers `k`, `g` and `q`. The second line has `k` integers `b_1, ..., b_k`: every stretch of locality `j` starts with the flow `b_j`. Each of the next `q` lines has one event: `1 t l r x`, `2 t l r v` or `3 t l r`. There is at least one event of type 3.",
   "output_format": "For each event of type 3, print the answer on its own line.",
-  "constraints": "- `1 ≤ n ≤ 4·10^4`\n- `1 ≤ q ≤ 2·10^4`\n- `0 ≤ f_i ≤ 5·10^5`\n- `0 ≤ t ≤ 10^5`, and the minutes never go down\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ x ≤ 10^6`\n- `1 ≤ v`, and the sum of all `v` in one test is at most `5·10^5`",
+  "constraints": "- `1 ≤ k ≤ 5000`, `1 ≤ g`\n- `n = k · g ≤ 4·10^5`\n- `1 ≤ q ≤ 2·10^4`\n- `0 ≤ b_j ≤ 5·10^4`\n- `0 ≤ t ≤ 10^5`, and the minutes never go down\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ x ≤ 10^6`\n- `1 ≤ v`, and the sum of all `v` in one test is at most `5·10^4`",
   "constraints_structured": [
     {
       "name": "n",
       "type": "int",
       "min": 1,
-      "max": 40000
+      "max": 400000,
+      "note": "k times g"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "how many localities"
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 400000,
+      "note": "stretches in one locality"
     },
     {
       "name": "q",
@@ -54,11 +69,11 @@
       "max": 20000
     },
     {
-      "name": "f_i",
+      "name": "b_j",
       "type": "int",
       "min": 0,
-      "max": 500000,
-      "note": "cars a minute at the start"
+      "max": 50000,
+      "note": "the first flow of every stretch in one locality"
     },
     {
       "name": "t",
@@ -78,8 +93,8 @@
       "name": "v",
       "type": "int",
       "min": 1,
-      "max": 500000,
-      "note": "the sum of all v is at most 500000"
+      "max": 50000,
+      "note": "the sum of all v is at most 50000"
     }
   ],
   "statement_rules": {
@@ -190,12 +205,12 @@
     },
     {
       "role": "wrong",
-      "lang": "python",
+      "lang": "cpp",
       "src": {
-        "$file": "solutions/wrong-counts-every-stretch.py"
+        "$file": "solutions/wrong-counts-every-stretch.cpp"
       },
       "expect": "TLE",
-      "why": "Moves the car count of every stretch forward at every event, which is about 800 million steps."
+      "why": "Moves the car count of every stretch forward at every event, which is about 8 billion steps."
     }
   ],
   "generators": [
@@ -219,14 +234,14 @@
       "hidden": false,
       "tests": [
         {
-          "input": "3 5\n4 9 1\n1 2 1 3 4\n3 4 1 3\n2 5 2 3 3\n3 7 2 2\n3 7 1 3\n",
+          "input": "3 1 5\n4 9 1\n1 2 1 3 4\n3 4 1 3\n2 5 2 3 3\n3 7 2 2\n3 7 1 3\n",
           "expected": "46\n44\n85\n",
           "explanation": "Until minute 2 all flows together give 14 cars a minute, then 4 + 4 + 1 = 9. By minute 4 that is 28 + 18 = 46. From minute 5 the flows are 4, 7 and 4. By minute 7 stretch 2 has seen 18 + 12 + 14 = 44 cars, and the whole road 28 + 27 + 30 = 85."
         },
         {
-          "input": "2 3\n10 6\n1 5 1 2 0\n2 8 2 2 1\n3 10 1 2\n",
-          "expected": "82\n",
-          "explanation": "The flows 10 and 6 run for 5 minutes, which gives 80 cars. Then nothing moves until minute 8. Stretch 2 gives 2 more cars by minute 10."
+          "input": "2 2 3\n10 6\n1 5 1 2 0\n2 8 2 2 1\n3 10 1 2\n",
+          "expected": "102\n",
+          "explanation": "Two localities of 2 stretches give the flows 10, 10, 6 and 6. Stretches 1 and 2 have flow 10 for 5 minutes, which gives 100 cars. Then nothing moves there until minute 8. Stretch 2 gives 2 more cars by minute 10."
         }
       ]
     },
@@ -235,11 +250,11 @@
       "hidden": true,
       "tests": [
         {
-          "input": "1 1\n5\n3 0 1 1\n",
+          "input": "1 1 1\n5\n3 0 1 1\n",
           "note": "one stretch, question at minute 0"
         },
         {
-          "input": "1 3\n9\n1 1 1 1 4\n2 3 1 1 2\n3 6 1 1\n",
+          "input": "1 1 3\n9\n1 1 1 1 4\n2 3 1 1 2\n3 6 1 1\n",
           "note": "one stretch: cap, rise, question"
         }
       ]
@@ -249,11 +264,11 @@
       "hidden": true,
       "tests": [
         {
-          "input": "2 5\n500000 500000\n2 0 1 2 500000\n3 100000 1 2\n1 100000 1 1 0\n3 100000 1 1\n3 100000 2 2\n",
+          "input": "2 1 5\n50000 50000\n2 0 1 2 50000\n3 100000 1 2\n1 100000 1 1 0\n3 100000 1 1\n3 100000 2 2\n",
           "note": "the largest flow capped at the last minute"
         },
         {
-          "input": "3 4\n0 3 7\n1 2 1 3 1000000\n1 3 1 3 0\n2 4 1 1 5\n3 9 1 3\n",
+          "input": "3 1 4\n0 3 7\n1 2 1 3 1000000\n1 3 1 3 0\n2 4 1 1 5\n3 9 1 3\n",
           "note": "a cap of 0 and a cap above everything"
         }
       ]
@@ -263,27 +278,27 @@
       "hidden": true,
       "tests": [
         {
-          "input": "4 5\n5 9 5 7\n1 1 1 4 7\n1 2 1 4 5\n1 3 1 4 4\n2 4 2 3 2\n3 6 1 4\n",
+          "input": "4 1 5\n5 9 5 7\n1 1 1 4 7\n1 2 1 4 5\n1 3 1 4 4\n2 4 2 3 2\n3 6 1 4\n",
           "note": "the cap equals the second largest flow"
         },
         {
-          "input": "3 5\n2 8 8\n1 4 1 3 5\n2 4 1 2 4\n1 4 2 3 6\n3 4 1 3\n3 4 2 2\n",
+          "input": "3 1 5\n2 8 8\n1 4 1 3 5\n2 4 1 2 4\n1 4 2 3 6\n3 4 1 3\n3 4 2 2\n",
           "note": "all events in the same minute"
         },
         {
-          "input": "4 6\n1 10 3 9\n1 2 1 4 8\n3 5 1 1\n3 5 2 2\n3 5 3 3\n3 5 4 4\n3 6 1 4\n",
+          "input": "4 1 6\n1 10 3 9\n1 2 1 4 8\n3 5 1 1\n3 5 2 2\n3 5 3 3\n3 5 4 4\n3 6 1 4\n",
           "note": "a cap on the whole road, then questions on single stretches"
         },
         {
-          "input": "4 6\n9 9 2 9\n1 3 1 4 8\n1 5 1 4 6\n2 7 1 4 1\n1 8 1 4 5\n3 10 3 4\n3 10 1 1\n",
+          "input": "4 1 6\n9 9 2 9\n1 3 1 4 8\n1 5 1 4 6\n2 7 1 4 1\n1 8 1 4 5\n3 10 3 4\n3 10 1 1\n",
           "note": "two caps wait at the top before anything goes down"
         },
         {
-          "input": "4 4\n9 9 2 3\n2 0 1 4 5\n1 0 1 4 9\n3 10 3 3\n3 10 1 4\n",
+          "input": "4 1 4\n9 9 2 3\n2 0 1 4 5\n1 0 1 4 9\n3 10 3 3\n3 10 1 4\n",
           "note": "a raise and a cap in minute 0 cancel for the largest flows only"
         },
         {
-          "input": "3 3\n0 0 0\n1 1 1 3 0\n2 5 1 3 1\n3 6 1 2\n",
+          "input": "3 1 3\n0 0 0\n1 1 1 3 0\n2 5 1 3 1\n3 6 1 2\n",
           "note": "flows that are all 0"
         }
       ]
@@ -293,7 +308,7 @@
       "hidden": true,
       "tests": [
         {
-          "input": "2 2\n0 0\n3 100000 1 2\n3 100000 2 2\n",
+          "input": "2 1 2\n0 0\n3 100000 1 2\n3 100000 2 2\n",
           "note": "no car at all"
         }
       ]
@@ -499,7 +514,7 @@
           25,
           30,
           80,
-          500000,
+          50000,
           100000,
           "any"
         ],
@@ -521,23 +536,23 @@
       "args": [
         [
           31,
-          40000,
+          400000,
           20000,
-          500000,
+          50000,
           100000,
           "any"
         ],
         [
           32,
-          32768,
+          131040,
           20000,
-          500000,
+          50000,
           100000,
           "any"
         ],
         [
           33,
-          40000,
+          400000,
           20000,
           50,
           100000,
@@ -545,25 +560,25 @@
         ],
         [
           34,
-          39999,
+          399920,
           20000,
-          500000,
+          50000,
           100000,
           "two"
         ],
         [
           35,
-          40000,
+          400000,
           20000,
-          500000,
+          50000,
           99999,
           "late"
         ],
         [
           36,
+          100000,
           20000,
-          20000,
-          500000,
+          50000,
           100000,
           "refill"
         ]
@@ -577,47 +592,47 @@
       "args": [
         [
           41,
-          40000,
+          400000,
           20000,
-          500000,
+          50000,
           100000,
           "wide"
         ],
         [
           42,
-          40000,
+          400000,
           20000,
-          500000,
+          50000,
           100000,
           "stairs"
         ],
         [
           43,
-          40000,
+          400000,
           20000,
-          500000,
+          50000,
           100000,
           "refill"
         ],
         [
           44,
-          40000,
+          400000,
           20000,
-          500000,
+          50000,
           100000,
           "equal"
         ],
         [
           45,
-          32769,
+          131120,
           20000,
-          500000,
+          50000,
           100000,
           "refill"
         ],
         [
           46,
-          40000,
+          400000,
           20000,
           300,
           100000,
@@ -627,7 +642,7 @@
           47,
           1,
           20000,
-          500000,
+          50000,
           100000,
           "any"
         ]
@@ -639,11 +654,11 @@
   },
   "limits": {
     "time_ms": {
-      "c": 3000,
-      "cpp": 3000,
-      "java": 6000,
-      "python": 9000,
-      "javascript": 6000
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
     },
     "memory_mb": 256
   },
@@ -762,9 +777,9 @@
       "statement": {
         "$file": "statement.hg.md"
       },
-      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` integers `f_1, ..., f_n` hain. Agli `q` lines me se har ek me ek event hai: `1 t l r x`, `2 t l r v` ya `3 t l r`. Type 3 ka kam se kam ek event hota hai.",
+      "input_format": "Pehli line me teen integers `k`, `g` aur `q` hain. Doosri line me `k` integers `b_1, ..., b_k` hain: locality `j` ka har stretch `b_j` flow se shuru hota hai. Agli `q` lines me se har ek me ek event hai: `1 t l r x`, `2 t l r v` ya `3 t l r`. Type 3 ka kam se kam ek event hota hai.",
       "output_format": "Type 3 ke har event ke liye jawab alag line me print karo.",
-      "constraints": "- `1 ≤ n ≤ 4·10^4`\n- `1 ≤ q ≤ 2·10^4`\n- `0 ≤ f_i ≤ 5·10^5`\n- `0 ≤ t ≤ 10^5`, aur minute kabhi ghatte nahi\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ x ≤ 10^6`\n- `1 ≤ v`, aur ek test ke saare `v` ka jod zyada se zyada `5·10^5` hai",
+      "constraints": "- `1 ≤ k ≤ 5000`, `1 ≤ g`\n- `n = k · g ≤ 4·10^5`\n- `1 ≤ q ≤ 2·10^4`\n- `0 ≤ b_j ≤ 5·10^4`\n- `0 ≤ t ≤ 10^5`, aur minute kabhi ghatte nahi\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ x ≤ 10^6`\n- `1 ≤ v`, aur ek test ke saare `v` ka jod zyada se zyada `5·10^4` hai",
       "statement_rules": {
         "output_when_empty": "Type 3 ka kam se kam ek event hamesha hota hai, isliye output kabhi khaali nahi hota."
       },
@@ -794,7 +809,7 @@
               "explanation": "Minute 2 tak saare flows milkar har minute 14 gaadiyan dete hain, phir 4 + 4 + 1 = 9. Minute 4 tak ye 28 + 18 = 46 hai. Minute 5 se flows 4, 7 aur 4 hain. Minute 7 tak stretch 2 se 18 + 12 + 14 = 44 gaadiyan guzri, aur poori road se 28 + 27 + 30 = 85."
             },
             {
-              "explanation": "Flow 10 aur 6, 5 minute chalte hain, to 80 gaadiyan. Phir minute 8 tak kuch nahi chalta. Stretch 2 minute 10 tak 2 gaadiyan aur deta hai."
+              "explanation": "2 stretches wali do localities se flows 10, 10, 6 aur 6 bante hain. Stretch 1 aur 2 par 5 minute tak flow 10 hai, to 100 gaadiyan. Phir minute 8 tak wahan kuch nahi chalta. Stretch 2 minute 10 tak 2 gaadiyan aur deta hai."
             }
           ]
         }

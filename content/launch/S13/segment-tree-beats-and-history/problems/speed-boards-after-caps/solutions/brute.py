@@ -3,9 +3,10 @@ import sys
 
 def main():
     data = sys.stdin.buffer.read().split()
-    n, q = int(data[0]), int(data[1])
-    limit = [int(x) for x in data[2:2 + n]]
-    at = 2 + n
+    k, g, q = int(data[0]), int(data[1]), int(data[2])
+    n = k * g
+    limit = [int(data[3 + i // g]) for i in range(n)]
+    at = 3 + k
     for _ in range(q):
         kind, l, r = int(data[at]), int(data[at + 1]) - 1, int(data[at + 2])
         at += 3

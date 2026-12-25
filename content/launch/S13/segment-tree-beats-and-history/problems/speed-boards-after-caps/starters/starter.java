@@ -11,7 +11,19 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         In in = new In();
-        // read the input, solve, print
+        int k = in.nextInt(), g = in.nextInt(), q = in.nextInt(), n = k * g;
+        long[] limit = new long[n];
+        for (int i = 0; i < n; i++) limit[i] = i % g == 0 ? in.nextLong() : limit[i - 1];
+        long[][] steps = new long[q][];
+        for (int i = 0; i < q; i++) {
+            int kind = in.nextInt();
+            steps[i] = new long[kind == 3 ? 3 : 4];
+            steps[i][0] = kind;
+            for (int j = 1; j < steps[i].length; j++) steps[i][j] = in.nextLong();
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int a : speedBoards(n, limit, steps)) sb.append(a).append('\n');
+        System.out.print(sb);
     }
 }
 

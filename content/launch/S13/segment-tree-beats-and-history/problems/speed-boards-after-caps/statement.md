@@ -1,5 +1,7 @@
 An expressway near Jaipur has `n` parts in a row. Part `i` has the speed limit `s_i`.
 
+The road is made of `k` sections with `g` parts each, one after another, so `n = k · g`. At the start all parts of one section have the same limit. The code around your function already builds the full list.
+
 A driver who enters at part `l` and leaves after part `r` sees a **board** at the start of part `l`. After that, a new board stands only where the limit changes, that is, at the start of a part whose limit differs from the part just before it. So limits `60 60 80 60` need 3 boards.
 
 The road office works in `q` steps:

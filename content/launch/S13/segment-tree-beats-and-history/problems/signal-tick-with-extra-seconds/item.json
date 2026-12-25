@@ -37,21 +37,28 @@
   "statement": {
     "$file": "statement.md"
   },
-  "input_format": "The first line has two integers `n` and `q`. The second line has `n` integers `c_1, ..., c_n`. Each of the next `q` lines has one order: `1 l r x`, `2 p c` or `3 l r d`. There is at least one order of type 3.",
+  "input_format": "The first line has three integers `n`, `k` and `q`. The second line has `k` integers `c_1, ..., c_k`. Each of the next `q` lines has one order: `1 l r x`, `2 p c` or `3 l r d`. There is at least one order of type 3.",
   "output_format": "For each order of type 3, print the largest tick on its own line.",
-  "constraints": "- `1 ≤ n ≤ 4·10^4`\n- `1 ≤ q ≤ 2·10^4`\n- `1 ≤ c_i, c, x ≤ 10^8`\n- `0 ≤ d ≤ 10^8`\n- `1 ≤ l ≤ r ≤ n`, `1 ≤ p ≤ n`",
+  "constraints": "- `1 ≤ n ≤ 5·10^5`\n- `1 ≤ k ≤ min(n, 5000)`\n- `1 ≤ q ≤ 3.5·10^4`\n- `1 ≤ c_i, c, x ≤ 10^8`\n- `0 ≤ d ≤ 10^8`\n- `1 ≤ l ≤ r ≤ n`, `1 ≤ p ≤ n`",
   "constraints_structured": [
     {
       "name": "n",
       "type": "int",
       "min": 1,
-      "max": 40000
+      "max": 500000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the length of the pattern, at most n"
     },
     {
       "name": "q",
       "type": "int",
       "min": 1,
-      "max": 20000
+      "max": 35000
     },
     {
       "name": "c_i",
@@ -184,12 +191,12 @@
     },
     {
       "role": "wrong",
-      "lang": "python",
+      "lang": "cpp",
       "src": {
-        "$file": "solutions/wrong-gcd-of-the-whole-range.py"
+        "$file": "solutions/wrong-gcd-of-the-whole-range.cpp"
       },
       "expect": "TLE",
-      "why": "Cuts and asks signal by signal, which is about 800 million steps with a gcd in half of them."
+      "why": "Cuts and asks signal by signal, which is about 17.5 billion steps with a gcd in half of them."
     }
   ],
   "generators": [
@@ -213,14 +220,14 @@
       "hidden": false,
       "tests": [
         {
-          "input": "4 6\n26 98 56 26\n3 1 4 0\n1 1 2 86\n3 1 4 4\n2 3 41\n3 1 3 4\n3 3 3 7\n",
+          "input": "4 4 6\n26 98 56 26\n3 1 4 0\n1 1 2 86\n3 1 4 4\n2 3 41\n3 1 3 4\n3 3 3 7\n",
           "expected": "2\n30\n15\n48\n",
           "explanation": "The gcd of 26, 98, 56, 26 is 2. After the cut the cycles are 26, 86, 56, 26, and with 4 more seconds 30, 90, 60, 30. Then signal 3 has the cycle 41, and 30, 90, 45 have the gcd 15. The last group is one signal: 41 + 7."
         },
         {
-          "input": "3 3\n9 14 9\n3 1 3 1\n1 2 3 9\n3 1 3 1\n",
+          "input": "3 2 3\n9 14\n3 1 3 1\n1 2 3 9\n3 1 3 1\n",
           "expected": "5\n10\n",
-          "explanation": "With 1 more second the cycles are 10, 15 and 10, so the tick is 5. The cut makes all cycles 9, and then the tick is 10."
+          "explanation": "The pattern `9 14` gives the cycles 9, 14 and 9. With 1 more second the cycles are 10, 15 and 10, so the tick is 5. The cut makes all cycles 9, and then the tick is 10."
         }
       ]
     },
@@ -229,11 +236,11 @@
       "hidden": true,
       "tests": [
         {
-          "input": "1 1\n7\n3 1 1 0\n",
+          "input": "1 1 1\n7\n3 1 1 0\n",
           "note": "one signal"
         },
         {
-          "input": "2 3\n12 18\n3 1 2 0\n1 1 2 12\n3 1 2 3\n",
+          "input": "2 2 3\n12 18\n3 1 2 0\n1 1 2 12\n3 1 2 3\n",
           "note": "two signals, a cut makes them equal"
         }
       ]
@@ -243,11 +250,11 @@
       "hidden": true,
       "tests": [
         {
-          "input": "2 3\n100000000 100000000\n3 1 2 100000000\n2 1 1\n3 1 2 100000000\n",
+          "input": "2 2 3\n100000000 100000000\n3 1 2 100000000\n2 1 1\n3 1 2 100000000\n",
           "note": "the largest numbers"
         },
         {
-          "input": "5 4\n6 10 14 18 22\n3 1 5 2\n1 5 5 2\n3 1 5 2\n3 5 5 0\n",
+          "input": "5 5 4\n6 10 14 18 22\n3 1 5 2\n1 5 5 2\n3 1 5 2\n3 5 5 0\n",
           "note": "five signals: the tree has unused leaves"
         }
       ]
@@ -257,23 +264,23 @@
       "hidden": true,
       "tests": [
         {
-          "input": "4 2\n8 20 14 20\n3 1 4 4\n3 1 4 1\n",
+          "input": "4 4 2\n8 20 14 20\n3 1 4 4\n3 1 4 1\n",
           "note": "equal longest cycles in both halves, different seconds"
         },
         {
-          "input": "4 4\n5 9 13 13\n1 1 4 9\n3 1 4 3\n1 1 4 7\n3 1 4 1\n",
+          "input": "4 4 4\n5 9 13 13\n1 1 4 9\n3 1 4 3\n1 1 4 7\n3 1 4 1\n",
           "note": "the cut equals the second longest cycle"
         },
         {
-          "input": "4 5\n30 30 30 30\n1 1 4 10\n2 1 25\n3 1 4 5\n3 2 2 0\n3 3 4 0\n",
+          "input": "4 4 5\n30 30 30 30\n1 1 4 10\n2 1 25\n3 1 4 5\n3 2 2 0\n3 3 4 0\n",
           "note": "a cut waits at the top, then one signal is replaced"
         },
         {
-          "input": "3 2\n1 1 1\n3 1 3 0\n3 2 2 0\n",
+          "input": "3 3 2\n1 1 1\n3 1 3 0\n3 2 2 0\n",
           "note": "d is 0 and all cycles are 1"
         },
         {
-          "input": "4 6\n4 6 8 10\n2 1 100\n3 1 4 0\n1 1 4 16\n3 1 4 0\n1 1 2 6\n3 1 4 0\n",
+          "input": "4 4 6\n4 6 8 10\n2 1 100\n3 1 4 0\n1 1 4 16\n3 1 4 0\n1 1 2 6\n3 1 4 0\n",
           "note": "a replaced signal becomes the longest, then is cut again"
         }
       ]
@@ -283,7 +290,7 @@
       "hidden": true,
       "tests": [
         {
-          "input": "1 1\n100000000\n3 1 1 100000000\n",
+          "input": "1 1 1\n100000000\n3 1 1 100000000\n",
           "note": "the largest possible answer"
         }
       ]
@@ -511,48 +518,48 @@
       "args": [
         [
           31,
-          40000,
-          20000,
+          500000,
+          35000,
           100000000,
           720720,
           "any"
         ],
         [
           32,
-          32768,
-          20000,
+          131072,
+          35000,
           100000000,
           6,
           "any"
         ],
         [
           33,
-          40000,
-          20000,
+          500000,
+          35000,
           100000000,
           5040,
           "refill"
         ],
         [
           34,
-          39999,
-          20000,
+          499999,
+          35000,
           100000000,
           1,
           "few"
         ],
         [
           35,
-          40000,
-          20000,
+          500000,
+          35000,
           100000000,
           99991,
           "equal"
         ],
         [
           36,
-          20000,
-          20000,
+          100000,
+          35000,
           100000000,
           1024,
           "few"
@@ -567,48 +574,48 @@
       "args": [
         [
           41,
-          40000,
-          20000,
+          500000,
+          35000,
           100000000,
           12,
           "stairs"
         ],
         [
           42,
-          40000,
-          20000,
+          500000,
+          35000,
           100000000,
           60,
           "wide"
         ],
         [
           43,
-          40000,
-          20000,
+          500000,
+          35000,
           100000000,
           30030,
           "wide"
         ],
         [
           44,
-          40000,
-          20000,
+          500000,
+          35000,
           100000000,
           2,
           "refill"
         ],
         [
           45,
-          32769,
-          20000,
+          131073,
+          35000,
           100000000,
           4096,
           "stairs"
         ],
         [
           46,
-          40000,
-          20000,
+          500000,
+          35000,
           1000,
           4,
           "stairs"
@@ -616,7 +623,7 @@
         [
           47,
           1,
-          20000,
+          35000,
           100000000,
           7,
           "any"
@@ -751,9 +758,9 @@
       "statement": {
         "$file": "statement.hg.md"
       },
-      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` integers `c_1, ..., c_n` hain. Agli `q` lines me se har ek me ek order hai: `1 l r x`, `2 p c` ya `3 l r d`. Type 3 ka kam se kam ek order hota hai.",
+      "input_format": "Pehli line me teen integers `n`, `k` aur `q` hain. Doosri line me `k` integers `c_1, ..., c_k` hain. Agli `q` lines me se har ek me ek order hai: `1 l r x`, `2 p c` ya `3 l r d`. Type 3 ka kam se kam ek order hota hai.",
       "output_format": "Type 3 ke har order ke liye sabse bada tick alag line me print karo.",
-      "constraints": "- `1 ≤ n ≤ 4·10^4`\n- `1 ≤ q ≤ 2·10^4`\n- `1 ≤ c_i, c, x ≤ 10^8`\n- `0 ≤ d ≤ 10^8`\n- `1 ≤ l ≤ r ≤ n`, `1 ≤ p ≤ n`",
+      "constraints": "- `1 ≤ n ≤ 5·10^5`\n- `1 ≤ k ≤ min(n, 5000)`\n- `1 ≤ q ≤ 3.5·10^4`\n- `1 ≤ c_i, c, x ≤ 10^8`\n- `0 ≤ d ≤ 10^8`\n- `1 ≤ l ≤ r ≤ n`, `1 ≤ p ≤ n`",
       "statement_rules": {
         "output_when_empty": "Type 3 ka kam se kam ek order hamesha hota hai, isliye output kabhi khaali nahi hota.",
         "ties": "Akela ek signal ho to jawab uska cycle plus d hai."
@@ -784,7 +791,7 @@
               "explanation": "26, 98, 56, 26 ka gcd 2 hai. Cut ke baad cycles 26, 86, 56, 26 hain, aur 4 second jodne par 30, 90, 60, 30. Phir signal 3 ka cycle 41 hai, aur 30, 90, 45 ka gcd 15 hai. Aakhri group ek signal hai: 41 + 7."
             },
             {
-              "explanation": "1 second jodne par cycles 10, 15 aur 10 hain, to tick 5 hai. Cut ke baad saare cycles 9 hain, aur tab tick 10 hai."
+              "explanation": "Pattern `9 14` se cycles 9, 14 aur 9 bante hain. 1 second jodne par cycles 10, 15 aur 10 hain, to tick 5 hai. Cut ke baad saare cycles 9 hain, aur tab tick 10 hai."
             }
           ]
         }

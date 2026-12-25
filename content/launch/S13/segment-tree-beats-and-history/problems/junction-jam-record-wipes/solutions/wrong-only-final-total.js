@@ -57,12 +57,13 @@ function jamRecords(n, score, events) {
   return out;
 }
 
-const [n, q] = data;
-let at = 2 + n;
+const [n, k, q] = data;
+const score = Array.from({ length: n }, (_, i) => data[3 + (i % k)]);
+let at = 3 + k;
 const events = [];
 for (let i = 0; i < q; i++) {
   const size = data[at] === 1 ? 4 : 3;
   events.push(data.slice(at, at + size));
   at += size;
 }
-console.log(jamRecords(n, data.slice(2, 2 + n), events).join("\n"));
+console.log(jamRecords(n, score, events).join("\n"));

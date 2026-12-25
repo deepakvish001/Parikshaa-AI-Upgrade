@@ -10,10 +10,14 @@ def arr(n, lo, hi):
 
 
 n, m, k, V, kind = A[1], A[2], A[3], A[4], A[5]
-print(n, m, k)
-print(*(arr(n, 0, V) if kind != "zero" else [0] * n))
-wave = max(1, m // 20)
-for j in range(m):
+# the plan of w minutes runs d times, a line of questions goes to h stations; every third small test repeats
+d = 2 if m > 100 or m % 2 == 0 and A[0] % 3 == 0 else 1
+h = min(n, 100 if k > 100 else 2 if k % 2 == 0 and A[0] % 3 == 0 else 1)
+w, c = m // d, k // h
+print(n, w, d, c, h)
+print(*(arr(n, 0, V if n <= 20000 else min(V, 9)) if kind != "zero" else [0] * n))
+wave = max(1, w // 10)
+for j in range(w):
     l, r = sorted((rng.randint(1, n), rng.randint(1, n)))
     v = rng.randint(-V, V)
     if kind == "drain":
@@ -30,9 +34,10 @@ for j in range(m):
     elif kind == "busy":
         v = rng.randint(-V // 2, V)
     print(l, r, v)
-for _ in range(k):
-    p = rng.randint(1, n)
+for i in range(c):
+    p = rng.randint(1, n - h + 1)
     s, e = sorted((rng.randint(1, m), rng.randint(1, m)))
     if kind in ("drain", "waves") and m > 100:
+        p = i * h % (n - h + 1) + 1
         s, e = rng.randint(1, m // 50), rng.randint(m - m // 50, m)
     print(p, s, e)

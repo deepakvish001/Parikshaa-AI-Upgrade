@@ -74,14 +74,15 @@ def jam_records(n, score, events):
 
 def main():
     data = list(map(int, sys.stdin.buffer.read().split()))
-    n, q = data[0], data[1]
-    at = 2 + n
+    n, k, q = data[:3]
+    score = [data[3 + i % k] for i in range(n)]
+    at = 3 + k
     events = []
     for _ in range(q):
         size = 4 if data[at] == 1 else 3
         events.append(tuple(data[at:at + size]))
         at += size
-    print("\n".join(map(str, jam_records(n, data[2:2 + n], events))))
+    print("\n".join(map(str, jam_records(n, score, events))))
 
 
 main()

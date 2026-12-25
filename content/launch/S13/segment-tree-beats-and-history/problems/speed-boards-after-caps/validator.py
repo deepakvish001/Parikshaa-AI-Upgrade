@@ -32,9 +32,11 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n, q = ints(2, 1)
-need(n <= 40000 and q <= 20000, "n or q is too large")
-ints(n, 1, 10**6)
+k, g, q = ints(3, 1)
+n = k * g
+need(n <= 400000 and q <= 25000, "n or q is too large")
+need(k <= 5000, "k is too large")
+ints(k, 1, 10**6)
 asked = 0
 for _ in range(q):
     e = ints()

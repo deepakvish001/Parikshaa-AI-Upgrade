@@ -43,7 +43,7 @@ def empty_minutes(people, minutes, questions):
             total[x] = t + total[left + 1]
             other = t + low[left + 1]
             low[x] = w if w < other else other
-            fresh[x] = lows(left + 1, w - t)
+            fresh[x] = lows(left + 1, w - t) if low[left + 1] <= w - t else 0
             x >>= 1
 
     for x in range(size - 1, 0, -1):
@@ -63,7 +63,7 @@ def empty_minutes(people, minutes, questions):
             while todo:
                 x, lo, hi = todo.pop()
                 if hi < s - 1 or (lo >= s - 1 and hi < e):
-                    if lo >= s - 1:
+                    if lo >= s - 1 and low[x] <= bar:
                         found += lows(x, bar)
                     bar = min(bar, low[x]) - total[x]
                 elif lo < e:
@@ -76,10 +76,12 @@ def empty_minutes(people, minutes, questions):
 
 def main():
     data = list(map(int, sys.stdin.buffer.read().split()))
-    n, m, k = data[:3]
-    rows = data[3 + n:]
+    n, w, d, c, h = data[:5]
+    rows = data[5 + n:]
     triples = list(zip(rows[0::3], rows[1::3], rows[2::3]))
-    print("\n".join(map(str, empty_minutes(data[3:3 + n], triples[:m], triples[m:]))))
+    minutes = triples[:w] * d
+    questions = [(p + j, s, e) for p, s, e in triples[w:w + c] for j in range(h)]
+    print("\n".join(map(str, empty_minutes(data[5:5 + n], minutes, questions))))
 
 
 main()

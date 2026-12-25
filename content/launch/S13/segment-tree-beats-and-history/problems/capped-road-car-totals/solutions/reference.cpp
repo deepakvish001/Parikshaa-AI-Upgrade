@@ -100,10 +100,14 @@ vector<long long> carTotals(int n, const vector<int>& flow, const vector<vector<
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    int n, q;
-    cin >> n >> q;
+    int k, g, q;
+    cin >> k >> g >> q;
+    int n = k * g;
     vector<int> flow(n);
-    for (int& f : flow) cin >> f;
+    for (int i = 0; i < n; i++) {
+        if (i % g == 0) cin >> flow[i];
+        else flow[i] = flow[i - 1];
+    }
     vector<vector<int>> events(q);
     for (auto& e : events) {
         int kind;

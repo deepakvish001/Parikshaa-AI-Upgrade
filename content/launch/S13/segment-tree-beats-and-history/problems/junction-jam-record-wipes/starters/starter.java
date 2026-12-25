@@ -11,7 +11,19 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         In in = new In();
-        // read the input, solve, print
+        int n = in.nextInt(), k = in.nextInt(), q = in.nextInt();
+        long[] score = new long[n];
+        for (int i = 0; i < n; i++) score[i] = i < k ? in.nextLong() : score[i - k];
+        int[][] events = new int[q][];
+        for (int i = 0; i < q; i++) {
+            int kind = in.nextInt();
+            events[i] = new int[kind == 1 ? 4 : 3];
+            events[i][0] = kind;
+            for (int j = 1; j < events[i].length; j++) events[i][j] = in.nextInt();
+        }
+        StringBuilder sb = new StringBuilder();
+        for (long a : jamRecords(n, score, events)) sb.append(a).append('\n');
+        System.out.print(sb);
     }
 }
 

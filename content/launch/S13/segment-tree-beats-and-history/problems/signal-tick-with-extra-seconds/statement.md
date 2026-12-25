@@ -1,5 +1,7 @@
 A long road in Bhopal has `n` traffic signals. Signal `i` repeats every `c_i` seconds. This is its **cycle**.
 
+The first cycles follow a **pattern** of length `k`: the input gives only `c_1` to `c_k`, and for `i > k`, `c_i = c_{i-k}`. The code around your function already builds the full list.
+
 The control room can run a group of signals from one clock if the clock's **tick** (a whole number of seconds) divides every cycle in the group. It likes the tick to be as large as possible.
 
 There are `q` orders:

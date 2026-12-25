@@ -11,7 +11,19 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         In in = new In();
-        // read the input, solve, print
+        int n = in.nextInt(), k = in.nextInt(), q = in.nextInt();
+        int[] cycle = new int[n];
+        for (int i = 0; i < n; i++) cycle[i] = i < k ? in.nextInt() : cycle[i - k];
+        int[][] orders = new int[q][];
+        for (int i = 0; i < q; i++) {
+            int kind = in.nextInt();
+            orders[i] = new int[kind == 2 ? 3 : 4];
+            orders[i][0] = kind;
+            for (int j = 1; j < orders[i].length; j++) orders[i][j] = in.nextInt();
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int a : commonTicks(n, cycle, orders)) sb.append(a).append('\n');
+        System.out.print(sb);
     }
 }
 

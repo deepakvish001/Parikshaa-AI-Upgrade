@@ -3,10 +3,10 @@
 **Queues har minute stations ki range par badalti hain aur 0 se neeche nahi jaati. Ek window ke wo minute gino jinke baad ek station ki queue khaali hai.**
 
 ```text
-Input     Output
-4 5 3     4
-2 3 5 0   5
-1 3 -4    3
+Input       Output
+4 5 1 3 1   4
+2 3 5 0     5
+1 3 -4      3
 2 4 1
 1 3 -4
 2 2 -3
@@ -35,7 +35,7 @@ Queue 2 se shuru hoti hai, aur badlav -5, +2, -1, -1 hain. Asli queue 0, 2, 1, 0
 
 ### Brute force
 
-Har sawaal ke liye station ka din chalao. Ye 20000 · 20000 = 400 million minute hain.
+Har sawaal ke liye station ka din chalao. Ye 50000 · 40000 = 2 billion minute hain.
 
 ### Optimal
 

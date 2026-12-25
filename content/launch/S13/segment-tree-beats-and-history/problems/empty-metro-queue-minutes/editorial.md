@@ -3,10 +3,10 @@
 **Queues change on ranges of stations, minute by minute, and never fall below 0. Count the minutes of a window after which one station's queue is empty.**
 
 ```text
-Input     Output
-4 5 3     4
-2 3 5 0   5
-1 3 -4    3
+Input       Output
+4 5 1 3 1   4
+2 3 5 0     5
+1 3 -4      3
 2 4 1
 1 3 -4
 2 2 -3
@@ -35,7 +35,7 @@ A queue starts with 2, and the changes are -5, +2, -1, -1. The true queue is 0, 
 
 ### Brute force
 
-Play the station's day for each question. That is 20000 · 20000 = 400 million minutes.
+Play the station's day for each question. That is 50000 · 40000 = 2 billion minutes.
 
 ### Optimal
 

@@ -10,16 +10,20 @@ def arr(n, lo, hi):
 
 
 n, q, S, kind = A[1], A[2], A[3], A[4]
-print(n, q)
-limit = arr(n, 1, S)
+# k groups of g equal places; every third small test has groups of 2
+g = 80 if n > 100 else 2 if n > 1 and A[0] % 3 == 0 else 1
+k = n // g
+n = k * g
+print(k, g, q)
+limit = arr(k, 1, S)
 if kind == "stairs":
     limit.sort()
 elif kind == "comb":
-    limit = [S if i % 2 else rng.randint(1, max(1, S // 4)) for i in range(n)]
+    limit = [S if i % 2 else rng.randint(1, max(1, S // 4)) for i in range(k)]
 elif kind == "equal":
-    limit = [S] * n
+    limit = [S] * k
 elif kind == "runs":
-    limit = [limit[i // 5] for i in range(n)]
+    limit = [limit[i // 5] for i in range(k)]
 print(*limit)
 high = S
 for i in range(q):

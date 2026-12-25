@@ -32,9 +32,10 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n, q = ints(2, 1)
-need(n <= 50000 and q <= 25000, "n or q is too large")
-ints(n, -10**5, 10**5)
+n, k, q = ints(3, 1)
+need(n <= 250000 and q <= 40000, "n or q is too large")
+need(k <= min(n, 5000), "k is too large")
+ints(k, -10**5, 10**5)
 asked = 0
 for _ in range(q):
     e = ints()

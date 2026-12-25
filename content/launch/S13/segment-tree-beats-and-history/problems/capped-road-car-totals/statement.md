@@ -1,5 +1,7 @@
 Ring Road in Indore has `n` stretches in a row. At minute `0`, `f_i` cars pass over stretch `i` every minute. This number is the **flow** of the stretch.
 
+The road is made of `k` localities with `g` stretches each, one after another, so `n = k · g`. At minute `0` all stretches of one locality have the same flow. The code around your function already builds the full list.
+
 Then `q` events happen. Each has its minute `t`, and the minutes never go down from one event to the next. A change made at minute `t` works from that moment on.
 
 - `1 t l r x`: police **cap** the stretches from `l` to `r`. Every flow above `x` drops to `x`. The other flows stay as they are.

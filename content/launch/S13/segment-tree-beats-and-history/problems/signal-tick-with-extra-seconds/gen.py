@@ -13,15 +13,19 @@ def cycle(top):
     return min(C, max(1, M * rng.randint(0, max(0, (top - base) // M)) + base))
 
 
-print(n, q)
-first = [cycle(C) for _ in range(n)]
+# the pattern has length k; about every third small test repeats it
+k = min(n, 5000)
+if k <= 100 and A[0] % 3 == 0:
+    k = (n + 1) // 2
+print(n, k, q)
+first = [cycle(C) for _ in range(k)]
 if kind == "stairs":
     first.sort()
 elif kind == "equal":
-    first = [cycle(C)] * n
+    first = [cycle(C)] * k
 elif kind == "few":
     three = [cycle(C) for _ in range(3)]
-    first = [rng.choice(three) for _ in range(n)]
+    first = [rng.choice(three) for _ in range(k)]
 print(*first)
 for i in range(q):
     l, r = sorted((rng.randint(1, n), rng.randint(1, n)))

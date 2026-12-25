@@ -106,9 +106,9 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         In in = new In();
-        int n = in.nextInt(), q = in.nextInt();
+        int k = in.nextInt(), g = in.nextInt(), q = in.nextInt(), n = k * g;
         int[] flow = new int[n];
-        for (int i = 0; i < n; i++) flow[i] = in.nextInt();
+        for (int i = 0; i < n; i++) flow[i] = i % g == 0 ? in.nextInt() : flow[i - 1];
         int[][] events = new int[q][];
         for (int i = 0; i < q; i++) {
             int kind = in.nextInt();

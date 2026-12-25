@@ -3,10 +3,10 @@ import sys
 
 def main():
     data = sys.stdin.buffer.read().split()
-    n, q = int(data[0]), int(data[1])
-    score = [int(x) for x in data[2:2 + n]]
+    n, k, q = int(data[0]), int(data[1]), int(data[2])
+    score = [int(data[3 + i % k]) for i in range(n)]
     board = score[:]
-    at = 2 + n
+    at = 3 + k
     for _ in range(q):
         kind, l, r = int(data[at]), int(data[at + 1]) - 1, int(data[at + 2])
         at += 3

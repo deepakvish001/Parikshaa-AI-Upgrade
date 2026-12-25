@@ -6,4 +6,14 @@ function speedBoards(n, limit, steps) {
   return [];
 }
 
-// read the input, solve, print
+const [k, g, q] = data;
+const n = k * g;
+const limit = Array.from({ length: n }, (_, i) => data[3 + Math.floor(i / g)]);
+let at = 3 + k;
+const steps = [];
+for (let i = 0; i < q; i++) {
+  const size = data[at] === 3 ? 3 : 4;
+  steps.push(data.slice(at, at + size));
+  at += size;
+}
+console.log(speedBoards(n, limit, steps).join("\n"));

@@ -10,8 +10,12 @@ def arr(n, lo, hi):
 
 
 n, q, V, kind = A[1], A[2], A[3], A[4]
-print(n, q)
-print(*arr(n, -V, V))
+# the pattern has length k; about every third small test repeats it
+k = min(n, 5000)
+if k <= 100 and A[0] % 3 == 0:
+    k = (n + 1) // 2
+print(n, k, q)
+print(*arr(k, -V, V))
 
 
 def span():

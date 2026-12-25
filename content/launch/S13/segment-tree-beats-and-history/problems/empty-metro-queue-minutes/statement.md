@@ -8,6 +8,10 @@ The day has `m` minutes, one after another. Minute `j` is given by `l_j`, `r_j` 
 
 The queues of all other stations stay as they are in that minute.
 
+The gates work by one plan of `w` minutes, and the plan runs `d` times without a break. So `m = w · d`, and for `j > w` minute `j` has the same `l`, `r` and `v` as minute `j - w`. The queues go on from where they are.
+
 The manager asks `k` questions. **For a question `p s e`, count the minutes `j` with `s ≤ j ≤ e` after which the queue of station `p` is empty.** A minute that does not touch station `p` also counts if the queue is empty after it. All questions are about the same day, and each day begins with the `a_i` people, also when `s > 1`.
+
+The manager writes `c` lines `p s e`. Each line is asked at `h` neighbouring stations with the same minutes, first at `p`, then at `p+1`, up to `p+h-1`. So `k = c · h`. The code around your function already builds the lists of all `m` minutes and all `k` questions.
 
 Write the function `emptyMinutes(people, minutes, questions)` (in Python and C: `empty_minutes`) that returns the answers in the order of the questions.

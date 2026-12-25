@@ -3,14 +3,14 @@ import sys
 
 def main():
     data = list(map(int, sys.stdin.buffer.read().split()))
-    n, m, k = data[:3]
-    people = data[3:3 + n]
-    at = 3 + n
-    minutes = [data[at + 3 * j:at + 3 * j + 3] for j in range(m)]
-    at += 3 * m
-    for _ in range(k):
-        p, s, e = data[at:at + 3]
-        at += 3
+    n, w, d, c, h = data[:5]
+    people = data[5:5 + n]
+    at = 5 + n
+    minutes = [data[at + 3 * j:at + 3 * j + 3] for j in range(w)] * d
+    at += 3 * w
+    for i in range(c * h):
+        p, s, e = data[at + i // h * 3:at + i // h * 3 + 3]
+        p += i % h
         queue = people[p - 1]
         empty = 0
         for j in range(e):

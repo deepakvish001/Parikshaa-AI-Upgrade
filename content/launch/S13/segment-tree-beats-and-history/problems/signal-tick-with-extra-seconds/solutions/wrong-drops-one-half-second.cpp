@@ -86,10 +86,13 @@ vector<int> commonTicks(int n, const vector<int>& cycle, const vector<vector<int
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    int n, q;
-    cin >> n >> q;
+    int n, k, q;
+    cin >> n >> k >> q;
     vector<int> cycle(n);
-    for (int& c : cycle) cin >> c;
+    for (int i = 0; i < n; i++) {
+        if (i < k) cin >> cycle[i];
+        else cycle[i] = cycle[i - k];
+    }
     vector<vector<int>> orders(q);
     for (auto& e : orders) {
         int kind;

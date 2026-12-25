@@ -4,7 +4,7 @@
 
 ```text
 Input       Output
-3 5         46
+3 1 5       46
 4 9 1       44
 1 2 1 3 4   85
 3 4 1 3
@@ -32,7 +32,7 @@ A stretch has flow 8. At minute 3 it drops to 5, and at minute 10 it grows to 6.
 
 ### Brute force
 
-Move the count of every stretch forward at every event. That is 40000 · 20000 = 800 million steps.
+Move the count of every stretch forward at every event. That is 400000 · 20000 = 8 billion steps.
 
 ### Optimal
 

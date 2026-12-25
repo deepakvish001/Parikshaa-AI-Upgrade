@@ -4,7 +4,7 @@
 
 ```text
 Input       Output
-3 5         46
+3 1 5       46
 4 9 1       44
 1 2 1 3 4   85
 3 4 1 3
@@ -32,7 +32,7 @@ Ek stretch ka flow 8 hai. Minute 3 par wo 5 ho jaata hai, aur minute 10 par 6. D
 
 ### Brute force
 
-Har event par har stretch ki ginti aage badhao. Ye 40000 · 20000 = 800 million steps hain.
+Har event par har stretch ki ginti aage badhao. Ye 400000 · 20000 = 8 billion steps hain.
 
 ### Optimal
 

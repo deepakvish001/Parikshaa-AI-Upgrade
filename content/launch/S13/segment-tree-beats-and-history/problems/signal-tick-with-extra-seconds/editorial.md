@@ -4,7 +4,7 @@
 
 ```text
 Input         Output
-4 6           2
+4 4 6         2
 26 98 56 26   30
 3 1 4 0       15
 1 1 2 86      48
@@ -33,7 +33,7 @@ Take cycles 7, 13, 25, 40. The longest is 40, the second is 25, and the differen
 
 ### Brute force
 
-Take the gcd over the range for each question. That is 40000 · 20000 = 800 million steps.
+Take the gcd over the range for each question. That is 500000 · 35000 = 17.5 billion steps.
 
 ### Optimal
 

@@ -4,7 +4,7 @@
 
 ```text
 Input      Output
-4 5        9
+4 4 5      9
 3 5 2 4    4
 1 1 3 4
 1 2 4 -6
@@ -32,7 +32,7 @@ A block of scores 2 and 5 gets `+6`, a wipe, then `-4`. The total is 2. Since th
 
 ### Brute force
 
-Walk over the range in every event. With 50000 junctions and 25000 events this is about 1.25 billion steps.
+Walk over the range in every event. With 250000 junctions and 40000 events this is about 10 billion steps.
 
 ### Optimal
 

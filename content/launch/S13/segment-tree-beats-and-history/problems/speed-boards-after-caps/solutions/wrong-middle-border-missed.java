@@ -101,9 +101,9 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         In in = new In();
-        int n = in.nextInt(), q = in.nextInt();
+        int k = in.nextInt(), g = in.nextInt(), q = in.nextInt(), n = k * g;
         long[] limit = new long[n];
-        for (int i = 0; i < n; i++) limit[i] = in.nextLong();
+        for (int i = 0; i < n; i++) limit[i] = i % g == 0 ? in.nextLong() : limit[i - 1];
         long[][] steps = new long[q][];
         for (int i = 0; i < q; i++) {
             int kind = in.nextInt();

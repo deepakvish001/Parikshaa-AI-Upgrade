@@ -10,16 +10,20 @@ def arr(n, lo, hi):
 
 
 n, q, F, T, kind = A[1], A[2], A[3], A[4], A[5]
-print(n, q)
-flow = arr(n, 0, F)
+# k groups of g equal places; every third small test has groups of 2
+g = 80 if n > 100 else 2 if n > 1 and A[0] % 3 == 0 else 1
+k = n // g
+n = k * g
+print(k, g, q)
+flow = arr(k, 0, F)
 if kind == "stairs":
     flow.sort()
 elif kind == "equal":
-    flow = [F] * n
+    flow = [F] * k
 elif kind == "two":
-    flow = [rng.choice([F, F // 2]) for _ in range(n)]
+    flow = [rng.choice([F, F // 2]) for _ in range(k)]
 print(*flow)
-step = max(1, min(F, 500000 // q))
+step = max(1, min(F, 50000 // q))
 clock = sorted(rng.randint(0, T) for _ in range(q))
 if kind == "late":
     clock = [T] * q

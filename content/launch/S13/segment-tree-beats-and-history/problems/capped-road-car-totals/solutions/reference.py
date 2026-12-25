@@ -114,14 +114,16 @@ def car_totals(n, flow, events):
 
 def main():
     data = list(map(int, sys.stdin.buffer.read().split()))
-    n, q = data[0], data[1]
-    at = 2 + n
+    k, g, q = data[:3]
+    n = k * g
+    flow = [data[3 + i // g] for i in range(n)]
+    at = 3 + k
     events = []
     for _ in range(q):
         size = 4 if data[at] == 3 else 5
         events.append(tuple(data[at:at + size]))
         at += size
-    print("\n".join(map(str, car_totals(n, data[2:2 + n], events))))
+    print("\n".join(map(str, car_totals(n, flow, events))))
 
 
 main()

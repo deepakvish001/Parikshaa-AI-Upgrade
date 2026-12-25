@@ -37,21 +37,28 @@
   "statement": {
     "$file": "statement.md"
   },
-  "input_format": "The first line has two integers `n` and `q`. The second line has `n` integers `s_1, ..., s_n`. Each of the next `q` lines has one event: `1 l r v`, `2 l r` or `3 l r`. There is at least one event of type 3.",
+  "input_format": "The first line has three integers `n`, `k` and `q`. The second line has `k` integers `s_1, ..., s_k`. Each of the next `q` lines has one event: `1 l r v`, `2 l r` or `3 l r`. There is at least one event of type 3.",
   "output_format": "For each event of type 3, print the answer on its own line.",
-  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ q ≤ 2.5·10^4`\n- `-10^5 ≤ s_i, v ≤ 10^5`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints": "- `1 ≤ n ≤ 2.5·10^5`\n- `1 ≤ k ≤ min(n, 5000)`\n- `1 ≤ q ≤ 4·10^4`\n- `-10^5 ≤ s_i, v ≤ 10^5`\n- `1 ≤ l ≤ r ≤ n`",
   "constraints_structured": [
     {
       "name": "n",
       "type": "int",
       "min": 1,
-      "max": 50000
+      "max": 250000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the length of the pattern, at most n"
     },
     {
       "name": "q",
       "type": "int",
       "min": 1,
-      "max": 25000
+      "max": 40000
     },
     {
       "name": "s_i",
@@ -176,12 +183,12 @@
     },
     {
       "role": "wrong",
-      "lang": "python",
+      "lang": "cpp",
       "src": {
-        "$file": "solutions/wrong-walks-every-junction.py"
+        "$file": "solutions/wrong-walks-every-junction.cpp"
       },
       "expect": "TLE",
-      "why": "Touches every junction from l to r in each event, about 1.25 billion steps when the ranges are long."
+      "why": "Touches every junction from l to r in each event, about 10 billion steps when the ranges are long."
     }
   ],
   "generators": [
@@ -205,14 +212,14 @@
       "hidden": false,
       "tests": [
         {
-          "input": "4 5\n3 5 2 4\n1 1 3 4\n1 2 4 -6\n3 1 4\n2 2 3\n3 2 4\n",
+          "input": "4 4 5\n3 5 2 4\n1 1 3 4\n1 2 4 -6\n3 1 4\n2 2 3\n3 2 4\n",
           "expected": "9\n4\n",
           "explanation": "The scores become 7, 9, 6, 4 and then 7, 3, 0, -2. The boards show 7, 9, 6, 4, so the first answer is 9. The wipe turns boards 2 and 3 into 3 and 0. Board 4 still shows 4."
         },
         {
-          "input": "2 4\n-5 -8\n3 1 2\n1 1 1 -2\n2 1 2\n3 1 2\n",
+          "input": "3 2 4\n-5 -8\n3 1 3\n1 1 1 -2\n2 1 2\n3 1 2\n",
           "expected": "-5\n-7\n",
-          "explanation": "Scores may be negative. At first the boards show -5 and -8. The score of junction 1 falls to -7, and the wipe puts -7 on its board."
+          "explanation": "Scores may be negative. The pattern `-5 -8` repeats, so the boards first show -5, -8 and -5. The score of junction 1 falls to -7, and the wipe puts -7 on its board."
         }
       ]
     },
@@ -221,11 +228,11 @@
       "hidden": true,
       "tests": [
         {
-          "input": "1 1\n7\n3 1 1\n",
+          "input": "1 1 1\n7\n3 1 1\n",
           "note": "one junction, one question"
         },
         {
-          "input": "1 5\n0\n1 1 1 5\n1 1 1 -9\n3 1 1\n2 1 1\n3 1 1\n",
+          "input": "1 1 5\n0\n1 1 1 5\n1 1 1 -9\n3 1 1\n2 1 1\n3 1 1\n",
           "note": "one junction: up, down, wipe"
         }
       ]
@@ -235,11 +242,11 @@
       "hidden": true,
       "tests": [
         {
-          "input": "2 4\n100000 -100000\n1 1 2 100000\n1 1 2 -100000\n3 1 1\n3 2 2\n",
+          "input": "2 2 4\n100000 -100000\n1 1 2 100000\n1 1 2 -100000\n3 1 1\n3 2 2\n",
           "note": "largest values both ways"
         },
         {
-          "input": "3 5\n-1 -2 -3\n1 3 3 1\n1 1 3 -5\n2 1 2\n3 1 3\n3 1 2\n",
+          "input": "3 3 5\n-1 -2 -3\n1 3 3 1\n1 1 3 -5\n2 1 2\n3 1 3\n3 1 2\n",
           "note": "three junctions: the tree has an unused leaf"
         }
       ]
@@ -249,23 +256,23 @@
       "hidden": true,
       "tests": [
         {
-          "input": "4 6\n1 2 3 4\n1 1 4 10\n1 1 4 -8\n2 1 4\n1 1 4 1\n3 1 1\n3 4 4\n",
+          "input": "4 4 6\n1 2 3 4\n1 1 4 10\n1 1 4 -8\n2 1 4\n1 1 4 1\n3 1 1\n3 4 4\n",
           "note": "up, wipe, up again on the whole road before anything goes down the tree"
         },
         {
-          "input": "4 7\n0 0 0 0\n1 1 4 100\n2 1 4\n1 1 4 -100\n1 1 4 3\n3 2 2\n2 2 2\n3 1 2\n",
+          "input": "4 4 7\n0 0 0 0\n1 1 4 100\n2 1 4\n1 1 4 -100\n1 1 4 3\n3 2 2\n2 2 2\n3 1 2\n",
           "note": "the peak before the wipe must not come back"
         },
         {
-          "input": "4 5\n0 0 0 0\n1 1 4 6\n1 1 4 -2\n1 1 4 5\n1 1 4 -9\n3 3 3\n",
+          "input": "4 4 5\n0 0 0 0\n1 1 4 6\n1 1 4 -2\n1 1 4 5\n1 1 4 -9\n3 3 3\n",
           "note": "a second peak that is higher only because of the waiting total"
         },
         {
-          "input": "4 6\n5 1 5 1\n1 1 4 -3\n2 1 4\n2 1 4\n1 1 4 -7\n3 2 2\n3 1 4\n",
+          "input": "4 4 6\n5 1 5 1\n1 1 4 -3\n2 1 4\n2 1 4\n1 1 4 -7\n3 2 2\n3 1 4\n",
           "note": "two wipes in a row, then a fall"
         },
         {
-          "input": "2 4\n4 -4\n1 1 2 0\n3 1 2\n2 1 2\n3 2 2\n",
+          "input": "2 2 4\n4 -4\n1 1 2 0\n3 1 2\n2 1 2\n3 2 2\n",
           "note": "a change of zero does nothing"
         }
       ]
@@ -275,7 +282,7 @@
       "hidden": true,
       "tests": [
         {
-          "input": "3 3\n-100000 0 100000\n3 1 1\n3 1 2\n3 1 3\n",
+          "input": "3 3 3\n-100000 0 100000\n3 1 1\n3 1 2\n3 1 3\n",
           "note": "every event is a question"
         }
       ]
@@ -477,43 +484,43 @@
       "args": [
         [
           31,
-          50000,
-          25000,
+          250000,
+          40000,
           100000,
           "any"
         ],
         [
           32,
-          49999,
-          25000,
+          249999,
+          40000,
           100000,
           "wipes"
         ],
         [
           33,
-          32768,
-          25000,
+          131072,
+          40000,
           1000,
           "blocks"
         ],
         [
           34,
-          50000,
-          25000,
+          250000,
+          40000,
           1000,
           "waves"
         ],
         [
           35,
+          200000,
           40000,
-          25000,
           100000,
           "points"
         ],
         [
           36,
-          50000,
-          25000,
+          250000,
+          40000,
           100,
           "any"
         ]
@@ -527,50 +534,50 @@
       "args": [
         [
           41,
-          50000,
-          25000,
+          250000,
+          40000,
           100000,
           "wide"
         ],
         [
           42,
-          50000,
-          25000,
+          250000,
+          40000,
           100000,
           "climb"
         ],
         [
           43,
-          50000,
-          25000,
+          250000,
+          40000,
           100000,
           "waves"
         ],
         [
           44,
-          50000,
-          25000,
+          250000,
+          40000,
           100000,
           "sink"
         ],
         [
           45,
-          50000,
-          25000,
+          250000,
+          40000,
           100000,
           "blocks"
         ],
         [
           46,
-          32769,
-          25000,
+          131073,
+          40000,
           5,
           "wide"
         ],
         [
           47,
           1,
-          25000,
+          40000,
           100000,
           "any"
         ]
@@ -697,9 +704,9 @@
       "statement": {
         "$file": "statement.hg.md"
       },
-      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` integers `s_1, ..., s_n` hain. Agli `q` lines me se har ek me ek event hai: `1 l r v`, `2 l r` ya `3 l r`. Type 3 ka kam se kam ek event hota hai.",
+      "input_format": "Pehli line me teen integers `n`, `k` aur `q` hain. Doosri line me `k` integers `s_1, ..., s_k` hain. Agli `q` lines me se har ek me ek event hai: `1 l r v`, `2 l r` ya `3 l r`. Type 3 ka kam se kam ek event hota hai.",
       "output_format": "Type 3 ke har event ke liye jawab alag line me print karo.",
-      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ q ≤ 2.5·10^4`\n- `-10^5 ≤ s_i, v ≤ 10^5`\n- `1 ≤ l ≤ r ≤ n`",
+      "constraints": "- `1 ≤ n ≤ 2.5·10^5`\n- `1 ≤ k ≤ min(n, 5000)`\n- `1 ≤ q ≤ 4·10^4`\n- `-10^5 ≤ s_i, v ≤ 10^5`\n- `1 ≤ l ≤ r ≤ n`",
       "statement_rules": {
         "output_when_empty": "Type 3 ka kam se kam ek event hamesha hota hai, isliye output kabhi khaali nahi hota."
       },
@@ -729,7 +736,7 @@
               "explanation": "Scores 7, 9, 6, 4 aur phir 7, 3, 0, -2 hote hain. Boards 7, 9, 6, 4 dikhate hain, to pehla jawab 9 hai. Wipe se board 2 aur 3 par 3 aur 0 aa jaate hain. Board 4 abhi bhi 4 dikhata hai."
             },
             {
-              "explanation": "Scores negative ho sakte hain. Pehle boards -5 aur -8 dikhate hain. Junction 1 ka score -7 ho jaata hai, aur wipe uske board par -7 likh deta hai."
+              "explanation": "Scores negative ho sakte hain. Pattern `-5 -8` dohrata hai, to pehle boards -5, -8 aur -5 dikhate hain. Junction 1 ka score -7 ho jaata hai, aur wipe uske board par -7 likh deta hai."
             }
           ]
         }

@@ -104,14 +104,16 @@ def speed_boards(n, limit, steps):
 
 def main():
     data = list(map(int, sys.stdin.buffer.read().split()))
-    n, q = data[0], data[1]
-    at = 2 + n
+    k, g, q = data[:3]
+    n = k * g
+    limit = [data[3 + i // g] for i in range(n)]
+    at = 3 + k
     steps = []
     for _ in range(q):
         size = 3 if data[at] == 3 else 4
         steps.append(tuple(data[at:at + size]))
         at += size
-    print("\n".join(map(str, speed_boards(n, data[2:2 + n], steps))))
+    print("\n".join(map(str, speed_boards(n, limit, steps))))
 
 
 main()

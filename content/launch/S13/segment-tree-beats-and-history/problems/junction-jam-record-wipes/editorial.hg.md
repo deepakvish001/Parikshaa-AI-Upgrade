@@ -4,7 +4,7 @@
 
 ```text
 Input      Output
-4 5        9
+4 4 5      9
 3 5 2 4    4
 1 1 3 4
 1 2 4 -6
@@ -32,7 +32,7 @@ Junction 2 ka score 9 tak jaakar 3 ho jaata hai, par uska board 9 rakhta hai. Wi
 
 ### Brute force
 
-Har event me poori range par chalo. 50000 junctions aur 25000 events me ye karib 1.25 billion steps hain.
+Har event me poori range par chalo. 250000 junctions aur 40000 events me ye karib 10 billion steps hain.
 
 ### Optimal
 

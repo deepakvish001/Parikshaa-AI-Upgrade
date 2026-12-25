@@ -1,5 +1,7 @@
 Jaipur ke paas ek expressway me ek line me `n` parts hain. Part `i` ki speed limit `s_i` hai.
 
+Road ek ke baad ek `k` sections se bani hai, har ek me `g` parts, to `n = k · g`. Shuru me ek section ke saare parts ki limit barabar hai. Aapke function ke bahar ka code poori list pehle se bana deta hai.
+
 Jo driver part `l` par aata hai aur part `r` ke baad nikalta hai, use part `l` ki shuruaat me ek **board** dikhta hai. Uske baad naya board sirf wahan hota hai jahan limit badalti hai, yaani us part ki shuruaat me jiski limit theek pehle wale part se alag hai. To limits `60 60 80 60` ke liye 3 boards chahiye.
 
 Road office `q` steps me kaam karta hai:

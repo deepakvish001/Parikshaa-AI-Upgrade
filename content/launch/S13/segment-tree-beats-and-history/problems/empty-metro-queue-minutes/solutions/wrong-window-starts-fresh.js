@@ -65,7 +65,13 @@ function emptyMinutes(people, minutes, questions) {
   return out;
 }
 
-const [n, m, k] = data;
-const rows = [];
-for (let at = 3 + n; at < data.length; at += 3) rows.push([data[at], data[at + 1], data[at + 2]]);
-console.log(emptyMinutes(data.slice(3, 3 + n), rows.slice(0, m), rows.slice(m, m + k)).join("\n"));
+const [n, w, d, c, h] = data;
+const row = (i) => data.slice(5 + n + 3 * i, 8 + n + 3 * i);
+const plan = Array.from({ length: w }, (_, j) => row(j));
+const minutes = Array.from({ length: w * d }, (_, j) => plan[j % w]);
+const questions = [];
+for (let i = 0; i < c; i++) {
+  const [p, s, e] = row(w + i);
+  for (let j = 0; j < h; j++) questions.push([p + j, s, e]);
+}
+console.log(emptyMinutes(data.slice(5, 5 + n), minutes, questions).join("\n"));

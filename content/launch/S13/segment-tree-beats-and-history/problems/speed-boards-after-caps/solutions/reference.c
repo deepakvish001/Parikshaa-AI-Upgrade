@@ -7,7 +7,7 @@ typedef struct {
     int changes;
 } Block;
 
-static Block b[1 << 17];
+static Block b[1 << 20];
 
 static long long larger(long long a, long long c) { return a > c ? a : c; }
 
@@ -102,10 +102,14 @@ int speed_boards(int n, const int* limit, int q, long long (*steps)[4], int* out
 }
 
 int main(void) {
-    int n, q;
-    if (scanf("%d %d", &n, &q) != 2) return 0;
+    int k, g, q;
+    if (scanf("%d %d %d", &k, &g, &q) != 3) return 0;
+    int n = k * g;
     int* limit = (int*)malloc(n * sizeof(int));
-    for (int i = 0; i < n; i++) scanf("%d", &limit[i]);
+    for (int j = 0; j < k; j++) {
+        scanf("%d", &limit[j * g]);
+        for (int i = j * g + 1; i < (j + 1) * g; i++) limit[i] = limit[j * g];
+    }
     long long (*steps)[4] = calloc(q, sizeof(*steps));
     for (int i = 0; i < q; i++) {
         scanf("%lld %lld %lld", &steps[i][0], &steps[i][1], &steps[i][2]);

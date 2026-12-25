@@ -3,9 +3,9 @@ import sys
 
 def main():
     data = sys.stdin.buffer.read().split()
-    n, q = int(data[0]), int(data[1])
-    cycle = [int(x) for x in data[2:2 + n]]
-    at = 2 + n
+    n, k, q = int(data[0]), int(data[1]), int(data[2])
+    cycle = [int(data[3 + i % k]) for i in range(n)]
+    at = 3 + k
     for _ in range(q):
         if data[at] == b"2":
             cycle[int(data[at + 1]) - 1] = int(data[at + 2])

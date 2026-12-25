@@ -32,15 +32,17 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n, m, k = ints(3, 1)
-need(n <= 10000 and m <= 20000 and k <= 20000, "n, m or k is too large")
+n, w, d, c, h = ints(5, 1)
+m = w * d
+need(n <= 150000 and w <= 20000 and m <= 40000, "n, w or m is too large")
+need(c <= 5000 and c * h <= 50000, "c or k is too large")
 ints(n, 0, 10**6)
-for _ in range(m):
+for _ in range(w):
     l, r, v = ints(3)
     need(1 <= l <= r <= n, "1 <= l <= r <= n does not hold")
     need(abs(v) <= 10**6, "v is out of range")
-for _ in range(k):
+for _ in range(c):
     p, s, e = ints(3, 1)
-    need(p <= n and s <= e <= m, "p, s or e is out of range")
+    need(p + h - 1 <= n and s <= e <= m, "p, s or e is out of range")
 
 need(AT == len(DATA), "extra lines at the end")

@@ -6,7 +6,7 @@ typedef struct {
     int top, second, step; /* longest, second longest, gcd of differences below the longest */
 } Block;
 
-static Block b[1 << 17];
+static Block b[1 << 20];
 
 static int common(int a, int c) {
     while (c != 0) {
@@ -98,10 +98,11 @@ int common_ticks(int n, const int* cycle, int q, int (*orders)[4], int* out) {
 }
 
 int main(void) {
-    int n, q;
-    if (scanf("%d %d", &n, &q) != 2) return 0;
+    int n, k, q;
+    if (scanf("%d %d %d", &n, &k, &q) != 3) return 0;
     int* cycle = (int*)malloc(n * sizeof(int));
-    for (int i = 0; i < n; i++) scanf("%d", &cycle[i]);
+    for (int i = 0; i < k; i++) scanf("%d", &cycle[i]);
+    for (int i = k; i < n; i++) cycle[i] = cycle[i - k];
     int (*orders)[4] = calloc(q, sizeof(*orders));
     for (int i = 0; i < q; i++) {
         scanf("%d %d %d", &orders[i][0], &orders[i][1], &orders[i][2]);

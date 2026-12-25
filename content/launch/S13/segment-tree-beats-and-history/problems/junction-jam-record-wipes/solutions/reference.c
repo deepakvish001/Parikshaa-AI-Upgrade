@@ -2,8 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-static long long cur[1 << 17], best[1 << 17], total[1 << 17], high[1 << 17];
-static int wiped[1 << 17];
+static long long cur[1 << 19], best[1 << 19], total[1 << 19], high[1 << 19];
+static int wiped[1 << 19];
 
 static long long larger(long long a, long long b) { return a > b ? a : b; }
 
@@ -66,10 +66,11 @@ int jam_records(int n, const int* score, int q, int (*events)[4], long long* out
 }
 
 int main(void) {
-    int n, q;
-    if (scanf("%d %d", &n, &q) != 2) return 0;
+    int n, k, q;
+    if (scanf("%d %d %d", &n, &k, &q) != 3) return 0;
     int* score = (int*)malloc(n * sizeof(int));
-    for (int i = 0; i < n; i++) scanf("%d", &score[i]);
+    for (int i = 0; i < k; i++) scanf("%d", &score[i]);
+    for (int i = k; i < n; i++) score[i] = score[i - k];
     int (*events)[4] = calloc(q, sizeof(*events));
     for (int i = 0; i < q; i++) {
         scanf("%d %d %d", &events[i][0], &events[i][1], &events[i][2]);
