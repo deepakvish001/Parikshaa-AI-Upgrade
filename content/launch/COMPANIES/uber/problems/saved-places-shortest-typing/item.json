@@ -1,0 +1,641 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "saved-places-shortest-typing",
+  "version": 1,
+  "title": "Letters to see your place",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "trie",
+      "strings"
+    ],
+    "patterns": [
+      "trie-counting",
+      "sort-by-priority"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of the suggestion box of a ride app; the classic idea is a trie with counts, used to ask how early each word enters a short list instead of listing the list.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n k`. Each of the next `n` lines has a name (lowercase letters) and its popularity.",
+  "output_format": "Print `n` integers on one line, separated by spaces.",
+  "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `1 ≤ k ≤ n`\n- `1 ≤ length of a name`, all names together at most `2·10^5` letters\n- `1 ≤ popularity ≤ 10^9`\n- all names are different",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "popularity",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A place that never appears gets -1; 0 means it is shown before any letter is typed.",
+    "ties": "Equal popularity is decided by the name in alphabetical order (a prefix comes before the longer name)."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-by-input-order.py"
+      },
+      "expect": "WA",
+      "why": "Sorts only by popularity, so equal scores keep the input order instead of the alphabetical one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-scores-never-block.py"
+      },
+      "expect": "WA",
+      "why": "Counts only places with a strictly higher score, so a tied place that wins by name does not take a slot."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counter-by-last-letter.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one counter per (position, letter) instead of per whole prefix, so different prefixes share it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-all-places.py"
+      },
+      "expect": "TLE",
+      "why": "Counts better places by scanning every place for every prefix, which is billions of checks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 1\npark 50\npart 40\npan 60\nzoo 10\n",
+          "expected": "3 4 0 1\n",
+          "explanation": "Before any letter the app shows `pan`. After `par` it shows `park`, only after `part` it shows `part`, and after `z` it shows `zoo`."
+        },
+        {
+          "input": "2 1\na 1\nab 5\n",
+          "expected": "-1 0\n",
+          "explanation": "`ab` is the most popular, so it is shown at once. After `a` it still wins, so `a` never appears."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na 7\n",
+          "note": "one place"
+        },
+        {
+          "input": "2 2\na 1\nb 1\n",
+          "note": "two places, both fit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\nx 1\nxy 2\nxyz 3\n",
+          "note": "k equals n"
+        },
+        {
+          "input": "2 1\nb 1000000000\na 1000000000\n",
+          "note": "largest popularity, equal"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\ncar 5\ncab 5\ncat 5\n",
+          "note": "tie by name, not by input order"
+        },
+        {
+          "input": "2 1\nabc 4\nab 4\n",
+          "note": "prefix name sorts first on a tie"
+        },
+        {
+          "input": "3 2\na 1\nab 9\nac 9\n",
+          "note": "a place hidden even with its full name"
+        },
+        {
+          "input": "3 1\nstation 3\nstadium 2\nstall 1\n",
+          "note": "shared long prefix"
+        },
+        {
+          "input": "4 2\nred 4\nblue 3\ngreen 2\nrose 1\n",
+          "note": "different first letters"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\naaaa 9\naaa 8\naa 7\na 6\n",
+          "note": "every answer is -1 except the best"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "prefix"
+        ],
+        [
+          2,
+          4,
+          "ties"
+        ],
+        [
+          3,
+          5,
+          "onek"
+        ],
+        [
+          4,
+          6,
+          "bigk"
+        ],
+        [
+          5,
+          7,
+          "chain"
+        ],
+        [
+          6,
+          8,
+          "random"
+        ],
+        [
+          7,
+          9,
+          "prefix"
+        ],
+        [
+          8,
+          10,
+          "ties"
+        ],
+        [
+          9,
+          2,
+          "twoletters"
+        ],
+        [
+          10,
+          3,
+          "random"
+        ],
+        [
+          11,
+          4,
+          "prefix"
+        ],
+        [
+          12,
+          5,
+          "ties"
+        ],
+        [
+          13,
+          6,
+          "onek"
+        ],
+        [
+          14,
+          7,
+          "bigk"
+        ],
+        [
+          15,
+          8,
+          "chain"
+        ],
+        [
+          16,
+          9,
+          "random"
+        ],
+        [
+          17,
+          10,
+          "prefix"
+        ],
+        [
+          18,
+          2,
+          "ties"
+        ],
+        [
+          19,
+          3,
+          "twoletters"
+        ],
+        [
+          20,
+          4,
+          "random"
+        ],
+        [
+          21,
+          5,
+          "prefix"
+        ],
+        [
+          22,
+          6,
+          "ties"
+        ],
+        [
+          23,
+          7,
+          "onek"
+        ],
+        [
+          24,
+          8,
+          "bigk"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          "random"
+        ],
+        [
+          42,
+          20000,
+          "prefix"
+        ],
+        [
+          43,
+          20000,
+          "ties"
+        ],
+        [
+          44,
+          20000,
+          "onek"
+        ],
+        [
+          45,
+          14000,
+          "twoletters"
+        ],
+        [
+          46,
+          20000,
+          "bigk"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          20000,
+          "random"
+        ],
+        [
+          52,
+          20000,
+          "deep"
+        ],
+        [
+          53,
+          20000,
+          "deep"
+        ],
+        [
+          54,
+          20000,
+          "ties"
+        ],
+        [
+          55,
+          14000,
+          "twoletters"
+        ],
+        [
+          56,
+          400,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one place and one typed prefix, what decides whether it is shown? Only how many better places share that prefix.",
+    "Handle the places from best to worst. Then \"better places with this prefix\" is just a counter of those already handled.",
+    "Keep that counter on every node of a tree of letters. Walk a place's name and stop at the first node whose counter is below k, then add one to every node of the name."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · L)",
+      "space": "O(n)",
+      "summary": "For every place and every prefix, count all better places that start with that prefix."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + total letters)",
+      "space": "O(total letters)",
+      "summary": "Sort places by priority, then walk each name in a trie, answer at the first node with fewer than k earlier places."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "saved-places-shortest-typing-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Places are handled from the most popular one down, and each gets its number.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "names",
+          "score",
+          "k",
+          "i",
+          "best",
+          "answer"
+        ],
+        "steps": {
+          "done": {
+            "caption": "Place {names[i]} is first shown after {best} letters.",
+            "focus": {
+              "layer": "answer",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "letters needed per place",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "When does each word first appear in a top-k suggestion list?",
+    "back": "Process words from best to worst; a trie node counts better words with that prefix. The first node with count < k gives the length."
+  },
+  "related": [
+    "bus-display-letters-before-suggestion",
+    "office-title-longest-rank-ladder",
+    "reservation-chart-kth-name-with-start",
+    "two-families-shared-name-starts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Apni jagah dekhne ke liye kitne letters",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n k` hain. Agli `n` lines me ek naam (lowercase letters) aur uski popularity hai.",
+      "output_format": "Ek line me space se alag `n` integers print karo.",
+      "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `1 ≤ k ≤ n`\n- `1 ≤ length of a name`, all names together at most `2·10^5` letters\n- `1 ≤ popularity ≤ 10^9`\n- all names are different",
+      "statement_rules": {
+        "output_when_empty": "Jo jagah kabhi nahi dikhti uska jawab -1 hai; 0 matlab bina kuch type kiye dikhti hai.",
+        "ties": "Barabar popularity me naam alphabetical order se (chhota prefix lambe naam se pehle)."
+      },
+      "hints": [
+        "Ek jagah aur ek type kiye prefix ke liye, wo dikhegi ya nahi, ye kispar depend karta hai? Sirf is par ki kitni behtar jagahon ka wahi prefix hai.",
+        "Jagahon ko best se worst order me lo. Tab \"is prefix wali behtar jagahein\" bas pehle se dekhi jagahon ka counter hai.",
+        "Letters ke tree ke har node par ye counter rakho. Naam par chalo aur pehle node par ruko jiska counter k se kam ho, phir naam ke har node me ek jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jagah aur har prefix ke liye, us prefix se shuru hone wali saari behtar jagahein gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jagahon ko priority se sort karo, phir har naam ko trie me chalao aur pehle aise node par jawab do jahan pehle aayi jagahein k se kam hon."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bina type kiye app `pan` dikhata hai. `par` ke baad `park`, poora `part` likhne par `part`, aur `z` ke baad `zoo`."
+            },
+            {
+              "explanation": "`ab` sabse popular hai, to turant dikhta hai. `a` type karne par bhi wahi jeetta hai, isliye `a` kabhi nahi dikhta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "saved-places-shortest-typing-run",
+          "alt": "Pehla sample. Jagahein sabse popular se neeche li jaati hain, aur har ek ko uska number milta hai.",
+          "data": {
+            "steps": {
+              "done": {
+                "caption": "Jagah {names[i]} {best} letters ke baad pehli baar dikhti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har word top-k suggestion list me pehli baar kab aata hai?",
+        "back": "Words ko best se worst lo; trie node us prefix wale behtar words ginta hai. Pehla node jahan count < k ho, wahi length hai."
+      }
+    }
+  }
+}
