@@ -1,0 +1,424 @@
+=== meta
+n: 2
+slug: classic-most-equal-parcels
+title: Parcels of the same weight
+title_hg: Barabar wazan wale parcels
+level: L2
+rating: 1400
+topics: arrays, sorting, two-pointers
+patterns: sliding-window, sorting
+fn: mostEqual
+related: classic-repeated-shelf-colour-runs, classic-two-exact-weight-mail-bags
+origin: Our own story of a post office that adds one-gram stamps, with our own numbers and tests; making the most values equal with limited increments is a classic idea.
+=== statement.en
+A post office has `n` parcels on its counter. Parcel `i` weighs `w[i]` grams. The clerk has `k` stamps, and each stamp weighs exactly 1 gram. Sticking one stamp on a parcel makes it 1 gram heavier. A parcel can get any number of stamps, and stamps may stay unused. No parcel can be made lighter.
+
+**Find the largest number of parcels that can have the same weight after stamping.**
+
+Write the function `mostEqual(w, k)` (in Python: `most_equal`; in C: `most_equal(n, w, k)`) that returns this number.
+=== statement.hg
+Ek post office ke counter par `n` parcels hain. Parcel `i` ka wazan `w[i]` grams hai. Clerk ke paas `k` stamps hain, aur har stamp ka wazan theek 1 gram hai. Kisi parcel par ek stamp chipkane se wo 1 gram bhaari ho jaata hai. Ek parcel par kitne bhi stamps lag sakte hain, aur stamps bach bhi sakte hain. Kisi parcel ko halka nahi kiya ja sakta.
+
+**Sabse zyada kitne parcels ka wazan stamps lagane ke baad barabar ho sakta hai?**
+
+Function `mostEqual(w, k)` likho (Python me: `most_equal`; C me: `most_equal(n, w, k)`) jo ye ginti lautaye.
+=== input.en
+The first line has two integers `n` and `k`: the number of parcels and the number of stamps. The second line has `n` integers, the weights.
+=== input.hg
+Pehli line me do integers `n` aur `k` hain: parcels ki ginti aur stamps ki ginti. Doosri line me `n` integers hain, parcels ke wazan.
+=== output.en
+Print one integer: the largest number of parcels of equal weight.
+=== output.hg
+Ek integer print karo: barabar wazan wale parcels ki sabse badi ginti.
+=== constraints
+- `1 ≤ n ≤ 10^5`
+- `0 ≤ k ≤ 10^12`
+- `1 ≤ w[i] ≤ 10^6`
+=== vars
+n int 1 1e5
+k int64 0 1e12
+w int 1 1e6 # weight of one parcel
+=== rules.en
+output_when_empty: There is always at least one parcel, so the answer is at least 1, even with 0 stamps.
+=== rules.hg
+output_when_empty: Kam se kam ek parcel hamesha hota hai, isliye jawab kam se kam 1 hai, chahe 0 stamps ho.
+=== hints.en
+- Stamps only add weight. If some parcels must end equal, which weight is the cheapest one to bring them to?
+- Sort the weights. The best group is a block of neighbours, and all of them are raised to the heaviest one in the block.
+- The block ending at place `r` costs `w[r] * length - sum` stamps. Keep a left end that only moves forward while this cost is above `k`.
+=== hints.hg
+- Stamps sirf wazan badhate hain. Agar kuch parcels barabar karne hain, to unhe kis wazan tak laana sabse sasta hai?
+- Wazan sort karo. Best group padosi values ka ek block hota hai, aur sabko us block ke sabse bhaari tak uthaya jaata hai.
+- Jagah `r` par khatam hone wale block ka kharcha `w[r] * length - sum` stamps hai. Ek left end rakho jo sirf aage badhe jab tak ye kharcha `k` se zyada ho.
+=== brute
+time: O(n^2)
+space: O(n)
+en: Sort, then take each parcel as the final weight and collect lighter neighbours one by one while the stamps last.
+hg: Sort karo, phir har parcel ke wazan ko aakhri wazan maano aur jab tak stamps hain, halke padosi ek-ek karke jodte jao.
+code:
+def main():
+    data = sys.stdin.read().split()
+    n, k = int(data[0]), int(data[1])
+    w = sorted(int(x) for x in data[2:])
+    best = 0
+    for r in range(n):
+        left = k
+        length = 0
+        j = r
+        while j >= 0 and w[r] - w[j] <= left:
+            left -= w[r] - w[j]
+            length += 1
+            j -= 1
+        best = max(best, length)
+    print(best)
+
+
+main()
+=== optimal
+time: O(n log n)
+space: O(1) beyond the sorted array
+en: Sort, grow a window to the right and keep its sum. While raising the whole window to its last value costs more than k, drop the first value. An interviewer may ask next for the target weight too.
+hg: Sort karo, window right me badhao aur uska sum rakho. Jab tak poori window ko aakhri value tak uthane ka kharcha k se zyada ho, pehli value hatao. Interviewer aage target wazan bhi pooch sakta hai.
+=== py
+def most_equal(w, k):
+    # Return the largest number of parcels that can have the same weight.
+    #> # TODO: your code here ~ return 0
+    w = sorted(w)
+    left = 0
+    total = 0
+    best = 0
+    for right, value in enumerate(w):
+        total += value
+        while value * (right - left + 1) - total > k:
+            total -= w[left]
+            left += 1
+        best = max(best, right - left + 1)  # viz: grow
+    return best
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    k = int(data[1])
+    print(most_equal([int(x) for x in data[2:]], k))
+    #<
+
+
+main()
+=== cpp
+// Return the largest number of parcels that can have the same weight.
+int mostEqual(vector<int> w, long long k) {
+    //> // TODO: your code here ~ return 0;
+    sort(w.begin(), w.end());
+    int left = 0, best = 0;
+    long long total = 0;
+    for (int right = 0; right < (int)w.size(); right++) {
+        total += w[right];
+        while ((long long)w[right] * (right - left + 1) - total > k) {
+            total -= w[left];
+            left++;
+        }
+        best = max(best, right - left + 1);  // viz: grow
+    }
+    return best;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int n;
+    long long k;
+    cin >> n >> k;
+    vector<int> w(n);
+    for (int& x : w) cin >> x;
+    cout << mostEqual(w, k) << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    // Return the largest number of parcels that can have the same weight.
+    static int mostEqual(int[] w, long k) {
+        //> // TODO: your code here ~ return 0;
+        Arrays.sort(w);
+        int left = 0, best = 0;
+        long total = 0;
+        for (int right = 0; right < w.length; right++) {
+            total += w[right];
+            while ((long) w[right] * (right - left + 1) - total > k) {
+                total -= w[left];
+                left++;
+            }
+            best = Math.max(best, right - left + 1);  // viz: grow
+        }
+        return best;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int n = in.nextInt();
+        long k = in.nextLong();
+        int[] w = new int[n];
+        for (int i = 0; i < n; i++) w[i] = in.nextInt();
+        System.out.println(mostEqual(w, k));
+        //<
+    }
+}
+=== c
+static int by_value(const void* a, const void* b) {
+    return *(const int*)a - *(const int*)b;
+}
+
+/* Returns the largest number of parcels that can have the same weight. */
+int most_equal(int n, int* w, long long k) {
+    //> /* TODO: your code here */ ~ return 0;
+    qsort(w, (size_t)n, sizeof(int), by_value);
+    int left = 0, best = 0;
+    long long total = 0;
+    for (int right = 0; right < n; right++) {
+        total += w[right];
+        while ((long long)w[right] * (right - left + 1) - total > k) {
+            total -= w[left];
+            left++;
+        }
+        if (right - left + 1 > best) best = right - left + 1;
+    }
+    return best;
+    //<
+}
+
+static int weights[100005];
+
+int main(void) {
+    //> /* read the input, solve, print */
+    int n;
+    long long k;
+    if (scanf("%d %lld", &n, &k) != 2) return 0;
+    for (int i = 0; i < n; i++) scanf("%d", &weights[i]);
+    printf("%d\n", most_equal(n, weights, k));
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+// Return the largest number of parcels that can have the same weight.
+function mostEqual(w, k) {
+  //> // TODO: your code here ~ return 0;
+  const sorted = Int32Array.from(w).sort();
+  let left = 0;
+  let total = 0;
+  let best = 0;
+  for (let right = 0; right < sorted.length; right++) {
+    total += sorted[right];
+    while (sorted[right] * (right - left + 1) - total > k) {
+      total -= sorted[left];
+      left++;
+    }
+    best = Math.max(best, right - left + 1);
+  }
+  return best;
+  //<
+}
+
+//> // read the input, solve, print
+console.log(mostEqual(data.slice(2), data[1]));
+//<
+=== wrong only-to-the-heaviest py WA
+why: Always raises parcels to the heaviest weight, but a lighter target can collect a larger group.
+<<<
+    for right, value in enumerate(w):
+        total += value
+        while value * (right - left + 1) - total > k:
+            total -= w[left]
+            left += 1
+        best = max(best, right - left + 1)  # viz: grow
+---
+    top = w[-1]
+    spent = 0
+    for value in reversed(w):
+        spent += top - value
+        if spent > k:
+            break
+        best += 1
+>>>
+=== wrong gap-instead-of-total py WA
+why: Checks only that the lightest parcel of the window needs at most k stamps, forgetting what the others need.
+<<<
+        while value * (right - left + 1) - total > k:
+---
+        while value - w[left] > k:
+>>>
+=== wrong int-overflow cpp WA
+why: Keeps the sum and the cost in 32-bit integers, which wrap around when weights are large and there are many parcels.
+<<<
+        total += w[right];
+---
+        total = (int)(total + w[right]);
+>>>
+<<<
+        while ((long long)w[right] * (right - left + 1) - total > k) {
+---
+        while ((int)((long long)w[right] * (right - left + 1) - total) > k) {
+>>>
+=== wrong every-target-walk py TLE
+why: Walks back from every parcel again, which is about 5 billion steps when stamps are plenty.
+from: brute
+=== gen
+n, k, kind = A[1], A[2], A[3]
+if kind == "small":
+    w = arr(n, 1, 8)
+elif kind == "equal":
+    w = [rng.randint(1, 10**6)] * n
+elif kind == "distinct":
+    w = [x * 3 for x in perm(n)]
+elif kind == "two":
+    w = [rng.choice([1, 10**6]) for _ in range(n)]
+elif kind == "cluster":
+    w = [rng.randint(1, 20) if rng.random() < 0.6 else rng.randint(999990, 10**6) for _ in range(n)]
+elif kind == "high":
+    w = arr(n, 999000, 10**6)
+else:
+    w = arr(n, 1, 10**6)
+print(n, k)
+print(*w)
+=== valid
+n, k = ints(2, 0, 10**12)
+need(1 <= n <= 10**5, "n out of range")
+ints(n, 1, 10**6)
+=== dry
+watch: right, value, left, total, best, w
+vars: left, total, best
+array: w | weights after sorting
+step: grow | w @ right | Window ends at weight {value}. It now runs from place {left} with sum {total}; the best size is {best}. | Window wazan {value} par khatam hoti hai. Ab wo jagah {left} se shuru hai, sum {total}; best size {best}.
+end_en: Printed {join($out)}: three parcels can be made equal.
+end_hg: Print hua {join($out)}: teen parcels barabar ho sakte hain.
+alt_en: The first sample. Weights sorted are 1 3 8 9 10. The window 8 9 10 needs 3 stamps and has size 3.
+alt_hg: Pehla sample. Sorted wazan 1 3 8 9 10 hain. Window 8 9 10 ko 3 stamps chahiye aur uska size 3 hai.
+=== sample
+5 5
+1 8 9 10 3
+->
+3
+en: Add 2 stamps to the parcel of 8 grams and 1 stamp to the parcel of 9 grams. Three parcels then weigh 10 grams. No group of four fits in 5 stamps.
+hg: 8 grams wale parcel par 2 stamps aur 9 grams wale par 1 stamp lagao. Tab teen parcels 10 grams ke ho jaate hain. Chaar ka koi group 5 stamps me nahi banta.
+=== sample
+4 1
+6 2 6 6
+->
+3
+en: Three parcels already weigh 6 grams. One stamp cannot lift the parcel of 2 grams to 6.
+hg: Teen parcels pehle se 6 grams ke hain. Ek stamp se 2 grams wala parcel 6 tak nahi pahunchta.
+=== tests minimal
+# one parcel, no stamps
+1 0
+5
+---
+# two parcels, one stamp closes the gap
+2 1
+4 5
+=== tests boundary
+# exactly enough stamps for everyone
+4 6
+1 2 3 4
+---
+# one stamp short for everyone
+4 5
+1 2 3 4
+=== tests edge
+# no stamps, repeated weights
+7 0
+3 5 3 5 3 7 7
+---
+# the best target is in the middle
+7 2
+4 4 5 5 100 200 300
+---
+# gap is small but the total cost is large
+6 3
+1 1 1 1 4 9
+---
+# all already equal
+5 1000000000000
+8 8 8 8 8
+---
+# input comes in falling order
+6 4
+9 7 6 5 2 1
+=== tests output_edge
+# everyone becomes equal with the largest budget
+5 1000000000000
+1 1000000 500000 2 3
+=== args random_small
+1 5 3 small
+2 7 2 small
+3 8 4 small
+4 10 0 small
+5 10 6 small
+6 12 5 small
+7 15 9 small
+8 20 12 small
+9 25 20 small
+10 6 1 equal
+11 9 7 distinct
+12 14 10 distinct
+13 30 15 small
+14 40 60 small
+15 11 1000000 two
+16 16 2000000 two
+17 20 50 cluster
+18 25 3000000 cluster
+19 18 100 small
+=== args random_large nobrute
+21 100000 1000000 random
+22 100000 1000000000 random
+23 100000 100000 small
+24 100000 100000000 distinct
+25 100000 50000000 high
+=== args anti nobrute
+31 100000 1000000000000 random
+32 100000 1000000000000 two
+33 100000 1000000000000 cluster
+34 100000 99999000000 two
+35 100000 1000000000000 high
+36 100000 3000000000 two
+37 100000 5000000000 two
+=== card.en
+front: With at most k increments, how do you find the most values that can be made equal?
+back: Sort. Slide a window with its sum. Cost of the window is last * size - sum. Shrink from the left while cost > k. O(n log n). Use 64-bit numbers.
+=== card.hg
+front: Zyada se zyada k increments se sabse zyada kitni values barabar kar sakte ho?
+back: Sort karo. Sum ke saath window slide karo. Window ka kharcha aakhri * size - sum. Kharcha k se zyada ho to left se chhota karo. O(n log n). 64-bit numbers lo.
+=== editorial.en
+task: Find the largest group of parcels that can be brought to one weight with at most `k` stamps.
+sample: The parcels of 8, 9 and 10 grams need 2, 1 and 0 stamps to reach 10. That is 3 stamps, within the 5 available. A fourth parcel would need far more.
+points: - A stamp adds 1 gram to one parcel.
+- Weights can only go up, never down.
+- The answer is a count of parcels, not a weight.
+note: In the best plan the common weight is the weight of the heaviest parcel in the group. Going higher only wastes stamps.
+example: a light target beats the heavy one
+walk: Take weights 2, 3, 3 and 20 with 2 stamps. Raising to 20 gets only the one parcel. Raising to 3 uses one stamp on the 2 and gives three parcels of 3 grams.
+why: It shows that the target need not be the heaviest parcel of all.
+brute: Sort, take each parcel as the target and walk down to lighter ones while the stamps last. With 100000 parcels and many stamps this is about 5 billion steps, too slow.
+optimal: After sorting, the parcels that are cheapest to raise to a target are its closest neighbours below it. So the group is a window. Move the right end one step, add its weight to the sum, and compute the cost as `w[r] * size - sum`. While the cost is above `k`, remove the left parcel. The left end never moves back, so the whole walk is linear after sorting.
+mistake: using 32-bit numbers. The sum and the cost can reach about 100 billion.
+last: When only increases are allowed, sort and keep a window whose cost you can update in O(1).
+=== editorial.hg
+task: Parcels ka sabse bada group dhoondo jise zyada se zyada `k` stamps se ek wazan par la sako.
+sample: 8, 9 aur 10 grams wale parcels ko 10 tak pahunchne ke liye 2, 1 aur 0 stamps chahiye. Ye 3 stamps hain, 5 ke andar. Chauthe parcel ko bahut zyada chahiye.
+points: - Ek stamp ek parcel me 1 gram jodta hai.
+- Wazan sirf badh sakta hai, ghat nahi sakta.
+- Jawab parcels ki ginti hai, koi wazan nahi.
+note: Best plan me common wazan group ke sabse bhaari parcel ka wazan hota hai. Usse upar jaana sirf stamps barbaad karta hai.
+example: halka target bhaari se behtar
+walk: Wazan 2, 3, 3 aur 20 lo aur 2 stamps. 20 tak uthao to sirf ek parcel milta hai. 3 tak uthao to 2 wale par ek stamp lagta hai aur 3 grams ke teen parcels ban jaate hain.
+why: Isse dikhta hai ki target sabse bhaari parcel hona zaroori nahi.
+brute: Sort karo, har parcel ko target maano aur jab tak stamps hain, halke parcels ki taraf chalo. 100000 parcels aur bahut stamps par ye karib 5 billion steps hain, bahut slow.
+optimal: Sort ke baad kisi target tak uthane me sabse saste parcels uske theek neeche wale padosi hote hain. Isliye group ek window hai. Right end ek kadam badhao, uska wazan sum me jodo, aur kharcha `w[r] * size - sum` nikaalo. Jab tak kharcha `k` se zyada ho, left wala parcel hatao. Left end kabhi peeche nahi jaata, to sort ke baad poora chalna linear hai.
+mistake: 32-bit numbers lena. Sum aur kharcha karib 100 billion tak ja sakte hain.
+last: Jab sirf badhana allowed ho, to sort karo aur aisi window rakho jiska kharcha O(1) me update ho.
