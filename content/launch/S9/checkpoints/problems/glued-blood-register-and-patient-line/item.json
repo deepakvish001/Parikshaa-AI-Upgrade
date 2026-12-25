@@ -1,0 +1,588 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "glued-blood-register-and-patient-line",
+  "version": 1,
+  "title": "The register with no spaces",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "strings",
+      "simulation"
+    ],
+    "patterns": [
+      "token-parsing",
+      "queues-per-type"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a blood camp register typed without spaces, with our own matching rule order, numbers and tests; splitting a string into tokens and simulating a queue are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is the string `bags`. The second line is the string `patients`. Both contain only `O`, `A`, `B`, `+` and `-`, and both are made of complete groups.",
+  "output_format": "Print two integers: the number of patients who get a bag, and the position of the first bag left (or `0`).",
+  "constraints": "- `1 ≤ number of bags ≤ 10^5`\n- `1 ≤ number of patients ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "bags",
+      "type": "string",
+      "min": 2,
+      "max": 300000,
+      "note": "groups written one after another"
+    },
+    {
+      "name": "patients",
+      "type": "string",
+      "min": 2,
+      "max": 300000,
+      "note": "groups written one after another"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no patient gets a bag, the first number is 0. If no bag is left, the second number is 0.",
+    "ties": "A patient always takes the earliest typed bag among all bags that can be given to her, even if a later bag has exactly her group."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exact-group-first.py"
+      },
+      "expect": "WA",
+      "why": "Gives a bag of the patient's own group whenever one is left, instead of the earliest bag that fits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-letter-only.py"
+      },
+      "expect": "WA",
+      "why": "Reads only the letter just before the sign, so AB is taken as B."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sign-must-match.cpp"
+      },
+      "expect": "WA",
+      "why": "Gives a bag only to a patient with the same sign, so a minus bag never goes to a plus patient."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-all-bags.py"
+      },
+      "expect": "TLE",
+      "why": "Scans the whole list of bags for every patient, about 10^10 checks when nothing fits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "B+O-A+AB-\nA+A-AB+\n",
+          "expected": "2 3\n",
+          "explanation": "The `A+` patient takes bag 2 (`O-`). The `A-` patient finds no bag that fits. The `AB+` patient takes bag 1 (`B+`). Bag 3 is the first one left."
+        },
+        {
+          "input": "AB+AB-\nO+B+AB+\n",
+          "expected": "1 2\n",
+          "explanation": "The `O+` and `B+` patients cannot take an `AB` bag. The `AB+` patient takes bag 1, so bag 2 is left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "O-\nO-\n",
+          "note": "one bag, one patient, a match"
+        },
+        {
+          "input": "A+\nA-\n",
+          "note": "one bag that does not fit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "O-\nAB+A-B+\n",
+          "note": "one bag, three patients"
+        },
+        {
+          "input": "AB-AB-AB-\nAB-\n",
+          "note": "three bags, one patient"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "O-A+\nA+O-\n",
+          "note": "the earliest bag wins over the exact group"
+        },
+        {
+          "input": "AB+B+\nB+\n",
+          "note": "AB read as one group"
+        },
+        {
+          "input": "A-B-\nB+A+\n",
+          "note": "minus bag to plus patient"
+        },
+        {
+          "input": "AB+AB+\nO-A+B+\n",
+          "note": "nobody gets a bag"
+        },
+        {
+          "input": "O+O-O+\nO-O+O+\n",
+          "note": "a plus bag is skipped for a minus patient and used later"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "O-O-A+B-\nAB+AB+AB+AB+\n",
+          "note": "every bag is used"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          "mixed"
+        ],
+        [
+          2,
+          3,
+          3,
+          "mixed"
+        ],
+        [
+          3,
+          5,
+          4,
+          "mixed"
+        ],
+        [
+          4,
+          6,
+          6,
+          "mixed"
+        ],
+        [
+          5,
+          8,
+          5,
+          "mixed"
+        ],
+        [
+          6,
+          8,
+          8,
+          "ab"
+        ],
+        [
+          7,
+          10,
+          7,
+          "ab"
+        ],
+        [
+          8,
+          7,
+          9,
+          "plus"
+        ],
+        [
+          9,
+          10,
+          10,
+          "mixed"
+        ],
+        [
+          10,
+          12,
+          12,
+          "late"
+        ],
+        [
+          11,
+          9,
+          4,
+          "uni"
+        ],
+        [
+          12,
+          15,
+          15,
+          "mixed"
+        ],
+        [
+          13,
+          20,
+          20,
+          "ab"
+        ],
+        [
+          14,
+          20,
+          25,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100000,
+          100000,
+          "mixed"
+        ],
+        [
+          22,
+          100000,
+          100000,
+          "ab"
+        ],
+        [
+          23,
+          100000,
+          100000,
+          "plus"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          100000,
+          "nofit"
+        ],
+        [
+          32,
+          100000,
+          100000,
+          "late"
+        ],
+        [
+          33,
+          99999,
+          100000,
+          "uni"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First cut each line into groups. Where does one group end?",
+    "There are only 8 different groups. Keep a separate waiting list of bag positions for each group.",
+    "For a patient, look at the oldest bag of each of the 8 lists that is allowed, and take the smallest position."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "Keep all bags in one list; for every patient scan it from the start and remove the first bag that fits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n)",
+      "summary": "A group ends at its sign. Keep the bag positions of each of the 8 groups in order; a patient checks only the oldest bag of each allowed group."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "glued-blood-register-and-patie-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Four bags are put into lists by group, then three patients take the earliest bag that fits. Two get one.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "stock",
+          "position",
+          "group",
+          "need",
+          "served",
+          "best",
+          "pick"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Bag {position} goes to the list of group number {group}.",
+            "focus": {
+              "layer": "stock",
+              "at": "group"
+            }
+          },
+          "give": {
+            "caption": "The patient of group number {need} takes bag {best}; {served} patients have a bag so far.",
+            "focus": {
+              "layer": "stock",
+              "at": "pick"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: two patients got a bag and bag 3 is the first one left."
+        },
+        "view": [
+          {
+            "id": "stock",
+            "layer": "array",
+            "label": "bag positions of each group, by group number",
+            "value": "stock"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "served"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Items of a few kinds wait in order; each request takes the earliest one that is allowed. How to do it fast?",
+    "back": "One queue per kind. A request checks only the front of each allowed queue and takes the smallest position. O(kinds) per request."
+  },
+  "related": [
+    "pattern-proof-tiles",
+    "equal-sum-one-swap",
+    "triple-under-limit",
+    "shortest-first-vs-best"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina space wala register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me string `bags` hai. Doosri line me string `patients` hai. Dono me sirf `O`, `A`, `B`, `+` aur `-` hote hain, aur dono poore groups se bane hain.",
+      "output_format": "Do integers print karo: kitne patients ko bag mila, aur bache hue pehle bag ki position (ya `0`).",
+      "constraints": "- `1 ≤ number of bags ≤ 10^5`\n- `1 ≤ number of patients ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Kisi patient ko bag na mile to pehla number 0 hai. Koi bag na bache to doosra number 0 hai.",
+        "ties": "Patient hamesha un sab bags me se sabse pehle likha bag leta hai jo use diye ja sakte hain, chahe baad ka koi bag bilkul uske group ka ho."
+      },
+      "hints": [
+        "Pehle har line ko groups me kaato. Ek group kahan khatam hota hai?",
+        "Alag groups sirf 8 hain. Har group ke bag positions ki alag waiting list rakho.",
+        "Patient ke liye 8 lists me se har allowed list ka sabse purana bag dekho, aur sabse chhoti position wala lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare bags ek list me rakho; har patient ke liye shuru se dekho aur pehla fit hone wala bag nikaal do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Group apne sign par khatam hota hai. 8 groups me se har ek ke bag positions order me rakho; patient har allowed group ka sirf sabse purana bag dekhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`A+` patient bag 2 (`O-`) leti hai. `A-` patient ko koi fit hone wala bag nahi milta. `AB+` patient bag 1 (`B+`) leti hai. Bacha hua pehla bag 3 hai."
+            },
+            {
+              "explanation": "`O+` aur `B+` patient `AB` bag nahi le sakte. `AB+` patient bag 1 leti hai, to bag 2 bachta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "glued-blood-register-and-patie-run",
+          "alt": "Pehla sample. Chaar bags group ke hisaab se lists me jaate hain, phir teen patients sabse pehla fit hone wala bag lete hain. Do ko milta hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Bag {position} group number {group} ki list me jaata hai."
+              },
+              "give": {
+                "caption": "Group number {need} wale patient ko bag {best} milta hai; ab tak {served} patients ko bag mila hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: do patients ko bag mila aur bacha hua pehla bag 3 hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kuch hi kind ki cheezein order me wait kar rahi hain; har request sabse pehli allowed cheez leti hai. Tez kaise karein?",
+        "back": "Har kind ki alag queue. Request sirf har allowed queue ka front dekhti hai aur sabse chhoti position leti hai. O(kinds) per request."
+      }
+    }
+  }
+}
