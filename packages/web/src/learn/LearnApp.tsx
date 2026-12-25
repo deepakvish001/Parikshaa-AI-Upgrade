@@ -21,7 +21,7 @@ import { useSignOut } from "./sign-out.tsx";
 import { lanePage, TestWorkspace } from "./lane-pages.tsx";
 import { ShellSlot } from "./lane-slots.tsx";
 import { useCourseIdValid } from "./catalog-id.ts";
-import { courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, screenSetting } from "./launch.ts";
+import { courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, routeSetting } from "./launch.ts";
 import { dropScreenEarly } from "./early.ts";
 import { CHUNKS, fromChunk } from "./screen-chunks.tsx";
 import { NewCount, useNews } from "./news.tsx";
@@ -982,7 +982,7 @@ function Page({ route, path, config }: { readonly route: string | null; readonly
   const { signedIn } = useLearnData();
   const launch = config.launch;
   // Learn's settings: a screen marked "Soon" says it is coming; one that needs a learner asks a visitor to sign in.
-  const setting = route === null ? undefined : screenSetting(config, screenOfRoute(route)?.id);
+  const setting = route === null ? undefined : routeSetting(config, route);
   if (setting?.state === "soon") {
     return (
       <Suspense fallback={<Loading />}>

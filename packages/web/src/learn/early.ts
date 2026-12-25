@@ -158,7 +158,9 @@ export function earlyReads(site: string, pathname: string, search: string, signe
   // The settings as last read here say the screen is not on: nothing of it is asked for until the site says otherwise.
   const setting = (id: string) => (forced ? undefined : listOf(config?.["screens"]).find((s) => s["id"] === id));
   const here = setting(head);
-  if (here !== undefined && (here["state"] !== "on" || (here["signIn"] === true && !signedIn))) return shell;
+  // A sheet's address may be a study plan's, which that screen opens (launch.ts `routeSetting`).
+  const plan = head === "sheet" && slug !== null && setting("study-plans")?.["state"] === "on";
+  if (here !== undefined && !plan && (here["state"] !== "on" || (here["signIn"] === true && !signedIn))) return shell;
 
   const full = keptFull(site, search, store);
   const catalog = parsed(read(store, `parikshaa.learn.catalog.${site}`));
@@ -188,11 +190,12 @@ export function earlyReads(site: string, pathname: string, search: string, signe
     case "course":
       return slug === null ? [index, ...shell] : [course(slug), track(trackOf(slug)), index, ...shell];
     case "sheet": {
-      // Which sheet: the address's when the catalog has it (else it is a track's), the first live one without one. A
+      // Which sheet: the address's when the catalog has it (else it is a track's), the first live one that is no study
+      // plan (@parikshaa/core `isPlanGroup`) without one. A
       // learner's own plan may choose another, so there the plan is asked for, and the page asks for the sheet it names.
       const sheets = kept("sheets");
       const known = (of: string) => (catalog === null ? of === EARLY_GUESS.sheet : sheets.some((s) => s["slug"] === of));
-      const first = catalog === null ? EARLY_GUESS.sheet : slugOf(live(sheets)[0]?.["slug"]);
+      const first = catalog === null ? EARLY_GUESS.sheet : slugOf(live(sheets).find((s) => !String(s["group"]).startsWith("plan-"))?.["slug"]);
       const of = slug === null ? (signedIn ? null : first) : known(slug) ? slug : null;
       return [index, ...(signedIn && slug === null ? [`/plan?${lang}`] : []), ...(of === null ? [] : [sheet(of)]), ...shell];
     }
@@ -202,6 +205,8 @@ export function earlyReads(site: string, pathname: string, search: string, signe
       const of = roadmap !== null && /^[a-z0-9][a-z0-9-]{0,40}$/.test(roadmap) ? `roadmap=${roadmap}&` : "";
       return [...(hub === null ? [] : [`/catalog/hubs/${hub}?${of}${lang}`]), index, ...shell];
     }
+    case "study-plans":
+      return [index, ...((config?.["features"] as Record<string, unknown> | undefined)?.["stageTests"] === false ? [] : [`/stage-tests?${lang}`]), ...shell];
     case "practice":
     case "sql":
       return [`/problems?${lang}`, `/tracks?${lang}`, ...shell, ...(signedIn ? ["/lists"] : [])];

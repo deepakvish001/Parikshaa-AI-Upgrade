@@ -41,6 +41,20 @@ describe("Learn's settings (0097)", () => {
     expect(normalizeLearnConfig({ screens: LEARN_SCREEN_IDS.map((id) => ({ id, state: "off", signIn: false })) }).screens).toEqual(DEFAULT_LEARN_CONFIG.screens);
   });
 
+  it("puts Study plans after Practice in a setting saved before it, as Practice is; one that names it is left alone", () => {
+    const around = (screens: readonly object[]) => {
+      const read = normalizeLearnConfig({ screens }).screens;
+      return read.slice(0, 3);
+    };
+    const aaj = { id: "aaj", state: "on", signIn: false };
+    expect(around([aaj, { id: "practice", state: "on", signIn: true }, { id: "sql", state: "on", signIn: false }]).slice(1)).toEqual([
+      { id: "practice", state: "on", signIn: true },
+      { id: "study-plans", state: "on", signIn: true },
+    ]);
+    expect(around([aaj, { id: "practice", state: "off", signIn: false }])[2]).toEqual({ id: "study-plans", state: "off", signIn: false });
+    expect(around([{ id: "study-plans", state: "off", signIn: false }, aaj, { id: "practice", state: "on", signIn: false }]).map((s) => [s.id, s.state])).toEqual([["study-plans", "off"], ["aaj", "on"], ["practice", "on"]]);
+  });
+
   it("keeps every feature but those of FEATURES_ON off until staff turn it on: one it does not name is as it starts, one Learn no longer has is dropped", () => {
     expect(Object.keys(DEFAULT_LEARN_CONFIG.features)).toEqual([...LEARN_FEATURE_IDS]);
     expect(LEARN_FEATURE_IDS.filter((id) => DEFAULT_LEARN_CONFIG.features[id])).toEqual(["courseOrder", "planPage", "stageTests"]);

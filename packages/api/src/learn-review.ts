@@ -13,7 +13,7 @@ import { LEARN_CONFIG_CACHE_MS, type LearnSettings } from "./learn-settings.js";
 
 /** The new screens the owner looks at. */
 export const REVIEW_SCREENS = [
-  "plan", "achievements", "lists", "notes", "posts", "profile", "companies", "experiences", "account", "help", "reports", "contests", "aptitude", "core-cs", "ide", "saved-code", "blog",
+  "plan", "study-plans", "achievements", "lists", "notes", "posts", "profile", "companies", "experiences", "account", "help", "reports", "contests", "aptitude", "core-cs", "ide", "saved-code", "blog",
 ] as const satisfies readonly LearnScreenId[];
 export const REVIEW_FEATURES = [
   "streakPanel", "rewards", "whatsNew", "leaderboard", "discussion", "planWizard", "taskBar", "publicProfile", "smartLists", "reportProblem", "outageCard", "loginHistory",

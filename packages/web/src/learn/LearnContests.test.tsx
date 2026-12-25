@@ -155,6 +155,28 @@ describe("Practice contests", () => {
     expect(await violations(screen.getByRole("main"))).toEqual([]);
   });
 
+  it("leave the company-style mocks out, and say where they are; with the mocks alone, only that; nothing while Study plans is off", async () => {
+    const mocks = { stage: null, title: null, track: "company-mocks", stageTests: [{ ...CONTEST_ROW, id: "mock-acme-1", title: "Acme-style mock 1", afterModule: "Acme" }] };
+    serve([...three, mocks]);
+    const first = renderLearn(undefined, { features: ["stageTests"] });
+    const part = await screen.findByRole("region", { name: "Practice contests" });
+    expect(within(part).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(part).queryByText(/Acme/)).toBeNull();
+    expect(within(part).getByRole("link", { name: "Study plans" })).toHaveAttribute("href", `${S}/study-plans`);
+    first.unmount();
+    serve([mocks]);
+    const alone = renderLearn(undefined, { features: ["stageTests"] });
+    const only = await screen.findByRole("region", { name: "Practice contests" });
+    expect(within(only).queryByRole("listitem")).toBeNull();
+    expect(within(only).getByRole("link", { name: "Study plans" })).toBeInTheDocument();
+    alone.unmount();
+    api.calls.length = 0;
+    renderLearn(undefined, { launch: true, features: ["stageTests"] });
+    await waitFor(() => expect(api.calls.some((c) => c.path.endsWith("/stage-tests"))).toBe(true));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument());
+    expect(screen.queryByText("Practice contests")).toBeNull();
+  });
+
   it("are not there on a site that has none, nor asked for while the switch is off", async () => {
     serve([]);
     const { unmount } = renderLearn(undefined, { features: ["stageTests"] });

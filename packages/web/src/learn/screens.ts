@@ -12,6 +12,7 @@ import {
   GraduationCap,
   Hammer,
   House,
+  Layers,
   Library,
   LifeBuoy,
   Mic,
@@ -88,6 +89,7 @@ export const LEARN_SCREENS: readonly LearnScreen[] = [
   s({ id: "blog", group: "learn", icon: Newspaper, title: ["Blog"], desc: ["Articles on interviews, topics and how to prepare"] }),
   // practice
   s({ id: "practice", group: "practice", icon: Target, title: ["Practice"], desc: ["Tracks, sheets, today's problem"] }),
+  s({ id: "study-plans", group: "practice", icon: Layers, title: ["Study plans"], desc: ["Short lists to follow, and company-style mocks"] }),
   s({ id: "sheet", group: "practice", icon: ListChecks, title: ["DSA sheet"], desc: ["Step-by-step problem sheet"] }),
   s({ id: "sql", group: "practice", icon: Database, title: ["SQL"], desc: ["Same workspace as DSA: question, query, Sahayak"] }),
   s({ id: "aptitude", group: "practice", icon: Brain, title: ["Aptitude"], desc: ["Quant, logical, verbal, mocks"] }),

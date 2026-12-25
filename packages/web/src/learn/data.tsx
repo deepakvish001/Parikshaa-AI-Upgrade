@@ -3,6 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryObse
 import { ErrorState, OfflineBanner, Skeleton, Empty, type SkeletonShape } from "@parikshaa/brand/kit";
 import {
   DEFAULT_LEARN_CONFIG,
+  isPlanTrack,
   normalizeLearnConfig,
   type CatalogCodeLang,
   type CatalogIndex,
@@ -429,8 +430,9 @@ export function useReading<T>(parts: readonly unknown[], read: (client: Practice
   return keeping;
 }
 
-/** The site's tracks, with the learner's progress in each, in the reading language. Open to anyone (no progress signed out). */
-export const useTracks = (enabled = true): UseQueryResult<readonly TrackSummary[]> => useReading(["tracks"], (client, reading) => client.tracks(reading), { session: false, enabled });
+/** The site's tracks, with the learner's progress in each, in the reading language; never a study plan's or the company mocks' (Study plans has those). Open to anyone (no progress signed out). */
+export const useTracks = (enabled = true): UseQueryResult<readonly TrackSummary[]> =>
+  useReading(["tracks"], async (client, reading) => (await client.tracks(reading)).filter((x) => !isPlanTrack(x.slug)), { session: false, enabled });
 
 /** One track, module by module, with the learner's standing on each item (K2-4), in the reading language; nothing is read without a track. Open to anyone. */
 export const useTrack = (slug: string | null): UseQueryResult<TrackView> =>

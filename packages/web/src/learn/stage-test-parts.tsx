@@ -42,6 +42,32 @@ export function Running({ running }: { readonly running: Ahead<StageTestRunning>
   return <span className="lst-tag lst-t-on">{left === 0 ? "Time is up" : `Running, ${leftWords(left)}`}</span>;
 }
 
+/** A practice contest or a company-style mock, as one line. Its name goes to its own page, where it can be taken again; the button to what is next: start it, go on, or the last result. */
+export function ContestRow({ row, running }: { readonly row: StageTestRow; readonly running: Ahead<StageTestRunning> | null }) {
+  const [to, next] = running !== null ? [attemptPath(running.attemptId), "Go on"] : row.last !== null ? [attemptPath(row.last.attemptId), "See result"] : [testPath(row.id), "Start"];
+  return (
+    <li className={`lst-row lpc-row${running === null ? "" : " lst-is-on"}`}>
+      <span className="lst-row-ic" aria-hidden="true">
+        <Timer />
+      </span>
+      <span className="lst-row-main">
+        <ScreenLink to={testPath(row.id)}>
+          <b data-content lang={langOf(row.textLanguage)}>
+            {row.title}
+          </b>
+        </ScreenLink>{" "}
+        <span className="lst-meta">
+          {minutesWords(row.minutes)} · {plural(row.problems, "problem")}
+        </span>
+      </span>
+      {running !== null ? <Running running={running} /> : row.best === null ? null : <span className="lst-tag">{`Best ${row.best.solved} of ${row.best.total}`}</span>}
+      <ScreenLink to={to} className={`ln-btn ln-btn-sm${running === null ? "" : " ln-btn-pri"}`} label={`${next}: ${row.title}`}>
+        {next}
+      </ScreenLink>
+    </li>
+  );
+}
+
 /** At a stage's end on a course's page: its tests. */
 export function StageTestRows({ track, stage, course }: { readonly track: string; readonly stage: string; readonly course: string }) {
   const list = useStageTests().data;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_LEARN_CONFIG, LEARN_SCREEN_IDS, type LearnConfig } from "@parikshaa/core/browser";
 import type { FlagStore } from "./flag.ts";
-import { courseFromAddress, deviceConfig, FULL_CONFIG, homeOf, LAUNCH_HOME, LAUNCH_SCREENS, langOfCourse, LEARN_FULL_KEY, launchRoute, launchShows, learnFullOn, placeQuery } from "./launch.ts";
+import { courseFromAddress, deviceConfig, FULL_CONFIG, homeOf, LAUNCH_HOME, LAUNCH_SCREENS, langOfCourse, LEARN_FULL_KEY, launchRoute, launchShows, learnFullOn, placeQuery, routeSetting } from "./launch.ts";
 import { routeOf } from "./LearnApp.tsx";
 import { COURSE_SCREEN, LEARN_SCREENS, navScreens, screenOfRoute, tabOf } from "./screens.ts";
 
@@ -47,6 +47,15 @@ describe("the settings", () => {
     expect(launchRoute("roadmap", on)).toBe("roadmap");
     expect(launchRoute("roadmap/learn", on)).toBe("roadmap/learn");
     expect(screenOfRoute("roadmap/learn")?.id).toBe("roadmap");
+  });
+
+  it("opens a sheet's address while Study plans is on, for a plan's page is one; the bare sheet stays with its own screen", () => {
+    const on = set(DEFAULT_LEARN_CONFIG, "study-plans", "on");
+    expect(launchRoute("study-plans")).toBe("courses");
+    expect([launchRoute("study-plans", on), launchRoute("sheet/first-fifty", on), launchRoute("sheet", on)]).toEqual(["study-plans", "sheet/first-fifty", "courses"]);
+    expect(routeSetting(on, "sheet/first-fifty")?.id).toBe("study-plans");
+    expect(routeSetting(set(on, "sheet", "on"), "sheet/first-fifty")?.id).toBe("sheet");
+    expect(routeSetting(set(DEFAULT_LEARN_CONFIG, "sheet", "soon"), "sheet/dsa")).toMatchObject({ id: "sheet", state: "soon" });
   });
 
   it("home is Courses in the launch shell and Aaj out of it, while that is on; else the first screen on", () => {

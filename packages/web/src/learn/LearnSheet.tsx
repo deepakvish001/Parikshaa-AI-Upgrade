@@ -1,13 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { lazy } from "../lazy-chunk.ts";
-import type { CatalogFaq, SheetItem, SheetLevelView, SheetOpening, SheetSection, SheetView } from "@parikshaa/core/browser";
+import { isPlanGroup, PLAN_GROUPS, type CatalogFaq, type SheetItem, type SheetLevelView, type SheetOpening, type SheetSection, type SheetView } from "@parikshaa/core/browser";
 import { Donut, Empty, Meter, Seg } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
 import { Menu, TabPanel, Tabs } from "@parikshaa/brand/ui";
 import type { TrackView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, Loading, Offline, useCatalog, useLearnConfig, useLearnData, useLists, useNotes, useOnline, usePlan, useSheet, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, useCatalog, useLearnConfig, useLearnData, useLists, useNotes, useOnline, usePlan, useSettings, useSheet, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Bookmark, BookOpen, CircleHelp, CodeXml, icon, ListChecks, Lock, Search, Target, Users } from "./icons.tsx";
 import { screenSetting } from "./launch.ts";
 import { keepView, keptView, markAsked, shouldAsk, type LearnView } from "./learn-mode.ts";
@@ -52,6 +52,8 @@ const ViewChooser = lazy(() => import("./focus-mode.tsx").then((m) => ({ default
 
 export const SH = {
   eyebrow: "Sheet",
+  planEyebrow: "Study plan",
+  allPlans: "All study plans",
   sub: "{items} lessons and problems in {sections} sections.",
   subQuizzes: "{items} lessons and problems, plus {quizzes}, in {sections} sections.",
   quizzesOnly: "{quizzes} in {sections} sections.",
@@ -157,6 +159,13 @@ const CircleDot = icon(
   </>,
 );
 const Circle = icon("circle", <circle cx="12" cy="12" r="10" />);
+const ArrowLeft = icon(
+  "arrow-left",
+  <>
+    <path d="m12 19-7-7 7-7" />
+    <path d="M19 12H5" />
+  </>,
+);
 const ChevronRight = icon("chevron-right", <path d="m9 18 6-6-6-6" />);
 const FileText = icon(
   "file-text",
@@ -402,10 +411,12 @@ export function Sheet({ track: asked }: { readonly track: string | null }) {
   // The catalog answers first; a site whose API has none (or fails it) gets its tracks as before.
   const catalogSettled = catalog.data !== undefined || catalog.isError || (catalog.isPending && catalog.fetchStatus === "idle");
   const sheets = catalog.data?.sheets ?? [];
+  // Without a sheet in the address, one of these: a study plan is opened by its own address alone.
+  const bare = sheets.filter((s) => s.live && !isPlanGroup(s.group));
   const planned = plan.data?.track.slug ?? null;
   const waitForPlan = asked === null && signedIn && plan.isPending && plan.fetchStatus !== "idle";
   // The tracks only where the catalog has no sheet to show: a sheet of its own reads nothing of them.
-  const tracks = useTracks(catalogSettled && (asked === null ? !sheets.some((s) => s.live) : !sheets.some((s) => s.slug === asked)));
+  const tracks = useTracks(catalogSettled && (asked === null ? bare.length === 0 : !sheets.some((s) => s.slug === asked)));
   let sheetSlug: string | null = null;
   let trackSlug: string | null = null;
   if (catalogSettled && !waitForPlan) {
@@ -413,8 +424,7 @@ export function Sheet({ track: asked }: { readonly track: string | null }) {
       if (sheets.some((s) => s.slug === asked)) sheetSlug = asked;
       else trackSlug = asked;
     } else {
-      const live = sheets.filter((s) => s.live);
-      sheetSlug = (live.find((s) => s.track !== null && s.track === planned) ?? live[0])?.slug ?? null;
+      sheetSlug = (bare.find((s) => s.track !== null && s.track === planned) ?? bare[0])?.slug ?? null;
       if (sheetSlug === null) trackSlug = tracks.data?.find((x) => x.slug === planned)?.slug ?? tracks.data?.[0]?.slug ?? null;
     }
   }
@@ -465,14 +475,27 @@ export function Sheet({ track: asked }: { readonly track: string | null }) {
       </Frame>
     );
   }
-  const others = model.catalog ? sheets.filter((s) => s.live).map((s) => ({ slug: s.slug, title: s.title, textLanguage: s.textLanguage })) : (tracks.data ?? []);
-  return <SheetPage key={model.slug} model={model} others={others} />;
+  // A study plan stands among the plans of its section, any other sheet among the sheets that are none.
+  const own = model.catalog ? sheets.find((s) => s.slug === model.slug)?.group : undefined;
+  const group = PLAN_GROUPS.find((g) => g.id === own);
+  const others = model.catalog ? (group === undefined ? bare : sheets.filter((s) => s.live && s.group === group.id)).map((s) => ({ slug: s.slug, title: s.title, textLanguage: s.textLanguage })) : (tracks.data ?? []);
+  return <SheetPage key={model.slug} model={model} others={others} group={group?.title ?? null} />;
 }
 
-function SheetPage({ model, others }: { readonly model: SheetModel; readonly others: readonly { readonly slug: string; readonly title: string; readonly textLanguage?: TextLang }[] }) {
+function SheetPage({
+  model,
+  others,
+  group,
+}: {
+  readonly model: SheetModel;
+  readonly others: readonly { readonly slug: string; readonly title: string; readonly textLanguage?: TextLang }[];
+  /** A study plan's section (learn-plans.ts); null for any other sheet. */
+  readonly group: string | null;
+}) {
   const { site, go, href, notify, setTitle } = useLearn();
   const { signedIn, client } = useLearnData();
   const { config } = useLearnConfig();
+  const underPlans = screenSetting(useSettings(), "study-plans")?.state === "on" && group !== null;
   const queryClient = useQueryClient();
   const online = useOnline();
   const id = useId();
@@ -516,9 +539,10 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
   const levelDone = model.levels.reduce((n, l) => n + l.done, 0);
 
   useEffect(() => {
-    setTitle?.(model.title);
+    // A study plan's page is under Study plans in the side bar and the crumbs, while that screen is on.
+    setTitle?.(model.title, underPlans ? "study-plans" : undefined);
     return () => setTitle?.(null);
-  }, [model.title, setTitle]);
+  }, [model.title, underPlans, setTitle]);
 
   // ---- the sections that are open: the first unfinished one to begin with ----
   const [open, setOpen] = useState<ReadonlySet<string>>(() => {
@@ -631,7 +655,15 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
     <div className="ln-stack ls-page">
       {online ? null : <Offline />}
       <header className="ls-head">
-        <p className="ln-eyebrow">{SH.eyebrow}</p>
+        {underPlans ? (
+          <p className="ls-back">
+            <ScreenLink to="study-plans">
+              <ArrowLeft aria-hidden="true" />
+              {SH.allPlans}
+            </ScreenLink>
+          </p>
+        ) : null}
+        <p className="ln-eyebrow">{group === null ? SH.eyebrow : `${SH.planEyebrow} · ${group}`}</p>
         <h1 className="ln-page-h1" lang={lang}>
           {model.title}
         </h1>
@@ -671,7 +703,7 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
       </header>
 
       {others.length > 1 ? (
-        <nav className="ls-tracks" aria-label={SH.sheets}>
+        <nav className="ls-tracks" aria-label={group ?? SH.sheets}>
           {others.map((x) => (
             <ScreenLink key={x.slug} to={`sheet/${encodeURIComponent(x.slug)}`} className="ls-track" current={x.slug === model.slug}>
               <span lang={langOf(x.textLanguage)}>{x.title}</span>
