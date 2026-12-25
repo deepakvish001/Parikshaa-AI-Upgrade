@@ -1,0 +1,226 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-warehouse-dock-double-booking",
+  "version": 1,
+  "title": "Two trucks, one loading dock",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "joins",
+      "dates"
+    ],
+    "patterns": [
+      "overlapping-intervals"
+    ],
+    "extra": [
+      "self-join",
+      "null-handling",
+      "julianday"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 201
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A warehouse lets transporters book a loading dock in advance. The booking screen had a bug that allowed two trucks to take the same dock at the same time, and the gate manager wants the list of clashes.\n\n**Tables**\n\n`bookings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | Ids are **not** in order of start time |\n| `dock` | TEXT, not null | Dock code |\n| `truck` | TEXT, not null | Truck number |\n| `starts_at` | TEXT, not null | `YYYY-MM-DD HH:MM` |\n| `ends_at` | TEXT, not null | Same format, always later than `starts_at` |\n| `status` | TEXT | `confirmed`, `completed`, `cancelled`, or **NULL while approval is pending** |\n\nA booking holds its dock unless its `status` is `cancelled`; a pending (NULL) booking holds it too. It occupies the dock from `starts_at` up to, but not including, `ends_at`. So a booking that starts exactly when another ends does **not** clash with it.\n\n**Task:** list every pair of bookings on the same dock that share some time, each pair once. Return `dock`, `first_booking` (the smaller `booking_id`), `second_booking` (the larger one) and `overlap_minutes` (how long they share). Two rows with the same truck and times are still two different bookings. Sort by `dock`, then `first_booking`, then `second_booking`.",
+  "schema_sql": "CREATE TABLE bookings (\n  booking_id INTEGER PRIMARY KEY,\n  dock TEXT NOT NULL,\n  truck TEXT NOT NULL,\n  starts_at TEXT NOT NULL,\n  ends_at TEXT NOT NULL,\n  status TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO bookings VALUES (1, 'D1', 'TRK-1', '2026-11-09 09:00', '2026-11-09 10:00', 'confirmed'), (2, 'D1', 'TRK-2', '2026-11-09 09:30', '2026-11-09 10:30', 'confirmed'), (3, 'D1', 'TRK-3', '2026-11-09 10:45', '2026-11-09 11:00', 'confirmed'), (4, 'D2', 'TRK-4', '2026-11-09 09:00', '2026-11-09 10:00', 'confirmed'), (5, 'D1', 'TRK-5', '2026-11-09 09:15', '2026-11-09 09:45', 'cancelled');",
+      "expected": "D1\t1\t2\t30\n",
+      "explanation": "Bookings 1 and 2 share D1 from 09:30 to 10:00, so 30 minutes. Booking 3 starts after 2 has ended, booking 4 is on another dock, and 5 is cancelled."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO bookings VALUES (11, 'D3', 'TRK-11', '2026-11-09 12:00', '2026-11-09 14:30', 'confirmed'), (12, 'D3', 'TRK-12', '2026-11-09 14:00', '2026-11-09 18:00', 'confirmed'), (13, 'D3', 'TRK-13', '2026-11-09 17:40', '2026-11-09 19:00', 'confirmed');",
+      "expected": "D3\t11\t12\t30\nD3\t12\t13\t20\n",
+      "explanation": "Booking 12 shares 30 minutes with 11 and 20 minutes with 13. Bookings 11 and 13 never meet, so a chain of clashes does not make them a pair."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "pending-status",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO bookings VALUES (1, 'D1', 'TRK-1', '2026-11-09 08:00', '2026-11-09 09:00', NULL), (2, 'D1', 'TRK-2', '2026-11-09 08:30', '2026-11-09 09:30', NULL), (3, 'D1', 'TRK-3', '2026-11-09 08:45', '2026-11-09 09:15', 'cancelled'), (4, 'D1', 'TRK-4', '2026-11-09 08:50', '2026-11-09 09:10', 'completed');"
+    },
+    {
+      "id": "same-slot",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO bookings VALUES (5, 'D1', 'TRK-5', '2026-11-09 08:00', '2026-11-09 09:00', 'confirmed'), (3, 'D1', 'TRK-3', '2026-11-09 08:00', '2026-11-09 09:00', 'confirmed'), (9, 'D1', 'TRK-9', '2026-11-09 08:00', '2026-11-09 09:00', 'confirmed'), (1, 'D2', 'TRK-1', '2026-11-09 08:00', '2026-11-09 08:30', 'confirmed'), (2, 'D2', 'TRK-2', '2026-11-09 08:00', '2026-11-09 09:00', 'confirmed');"
+    },
+    {
+      "id": "double-entry",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO bookings VALUES (1, 'D4', 'MH12-7788', '2026-11-09 10:00', '2026-11-09 11:00', 'confirmed'), (2, 'D4', 'MH12-7788', '2026-11-09 10:00', '2026-11-09 11:00', 'confirmed'), (3, 'D5', 'MH12-7788', '2026-11-09 10:00', '2026-11-09 11:00', 'confirmed');"
+    },
+    {
+      "id": "one-booking",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO bookings VALUES (1, 'D1', 'TRK-1', '2026-11-09 10:00', '2026-11-09 11:00', 'confirmed');"
+    },
+    {
+      "id": "nested-and-reversed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bookings VALUES (21, 'D3', 'TRK-21', '2026-11-09 14:00', '2026-11-09 18:00', 'confirmed'), (22, 'D3', 'TRK-22', '2026-11-09 12:00', '2026-11-09 14:30', 'confirmed'), (23, 'D3', 'TRK-23', '2026-11-09 15:00', '2026-11-09 15:20', 'confirmed'), (24, 'D3', 'TRK-24', '2026-11-09 13:00', '2026-11-09 19:00', 'confirmed');"
+    },
+    {
+      "id": "touching-only",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bookings VALUES (1, 'D1', 'TRK-1', '2026-11-09 09:00', '2026-11-09 10:00', 'confirmed'), (2, 'D1', 'TRK-2', '2026-11-09 10:00', '2026-11-09 11:00', 'confirmed'), (3, 'D1', 'TRK-3', '2026-11-09 11:00', '2026-11-09 12:00', 'confirmed'), (4, 'D1', 'TRK-4', '2026-11-09 08:00', '2026-11-09 09:00', 'confirmed'), (5, 'D2', 'TRK-5', '2026-11-09 09:59', '2026-11-09 10:00', 'confirmed'), (6, 'D2', 'TRK-6', '2026-11-09 10:00', '2026-11-09 10:01', 'confirmed');"
+    },
+    {
+      "id": "midnight",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bookings VALUES (1, 'D1', 'TRK-1', '2026-12-31 23:00', '2027-01-01 01:30', 'confirmed'), (2, 'D1', 'TRK-2', '2027-01-01 00:00', '2027-01-01 00:45', 'confirmed'), (3, 'D1', 'TRK-3', '2027-01-01 01:29', '2027-01-01 03:00', 'confirmed'), (4, 'D2', 'TRK-4', '2028-02-28 22:00', '2028-03-01 02:00', 'confirmed'), (5, 'D2', 'TRK-5', '2028-02-29 23:59', '2028-03-01 00:01', 'confirmed');"
+    },
+    {
+      "id": "all-cancelled",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bookings VALUES (1, 'D1', 'TRK-1', '2026-11-09 09:00', '2026-11-09 10:00', 'cancelled'), (2, 'D1', 'TRK-2', '2026-11-09 09:00', '2026-11-09 10:00', 'cancelled'), (3, 'D1', 'TRK-3', '2026-11-09 09:00', '2026-11-09 10:00', 'confirmed'), (4, 'D2', 'TRK-4', '2026-11-09 11:00', '2026-11-09 12:00', 'confirmed');"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 12 900"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 3 500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-later-start-inside.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-touching.sql"
+      },
+      "why": "Uses <=, so a booking that starts exactly when another ends is reported as a conflict of 0 minutes."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-status.sql"
+      },
+      "why": "status <> 'cancelled' is not true for a NULL status, so bookings that are still pending disappear."
+    },
+    {
+      "src": {
+        "$file": "wrong-minutes-staggered.sql"
+      },
+      "why": "Takes the second booking's start as the start of the shared time, which is wrong when the higher id started first."
+    },
+    {
+      "src": {
+        "$file": "wrong-one-direction.sql"
+      },
+      "why": "Only checks whether the higher id starts inside the lower id's slot, so it misses pairs where the later-numbered booking starts first."
+    }
+  ],
+  "starter": "-- dock, first_booking, second_booking, overlap_minutes.\nSELECT dock, booking_id AS first_booking, booking_id AS second_booking, 0 AS overlap_minutes\nFROM bookings\nORDER BY dock, booking_id;",
+  "hints": [
+    "When do two time ranges NOT overlap? Turn that around into a condition on the two starts and ends.",
+    "Self join on `dock` with `a.starts_at < b.ends_at AND b.starts_at < a.ends_at`, and `b.booking_id > a.booking_id` to see each pair once.",
+    "Filter both sides with `status IS NOT 'cancelled'`. The shared minutes are the earlier end minus the later start, times 1440 on `julianday`."
+  ],
+  "approaches": [
+    {
+      "name": "Self join with the two-comparison test",
+      "summary": "Join each booking to higher ids on the same dock where each starts before the other ends."
+    },
+    {
+      "name": "Later start falls inside",
+      "summary": "Join each booking to those that start inside it, then order the two ids with MIN and MAX."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Condition for two half-open intervals to overlap, and the length of the shared part?",
+    "back": "a.start < b.end AND b.start < a.end; shared = MIN(ends) - MAX(starts). Use a.id < b.id to list each pair once."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do trucks, ek loading dock",
+      "stem": "Ek warehouse transporters ko loading dock pehle se book karne deta hai. Booking screen mein ek bug tha jisse do trucks ek hi time par ek hi dock le sakte the, aur gate manager ko takraav (clashes) ki list chahiye.\n\n**Tables**\n\n`bookings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | Ids start time ke order mein **nahi** hain |\n| `dock` | TEXT, not null | Dock code |\n| `truck` | TEXT, not null | Truck number |\n| `starts_at` | TEXT, not null | `YYYY-MM-DD HH:MM` |\n| `ends_at` | TEXT, not null | Wahi format, hamesha `starts_at` ke baad |\n| `status` | TEXT | `confirmed`, `completed`, `cancelled`, ya **approval pending ho to NULL** |\n\nBooking apna dock rokti hai jab tak uska `status` `cancelled` na ho; pending (NULL) booking bhi dock rokti hai. Dock `starts_at` se `ends_at` tak bhara rehta hai, par khatam hone wala pal shamil nahi. Isliye jo booking theek us waqt shuru ho jab doosri khatam hoti hai, woh usse **clash nahi** karti.\n\n**Task:** ek hi dock ki har aisi booking jodi nikaliye jo kuch time share karti hai, har jodi ek hi baar. `dock`, `first_booking` (chhota `booking_id`), `second_booking` (bada wala) aur `overlap_minutes` (kitni der saath) lautaiye. Same truck aur same time wali do rows bhi do alag bookings hain. `dock`, phir `first_booking`, phir `second_booking` se sort kijiye.",
+      "hints": [
+        "Do time ranges kab overlap NAHI karti? Usi ko palat kar dono starts aur ends par condition banaiye.",
+        "`dock` par self join kijiye `a.starts_at < b.ends_at AND b.starts_at < a.ends_at` ke saath, aur har jodi ek baar dekhne ke liye `b.booking_id > a.booking_id`.",
+        "Dono taraf `status IS NOT 'cancelled'` lagaiye. Shared minutes = pehle wala end minus baad wala start, `julianday` ke antar ko 1440 se guna karke."
+      ],
+      "approaches": [
+        {
+          "name": "Self join with the two-comparison test",
+          "summary": "Har booking ko usi dock ki badi ids se join karo jahan dono ek doosre ke khatam hone se pehle shuru hon."
+        },
+        {
+          "name": "Later start falls inside",
+          "summary": "Har booking ko uske andar shuru hone wali bookings se join karo, phir MIN aur MAX se dono ids ka order lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Do half-open intervals overlap karne ki condition, aur shared hisse ki lambai?",
+        "back": "a.start < b.end AND b.start < a.end; shared = MIN(ends) - MAX(starts). Har jodi ek baar ke liye a.id < b.id."
+      }
+    }
+  }
+}

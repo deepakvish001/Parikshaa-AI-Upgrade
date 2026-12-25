@@ -1,0 +1,239 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-learning-app-subscription-coverage-gaps",
+  "version": 1,
+  "title": "Days a learner had no access",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "overlapping-intervals",
+      "gaps-and-islands"
+    ],
+    "extra": [
+      "running-max",
+      "null-handling",
+      "as-of-date"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 204
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A learning app sells access by subscription. The growth team wants every stretch of days on which a learner had **no** access, from the day they joined up to a report date.\n\n**Tables**\n\n`learners`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `learner_id` | INTEGER, primary key | |\n| `joined_on` | TEXT, not null | ISO date |\n\n`subscriptions`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `sub_id` | INTEGER, primary key | |\n| `learner_id` | INTEGER, not null | Refers to `learners` |\n| `starts_on` | TEXT, not null | First day with access, never before `joined_on` |\n| `ends_on` | TEXT | Last day with access, never before `starts_on`; **NULL if it auto-renews and has no end yet** |\n\n`report`: at most one row, `report_date` (TEXT, ISO date). If it has no row, the result is empty.\n\nBoth `starts_on` and `ends_on` are **inclusive**. A subscription may overlap another, sit inside it, or start after `report_date` (paid in advance). A learner who joined after `report_date` is left out.\n\n**Task:** for each learner, look at the days from `joined_on` to `report_date`, both included. Report each longest unbroken run of days covered by no subscription as one row: `learner_id`, `gap_start`, `gap_end`, `gap_days` (number of days, both ends counted). A learner who never subscribed has one gap; a learner with full cover has none. Sort by `learner_id`, then `gap_start`.",
+  "schema_sql": "CREATE TABLE learners (\n  learner_id INTEGER PRIMARY KEY,\n  joined_on TEXT NOT NULL\n);\nCREATE TABLE subscriptions (\n  sub_id INTEGER PRIMARY KEY,\n  learner_id INTEGER NOT NULL REFERENCES learners(learner_id),\n  starts_on TEXT NOT NULL,\n  ends_on TEXT\n);\nCREATE TABLE report (\n  report_date TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO learners VALUES (1, '2026-11-01'), (2, '2026-11-01');\nINSERT INTO subscriptions VALUES (1, 1, '2026-11-04', '2026-11-10'), (2, 1, '2026-11-11', '2026-11-15'), (3, 1, '2026-11-20', '2026-12-05'), (4, 2, '2026-11-01', '2026-11-30');\nINSERT INTO report VALUES ('2026-11-30');",
+      "expected": "1\t2026-11-01\t2026-11-03\t3\n1\t2026-11-16\t2026-11-19\t4\n",
+      "explanation": "Learner 1 joined on 1 November and first paid on the 4th, so 1 to 3 November is a gap. The plan from 11 November starts the day after the previous one ends: no gap there. 16 to 19 November is uncovered. Learner 2 is covered on every day."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO learners VALUES (7, '2026-11-10');\nINSERT INTO subscriptions VALUES (5, 7, '2026-11-12', '2026-11-20'), (6, 7, '2026-11-18', '2026-11-30');\nINSERT INTO report VALUES ('2026-11-30');",
+      "expected": "7\t2026-11-10\t2026-11-11\t2\n",
+      "explanation": "The two plans overlap and reach the report date. Only the 10th and 11th are uncovered."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "open-ended",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO learners VALUES (1, '2026-11-01'), (2, '2026-11-05'), (3, '2026-11-10');\nINSERT INTO subscriptions VALUES (1, 1, '2026-11-03', NULL), (2, 2, '2026-11-05', '2026-11-09'), (3, 2, '2026-11-15', NULL), (4, 3, '2026-11-10', NULL), (5, 3, '2026-11-12', '2026-11-13');\nINSERT INTO report VALUES ('2026-11-30');"
+    },
+    {
+      "id": "same-start",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO learners VALUES (1, '2026-11-01'), (2, '2026-11-05'), (3, '2026-11-10');\nINSERT INTO subscriptions VALUES (1, 1, '2026-11-05', '2026-11-06'), (2, 1, '2026-11-05', '2026-11-20'), (3, 1, '2026-11-05', '2026-11-05'), (4, 1, '2026-11-10', '2026-11-12'), (5, 2, '2026-11-07', '2026-11-08');\nINSERT INTO report VALUES ('2026-11-30');"
+    },
+    {
+      "id": "double-payment",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO learners VALUES (1, '2026-11-01'), (2, '2026-11-05'), (3, '2026-11-10');\nINSERT INTO subscriptions VALUES (1, 1, '2026-11-02', '2026-11-08'), (2, 1, '2026-11-02', '2026-11-08'), (3, 1, '2026-11-12', '2026-11-14'), (4, 1, '2026-11-12', '2026-11-14');\nINSERT INTO report VALUES ('2026-11-30');"
+    },
+    {
+      "id": "nobody-paid",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO learners VALUES (1, '2026-11-01'), (2, '2026-11-05'), (3, '2026-11-10');\nINSERT INTO report VALUES ('2026-11-30');"
+    },
+    {
+      "id": "no-report",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO learners VALUES (1, '2026-11-01'), (2, '2026-11-05'), (3, '2026-11-10');\nINSERT INTO subscriptions VALUES (1, 1, '2026-11-03', '2026-11-04');"
+    },
+    {
+      "id": "nested",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO learners VALUES (1, '2026-11-01');\nINSERT INTO subscriptions VALUES (1, 1, '2026-11-01', '2026-11-25'), (2, 1, '2026-11-05', '2026-11-07'), (3, 1, '2026-11-12', '2026-11-14'), (4, 1, '2026-11-27', '2026-11-28');\nINSERT INTO report VALUES ('2026-11-30');"
+    },
+    {
+      "id": "prepaid-and-late-joiner",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO learners VALUES (1, '2026-11-01'), (2, '2026-12-02'), (3, '2026-11-30');\nINSERT INTO subscriptions VALUES (1, 1, '2026-11-01', '2026-11-20'), (2, 1, '2026-12-10', '2026-12-20'), (3, 2, '2026-12-02', '2026-12-30');\nINSERT INTO report VALUES ('2026-11-30');"
+    },
+    {
+      "id": "last-days",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO learners VALUES (1, '2026-11-01'), (2, '2026-11-01'), (3, '2026-11-01');\nINSERT INTO subscriptions VALUES (1, 1, '2026-11-01', '2026-11-29'), (2, 2, '2026-11-01', '2026-11-28'), (3, 3, '2026-11-30', '2026-11-30');\nINSERT INTO report VALUES ('2026-11-30');"
+    },
+    {
+      "id": "leap-february",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO learners VALUES (1, '2028-01-31'), (2, '2027-12-30');\nINSERT INTO subscriptions VALUES (1, 1, '2028-01-31', '2028-02-27'), (2, 1, '2028-03-01', NULL), (3, 2, '2027-12-30', '2027-12-31'), (4, 2, '2028-01-01', '2028-02-28');\nINSERT INTO report VALUES ('2028-03-05');"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 500 400"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "57 120 250"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-uncovered-first-day.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-lag.sql"
+      },
+      "why": "Looks only at the previous subscription, so a short one inside a long one opens a gap that does not exist."
+    },
+    {
+      "src": {
+        "$file": "wrong-open-end-lost.sql"
+      },
+      "why": "An open-ended subscription gets a NULL end, which MAX ignores, so the days it covers are reported as a gap."
+    },
+    {
+      "src": {
+        "$file": "wrong-future-subs.sql"
+      },
+      "why": "Keeps subscriptions that start after the report date, so gaps run past it."
+    },
+    {
+      "src": {
+        "$file": "wrong-needs-a-subscription.sql"
+      },
+      "why": "Builds the starting marker only for learners who have a subscription, so a learner who never paid loses the gap."
+    },
+    {
+      "src": {
+        "$file": "wrong-report-day-marker.sql"
+      },
+      "why": "Puts the closing marker on the report date instead of the day after, so the last uncovered day is lost."
+    }
+  ],
+  "starter": "-- learner_id, gap_start, gap_end, gap_days.\nSELECT learner_id, joined_on AS gap_start, joined_on AS gap_end, 1 AS gap_days\nFROM learners\nORDER BY learner_id;",
+  "hints": [
+    "A gap sits between the furthest day covered so far and the next start. Which gaps have no subscription on one side?",
+    "Add a marker on the day before `joined_on` and another on the day after `report_date`; clip every end to `report_date`, treating NULL as `report_date`.",
+    "Take `MAX` of the end over all earlier pieces of the learner; report a gap when the start is greater than that date plus one day."
+  ],
+  "approaches": [
+    {
+      "name": "Markers and a running maximum",
+      "summary": "Add a marker piece on each side of the window, then look for a start beyond the furthest earlier end."
+    },
+    {
+      "name": "Test each possible first day",
+      "summary": "A gap can start only on the joining day or the day after a plan ends; keep uncovered ones and find where they stop."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Find uncovered date ranges inside a window, with open-ended records. How?",
+    "back": "Clip NULL/late ends to the report date, add one-day markers just outside the window, then gap where start > running MAX(earlier end) + 1 day."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Jin dinon learner ke paas access nahi tha",
+      "stem": "Ek learning app subscription bechkar access deta hai. Growth team ko dinon ka har woh silsila chahiye jab learner ke paas access **nahi** tha, join karne ke din se report date tak.\n\n**Tables**\n\n`learners`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `learner_id` | INTEGER, primary key | |\n| `joined_on` | TEXT, not null | ISO date |\n\n`subscriptions`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `sub_id` | INTEGER, primary key | |\n| `learner_id` | INTEGER, not null | `learners` ko refer karta hai |\n| `starts_on` | TEXT, not null | Access ka pehla din, `joined_on` se pehle kabhi nahi |\n| `ends_on` | TEXT | Access ka aakhri din, `starts_on` se pehle kabhi nahi; **auto-renew ho aur abhi koi end na ho to NULL** |\n\n`report`: zyada se zyada ek row, `report_date` (TEXT, ISO date). Row na ho to result khali hai.\n\n`starts_on` aur `ends_on` dono din **shamil** hain. Ek subscription doosri se overlap kar sakti hai, uske andar ho sakti hai, ya `report_date` ke baad shuru ho sakti hai (advance payment). Jo learner `report_date` ke baad join hua use chhod dijiye.\n\n**Task:** har learner ke liye `joined_on` se `report_date` tak ke din dekhiye, dono shamil. Jin dinon par koi subscription nahi, unke har sabse lambe lagataar silsile ko ek row mein dijiye: `learner_id`, `gap_start`, `gap_end`, `gap_days` (dinon ki ginti, dono sire shamil). Jisne kabhi subscribe nahi kiya uska ek gap hai; poore cover wale ka koi nahi. `learner_id`, phir `gap_start` se sort kijiye.",
+      "hints": [
+        "Gap ab tak cover hue sabse door din aur agle start ke beech hota hai. Kaunse gaps ke ek taraf koi subscription nahi hoti?",
+        "`joined_on` se ek din pehle aur `report_date` ke agle din ek-ek marker jodiye; har end ko `report_date` tak kaatiye, NULL ko bhi `report_date` maaniye.",
+        "Learner ke saare pichhle tukdon par end ka `MAX` lijiye; start us date plus ek din se bada ho to gap report kijiye."
+      ],
+      "approaches": [
+        {
+          "name": "Markers and a running maximum",
+          "summary": "Window ke dono taraf ek marker tukda jodo, phir aisa start dhoondho jo ab tak ke sabse door end se aage ho."
+        },
+        {
+          "name": "Test each possible first day",
+          "summary": "Gap sirf join wale din ya kisi plan ke khatam hone ke agle din shuru ho sakta hai; bina-cover wale rakho aur unka ant dhoondho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Window ke andar bina cover wale date ranges kaise nikaalein, jab kuch records ka end khula ho?",
+        "back": "NULL ya late end ko report date tak kaato, window ke bahar ek-ek din ke markers jodo, phir gap jahan start > pichhle ends ka running MAX + 1 din."
+      }
+    }
+  }
+}
