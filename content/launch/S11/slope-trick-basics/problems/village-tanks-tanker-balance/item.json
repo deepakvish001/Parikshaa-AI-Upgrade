@@ -1,0 +1,763 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "village-tanks-tanker-balance",
+  "version": 1,
+  "title": "Balance the village tanks by road",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "heap",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "slope-trick",
+      "interval-shift",
+      "two-heaps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of water tankers between villages on one road, with our own numbers and tests; the classic idea of transport on a line with a convex cost function is used, with a range of supply at every village.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 304
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has `lo_1 ... lo_n`. The third line has `hi_1 ... hi_n`. If `n > 1`, the fourth line has `g_1 ... g_{n-1}`.",
+  "output_format": "Print one integer: the smallest total diesel, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `-1000 ≤ lo_i ≤ hi_i ≤ 1000`\n- `1 ≤ g_i ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "lo",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "hi",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no water has to move, print 0.",
+    "no_answer": "Print -1 if the t values cannot add up to 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-village-keeps-the-road-emptiest.py"
+      },
+      "expect": "WA",
+      "why": "At every village picks the value that leaves the fewest loads on the next road, among those that can still end at 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-need-not-be-empty.py"
+      },
+      "expect": "WA",
+      "why": "Returns the smallest value of the function at the end, without asking that no loads are left after the last village."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cost-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "The total diesel is kept in a 32-bit integer, which overflows with long roads and many loads."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-of-loads.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps the cost of every possible number of loads in a table, which grows with n times 1000."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n2 -5 -1\n4 1 0\n5 2\n",
+          "expected": "10\n",
+          "explanation": "Village 1 must send at least 2 loads over the 5 km road, which costs 10. Village 2 takes both, so nothing crosses the second road."
+        },
+        {
+          "input": "2\n1 0\n5 3\n7\n",
+          "expected": "-1\n",
+          "explanation": "Village 1 must send at least 1 load and village 2 cannot receive any, so the loads cannot add up to 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n-4\n9\n",
+          "note": "one village, can stay still"
+        },
+        {
+          "input": "1\n3\n8\n",
+          "note": "one village that must send"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 -1000\n1000 -1000\n1000\n",
+          "note": "two villages, the second must receive"
+        },
+        {
+          "input": "2\n-1000 1000\n-1000 1000\n1000\n",
+          "note": "exactly zero is possible only at both ends"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n-3 -3 -3 -3\n3 3 3 3\n9 9 9\n",
+          "note": "nobody needs to move"
+        },
+        {
+          "input": "5\n0 0 0 0 -4\n2 2 2 2 -4\n1 10 100 1\n",
+          "note": "the forced need is at the far end"
+        },
+        {
+          "input": "4\n5 -10 -10 -10\n5 3 3 3\n1 1 1\n",
+          "note": "overflow at the front, takers behind"
+        },
+        {
+          "input": "4\n0 -2 0 -2\n2 -2 2 -2\n10 1 1\n",
+          "note": "taking the nearest supply first is wrong"
+        },
+        {
+          "input": "3\n-20 -20 -20\n4 5 -10\n1 1\n",
+          "note": "hi sum is just below zero"
+        },
+        {
+          "input": "3\n4 -2 -2\n9 9 9\n6 7\n",
+          "note": "lo sum is exactly zero"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1000 1000 1000 -1000 -1000 -1000\n1000 1000 1000 -1000 -1000 -1000\n1000 1000 1000 1000 1000\n",
+          "note": "the longest roads for six villages"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "random",
+          3,
+          5
+        ],
+        [
+          2,
+          2,
+          "random",
+          3,
+          5
+        ],
+        [
+          3,
+          3,
+          "random",
+          3,
+          5
+        ],
+        [
+          4,
+          3,
+          "fixed",
+          4,
+          9
+        ],
+        [
+          5,
+          4,
+          "random",
+          4,
+          9
+        ],
+        [
+          6,
+          4,
+          "lean",
+          4,
+          9
+        ],
+        [
+          7,
+          5,
+          "far",
+          4,
+          9
+        ],
+        [
+          8,
+          5,
+          "farback",
+          4,
+          9
+        ],
+        [
+          9,
+          5,
+          "zigzag",
+          4,
+          9
+        ],
+        [
+          10,
+          6,
+          "random",
+          3,
+          9
+        ],
+        [
+          11,
+          6,
+          "wide",
+          4,
+          9
+        ],
+        [
+          12,
+          6,
+          "impossible",
+          3,
+          9
+        ],
+        [
+          13,
+          7,
+          "fixed",
+          5,
+          9
+        ],
+        [
+          14,
+          7,
+          "other",
+          4,
+          9
+        ],
+        [
+          15,
+          8,
+          "random",
+          4,
+          9
+        ],
+        [
+          16,
+          8,
+          "lean",
+          4,
+          9
+        ],
+        [
+          17,
+          8,
+          "random",
+          2,
+          1
+        ],
+        [
+          18,
+          9,
+          "other",
+          3,
+          9
+        ],
+        [
+          19,
+          10,
+          "random",
+          3,
+          9
+        ],
+        [
+          20,
+          10,
+          "lean",
+          5,
+          9
+        ],
+        [
+          21,
+          12,
+          "random",
+          3,
+          9
+        ],
+        [
+          22,
+          12,
+          "zigzag",
+          4,
+          9
+        ],
+        [
+          23,
+          7,
+          "random",
+          1,
+          9
+        ],
+        [
+          24,
+          9,
+          "far",
+          6,
+          9
+        ],
+        [
+          25,
+          4,
+          "fixed",
+          6,
+          9
+        ],
+        [
+          26,
+          15,
+          "lean",
+          3,
+          9
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "random",
+          1000,
+          1000
+        ],
+        [
+          32,
+          50000,
+          "lean",
+          1000,
+          1000
+        ],
+        [
+          33,
+          50000,
+          "other",
+          1000,
+          1000
+        ],
+        [
+          34,
+          50000,
+          "fixed",
+          1000,
+          1000
+        ],
+        [
+          35,
+          50000,
+          "random",
+          5,
+          1000
+        ],
+        [
+          36,
+          50000,
+          "random",
+          1000,
+          1
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "far",
+          1000,
+          1000
+        ],
+        [
+          42,
+          50000,
+          "farback",
+          1000,
+          1000
+        ],
+        [
+          43,
+          50000,
+          "zigzag",
+          1000,
+          1000
+        ],
+        [
+          44,
+          50000,
+          "wide",
+          1000,
+          1000
+        ],
+        [
+          45,
+          50000,
+          "lean",
+          1000,
+          1000
+        ],
+        [
+          46,
+          50000,
+          "impossible",
+          1000,
+          1000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let x be the number of loads that cross the road from village i to i+1 (negative means they go backwards). How does x change at a village, and what does the road cost?",
+    "F(x), the cheapest cost so far for a given x, is convex. A village lets x grow by any amount in [lo, hi], and the road adds g·|x|.",
+    "Keep the breakpoints in two heaps. The village shifts the left heap by lo and the right heap by hi (lazy). The road adds a weighted point at 0. The answer is F(0) at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · S · R), S is the range of x and R the size of one village's range",
+      "space": "O(S)",
+      "summary": "Keep a table of the cheapest cost for every number of loads on the current road."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Treat the cost as a convex function of the loads on the road. A village stretches it by shifting the two heaps of breakpoints, the road adds a weighted |x|, and at the end we read the value at x = 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "village-tanks-tanker-balance-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each village shifts the two sets of points and each road moves weight between them, adding the cost of the move.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "lo",
+          "hi",
+          "g",
+          "best",
+          "add_left",
+          "add_right",
+          "take",
+          "x"
+        ],
+        "steps": {
+          "move": {
+            "caption": "The road moves weight {take} from the point {x} to the other side: cost {take * x}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'best'"
+            }
+          },
+          "back": {
+            "caption": "The other half of the road moves weight {take} from the point {x}: cost {-take * x}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'best'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest diesel."
+        },
+        "view": [
+          {
+            "id": "lo",
+            "layer": "array",
+            "label": "least a village sends",
+            "value": "lo"
+          },
+          {
+            "id": "hi",
+            "layer": "array",
+            "label": "most a village sends",
+            "value": "hi"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "best",
+              "add_left",
+              "add_right"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Loads cross a line, each node gives t in [lo, hi], road costs g|x|. What is the DP?",
+    "back": "F(x) convex: a node is min over t of F(x - t), which shifts left breakpoints by lo and right by hi; then add g|x| as weighted points at 0. Answer F(0)."
+  },
+  "related": [
+    "bank-flow-window-median",
+    "canal-gauge-pinned-reach",
+    "terrace-plots-fill-or-cut"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gaon ke tank tanker se balance karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Doosri line me `lo_1 ... lo_n`. Teesri line me `hi_1 ... hi_n`. Agar `n > 1` hai to chauthi line me `g_1 ... g_{n-1}`.",
+      "output_format": "Ek integer print karo: sabse kam total diesel, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `-1000 ≤ lo_i ≤ hi_i ≤ 1000`\n- `1 ≤ g_i ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Agar paani le jaane ki zaroorat nahi, to 0 print karo.",
+        "no_answer": "Agar t values ka jod 0 nahi ban sakta, to -1 print karo."
+      },
+      "hints": [
+        "Maano x wo loads hain jo gaon i se i+1 wali road paar karte hain (negative matlab peeche ki taraf). Gaon par x kaise badalta hai, aur road ka kharch kya hai?",
+        "F(x), diye hue x ka ab tak ka sabse sasta kharch, convex hai. Gaon x ko [lo, hi] me se koi bhi amount badhne deta hai, aur road g·|x| jodti hai.",
+        "Breakpoints do heaps me rakho. Gaon left heap ko lo se aur right heap ko hi se shift karta hai (lazy). Road 0 par weight wala point jodti hai. Ant me jawab F(0) hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Current road par loads ki har sankhya ke liye sabse sasta kharch table me rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kharch ko road ke loads ka convex function maano. Gaon do breakpoint heaps ko shift karke use kheenchta hai, road weighted |x| jodti hai, aur ant me x = 0 par value padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gaon 1 ko kam se kam 2 loads 5 km wali road se bhejne hain, kharch 10. Gaon 2 dono le leta hai, to doosri road se kuch nahi jaata."
+            },
+            {
+              "explanation": "Gaon 1 ko kam se kam 1 load bhejna hi hai aur gaon 2 kuch le nahi sakta, to jod 0 nahi ban sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "village-tanks-tanker-balance-run",
+          "alt": "Pehla sample. Har gaon do points ke set ko shift karta hai aur har road unke beech weight le jaati hai, move ka kharch jodkar.",
+          "data": {
+            "steps": {
+              "move": {
+                "caption": "Road weight {take} ko point {x} se doosri taraf le jaati hai: kharch {take * x}."
+              },
+              "back": {
+                "caption": "Road ka doosra hissa point {x} se weight {take} le jaata hai: kharch {-take * x}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse kam diesel."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Line par loads jaate hain, har node t in [lo, hi] deta hai, road ka kharch g|x| hai. DP kya hai?",
+        "back": "F(x) convex hai: node F(x - t) ka minimum hai, jo left breakpoints ko lo se aur right ko hi se shift karta hai; phir g|x| ko 0 par weighted points ki tarah jodo. Jawab F(0)."
+      }
+    }
+  }
+}
