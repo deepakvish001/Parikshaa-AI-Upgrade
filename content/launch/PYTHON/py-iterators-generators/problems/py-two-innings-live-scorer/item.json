@@ -1,0 +1,534 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-two-innings-live-scorer",
+  "version": 1,
+  "title": "A live scorer you talk to",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "generators"
+    ],
+    "patterns": [
+      "generator-send",
+      "coroutines"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cricket story and tests; the classic idea of a generator that receives values with send and keeps its state.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Iterators and generators",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. The next two lines hold `overs target` of chase 1 and of chase 2. Then `q` lines `chase event`.",
+  "output_format": "One line for every event.",
+  "constraints": "- `1 ≤ q ≤ 30000`\n- `1 ≤ overs ≤ 5000`\n- `1 ≤ target ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "overs",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "target",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one event, and every event prints one line."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wide-is-a-ball.py"
+      },
+      "expect": "WA",
+      "why": "A wide is counted as a legal ball."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-tie.py"
+      },
+      "expect": "WA",
+      "why": "A chase one run short is called a loss."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-over-swap.py"
+      },
+      "expect": "WA",
+      "why": "The ends are not swapped when an over is complete."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replays-every-ball.py"
+      },
+      "expect": "TLE",
+      "why": "Recounts the whole list of deliveries after each ball, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n1 8\n2 5\n1 1\n1 wd\n2 4\n1 W\n2 1\n1 6\n2 0\n",
+          "expected": "1/0 1 2\n2/0 1 2\n4/0 1 1\n2/1 2 3\nWIN 5/0 2\nWIN 8/1 3\nclosed\n",
+          "explanation": "Chase 1 gets a single, a wide, a wicket and a six, and reaches 8. Chase 2 ends on its second ball, so the last ball finds it closed."
+        },
+        {
+          "input": "8\n1 10\n1 10\n1 0\n1 0\n1 0\n1 0\n1 0\n1 1\n1 new\n1 3\n",
+          "expected": "0/0 1 1\n0/0 2 1\n0/0 3 1\n0/0 4 1\n0/0 5 1\nLOSS 1/0 6\n0/0 0 1\n3/0 1 2\n",
+          "explanation": "The sixth ball uses up the only over. After `new` the same chase starts again from nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2\n1 2\n1 0\n",
+          "note": "one dot ball"
+        },
+        {
+          "input": "1\n1 1\n1 1\n2 wd\n",
+          "note": "won at once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\n5 500\n1 1\n1 W\n1 W\n1 W\n1 W\n1 W\n1 W\n1 W\n1 W\n1 W\n1 W\n1 4\n",
+          "note": "all out"
+        },
+        {
+          "input": "6\n1 13\n1 13\n1 6\n1 6\n1 0\n1 0\n1 0\n1 0\n",
+          "note": "tie on the last ball"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n2 100\n1 1\n1 0\n1 0\n1 0\n1 0\n1 0\n1 W\n1 0\n",
+          "note": "wicket on the sixth ball"
+        },
+        {
+          "input": "7\n2 100\n1 1\n1 0\n1 0\n1 0\n1 0\n1 0\n1 3\n1 0\n",
+          "note": "odd runs on the sixth ball"
+        },
+        {
+          "input": "9\n1 50\n1 1\n1 wd\n1 wd\n1 wd\n1 wd\n1 wd\n1 wd\n1 wd\n1 wd\n1 wd\n",
+          "note": "wides never end an over"
+        },
+        {
+          "input": "3\n3 1\n3 2\n2 wd\n2 wd\n2 wd\n",
+          "note": "wide wins the chase"
+        },
+        {
+          "input": "6\n2 20\n2 20\n1 4\n1 new\n1 1\n2 6\n2 new\n2 2\n",
+          "note": "new before the end drops the old score"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 1\n1 1\n1 4\n1 4\n1 wd\n1 W\n1 0\n1 new\n",
+          "note": "closed again and again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          19,
+          "wkts"
+        ],
+        [
+          3,
+          26,
+          "mix"
+        ],
+        [
+          4,
+          33,
+          "mix"
+        ],
+        [
+          5,
+          40,
+          "wkts"
+        ],
+        [
+          6,
+          47,
+          "mix"
+        ],
+        [
+          7,
+          54,
+          "mix"
+        ],
+        [
+          8,
+          61,
+          "wkts"
+        ],
+        [
+          9,
+          8,
+          "mix"
+        ],
+        [
+          10,
+          15,
+          "mix"
+        ],
+        [
+          11,
+          22,
+          "wkts"
+        ],
+        [
+          12,
+          29,
+          "mix"
+        ],
+        [
+          13,
+          36,
+          "mix"
+        ],
+        [
+          14,
+          43,
+          "wkts"
+        ],
+        [
+          15,
+          50,
+          "mix"
+        ],
+        [
+          16,
+          57,
+          "mix"
+        ],
+        [
+          17,
+          64,
+          "wkts"
+        ],
+        [
+          18,
+          11,
+          "mix"
+        ],
+        [
+          19,
+          18,
+          "mix"
+        ],
+        [
+          20,
+          25,
+          "wkts"
+        ],
+        [
+          21,
+          32,
+          "mix"
+        ],
+        [
+          22,
+          39,
+          "mix"
+        ],
+        [
+          23,
+          46,
+          "wkts"
+        ],
+        [
+          24,
+          53,
+          "mix"
+        ],
+        [
+          25,
+          60,
+          "mix"
+        ],
+        [
+          26,
+          7,
+          "wkts"
+        ],
+        [
+          27,
+          14,
+          "mix"
+        ],
+        [
+          28,
+          21,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          30000,
+          "mix"
+        ],
+        [
+          101,
+          30000,
+          "long"
+        ],
+        [
+          102,
+          30000,
+          "wkts"
+        ],
+        [
+          103,
+          30000,
+          "mix"
+        ],
+        [
+          104,
+          30000,
+          "long"
+        ],
+        [
+          105,
+          30000,
+          "dots"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          200,
+          30000,
+          "wides"
+        ],
+        [
+          201,
+          30000,
+          "wides"
+        ],
+        [
+          202,
+          30000,
+          "wides"
+        ],
+        [
+          203,
+          30000,
+          "wides"
+        ],
+        [
+          204,
+          30000,
+          "long"
+        ],
+        [
+          205,
+          30000,
+          "dots"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The generator's local variables are the scoreboard: they stay alive between two balls.",
+    "`ball = yield state` hands out the state and, on the next `send`, puts the sent text in `ball`.",
+    "Loop for ever: yield the state and receive, update, then check the end and `return` the result text."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep every delivery in a list and work the whole score out again after each one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "The paused generator keeps the score in local variables and changes it once for each sent ball."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `x = yield y` do in a generator?",
+    "back": "It hands `y` to the caller and pauses; the next `send(v)` resumes it with `x = v`. `next` must run once before the first real `send`."
+  },
+  "related": [
+    "py-functions-arguments",
+    "py-formatting-and-input"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Live scorer jisse baat hoti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli do lines mein chase 1 aur chase 2 ke `overs target` hain. Phir `q` lines `chase event` hain.",
+      "output_format": "Har event ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 30000`\n- `1 ≤ overs ≤ 5000`\n- `1 ≤ target ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek event hamesha hota hai, aur har event ek line print karta hai."
+      },
+      "hints": [
+        "Generator ke local variables hi scoreboard hain: do balls ke beech wo zinda rehte hain.",
+        "`ball = yield state` state bahar deta hai aur agle `send` par bheja hua text `ball` mein rakhta hai.",
+        "Hamesha loop karo: state yield karke ball lo, update karo, phir ant check karke result text `return` karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har delivery list mein rakho aur har ball ke baad poora score dobara nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ruka hua generator score local variables mein rakhta hai aur har bheji ball par ek baar badalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chase 1 mein single, wide, wicket aur six aate hain aur 8 pura hota hai. Chase 2 doosri ball par khatam ho jaata hai, isliye aakhri ball par wo closed hai."
+            },
+            {
+              "explanation": "Chhathi ball par ek hi over khatam ho jaata hai. `new` ke baad wahi chase shuru se chalta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Generator mein `x = yield y` kya karta hai?",
+        "back": "`y` caller ko deta hai aur ruk jaata hai; agla `send(v)` use `x = v` ke saath jagata hai. Pehle asli `send` se pehle ek baar `next` chalana padta hai."
+      }
+    }
+  }
+}
