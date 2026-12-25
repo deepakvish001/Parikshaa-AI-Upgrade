@@ -1,0 +1,778 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mint-die-fits-gold-bar",
+  "version": 1,
+  "title": "Where can the die sit on the gold bar",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2500,
+  "tags": {
+    "topics": [
+      "math",
+      "strings"
+    ],
+    "patterns": [
+      "fft",
+      "convolution",
+      "wildcard-matching",
+      "variance-test",
+      "shift-invariant-matching"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of testing a die on a gold bar at a royal mint, with our own numbers and tests; matching with wildcards by polynomial multiplication is the classic idea, here with an unknown common height added.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. The second line has `n` integers `t_1, ..., t_n`. The third line has `m` integers `p_1, ..., p_m`.",
+  "output_format": "Print the number of fitting positions on the first line. If it is not 0, print the positions in increasing order on the second line.",
+  "constraints": "- `1 ≤ m ≤ n ≤ 100000`\n- `0 ≤ t_i, p_j ≤ 50`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the die fits nowhere, print only 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-die-count-only.py"
+      },
+      "expect": "WA",
+      "why": "Uses the number of readable die points for every position and forgets the scratched points of the bar."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-neighbours-only.py"
+      },
+      "expect": "WA",
+      "why": "Compares the difference only between next-door points, so a gap breaks the chain and two parts may use two depths."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounded-average.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the average difference to a depth and accepts a small total error."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slide-and-check.py"
+      },
+      "expect": "TLE",
+      "why": "Checks every die point at every position, billions of steps for a long bar."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8 4\n5 6 3 9 7 8 1 11\n1 2 0 5\n",
+          "expected": "2\n1 5\n",
+          "explanation": "At position 1 the differences are 4, 4 and 4 (the third die point is cut away), so depth 4 works. At position 5 they are 6, 6 and 6. Elsewhere the first two differences already disagree."
+        },
+        {
+          "input": "4 3\n3 0 7 7\n2 2 9\n",
+          "expected": "0\n",
+          "explanation": "At position 1 the readable differences are 1 and -2. At position 2 they are 5 and -2. Neither position fits."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7\n3\n",
+          "note": "one readable point each"
+        },
+        {
+          "input": "1 1\n0\n5\n",
+          "note": "a scratched point against the die"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n50 1\n1\n",
+          "note": "the deepest press in both directions"
+        },
+        {
+          "input": "3 3\n1 2 3\n48 49 50\n",
+          "note": "the die is as long as the bar and the depth is negative"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n9 8 7 6\n0 0\n",
+          "note": "the die is fully cut away"
+        },
+        {
+          "input": "4 2\n0 0 0 0\n3 4\n",
+          "note": "the bar is fully scratched"
+        },
+        {
+          "input": "5 5\n3 4 9 8 9\n1 2 0 4 5\n",
+          "note": "one gap, two different depths on its two sides"
+        },
+        {
+          "input": "6 4\n11 12 13 14 16 17\n1 2 3 4\n",
+          "note": "nearly a fit, off by one in one point"
+        },
+        {
+          "input": "5 3\n8 0 10 11 0\n1 2 3\n",
+          "note": "a scratched bar point inside a fit with non-zero depth"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 2\n5 5 5 5 5 5 5 5 5 5\n9 9\n",
+          "note": "every position fits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          2,
+          "small"
+        ],
+        [
+          2,
+          8,
+          3,
+          "small"
+        ],
+        [
+          3,
+          10,
+          3,
+          "small"
+        ],
+        [
+          4,
+          12,
+          4,
+          "small"
+        ],
+        [
+          5,
+          12,
+          4,
+          "planted"
+        ],
+        [
+          6,
+          15,
+          5,
+          "planted"
+        ],
+        [
+          7,
+          20,
+          6,
+          "planted"
+        ],
+        [
+          8,
+          10,
+          3,
+          "near"
+        ],
+        [
+          9,
+          16,
+          4,
+          "near"
+        ],
+        [
+          10,
+          30,
+          5,
+          "near"
+        ],
+        [
+          11,
+          12,
+          4,
+          "periodic"
+        ],
+        [
+          12,
+          25,
+          6,
+          "periodic"
+        ],
+        [
+          13,
+          40,
+          8,
+          "periodic"
+        ],
+        [
+          14,
+          9,
+          3,
+          "blank"
+        ],
+        [
+          15,
+          15,
+          4,
+          "scratched"
+        ],
+        [
+          16,
+          20,
+          5,
+          "scratched"
+        ],
+        [
+          17,
+          30,
+          6,
+          "scratched"
+        ],
+        [
+          18,
+          10,
+          4,
+          "flat"
+        ],
+        [
+          19,
+          8,
+          3,
+          "last"
+        ],
+        [
+          20,
+          20,
+          7,
+          "ramp"
+        ],
+        [
+          21,
+          12,
+          5,
+          "random"
+        ],
+        [
+          22,
+          30,
+          2,
+          "random"
+        ],
+        [
+          23,
+          25,
+          9,
+          "small"
+        ],
+        [
+          24,
+          40,
+          3,
+          "small"
+        ],
+        [
+          25,
+          14,
+          14,
+          "planted"
+        ],
+        [
+          26,
+          18,
+          1,
+          "small"
+        ],
+        [
+          27,
+          24,
+          6,
+          "halves"
+        ],
+        [
+          28,
+          40,
+          10,
+          "halves"
+        ],
+        [
+          51,
+          9,
+          2,
+          "small"
+        ],
+        [
+          52,
+          11,
+          3,
+          "planted"
+        ],
+        [
+          53,
+          13,
+          4,
+          "scratched"
+        ],
+        [
+          54,
+          15,
+          5,
+          "near"
+        ],
+        [
+          55,
+          17,
+          2,
+          "periodic"
+        ],
+        [
+          56,
+          19,
+          3,
+          "small"
+        ],
+        [
+          57,
+          21,
+          4,
+          "planted"
+        ],
+        [
+          58,
+          23,
+          5,
+          "scratched"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          50000,
+          "planted"
+        ],
+        [
+          32,
+          100000,
+          1000,
+          "small"
+        ],
+        [
+          33,
+          100000,
+          5,
+          "small"
+        ],
+        [
+          34,
+          100000,
+          70000,
+          "periodic"
+        ],
+        [
+          35,
+          100000,
+          3,
+          "random"
+        ],
+        [
+          36,
+          99999,
+          40000,
+          "scratched"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          50000,
+          "flat"
+        ],
+        [
+          42,
+          100000,
+          50000,
+          "last"
+        ],
+        [
+          43,
+          100000,
+          100000,
+          "flat"
+        ],
+        [
+          44,
+          100000,
+          50000,
+          "near"
+        ],
+        [
+          45,
+          100000,
+          50000,
+          "ramp"
+        ],
+        [
+          46,
+          100000,
+          60000,
+          "periodic"
+        ],
+        [
+          47,
+          100000,
+          50000,
+          "halves"
+        ],
+        [
+          48,
+          100000,
+          50000,
+          "blank"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "At one position, look at the differences `t - p` over the points where both are readable. When are all of them equal?",
+    "Numbers are all equal exactly when `k · S2 = S1²`, where `k` is how many there are, `S1` is their sum and `S2` the sum of their squares.",
+    "Multiply each term by the two readable flags. Then `k`, the sum and the sum of squares for every position are each a few products of polynomials."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n·m)",
+      "space": "O(1)",
+      "summary": "Lay the die at every position and check that all readable differences are the same."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log(n + m))",
+      "space": "O(n + m)",
+      "summary": "Six convolutions give, for every position, the count, sum and sum of squares of the differences; all are equal exactly when count times squares equals sum squared."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "mint-die-fits-gold-bar-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Every position gets a count, a sum and a sum of squares.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "k",
+          "total",
+          "squares",
+          "found",
+          "bar",
+          "die"
+        ],
+        "steps": {
+          "take": {
+            "caption": "Position {i + 1}: {k} readable points, sum of differences {total}, sum of squares {squares}.",
+            "focus": {
+              "layer": "bar",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "The fitting positions are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "bar",
+            "layer": "array",
+            "label": "bar",
+            "value": "bar"
+          },
+          {
+            "id": "die",
+            "layer": "array",
+            "label": "die",
+            "value": "die"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "k",
+              "total",
+              "squares"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Match with wildcards on both sides, up to adding one unknown number to the whole pattern. How?",
+    "back": "Differences are all equal iff k·Σd² = (Σd)². k, Σd and Σd² under both wildcard flags are six convolutions. O(N log N)."
+  },
+  "related": [
+    "kth-call-in-tree",
+    "boss-chain-depths",
+    "bead-necklace-count",
+    "stretch-product-queries-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sone ki patti par thappa kahan baithega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Doosri line me `n` integers `t_1, ..., t_n` hain. Teesri line me `m` integers `p_1, ..., p_m` hain.",
+      "output_format": "Pehli line me fit hone wali positions ki ginti print karo. Agar wo 0 nahi hai, to doosri line me positions badhte kram me print karo.",
+      "constraints": "- `1 ≤ m ≤ n ≤ 100000`\n- `0 ≤ t_i, p_j ≤ 50`",
+      "statement_rules": {
+        "output_when_empty": "Agar die kahin fit na ho, to sirf 0 print karo."
+      },
+      "hints": [
+        "Ek position par un points ke difference `t - p` dekho jahan dono padhe ja sakte hain. Ye sab barabar kab hote hain?",
+        "Numbers sab barabar tabhi hote hain jab `k · S2 = S1²`, jahan `k` unki ginti, `S1` unka jod aur `S2` unke squares ka jod hai.",
+        "Har term ko dono \"padha ja sakta hai\" flags se guna karo. Tab har position ka `k`, jod aur squares ka jod kuch polynomial products ban jaate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Die ko har position par rakho aur jaancho ki saare padhe ja sakne wale difference ek jaise hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chhe convolutions se har position ke difference ki ginti, jod aur squares ka jod milta hai; sab barabar tabhi jab ginti guna squares, jod ke square ke barabar ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Position 1 par differences 4, 4 aur 4 hain (die ka teesra point kata hai), to gehraai 4 chalti hai. Position 5 par 6, 6 aur 6 hain. Baaki jagah pehle do differences hi nahi milte."
+            },
+            {
+              "explanation": "Position 1 par padhe ja sakne wale differences 1 aur -2 hain. Position 2 par 5 aur -2. Koi position fit nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mint-die-fits-gold-bar-run",
+          "alt": "Pehla sample. Har position ko ginti, jod aur squares ka jod milta hai.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "Position {i + 1}: {k} padhe ja sakne wale points, difference ka jod {total}, squares ka jod {squares}."
+              }
+            },
+            "end": {
+              "caption": "Fit hone wali positions: {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Dono taraf wildcards, aur poore pattern me ek anjaan number jodne ki chhoot. Match kaise karoge?",
+        "back": "Saare differences barabar tabhi jab k·Σd² = (Σd)². Dono wildcard flags ke saath k, Σd aur Σd² chhe convolutions hain. O(N log N)."
+      }
+    }
+  }
+}
