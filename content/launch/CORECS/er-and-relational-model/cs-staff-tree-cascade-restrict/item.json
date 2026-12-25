@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-staff-tree-cascade-restrict",
+  "version": 1,
+  "title": "Cascade meets restrict in a staff tree",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "er-and-relational-model",
+  "tags": {
+    "topics": [
+      "er-and-relational-model"
+    ],
+    "patterns": [
+      "referential-integrity",
+      "on-delete"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "In PostgreSQL:\n\n```sql\nCREATE TABLE staff (id INT PRIMARY KEY,\n  boss INT REFERENCES staff ON DELETE CASCADE);\nCREATE TABLE locker (no INT PRIMARY KEY,\n  owner INT REFERENCES staff ON DELETE RESTRICT);\nINSERT INTO staff VALUES (1,NULL), (2,1), (3,1),\n  (4,2), (5,2), (6,4), (7,3);\nINSERT INTO locker VALUES (50,6), (51,7);\nDELETE FROM staff WHERE id = 2;\n```\n\nThe last statement runs on its own. How many rows does `staff` hold afterwards?",
+  "options": [
+    "3",
+    "4",
+    "6",
+    "7"
+  ],
+  "correct": 3,
+  "explanation": "1. Deleting 2 cascades to its reports 4 and 5, and from 4 to 6.\n2. Locker 50 refers to staff 6 with `ON DELETE RESTRICT`, so deleting 6 is refused, even though 6 was reached only through the cascade.\n3. The error undoes the **whole statement**: a statement is atomic, never half done. All **7** rows remain.\n\n\"3\" is what would be left (1, 3, 7) if no locker pointed into the subtree. \"4\" imagines a partial delete that keeps 6, which would also leave 6 without its boss. \"6\" ignores the cascade on `boss` and would leave 4 and 5 pointing at a missing row.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "ran the cascade and ignored the RESTRICT further down"
+    },
+    {
+      "option": 1,
+      "mistake": "kept only the row that owns a locker and deleted the rest of the subtree"
+    },
+    {
+      "option": 2,
+      "mistake": "deleted only row 2 and did not cascade at all"
+    }
+  ],
+  "time_target_sec": 130,
+  "solver": "import json\nboss = {1: None, 2: 1, 3: 1, 4: 2, 5: 2, 6: 4, 7: 3}\nowners = {6, 7}\ndoomed = {2}\nwhile True:\n    more = {i for i, b in boss.items() if b in doomed} - doomed\n    if not more:\n        break\n    doomed |= more\nleft = len(boss) if doomed & owners else len(boss) - len(doomed)\nprint(json.dumps({\"answer\": str(left)}))\n",
+  "revision_card": {
+    "front": "A cascade reaches a row protected by RESTRICT. What happens?",
+    "back": "The whole DELETE fails and nothing is removed."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Staff tree me cascade ka saamna restrict se",
+      "stem": "PostgreSQL me:\n\n```sql\nCREATE TABLE staff (id INT PRIMARY KEY,\n  boss INT REFERENCES staff ON DELETE CASCADE);\nCREATE TABLE locker (no INT PRIMARY KEY,\n  owner INT REFERENCES staff ON DELETE RESTRICT);\nINSERT INTO staff VALUES (1,NULL), (2,1), (3,1),\n  (4,2), (5,2), (6,4), (7,3);\nINSERT INTO locker VALUES (50,6), (51,7);\nDELETE FROM staff WHERE id = 2;\n```\n\nAakhri statement akela chalta hai. Uske baad `staff` me kitni rows hain?",
+      "options": [
+        "3",
+        "4",
+        "6",
+        "7"
+      ],
+      "explanation": "1. 2 ko delete karne se cascade uske reports 4 aur 5 tak, aur 4 se 6 tak jaata hai.\n2. Locker 50, staff 6 ko `ON DELETE RESTRICT` ke saath refer karta hai, isliye 6 ka delete mana hai, chahe 6 tak cascade se hi pahunche hon.\n3. Error **poore statement** ko undo karta hai: statement atomic hota hai, aadha kabhi nahi. Saari **7** rows bachti hain.\n\n\"3\" tab bachti (1, 3, 7) jab koi locker is subtree ko point na karta. \"4\" aisa aadha delete sochta hai jisme 6 bacha rahe, yaani 6 ka boss phir gayab hota. \"6\" `boss` ka cascade chhod deta hai, jisse 4 aur 5 gayab row ko point karte.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "cascade chala diya aur neeche wale RESTRICT ko chhod diya"
+        },
+        {
+          "option": 1,
+          "mistake": "sirf locker wali row rakhi aur baaki subtree delete kar di"
+        },
+        {
+          "option": 2,
+          "mistake": "sirf row 2 delete ki aur cascade kiya hi nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "Cascade aisi row tak pahunche jo RESTRICT se surakshit hai, to kya hoga?",
+        "back": "Poora DELETE fail hota hai aur kuch nahi hatata."
+      }
+    }
+  }
+}

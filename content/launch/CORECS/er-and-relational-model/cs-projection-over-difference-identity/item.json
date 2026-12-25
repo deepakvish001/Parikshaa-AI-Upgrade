@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-projection-over-difference-identity",
+  "version": 1,
+  "title": "The algebra rewrite that can fail",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "er-and-relational-model",
+  "tags": {
+    "topics": [
+      "er-and-relational-model"
+    ],
+    "patterns": [
+      "relational-algebra",
+      "selection",
+      "projection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "`R(a, b)` and `S(a, b)` are any two relations with the same schema. A query optimiser rewrites expressions using the four equalities below.\n\nWhich one is **not** true for every R and S?",
+  "options": [
+    "π_a(R − S) = π_a(R) − π_a(S)",
+    "π_a(R ∪ S) = π_a(R) ∪ π_a(S)",
+    "σ_b=1(R − S) = σ_b=1(R) − σ_b=1(S)",
+    "σ_a=1(σ_b=1(R)) = σ_b=1(σ_a=1(R))"
+  ],
+  "correct": 0,
+  "explanation": "Take R = {(1, 1)} and S = {(1, 2)}.\n\n- R − S = {(1, 1)}, so π_a(R − S) = {1}.\n- π_a(R) = {1} and π_a(S) = {1}, so π_a(R) − π_a(S) is empty.\n\nThe two sides differ. Projection throws away `b`, the very column that made the tuples different.\n\nThe union rule holds: a value of `a` comes from a tuple of R or of S either way. The selection over difference holds: the test looks only at the tuple itself. Two selections commute: both keep exactly the tuples that satisfy both conditions.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "thought projection cannot move inside a union"
+    },
+    {
+      "option": 2,
+      "mistake": "thought selection cannot move inside a difference"
+    },
+    {
+      "option": 3,
+      "mistake": "thought the order of two selections matters"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json, itertools\ntuples = [(a, b) for a in (1, 2) for b in (1, 2)]\nrels = [frozenset(c) for n in range(5) for c in itertools.combinations(tuples, n)]\nP = lambda r: {a for a, _ in r}\nA = lambda r: frozenset(t for t in r if t[0] == 1)\nB = lambda r: frozenset(t for t in r if t[1] == 1)\nlaws = {\n \"π_a(R − S) = π_a(R) − π_a(S)\": lambda r, s: P(r - s) == P(r) - P(s),\n \"π_a(R ∪ S) = π_a(R) ∪ π_a(S)\": lambda r, s: P(r | s) == P(r) | P(s),\n \"σ_b=1(R − S) = σ_b=1(R) − σ_b=1(S)\": lambda r, s: B(r - s) == B(r) - B(s),\n \"σ_a=1(σ_b=1(R)) = σ_b=1(σ_a=1(R))\": lambda r, s: A(B(r)) == B(A(r)),\n}\nbroken = [name for name, law in laws.items() if not all(law(r, s) for r in rels for s in rels)]\nassert len(broken) == 1\nprint(json.dumps({\"answer\": broken[0]}))\n",
+  "revision_card": {
+    "front": "Does projection distribute over set difference?",
+    "back": "No. It does over union, but not over difference or intersection."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Algebra ka wo rewrite jo fail ho sakta hai",
+      "stem": "`R(a, b)` aur `S(a, b)` ek hi schema wali koi bhi do relations hain. Ek query optimiser neeche ki chaar barabariyon se expressions badalta hai.\n\nKaunsi barabari har R aur S ke liye sach **nahi** hai?",
+      "options": [
+        "π_a(R − S) = π_a(R) − π_a(S)",
+        "π_a(R ∪ S) = π_a(R) ∪ π_a(S)",
+        "σ_b=1(R − S) = σ_b=1(R) − σ_b=1(S)",
+        "σ_a=1(σ_b=1(R)) = σ_b=1(σ_a=1(R))"
+      ],
+      "explanation": "R = {(1, 1)} aur S = {(1, 2)} lo.\n\n- R − S = {(1, 1)}, isliye π_a(R − S) = {1}.\n- π_a(R) = {1} aur π_a(S) = {1}, isliye π_a(R) − π_a(S) khali hai.\n\nDono taraf alag hain. Projection `b` ko phenk deta hai, wahi column jo tuples ko alag banata tha.\n\nUnion wala niyam sahi hai: `a` ki value dono tarah se R ya S ke kisi tuple se aati hai. Difference par selection sahi hai: test sirf tuple ko dekhta hai. Do selections ka kram badal sakte hain: dono wahi tuples rakhte hain jo dono shartein poori karein.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "socha ki projection union ke andar nahi ja sakta"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki selection difference ke andar nahi ja sakta"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki do selections ka kram maayne rakhta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Kya projection set difference par distribute hota hai?",
+        "back": "Nahi. Union par hota hai, difference ya intersection par nahi."
+      }
+    }
+  }
+}
