@@ -6,6 +6,8 @@
 #   churn   remove scores from the best k often (the best of the rest must move up)
 #   dup     only a few different scores: many equal values
 #   small   the board is usually smaller than k
+#   drain   many adds, then removals of the best scores with a question after each one
+#   big     like fill, but every score is close to maxv (the sum passes 32 bits)
 import random
 import sys
 
@@ -22,6 +24,10 @@ for i in range(q):
         break
     if mode == "fill":
         c = 1 if i < q // 2 else (3 if rng.random() < 0.9 else 2)
+    elif mode == "drain":
+        c = 1 if i < q // 2 else (2 if i % 2 == 0 else 3)
+    elif mode == "big":
+        c = 1 if i < q // 2 else (3 if rng.random() < 0.9 else 2)
     elif mode == "small":
         c = rng.choice([1, 2, 2, 3])
     else:
@@ -29,11 +35,20 @@ for i in range(q):
     if c == 2 and not board:
         c = 1
     if c == 1:
-        x = rng.choice(vals) if mode == "dup" else rng.randint(1, maxv)
+        if mode == "dup":
+            x = rng.choice(vals)
+        elif mode == "big":
+            x = rng.randint(maxv - maxv // 100, maxv)
+        else:
+            x = rng.randint(1, maxv)
         board.append(x)
         cmds.append(f"1 {x}")
     elif c == 2:
-        if mode == "churn":
+        if mode == "drain":
+            if i == q // 2 + (q // 2) % 2:
+                board.sort()
+            j = len(board) - 1
+        elif mode == "churn":
             board.sort()
             j = rng.randint(max(0, len(board) - k), len(board) - 1)
         else:

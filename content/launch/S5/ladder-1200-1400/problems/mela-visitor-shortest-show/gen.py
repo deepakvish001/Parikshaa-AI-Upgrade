@@ -2,7 +2,8 @@
 # Modes: random (shows of any length in 1..maxv), short (most shows are short, so many visitors find
 #        nothing), nested (shows nested inside each other like rings: long ones start early and end
 #        late), edges (visitors arrive exactly at the first or last minute of shows), long (a few very
-#        long shows over everything, plus short ones).
+#        long shows over everything, plus short ones). With a large maxv (10^9) the nested, long and
+#        edges modes also defeat any array indexed by the minute.
 import random
 import sys
 
