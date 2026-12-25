@@ -1,0 +1,175 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-hostel-contact-fallback",
+  "version": 1,
+  "title": "Hostel call list: which number should the warden dial?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "filtering"
+    ],
+    "patterns": [
+      "coalesce-default"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Filtering and NULL",
+      "position": 104
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "At night the hostel warden needs **one number for every student**. The form has three phone boxes, and any of them may be empty.\n\n**Table** `students`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `roll_no` | INTEGER, primary key | |\n| `name` | TEXT, not null | |\n| `own_phone` | TEXT | NULL if not given |\n| `parent_phone` | TEXT | NULL if not given |\n| `guardian_phone` | TEXT | Local guardian; NULL if not given |\n\n**Task:** return `roll_no`, `name` and `contact` for every student, sorted by `roll_no` ascending. `contact` is the student's own phone; if that is NULL, the parent's phone; if that is NULL too, the guardian's phone. When all three are NULL, `contact` is the text `no number`. With no students, return no rows.",
+  "schema_sql": "CREATE TABLE students (\n  roll_no INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  own_phone TEXT,\n  parent_phone TEXT,\n  guardian_phone TEXT\n);\n",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Aisha', '9800000001', NULL, NULL), (2, 'Bhumi', NULL, '9800000002', NULL), (3, 'Chhavi', '9800000003', NULL, '9800000004');",
+      "expected": "1\tAisha\t9800000001\n2\tBhumi\t9800000002\n3\tChhavi\t9800000003\n",
+      "explanation": "Aisha and Chhavi have their own phone, so it is used. Bhumi has none, so her parent's number is next."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "all-missing",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Diya', NULL, NULL, NULL), (2, 'Ela', NULL, NULL, NULL);"
+    },
+    {
+      "id": "all-filled",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO students VALUES (3, 'Farah', '9811000001', '9822000001', '9833000001'), (1, 'Gita', '9811000002', '9822000002', '9833000002'), (2, 'Heena', NULL, '9822000003', '9833000003');"
+    },
+    {
+      "id": "sisters",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Ira', NULL, '9844000001', NULL), (2, 'Ira', NULL, '9844000001', NULL), (3, 'Ira', NULL, NULL, '9844000001');"
+    },
+    {
+      "id": "one-student",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO students VALUES (9, 'Juhi', NULL, NULL, '9855000001');"
+    },
+    {
+      "id": "every-pattern",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Kiran', NULL, NULL, '9866000001'), (2, 'Lata', '9866000002', '9866000003', NULL), (3, 'Mini', NULL, '9866000004', '9866000005'), (4, 'Nita', NULL, NULL, NULL), (5, 'Ojas', '9866000006', NULL, '9866000007');"
+    },
+    {
+      "id": "big-block",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 250"
+      }
+    },
+    {
+      "id": "big-block-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 700"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-ifnull.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-guardian.sql"
+      },
+      "why": "It stops after the parent, so a student with only a guardian number shows 'no number'."
+    },
+    {
+      "src": {
+        "$file": "wrong-parent-first.sql"
+      },
+      "why": "The arguments are in the wrong order: the parent's number wins over the student's own."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-default.sql"
+      },
+      "why": "With all three boxes empty it shows NULL instead of 'no number'."
+    }
+  ],
+  "starter": "-- roll_no, name, contact: the first number available.\nSELECT roll_no, name, own_phone AS contact\nFROM students;",
+  "hints": [
+    "You want the first value that is not NULL, from left to right. Which function does that?",
+    "`COALESCE` takes any number of arguments, so list the boxes in the order the warden tries them.",
+    "Add the text `'no number'` as the last argument of `COALESCE`, then `ORDER BY roll_no`."
+  ],
+  "approaches": [
+    {
+      "name": "COALESCE with a default",
+      "summary": "List the columns by priority and end with a fixed text."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ki call list: warden kaunsa number milaye?",
+      "stem": "Raat me hostel warden ko **har student ka ek number** chahiye. Form me teen phone box hain, aur koi bhi khali ho sakta hai.\n\n**Table** `students`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `roll_no` | INTEGER, primary key | |\n| `name` | TEXT, not null | |\n| `own_phone` | TEXT | Nahi diya to NULL |\n| `parent_phone` | TEXT | Nahi diya to NULL |\n| `guardian_phone` | TEXT | Local guardian; nahi diya to NULL |\n\n**Kaam:** har student ke liye `roll_no`, `name` aur `contact` lautao, `roll_no` ke badhte kram me. `contact` student ka apna phone hai; woh NULL ho to parent ka phone; woh bhi NULL ho to guardian ka phone. Teeno NULL hon to `contact` me text `no number` aaye. Koi student na ho to koi row mat lautao.",
+      "hints": [
+        "Tumhe baayein se daayein pehli aisi value chahiye jo NULL na ho. Kaunsa function ye karta hai?",
+        "`COALESCE` kitne bhi argument leta hai, to boxes ko usi kram me likho jis kram me warden try karta hai.",
+        "`COALESCE` ke aakhri argument me text `'no number'` jodo, phir `ORDER BY roll_no`."
+      ],
+      "approaches": [
+        {
+          "name": "COALESCE with a default",
+          "summary": "Columns ko priority ke kram me likho aur aakhir me ek pakka text rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

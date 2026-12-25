@@ -1,0 +1,196 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-canteen-ratings-missing-last",
+  "version": 1,
+  "title": "Canteen tasting list: weak and unrated dishes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "filtering",
+      "sorting"
+    ],
+    "patterns": [
+      "nulls-last"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Filtering and NULL",
+      "position": 108
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The canteen committee wants to taste every dish that has **not yet earned a rating of 4 or more**. That means dishes rated below 4, and also dishes nobody has rated.\n\n**Table** `dishes`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `dish_id` | INTEGER, primary key | |\n| `dish` | TEXT, not null | |\n| `price` | INTEGER, not null | Rupees |\n| `rating` | REAL | 1.0 to 5.0; **NULL if nobody has rated it** |\n\n**Task:** return `dish_id`, `dish`, `price`, `rating` for those dishes. Lowest rating first and **unrated dishes last**. Among dishes with the same rating (or both unrated), the costlier one comes first, then the smaller `dish_id`. With nothing to taste, return no rows.",
+  "schema_sql": "CREATE TABLE dishes (\n  dish_id INTEGER PRIMARY KEY,\n  dish TEXT NOT NULL,\n  price INTEGER NOT NULL,\n  rating REAL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO dishes VALUES (1, 'Poha', 30, 3.6), (2, 'Vada Pav', 20, 4.5), (3, 'Idli', 35, 3.6), (4, 'Samosa', 15, 2.8), (5, 'Dosa', 60, 4.0);",
+      "expected": "4\tSamosa\t15\t2.8\n3\tIdli\t35\t3.6\n1\tPoha\t30\t3.6\n",
+      "explanation": "Dosa is rated exactly 4 and Vada Pav 4.5, so both are out. Samosa has the lowest rating. Idli and Poha tie at 3.6, so the costlier Idli comes first. Every dish here is rated; an unrated one would be listed at the end."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "some-unrated",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO dishes VALUES (1, 'Kachori', 25, NULL), (2, 'Upma', 30, 3.1), (3, 'Thali', 90, 4.2), (4, 'Lassi', 40, NULL), (5, 'Maggi', 35, 3.9);"
+    },
+    {
+      "id": "all-unrated",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO dishes VALUES (1, 'Jalebi', 20, NULL), (2, 'Paratha', 45, NULL), (3, 'Chai', 10, NULL);"
+    },
+    {
+      "id": "same-rating-price",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO dishes VALUES (1, 'Roll', 50, 3.0), (2, 'Wrap', 50, 3.0), (3, 'Bun', 20, 3.0), (4, 'Puri', 70, 3.0), (5, 'Halwa', 70, NULL), (6, 'Kheer', 70, NULL), (7, 'Vada', 80, NULL);"
+    },
+    {
+      "id": "same-name",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO dishes VALUES (1, 'Coffee', 25, 3.5), (2, 'Coffee', 25, 3.5), (3, 'Coffee', 30, NULL), (4, 'Coffee', 30, NULL);"
+    },
+    {
+      "id": "one-dish",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO dishes VALUES (9, 'Bhel', 40, NULL);"
+    },
+    {
+      "id": "all-good",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO dishes VALUES (1, 'Pizza', 120, 4.0), (2, 'Burger', 70, 5.0), (3, 'Pasta', 80, 4.1);"
+    },
+    {
+      "id": "around-four",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO dishes VALUES (1, 'Sandwich', 45, 3.9), (2, 'Noodles', 60, 4.0), (3, 'Momos', 50, 1.0), (4, 'Pav Bhaji', 75, NULL), (5, 'Rice', 55, 4.1);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 600"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "83 1500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-nulls-last.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-null-lost.sql"
+      },
+      "why": "rating < 4 is unknown for NULL, so unrated dishes are dropped."
+    },
+    {
+      "src": {
+        "$file": "wrong-nulls-first.sql"
+      },
+      "why": "SQLite puts NULL first in an ascending sort, so unrated dishes lead the list."
+    },
+    {
+      "src": {
+        "$file": "wrong-zero.sql"
+      },
+      "why": "Treating a missing rating as 0 sorts unrated dishes first."
+    }
+  ],
+  "starter": "-- dish_id, dish, price, rating of dishes not yet rated 4 or more.\nSELECT dish_id, dish, price, rating\nFROM dishes\nORDER BY dish_id;",
+  "hints": [
+    "What does `rating < 4` give when the rating is NULL?",
+    "Add `rating IS NULL` with `OR`. Then check where SQLite puts NULL in an ascending sort.",
+    "Sort first by `rating IS NULL` (0 for rated, 1 for unrated), then `rating`, `price DESC`, `dish_id`."
+  ],
+  "approaches": [
+    {
+      "name": "Sort on a NULL flag",
+      "summary": "Keep NULL ratings with `IS NULL`, then sort by `rating IS NULL` before `rating`."
+    },
+    {
+      "name": "NULLS LAST",
+      "summary": "SQLite can be told directly to put NULL at the end of an ascending sort."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen tasting list: kamzor aur bina rating wali dishes",
+      "stem": "Canteen committee har wo dish chakhna chahti hai jise **abhi tak 4 ya usse zyada rating nahi mili**. Matlab 4 se kam rating wali dishes, aur wo bhi jinhe kisi ne rate hi nahi kiya.\n\n**Table** `dishes`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `dish_id` | INTEGER, primary key | |\n| `dish` | TEXT, not null | |\n| `price` | INTEGER, not null | Rupaye |\n| `rating` | REAL | 1.0 se 5.0; **kisi ne rate nahi kiya to NULL** |\n\n**Kaam:** un dishes ke `dish_id`, `dish`, `price`, `rating` lautao. Sabse kam rating pehle aur **bina rating wali dishes aakhir me**. Same rating wali (ya dono bina rating) dishes me mehengi pehle, phir chhota `dish_id`. Chakhne ko kuch na ho to koi row nahi.",
+      "hints": [
+        "Rating NULL ho to `rating < 4` kya deta hai?",
+        "`OR` se `rating IS NULL` jodo. Phir dekho ki ascending sort me SQLite NULL ko kahan rakhta hai.",
+        "Pehle `rating IS NULL` se sort karo (rated ke liye 0, bina rating ke liye 1), phir `rating`, `price DESC`, `dish_id`."
+      ],
+      "approaches": [
+        {
+          "name": "Sort on a NULL flag",
+          "summary": "`IS NULL` se NULL ratings rakho, phir `rating` se pehle `rating IS NULL` par sort karo."
+        },
+        {
+          "name": "NULLS LAST",
+          "summary": "SQLite ko seedha bataya ja sakta hai ki ascending sort me NULL aakhir me rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

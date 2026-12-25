@@ -1,0 +1,175 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-canteen-missing-discount",
+  "version": 1,
+  "title": "Canteen bills: the discount nobody typed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "filtering"
+    ],
+    "patterns": [
+      "coalesce-default"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Filtering and NULL",
+      "position": 103
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The college canteen gives a free coupon to every order whose **final amount is 50 rupees or more**. At the billing counter, the discount box is often left empty.\n\n**Table** `orders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `item` | TEXT, not null | What was ordered |\n| `price` | INTEGER, not null | Menu price in rupees |\n| `discount` | INTEGER | Rupees taken off; **NULL means no discount** |\n\n**Task:** the final amount is `price` minus `discount`. Return `order_id`, `item` and `payable` (the final amount) for every order with `payable` of 50 or more, sorted by `order_id` ascending. If no order qualifies, return no rows.",
+  "schema_sql": "CREATE TABLE orders (\n  order_id INTEGER PRIMARY KEY,\n  item TEXT NOT NULL,\n  price INTEGER NOT NULL,\n  discount INTEGER\n);\n",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO orders VALUES (1, 'Veg thali', 90, 10), (2, 'Samosa plate', 30, NULL), (3, 'Masala dosa', 70, 0), (4, 'Cold coffee', 45, 5);",
+      "expected": "1\tVeg thali\t80\n3\tMasala dosa\t70\n",
+      "explanation": "Order 1 pays 80 and order 3 pays 70. Order 2 has a NULL discount, so it pays the full 30, which is below 50. Order 4 pays 40."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-discounts",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO orders VALUES (1, 'Paneer roll', 60, NULL), (2, 'Tea', 10, NULL), (3, 'Chole bhature', 50, NULL), (4, 'Poha', 49, NULL);"
+    },
+    {
+      "id": "same-payable",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO orders VALUES (8, 'Biryani', 80, 20), (2, 'Fried rice', 60, NULL), (5, 'Noodles', 65, 5), (1, 'Pasta', 75, 15);"
+    },
+    {
+      "id": "repeat-orders",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO orders VALUES (1, 'Maggi', 55, NULL), (2, 'Maggi', 55, NULL), (3, 'Maggi', 55, 5), (4, 'Maggi', 55, 10);"
+    },
+    {
+      "id": "nothing-qualifies",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO orders VALUES (1, 'Tea', 10, NULL), (2, 'Combo meal', 120, 80), (3, 'Juice', 40, 0);"
+    },
+    {
+      "id": "on-the-line",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO orders VALUES (1, 'Idli set', 60, 10), (2, 'Uttapam', 60, 11), (3, 'Lassi', 50, 0), (4, 'Free trial meal', 90, 90), (5, 'Sandwich', 51, NULL), (6, 'Party pack', 400, 360);"
+    },
+    {
+      "id": "big-counter",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 300"
+      }
+    },
+    {
+      "id": "big-counter-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 800"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-coalesce-result.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-coalesce.sql"
+      },
+      "why": "A NULL discount makes the whole subtraction NULL, so full-price orders disappear."
+    },
+    {
+      "src": {
+        "$file": "wrong-filter-on-price.sql"
+      },
+      "why": "It filters on the menu price, so an order discounted below 50 still gets a coupon."
+    },
+    {
+      "src": {
+        "$file": "wrong-strictly-more.sql"
+      },
+      "why": "An order of exactly 50 rupees qualifies."
+    }
+  ],
+  "starter": "-- order_id, item, payable for orders of 50 rupees or more.\nSELECT order_id, item, price AS payable\nFROM orders;",
+  "hints": [
+    "What does `90 - NULL` give? Think about what that does to a `WHERE` test.",
+    "Turn a missing discount into 0 before you subtract, using `COALESCE`.",
+    "Use `price - COALESCE(discount, 0)` both in the `SELECT` list and in `WHERE`, then `ORDER BY order_id`."
+  ],
+  "approaches": [
+    {
+      "name": "COALESCE before subtracting",
+      "summary": "Replace a NULL discount with 0, subtract, and filter on the same expression."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen ke bill: jo discount kisi ne likha hi nahi",
+      "stem": "College canteen har us order ko free coupon deta hai jiska **final amount 50 rupaye ya zyada** ho. Billing counter par discount wala box aksar khali chhod diya jata hai.\n\n**Table** `orders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `item` | TEXT, not null | Kya order hua |\n| `price` | INTEGER, not null | Menu ka daam, rupaye me |\n| `discount` | INTEGER | Kitne rupaye kam hue; **NULL matlab koi discount nahi** |\n\n**Kaam:** final amount hai `price` minus `discount`. Har us order ke liye `order_id`, `item` aur `payable` (final amount) lautao jiska `payable` 50 ya zyada ho, `order_id` ke badhte kram me. Koi order na aaye to koi row mat lautao.",
+      "hints": [
+        "`90 - NULL` kya deta hai? Socho iska `WHERE` ki jaanch par kya asar hoga.",
+        "Ghatane se pehle gayab discount ko `COALESCE` se 0 bana do.",
+        "`price - COALESCE(discount, 0)` ko `SELECT` list aur `WHERE` dono me likho, phir `ORDER BY order_id`."
+      ],
+      "approaches": [
+        {
+          "name": "COALESCE before subtracting",
+          "summary": "NULL discount ko 0 banao, ghatao, aur usi expression par filter lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
