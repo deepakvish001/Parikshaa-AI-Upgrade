@@ -1,0 +1,464 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-hostel-attendance-card-copy",
+  "version": 1,
+  "title": "A spare copy of the hostel card",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "copy-semantics",
+      "classes"
+    ],
+    "patterns": [
+      "copy-constructor",
+      "deep-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a deep copy for a class that owns a dynamic array.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Operators, copies and moves",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds the `n` numbers of card `1`. Cards `2` to `5` start as copies of card `1`. Then `q` commands follow:\n- `1 i p v`: write `v` into slot `p` of card `i`;\n- `2 i j`: throw away card `j` and put a fresh copy of card `i` in its place;\n- `3 i p`: print slot `p` of card `i`, the total of all its slots, and its `edits`.",
+  "output_format": "One line with three numbers for every command of kind `3`. At the end, one line with the totals of cards `1` to `5`.",
+  "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ q ≤ 5000`\n- `1 ≤ i, j ≤ 5`, `1 ≤ p ≤ n`\n- `0 ≤ v ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "j",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last line with five totals is always printed."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shares-the-array.cpp"
+      },
+      "expect": "WA",
+      "why": "Copies only the pointer (and drops the delete to avoid a crash), so all copies write into one array."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-edits.cpp"
+      },
+      "expect": "WA",
+      "why": "Copies the slots but starts the edit count of the copy at zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-skips-last-slot.cpp"
+      },
+      "expect": "WA",
+      "why": "The copy loop stops one slot early."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\n2 1 3\n1 2 1 9\n3 2 1\n3 1 1\n",
+          "expected": "9 13 1\n2 6 0\n6 13 6 6 6\n",
+          "explanation": "Writing `9` on card `2` changes only card `2`: its total is `13`. Card `1` still has `2` in slot `1` and total `6`."
+        },
+        {
+          "input": "2 4\n5 5\n1 1 2 0\n2 1 3\n1 3 1 1\n3 3 2\n",
+          "expected": "0 1 2\n5 10 1 10 10\n",
+          "explanation": "Card `3` is made again from card `1`, with slots `5 0` and one edit, then written once more."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0\n3 1 1\n",
+          "note": "one slot, one look"
+        },
+        {
+          "input": "1 1\n4\n1 5 1 7\n",
+          "note": "one write"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1000 1000 1000 1000\n3 5 4\n2 5 1\n",
+          "note": "a full card of the largest value"
+        },
+        {
+          "input": "3 3\n1 2 3\n1 1 3 8\n2 1 2\n3 2 3\n",
+          "note": "write and read the last slot"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n3 4\n1 4 1 6\n2 4 4\n3 4 1\n",
+          "note": "copy a card onto itself"
+        },
+        {
+          "input": "2 5\n1 1\n1 2 1 5\n2 2 3\n2 3 4\n1 2 1 7\n3 4 1\n",
+          "note": "a copy of a copy"
+        },
+        {
+          "input": "2 3\n1 1\n2 1 2\n1 1 1 9\n3 2 1\n",
+          "note": "the source is written after copying"
+        },
+        {
+          "input": "1 3\n0\n1 3 1 0\n2 3 2\n3 2 1\n",
+          "note": "writing zero still counts"
+        },
+        {
+          "input": "2 4\n1 2\n1 2 1 9\n1 2 2 9\n2 1 2\n3 2 1\n",
+          "note": "the target had its own edits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n0 0\n2 1 2\n2 2 3\n",
+          "note": "no reads at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          12,
+          "copies"
+        ],
+        [
+          5,
+          2,
+          15,
+          "copies"
+        ],
+        [
+          6,
+          5,
+          20,
+          "copies"
+        ],
+        [
+          7,
+          3,
+          20,
+          "self"
+        ],
+        [
+          8,
+          4,
+          25,
+          "self"
+        ],
+        [
+          9,
+          2,
+          30,
+          "last"
+        ],
+        [
+          10,
+          5,
+          30,
+          "last"
+        ],
+        [
+          11,
+          6,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          40,
+          "big"
+        ],
+        [
+          13,
+          8,
+          50,
+          "mix"
+        ],
+        [
+          14,
+          10,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          5000,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          5000,
+          "copies"
+        ],
+        [
+          23,
+          100,
+          5000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          5000,
+          "last"
+        ],
+        [
+          32,
+          100,
+          5000,
+          "self"
+        ],
+        [
+          33,
+          1,
+          5000,
+          "copies"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If you write no copy constructor, C++ copies the pointer, and two cards share one array.",
+    "The new card needs an array of its own, of the same length.",
+    "Allocate `new int[other.n]`, copy every slot with a loop, and copy `n` and `edits` too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Make a new card with zeros and write every slot again by hand through the public methods; it also has to fake the edit count."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "The copy constructor allocates a new array and copies the values, so each card owns its own memory."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does the copy constructor the compiler writes do with a raw pointer member?",
+    "back": "It copies the pointer only, so both objects share the memory (a shallow copy). A class that owns memory must allocate its own and copy the values."
+  },
+  "related": [
+    "cpp-library-shelf-copy-assign",
+    "cpp-library-fine-register-brackets"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel card ki spare copy",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein card `1` ke `n` numbers hain. Cards `2` se `5` card `1` ki copy ke roop mein shuru hote hain. Phir `q` commands hain:\n- `1 i p v`: card `i` ke slot `p` mein `v` likho;\n- `2 i j`: card `j` phenk do aur uski jagah card `i` ki nayi copy rakho;\n- `3 i p`: card `i` ka slot `p`, uske saare slots ka total aur uske `edits` print karo.",
+      "output_format": "Har kind `3` command ke liye teen numbers ki ek line. Aakhir mein cards `1` se `5` ke totals ki ek line.",
+      "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ q ≤ 5000`\n- `1 ≤ i, j ≤ 5`, `1 ≤ p ≤ n`\n- `0 ≤ v ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Paanch totals wali aakhri line hamesha print hoti hai."
+      },
+      "hints": [
+        "Copy constructor na likho to C++ pointer copy karta hai, aur do cards ek hi array share karte hain.",
+        "Naye card ko apna array chahiye, utni hi length ka.",
+        "`new int[other.n]` lo, loop se har slot copy karo, aur `n` aur `edits` bhi copy karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Zeros wala naya card banao aur public methods se har slot dobara likho; edit count bhi jugaad se theek karna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Copy constructor naya array leta hai aur values copy karta hai, to har card apni memory ka maalik hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Card `2` par `9` likhne se sirf card `2` badalta hai: uska total `13` hai. Card `1` ke slot `1` mein abhi bhi `2` hai aur total `6`."
+            },
+            {
+              "explanation": "Card `3` card `1` se dobara banta hai, slots `5 0` aur ek edit ke saath, phir ek baar aur likha jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Compiler ka likha copy constructor raw pointer member ke saath kya karta hai?",
+        "back": "Sirf pointer copy karta hai, to dono objects memory share karte hain (shallow copy). Memory ka maalik class apni memory le aur values copy kare."
+      }
+    }
+  }
+}

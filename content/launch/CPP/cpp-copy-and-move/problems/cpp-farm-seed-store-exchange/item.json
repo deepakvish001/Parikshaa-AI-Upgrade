@@ -1,0 +1,526 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-farm-seed-store-exchange",
+  "version": 1,
+  "title": "Seed stores that trade places",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "copy-semantics"
+    ],
+    "patterns": [
+      "copy-and-swap",
+      "exception-safety"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own farm story and tests; the classic idea of writing assignment with copy and swap.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Operators, copies and moves",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` and `q`. Then `k` lines hold `n` and `start` for stores `1` to `k`. Then `q` lines follow:\n`1 i j` does `store i = store j`; `2 i j` swaps stores `i` and `j`; `3 i p v` sets sack `p` of store `i` to `v`; `4 i j` is like `1 i j`, but its memory request fails; `5 i p` prints sack `p` of store `i`.",
+  "output_format": "For kinds `1`, `2` and `4`: the size, first weight and last weight of store `i`, then the number of arrays that exist. A kind `4` line starts with `no` if the assignment threw, else with `ok`. Kind `5` prints the weight, or `-1` if there is no sack `p`. At the end, one line per store: its size and the sum of its weights.",
+  "constraints": "- `1 ≤ k ≤ 8`, `1 ≤ q ≤ 30000`\n- `1 ≤ n ≤ 100000`\n- `0 ≤ start, v ≤ 1000000`\n- `1 ≤ i, j ≤ k`, `0 ≤ p < 100000`\n- kinds `1` and `4` together appear at most `300` times",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The store lines at the end are always printed."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-swap-by-copies.cpp"
+      },
+      "expect": "TLE",
+      "why": "Swapping through a third store copies every weight three times."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-frees-first.cpp"
+      },
+      "expect": "WA",
+      "why": "The old array is freed before the new one is requested, so a failed request loses the weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-leaks-old-array.cpp"
+      },
+      "expect": "WA",
+      "why": "Assignment takes the new array but never frees the old one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\n2 5\n3 10\n1 1 2\n3 1 0 7\n5 1 0\n",
+          "expected": "3 10 12 2\n7\n3 30\n3 33\n",
+          "explanation": "Store 1 takes a copy of store 2. Changing sack 0 of store 1 leaves store 2 alone, so the sums differ: 30 and 33."
+        },
+        {
+          "input": "2 2\n2 1\n1 9\n4 1 2\n2 1 2\n",
+          "expected": "no 2 1 2 2\n1 9 9 2\n1 9\n2 3\n",
+          "explanation": "The assignment fails, so store 1 keeps 1 and 2. Then the two stores trade places, sizes included."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 0\n1 1 1\n",
+          "note": "one store, assigned to itself"
+        },
+        {
+          "input": "1 1\n1 5\n4 1 1\n",
+          "note": "one store, failed self assignment"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n100000 1000000\n5 1 99999\n2 1 1\n",
+          "note": "largest size and weight"
+        },
+        {
+          "input": "8 2\n1 0\n1 1\n1 2\n1 3\n1 4\n1 5\n1 6\n1 7\n2 1 8\n2 8 1\n",
+          "note": "eight stores, one swap each end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n3 1\n5 100\n4 2 1\n1 2 1\n4 1 2\n",
+          "note": "failed assignment then a real one"
+        },
+        {
+          "input": "2 4\n2 0\n2 10\n1 2 1\n3 2 1 99\n5 1 1\n5 2 1\n",
+          "note": "copy is independent"
+        },
+        {
+          "input": "1 3\n2 4\n5 1 2\n3 1 5 9\n5 1 0\n",
+          "note": "no sack at that place"
+        },
+        {
+          "input": "2 3\n1 7\n4 1\n2 1 2\n5 1 3\n5 2 3\n",
+          "note": "swap moves the sizes too"
+        },
+        {
+          "input": "2 3\n2 2\n2 8\n2 1 1\n1 2 2\n5 2 1\n",
+          "note": "self swap and self copy"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n3 0\n4 1\n3 1 0 5\n3 2 9 9\n",
+          "note": "no operation prints a line, only the store lines"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          1,
+          8,
+          3
+        ],
+        [
+          2,
+          "mix",
+          2,
+          10,
+          3
+        ],
+        [
+          3,
+          "mix",
+          3,
+          12,
+          4
+        ],
+        [
+          4,
+          "mix",
+          3,
+          12,
+          2
+        ],
+        [
+          5,
+          "self",
+          2,
+          10,
+          4
+        ],
+        [
+          6,
+          "self",
+          3,
+          10,
+          3
+        ],
+        [
+          7,
+          "read",
+          2,
+          12,
+          4
+        ],
+        [
+          8,
+          "read",
+          4,
+          12,
+          3
+        ],
+        [
+          9,
+          "max",
+          3,
+          10,
+          3
+        ],
+        [
+          10,
+          "mix",
+          4,
+          15,
+          5
+        ],
+        [
+          11,
+          "mix",
+          5,
+          15,
+          5
+        ],
+        [
+          12,
+          "mix",
+          8,
+          20,
+          4
+        ],
+        [
+          13,
+          "mix",
+          2,
+          20,
+          6
+        ],
+        [
+          14,
+          "swaps",
+          2,
+          8,
+          3
+        ],
+        [
+          15,
+          "swaps",
+          3,
+          9,
+          4
+        ],
+        [
+          16,
+          "mix",
+          1,
+          10,
+          1
+        ],
+        [
+          17,
+          "mix",
+          4,
+          20,
+          2
+        ],
+        [
+          18,
+          "max",
+          2,
+          12,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "mix",
+          8,
+          20000,
+          1000
+        ],
+        [
+          22,
+          "mix",
+          8,
+          30000,
+          1000
+        ],
+        [
+          23,
+          "read",
+          8,
+          30000,
+          5000
+        ],
+        [
+          24,
+          "self",
+          8,
+          5000,
+          2000
+        ],
+        [
+          25,
+          "max",
+          8,
+          20000,
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "swaps",
+          8,
+          30000,
+          100000
+        ],
+        [
+          32,
+          "swaps",
+          2,
+          30000,
+          100000
+        ],
+        [
+          33,
+          "swaps",
+          8,
+          25000,
+          100000
+        ],
+        [
+          34,
+          "swaps",
+          4,
+          30000,
+          90000
+        ],
+        [
+          35,
+          "swaps",
+          3,
+          30000,
+          100000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An assignment that frees the old array first has nothing left if the new request fails.",
+    "Make the whole copy first. Exchanging two pointers and two sizes can never fail.",
+    "Let `operator=` take its argument by value and swap with it; write `swap` as a `friend` that swaps the two members."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(k * n)",
+      "summary": "Swap through a third store with three assignments, so every swap copies all the weights."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) a swap, O(n) a copy",
+      "space": "O(k * n)",
+      "summary": "Swap exchanges only the pointer and the size; assignment copies the argument and swaps with it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does copy and swap make assignment safe?",
+    "back": "The copy is made before the object is touched; then only a swap that cannot fail changes it, and the old data dies with the temporary."
+  },
+  "related": [
+    "cpp-hospital-chart-hand-over",
+    "cpp-post-office-mailbag-transfer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jagah badalte seed stores",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` aur `q`. Phir `k` lines mein stores `1` se `k` ke `n` aur `start`. Phir `q` lines:\n`1 i j` matlab `store i = store j`; `2 i j` stores `i` aur `j` swap karta hai; `3 i p v` store `i` ki bori `p` ko `v` karta hai; `4 i j` `1 i j` jaisa hai, par uski memory request fail hoti hai; `5 i p` store `i` ki bori `p` print karta hai.",
+      "output_format": "Kind `1`, `2` aur `4` ke liye: store `i` ka size, pehla weight, aakhri weight, phir maujood arrays ki ginti. Kind `4` ki line `no` se shuru hoti hai agar assignment ne exception fenki, warna `ok` se. Kind `5` weight print karta hai, ya `-1` agar bori `p` nahi hai. Ant mein har store ki ek line: size aur weights ka sum.",
+      "constraints": "- `1 ≤ k ≤ 8`, `1 ≤ q ≤ 30000`\n- `1 ≤ n ≤ 100000`\n- `0 ≤ start, v ≤ 1000000`\n- `1 ≤ i, j ≤ k`, `0 ≤ p < 100000`\n- kind `1` aur `4` milakar zyada se zyada `300` baar aate hain",
+      "statement_rules": {
+        "output_when_empty": "Ant ki store lines hamesha print hoti hain."
+      },
+      "hints": [
+        "Jo assignment pehle purana array free karta hai, naya request fail hone par uske paas kuch nahi bachta.",
+        "Pehle poori copy banao. Do pointers aur do sizes ko badalna kabhi fail nahi hota.",
+        "`operator=` argument ko value se le aur usse swap kare; `swap` ko `friend` likho jo dono members swap kare."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Teesre store ke through teen assignments se swap karo, to har swap saare weights copy karta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Swap sirf pointer aur size badalta hai; assignment argument ki copy banakar usse swap karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Store 1 store 2 ki copy leta hai. Store 1 ki bori 0 badalne se store 2 par asar nahi, isliye sums alag hain: 30 aur 33."
+            },
+            {
+              "explanation": "Assignment fail hota hai, isliye store 1 mein 1 aur 2 rehte hain. Phir dono stores size ke saath jagah badalte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Copy and swap assignment ko safe kaise banata hai?",
+        "back": "Object ko chhune se pehle copy ban jaati hai; phir sirf ek swap badalta hai jo fail nahi hota, aur purana data temporary ke saath khatam hota hai."
+      }
+    }
+  }
+}

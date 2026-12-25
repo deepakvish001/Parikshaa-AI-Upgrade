@@ -1,0 +1,536 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-post-office-mailbag-transfer",
+  "version": 1,
+  "title": "Mailbags at the sorting table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "move-semantics",
+      "copy-semantics"
+    ],
+    "patterns": [
+      "rule-of-five",
+      "move-assignment"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own post office story and tests; the classic rule of five for a class that owns an array.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Operators, copies and moves",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` and `q`; all places start with an empty bag. Then `q` lines follow: `1 i len s` puts a new bag `Mailbag(len, s)` in place `i`; `2 i j` does `bag i = bag j`; `3 i j` does `bag i = std::move(bag j)`; `4 i` moves bag `i` into a van, a new `Mailbag` that is destroyed right after it is shown; `5 i p v` sets code `p` of bag `i` to `v`.",
+  "output_format": "A bag is shown as `size first last` (`0 -1 -1` when empty). Kind `1` shows bag `i`; kinds `2` and `3` show bag `i`, then bag `j`; kind `4` shows the van, then bag `i`. Each of these lines ends with the number of arrays that exist at that moment (the van is still alive). Kind `5` prints nothing. The last line is `left N`, the arrays held after all bags are destroyed.",
+  "constraints": "- `1 ≤ k ≤ 8`, `1 ≤ q ≤ 25000`\n- `1 ≤ len ≤ 200000`\n- `0 ≤ s, v ≤ 1000000`\n- `1 ≤ i, j ≤ k`, `0 ≤ p < 200000` (a `p` past the end changes nothing)\n- kinds `1` and `2` together appear at most `200` times",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "len",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The line `left 0` is always printed."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-move-assign-copies.cpp"
+      },
+      "expect": "TLE",
+      "why": "Move assignment copies every code and then empties the source."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-move-assign-swaps.cpp"
+      },
+      "expect": "WA",
+      "why": "Swapping hands the old codes back to the source, which should be empty."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-self-check.cpp"
+      },
+      "expect": "WA",
+      "why": "Moving a bag into itself frees its array and then empties it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-move-assign-leaks.cpp"
+      },
+      "expect": "WA",
+      "why": "The target's old array is never freed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\n1 1 3 5\n3 2 1\n3 2 2\n",
+          "expected": "3 5 7 1\n3 5 7 0 -1 -1 1\n3 5 7 3 5 7 1\nleft 0\n",
+          "explanation": "The codes move from place 1 to place 2 without a new array. Moving bag 2 into itself changes nothing."
+        },
+        {
+          "input": "2 4\n1 1 2 8\n2 2 1\n5 2 0 3\n4 1\n",
+          "expected": "2 8 9 1\n2 8 9 2 8 9 2\n2 8 9 0 -1 -1 2\nleft 0\n",
+          "explanation": "The copy has its own array, so there are two. The van takes bag 1, and the count stays 2 while the van lives."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n4 1\n",
+          "note": "nothing but an empty van"
+        },
+        {
+          "input": "1 1\n2 1 1\n",
+          "note": "an empty bag copied"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n1 1 200000 1000000\n3 2 1\n4 2\n",
+          "note": "the longest bag, largest code"
+        },
+        {
+          "input": "8 3\n1 8 1 0\n3 1 8\n2 2 1\n",
+          "note": "eight places"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\n1 1 3 1\n3 1 1\n2 1 1\n3 1 1\n",
+          "note": "self moves and self copies"
+        },
+        {
+          "input": "2 2\n1 1 4 4\n3 1 2\n",
+          "note": "move from an empty bag onto a full one"
+        },
+        {
+          "input": "2 2\n1 1 4 4\n2 1 2\n",
+          "note": "copy an empty bag onto a full one"
+        },
+        {
+          "input": "2 4\n1 1 3 0\n2 2 1\n5 2 2 99\n3 2 2\n",
+          "note": "the copy is independent"
+        },
+        {
+          "input": "1 4\n1 1 2 2\n4 1\n4 1\n5 1 0 7\n",
+          "note": "van twice, set on empty"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5 1 0 1\n",
+          "note": "only a setting on an empty bag"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          1,
+          8,
+          3
+        ],
+        [
+          2,
+          "mix",
+          2,
+          10,
+          3
+        ],
+        [
+          3,
+          "mix",
+          3,
+          12,
+          4
+        ],
+        [
+          4,
+          "mix",
+          3,
+          12,
+          2
+        ],
+        [
+          5,
+          "self",
+          2,
+          10,
+          4
+        ],
+        [
+          6,
+          "self",
+          3,
+          10,
+          3
+        ],
+        [
+          7,
+          "empty",
+          2,
+          12,
+          4
+        ],
+        [
+          8,
+          "empty",
+          4,
+          12,
+          3
+        ],
+        [
+          9,
+          "max",
+          3,
+          10,
+          3
+        ],
+        [
+          10,
+          "mix",
+          4,
+          15,
+          5
+        ],
+        [
+          11,
+          "mix",
+          5,
+          15,
+          5
+        ],
+        [
+          12,
+          "mix",
+          8,
+          20,
+          4
+        ],
+        [
+          13,
+          "mix",
+          2,
+          20,
+          6
+        ],
+        [
+          14,
+          "chain",
+          2,
+          8,
+          3
+        ],
+        [
+          15,
+          "chain",
+          3,
+          9,
+          4
+        ],
+        [
+          16,
+          "self",
+          1,
+          10,
+          2
+        ],
+        [
+          17,
+          "mix",
+          4,
+          20,
+          2
+        ],
+        [
+          18,
+          "max",
+          2,
+          12,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "mix",
+          8,
+          20000,
+          2000
+        ],
+        [
+          22,
+          "mix",
+          8,
+          25000,
+          2000
+        ],
+        [
+          23,
+          "self",
+          8,
+          5000,
+          1000
+        ],
+        [
+          24,
+          "empty",
+          8,
+          20000,
+          2000
+        ],
+        [
+          25,
+          "max",
+          8,
+          10000,
+          3000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "chain",
+          8,
+          25000,
+          200000
+        ],
+        [
+          32,
+          "chain",
+          2,
+          25000,
+          200000
+        ],
+        [
+          33,
+          "chain",
+          8,
+          24000,
+          200000
+        ],
+        [
+          34,
+          "chain",
+          4,
+          25000,
+          180000
+        ],
+        [
+          35,
+          "chain",
+          3,
+          25000,
+          200000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are five special functions here. Say for each one what happens to the old array of the target and to the source.",
+    "Move assignment frees what the target had, takes the pointer and size, and empties the source.",
+    "Start move assignment with `if (this != &o)`; without it, moving a bag into itself throws its own codes away."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * len)",
+      "space": "O(k * len)",
+      "summary": "Make move assignment copy all the codes and then empty the source."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) a move, O(len) a copy",
+      "space": "O(k * len)",
+      "summary": "A move passes one pointer and one number; a copy allocates first and only then frees the old array."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the rule of five?",
+    "back": "A class that needs its own destructor usually needs the copy constructor, copy assignment, move constructor and move assignment too, because it owns something."
+  },
+  "related": [
+    "cpp-hospital-chart-hand-over",
+    "cpp-farm-seed-store-exchange"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sorting table ke mailbags",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` aur `q`; shuru mein har jagah khali bag hai. Phir `q` lines: `1 i len s` jagah `i` mein naya bag `Mailbag(len, s)` rakhta hai; `2 i j` `bag i = bag j` karta hai; `3 i j` `bag i = std::move(bag j)` karta hai; `4 i` bag `i` ko ek van mein move karta hai, jo ek naya `Mailbag` hai aur dikhane ke turant baad destroy hota hai; `5 i p v` bag `i` ke code `p` ko `v` karta hai.",
+      "output_format": "Bag `size first last` se dikhaya jaata hai (khali ho to `0 -1 -1`). Kind `1` bag `i` dikhata hai; kind `2` aur `3` bag `i`, phir bag `j`; kind `4` van, phir bag `i`. Har aisi line ke ant mein us waqt maujood arrays ki ginti hai (van abhi zinda hai). Kind `5` kuch print nahi karta. Aakhri line `left N` hai, yani sab bags destroy hone ke baad bache arrays.",
+      "constraints": "- `1 ≤ k ≤ 8`, `1 ≤ q ≤ 25000`\n- `1 ≤ len ≤ 200000`\n- `0 ≤ s, v ≤ 1000000`\n- `1 ≤ i, j ≤ k`, `0 ≤ p < 200000` (end ke baad wala `p` kuch nahi badalta)\n- kind `1` aur `2` milakar zyada se zyada `200` baar aate hain",
+      "statement_rules": {
+        "output_when_empty": "Line `left 0` hamesha print hoti hai."
+      },
+      "hints": [
+        "Yahan paanch special functions hain. Har ek ke liye socho ki target ke purane array aur source ka kya hota hai.",
+        "Move assignment target ka purana array free karta hai, pointer aur size leta hai, aur source ko khali karta hai.",
+        "Move assignment `if (this != &o)` se shuru karo; bina iske bag ko khud mein move karne par uske codes hi kho jaate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Move assignment mein saare codes copy karke source khali karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Move bas ek pointer aur ek number deta hai; copy pehle allocate karta hai, phir purana array free karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Codes jagah 1 se jagah 2 par bina naye array ke jaate hain. Bag 2 ko khud mein move karne se kuch nahi badalta."
+            },
+            {
+              "explanation": "Copy ka apna array hai, isliye do ho gaye. Van bag 1 leti hai, aur van ke zinda rehne tak ginti 2 rehti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Rule of five kya hai?",
+        "back": "Jis class ko apna destructor chahiye use aam taur par copy constructor, copy assignment, move constructor aur move assignment bhi chahiye, kyunki wo kisi cheez ki malik hai."
+      }
+    }
+  }
+}
