@@ -4,11 +4,12 @@
 
 ```text
 Input       Output
-4           10
+5           10
 10 5 2 8    23
 10 5 3 8    20
 10 5 16 4   -1
-4 3 0 5
+4 3 0 5     12
+6 2 9 3
 ```
 
 In the first question the cycle is 15 and minute 2 leaves 8 hot minutes, just enough, so the bath ends at 10.
