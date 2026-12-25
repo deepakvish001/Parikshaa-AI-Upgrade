@@ -414,7 +414,7 @@ export const HARD = {
 };
 
 /** NumPy and pandas take most of a second to start, so their problems have fewer tests, each with several cases in it. */
-export const LIBRARY = { total: 25, random_small: 10, random_large: 3, anti: 3 };
+export const LIBRARY = { total: 18, random_small: 5, random_large: 2, anti: 2 };
 
 /** What is missing for HARD, as one line, or null. */
 export function tooEasy(level, plan, solutions, language = false, library = false) {

@@ -779,7 +779,8 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           "cpp",
           "java",
           "python",
-          "javascript"
+          "javascript",
+          "bash"
         ]
       },
       "run_language": {
@@ -789,7 +790,8 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           "java",
           "python",
           "javascript",
-          "sql"
+          "sql",
+          "bash"
         ]
       },
       "starters": {
@@ -801,7 +803,8 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
             "cpp",
             "java",
             "python",
-            "javascript"
+            "javascript",
+            "bash"
           ]
         },
         "additionalProperties": {
@@ -1693,7 +1696,8 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
                 "cpp",
                 "java",
                 "python",
-                "javascript"
+                "javascript",
+                "bash"
               ]
             },
             "additionalProperties": {

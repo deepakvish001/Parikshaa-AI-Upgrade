@@ -11,7 +11,7 @@ import type { StoredTests, TextLanguage } from "@parikshaa/core";
  */
 
 export type { Bi, TextLanguage } from "@parikshaa/core";
-export type CodeLanguage = "c" | "cpp" | "java" | "python" | "javascript";
+export type CodeLanguage = "c" | "cpp" | "java" | "python" | "javascript" | "bash";
 export type RunLanguage = CodeLanguage | "sql";
 export type Level = "L0" | "L1" | "L2" | "L3" | "L4";
 export type Difficulty = "easy" | "medium" | "hard";

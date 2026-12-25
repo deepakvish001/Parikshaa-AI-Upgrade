@@ -346,7 +346,7 @@ function dsa(item: DsaItem, r: RuleReport) {
   // track's own language (docs/content/SESSION-BRIEF-LANGUAGES.md). A course problem always has its brute.
   const track = item.languages.length === 1 && new Set(item.solutions.filter((s) => s.role === "reference").map((s) => s.lang)).size > 1;
   if (!track && !item.solutions.some((s) => s.role === "brute")) r.errors.push("solutions: no brute");
-  if (item.languages.length > 1 && item.languages.length < LANGS.length) r.errors.push(`languages: ${item.languages.length}; a problem is in all ${LANGS.length}, or in the one of its language track`);
+  if (item.languages.length > 1 && (item.languages.length < LANGS.length || item.languages.includes("bash"))) r.errors.push(`languages: ${item.languages.length}; a problem is in all ${LANGS.length}, or in the one of its language track`);
   const wrong = item.solutions.filter((s) => s.role === "wrong");
   if (wrong.length < 2) r.errors.push(`solutions: ${wrong.length} wrong solutions, need at least 2`);
   for (const w of wrong) if (w.expect === undefined || w.why === undefined) r.errors.push("solutions: every wrong solution needs expect and why");
@@ -366,9 +366,10 @@ function dsa(item: DsaItem, r: RuleReport) {
     count[g.group] = (count[g.group] ?? 0) + n;
     total += n;
   }
-  const need: Record<string, number> = { samples: 2, minimal: 2, boundary: 2, edge: 5, random_small: item.level === "L0" ? 5 : 10, random_large: 3, anti: 1 };
+  const slow = item.languages.length === 1 && item.tags.topics.some((t) => SLOW_START.includes(t));
+  const need: Record<string, number> = slow ? { samples: 2, minimal: 1, boundary: 1, edge: 5, random_small: 5, random_large: 2, anti: 2 } : { samples: 2, minimal: 2, boundary: 2, edge: 5, random_small: item.level === "L0" ? 5 : 10, random_large: 3, anti: 1 };
   for (const [group, min] of Object.entries(need)) if ((count[group] ?? 0) < min) r.errors.push(`test_plan: ${count[group] ?? 0} ${group} tests, need at least ${min}`);
-  const least = item.languages.length === 1 && item.tags.topics.some((t) => SLOW_START.includes(t)) ? 25 : (MIN_TESTS[item.level] ?? 0);
+  const least = slow ? 18 : (MIN_TESTS[item.level] ?? 0);
   if (total < least) r.errors.push(`test_plan: ${total} tests in all, ${item.level} needs at least ${least}`);
   if (total > 400) r.errors.push(`test_plan: ${total} tests; at most 400 can be stored with a problem`);
   // An L0 problem may have the one optimal approach (L0_EDITORIAL_HEADING).

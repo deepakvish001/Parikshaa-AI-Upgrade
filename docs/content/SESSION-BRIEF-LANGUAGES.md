@@ -56,7 +56,7 @@ JavaScript, Maths, Concurrency, NumPy, pandas and Shell follow everything above,
   run itself and prints `STUCK`); a wrong solution fails **every** time (force the bad order with latches, barriers or a hook in the driver, never by luck). `time: 2` in `meta`; a right solution
   needs well under a second. C++ has `-std=c++17` (no `std::jthread`, `std::latch`, `std::barrier`). Python: `asyncio` with `sleep(0)` or events only.
 - **NumPy, pandas** (`np-*`, `pd-*`, `=== py`; `brute` in plain Python without the library): `pip install numpy==2.4.6 pandas==3.1.2` first, the judge's versions. `time: 2` and
-  `memory: 1024` in `meta`. Importing takes up to a second on the judge, so 25 tests are enough at every level, and **each test holds several cases** (`t` cases in the input). Fix the printed form in the statement
+  `memory: 1024` in `meta`. Importing takes one to two seconds on the judge, so each problem has **18 to 20 tests, no more** (samples 2, minimal 1, boundary 1, edge 5, random_small 5, random_large 2, anti 2), and **each test holds many cases** (`t` cases in the input). Fix the printed form in the statement
   (`"%.4f"`, integers as integers, a missing value as `NaN` or as the statement says): never print an array or a frame with its default `repr`. The driver calls the learner's function and prints.
   pandas 3: text columns are `str`, copy-on-write, `"ME"` for month ends.
 - **Shell** (`sh-*`, `=== sh`): the learner writes a Bash script (or the body of a function the driver calls), input on stdin. Only what the judge has: bash 5.2, coreutils, `grep`, `sed`, `mawk` (POSIX awk only),

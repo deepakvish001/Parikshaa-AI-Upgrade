@@ -39,6 +39,7 @@ describe("every language", () => {
     c: '#include <stdio.h>\nint main(void){long a,b;scanf("%ld %ld",&a,&b);printf("%ld\\n",a+b);return 0;}\n',
     cpp: "#include <iostream>\nint main(){long a,b;std::cin>>a>>b;std::cout<<a+b<<\"\\n\";}\n",
     java: "import java.util.*;\npublic class Main{public static void main(String[] x){Scanner s=new Scanner(System.in);System.out.println(s.nextLong()+s.nextLong());}}\n",
+    bash: 'read -r a b\necho $((a + b))\n',
   };
 
   for (const [language, source] of Object.entries(solutions)) {
@@ -157,6 +158,14 @@ describe("how a program ends", () => {
   const PY_READ = "a, b = map(int, input().split())\n";
 
   const ENDS: Record<Exclude<RunRequest["language"], "sql">, readonly End[]> = {
+    // Learn's shell track: a script with the image's coreutils, grep, sed, awk and find, in a folder it may write to.
+    bash: [
+      { name: "right output", source: "read -r a b\necho $((a + b))\n", status: "passed" },
+      { name: "wrong output", source: "read -r a b\necho $((a * b))\n", status: "wrong_answer" },
+      { name: "pipes, awk and a file in a temporary folder", source: 'cd "$(mktemp -d)" || exit 9\ncat > in.txt\ntr " " "\\n" < in.txt | grep . | awk \'{ s += $1 } END { print s }\'\n', status: "passed" },
+      { name: "a non-zero exit", source: "exit 3\n", status: "runtime_error", says: /Exited with code 3/ },
+      { name: "an endless loop", source: "while :; do :; done\n", status: "time_limit" },
+    ],
     c: [
       { name: "right output", source: `${C_READ}printf("%d\\n",a+b);return 0;}`, status: "passed" },
       { name: "wrong output", source: `${C_READ}printf("%d\\n",a*b);return 0;}`, status: "wrong_answer" },

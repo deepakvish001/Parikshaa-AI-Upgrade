@@ -127,7 +127,7 @@ export const NOT_ON_LEARN: Partial<Record<ContentType, string>> = {
 
 const LESSON_BODY_MAX = 200_000;
 
-const FENCE: Record<string, string> = { c: "c", cpp: "cpp", java: "java", python: "python", javascript: "javascript", sql: "sql" };
+const FENCE: Record<string, string> = { c: "c", cpp: "cpp", java: "java", python: "python", javascript: "javascript", sql: "sql", bash: "bash" };
 
 /**
  * A problem's tags, once each: `first` (an MCQ's section and topic, a lesson's course), then the item's topics, patterns

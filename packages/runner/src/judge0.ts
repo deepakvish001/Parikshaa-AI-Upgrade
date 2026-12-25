@@ -41,6 +41,7 @@ const NAMES: Readonly<Record<Language, RegExp>> = {
   cpp: /^C\+\+ \(GCC/,
   java: /^Java \((OpenJDK|JDK)/,
   sql: /^Python \(3\./,
+  bash: /^Bash \(/,
 };
 
 /** Judge0's status ids (they are part of its API, unlike language ids). */
