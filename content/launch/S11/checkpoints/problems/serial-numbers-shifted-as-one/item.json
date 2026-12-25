@@ -1,0 +1,792 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "serial-numbers-shifted-as-one",
+  "version": 1,
+  "title": "The roster hidden in the log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "hashing",
+      "sliding-window"
+    ],
+    "patterns": [
+      "multiset-hash",
+      "shift-invariant-window"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own detective story about a forged gate log, with our own numbers and tests; matching windows as multisets with random hashing is a classic idea, here with an unknown common shift.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `m` and `n`. The second line has `p_1, ..., p_m`. The third line has `t_1, ..., t_n`.",
+  "output_format": "Print two integers: the number of starting positions and the smallest one, counted from 1. If there is none, print `0 0`.",
+  "constraints": "- `1 ≤ m ≤ n ≤ 60000`\n- `1 ≤ p_i, t_i ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "at least m"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no block fits for any d, print 0 0.",
+    "ties": "Blocks may overlap; each starting position is counted on its own."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sum-and-squares.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares only the sum and the sum of squares after the shift, which different multisets can share."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shift-never-negative.cpp"
+      },
+      "expect": "WA",
+      "why": "Allows only d of zero or more, so a log lowered by the forger is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-rounds-the-shift.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares the sorted ends only, taking the smallest and largest value of the block with the sum."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sorts-every-block.cpp"
+      },
+      "expect": "TLE",
+      "why": "Sorts each block again, about 3 · 10^4 blocks of 3 · 10^4 numbers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 7\n4 4 6\n7 9 7 7 5 3 3\n",
+          "expected": "3 1\n",
+          "explanation": "The blocks starting at 1 (`7 9 7`) and at 2 (`9 7 7`) are the roster plus 3, in another order. The block starting at 5 (`5 3 3`) is the roster minus 1."
+        },
+        {
+          "input": "2 3\n1 5\n2 4 6\n",
+          "expected": "0 0\n",
+          "explanation": "The two roster numbers differ by 4, but neighbouring log entries differ by 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n900000\n",
+          "note": "one badge, one entry"
+        },
+        {
+          "input": "1 4\n7\n1 7 1000000 3\n",
+          "note": "one badge fits every entry"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 2\n999999 1000000\n",
+          "note": "largest shift upward"
+        },
+        {
+          "input": "2 2\n1000000 999999\n2 1\n",
+          "note": "largest shift downward"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 5 6\n7 2 3\n",
+          "note": "equal sum and squares but other values"
+        },
+        {
+          "input": "3 5\n2 2 3\n3 3 2 3 3\n",
+          "note": "copies matter"
+        },
+        {
+          "input": "4 4\n1 1 2 2\n1 1 1 2\n",
+          "note": "same set of values with other counts"
+        },
+        {
+          "input": "3 7\n1 2 3\n4 5 6 4 5 6 4\n",
+          "note": "overlapping blocks"
+        },
+        {
+          "input": "2 3\n1 2\n1 1 1\n",
+          "note": "sum difference not divisible"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 8\n3 3\n9 9 9 9 9 9 9 9\n",
+          "note": "every start fits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          2,
+          8,
+          3
+        ],
+        [
+          2,
+          "random",
+          3,
+          9,
+          3
+        ],
+        [
+          3,
+          "random",
+          3,
+          10,
+          4
+        ],
+        [
+          4,
+          "random",
+          4,
+          10,
+          3
+        ],
+        [
+          5,
+          "two",
+          3,
+          12,
+          2
+        ],
+        [
+          6,
+          "two",
+          4,
+          12,
+          2
+        ],
+        [
+          7,
+          "two",
+          5,
+          14,
+          2
+        ],
+        [
+          8,
+          "cycle",
+          3,
+          10,
+          5
+        ],
+        [
+          9,
+          "cycle",
+          4,
+          12,
+          6
+        ],
+        [
+          10,
+          "cycle",
+          5,
+          14,
+          8
+        ],
+        [
+          11,
+          "cycle",
+          6,
+          15,
+          4
+        ],
+        [
+          12,
+          "plant",
+          3,
+          10,
+          10
+        ],
+        [
+          13,
+          "plant",
+          4,
+          12,
+          12
+        ],
+        [
+          14,
+          "plant",
+          5,
+          15,
+          20
+        ],
+        [
+          15,
+          "plant",
+          2,
+          8,
+          5
+        ],
+        [
+          16,
+          "plant",
+          6,
+          14,
+          1000000
+        ],
+        [
+          17,
+          "same",
+          3,
+          9,
+          9
+        ],
+        [
+          18,
+          "same",
+          4,
+          10,
+          3
+        ],
+        [
+          19,
+          "moments",
+          3,
+          9,
+          9
+        ],
+        [
+          20,
+          "moments",
+          6,
+          12,
+          9
+        ],
+        [
+          21,
+          "moments",
+          3,
+          12,
+          9
+        ],
+        [
+          22,
+          "moments",
+          6,
+          18,
+          9
+        ],
+        [
+          23,
+          "random",
+          1,
+          8,
+          5
+        ],
+        [
+          24,
+          "random",
+          8,
+          8,
+          3
+        ],
+        [
+          25,
+          "plant",
+          8,
+          8,
+          30
+        ],
+        [
+          26,
+          "cycle",
+          1,
+          10,
+          6
+        ],
+        [
+          27,
+          "plant",
+          5,
+          16,
+          8
+        ],
+        [
+          28,
+          "cycle",
+          7,
+          16,
+          1000000
+        ],
+        [
+          29,
+          "random",
+          2,
+          12,
+          1000000
+        ],
+        [
+          30,
+          "moments",
+          9,
+          15,
+          9
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "random",
+          30000,
+          60000,
+          1000000
+        ],
+        [
+          32,
+          "plant",
+          100,
+          60000,
+          1000000
+        ],
+        [
+          33,
+          "plant",
+          20000,
+          60000,
+          1000000
+        ],
+        [
+          34,
+          "cycle",
+          30000,
+          60000,
+          1000000
+        ],
+        [
+          35,
+          "same",
+          25000,
+          60000,
+          1000000
+        ],
+        [
+          36,
+          "two",
+          3,
+          60000,
+          2
+        ],
+        [
+          37,
+          "moments",
+          3,
+          60000,
+          9
+        ],
+        [
+          38,
+          "cycle",
+          1000,
+          60000,
+          50
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          39,
+          "cycle",
+          30000,
+          60000,
+          1000000
+        ],
+        [
+          40,
+          "cycle",
+          30001,
+          60000,
+          100
+        ],
+        [
+          41,
+          "moments",
+          300,
+          60000,
+          9
+        ],
+        [
+          42,
+          "moments",
+          30000,
+          60000,
+          9
+        ],
+        [
+          43,
+          "plant",
+          30000,
+          60000,
+          500000
+        ],
+        [
+          44,
+          "same",
+          30000,
+          60000,
+          1000000
+        ],
+        [
+          45,
+          "cycle",
+          60,
+          60000,
+          1000000
+        ],
+        [
+          46,
+          "two",
+          30000,
+          60000,
+          2
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one block, you do not have to try every `d`. What does the sum of the block tell you?",
+    "The sum fixes `d`. Then you must compare two multisets as the block slides. Sorting each block is too slow; keep a fingerprint that is easy to update.",
+    "Choose a random number `z` and let the fingerprint of a multiset be the sum of `z` to the power of each value, modulo a prime. Adding `d` to all values multiplies it by `z` to the power `d`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m log m)",
+      "space": "O(m)",
+      "summary": "Sort the roster, sort every block, and check that the differences of matching places are all equal."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + V), V is the largest value",
+      "space": "O(n + V)",
+      "summary": "The block sum fixes d; compare a random sum-of-powers fingerprint of the block with the roster's one, shifted by d."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "serial-numbers-shifted-as-one-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each block the sum gives d, then the fingerprint decides.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "t",
+          "i",
+          "d",
+          "rest",
+          "total_sum",
+          "target",
+          "total"
+        ],
+        "steps": {
+          "same": {
+            "caption": "The block ending here has sum {total_sum}, so the only possible d is {d}. Now its fingerprint is compared.",
+            "focus": {
+              "layer": "t",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of fitting blocks and the first start."
+        },
+        "view": [
+          {
+            "id": "t",
+            "layer": "array",
+            "label": "the log",
+            "value": "t"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "d",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Find windows equal, as multisets, to a roster plus an unknown shift d.",
+    "back": "The window sum gives d. Compare sums of z^value for a random z; shifting by d multiplies by z^d."
+  },
+  "related": [
+    "duplicate-segments-count",
+    "window-distinct-anti-hash",
+    "pair-sum-count-anti-hash",
+    "stretch-product-queries-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Log me chhupa hua roster",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `m` aur `n` hain. Doosri line me `p_1, ..., p_m` hain. Teesri line me `t_1, ..., t_n` hain.",
+      "output_format": "Do integers print karo: starting positions ki ginti aur sabse chhoti position, 1 se gini hui. Koi na ho to `0 0` print karo.",
+      "constraints": "- `1 ≤ m ≤ n ≤ 60000`\n- `1 ≤ p_i, t_i ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi d ke liye koi block fit na ho, to 0 0 print karo.",
+        "ties": "Blocks overlap ho sakte hain; har starting position alag gini jaati hai."
+      },
+      "hints": [
+        "Ek block ke liye har `d` try karna zaroori nahi. Block ka sum tumhe kya batata hai?",
+        "Sum `d` tay kar deta hai. Phir block khisakne par do multisets milani hain. Har block sort karna dheema hai; aisa fingerprint rakho jo aasani se update ho.",
+        "Ek random number `z` chuno aur multiset ka fingerprint har value par `z` ki power ka sum lo, modulo ek prime. Sab values me `d` jodne se fingerprint `z` ki power `d` se guna ho jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Roster sort karo, har block sort karo, aur check karo ki same jagah ke saare differences barabar hon."
+        },
+        {
+          "name": "optimal",
+          "summary": "Block ka sum d tay karta hai; block ke random power-sum fingerprint ko roster ke fingerprint se d shift karke milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Position 1 (`7 9 7`) aur 2 (`9 7 7`) se shuru hone wale blocks roster plus 3 hain, doosre order me. Position 5 wala block (`5 3 3`) roster minus 1 hai."
+            },
+            {
+              "explanation": "Roster ke do numbers ka fark 4 hai, par log ki padosi entries ka fark 2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "serial-numbers-shifted-as-one-run",
+          "alt": "Pehla sample. Har block ka sum d deta hai, phir fingerprint faisla karta hai.",
+          "data": {
+            "steps": {
+              "same": {
+                "caption": "Yahan khatam hone wale block ka sum {total_sum} hai, to d sirf {d} ho sakta hai. Ab fingerprint milate hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: fit blocks ki ginti aur pehla start."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wo windows dhoondo jo multiset ke roop me roster + anjaan shift d ke barabar hon.",
+        "back": "Window sum se d milta hai. Random z par z^value ke sum milao; d shift matlab z^d se guna."
+      }
+    }
+  }
+}
