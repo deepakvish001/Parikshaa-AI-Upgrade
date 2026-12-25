@@ -184,7 +184,7 @@ describe("a manifest's stages and checkpoints (D20)", () => {
   it("takes another stage bundle's module by the English title that bundle gives it, as F1 §3.2 names modules", () => {
     // S5's bundle has only S5's modules; S1's first module is "Storing, reading and calculating data" in S1's manifest.
     const s5 = launchManifest("S5");
-    const track = s5.tracks.find((t) => t.slug === "dsa-cp")!;
+    const { checkpoints: _, translations: __, ...track } = s5.tracks.find((t) => t.slug === "dsa-cp")!;
     const stages = [
       { title: "Neev 1", modules: ["Storing, reading and calculating data", "Faisle lena: if-else", "s1-loops"] },
       { title: "Recursion se aage", modules: ["Recursion, backtracking and divide and conquer", "Linked lists"] },
@@ -209,11 +209,11 @@ describe("a manifest's stages and checkpoints (D20)", () => {
     ]);
   });
 
-  it("refuses a checkpoint after an unknown module, with one set, with a question in two sets, or an id used twice", () => {
+  it("refuses a checkpoint after an unknown module, with no set, with a question in two sets, or an id used twice", () => {
     expect(messages(withTrack({ checkpoints: [{ ...checkpoint, after_module: "Graphs" }] }))).toEqual([
       'manifest: tracks dsa-cp: checkpoints dsa-cp-s0-checkpoint: after_module "Graphs" is not one of this track\'s modules here, nor in the dsa-cp curriculum',
     ]);
-    expect(messages(withTrack({ checkpoints: [{ ...checkpoint, sets: [["list-total"]] }] })).join("\n")).toMatch(/checkpoints\[0\]\.sets: must NOT have fewer than 2 items/);
+    expect(messages(withTrack({ checkpoints: [{ ...checkpoint, sets: [] }] })).join("\n")).toMatch(/checkpoints\[0\]\.sets: must NOT have fewer than 1 items/);
     expect(messages(withTrack({ checkpoints: [{ ...checkpoint, sets: [["list-total", "apt-quant-two-numbers"], ["list-total"]] }] }))).toEqual([
       "manifest: tracks dsa-cp: checkpoints dsa-cp-s0-checkpoint: list-total is in set 1 and set 2 (a retake has other questions)",
     ]);
