@@ -1,3 +1,5 @@
+# Kind zig = one chain that turns left and right. Modes: one = only the deepest code of a right chain stays;
+# band = a narrow middle range.
 import random
 import sys
 
@@ -22,6 +24,8 @@ def build(keys, kind):
             m = lo
         elif kind == "left":
             m = hi
+        elif kind == "zig":
+            m = lo if (hi - lo) % 2 else hi
         elif kind == "deep" and rng.random() < 0.95:
             m = rng.choice((lo, hi))
         else:
@@ -49,6 +53,10 @@ if mode == "all":
     print(1, 10**9)
 elif mode == "none":
     print(top + 1, top + 5)
+elif mode == "one":
+    print(keys[-1], keys[-1])
+elif mode == "band":
+    print(keys[n // 2], keys[n // 2 + 100])
 else:
     a, b = sorted((rng.randint(1, top), rng.randint(1, top)))
     if mode == "keys":

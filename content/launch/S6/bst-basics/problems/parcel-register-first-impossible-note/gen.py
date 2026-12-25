@@ -1,3 +1,5 @@
+# Anti modes: old = the last number repeats the first one (breaks only an old limit); bound = the last number
+# equals the current limit on the far side; first = the target comes first.
 import random
 import sys
 
@@ -24,5 +26,12 @@ elif mode == "after" and m > 1:
     note[rng.randint(0, m - 2)] = t
 elif mode == "end":
     note[-1] = t
+elif mode == "old":
+    note[-1] = note[0]
+elif mode == "bound":
+    side = note[-2] < t
+    note[-1] = [x for x in note[:-1] if (x < t) != side][-1]
+elif mode == "first":
+    note[0] = t
 print(m, t)
 print(*note)

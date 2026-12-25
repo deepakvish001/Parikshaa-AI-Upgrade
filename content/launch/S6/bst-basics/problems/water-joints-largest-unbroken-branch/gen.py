@@ -1,3 +1,5 @@
+# gaps may be "tie" (with n = 16383, balanced: many largest branches, smallest node wins). spoil may be
+# "cousin" (numbers stay unbroken but the order rule fails deep down).
 import random
 import sys
 
@@ -42,11 +44,22 @@ def show(val, left, right):
         print(val[i], left[i], right[i])
 n, kind, spoil, gaps = A[1], A[2], A[3], A[4]
 keys, at = [], rng.randint(1, 1000)
-for _ in range(n):
-    at += 2 if rng.randrange(100) < gaps else 1
+for i in range(n):
+    if gaps == "tie":
+        # balanced tree of 2^14 - 1 joints: holes around the top joints leave 8 equal branches
+        at += 2 if i % 2048 in (0, 2047) else 1
+    else:
+        at += 2 if rng.randrange(100) < gaps else 1
     keys.append(at)
 val, left, right = build(keys, kind)
-for _ in range(n * spoil // 100):
-    u, v = rng.randint(1, n), rng.randint(1, n)
-    val[u], val[v] = val[v], val[u]
+if spoil == "cousin":
+    # in every block of 64 numbers swap two nearby ones: the set stays unbroken
+    where = {val[u]: u for u in range(1, n + 1)}
+    for i in range(0, n - 64, 64):
+        u, v = where[keys[i]], where[keys[i + 4]]
+        val[u], val[v] = val[v], val[u]
+else:
+    for _ in range(n * spoil // 100):
+        u, v = rng.randint(1, n), rng.randint(1, n)
+        val[u], val[v] = val[v], val[u]
 show(val, left, right)
