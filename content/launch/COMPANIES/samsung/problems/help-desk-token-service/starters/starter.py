@@ -1,4 +1,5 @@
 import heapq
+import sys
 
 
 class Desk:
@@ -10,8 +11,9 @@ class Desk:
 
 
 def main():
-    # read the commands, call Desk, print
-    pass
+    lines = sys.stdin.read().split("\n")
+    desk = Desk()
+    print("\n".join(desk.run(lines[i].split(), i) for i in range(1, int(lines[0]) + 1)))
 
 
 main()
