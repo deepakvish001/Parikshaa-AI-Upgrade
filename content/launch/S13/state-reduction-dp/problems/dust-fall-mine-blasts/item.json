@@ -1,0 +1,833 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "dust-fall-mine-blasts",
+  "version": 1,
+  "title": "Blasts that throw dust down the mine",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "trees"
+    ],
+    "patterns": [
+      "tree-dp",
+      "depth-indexed-state",
+      "long-child-merge"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a coal mine where dust falls to the chambers below, with our own numbers and tests; tree DP with a state indexed by depth and merged along the longest child is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard DP",
+      "position": 301
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. If `n > 1`, the next line has `n - 1` integers `up[2], up[3], ..., up[n]`. The next line has `n` integers `coal[1], ..., coal[n]`. The last line has `n` integers `dust[1], ..., dust[n]`.",
+  "output_format": "Print one integer: the largest total coal.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ up[i] < i`\n- `1 ≤ coal[i] ≤ 10^5`\n- `0 ≤ dust[i] ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "up",
+      "type": "int",
+      "min": 1,
+      "max": 49999,
+      "note": "smaller than the chamber it holds"
+    },
+    {
+      "name": "coal",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "dust",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one chamber, blast it: print coal[1]."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-heaviest-first.py"
+      },
+      "expect": "WA",
+      "why": "Takes the chambers from the most coal to the least whenever the rules allow it; one rich chamber can spoil several good ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-dust-one-step-short.cpp"
+      },
+      "expect": "WA",
+      "why": "Reads the cell for depth dust[v] instead of the first free depth dust[v] + 1, so the last dusty level is still blasted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-short-list-kept.py"
+      },
+      "expect": "WA",
+      "why": "Adds the lists of two branches only as far as the shorter one goes and drops the deep rest."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-total-in-int.java"
+      },
+      "expect": "WA",
+      "why": "Adds the coal in 32-bit numbers, which overflow when many rich chambers are blasted."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-copy-every-list.cpp"
+      },
+      "expect": "TLE",
+      "why": "Copies the whole list of every child one step deeper, about n²/2 cells when the mine is one long line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n1 1 2 2 3\n3 4 5 6 3 7\n2 0 1 0 0 0\n",
+          "expected": "20\n",
+          "explanation": "Blast chambers 2, 4, 5 and 6: 4 + 6 + 3 + 7 = 20. Chamber 2 makes no dust. Chamber 3 would fill chamber 6 with dust, and chamber 1 would fill all the others."
+        },
+        {
+          "input": "3\n1 2\n5 8 5\n0 1 0\n",
+          "expected": "13\n",
+          "explanation": "Blast chambers 1 and 2. Chamber 3 lies in the dust of chamber 2, and leaving out chamber 2 gives only 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n100000\n1\n",
+          "note": "one chamber"
+        },
+        {
+          "input": "2\n1\n4 9\n1 0\n",
+          "note": "two chambers, the lower one is richer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 2 3\n5 9 9 5\n2 0 0 0\n",
+          "note": "dust that ends just above the lowest chamber"
+        },
+        {
+          "input": "4\n1 2 3\n5 1 1 5\n3 0 0 0\n",
+          "note": "dust that reaches the lowest chamber exactly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 2 3 4\n1 2 3 4 5\n0 0 0 0 0\n",
+          "note": "no dust at all: take everything"
+        },
+        {
+          "input": "7\n1 2 2 2 2 2\n1 10 3 3 3 3 3\n0 1 0 0 0 0 0\n",
+          "note": "a rich chamber in the middle that spoils more than it gives"
+        },
+        {
+          "input": "7\n1 1 2 4 5 6\n1 1 9 2 2 2 9\n1 0 0 3 0 0 0\n",
+          "note": "two branches of different length"
+        },
+        {
+          "input": "6\n1 2 3 4 5\n9 1 1 1 1 8\n4 5 5 5 5 0\n",
+          "note": "the dust of a high chamber reaches past an unchosen one"
+        },
+        {
+          "input": "5\n1 1 2 2\n4 2 2 1 1\n1 1 0 0 0\n",
+          "note": "equal totals either way"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 1 1\n100000 100000 100000 100000\n0 0 0 0\n",
+          "note": "four chambers at the largest amount"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "random",
+          "small",
+          "few"
+        ],
+        [
+          2,
+          7,
+          "random",
+          "small",
+          "any"
+        ],
+        [
+          3,
+          8,
+          "path",
+          "small",
+          "few"
+        ],
+        [
+          4,
+          9,
+          "path",
+          "equal",
+          "one"
+        ],
+        [
+          5,
+          9,
+          "path",
+          "higher",
+          "any"
+        ],
+        [
+          6,
+          10,
+          "star",
+          "small",
+          "one"
+        ],
+        [
+          7,
+          10,
+          "star",
+          "higher",
+          "one"
+        ],
+        [
+          8,
+          12,
+          "binary",
+          "small",
+          "few"
+        ],
+        [
+          9,
+          14,
+          "binary",
+          "higher",
+          "few"
+        ],
+        [
+          10,
+          12,
+          "deep",
+          "small",
+          "root"
+        ],
+        [
+          11,
+          15,
+          "deep",
+          "big",
+          "any"
+        ],
+        [
+          12,
+          16,
+          "legs",
+          "small",
+          "few"
+        ],
+        [
+          13,
+          16,
+          "legs",
+          "higher",
+          "edge"
+        ],
+        [
+          14,
+          18,
+          "legs",
+          "deeper",
+          "few"
+        ],
+        [
+          15,
+          20,
+          "broom",
+          "small",
+          "few"
+        ],
+        [
+          16,
+          20,
+          "broom",
+          "higher",
+          "edge"
+        ],
+        [
+          17,
+          20,
+          "twins",
+          "small",
+          "any"
+        ],
+        [
+          18,
+          25,
+          "twins",
+          "higher",
+          "few"
+        ],
+        [
+          19,
+          30,
+          "random",
+          "big",
+          "few"
+        ],
+        [
+          20,
+          30,
+          "random",
+          "small",
+          "root"
+        ],
+        [
+          21,
+          35,
+          "deep",
+          "higher",
+          "edge"
+        ],
+        [
+          22,
+          40,
+          "deep",
+          "deeper",
+          "few"
+        ],
+        [
+          23,
+          40,
+          "path",
+          "small",
+          "edge"
+        ],
+        [
+          24,
+          45,
+          "path",
+          "higher",
+          "root"
+        ],
+        [
+          25,
+          50,
+          "legs",
+          "small",
+          "edge"
+        ],
+        [
+          26,
+          50,
+          "random",
+          "equal",
+          "few"
+        ],
+        [
+          27,
+          60,
+          "random",
+          "higher",
+          "root"
+        ],
+        [
+          28,
+          60,
+          "path",
+          "equal",
+          "none"
+        ],
+        [
+          29,
+          60,
+          "twins",
+          "equal",
+          "all"
+        ],
+        [
+          30,
+          70,
+          "broom",
+          "deeper",
+          "root"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "random",
+          "big",
+          "few"
+        ],
+        [
+          32,
+          50000,
+          "deep",
+          "big",
+          "any"
+        ],
+        [
+          33,
+          50000,
+          "binary",
+          "big",
+          "few"
+        ],
+        [
+          34,
+          50000,
+          "legs",
+          "big",
+          "few"
+        ],
+        [
+          35,
+          50000,
+          "legs",
+          "higher",
+          "edge"
+        ],
+        [
+          36,
+          50000,
+          "twins",
+          "big",
+          "root"
+        ],
+        [
+          37,
+          50000,
+          "broom",
+          "big",
+          "any"
+        ],
+        [
+          38,
+          49999,
+          "random",
+          "small",
+          "root"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "path",
+          "max",
+          "none"
+        ],
+        [
+          42,
+          50000,
+          "path",
+          "big",
+          "few"
+        ],
+        [
+          43,
+          50000,
+          "path",
+          "higher",
+          "edge"
+        ],
+        [
+          44,
+          50000,
+          "path",
+          "deeper",
+          "root"
+        ],
+        [
+          45,
+          50000,
+          "star",
+          "max",
+          "one"
+        ],
+        [
+          46,
+          50000,
+          "broom",
+          "max",
+          "edge"
+        ],
+        [
+          47,
+          50000,
+          "twins",
+          "max",
+          "none"
+        ],
+        [
+          48,
+          49999,
+          "legs",
+          "max",
+          "one"
+        ],
+        [
+          49,
+          50000,
+          "deep",
+          "max",
+          "none"
+        ],
+        [
+          50,
+          300,
+          "legs",
+          "higher",
+          "few"
+        ],
+        [
+          51,
+          300,
+          "deep",
+          "small",
+          "root"
+        ],
+        [
+          52,
+          250,
+          "path",
+          "small",
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Looking up from a chamber you must remember many old blasts. Look down instead: what must a chamber know about the chambers below it?",
+    "For each chamber v and each d, keep the best total inside v's part of the mine when every chosen chamber is at least d steps below v. Different branches simply add up.",
+    "The list of v is only as long as its deepest branch. Take over the list of the deepest child without copying, and add the shorter lists into it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "summary": "Go down from the top and carry the number of steps for which dust still falls. In every chamber try to skip it, or to blast it if no dust reaches it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Keep, for each chamber, the best total by the depth where choosing may start. Extend the deepest child's list by one cell and add the shorter lists into it, so each list is paid for once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "dust-fall-mine-blasts-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Chambers 6, 5, 4 get 7, 3, 6. Chamber 3 is better skipped, with 7. Chamber 2 has no dust and gets 13. Chamber 1 is skipped, and the answer is 20.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "dust",
+          "coal",
+          "skip",
+          "far",
+          "here"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Chamber {v}: blast it for {coal[v]} plus {far} from below its dust, or skip it for {skip}. The better one, {here[-1]}, goes at the end.",
+            "focus": {
+              "layer": "here",
+              "at": "len(here) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the best total for the whole mine."
+        },
+        "view": [
+          {
+            "id": "here",
+            "layer": "array",
+            "label": "best totals of chamber v; the last cell is depth 0",
+            "value": "here"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "skip",
+              "far"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A chosen node forbids chosen nodes up to k[v] levels below it. Which tree DP state avoids remembering the choices above?",
+    "back": "best[v][d] = best total in v's subtree with every chosen node at least d levels below v. Then best[v][0] = max(w[v] + best[v][k[v]+1], best[v][1]). Lists have the length of the height. Reuse the deepest child's list and add the short ones: O(n)."
+  },
+  "related": [
+    "boat-nets-current-spoil-least",
+    "gas-mask-filter-crews",
+    "cave-radio-channel-gaps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Blast ki dhool jo neeche girti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agar `n > 1` hai, to agli line me `n - 1` integers `up[2], up[3], ..., up[n]` hain. Agli line me `n` integers `coal[1], ..., coal[n]` hain. Aakhri line me `n` integers `dust[1], ..., dust[n]` hain.",
+      "output_format": "Ek integer print karo: sabse bada total coal.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ up[i] < i`\n- `1 ≤ coal[i] ≤ 10^5`\n- `0 ≤ dust[i] ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi chamber ho to use blast karo: coal[1] print karo."
+      },
+      "hints": [
+        "Chamber se upar dekhoge to bahut saare purane blasts yaad rakhne padenge. Neeche dekho: ek chamber ko apne neeche ke baare me kya pata hona chahiye?",
+        "Har chamber v aur har d ke liye, v ke hisse ka best total rakho jab har chuna hua chamber v se kam se kam d steps neeche ho. Alag branches ke total bas jud jaate hain.",
+        "v ki list utni hi lambi hai jitni uski sabse gehri branch. Sabse gehre child ki list bina copy kiye le lo, aur chhoti lists usme jod do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Upar se neeche jao aur saath me rakho ki dhool abhi kitne steps aur giregi. Har chamber me ya to use chhodo, ya dhool na ho to blast karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har chamber ke liye best total rakho, us depth ke hisaab se jahan se chunna shuru ho sakta hai. Sabse gehre child ki list me ek cell jodo aur chhoti lists usme add karo, to har list ka kharcha ek hi baar hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chambers 2, 4, 5 aur 6 blast karo: 4 + 6 + 3 + 7 = 20. Chamber 2 dhool nahi banata. Chamber 3 chamber 6 ko dhool se bhar deta, aur chamber 1 baaki sabko."
+            },
+            {
+              "explanation": "Chambers 1 aur 2 blast karo. Chamber 3 chamber 2 ki dhool me hai, aur chamber 2 ko chhodne par sirf 10 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "dust-fall-mine-blasts-run",
+          "alt": "Pehla sample. Chambers 6, 5, 4 ko 7, 3, 6 milta hai. Chamber 3 ko chhodna behtar hai, 7. Chamber 2 ki dhool nahi hai, use 13 milta hai. Chamber 1 chhoda jaata hai, aur jawab 20 hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Chamber {v}: blast karo to {coal[v]} aur dhool ke neeche se {far}, ya chhodo to {skip}. Behtar wala, {here[-1]}, end me jaata hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: poori mine ka best total."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Chuna hua node apne neeche k[v] levels tak chunna mana karta hai. Kaun si tree DP state upar ke choices yaad rakhne se bachati hai?",
+        "back": "best[v][d] = v ke subtree ka best total jab har chuna hua node v se kam se kam d levels neeche ho. Phir best[v][0] = max(w[v] + best[v][k[v]+1], best[v][1]). List ki length height jitni hai. Sabse gehre child ki list lo aur chhoti lists jodo: O(n)."
+      }
+    }
+  }
+}

@@ -1,0 +1,854 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cave-radio-channel-gaps",
+  "version": 1,
+  "title": "Radio channels in a cave system",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "trees"
+    ],
+    "patterns": [
+      "tree-dp",
+      "bounded-state",
+      "amortised-state",
+      "prefix-suffix-minimum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of radio sets in a cave system, with our own numbers and tests; tree colouring DP where a vertex never needs more colours than its neighbours can block is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard DP",
+      "position": 305
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers `power[1], ..., power[n]`. Each of the next `n - 1` lines has three integers `u`, `v` and `gap`: a tunnel between caves `u` and `v`.",
+  "output_format": "Print one integer: the smallest total power.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `1 ≤ power[v] ≤ 10^6`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ gap`, and the sum of all gaps is at most `10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "power",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum of all gaps is at most 1e5"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one cave there is no tunnel: use channel 1 and print power[1]."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hungriest-first.py"
+      },
+      "expect": "WA",
+      "why": "Tunes the caves from the most power to the least and gives each the lowest channel that is still free; a hungry cave can block several others."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-a-few-channels.cpp"
+      },
+      "expect": "WA",
+      "why": "Allows only 12 channels for each cave, which fits most trees but not large gaps or caves with many tunnels."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-levels-only.py"
+      },
+      "expect": "WA",
+      "why": "Lets every cave choose only between channel 1 and the lowest channel above all its gaps, as if two sides of the tree were enough."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-power-in-int.java"
+      },
+      "expect": "WA",
+      "why": "Multiplies power and channel in 32-bit numbers, which overflow for a high channel."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-whole-row-for-each-child.cpp"
+      },
+      "expect": "TLE",
+      "why": "Corrects every channel of the parent for every child, although a child matters only for the low channels; a cave with many tunnels then costs a square."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 3 7 9 4\n1 2 3\n1 3 3\n2 4 2\n3 5 1\n",
+          "expected": "39\n",
+          "explanation": "Use channels 6, 3, 1, 1 and 2 for caves 1 to 5. All four tunnels keep their gap, and the power is 6 + 9 + 7 + 9 + 8 = 39. The cave with little power goes to a high channel."
+        },
+        {
+          "input": "4\n2 5 5 5\n1 2 1\n1 3 1\n4 1 1\n",
+          "expected": "19\n",
+          "explanation": "Caves 2, 3 and 4 use channel 1, which costs 15. Cave 1 differs by one from all of them on channel 2 and costs 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000\n",
+          "note": "one cave"
+        },
+        {
+          "input": "2\n3 8\n2 1 5\n",
+          "note": "two caves with a wide gap"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000 999999\n1 2 100000\n",
+          "note": "the largest gap on one tunnel"
+        },
+        {
+          "input": "3\n9 2 9\n1 2 1\n2 3 1\n",
+          "note": "a channel between two gaps fits exactly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n9 1 1 9\n1 2 4\n2 3 2\n3 4 4\n",
+          "note": "the middle cave has to jump over both neighbours"
+        },
+        {
+          "input": "6\n4 4 4 4 4 4\n1 2 1\n1 3 1\n1 4 1\n2 5 1\n2 6 1\n",
+          "note": "three different channels are needed"
+        },
+        {
+          "input": "6\n9 1 1 1 1 1\n1 2 3\n1 3 3\n1 4 3\n1 5 3\n1 6 3\n",
+          "note": "a hungry cave with many tunnels takes channel 1"
+        },
+        {
+          "input": "5\n5 9 1 9 1\n1 2 2\n1 3 5\n2 4 1\n3 5 6\n",
+          "note": "the middle cave sits below one neighbour and above another"
+        },
+        {
+          "input": "7\n3 3 3 3 3 3 3\n1 2 1\n2 3 2\n3 4 1\n4 5 2\n5 6 1\n6 7 2\n",
+          "note": "equal power on a line"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1\n1 2 1\n",
+          "note": "every cave uses the least power"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "path",
+          "small",
+          "small"
+        ],
+        [
+          2,
+          4,
+          "path",
+          "mix",
+          "small"
+        ],
+        [
+          3,
+          4,
+          "star",
+          "mix",
+          "small"
+        ],
+        [
+          4,
+          5,
+          "random",
+          "mix",
+          "small"
+        ],
+        [
+          5,
+          5,
+          "random",
+          "small",
+          "hubs"
+        ],
+        [
+          6,
+          6,
+          "path",
+          "mix",
+          "hubs"
+        ],
+        [
+          7,
+          6,
+          "star",
+          "small",
+          "hubs"
+        ],
+        [
+          8,
+          7,
+          "random",
+          "mix",
+          "small"
+        ],
+        [
+          9,
+          7,
+          "random",
+          "wide",
+          "small"
+        ],
+        [
+          10,
+          8,
+          "order",
+          "ones",
+          "small"
+        ],
+        [
+          11,
+          8,
+          "random",
+          "small",
+          "close"
+        ],
+        [
+          12,
+          8,
+          "double",
+          "small",
+          "small"
+        ],
+        [
+          13,
+          9,
+          "binary",
+          "mix",
+          "leaves"
+        ],
+        [
+          14,
+          9,
+          "random",
+          "small",
+          "equal"
+        ],
+        [
+          15,
+          10,
+          "random",
+          "mix",
+          "hubs"
+        ],
+        [
+          16,
+          10,
+          "path",
+          "wide",
+          "close"
+        ],
+        [
+          17,
+          10,
+          "double",
+          "mix",
+          "close"
+        ],
+        [
+          18,
+          11,
+          "random",
+          "small",
+          "small"
+        ],
+        [
+          19,
+          12,
+          "order",
+          "small",
+          "equal"
+        ],
+        [
+          20,
+          12,
+          "hubs",
+          "small",
+          "hubs"
+        ],
+        [
+          21,
+          12,
+          "legs",
+          "small",
+          "small"
+        ],
+        [
+          22,
+          13,
+          "random",
+          "twos",
+          "close"
+        ],
+        [
+          23,
+          14,
+          "random",
+          "ones",
+          "hubs"
+        ],
+        [
+          24,
+          15,
+          "order",
+          "small",
+          "small"
+        ],
+        [
+          25,
+          15,
+          "star",
+          "ones",
+          "hubs"
+        ],
+        [
+          26,
+          16,
+          "binary",
+          "small",
+          "small"
+        ],
+        [
+          27,
+          16,
+          "order",
+          "twos",
+          "equal"
+        ],
+        [
+          28,
+          18,
+          "random",
+          "ones",
+          "close"
+        ],
+        [
+          29,
+          20,
+          "random",
+          "ones",
+          "small"
+        ],
+        [
+          30,
+          20,
+          "path",
+          "twos",
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "random",
+          "small",
+          "big"
+        ],
+        [
+          32,
+          40000,
+          "random",
+          "small",
+          "small"
+        ],
+        [
+          33,
+          40000,
+          "binary",
+          "twos",
+          "big"
+        ],
+        [
+          34,
+          40000,
+          "deep",
+          "small",
+          "hubs"
+        ],
+        [
+          35,
+          40000,
+          "hubs",
+          "twos",
+          "big"
+        ],
+        [
+          36,
+          40000,
+          "legs",
+          "small",
+          "equal"
+        ],
+        [
+          37,
+          38000,
+          "random",
+          "mix",
+          "close"
+        ],
+        [
+          38,
+          40000,
+          "order",
+          "ones",
+          "close"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "star",
+          "ones",
+          "max"
+        ],
+        [
+          42,
+          40000,
+          "star",
+          "twos",
+          "big"
+        ],
+        [
+          43,
+          40000,
+          "star",
+          "twos",
+          "hubs"
+        ],
+        [
+          44,
+          40000,
+          "double",
+          "twos",
+          "big"
+        ],
+        [
+          45,
+          40000,
+          "path",
+          "twos",
+          "max"
+        ],
+        [
+          46,
+          40000,
+          "order",
+          "twos",
+          "equal"
+        ],
+        [
+          47,
+          40000,
+          "random",
+          "one-big",
+          "max"
+        ],
+        [
+          48,
+          40000,
+          "random",
+          "some-big",
+          "big"
+        ],
+        [
+          49,
+          20000,
+          "star",
+          "small",
+          "hubs"
+        ],
+        [
+          50,
+          300,
+          "hubs",
+          "some-big",
+          "hubs"
+        ],
+        [
+          51,
+          32768,
+          "order",
+          "small",
+          "close"
+        ],
+        [
+          52,
+          500,
+          "random",
+          "some-big",
+          "max"
+        ],
+        [
+          53,
+          60,
+          "path",
+          "some-big",
+          "close"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Suppose all neighbours of a cave are already tuned. How many channels can one tunnel with number gap block for this cave?",
+    "A neighbour blocks at most 2 · gap − 1 channels in a row. So a cave with many small tunnels, or a few large ones, needs only a short list of channels. Add up all these lists.",
+    "A child with a short list forces nothing on high channels of its parent: there it takes its cheapest channel. So add the child's minimum once for all channels and correct only the first few."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · C^2), C is twice the sum of the gaps plus one",
+      "space": "O(n · C)",
+      "summary": "Root the caves at cave 1. For every cave and every channel up to a safe high limit, try all channels of each child that keep the gap."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + G), G is the sum of the gaps",
+      "space": "O(n + G)",
+      "summary": "Cave v needs only channels up to 1 plus the sum of 2 · gap − 1 over its tunnels. All these lists together are short. A child corrects only the first cells of its parent's list, with prefix and suffix minimums; for the rest its smallest value is added once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "cave-radio-channel-gaps-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Caves 5, 4, 3, 2 and 1 each make a short list of costs by channel and give their smallest value to the parent. The answer is 39.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "p",
+          "table",
+          "lowest",
+          "size",
+          "base",
+          "high"
+        ],
+        "steps": {
+          "hand": {
+            "caption": "Cave {v} needs channels 1 to {high}. Its best channel costs {lowest} more than the caves below it need at least. Parent {p} now holds {base[p]}.",
+            "focus": {
+              "layer": "size",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest total power."
+        },
+        "view": [
+          {
+            "id": "table",
+            "layer": "array",
+            "label": "power of cave v's part by its channel (index 0 is not used)",
+            "value": "table"
+          },
+          {
+            "id": "size",
+            "layer": "array",
+            "label": "how many channels each cave needs",
+            "value": "size"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "p",
+              "lowest"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Tree colouring with cost w·colour and |c[u] − c[v]| ≥ gap. How many colours does a node need, and how do you add its children fast?",
+    "back": "The neighbours block at most Σ(2·gap − 1) colours, so 1 more is enough: all lists sum to O(n + Σ gap). For colours above size[child] + gap − 1 the child takes its global minimum. Add it once and correct only the low colours."
+  },
+  "related": [
+    "dust-fall-mine-blasts",
+    "well-crawler-water-jets",
+    "travel-kth-longest-tour"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cave system ke radio channels",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers `power[1], ..., power[n]` hain. Agli `n - 1` lines me har line me teen integers `u`, `v` aur `gap` hain: caves `u` aur `v` ke beech ek tunnel.",
+      "output_format": "Ek integer print karo: sabse kam total power.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `1 ≤ power[v] ≤ 10^6`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ gap`, aur saare gaps ka jod zyada se zyada `10^5` hai",
+      "statement_rules": {
+        "output_when_empty": "Ek hi cave ho to koi tunnel nahi: channel 1 lo aur power[1] print karo."
+      },
+      "hints": [
+        "Maano ek cave ke saare padosi pehle se set hain. gap number wali ek tunnel is cave ke kitne channels block kar sakti hai?",
+        "Ek padosi lagataar zyada se zyada 2 · gap − 1 channels block karta hai. To bahut saari chhoti tunnels ya kuch badi tunnels wale cave ko bas channels ki ek chhoti list chahiye. In saari lists ko jodo.",
+        "Chhoti list wala child apne parent ke unche channels par koi rok nahi lagata: wahan wo apna sabse sasta channel leta hai. To child ka minimum saare channels ke liye ek baar jodo aur sirf pehle kuch channels theek karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Caves ko cave 1 se root karo. Har cave aur ek safe unchi limit tak har channel ke liye, har child ke wo saare channels try karo jo gap rakhte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Cave v ko sirf 1 plus uski tunnels ke 2 · gap − 1 ke jod tak ke channels chahiye. Ye saari lists milakar chhoti hain. Child apne parent ki list ke sirf pehle cells theek karta hai, prefix aur suffix minimum se; baaki ke liye uski sabse chhoti value ek baar judti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Caves 1 se 5 ke liye channels 6, 3, 1, 1 aur 2 lo. Chaaron tunnels apna gap rakhti hain, aur power 6 + 9 + 7 + 9 + 8 = 39 hai. Kam power wala cave unche channel par jaata hai."
+            },
+            {
+              "explanation": "Caves 2, 3 aur 4 channel 1 lete hain, kharcha 15. Cave 1 channel 2 par un sabse ek ka farak rakhta hai, kharcha 4."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cave-radio-channel-gaps-run",
+          "alt": "Pehla sample. Caves 5, 4, 3, 2 aur 1 channel ke hisaab se kharche ki chhoti list banate hain aur apni sabse chhoti value parent ko dete hain. Jawab 39 hai.",
+          "data": {
+            "steps": {
+              "hand": {
+                "caption": "Cave {v} ko channels 1 se {high} tak chahiye. Uska best channel neeche ke caves ki zaroorat se {lowest} upar hai. Parent {p} ke paas ab {base[p]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse kam total power."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree colouring jisme kharcha w·colour hai aur |c[u] − c[v]| ≥ gap. Ek node ko kitne colours chahiye, aur uske children jaldi kaise jodoge?",
+        "back": "Padosi zyada se zyada Σ(2·gap − 1) colours block karte hain, to 1 aur kaafi hai: saari lists ka jod O(n + Σ gap). size[child] + gap − 1 se upar ke colours par child apna global minimum leta hai. Use ek baar jodo aur sirf neeche ke colours theek karo."
+      }
+    }
+  }
+}

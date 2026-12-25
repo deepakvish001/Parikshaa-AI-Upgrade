@@ -1,0 +1,845 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "well-crawler-water-jets",
+  "version": 1,
+  "title": "A well crawler that dodges water jets",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "intervals"
+    ],
+    "patterns": [
+      "two-value-dp",
+      "interval-set",
+      "amortised-simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an inspection crawler in a deep well, with our own numbers and tests; keeping only the positions with the smallest DP value as a set of intervals is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard DP",
+      "position": 303
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `m`, `t` and `start`. Each of the next `t` lines describes one minute: first the number `c` of hit levels, then `c` different levels in increasing order.",
+  "output_format": "Print one integer: the smallest number of hauls, or `-1`.",
+  "constraints": "- `1 ≤ m ≤ 10^9`\n- `1 ≤ t ≤ 10^5`\n- `1 ≤ start ≤ m`\n- `0 ≤ c`, and the sum of all `c` is at most `10^5`\n- `1 ≤ level ≤ m`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "the sum over all minutes is at most 1e5"
+    },
+    {
+      "name": "level",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A minute with c = 0 hits nothing; if no minute hits anything, print 0.",
+    "no_answer": "Print -1 if at some minute every level is hit."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-touching-gaps-apart.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps two gaps that touch as separate gaps, so each of them shrinks at the shared side although no good level lies there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-haul-forgets-the-jets.py"
+      },
+      "expect": "WA",
+      "why": "After a haul treats every level as reached, also the levels that are hit in this very minute."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-haul-to-one-level.py"
+      },
+      "expect": "WA",
+      "why": "After a haul fixes the crawler on the lowest dry level instead of keeping every dry level open."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-walls-shrink-too.java"
+      },
+      "expect": "WA",
+      "why": "Lets a gap that ends at the top or the bottom of the well shrink from outside too, as if the crawler could come in from there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-for-each-jet.py"
+      },
+      "expect": "TLE",
+      "why": "For every hit level walks through all intervals of good levels to find the one it cuts, a quadratic walk when one minute has many jets."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4 2\n3 1 2 3\n2 1 2\n2 2 4\n1 3\n",
+          "expected": "1\n",
+          "explanation": "From level 2 the crawler can climb only to levels 1, 2 and 3, and all are hit at minute 1. So the crane hauls it to level 4. Then it stays on level 4, climbs to level 3 for minute 3, and to level 2 for minute 4."
+        },
+        {
+          "input": "2 2 1\n1 1\n2 1 2\n",
+          "expected": "-1\n",
+          "explanation": "At minute 2 both levels are hit, so no plan works."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n0\n",
+          "note": "one level, no jets"
+        },
+        {
+          "input": "1 1 1\n1 1\n",
+          "note": "one level that is hit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000000 1 1000000000\n1 1000000000\n",
+          "note": "the largest well, the crawler steps aside"
+        },
+        {
+          "input": "3 2 1\n2 1 2\n2 1 2\n",
+          "note": "the last level is the only escape"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2 1\n4 1 2 3 4\n4 2 3 4 5\n",
+          "note": "hauled down, then hauled back"
+        },
+        {
+          "input": "9 4 5\n5 3 4 5 6 7\n0\n2 4 6\n3 3 4 6\n",
+          "note": "touching jets make one wide gap that closes slowly"
+        },
+        {
+          "input": "4 3 1\n3 1 2 3\n3 1 2 3\n2 3 4\n",
+          "note": "a haul must land on a dry level of the same minute"
+        },
+        {
+          "input": "10 3 1\n3 8 9 10\n3 7 8 9\n2 1 2\n",
+          "note": "hits on levels that cannot be reached yet"
+        },
+        {
+          "input": "7 3 4\n0\n0\n0\n",
+          "note": "no jets at all"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4 1\n3 1 2 3\n3 2 3 4\n3 1 2 3\n3 2 3 4\n",
+          "note": "a haul at every minute"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          5,
+          2,
+          "gap"
+        ],
+        [
+          3,
+          4,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          8,
+          3,
+          "gap"
+        ],
+        [
+          5,
+          5,
+          8,
+          4,
+          "gap"
+        ],
+        [
+          6,
+          5,
+          10,
+          4,
+          "mix"
+        ],
+        [
+          7,
+          6,
+          10,
+          5,
+          "wall"
+        ],
+        [
+          8,
+          6,
+          10,
+          5,
+          "edges"
+        ],
+        [
+          9,
+          7,
+          12,
+          6,
+          "walls"
+        ],
+        [
+          10,
+          7,
+          12,
+          6,
+          "gap"
+        ],
+        [
+          11,
+          8,
+          6,
+          7,
+          "stop"
+        ],
+        [
+          12,
+          8,
+          15,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          9,
+          8,
+          9,
+          "chase"
+        ],
+        [
+          14,
+          9,
+          15,
+          5,
+          "comb"
+        ],
+        [
+          15,
+          10,
+          20,
+          9,
+          "gap"
+        ],
+        [
+          16,
+          10,
+          20,
+          8,
+          "wall"
+        ],
+        [
+          17,
+          12,
+          12,
+          11,
+          "chase"
+        ],
+        [
+          18,
+          12,
+          20,
+          12,
+          "edges"
+        ],
+        [
+          19,
+          12,
+          20,
+          12,
+          "walls"
+        ],
+        [
+          20,
+          13,
+          14,
+          13,
+          "stairs"
+        ],
+        [
+          21,
+          15,
+          25,
+          14,
+          "wall"
+        ],
+        [
+          22,
+          15,
+          25,
+          3,
+          "mix"
+        ],
+        [
+          23,
+          16,
+          30,
+          16,
+          "gap"
+        ],
+        [
+          24,
+          20,
+          20,
+          20,
+          "chase"
+        ],
+        [
+          25,
+          20,
+          30,
+          20,
+          "edges"
+        ],
+        [
+          26,
+          25,
+          30,
+          24,
+          "walls"
+        ],
+        [
+          27,
+          25,
+          12,
+          24,
+          "stop"
+        ],
+        [
+          28,
+          30,
+          40,
+          29,
+          "gap"
+        ],
+        [
+          29,
+          30,
+          40,
+          30,
+          "walls"
+        ],
+        [
+          30,
+          40,
+          50,
+          6,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          6,
+          25000,
+          5,
+          "gap"
+        ],
+        [
+          32,
+          5,
+          28000,
+          4,
+          "mix"
+        ],
+        [
+          33,
+          12,
+          9000,
+          11,
+          "walls"
+        ],
+        [
+          34,
+          60,
+          3000,
+          60,
+          "walls"
+        ],
+        [
+          35,
+          400,
+          500,
+          400,
+          "walls"
+        ],
+        [
+          36,
+          1000000,
+          50000,
+          3,
+          "mix"
+        ],
+        [
+          37,
+          1000,
+          400,
+          600,
+          "edges"
+        ],
+        [
+          38,
+          3,
+          50000,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000000000,
+          5,
+          80000,
+          "one"
+        ],
+        [
+          42,
+          200000,
+          3,
+          99990,
+          "one"
+        ],
+        [
+          43,
+          199999,
+          2,
+          99999,
+          "comb"
+        ],
+        [
+          44,
+          100000,
+          300,
+          700,
+          "chase"
+        ],
+        [
+          45,
+          1000000,
+          310,
+          621,
+          "stairs"
+        ],
+        [
+          46,
+          1000000000,
+          90000,
+          2,
+          "calm"
+        ],
+        [
+          47,
+          100000,
+          3,
+          99999,
+          "one"
+        ],
+        [
+          48,
+          2,
+          99000,
+          1,
+          "mix"
+        ],
+        [
+          49,
+          7,
+          16000,
+          6,
+          "gap"
+        ],
+        [
+          50,
+          500,
+          390,
+          499,
+          "wall"
+        ],
+        [
+          51,
+          300,
+          600,
+          299,
+          "edges"
+        ],
+        [
+          52,
+          30000,
+          6,
+          29999,
+          "stop"
+        ],
+        [
+          53,
+          60,
+          1700,
+          59,
+          "gap"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Say the best place at some minute needs h hauls. How many hauls can any other dry level need at that minute, at the most?",
+    "Only two values are possible, h and h + 1. So it is enough to know the set of levels with h hauls.",
+    "Store the gaps between those levels. Every minute a gap loses a level at each end, and new gaps come only from jets. Add up the lengths of the gaps to see how much work this is."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t · m)",
+      "space": "O(m)",
+      "summary": "Keep the smallest number of hauls for every level. Each minute take the best of the level and its neighbours, or one more than the best of all levels, and cross out the hit levels."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t + S log S), S is the number of all hits",
+      "space": "O(S)",
+      "summary": "Keep the levels that do not have the smallest number of hauls as gaps. Each minute shrink every gap by one at both ends, merge the hits in, and when one gap covers the well, count a haul and start again from the hits of this minute."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "well-crawler-water-jets-run",
+      "kind": "dry-run",
+      "alt": "The first sample. At minute 1 the crawler could reach only levels 1 to 3 and all are hit, so one haul goes to level 4. Later some good level always stays dry, and the answer is 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "wet",
+          "gaps",
+          "hauls",
+          "spans"
+        ],
+        "steps": {
+          "minute": {
+            "caption": "Levels {join(wet)} are hit. After this minute the count is {hauls}, and the ranges of levels that are not good are {join(gaps)}.",
+            "focus": {
+              "layer": "gaps",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one haul is enough."
+        },
+        "view": [
+          {
+            "id": "gaps",
+            "layer": "array",
+            "label": "level ranges (first, last) that are hit now or need one haul more",
+            "value": "gaps"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "wet",
+              "hauls"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Each minute a move of one level is free and a jump anywhere costs 1. Which part of dp[minute][level] must you keep?",
+    "back": "Every allowed level has value h or h + 1, so keep only the set with h, as gaps. Gaps shrink at both ends each minute, so all gap work is at most the number of hits. When the set is empty, h grows and the set is every allowed level."
+  },
+  "related": [
+    "dust-fall-mine-blasts",
+    "two-cages-short-runs",
+    "boat-nets-current-spoil-least"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuen ka crawler jo paani ki dhaar se bachta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `m`, `t` aur `start` hain. Agli `t` lines me har line ek minute batati hai: pehle hit levels ki ginti `c`, phir `c` alag levels badhte order me.",
+      "output_format": "Ek integer print karo: sabse kam hauls, ya `-1`.",
+      "constraints": "- `1 ≤ m ≤ 10^9`\n- `1 ≤ t ≤ 10^5`\n- `1 ≤ start ≤ m`\n- `0 ≤ c`, aur saare `c` ka jod zyada se zyada `10^5` hai\n- `1 ≤ level ≤ m`",
+      "statement_rules": {
+        "output_when_empty": "c = 0 wale minute me kahin dhaar nahi lagti; agar kisi minute me dhaar na lage, to 0 print karo.",
+        "no_answer": "Agar kisi minute par har level par dhaar lagti hai, to -1 print karo."
+      },
+      "hints": [
+        "Maano kisi minute par sabse achhi jagah ko h hauls chahiye. Us minute par kisi bhi aur sookhe level ko zyada se zyada kitne hauls chahiye?",
+        "Sirf do values ho sakti hain, h aur h + 1. To h hauls wale levels ka set jaanna kaafi hai.",
+        "Un levels ke beech ke gaps rakho. Har minute gap dono ends se ek level khota hai, aur naye gaps sirf dhaar se bante hain. Gaps ki lengths jodkar dekho ki kitna kaam hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har level ke liye sabse kam hauls rakho. Har minute level aur uske padosiyon me se best lo, ya saare levels ke best se ek zyada, aur hit levels kaat do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jin levels par sabse kam hauls nahi hain unhe gaps ki tarah rakho. Har minute har gap ko dono ends se ek ghatao, hits milao, aur jab ek gap poora kuan dhak le to ek haul gino aur isi minute ki hits se phir shuru karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Level 2 se crawler sirf levels 1, 2 aur 3 par ja sakta hai, aur minute 1 par teeno par dhaar hai. To crane use level 4 par kheenchti hai. Phir wo level 4 par rehta hai, minute 3 ke liye level 3 par, aur minute 4 ke liye level 2 par jaata hai."
+            },
+            {
+              "explanation": "Minute 2 par dono levels par dhaar lagti hai, to koi plan nahi chalta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "well-crawler-water-jets-run",
+          "alt": "Pehla sample. Minute 1 par crawler sirf levels 1 se 3 tak pahunch sakta tha aur sab par dhaar hai, to ek haul level 4 par le jaata hai. Baad me koi na koi achha level sookha rehta hai, aur jawab 1 hai.",
+          "data": {
+            "steps": {
+              "minute": {
+                "caption": "Levels {join(wet)} par dhaar lagti hai. Is minute ke baad ginti {hauls} hai, aur jo level ranges achhi nahi hain wo {join(gaps)} hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: ek haul kaafi hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har minute ek level chalna free hai aur kahin bhi jump 1 ka hai. dp[minute][level] ka kaun sa hissa rakhna zaroori hai?",
+        "back": "Har allowed level ki value h ya h + 1 hai, to sirf h wala set rakho, gaps ki tarah. Gaps har minute dono ends se ghatte hain, to gaps ka saara kaam hits ki ginti jitna hai. Set khaali ho to h badhta hai aur set har allowed level ban jaata hai."
+      }
+    }
+  }
+}
