@@ -1,0 +1,360 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-goods-train-weekday-run-report",
+  "version": 1,
+  "title": "Goods train runs by weekday",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "pandas",
+      "dates",
+      "groupby"
+    ],
+    "patterns": [
+      "dt-accessor",
+      "timedelta",
+      "weekday"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of date differences and grouping by a part of a date.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 306
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of yards. For each yard: a line with `k`, then `k` lines. Each holds the date and time of leaving, then the date and time of reaching.",
+  "output_format": "For each yard one line: for every weekday in order `day=runs/longest`, separated by spaces. A yard with no runs prints `NONE`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ k`, and the sum of `k` is at most `4000`\n- years are from `2000` to `2040`\n- a train reaches at the same minute or later than it left",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 4000,
+      "note": "the sum over all yards"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A yard with no runs prints `NONE`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-seconds-part-only.py"
+      },
+      "expect": "WA",
+      "why": "dt.seconds is only the part below one day, so whole days of a long run are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-names-sorted-as-text.py"
+      },
+      "expect": "WA",
+      "why": "Grouping by the day name puts the days in alphabetical order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-day-of-reaching.py"
+      },
+      "expect": "WA",
+      "why": "Groups by the weekday of reaching and not of leaving."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\n2024-03-04 10:00 2024-03-04 12:30\n2024-03-06 10:00 2024-03-06 12:00\n2024-03-11 08:00 2024-03-11 09:00\n",
+          "expected": "Mon=2/150 Wed=1/120\n",
+          "explanation": "4 March and 11 March 2024 are Mondays; the longer of their runs is 150 minutes. The one run of Wednesday, 6 March, took 120 minutes."
+        },
+        {
+          "input": "2\n1\n2024-01-05 23:00 2024-01-06 01:00\n0\n",
+          "expected": "Fri=1/120\nNONE\n",
+          "explanation": "The run left on Friday night, so it counts for Friday although it reached on Saturday. The second yard has no runs."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\n2024-01-05 06:15 2024-01-05 06:15\n0\n",
+          "note": "one run of zero minutes, then none"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n2000-01-01 00:00 2040-12-31 23:59\n2040-12-31 23:59 2040-12-31 23:59\n",
+          "note": "the longest possible run"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n2024-05-06 09:00 2024-05-07 09:00\n2024-05-13 09:00 2024-05-13 09:45\n2024-05-07 00:00 2024-05-10 00:01\n",
+          "note": "runs of one day and more"
+        },
+        {
+          "input": "1\n7\n2024-06-09 10:00 2024-06-09 10:07\n2024-06-08 10:00 2024-06-08 10:06\n2024-06-07 10:00 2024-06-07 10:05\n2024-06-06 10:00 2024-06-06 10:04\n2024-06-05 10:00 2024-06-05 10:03\n2024-06-04 10:00 2024-06-04 10:02\n2024-06-03 10:00 2024-06-03 10:01\n",
+          "note": "every weekday, given backwards"
+        },
+        {
+          "input": "1\n2\n2024-03-03 23:59 2024-03-04 00:00\n2023-12-31 23:00 2024-01-01 02:00\n",
+          "note": "leaves before midnight, reaches after it"
+        },
+        {
+          "input": "1\n3\n2024-02-28 12:00 2024-03-01 12:00\n2025-02-28 12:00 2025-03-01 12:00\n2024-12-31 23:30 2025-01-01 00:10\n",
+          "note": "leap day and year end"
+        },
+        {
+          "input": "3\n0\n1\n2024-07-01 01:00 2024-07-01 02:00\n0\n",
+          "note": "empty yards between full ones"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          14,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          12,
+          "short"
+        ],
+        [
+          3,
+          4,
+          16,
+          "long"
+        ],
+        [
+          4,
+          3,
+          12,
+          "night"
+        ],
+        [
+          5,
+          4,
+          15,
+          "oneday"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          120,
+          4000,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          120,
+          4000,
+          "night"
+        ],
+        [
+          22,
+          1,
+          4000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Once the two columns are real dates, you can subtract one from the other.",
+    "The `.dt` accessor gives the weekday as a number, `Mon` being 0. The difference of two dates has its total length in seconds.",
+    "Add a column of minutes and a column of weekday numbers, group by the number and take `size` and `max`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k)",
+      "space": "O(1)",
+      "summary": "Turn each time into a day number and minutes with the standard library and keep seven counters."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k log k)",
+      "space": "O(k)",
+      "summary": "Parse both columns, subtract them, turn the difference into whole minutes and group by the weekday number of leaving."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you get the length of a time gap in minutes in pandas?",
+    "back": "Subtract two date columns and use `.dt.total_seconds() // 60`; `.dt.seconds` drops whole days."
+  },
+  "related": [
+    "pd-ticket-counter-bad-journey-dates",
+    "pd-dairy-milk-month-end-report",
+    "pd-rain-gauge-longest-missing-days"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Maal gaadi ke runs, din ke hisaab se",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, yards ki ginti. Har yard ke liye: ek line mein `k`, phir `k` lines. Har line mein nikalne ki date aur time, phir pahunchne ki date aur time.",
+      "output_format": "Har yard ke liye ek line: har weekday ke liye order mein `day=runs/longest`, space se alag. Jis yard mein koi run nahi, wahan `NONE`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ k`, aur `k` ka sum zyada se zyada `4000` hai\n- years `2000` se `2040` tak hain\n- train usi minute ya uske baad hi pahunchti hai jab nikli thi",
+      "statement_rules": {
+        "output_when_empty": "Jis yard mein koi run nahi wahan `NONE` print hota hai."
+      },
+      "hints": [
+        "Dono columns asli dates ban jaayein to ek ko doosre se ghata sakte ho.",
+        "`.dt` accessor weekday ko number deta hai, `Mon` yaani 0. Do dates ke difference ki poori lambai seconds mein milti hai.",
+        "Minutes ka ek column aur weekday number ka ek column jodo, number se group karo aur `size` aur `max` lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Standard library se har time ko day number aur minutes mein badlo aur saat counters rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono columns parse karo, ghatao, difference ko poore minutes banao aur nikalne ke weekday number se group karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "4 aur 11 March 2024 Monday hain; unka lamba run 150 minute ka hai. Wednesday 6 March ka akela run 120 minute ka tha."
+            },
+            {
+              "explanation": "Run Friday raat ko nikla, to Saturday ko pahunchne par bhi Friday mein ginte hain. Doosre yard mein koi run nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "pandas mein do times ke beech ke minutes kaise nikalte hain?",
+        "back": "Do date columns ghatao aur `.dt.total_seconds() // 60` lo; `.dt.seconds` poore din chhod deta hai."
+      }
+    }
+  }
+}
