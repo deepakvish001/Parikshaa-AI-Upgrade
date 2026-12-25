@@ -1,0 +1,827 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rod-split-by-a-spacer",
+  "version": 1,
+  "title": "The rod split by a spacer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2430,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-automaton",
+      "small-to-large",
+      "linked-list"
+    ],
+    "patterns": [
+      "suffix-automaton",
+      "two-suffix-orders",
+      "dsu-on-tree",
+      "linked-list-deletion",
+      "cartesian-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a crystal rod that a spacer splits in two, with our own numbers and tests; the best pair of positions by common suffix plus common prefix over two suffix orders is the classic idea, used here for a fixed gap in one of two strings.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 211
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the string `s`. The second line has the string `t`. The third line has one integer `g`.",
+  "output_format": "Print one integer: the largest length of a rod.",
+  "constraints": "- `1 ≤ |s|, |t| ≤ 5 * 10^4`\n- `1 ≤ g ≤ |t|`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 50000,
+      "note": "lowercase letters"
+    },
+    {
+      "name": "t",
+      "type": "string",
+      "min": 1,
+      "max": 50000,
+      "note": "lowercase letters"
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "at most the length of t"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If only the empty rod is possible, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-longest-left-part-first.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes for every spacer the longest left part X and only then the best Y, but a shorter X can leave room for a much longer Y."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-neighbours-of-any-strand.cpp"
+      },
+      "expect": "WA",
+      "why": "Also joins two points of the same strand, so a repeat inside one strand is taken for a rod."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-old-common-prefix.py"
+      },
+      "expect": "WA",
+      "why": "After a deletion it keeps the common prefix with the deleted point, though the new neighbour can share less."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-both-parts-needed.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that X or Y may be empty when the spacer stands at an end of the second strand."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-table-of-all-pairs.cpp"
+      },
+      "expect": "TLE",
+      "why": "Compares all pairs of points with two rolling tables, which is 2.5 billion cells for each table."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "dbcad\nbxxcad\n2\n",
+          "expected": "4\n",
+          "explanation": "The rod is `bcad` with `X = b` and `Y = cad`. In `t` the spacer `xx` stands between them."
+        },
+        {
+          "input": "abc\ndabe\n3\n",
+          "expected": "0\n",
+          "explanation": "The spacer takes three atoms of `t`, so only `d` in front of it or `e` behind it is left. None of them is in `s`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\na\n1\n",
+          "note": "the spacer covers the whole second strand"
+        },
+        {
+          "input": "a\nab\n1\n",
+          "note": "one atom beside the spacer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abc\nabcz\n1\n",
+          "note": "the rod stands completely before the spacer"
+        },
+        {
+          "input": "abc\nzabc\n1\n",
+          "note": "the rod stands completely after the spacer"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaa\naaaaaaa\n2\n",
+          "note": "all atoms equal"
+        },
+        {
+          "input": "aa\naaaaaaa\n2\n",
+          "note": "the first strand is shorter than the free part"
+        },
+        {
+          "input": "bcxabzcd\nqqabcyyzcdq\n2\n",
+          "note": "a short left part wins"
+        },
+        {
+          "input": "abcdabcd\nxyzxyz\n1\n",
+          "note": "a repeat only inside the first strand"
+        },
+        {
+          "input": "abab\nababab\n2\n",
+          "note": "the spacer has the same atoms as the rod"
+        },
+        {
+          "input": "abcde\nxcdeaby\n5\n",
+          "note": "the spacer is almost the whole strand"
+        },
+        {
+          "input": "abcd\nabzzzcd\n3\n",
+          "note": "both ends of the second strand"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abc\nxyz\n1\n",
+          "note": "no common atom"
+        },
+        {
+          "input": "hello\nhezzllo\n2\n",
+          "note": "the whole first strand is the rod"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          6,
+          "two",
+          1
+        ],
+        [
+          2,
+          7,
+          8,
+          "two",
+          2
+        ],
+        [
+          3,
+          9,
+          10,
+          "two",
+          3
+        ],
+        [
+          4,
+          11,
+          12,
+          "two",
+          1
+        ],
+        [
+          5,
+          12,
+          13,
+          "two",
+          4
+        ],
+        [
+          6,
+          10,
+          14,
+          "two",
+          2
+        ],
+        [
+          1,
+          7,
+          8,
+          "three",
+          1
+        ],
+        [
+          2,
+          10,
+          11,
+          "three",
+          2
+        ],
+        [
+          3,
+          12,
+          13,
+          "three",
+          1
+        ],
+        [
+          4,
+          14,
+          14,
+          "three",
+          3
+        ],
+        [
+          1,
+          6,
+          9,
+          "same",
+          2
+        ],
+        [
+          2,
+          9,
+          6,
+          "same",
+          5
+        ],
+        [
+          1,
+          12,
+          12,
+          "period",
+          2
+        ],
+        [
+          2,
+          13,
+          14,
+          "period",
+          3
+        ],
+        [
+          1,
+          12,
+          14,
+          "broken",
+          1
+        ],
+        [
+          2,
+          14,
+          13,
+          "broken",
+          3
+        ],
+        [
+          1,
+          12,
+          14,
+          "split",
+          2
+        ],
+        [
+          2,
+          14,
+          14,
+          "split",
+          1
+        ],
+        [
+          3,
+          13,
+          16,
+          "split",
+          4
+        ],
+        [
+          1,
+          16,
+          18,
+          "bait",
+          1
+        ],
+        [
+          2,
+          18,
+          20,
+          "bait",
+          2
+        ],
+        [
+          3,
+          20,
+          24,
+          "bait",
+          3
+        ],
+        [
+          1,
+          14,
+          16,
+          "near",
+          1
+        ],
+        [
+          2,
+          16,
+          16,
+          "near",
+          3
+        ],
+        [
+          1,
+          10,
+          12,
+          "edge",
+          2
+        ],
+        [
+          2,
+          12,
+          12,
+          "edge",
+          4
+        ],
+        [
+          3,
+          9,
+          14,
+          "edge",
+          5
+        ],
+        [
+          1,
+          13,
+          15,
+          "runs",
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          50000,
+          "two",
+          1
+        ],
+        [
+          42,
+          50000,
+          50000,
+          "three",
+          100
+        ],
+        [
+          43,
+          50000,
+          50000,
+          "wide",
+          7
+        ],
+        [
+          44,
+          50000,
+          50000,
+          "period",
+          1000
+        ],
+        [
+          45,
+          49999,
+          50000,
+          "split",
+          5000
+        ],
+        [
+          46,
+          50000,
+          50000,
+          "broken",
+          3
+        ],
+        [
+          47,
+          50000,
+          50000,
+          "near",
+          17
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          50000,
+          "same",
+          1
+        ],
+        [
+          52,
+          50000,
+          50000,
+          "same",
+          25000
+        ],
+        [
+          53,
+          50000,
+          50000,
+          "fib",
+          89
+        ],
+        [
+          54,
+          50000,
+          50000,
+          "copies",
+          40
+        ],
+        [
+          55,
+          50000,
+          50000,
+          "steps",
+          13
+        ],
+        [
+          56,
+          50000,
+          50000,
+          "bait",
+          500
+        ],
+        [
+          57,
+          50000,
+          50000,
+          "near",
+          1
+        ],
+        [
+          58,
+          50000,
+          50000,
+          "apart",
+          9
+        ],
+        [
+          59,
+          50000,
+          50000,
+          "edge",
+          30000
+        ],
+        [
+          60,
+          50000,
+          50000,
+          "runs",
+          100
+        ],
+        [
+          61,
+          2000,
+          50000,
+          "split",
+          10
+        ],
+        [
+          62,
+          2900,
+          2900,
+          "bait",
+          20
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix the point between `X` and `Y` in `s`, and the start of the spacer in `t`. What are the longest `X` and `Y` for this pair of points?",
+    "You need the largest sum of a common suffix and a common prefix over pairs of one point of `s` and one point of `t`. Put the points in one tree by common suffixes. For all points below one node, the best partner by common prefix is a neighbour in the other sorted order.",
+    "Keep the points of a node in a linked list by the second order and go to the child with more points. Delete the points of the other child, and test each deleted point against its two neighbours if they come from the other strand. The common prefix of two new neighbours is the smaller of the two old ones."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(|s| · |t| · (|s| + |t|))",
+      "space": "O(1)",
+      "summary": "For every point in s and every place of the spacer in t, compare atoms to the left and to the right."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N log^2 N), N = |s| + |t|",
+      "space": "O(N log N)",
+      "summary": "Build both suffix orders of all points. Go down the heavy paths of the tree by common suffixes, delete points from a linked list in the order by common prefixes, and test the neighbours of every deleted point."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "rod-split-by-a-spacer-run",
+      "kind": "dry-run",
+      "alt": "The first sample with 6 points of s and 5 points of t. The best rod is bcad with 4 atoms: b stands before the spacer and cad after it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "points",
+          "depth",
+          "lo",
+          "hi",
+          "d",
+          "r",
+          "x",
+          "y",
+          "best"
+        ],
+        "steps": {
+          "cut": {
+            "caption": "The points below this node share {d} atoms before them. The smaller side, positions {x} to {y - 1}, was deleted and compared with its neighbours. The best rod so far has {best} atoms, and positions {lo} to {hi - 1} remain.",
+            "focus": {
+              "layer": "points",
+              "at": "lo"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: every pair of points was tested through some pair of neighbours."
+        },
+        "view": [
+          {
+            "id": "points",
+            "layer": "array",
+            "label": "places of the points in the second order",
+            "value": "points"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "lo",
+              "hi",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Find the best pair of points, one from each string, by common suffix plus common prefix. How do you avoid all pairs?",
+    "back": "Put the points in the tree of common suffixes. Inside one node only neighbours of the common prefix order from different strings matter. Go down the heavy path, delete the light side from a linked list and test each deleted point with its two neighbours. New common prefix = min of the two old ones."
+  },
+  "related": [
+    "probe-sites-that-bond",
+    "one-unbroken-dye-stain",
+    "one-dust-bead-inside"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Spacer se do hisson me rod",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me string `s` hai. Doosri line me string `t` hai. Teesri line me ek integer `g` hai.",
+      "output_format": "Ek integer print karo: rod ki sabse badi length.",
+      "constraints": "- `1 ≤ |s|, |t| ≤ 5 * 10^4`\n- `1 ≤ g ≤ |t|`",
+      "statement_rules": {
+        "output_when_empty": "Agar sirf khaali rod possible hai to 0 print karo."
+      },
+      "hints": [
+        "`s` me `X` aur `Y` ke beech ka point fix karo, aur `t` me spacer ki shuruaat. Is pair ke liye sabse lambe `X` aur `Y` kya hain?",
+        "Tumhe `s` ke ek point aur `t` ke ek point ke saare pairs me common suffix plus common prefix ka sabse bada sum chahiye. Points ko common suffixes ke hisaab se ek tree me rakho. Ek node ke neeche ke saare points me, common prefix ke hisaab se best partner doosre sorted order me padosi hota hai.",
+        "Node ke points ko doosre order ki linked list me rakho aur zyada points wale child me jao. Doosre child ke points delete karo, aur har delete hone wale point ko uske do padosiyon se check karo agar wo doosre strand ke hain. Do naye padosiyon ka common prefix purane do me se chhota wala hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "s ke har point aur t me spacer ki har jagah ke liye left aur right me atoms milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare points ke dono suffix orders banao. Common suffixes wale tree ke heavy paths par neeche jao, common prefixes ke order wali linked list se points delete karo, aur har delete hone wale point ke padosiyon ko check karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rod `bcad` hai, `X = b` aur `Y = cad` ke saath. `t` me unke beech spacer `xx` khada hai."
+            },
+            {
+              "explanation": "Spacer `t` ke teen atoms le leta hai, to uske aage sirf `d` ya peeche sirf `e` bachta hai. Inme se koi `s` me nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rod-split-by-a-spacer-run",
+          "alt": "Pehla sample, s ke 6 points aur t ke 5 points ke saath. Best rod bcad hai, 4 atoms ka: b spacer se pehle hai aur cad uske baad.",
+          "data": {
+            "steps": {
+              "cut": {
+                "caption": "Is node ke neeche ke points se pehle {d} atoms common hain. Chhota side, positions {x} se {y - 1}, delete hua aur apne padosiyon se compare hua. Ab tak ka best rod {best} atoms ka hai, aur positions {lo} se {hi - 1} bachi hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: points ka har pair kisi na kisi padosi pair se check ho gaya."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har string se ek point lekar common suffix plus common prefix ka best pair dhoondho. Saare pairs se kaise bacho?",
+        "back": "Points ko common suffixes ke tree me rakho. Ek node ke andar sirf common prefix order ke wo padosi matter karte hain jo alag strings ke hain. Heavy path par neeche jao, light side ko linked list se delete karo aur har point ko do padosiyon se check karo. Naya common prefix = purane do ka min."
+      }
+    }
+  }
+}
