@@ -1,0 +1,473 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-railway-waiting-board-order",
+  "version": 1,
+  "title": "The railway waiting board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "comparators",
+      "set"
+    ],
+    "patterns": [
+      "strict-weak-ordering",
+      "tie-breaking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an ordered set with a custom strict weak ordering.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `B pnr age stamp` (book), `C pnr` (cancel), `F` (who is first) or `P pnr` (position of a passenger).",
+  "output_format": "For `B` print `yes`, or `no` if that `pnr` is already on the board. For `C` print `yes`, or `no` if it is not there. For `F` print the `pnr` in front, for `P` the position counted from `1`; print `-1` if there is none.",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- `1 ≤ pnr ≤ 1000000000`\n- `1 ≤ age ≤ 120`\n- `1 ≤ stamp ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "pnr",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "age",
+      "type": "int",
+      "min": 1,
+      "max": 120
+    },
+    {
+      "name": "stamp",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every operation prints one line.",
+    "ties": "Equal in everything else: the smaller `pnr` is ahead."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-pnr.cpp"
+      },
+      "expect": "WA",
+      "why": "Stops at the stamp, so the set treats two passengers with one stamp as the same and drops one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-age-for-everyone.cpp"
+      },
+      "expect": "WA",
+      "why": "Orders non-seniors by age too, though only the stamp may decide between them."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-seniors-by-time.cpp"
+      },
+      "expect": "WA",
+      "why": "Never compares ages, so an older senior waits behind an earlier booking."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nB 11 25 1\nB 12 70 5\nB 13 40 1\nF\nP 13\nP 11\n",
+          "expected": "yes\nyes\nyes\n12\n3\n2\n",
+          "explanation": "The senior is first. Passengers 11 and 13 are non-seniors with one stamp, so the smaller pnr is ahead, whatever the ages."
+        },
+        {
+          "input": "5\nB 4 61 2\nB 9 80 8\nB 4 90 1\nF\nC 4\n",
+          "expected": "yes\nyes\nno\n9\nyes\n",
+          "explanation": "Passenger 9 is older, so he is ahead. The second booking of pnr 4 is refused."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nF\n",
+          "note": "empty board"
+        },
+        {
+          "input": "2\nP 5\nC 5\n",
+          "note": "position and cancel of a stranger"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nB 1 59 1\nB 2 60 1000000000\nF\n",
+          "note": "age 59 against age 60"
+        },
+        {
+          "input": "4\nB 1000000000 120 1000000000\nB 999999999 120 1000000000\nF\nP 1000000000\n",
+          "note": "largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nB 3 20 4\nB 2 50 4\nB 1 35 4\nF\nP 3\nC 2\n",
+          "note": "one stamp for three passengers"
+        },
+        {
+          "input": "4\nB 1 20 1\nB 2 59 2\nF\nP 2\n",
+          "note": "older non-senior does not pass"
+        },
+        {
+          "input": "7\nB 7 65 3\nC 7\nF\nB 7 30 9\nP 7\nC 7\nC 7\n",
+          "note": "cancel and book again"
+        },
+        {
+          "input": "5\nB 8 70 9\nB 9 70 2\nF\nP 8\nP 9\n",
+          "note": "seniors of one age"
+        },
+        {
+          "input": "5\nB 1 10 1\nB 2 10 2\nB 3 61 900\nP 3\nP 1\n",
+          "note": "senior booked last still leads"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nC 1\nF\nP 1\nC 2\n",
+          "note": "every answer is a refusal"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "young"
+        ],
+        [
+          3,
+          17,
+          "old"
+        ],
+        [
+          4,
+          43,
+          "samestamp"
+        ],
+        [
+          5,
+          8,
+          "wide"
+        ],
+        [
+          6,
+          15,
+          "mix"
+        ],
+        [
+          7,
+          46,
+          "young"
+        ],
+        [
+          8,
+          6,
+          "old"
+        ],
+        [
+          9,
+          13,
+          "samestamp"
+        ],
+        [
+          10,
+          49,
+          "wide"
+        ],
+        [
+          11,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          11,
+          "young"
+        ],
+        [
+          13,
+          52,
+          "old"
+        ],
+        [
+          14,
+          25,
+          "samestamp"
+        ],
+        [
+          15,
+          9,
+          "wide"
+        ],
+        [
+          16,
+          55,
+          "mix"
+        ],
+        [
+          17,
+          23,
+          "young"
+        ],
+        [
+          18,
+          7,
+          "old"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          3000,
+          "mix"
+        ],
+        [
+          102,
+          2999,
+          "wide"
+        ],
+        [
+          103,
+          2998,
+          "samestamp"
+        ],
+        [
+          104,
+          2997,
+          "young"
+        ],
+        [
+          105,
+          2996,
+          "old"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          3000,
+          "samestamp"
+        ],
+        [
+          202,
+          3000,
+          "young"
+        ],
+        [
+          203,
+          3000,
+          "old"
+        ],
+        [
+          204,
+          3000,
+          "big"
+        ],
+        [
+          205,
+          3000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `set` keeps two items as one when neither is ahead of the other.",
+    "First compare \"is a senior\". Compare ages only when both are seniors.",
+    "Finish with `stamp`, then `pnr`, so that only a passenger and itself are equal."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep a list and count, for one passenger, how many others stand ahead of him."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "An ordered set with a comparator that is a strict weak ordering; the position is walked from the front."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When does a `set` treat two items as the same?",
+    "back": "When the comparator says neither is ahead of the other. So end the comparator with a unique key."
+  },
+  "related": [
+    "cpp-post-office-parcel-window-order",
+    "cpp-hospital-ward-next-patient"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Railway ka waiting board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein `B pnr age stamp` (book), `C pnr` (cancel), `F` (sabse aage kaun) ya `P pnr` (passenger ki position) hota hai.",
+      "output_format": "`B` ke liye `yes` print karo, ya `no` agar wo `pnr` pehle se board par hai. `C` ke liye `yes`, ya `no` agar wo nahi hai. `F` ke liye sabse aage wala `pnr`, `P` ke liye `1` se gini hui position; koi na ho to `-1`.",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- `1 ≤ pnr ≤ 1000000000`\n- `1 ≤ age ≤ 120`\n- `1 ≤ stamp ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Har operation ek line print karta hai.",
+        "ties": "Baaki sab barabar ho to chhota `pnr` aage."
+      },
+      "hints": [
+        "`set` do items ko ek maan leta hai jab dono mein se koi doosre se aage na ho.",
+        "Pehle \"senior hai ya nahi\" compare karo. Age tabhi compare karo jab dono senior hon.",
+        "Ant mein `stamp`, phir `pnr`, taaki sirf passenger khud apne barabar ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "List rakho aur ek passenger ke liye gino ki kitne log usse aage hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ordered set jiska comparator strict weak ordering hai; position aage se chal kar gini jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Senior sabse aage hai. Passenger 11 aur 13 non-senior hain aur stamp same hai, isliye age kuch bhi ho, chhota pnr aage."
+            },
+            {
+              "explanation": "Passenger 9 ki age zyada hai, wo aage. Pnr 4 ki doosri booking mana ho jaati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`set` do items ko same kab maanta hai?",
+        "back": "Jab comparator kahe ki dono mein se koi aage nahi hai. Isliye comparator ko unique key par khatam karo."
+      }
+    }
+  }
+}

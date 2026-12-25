@@ -1,0 +1,523 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-railway-board-fields-no-copies",
+  "version": 1,
+  "title": "Read the station board without copying",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "string-view",
+      "string-parsing"
+    ],
+    "patterns": [
+      "non-owning-views",
+      "splitting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of splitting a line into views of it instead of new strings.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Algorithms, lambdas and modern C++",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` commands follow: `add text`, `show b k` or `same b k c m`. Here `b` and `c` are board numbers in the order of `add`, starting at 1, and `k`, `m` are field numbers starting at 1. `text` has no spaces.",
+  "output_format": "For `add` print the number of fields. For `show` print the field between `[` and `]`, or `missing` if the board has no field `k`. For `same` print `yes` if both fields exist and hold the same text, otherwise `no`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- length of each `text` is from `1` to `300` (`1 ≤` and `≤ 300`)\n- all `text` together has at most `200000` characters\n- `text` uses letters, digits, `_`, `|` and `-`\n- every `b` and `c` names a board already added\n- `1 ≤ k, m ≤ 400`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one command, and every command prints a line."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-loses-the-last-empty-field.cpp"
+      },
+      "expect": "WA",
+      "why": "The loop stops at the end of the line, so a line ending in the separator loses its empty last field."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-empty-view-from-nowhere.cpp"
+      },
+      "expect": "WA",
+      "why": "An all-padding part returns a default view that points at no character of the line."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-trims-one-mark-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Only one padding character is removed from each end."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nadd __12051_|Pune_Jn__||on_time\nshow 1 2\nshow 1 3\nadd Pune_Jn|x\nsame 1 2 2 1\n",
+          "expected": "4\n[Pune_Jn]\n[]\n2\nyes\n",
+          "explanation": "The first line has three separators, so four fields. Field 2 keeps its inner `_`, field 3 is empty, and field 2 of board 1 equals field 1 of board 2."
+        },
+        {
+          "input": "3\nadd a|b\nshow 1 3\nsame 1 1 1 2\n",
+          "expected": "2\nmissing\nno\n",
+          "explanation": "There is no third field, and `a` differs from `b`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nadd a\n",
+          "note": "one letter"
+        },
+        {
+          "input": "2\nadd _\nshow 1 1\n",
+          "note": "one padding mark"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd |||\nshow 1 1\nshow 1 4\nshow 1 5\n",
+          "note": "only separators"
+        },
+        {
+          "input": "3\nadd a|\nshow 1 400\nshow 1 2\n",
+          "note": "field number at the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd |x|\nshow 1 1\nshow 1 2\nshow 1 3\n",
+          "note": "separator at the start and end"
+        },
+        {
+          "input": "4\nadd ___|__|_\nshow 1 1\nshow 1 3\nsame 1 1 1 2\n",
+          "note": "all padding parts"
+        },
+        {
+          "input": "3\nadd ____a____|___b_c___\nshow 1 1\nshow 1 2\n",
+          "note": "heavy padding"
+        },
+        {
+          "input": "5\nadd first|one\nadd second\nadd third\nshow 1 2\nsame 1 1 3 1\n",
+          "note": "old board used after many adds"
+        },
+        {
+          "input": "3\nadd a\nsame 1 2 1 2\nsame 1 1 1 1\n",
+          "note": "missing fields are not equal"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nadd _-_|\nshow 1 2\n",
+          "note": "empty field printed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          10,
+          "pad"
+        ],
+        [
+          4,
+          8,
+          5,
+          "bars"
+        ],
+        [
+          5,
+          14,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          10,
+          9,
+          "ends"
+        ],
+        [
+          7,
+          15,
+          7,
+          "pad"
+        ],
+        [
+          8,
+          9,
+          15,
+          "long"
+        ],
+        [
+          9,
+          20,
+          10,
+          "mix"
+        ],
+        [
+          10,
+          6,
+          4,
+          "pad"
+        ],
+        [
+          11,
+          18,
+          8,
+          "bars"
+        ],
+        [
+          12,
+          12,
+          12,
+          "ends"
+        ],
+        [
+          13,
+          25,
+          10,
+          "mix"
+        ],
+        [
+          14,
+          11,
+          18,
+          "long"
+        ],
+        [
+          15,
+          16,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          13,
+          9,
+          "pad"
+        ],
+        [
+          17,
+          22,
+          14,
+          "mix"
+        ],
+        [
+          18,
+          7,
+          3,
+          "bars"
+        ],
+        [
+          19,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          20,
+          17,
+          11,
+          "ends"
+        ],
+        [
+          21,
+          19,
+          20,
+          "mix"
+        ],
+        [
+          22,
+          24,
+          5,
+          "pad"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          200,
+          "mix"
+        ],
+        [
+          32,
+          2000,
+          100,
+          "mix"
+        ],
+        [
+          33,
+          1500,
+          300,
+          "pad"
+        ],
+        [
+          34,
+          2000,
+          90,
+          "ends"
+        ],
+        [
+          35,
+          1000,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          2000,
+          300,
+          "bars"
+        ],
+        [
+          42,
+          2000,
+          300,
+          "long"
+        ],
+        [
+          43,
+          700,
+          300,
+          "ends"
+        ],
+        [
+          44,
+          2000,
+          300,
+          "pad"
+        ],
+        [
+          45,
+          800,
+          250,
+          "bars"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `string_view` is only a pointer and a length; `substr` on it copies no characters.",
+    "Look for the next `|` with `find`, and do not forget the part after the last `|`.",
+    "When a part is all `_`, return `s.substr(0, 0)`, not an empty `string_view{}`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(total length)",
+      "summary": "Build a new `string` for every field, one character at a time; each field then owns a copy."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(number of fields)",
+      "summary": "Cut the view with `find` and `substr`; only a pointer and a length are stored for each field."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a `string_view` own, and when is it safe to keep one?",
+    "back": "It owns nothing; it is a pointer and a length, safe only while the string it looks at lives and does not change."
+  },
+  "related": [
+    "cpp-post-office-three-kinds-counter",
+    "cpp-hostel-mess-sixty-day-register"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina copy kiye station board padho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` commands aati hain: `add text`, `show b k` ya `same b k c m`. Yahan `b` aur `c` `add` ke order wale board numbers hain, 1 se shuru, aur `k`, `m` field numbers hain, 1 se shuru. `text` mein spaces nahi hote.",
+      "output_format": "`add` par fields ki ginti print karo. `show` par field ko `[` aur `]` ke beech print karo, ya `missing` agar board mein field `k` nahi. `same` par `yes` print karo agar dono fields hain aur text ek jaisa hai, warna `no`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- har `text` ki length `1` se `300` tak hai (`1 ≤` aur `≤ 300`)\n- saare `text` milakar zyada se zyada `200000` characters ke hain\n- `text` mein letters, digits, `_`, `|` aur `-` hote hain\n- har `b` aur `c` pehle se add hua board hota hai\n- `1 ≤ k, m ≤ 400`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hoti hai, aur har command ek line print karti hai."
+      },
+      "hints": [
+        "`string_view` sirf ek pointer aur length hai; uspar `substr` koi character copy nahi karta.",
+        "Agla `|` `find` se dhoondo, aur aakhri `|` ke baad wala hissa mat bhoolo.",
+        "Jab poora hissa `_` ho, to `s.substr(0, 0)` lautaao, khaali `string_view{}` nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har field ke liye character jod kar naya `string` banao; har field ki apni copy ho jaati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "View ko `find` aur `substr` se kaato; har field ka sirf pointer aur length rakhi jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli line mein teen separators hain, to chaar fields. Field 2 andar ka `_` rakhti hai, field 3 khaali hai, aur board 1 ki field 2 board 2 ki field 1 ke barabar hai."
+            },
+            {
+              "explanation": "Teesri field hai hi nahi, aur `a` aur `b` alag hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`string_view` kiska maalik hai, aur use rakhna kab safe hai?",
+        "back": "Kisi ka nahi; wo pointer aur length hai, tabhi safe jab tak jis string ko dekhta hai wo zinda aur bina badle rahe."
+      }
+    }
+  }
+}

@@ -1,0 +1,493 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-library-book-life-states",
+  "version": 1,
+  "title": "The life of a library book",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "modern-cpp"
+    ],
+    "patterns": [
+      "enum-class",
+      "state-machine"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a state machine.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Algorithms, lambdas and modern C++",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `q` lines follow, each with a book number and an action word.",
+  "output_format": "For every line the new state of that book, or `refused`. Then one line with the number of books in each state, in the order `Shelf Lent Reserved Waiting Lost`.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ book ≤ n`\n- the action is one of the five words",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "book",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one action."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-reserved-goes-home.cpp"
+      },
+      "expect": "WA",
+      "why": "A reserved book that comes back goes to the shelf instead of the counter."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-lost-twice.cpp"
+      },
+      "expect": "WA",
+      "why": "A lost book can be reported lost again."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-to-break.cpp"
+      },
+      "expect": "WA",
+      "why": "A missing `break` lets `Lent` fall into the moves of `Reserved` and also of the cases below it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 5\n1 Lend\n1 Reserve\n1 Return\n2 Return\n1 Lend\n",
+          "expected": "Lent\nReserved\nWaiting\nrefused\nLent\n1 1 0 0 0\n",
+          "explanation": "Book 1 is lent, reserved, comes back to the counter and is lent again. Book 2 was never lent, so its return is refused. At the end one book is on the shelf and one is lent."
+        },
+        {
+          "input": "1 4\n1 Report\n1 Report\n1 Lend\n1 Find\n",
+          "expected": "Lost\nrefused\nrefused\nShelf\n1 0 0 0 0\n",
+          "explanation": "A lost book can only be found."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 Return\n",
+          "note": "one refused action"
+        },
+        {
+          "input": "1 1\n1 Lend\n",
+          "note": "one allowed action"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000 1\n1000 Reserve\n",
+          "note": "last book"
+        },
+        {
+          "input": "1 6\n1 Lend\n1 Reserve\n1 Return\n1 Report\n1 Find\n1 Report\n",
+          "note": "one book, every state once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\n1 Lend\n2 Return\n3 Reserve\n4 Report\n5 Find\n",
+          "note": "every action on the shelf"
+        },
+        {
+          "input": "1 6\n1 Lend\n1 Lend\n1 Find\n1 Reserve\n1 Reserve\n1 Lend\n",
+          "note": "every action on a lent book"
+        },
+        {
+          "input": "1 5\n1 Reserve\n1 Return\n1 Reserve\n1 Find\n1 Lend\n",
+          "note": "waiting book refuses return and reserve"
+        },
+        {
+          "input": "1 4\n1 Lend\n1 Return\n1 Return\n1 Lend\n",
+          "note": "lent book returns to the shelf"
+        },
+        {
+          "input": "2 6\n1 Reserve\n1 Report\n2 Lend\n2 Reserve\n2 Report\n2 Return\n",
+          "note": "waiting and reserved books get lost"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 6\n1 Return\n2 Find\n3 Return\n1 Find\n2 Return\n3 Find\n",
+          "note": "all refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          8,
+          "calm"
+        ],
+        [
+          3,
+          2,
+          10,
+          "wait"
+        ],
+        [
+          4,
+          2,
+          12,
+          "lost"
+        ],
+        [
+          5,
+          3,
+          9,
+          "mix"
+        ],
+        [
+          6,
+          1,
+          10,
+          "one"
+        ],
+        [
+          7,
+          3,
+          14,
+          "calm"
+        ],
+        [
+          8,
+          4,
+          12,
+          "wait"
+        ],
+        [
+          9,
+          2,
+          15,
+          "mix"
+        ],
+        [
+          10,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          11,
+          1,
+          12,
+          "wait"
+        ],
+        [
+          12,
+          3,
+          11,
+          "lost"
+        ],
+        [
+          13,
+          4,
+          16,
+          "calm"
+        ],
+        [
+          14,
+          2,
+          9,
+          "wait"
+        ],
+        [
+          15,
+          6,
+          18,
+          "mix"
+        ],
+        [
+          16,
+          1,
+          15,
+          "lost"
+        ],
+        [
+          17,
+          3,
+          20,
+          "wait"
+        ],
+        [
+          18,
+          7,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          2000,
+          "calm"
+        ],
+        [
+          23,
+          50,
+          2000,
+          "wait"
+        ],
+        [
+          24,
+          20,
+          2000,
+          "lost"
+        ],
+        [
+          25,
+          1000,
+          2000,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2000,
+          "calm"
+        ],
+        [
+          32,
+          1,
+          2000,
+          "wait"
+        ],
+        [
+          33,
+          1,
+          2000,
+          "lost"
+        ],
+        [
+          34,
+          3,
+          2000,
+          "mix"
+        ],
+        [
+          35,
+          1000,
+          2000,
+          "wait"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each row of the table is one case; everything not listed is refused.",
+    "Switch on the current state, and inside it check the action. Names are written as `State::Lent`.",
+    "`Report` is the same for four states: handle it once, before the `switch`, and remember that a `Lost` book cannot be reported again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(n)",
+      "summary": "Write one long `if` for every row of the table; it is right but each row repeats both checks."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(n)",
+      "summary": "Handle `Report` once, then `switch` on the state and allow only the listed actions."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `enum class` add over a plain `enum`?",
+    "back": "Its names live inside the type (`State::Lost`) and they do not turn into `int` by themselves; convert with `static_cast`."
+  },
+  "related": [
+    "cpp-shop-bill-or-no-bill",
+    "cpp-school-canteen-coupon-book"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library book ki zindagi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `q` lines hain, har ek mein book number aur action word.",
+      "output_format": "Har line ke liye us book ki nayi state, ya `refused`. Phir ek line mein har state ki books ki ginti, `Shelf Lent Reserved Waiting Lost` ke order mein.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ book ≤ n`\n- action paanch words mein se ek hota hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek action hamesha hota hai."
+      },
+      "hints": [
+        "Table ki har row ek case hai; jo listed nahi wo refused hai.",
+        "Abhi ki state par switch lagao, aur andar action check karo. Naam `State::Lent` jaise likhte hain.",
+        "`Report` chaar states mein same hai: use `switch` se pehle ek baar sambhalo, aur yaad rakho ki `Lost` book dobara report nahi hoti."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Table ki har row ke liye ek lamba `if` likho; sahi hai par har row dono checks dohraati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "`Report` ek baar sambhalo, phir state par `switch` karo aur sirf listed actions allow karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Book 1 udhaar jaati hai, reserve hoti hai, counter par lautti hai aur phir udhaar jaati hai. Book 2 kabhi gayi hi nahi, to uska return refused hai."
+            },
+            {
+              "explanation": "Khoi hui book sirf mil sakti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`enum class` saade `enum` se kya zyada deta hai?",
+        "back": "Uske naam type ke andar rehte hain (`State::Lost`) aur khud `int` nahi bante; `static_cast` se badlo."
+      }
+    }
+  }
+}
