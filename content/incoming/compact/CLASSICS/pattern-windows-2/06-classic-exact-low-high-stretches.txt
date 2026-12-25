@@ -1,0 +1,434 @@
+=== meta
+n: 6
+slug: classic-exact-low-high-stretches
+title: Stretches with the right slowest and fastest
+title_hg: Sahi sabse dheemi aur sabse tez wale hisse
+level: L3
+rating: 1900
+topics: two-pointers, sliding-window, arrays
+patterns: count-subarrays-with-fixed-bounds, last-position-tracking
+fn: countStretches
+related: classic-overlapping-wall-strokes, classic-paint-tins-common-level
+origin: Our own story of speed readings on a railway line, with our own numbers and tests; the classic idea is counting subarrays whose minimum and maximum equal two given bounds.
+=== statement.en
+A railway engineer records the speed of a train once every kilometre. The readings are `a[0], a[1], ..., a[n-1]`. A **stretch** is one or more readings that stand next to each other.
+
+The engineer is testing the line. A stretch passes the test only when its **slowest** reading is exactly `lo` **and** its **fastest** reading is exactly `hi`.
+
+**Count the stretches that pass the test.** Two stretches are different if they start or end at different places, even when their readings look the same.
+
+Write the function `countStretches(a, lo, hi)` (in Python and C: `count_stretches`) that returns the number.
+=== statement.hg
+Ek railway engineer train ki speed har kilometre par ek baar note karta hai. Readings `a[0], a[1], ..., a[n-1]` hain. **Stretch** matlab ek ya zyada readings jo ek doosre ke paas lagataar khadi hain.
+
+Engineer line ko test kar raha hai. Koi stretch test tabhi paas karta hai jab uski **sabse dheemi** reading theek `lo` ho **aur** **sabse tez** reading theek `hi` ho.
+
+**Test paas karne wale stretches gino.** Do stretches alag hain agar wo alag jagah shuru ya khatam hote hain, chahe unki readings ek jaisi dikhein.
+
+Function `countStretches(a, lo, hi)` likho (Python aur C me: `count_stretches`) jo ye ginti lautaye.
+=== input.en
+The first line has three integers `n`, `lo` and `hi`. The second line has `n` integers, the readings `a[i]`.
+=== input.hg
+Pehli line me teen integers `n`, `lo` aur `hi` hain. Doosri line me `n` integers hain, readings `a[i]`.
+=== output.en
+Print one integer: the number of stretches that pass the test.
+=== output.hg
+Ek integer print karo: test paas karne wale stretches ki ginti.
+=== constraints
+- `1 ≤ n ≤ 10^5`
+- `1 ≤ lo ≤ hi ≤ 10^9`
+- `1 ≤ a[i] ≤ 10^9`
+=== vars
+n int 1 1e5
+lo int 1 1e9
+hi int 1 1e9
+a int 1 1e9
+=== rules.en
+output_when_empty: If no stretch passes, print 0. When lo equals hi, only stretches made of that one value pass.
+=== rules.hg
+output_when_empty: Koi stretch paas na ho to 0 print karo. Jab lo aur hi barabar hon, to sirf usi ek value wale stretches paas hote hain.
+=== hints.en
+- Some readings can never be inside a passing stretch. Which ones? They cut the line into parts.
+- Fix the right end of a stretch. Where may its left end be, so that both `lo` and `hi` are inside?
+- Keep three positions: the last bad reading, the last `lo` and the last `hi`. The left ends form one range.
+=== hints.hg
+- Kuch readings kisi paas hone wale stretch me aa hi nahi sakti. Kaunsi? Wo line ko hisson me kaat deti hain.
+- Stretch ka daayan sira fix karo. Baayan sira kahan ho sakta hai taaki `lo` aur `hi` dono andar hon?
+- Teen positions rakho: aakhri kharab reading, aakhri `lo` aur aakhri `hi`. Baayen sire ek range banate hain.
+=== brute
+time: O(n²)
+space: O(1) extra
+en: Start at every reading, grow the stretch to the right and keep its smallest and largest value.
+hg: Har reading se shuru karo, stretch ko daayen badhao aur uski sabse chhoti aur sabse badi value rakho.
+code:
+def main():
+    data = sys.stdin.read().split()
+    n, lo, hi = int(data[0]), int(data[1]), int(data[2])
+    a = [int(v) for v in data[3:3 + n]]
+    total = 0
+    for left in range(n):
+        small = big = a[left]
+        for right in range(left, n):
+            v = a[right]
+            if v < small:
+                small = v
+            if v > big:
+                big = v
+            if small == lo and big == hi:
+                total += 1
+    print(total)
+
+
+main()
+=== optimal
+time: O(n)
+space: O(1)
+en: For each right end, the left end must be after the last bad value and not after the earlier of the last lo and last hi. An interviewer may next allow a range of bounds.
+hg: Har daayen sire ke liye baayan sira aakhri kharab value ke baad aur aakhri lo aur aakhri hi me se pehle wale tak ho. Interviewer aage bounds ki range de sakta hai.
+=== py
+def count_stretches(a, lo, hi):
+    # Return the number of stretches with smallest lo and largest hi.
+    #> # TODO: your code here ~ return 0
+    bad = -1
+    at_lo = -1
+    at_hi = -1
+    total = 0
+    for i, v in enumerate(a):
+        if v < lo or v > hi:
+            bad = i
+        if v == lo:
+            at_lo = i
+        if v == hi:
+            at_hi = i
+        ways = max(0, min(at_lo, at_hi) - bad)
+        total += ways  # viz: end
+    return total
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    n, lo, hi = int(data[0]), int(data[1]), int(data[2])
+    a = [int(v) for v in data[3:3 + n]]
+    print(count_stretches(a, lo, hi))
+    #<
+
+
+main()
+=== cpp
+// Return the number of stretches with smallest lo and largest hi.
+long long countStretches(const vector<int>& a, int lo, int hi) {
+    //> // TODO: your code here ~ return 0;
+    int bad = -1, atLo = -1, atHi = -1;
+    long long total = 0;
+    for (int i = 0; i < (int)a.size(); i++) {
+        if (a[i] < lo || a[i] > hi) bad = i;
+        if (a[i] == lo) atLo = i;
+        if (a[i] == hi) atHi = i;
+        int ways = std::max(0, std::min(atLo, atHi) - bad);
+        total += ways;  // viz: end
+    }
+    return total;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int n, lo, hi;
+    cin >> n >> lo >> hi;
+    vector<int> a(n);
+    for (int& v : a) cin >> v;
+    cout << countStretches(a, lo, hi) << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    // Return the number of stretches with smallest lo and largest hi.
+    static long countStretches(int[] a, int lo, int hi) {
+        //> // TODO: your code here ~ return 0;
+        int bad = -1, atLo = -1, atHi = -1;
+        long total = 0;
+        for (int i = 0; i < a.length; i++) {
+            if (a[i] < lo || a[i] > hi) bad = i;
+            if (a[i] == lo) atLo = i;
+            if (a[i] == hi) atHi = i;
+            int ways = Math.max(0, Math.min(atLo, atHi) - bad);
+            total += ways;  // viz: end
+        }
+        return total;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int n = in.nextInt();
+        int lo = in.nextInt();
+        int hi = in.nextInt();
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextInt();
+        System.out.println(countStretches(a, lo, hi));
+        //<
+    }
+}
+=== c
+/* Returns the number of stretches with smallest lo and largest hi. */
+long long count_stretches(const int* a, int n, int lo, int hi) {
+    //> /* TODO: your code here */ ~ return 0;
+    int bad = -1, at_lo = -1, at_hi = -1;
+    long long total = 0;
+    for (int i = 0; i < n; i++) {
+        if (a[i] < lo || a[i] > hi) bad = i;
+        if (a[i] == lo) at_lo = i;
+        if (a[i] == hi) at_hi = i;
+        int first = at_lo < at_hi ? at_lo : at_hi;
+        if (first > bad) total += first - bad;
+    }
+    return total;
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    int n, lo, hi;
+    if (scanf("%d %d %d", &n, &lo, &hi) != 3) return 0;
+    int* a = (int*)malloc(n * sizeof(int));
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    printf("%lld\n", count_stretches(a, n, lo, hi));
+    free(a);
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+// Return the number of stretches with smallest lo and largest hi.
+function countStretches(a, lo, hi) {
+  //> // TODO: your code here ~ return 0;
+  let bad = -1;
+  let atLo = -1;
+  let atHi = -1;
+  let total = 0;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] < lo || a[i] > hi) bad = i;
+    if (a[i] === lo) atLo = i;
+    if (a[i] === hi) atHi = i;
+    total += Math.max(0, Math.min(atLo, atHi) - bad);
+  }
+  return total;
+  //<
+}
+
+//> // read the input, solve, print
+const n = data[0];
+console.log(String(countStretches(data.slice(3, 3 + n), data[1], data[2])));
+//<
+=== wrong count-in-32-bits cpp WA
+why: Keeps the total in an int, but there can be about five billion passing stretches.
+<<<
+    long long total = 0;
+---
+    int total = 0;
+>>>
+=== wrong small-values-not-bad py WA
+why: Treats only readings above hi as bad, so a reading below lo stays inside a stretch.
+<<<
+        if v < lo or v > hi:
+---
+        if v > hi:
+>>>
+=== wrong one-role-per-reading cpp WA
+why: Uses else-if for lo and hi, so a reading cannot be both when lo equals hi.
+<<<
+        if (a[i] == hi) atHi = i;
+---
+        else if (a[i] == hi) atHi = i;
+>>>
+=== wrong grow-every-stretch py TLE
+why: Grows a stretch from every start, about five billion steps at the largest size.
+from: brute
+=== gen
+n, kind = A[1], A[2]
+top = 10**9
+if kind == "all":
+    v = rng.randint(1, top)
+    lo, hi = v, v
+    a = [v] * n
+elif kind == "same":
+    lo = hi = 3
+    a = [rng.choice([2, 3, 3, 3, 4]) for _ in range(n)]
+elif kind == "ends":
+    lo, hi = 2, 5
+    a = [rng.choice([2, 5]) for _ in range(n)]
+elif kind == "low":
+    lo, hi = 5, 8
+    a = [rng.choice([1, 5, 6, 8]) for _ in range(n)]
+elif kind == "high":
+    lo, hi = 3, 6
+    a = [rng.choice([3, 4, 6, 9]) for _ in range(n)]
+elif kind == "none":
+    lo, hi = 2, 7
+    a = [rng.choice([2, 3, 4]) for _ in range(n)]
+elif kind == "far":
+    lo, hi = 1, top
+    a = [rng.randint(2, top - 1) for _ in range(n)]
+    a[0] = 1
+    a[-1] = top
+elif kind == "rare":
+    lo, hi = 10, 20
+    a = arr(n, 10, 20)
+elif kind == "wide":
+    lo, hi = 1, top
+    a = [rng.choice([1, top, top - 1, 2]) for _ in range(n)]
+else:
+    lo, hi = sorted([rng.randint(1, 6), rng.randint(1, 6)])
+    a = arr(n, 1, 6)
+print(n, lo, hi)
+print(*a)
+=== valid
+n, lo, hi = ints(3, 1, 10**9)
+need(n <= 10**5, "n is at most 100000")
+need(lo <= hi, "lo must not be larger than hi")
+ints(n, 1, 10**9)
+=== dry
+watch: a, i, lo, hi, bad, at_lo, at_hi, ways, total
+vars: lo, hi, bad, at_lo, at_hi, ways, total
+array: a | speed readings
+step: end | a @ i | The stretch ends at index {i}. Last lo is at {at_lo}, last hi at {at_hi}, last bad at {bad}: {ways} starts work, total {total}. | Stretch index {i} par khatam. Aakhri lo {at_lo} par, hi {at_hi} par, kharab {bad} par: {ways} shuruaat chalti hain, total {total}.
+end_en: Printed {join($out)}: the sum of the good starts over all right ends.
+end_hg: Print hua {join($out)}: saare daayen siron ki sahi shuruaaton ka jod.
+alt_en: The first sample with lo 1 and hi 5. For each right end, the good left ends are counted from the last positions of 1 and 5, and added up.
+alt_hg: Pehla sample, lo 1 aur hi 5. Har daayen sire ke liye 1 aur 5 ki aakhri positions se sahi baayen sire gin kar jodte hain.
+=== sample
+6 1 5
+3 1 5 2 1 5
+->
+12
+en: The stretches ending at index 2 to 5 have 2, 2, 3 and 5 good starts. Earlier ends have none, so the total is 12.
+hg: Index 2 se 5 par khatam hone wale stretches ki 2, 2, 3 aur 5 sahi shuruaat hain. Pehle wale siron ki koi nahi, to total 12 hai.
+=== sample
+5 2 4
+2 7 2 4 2
+->
+3
+en: The reading 7 is above 4, so no stretch may contain it. In the part 2 4 2 the passing stretches are 2 4, 4 2 and 2 4 2.
+hg: Reading 7, 4 se badi hai, to koi stretch use nahi le sakta. Hisse 2 4 2 me paas hone wale stretches 2 4, 4 2 aur 2 4 2 hain.
+=== tests minimal
+# one reading that passes
+1 5 5
+5
+---
+# one reading that does not pass
+1 2 3
+2
+=== tests boundary
+# the largest values
+2 1 1000000000
+1 1000000000
+---
+# lo equals hi with repeats
+4 7 7
+7 7 7 7
+=== tests edge
+# hi never appears
+4 1 9
+1 2 3 1
+---
+# a value below lo splits the line
+5 2 5
+2 5 1 5 2
+---
+# lo equals hi between other values
+7 3 3
+3 3 4 3 2 3 3
+---
+# both bounds appear only at the two ends
+6 1 9
+1 4 4 4 4 9
+---
+# every reading is out of range
+4 5 6
+1 9 1 9
+=== tests output_edge
+# no stretch passes
+5 4 4
+1 2 3 5 6
+=== args random_small
+1 1 random
+2 2 random
+3 3 random
+4 4 random
+5 6 random
+6 8 random
+7 10 all
+8 12 same
+9 9 ends
+10 14 low
+11 11 high
+12 10 none
+13 15 far
+14 25 rare
+15 30 wide
+16 20 same
+17 30 low
+18 30 high
+19 40 random
+20 50 ends
+21 60 rare
+22 13 random
+23 7 same
+24 17 wide
+=== args random_large nobrute
+41 100000 random
+42 100000 rare
+43 100000 low
+44 100000 high
+45 100000 ends
+46 100000 wide
+47 90000 same
+=== args anti nobrute
+31 100000 all
+32 100000 ends
+33 100000 wide
+34 100000 far
+35 100000 none
+36 99999 all
+37 100000 same
+=== card.en
+front: How do you count subarrays whose minimum is lo and maximum is hi in one pass?
+back: Track the last index of a value outside [lo, hi], of lo and of hi. For each right end add max(0, min(lastLo, lastHi) - lastBad). O(n) time, O(1) space.
+=== card.hg
+front: Jin subarrays ka minimum lo aur maximum hi ho, unhe ek pass me kaise ginoge?
+back: [lo, hi] se bahar wali value, lo aur hi ke aakhri index rakho. Har daayen sire par max(0, min(lastLo, lastHi) - lastBad) jodo. Time O(n), space O(1).
+=== editorial.en
+task: Count the stretches whose slowest reading is exactly lo and whose fastest is exactly hi.
+sample: With lo 1 and hi 5, the right ends at indexes 2 to 5 give 2, 2, 3 and 5 good starts, which add up to 12.
+points: - A stretch is a run of neighbouring readings.
+- It must contain `lo` and `hi`, and nothing outside that range.
+- Equal readings at different places make different stretches.
+note: With 100000 equal readings the answer is about 5 billion, so use a 64-bit total.
+example: a short line with one reading that is too slow
+walk: Take readings 4, 1, 2, 6, 2 with lo 2 and hi 6. The reading 1 at index 1 is bad. At index 3 the last 2 is at index 2 and the last 6 at index 3, so the starts are index 2 only: 1 way. At index 4 the last 2 is 4 and the last 6 is 3, so the starts are 2 and 3: 2 ways. The total is 3.
+why: A bad reading sits before both bounds, so it limits how far left a start may go.
+brute: Start at every index and extend to the right while tracking the smallest and largest value. That is about 5 billion steps for 100000 readings.
+optimal: Look at all stretches that end at index `i`. A start is good when the stretch has no reading outside the range, so it is after the last bad index. It must also contain a `lo` and a `hi`, so it is at or before the earlier of their last positions. The good starts are one range, of size `max(0, min(atLo, atHi) - bad)`. Add it for every `i`.
+mistake: forgetting that a reading below `lo` is bad too, or using else-if so one value cannot be both bounds.
+last: Fix the right end, and three remembered positions tell you every good left end.
+=== editorial.hg
+task: Wo stretches gino jinki sabse dheemi reading theek lo aur sabse tez theek hi ho.
+sample: lo 1 aur hi 5 ke saath, index 2 se 5 wale daayen sire 2, 2, 3 aur 5 sahi shuruaat dete hain, jinka jod 12 hai.
+points: - Stretch paas-paas ki lagataar readings hain.
+- Usme `lo` aur `hi` hone chahiye, aur range se bahar kuch nahi.
+- Alag jagah ki ek jaisi readings alag stretches banati hain.
+note: 100000 barabar readings me jawab karib 5 billion hota hai, to total 64-bit rakho.
+example: ek chhoti line jisme ek reading bahut dheemi hai
+walk: Readings 4, 1, 2, 6, 2 lo, lo 2 aur hi 6 ke saath. Index 1 wali reading 1 kharab hai. Index 3 par aakhri 2 index 2 par aur aakhri 6 index 3 par hai, to shuruaat sirf index 2 hai: 1 tareeka. Index 4 par aakhri 2 index 4 par aur aakhri 6 index 3 par hai, to shuruaat 2 aur 3 hain: 2 tareeke. Total 3 hai.
+why: Ek kharab reading dono bounds se pehle baithi hai, to wo had lagati hai ki shuruaat kitni baayen ja sakti hai.
+brute: Har index se shuru karo aur daayen badhte hue sabse chhoti aur badi value rakho. 100000 readings ke liye ye karib 5 billion steps hain.
+optimal: Index `i` par khatam hone wale saare stretches dekho. Shuruaat sahi tab hai jab andar range se bahar koi reading na ho, yaani wo aakhri kharab index ke baad ho. Usme ek `lo` aur ek `hi` bhi chahiye, to wo un dono ki aakhri positions me se pehle wali tak ho. Sahi shuruaatein ek range hain, size `max(0, min(atLo, atHi) - bad)`. Har `i` ke liye ise jodo.
+mistake: bhool jaana ki `lo` se chhoti reading bhi kharab hai, ya else-if lagana jisse ek value dono bounds na ban sake.
+last: Daayan sira fix karo, aur yaad rakhi teen positions har sahi baayan sira bata deti hain.

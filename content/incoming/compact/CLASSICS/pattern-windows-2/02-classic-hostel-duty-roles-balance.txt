@@ -1,0 +1,434 @@
+=== meta
+n: 2
+slug: classic-hostel-duty-roles-balance
+title: Fair practice roles for the hostel week
+title_hg: Hostel ke hafte ke barabar practice roles
+level: L2
+rating: 1500
+topics: strings, sliding-window
+patterns: sliding-window, frequency-count
+fn: shortestRewrite
+related: classic-net-queue-alternate-hands, classic-three-phase-run-split
+origin: Our own story of a hostel practice roster with four roles, with our own letters and tests; the shortest window to rewrite so that four letters appear equally often is a classic interview idea.
+=== statement.en
+The hostel captain wrote a practice roster as a string `roster`, one letter per slot. There are four roles: `B` (batting), `P` (pace bowling), `S` (spin bowling) and `F` (fielding). The length of the roster is a multiple of 4.
+
+The roster is **fair** when each of the four letters appears exactly `length / 4` times.
+
+The captain may pick **one unbroken block** of slots and rewrite every letter in it with any roles he likes. Slots outside the block stay as they are.
+
+**Find the length of the shortest block that can make the roster fair.** If the roster is already fair, the answer is `0`.
+
+Write the function `shortestRewrite(roster)` (in Python and C: `shortest_rewrite`) that returns this length.
+=== statement.hg
+Hostel ke captain ne practice roster ek string `roster` me likha hai, har slot par ek letter. Chaar roles hain: `B` (batting), `P` (pace bowling), `S` (spin bowling) aur `F` (fielding). Roster ki length 4 ka multiple hai.
+
+Roster **fair** tab hai jab chaaron letters me se har ek theek `length / 4` baar aaye.
+
+Captain slots ka **ek lagataar block** chun sakta hai aur usme har letter ko apni marzi ke roles se dobara likh sakta hai. Block ke bahar ke slots waise hi rehte hain.
+
+**Sabse chhote block ki length batao jisse roster fair ban sake.** Agar roster pehle se fair hai, to jawab `0` hai.
+
+Function `shortestRewrite(roster)` likho (Python aur C me: `shortest_rewrite`) jo ye length lautaye.
+=== input.en
+One line with the string `roster`, made of the letters `B`, `P`, `S` and `F`.
+=== input.hg
+Ek line me string `roster`, jo `B`, `P`, `S` aur `F` letters se bani hai.
+=== output.en
+Print one integer: the length of the shortest block.
+=== output.hg
+Ek integer print karo: sabse chhote block ki length.
+=== constraints
+- `4 ≤ |roster| ≤ 10^5`
+- `|roster| % 4 = 0`
+- `roster[i] ∈ {B, P, S, F}`
+=== vars
+roster string 4 1e5
+=== rules.en
+output_when_empty: If every letter already appears the right number of times, print 0.
+=== rules.hg
+output_when_empty: Agar har letter pehle se sahi baar aata hai, to 0 print karo.
+=== hints.en
+- Look at the letters that stay outside the block. Which condition must their counts meet?
+- A block works exactly when no letter appears more than length/4 times outside it, because the block can then fill every gap.
+- Move the right end forward, taking letters out of the outside counts. While the condition holds, record the length and move the left end forward.
+=== hints.hg
+- Un letters ko dekho jo block ke bahar rehte hain. Unki counts ko kaunsi shart maan-ni chahiye?
+- Block tabhi kaam karta hai jab bahar koi letter length/4 se zyada na ho, kyunki tab block har kami bhar sakta hai.
+- Right end ko aage badhao aur letters ko bahar ki counts se ghatao. Jab tak shart sach hai, length note karo aur left end aage badhao.
+=== brute
+time: O(n²)
+space: O(n)
+en: From every start, grow the block one slot at a time until the letters outside are within the limit.
+hg: Har start se block ko ek-ek slot badhao jab tak bahar ke letters limit ke andar na aa jayein.
+code:
+def main():
+    roster = sys.stdin.read().split()[0]
+    n = len(roster)
+    limit = n // 4
+    total = [roster.count(c) for c in "BPSF"]
+    if max(total) <= limit:
+        print(0)
+        return
+    best = n
+    for start in range(n):
+        out = list(total)
+        for end in range(start, n):
+            out["BPSF".index(roster[end])] -= 1
+            if max(out) <= limit:
+                best = min(best, end - start + 1)
+                break
+    print(best)
+
+
+main()
+=== optimal
+time: O(n)
+space: O(1)
+en: Keep the counts of the letters outside a sliding window and shrink the window while they are all within length/4.
+hg: Khisakti window ke bahar ke letters ki counts rakho, aur jab tak sab length/4 ke andar hain window chhoti karo.
+=== py
+def shortest_rewrite(roster):
+    # roster has letters B, P, S, F. Return the length of the shortest block.
+    #> # TODO: your code here ~ return 0
+    n = len(roster)
+    limit = n // 4
+    out = {c: roster.count(c) for c in "BPSF"}
+    if max(out.values()) <= limit:
+        return 0
+    best = n
+    left = 0
+    for right in range(n):
+        out[roster[right]] -= 1  # viz: take
+        while max(out.values()) <= limit:
+            best = min(best, right - left + 1)
+            out[roster[left]] += 1  # viz: give
+            left += 1
+    return best
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    roster = sys.stdin.read().split()[0]
+    print(shortest_rewrite(roster))
+    #<
+
+
+main()
+=== cpp
+// roster has letters B, P, S, F. Return the length of the shortest block.
+int shortestRewrite(const string& roster) {
+    //> // TODO: your code here ~ return 0;
+    int n = roster.size(), limit = n / 4;
+    int out[128] = {0};
+    for (char c : roster) out[(int)c]++;
+    auto fits = [&]() {
+        return out['B'] <= limit && out['P'] <= limit && out['S'] <= limit && out['F'] <= limit;
+    };
+    if (fits()) return 0;
+    int best = n, left = 0;
+    for (int right = 0; right < n; right++) {
+        out[(int)roster[right]]--;  // viz: take
+        while (fits()) {
+            best = std::min(best, right - left + 1);
+            out[(int)roster[left]]++;  // viz: give
+            left++;
+        }
+    }
+    return best;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    string roster;
+    cin >> roster;
+    cout << shortestRewrite(roster) << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    static boolean fits(int[] out, int limit) {
+        return out['B'] <= limit && out['P'] <= limit && out['S'] <= limit && out['F'] <= limit;
+    }
+
+    // roster has letters B, P, S, F. Return the length of the shortest block.
+    static int shortestRewrite(String roster) {
+        //> // TODO: your code here ~ return 0;
+        int n = roster.length(), limit = n / 4;
+        int[] out = new int[128];
+        for (int i = 0; i < n; i++) out[roster.charAt(i)]++;
+        if (fits(out, limit)) return 0;
+        int best = n, left = 0;
+        for (int right = 0; right < n; right++) {
+            out[roster.charAt(right)]--;  // viz: take
+            while (fits(out, limit)) {
+                best = Math.min(best, right - left + 1);
+                out[roster.charAt(left)]++;  // viz: give
+                left++;
+            }
+        }
+        return best;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        String roster = in.next();
+        System.out.println(shortestRewrite(roster));
+        //<
+    }
+}
+=== c
+static int fits(const int* out, int limit) {
+    return out['B'] <= limit && out['P'] <= limit && out['S'] <= limit && out['F'] <= limit;
+}
+
+/* roster has letters B, P, S, F. Return the length of the shortest block. */
+int shortest_rewrite(const char* roster) {
+    //> /* TODO: your code here */ ~ return 0;
+    int n = (int)strlen(roster), limit = n / 4;
+    int out[128] = {0};
+    for (int i = 0; i < n; i++) out[(int)roster[i]]++;
+    if (fits(out, limit)) return 0;
+    int best = n, left = 0;
+    for (int right = 0; right < n; right++) {
+        out[(int)roster[right]]--;
+        while (fits(out, limit)) {
+            if (right - left + 1 < best) best = right - left + 1;
+            out[(int)roster[left]]++;
+            left++;
+        }
+    }
+    return best;
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    static char roster[100005];
+    if (scanf("%100000s", roster) != 1) return 0;
+    printf("%d\n", shortest_rewrite(roster));
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
+
+// roster has letters B, P, S, F. Return the length of the shortest block.
+function shortestRewrite(roster) {
+  //> // TODO: your code here ~ return 0;
+  const n = roster.length;
+  const limit = n / 4;
+  const out = { B: 0, P: 0, S: 0, F: 0 };
+  for (const c of roster) out[c]++;
+  const fits = () => out.B <= limit && out.P <= limit && out.S <= limit && out.F <= limit;
+  if (fits()) return 0;
+  let best = n;
+  let left = 0;
+  for (let right = 0; right < n; right++) {
+    out[roster[right]]--;
+    while (fits()) {
+      best = Math.min(best, right - left + 1);
+      out[roster[left]]++;
+      left++;
+    }
+  }
+  return best;
+  //<
+}
+
+//> // read the input, solve, print
+console.log(shortestRewrite(data[0]));
+//<
+=== wrong common-letter-only py WA
+why: Looks only at the most frequent letter and ignores a second letter that is also too frequent.
+def main():
+    s = sys.stdin.read().split()[0]
+    n = len(s)
+    limit = n // 4
+    c = max("BPSF", key=s.count)
+    need = s.count(c) - limit
+    if need <= 0:
+        print(0)
+        return
+    at = [i for i, x in enumerate(s) if x == c]
+    print(min(at[i + need - 1] - at[i] + 1 for i in range(len(at) - need + 1)))
+
+
+main()
+=== wrong shrinks-once py WA
+why: Shrinks the window by only one step each time, so it keeps windows that are too long.
+<<<
+        while max(out.values()) <= limit:
+---
+        if max(out.values()) <= limit:
+>>>
+=== wrong grow-from-every-start py TLE
+why: Starts again from every slot, which is billions of steps when the block is long.
+from: brute
+=== gen
+n, kind = A[1], A[2]
+q = n // 4
+if kind == "random":
+    s = [rng.choice("BPSF") for _ in range(n)]
+elif kind == "two":
+    a, b = rng.sample("BPSF", 2)
+    s = [rng.choice((a, b)) for _ in range(n)]
+elif kind == "same":
+    s = [rng.choice("BPSF")] * n
+elif kind == "fair":
+    s = list("BPSF" * q)
+    rng.shuffle(s)
+elif kind == "blocks":
+    order = rng.sample("BPSF", 4)
+    s = list("".join(c * q for c in order))
+    for _ in range(max(1, n // 10)):
+        s[rng.randrange(n)] = order[0]
+elif kind == "ends":
+    a, b = rng.sample("BPSF", 2)
+    s = [a] * (n // 2) + [b] * (n - n // 2)
+elif kind == "spread":
+    a, b = rng.sample("BPSF", 2)
+    s = [a, b] * (n // 2)
+elif kind == "near":
+    s = list("BPSF" * q)
+    rng.shuffle(s)
+    s[rng.randrange(n)] = rng.choice("BPSF")
+    s[rng.randrange(n)] = rng.choice("BPSF")
+else:
+    a, b = rng.sample("BPSF", 2)
+    k = 3 * n // 5
+    s = [a] * k + [rng.choice("BPSF") for _ in range(n - k - q)] + [b] * q
+print("".join(s))
+=== valid
+s = line().strip()
+need(4 <= len(s) <= 10**5, "length out of range")
+need(len(s) % 4 == 0, "length must be a multiple of 4")
+need(set(s) <= set("BPSF"), "only B P S F")
+=== dry
+watch: roster, out, limit, left, right, best
+vars: left, right, best
+array: roster | roster, one letter per slot
+step: take | roster @ right | Slot {right} enters the block, so {roster[right]} leaves the outside counts. Left end is {left}. | Slot {right} block me aata hai, to {roster[right]} bahar ki counts se hat jaata hai. Left end {left} hai.
+step: give | roster @ left | The counts outside fit, so best is {best}. Slot {left} goes back outside. | Bahar ki counts limit me hain, to best {best} hai. Slot {left} wapas bahar jaata hai.
+end_en: Printed {join($out)}: the shortest block has three slots.
+end_hg: Print hua {join($out)}: sabse chhota block teen slots ka hai.
+alt_en: A window moves over the roster BPBSBFBF. The shortest block that leaves no letter too frequent outside has length 3.
+alt_hg: Ek window roster BPBSBFBF par chalti hai. Sabse chhota block jisme bahar koi letter zyada na ho, length 3 ka hai.
+=== sample
+BPBSBFBF
+->
+3
+en: Each role needs 2 slots, and B has 4. The block must hold 2 of the B slots. The B slots are two apart, so the block has length 3.
+hg: Har role ko 2 slots chahiye, aur B ke 4 hain. Block me 2 B hone chahiye. B slots do-do ki doori par hain, to block 3 lamba hai.
+=== sample
+BPSFSPFB
+->
+0
+en: Each letter already appears twice, so nothing needs rewriting.
+hg: Har letter pehle se do baar aata hai, to kuch dobara likhne ki zarurat nahi.
+=== tests minimal
+# smallest fair roster
+BPSF
+---
+# smallest roster, all one letter
+BBBB
+=== tests boundary
+# one letter short and one extra
+BBSF
+---
+# two letters twice each
+PPFF
+=== tests edge
+# two letters too many, far apart
+BBPPBSFB
+---
+# block at the start
+SSSSBPFB
+---
+# block at the end
+BPSFFFFF
+---
+# two surplus letters need one wide block
+BBSPSPFF
+---
+# all one letter, twelve slots
+FFFFFFFFFFFF
+=== tests output_edge
+# the longest block for twelve slots
+SSSSSSSSSSSS
+=== args random_small
+1 4 random
+2 4 two
+3 8 random
+4 8 two
+5 8 same
+6 8 near
+7 12 random
+8 12 blocks
+9 12 ends
+10 12 spread
+11 16 random
+12 16 two
+13 16 near
+14 16 long
+15 20 random
+16 20 blocks
+17 20 fair
+18 24 long
+19 24 near
+20 28 two
+21 32 random
+=== args random_large nobrute
+101 100000 random
+102 100000 two
+103 100000 blocks
+104 99996 near
+105 100000 fair
+=== args anti nobrute
+201 100000 same
+202 100000 ends
+203 100000 long
+204 99996 same
+205 99996 long
+206 100000 spread
+=== card.en
+front: Rewrite one substring so four letters appear equally often. How do you find the shortest one?
+back: A window works exactly when every letter count outside it is at most n/4. Slide the right end, and shrink from the left while this holds. O(n).
+=== card.hg
+front: Ek substring dobara likhkar chaaron letters barabar karne hain. Sabse chhoti kaise dhoondoge?
+back: Window tabhi kaam karti hai jab uske bahar har letter ki count n/4 se zyada na ho. Right end badhao aur shart sach ho to left se chhota karo. O(n).
+=== editorial.en
+task: Find the shortest block to rewrite so that each of four letters appears length/4 times.
+sample: In the first sample B appears 4 times and may appear only 2 times outside the block. Two B slots are two apart, so the block has 3 slots.
+points: - The block is one unbroken part of the string.
+- Inside the block you may write anything.
+- A block of length 0 is enough when the roster is already fair.
+note: You never need to decide which letters to write. Only the letters outside matter.
+example: two letters are too frequent
+walk: Take BBSPSPFF, where the limit is 2. B, S, P and F all appear twice, so it is already fair and the answer is 0. Now take BBBPSSFF. B appears 3 times, P once, S twice and F twice. A block of one B is enough, since it can be rewritten as P.
+why: It shows that the block only has to remove the extra letters. The missing letters are written inside it.
+brute: From every start, grow the block until the outside counts fit. When all letters are the same this is billions of steps.
+optimal: A block is good exactly when each letter appears at most `length / 4` times outside it. The empty places inside can then take the missing letters, because the total is right. Keep the outside counts. Move the right end, which removes a letter from outside. While the counts fit, record the block length and move the left end, which puts a letter back outside. Each end moves at most n times.
+mistake: looking only at the most frequent letter. Two letters can be too frequent at once.
+last: Do not ask what to write inside the window, ask what is left outside it.
+=== editorial.hg
+task: Sabse chhota block batao jise dobara likhne par chaaron letters length/4 baar aayein.
+sample: Pehle sample me B 4 baar aata hai aur block ke bahar sirf 2 baar reh sakta hai. Do B slots do ki doori par hain, to block 3 slots ka hai.
+points: - Block string ka ek lagataar hissa hai.
+- Block ke andar kuch bhi likh sakte ho.
+- Roster pehle se fair ho to length 0 ka block kaafi hai.
+note: Kaunse letters likhne hain ye tay karne ki zarurat nahi. Sirf bahar wale letters matter karte hain.
+example: do letters zyada hain
+walk: BBSPSPFF lo, jisme limit 2 hai. B, S, P aur F sab do baar aate hain, to ye pehle se fair hai aur jawab 0 hai. Ab BBBPSSFF lo. B 3 baar, P ek baar, S do baar aur F do baar aata hai. Ek B ka block kaafi hai, kyunki use P likha ja sakta hai.
+why: Isse dikhta hai ki block ko sirf extra letters hatane hote hain. Jo letters kam hain wo uske andar likh diye jaate hain.
+brute: Har start se block badhao jab tak bahar ki counts fit na ho. Sab letters same hon to ye billions of steps hain.
+optimal: Block tabhi accha hai jab uske bahar har letter zyada se zyada `length / 4` baar aaye. Tab andar ki jagahein kam letters le sakti hain, kyunki total sahi hai. Bahar ki counts rakho. Right end badhao, jisse ek letter bahar se hat jaata hai. Jab tak counts fit hain, block ki length note karo aur left end badhao, jisse ek letter wapas bahar aata hai. Har end zyada se zyada n baar chalta hai.
+mistake: sirf sabse zyada aane wale letter ko dekhna. Do letters ek saath zyada ho sakte hain.
+last: Ye mat poochho ki window ke andar kya likhna hai, ye poochho ki bahar kya bacha.
