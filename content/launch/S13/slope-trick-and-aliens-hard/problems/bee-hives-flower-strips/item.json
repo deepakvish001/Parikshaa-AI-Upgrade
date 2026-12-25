@@ -1,0 +1,861 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "bee-hives-flower-strips",
+  "version": 1,
+  "title": "Bee hives and the flower strips between them",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "heap",
+      "greedy"
+    ],
+    "patterns": [
+      "slope-trick",
+      "reflection",
+      "weighted-heaps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of bee hives with a strip of flowers between neighbours, with our own numbers and tests; the slope trick and the change of signs along a path are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard DP",
+      "position": 209
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers `now[1], ..., now[n]`. If `n > 1`, the third line has `n - 1` integers `low[1], ..., low[n - 1]`, and the fourth line has `n - 1` integers `high[1], ..., high[n - 1]`.",
+  "output_format": "Print one integer: the least cost, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ now[i] ≤ 10^5`\n- `0 ≤ low[i] ≤ high[i] ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one hive there is no strip, so print 0.",
+    "no_answer": "If no numbers of frames make all strips fine, print -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-hives-below-zero.cpp"
+      },
+      "expect": "WA",
+      "why": "Builds no wall at 0, so a hive may hold a negative number of frames and the cost comes out too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-wall-of-weight-one.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses a wall of weight 1; going below 0 can save one rupee on every following hive, so the wall must outweigh all of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-wall-only-when-crossed.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the wall only when the last hive could be negative at the cheapest point; the wall is needed later as well, when the function is turned over."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cost-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the cost in 32 bits, but 40000 hives can need more than 2^31 changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shift-every-bend.py"
+      },
+      "expect": "TLE",
+      "why": "Moves every bend point at every hive instead of one shift per heap, billions of steps for the longest row."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n9 8 3 8\n5 6 8\n7 9 10\n",
+          "expected": "11\n",
+          "explanation": "The hives can hold 1, 6, 3 and 7 frames. The strips see 7, 9 and 10 frames, all allowed. The changes are 8 + 2 + 0 + 1 = 11."
+        },
+        {
+          "input": "5\n7 0 4 0 7\n8 4 11 5\n8 13 13 11\n",
+          "expected": "8\n",
+          "explanation": "Hive 1 gets 1 frame and hive 3 gets 7 frames. The hives hold 8, 0, 11, 0 and 7, and all four strips are fine."
+        },
+        {
+          "input": "4\n1 1 1 1\n0 9 0\n2 9 5\n",
+          "expected": "-1\n",
+          "explanation": "Strip 1 allows at most 2 frames in hive 2, so hive 3 needs at least 7. But strip 3 allows at most 5 there."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n100000\n",
+          "note": "one hive"
+        },
+        {
+          "input": "2\n3 4\n7\n7\n",
+          "note": "two hives that are fine"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n100000 100000\n0\n0\n",
+          "note": "two hives that must be emptied"
+        },
+        {
+          "input": "2\n0 0\n100000\n100000\n",
+          "note": "two empty hives that need the most"
+        },
+        {
+          "input": "1\n0\n",
+          "note": "one empty hive"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0 9 0 9 0\n3 3 3 3\n3 3 3 3\n",
+          "note": "hive 1 cannot go below 0 to help the others"
+        },
+        {
+          "input": "5\n4 4 4 4 4\n5 0 9 3\n5 0 9 3\n",
+          "note": "impossible only at the last strip"
+        },
+        {
+          "input": "6\n5 0 7 2 9 1\n0 0 0 0 0\n20 20 20 20 20\n",
+          "note": "all strips allow everything"
+        },
+        {
+          "input": "6\n9 9 9 9 9 9\n4 4 4 4 4\n4 4 4 4 4\n",
+          "note": "the first strip forces zeros far away"
+        },
+        {
+          "input": "7\n2 8 2 8 2 8 2\n8 8 8 8 8 8\n8 8 8 8 8 8\n",
+          "note": "hives with 0 frames on every second place"
+        },
+        {
+          "input": "4\n3 3 3 3\n0 6 6\n0 6 6\n",
+          "note": "exactly one plan is possible"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n100000 100000 100000 100000 100000 100000 100000 100000 100000\n0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0\n",
+          "note": "every hive must be emptied"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          9,
+          "random"
+        ],
+        [
+          2,
+          5,
+          9,
+          "random"
+        ],
+        [
+          3,
+          3,
+          7,
+          "random"
+        ],
+        [
+          4,
+          6,
+          12,
+          "random"
+        ],
+        [
+          5,
+          5,
+          9,
+          "plan"
+        ],
+        [
+          6,
+          7,
+          12,
+          "plan"
+        ],
+        [
+          7,
+          8,
+          9,
+          "plan"
+        ],
+        [
+          8,
+          9,
+          14,
+          "plan"
+        ],
+        [
+          9,
+          6,
+          9,
+          "exact"
+        ],
+        [
+          10,
+          8,
+          12,
+          "exact"
+        ],
+        [
+          11,
+          10,
+          7,
+          "exact"
+        ],
+        [
+          12,
+          7,
+          12,
+          "zeros"
+        ],
+        [
+          13,
+          9,
+          9,
+          "zeros"
+        ],
+        [
+          14,
+          11,
+          14,
+          "zeros"
+        ],
+        [
+          15,
+          6,
+          12,
+          "zerosfull"
+        ],
+        [
+          16,
+          9,
+          9,
+          "zerosfull"
+        ],
+        [
+          17,
+          12,
+          15,
+          "zerosfull"
+        ],
+        [
+          18,
+          7,
+          15,
+          "drain"
+        ],
+        [
+          19,
+          10,
+          20,
+          "drain"
+        ],
+        [
+          20,
+          6,
+          9,
+          "fill"
+        ],
+        [
+          21,
+          9,
+          14,
+          "fill"
+        ],
+        [
+          22,
+          7,
+          9,
+          "swing"
+        ],
+        [
+          23,
+          10,
+          12,
+          "swing"
+        ],
+        [
+          24,
+          8,
+          10,
+          "wave"
+        ],
+        [
+          25,
+          11,
+          14,
+          "wave"
+        ],
+        [
+          26,
+          12,
+          8,
+          "wave"
+        ],
+        [
+          27,
+          7,
+          10,
+          "late"
+        ],
+        [
+          28,
+          8,
+          10,
+          "late"
+        ],
+        [
+          29,
+          9,
+          14,
+          "calm"
+        ],
+        [
+          30,
+          12,
+          16,
+          "calm"
+        ],
+        [
+          31,
+          8,
+          12,
+          "loose"
+        ],
+        [
+          32,
+          12,
+          9,
+          "loose"
+        ],
+        [
+          33,
+          20,
+          12,
+          "exact"
+        ],
+        [
+          34,
+          25,
+          14,
+          "swing"
+        ],
+        [
+          35,
+          25,
+          10,
+          "plan"
+        ],
+        [
+          36,
+          30,
+          12,
+          "zeros"
+        ],
+        [
+          37,
+          40,
+          9,
+          "exact"
+        ],
+        [
+          38,
+          40,
+          10,
+          "swing"
+        ],
+        [
+          39,
+          35,
+          8,
+          "wave"
+        ],
+        [
+          40,
+          7,
+          3,
+          "plan"
+        ],
+        [
+          41,
+          9,
+          2,
+          "exact"
+        ],
+        [
+          42,
+          8,
+          4,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          40000,
+          100000,
+          "plan"
+        ],
+        [
+          102,
+          40000,
+          100000,
+          "exact"
+        ],
+        [
+          103,
+          40000,
+          100000,
+          "loose"
+        ],
+        [
+          104,
+          40000,
+          300,
+          "plan"
+        ],
+        [
+          105,
+          40000,
+          100000,
+          "calm"
+        ],
+        [
+          106,
+          39999,
+          100000,
+          "zeros"
+        ],
+        [
+          107,
+          40000,
+          5,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          40000,
+          100000,
+          "swing"
+        ],
+        [
+          202,
+          40000,
+          100000,
+          "wave"
+        ],
+        [
+          203,
+          39999,
+          99999,
+          "wave"
+        ],
+        [
+          204,
+          40000,
+          100000,
+          "drain"
+        ],
+        [
+          205,
+          40000,
+          100000,
+          "fill"
+        ],
+        [
+          206,
+          40000,
+          100000,
+          "zerosfull"
+        ],
+        [
+          207,
+          40000,
+          100000,
+          "late"
+        ],
+        [
+          208,
+          39999,
+          100000,
+          "late"
+        ],
+        [
+          209,
+          100,
+          1000,
+          "exact"
+        ],
+        [
+          210,
+          200,
+          50,
+          "swing"
+        ],
+        [
+          211,
+          40000,
+          1,
+          "exact"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When hive `i` gets one frame more, in which direction does the allowed range of hive `i + 1` move? And that of hive `i + 2`?",
+    "Let `f(x)` be the least cost of the first hives when the last one holds `x` frames. For the next hive, `y` lies between `low - x` and `high - x`. So `f` is turned over like a mirror and then stretched. In a heap language: the two heaps change their roles at every hive.",
+    "Numbers below 0 are forbidden. Put a wall there: a bend point of weight larger than `n`. It pushes the bend points behind it into the other heap. Keep the range of possible `x` apart, only to find the case `-1`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · V^2), V is the largest number of frames",
+      "space": "O(V)",
+      "summary": "For every hive fill a table: the least cost of the hives so far for every number of frames in this hive. Try every pair of numbers of two neighbours."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Keep the convex cost as two heaps of weighted bend points. A strip swaps the roles of the heaps and shifts them, and a heavy wall at 0 keeps the numbers of frames from going negative."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "bee-hives-flower-strips-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The two heaps change their roles at every hive. The least cost grows to 11.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "now",
+          "low",
+          "high",
+          "first",
+          "last",
+          "total"
+        ],
+        "steps": {
+          "hive": {
+            "caption": "Hive {i+1} has {now[i]} frames. After it, the least cost of the first {i+1} hives and their strips is {total}.",
+            "focus": {
+              "layer": "now",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "All hives are done. Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "now",
+            "layer": "array",
+            "label": "frames in the hives at the start",
+            "value": "now"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "The sum `x + y` of two neighbours is limited, not their difference. How do you use the slope trick?",
+    "back": "`y` lies in `[low - x, high - x]`, so the function is turned over before it is stretched: the two heaps swap roles and shift by `high` and `-low`. Same as flipping the sign of every second value. A wall of weight larger than `n` at 0 forbids negative values; track the possible range apart to answer -1."
+  },
+  "related": [
+    "pepper-trader-never-rests",
+    "honey-room-heat-plan",
+    "bank-flow-window-median"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Madhumakkhi ke hives aur beech ki phoolon ki patti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers `now[1], ..., now[n]` hain. Agar `n > 1` hai, to teesri line me `n - 1` integers `low[1], ..., low[n - 1]` hain, aur chauthi line me `n - 1` integers `high[1], ..., high[n - 1]`.",
+      "output_format": "Ek integer print karo: sabse kam kharcha, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ now[i] ≤ 10^5`\n- `0 ≤ low[i] ≤ high[i] ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi hive ho to koi patti nahi hai, isliye 0 print karo.",
+        "no_answer": "Agar frames ki koi bhi ginti saari pattiyon ko theek nahi karti, to -1 print karo."
+      },
+      "hints": [
+        "Jab hive `i` me ek frame badhta hai, to hive `i + 1` ki allowed range kis taraf khisakti hai? Aur hive `i + 2` ki?",
+        "Maan lo `f(x)` pehle hives ka sabse kam cost hai jab aakhri hive me `x` frames hon. Agle hive ke liye `y`, `low - x` aur `high - x` ke beech hai. Yaani `f` sheeshe ki tarah palatta hai aur phir failta hai. Heaps ki bhasha me: har hive par dono heaps apna role badal lete hain.",
+        "0 se neeche ke numbers mana hain. Wahan ek deewar rakho: `n` se bade weight wala bend point. Wo apne peeche ke bend points ko doosre heap me dhakel deta hai. `x` ki possible range alag se rakho, sirf `-1` wala case pakadne ke liye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har hive ke liye table bharo: is hive ke frames ki har ginti ke liye ab tak ke hives ka sabse kam cost. Do padosiyon ki ginti ka har pair try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Convex cost ko weighted bend points ke do heaps me rakho. Har patti heaps ke role badalti hai aur unhe khiskati hai, aur 0 par ek bhaari deewar frames ko negative hone se rokti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Hives me 1, 6, 3 aur 7 frames ho sakte hain. Pattiyon par 7, 9 aur 10 frames aate hain, sab allowed. Badlaav 8 + 2 + 0 + 1 = 11 hain."
+            },
+            {
+              "explanation": "Hive 1 me 1 frame aur hive 3 me 7 frames daalo. Hives me 8, 0, 11, 0 aur 7 frames hain, aur chaaron pattiyan theek hain."
+            },
+            {
+              "explanation": "Patti 1 ki wajah se hive 2 me zyada se zyada 2 frames ho sakte hain, isliye hive 3 me kam se kam 7 chahiye. Par patti 3 wahan zyada se zyada 5 hi allow karti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bee-hives-flower-strips-run",
+          "alt": "Pehla sample. Har hive par dono heaps apna role badalte hain. Sabse kam cost badhkar 11 ho jaata hai.",
+          "data": {
+            "steps": {
+              "hive": {
+                "caption": "Hive {i+1} me {now[i]} frames hain. Iske baad pehle {i+1} hives aur unki pattiyon ka sabse kam cost {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Saare hives ho gaye. Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do padosiyon ke farak ki nahi, unke sum `x + y` ki limit hai. Slope trick kaise lagaoge?",
+        "back": "`y`, `[low - x, high - x]` me hai, isliye function failne se pehle palatta hai: dono heaps role badalte hain aur `high` aur `-low` se khisakte hain. Ye har doosri value ka sign badalne jaisa hi hai. 0 par `n` se bade weight ki deewar negative values ko rokti hai; -1 ke liye possible range alag se rakho."
+      }
+    }
+  }
+}

@@ -1,0 +1,955 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mango-orchard-watchman-round",
+  "version": 1,
+  "title": "The night round of the orchard watchman",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2485,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "graphs",
+      "combinatorics"
+    ],
+    "patterns": [
+      "plug-dp",
+      "connectivity-state",
+      "euler-circuit",
+      "state-hashing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a watchman who walks through a mango orchard at night, with our own rules, numbers and tests; closed walks as even multigraphs and border states with connected groups are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard DP",
+      "position": 13
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `r` and `c`. Each of the next `r` lines has a word of `c` characters `.`, `*` or `#`: the map. There is at least one hut. If `c > 1`, each of the next `r` lines has `c - 1` integers: the costs of the lanes between columns `j` and `j + 1` of that row. Then each of the next `r - 1` lines has `c` integers: the costs of the lanes between rows `i` and `i + 1`. Lanes that touch water also have a number.",
+  "output_format": "Print two integers: the smallest cost and the number of plans modulo `1000000007`. If no round passes all huts, print `-1`.",
+  "constraints": "- `1 ≤ r ≤ 25`\n- `1 ≤ c ≤ 5`\n- `1 ≤ cost ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 25
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "field",
+      "type": "string",
+      "min": 1,
+      "max": 5,
+      "note": "one row of the map, characters . * #"
+    },
+    {
+      "name": "across",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "costs inside the rows"
+    },
+    {
+      "name": "down",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "costs between the rows"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With only one hut the watchman may stay there: he walks no lane, so the answer is 0 1.",
+    "no_answer": "If the huts cannot all be reached from each other, print -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-passes-a-crossing-at-most-twice.cpp"
+      },
+      "expect": "WA",
+      "why": "Allows at most four lane ends at a crossing, but a round may have to come back to a crossing three or four times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-single-hut.py"
+      },
+      "expect": "WA",
+      "why": "Does not treat one hut on its own, so it asks for a real walk although staying at the hut costs nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-costs-in-32-bits.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the costs of the borders in int, and a long round costs more than 2^31."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-stops-only-at-the-last-crossing.cpp"
+      },
+      "expect": "WA",
+      "why": "Accepts a finished round only at the crossing of the last hut, but the round may still go on below it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-double-walks-stand-alone.cpp"
+      },
+      "expect": "WA",
+      "why": "Never lets one crossing use two lanes twice and two lanes once at the same time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-all-numbers.py"
+      },
+      "expect": "TLE",
+      "why": "Tries 0, 1 and 2 walks for every lane; with up to 220 lanes this never ends."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\n*.*\n...\n1 4\n1 1\n1 1 1\n",
+          "expected": "8 3\n",
+          "explanation": "There are three plans with cost 8. In two of them he walks four lanes of cost 1 there and back: through the left bottom corner, or down from the top middle. In the third he goes around the left square once and walks the two lanes from the bottom middle to the right hut there and back. The loop around the whole map costs 1 + 4 + 1 + 1 + 1 + 1 = 9."
+        },
+        {
+          "input": "2 4\n*.#*\n..#.\n5 5 5\n5 5 5\n5 5 5 5\n",
+          "expected": "-1\n",
+          "explanation": "Water separates the right hut from the left one, so no round passes both."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n*\n",
+          "note": "one hut and nothing else"
+        },
+        {
+          "input": "1 2\n**\n7\n",
+          "note": "two huts and one lane, walked there and back"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\n*...*\n1 2 3 4\n",
+          "note": "one row"
+        },
+        {
+          "input": "3 3\n...\n.*.\n..#\n1 1\n1 1\n1 1\n1 1 1\n1 1 1\n",
+          "note": "one hut on a larger map"
+        },
+        {
+          "input": "4 1\n.\n*\n.\n*\n9\n2\n3\n",
+          "note": "one column"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n#*#\n*.*\n#*#\n1 2\n3 4\n5 6\n1 2 3\n4 5 6\n",
+          "note": "four dead ends around the middle: it is passed four times"
+        },
+        {
+          "input": "2 3\n***\n#*#\n1 1\n1 1\n1 1 1\n",
+          "note": "three dead ends around a hut"
+        },
+        {
+          "input": "2 2\n**\n**\n3\n3\n1 1\n",
+          "note": "a square of huts, the loop and the walks there and back"
+        },
+        {
+          "input": "3 3\n***\n***\n***\n1 1\n1 1\n1 1\n1 1 1\n1 1 1\n",
+          "note": "all costs equal, many plans"
+        },
+        {
+          "input": "4 3\n*.*\n...\n...\n...\n100 100\n100 100\n100 100\n1 1\n1 1 1\n1 1 1\n1 1 1\n",
+          "note": "the cheap way between two huts of the first row goes far down"
+        },
+        {
+          "input": "3 3\n**#\n***\n#**\n1 9\n1 1\n9 1\n1 1 9\n9 1 1\n",
+          "note": "two loops that share one crossing"
+        },
+        {
+          "input": "2 2\n*#\n#*\n1\n1\n1 1\n",
+          "note": "huts that touch only at a corner"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n*#\n..\n#*\n1000000000\n1000000000\n1000000000\n1000000000 1000000000\n1000000000 1000000000\n",
+          "note": "the cost is far above 2^31"
+        },
+        {
+          "input": "1 3\n*#*\n1 1\n",
+          "note": "no lane can be used"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          5,
+          3,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          6,
+          4,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          7,
+          2,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          8,
+          5,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          3,
+          1,
+          "allsame"
+        ],
+        [
+          10,
+          3,
+          4,
+          1,
+          "same"
+        ],
+        [
+          11,
+          4,
+          3,
+          1,
+          "same"
+        ],
+        [
+          12,
+          2,
+          5,
+          1,
+          "allsame"
+        ],
+        [
+          13,
+          5,
+          2,
+          1,
+          "same"
+        ],
+        [
+          14,
+          3,
+          3,
+          9,
+          "all"
+        ],
+        [
+          15,
+          3,
+          4,
+          9,
+          "all"
+        ],
+        [
+          16,
+          4,
+          3,
+          5,
+          "all"
+        ],
+        [
+          17,
+          3,
+          4,
+          3,
+          "few"
+        ],
+        [
+          18,
+          4,
+          3,
+          3,
+          "few"
+        ],
+        [
+          19,
+          3,
+          4,
+          5,
+          "ponds"
+        ],
+        [
+          20,
+          4,
+          4,
+          3,
+          "ponds"
+        ],
+        [
+          21,
+          4,
+          4,
+          5,
+          "ponds"
+        ],
+        [
+          22,
+          3,
+          5,
+          4,
+          "ponds"
+        ],
+        [
+          23,
+          5,
+          3,
+          4,
+          "ponds"
+        ],
+        [
+          24,
+          5,
+          3,
+          9,
+          "stars"
+        ],
+        [
+          25,
+          5,
+          4,
+          4,
+          "stars"
+        ],
+        [
+          26,
+          3,
+          5,
+          3,
+          "stars"
+        ],
+        [
+          27,
+          4,
+          3,
+          40,
+          "top"
+        ],
+        [
+          28,
+          5,
+          2,
+          40,
+          "top"
+        ],
+        [
+          29,
+          4,
+          5,
+          5,
+          "comb"
+        ],
+        [
+          30,
+          5,
+          4,
+          5,
+          "snake"
+        ],
+        [
+          31,
+          5,
+          3,
+          3,
+          "blocks"
+        ],
+        [
+          32,
+          5,
+          2,
+          2,
+          "blocks"
+        ],
+        [
+          33,
+          3,
+          4,
+          20,
+          "cheapdown"
+        ],
+        [
+          34,
+          4,
+          3,
+          20,
+          "cheapacross"
+        ],
+        [
+          35,
+          3,
+          3,
+          5,
+          "cut"
+        ],
+        [
+          36,
+          4,
+          3,
+          9,
+          "one"
+        ],
+        [
+          37,
+          3,
+          4,
+          2,
+          "corners"
+        ],
+        [
+          38,
+          4,
+          4,
+          1,
+          "ponds"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          25,
+          5,
+          1000000000,
+          "mix"
+        ],
+        [
+          42,
+          25,
+          5,
+          1000,
+          "few"
+        ],
+        [
+          43,
+          24,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          44,
+          25,
+          4,
+          1000000000,
+          "all"
+        ],
+        [
+          45,
+          25,
+          5,
+          10,
+          "ponds"
+        ],
+        [
+          46,
+          23,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          47,
+          25,
+          5,
+          1000000000,
+          "all"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          25,
+          5,
+          1000000000,
+          "allsame"
+        ],
+        [
+          62,
+          25,
+          5,
+          1,
+          "same"
+        ],
+        [
+          63,
+          25,
+          5,
+          1000000000,
+          "stars"
+        ],
+        [
+          64,
+          25,
+          5,
+          1000000000,
+          "comb"
+        ],
+        [
+          65,
+          25,
+          5,
+          1000000000,
+          "snake"
+        ],
+        [
+          66,
+          25,
+          5,
+          1000000000,
+          "blocks"
+        ],
+        [
+          67,
+          25,
+          5,
+          1000000000,
+          "nested"
+        ],
+        [
+          68,
+          25,
+          5,
+          1000000000,
+          "top"
+        ],
+        [
+          69,
+          25,
+          5,
+          100,
+          "corners"
+        ],
+        [
+          70,
+          25,
+          5,
+          2,
+          "cheapdown"
+        ],
+        [
+          71,
+          25,
+          5,
+          1000000000,
+          "cheapacross"
+        ],
+        [
+          72,
+          25,
+          5,
+          1000000000,
+          "cut"
+        ],
+        [
+          73,
+          25,
+          5,
+          1000000000,
+          "one"
+        ],
+        [
+          74,
+          25,
+          4,
+          1,
+          "allsame"
+        ],
+        [
+          75,
+          25,
+          2,
+          1,
+          "allsame"
+        ],
+        [
+          76,
+          9,
+          5,
+          50,
+          "stars"
+        ],
+        [
+          77,
+          9,
+          5,
+          50,
+          "nested"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget the order of the walk. Which lists of numbers, one for each lane, belong to some round? Look at the sum of the numbers at one crossing.",
+    "The sum must be even at every crossing, and the used lanes must hang together and touch all huts. If a lane is walked three times or more, two of the walks can be left out. So every number is 0, 1 or 2.",
+    "Go through the crossings row by row. For each lane that is cut by the border remember its number and its connected group. Keep the smallest cost and the number of ways for every border."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(3^L · r · c), L is the number of lanes",
+      "space": "O(L)",
+      "summary": "Try 0, 1 or 2 walks for every lane. Keep the choices with even sums whose used lanes hang together and touch all huts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r · c · S), S is the number of border states (a few thousand for c = 5)",
+      "space": "O(S)",
+      "summary": "A plan of a cheapest round has 0, 1 or 2 walks on every lane, even sums at the crossings and one connected group. Build it crossing by crossing and keep for every border the numbers of the cut lanes and their groups."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "mango-orchard-watchman-round-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The program goes over the six crossings and keeps the cheapest cost and the number of ways for every border. Three different plans have cost 8.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "j",
+          "field",
+          "cur",
+          "best",
+          "plans"
+        ],
+        "steps": {
+          "cross": {
+            "caption": "Crossing ({i}, {j}) is done. {len(cur)} different borders are possible now.",
+            "focus": {
+              "layer": "field",
+              "at": "(i, j)"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest cost and the number of plans."
+        },
+        "view": [
+          {
+            "id": "field",
+            "layer": "grid",
+            "label": "the map of the orchard",
+            "value": "field"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "j",
+              "best",
+              "plans"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Cheapest closed walk on a narrow grid that passes all marked cells and may repeat edges: what do you build instead of the walk?",
+    "back": "The number of walks on each edge: 0, 1 or 2, even sum at each cell, one connected group that touches all marked cells. Border state = number and group of every cut edge, with (smallest cost, ways)."
+  },
+  "related": [
+    "exam-days-hall-rent-longest",
+    "bee-meadow-single-fence-loop",
+    "tea-estate-equal-shares"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baag ke chowkidar ka raat ka round",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `r` aur `c` hain. Agli `r` lines me se har ek me `c` characters `.`, `*` ya `#` ka ek word hai: map. Kam se kam ek jhopdi hoti hai. Agar `c > 1` hai, to agli `r` lines me se har ek me `c - 1` integers hain: us row me columns `j` aur `j + 1` ke beech ki lanes ke costs. Phir agli `r - 1` lines me se har ek me `c` integers hain: rows `i` aur `i + 1` ke beech ki lanes ke costs. Paani ko chhoone wali lanes ka bhi number diya hota hai.",
+      "output_format": "Do integers print karo: sabse chhota cost aur plans ki ginti modulo `1000000007`. Agar koi round saari jhopdiyon se nahi guzarta, to `-1` print karo.",
+      "constraints": "- `1 ≤ r ≤ 25`\n- `1 ≤ c ≤ 5`\n- `1 ≤ cost ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Sirf ek jhopdi ho to chowkidar wahin reh sakta hai: wo kisi lane par nahi chalta, to jawab 0 1 hai.",
+        "no_answer": "Agar saari jhopdiyan ek doosre se nahi judi hain, to -1 print karo."
+      },
+      "hints": [
+        "Chalne ka order bhool jao. Har lane ke ek number wali kaunsi lists kisi round ki hoti hain? Ek crossing par numbers ka sum dekho.",
+        "Har crossing par sum even hona chahiye, aur use hui lanes aapas me judi honi chahiye aur saari jhopdiyon ko chhoona chahiye. Agar koi lane teen ya zyada baar chali gayi, to do baar hata sakte hain. To har number 0, 1 ya 2 hai.",
+        "Crossings par row by row jao. Border se kat-ti har lane ka number aur uska connected group yaad rakho. Har border ke liye sabse chhota cost aur ways ki ginti rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har lane ke liye 0, 1 ya 2 baar try karo. Wo choices rakho jinke sums even hain aur jinki lanes judi hain aur saari jhopdiyon ko chhooti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse saste round ke plan me har lane par 0, 1 ya 2 walks hain, crossings par sums even hain aur ek hi connected group hai. Ise crossing by crossing banao aur har border ke liye kati lanes ke numbers aur unke groups rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Cost 8 wale teen plans hain. Do me wo cost 1 wali chaar lanes par jaakar wapas aata hai: left bottom corner se hokar, ya upar ke beech se neeche utarkar. Teesre me wo left square ka ek chakkar lagata hai aur neeche ke beech se right jhopdi tak ki do lanes par jaakar wapas aata hai. Poore map ke around loop ka cost 1 + 4 + 1 + 1 + 1 + 1 = 9 hai."
+            },
+            {
+              "explanation": "Paani right jhopdi ko left wali se alag karta hai, to koi round dono se nahi guzarta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mango-orchard-watchman-round-run",
+          "alt": "Pehla sample. Program chhe crossings par jaata hai aur har border ke liye sabse chhota cost aur ways ki ginti rakhta hai. Teen alag plans ka cost 8 hai.",
+          "data": {
+            "steps": {
+              "cross": {
+                "caption": "Crossing ({i}, {j}) ho gaya. Ab {len(cur)} alag borders ho sakte hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse chhota cost aur plans ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Patle grid par sabse sasta closed walk jo saare marked cells se guzre aur edges repeat kar sake: walk ki jagah kya banaoge?",
+        "back": "Har edge par walks ka number: 0, 1 ya 2, har cell par sum even, aur ek connected group jo saare marked cells ko chhooe. Border state = har kati edge ka number aur group, saath me (sabse chhota cost, ways)."
+      }
+    }
+  }
+}

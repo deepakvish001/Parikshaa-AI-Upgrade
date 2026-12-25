@@ -1,0 +1,791 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mango-order-lowest-winning-price",
+  "version": 1,
+  "title": "The lowest price that wins the van",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "greedy",
+      "sorting",
+      "union-find"
+    ],
+    "patterns": [
+      "scheduling-matroid",
+      "fundamental-circuit",
+      "exchange-argument"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a mango orchard with one van a day, with our own numbers and tests; it builds on the classic idea of unit jobs with deadlines and the exchange property of a matroid.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard ad hoc, constructive and games",
+      "position": 301
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines has two integers `d_i` and `p_i`: the last day and the price of order `i`.",
+  "output_format": "Print `n` integers on one line: the smallest `x` for the orders `1, 2, ..., n`.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ d_i ≤ 10^9`\n- `1 ≤ p_i ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "d_i",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "p_i",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one order. An order that always finds a free day gets the answer 0.",
+    "ties": "It is enough that one of the best plans carries the order; other best plans may refuse it."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-orders-due-before-mine.cpp"
+      },
+      "expect": "WA",
+      "why": "A refused order is compared only with chosen orders due by its own last day, but moving orders later lets it replace every order due by the first full day."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-refused-counted-at-own-day.cpp"
+      },
+      "expect": "WA",
+      "why": "Files a refused order under its own last day instead of its first full day, so chosen orders with later deadlines never see it as a rival."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-deadline-as-index.py"
+      },
+      "expect": "RE",
+      "why": "Uses the last day as a list index without cutting it to n, so a deadline of 10^9 goes outside the list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-plan-again-for-each.py"
+      },
+      "expect": "TLE",
+      "why": "Correct, but it builds a new best plan for every order, about n^2 log n steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 30\n1 50\n2 40\n3 20\n2 10\n",
+          "expected": "50 30 10 0 40\n",
+          "explanation": "The best plan carries 50, 40 and 20 on days 1, 2 and 3. Order 1 can only use day 1, so it must reach 50. Order 2 needs 30 to beat order 1. Order 3 needs 10, because without it order 5 takes day 2. Order 4 finds day 3 free even at price 0. Order 5 must reach 40."
+        },
+        {
+          "input": "3\n2 7\n2 7\n2 7\n",
+          "expected": "7 7 7\n",
+          "explanation": "Two of the three equal orders leave. At price 7 every order is in some best plan; at 6 the other two orders push it out."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5\n",
+          "note": "one order: the van is free"
+        },
+        {
+          "input": "1\n1000000000 1000000\n",
+          "note": "one order with a huge last day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 3\n1 8\n",
+          "note": "two orders fight for one day"
+        },
+        {
+          "input": "2\n1 3\n2 8\n",
+          "note": "two orders, two days"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n3 9\n3 8\n3 6\n1 5\n",
+          "note": "the first full day is later than the refused order's last day"
+        },
+        {
+          "input": "7\n2 9\n2 8\n2 4\n5 3\n5 7\n5 6\n5 2\n",
+          "note": "a full day, then a later block with its own rival"
+        },
+        {
+          "input": "5\n1 4\n1 9\n1 9\n1 2\n1 1\n",
+          "note": "all orders due on day 1"
+        },
+        {
+          "input": "6\n1 6\n1 5\n4 3\n4 2\n6 1\n6 9\n",
+          "note": "a day that is never used stops the exchange"
+        },
+        {
+          "input": "6\n4 10\n4 9\n2 8\n4 7\n2 6\n1 5\n",
+          "note": "refused orders with a full day further on"
+        },
+        {
+          "input": "4\n1000000000 1\n999999999 2\n4 3\n5 4\n",
+          "note": "deadlines far beyond n"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 1000000\n1 1000000\n2 1000000\n2 999999\n",
+          "note": "the largest answer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "random",
+          4,
+          9
+        ],
+        [
+          2,
+          6,
+          "random",
+          5,
+          5
+        ],
+        [
+          3,
+          7,
+          "random",
+          5,
+          10
+        ],
+        [
+          4,
+          8,
+          "random",
+          6,
+          6
+        ],
+        [
+          5,
+          8,
+          "same",
+          4,
+          9
+        ],
+        [
+          6,
+          8,
+          "same",
+          7,
+          5
+        ],
+        [
+          7,
+          9,
+          "gap",
+          6,
+          12
+        ],
+        [
+          8,
+          10,
+          "gap",
+          6,
+          20
+        ],
+        [
+          9,
+          12,
+          "gap",
+          8,
+          30
+        ],
+        [
+          10,
+          9,
+          "early",
+          8,
+          9
+        ],
+        [
+          11,
+          10,
+          "early",
+          9,
+          20
+        ],
+        [
+          12,
+          10,
+          "late",
+          8,
+          9
+        ],
+        [
+          13,
+          11,
+          "late",
+          7,
+          12
+        ],
+        [
+          14,
+          12,
+          "steps",
+          12,
+          12
+        ],
+        [
+          15,
+          14,
+          "steps",
+          12,
+          30
+        ],
+        [
+          16,
+          16,
+          "steps",
+          13,
+          9
+        ],
+        [
+          17,
+          9,
+          "flat",
+          5,
+          4
+        ],
+        [
+          18,
+          10,
+          "flat",
+          6,
+          1
+        ],
+        [
+          19,
+          10,
+          "up",
+          7,
+          10
+        ],
+        [
+          20,
+          12,
+          "up",
+          9,
+          12
+        ],
+        [
+          21,
+          10,
+          "down",
+          7,
+          10
+        ],
+        [
+          22,
+          12,
+          "down",
+          9,
+          14
+        ],
+        [
+          23,
+          12,
+          "huge",
+          6,
+          9
+        ],
+        [
+          24,
+          20,
+          "random",
+          14,
+          20
+        ],
+        [
+          25,
+          25,
+          "random",
+          18,
+          50
+        ],
+        [
+          26,
+          30,
+          "steps",
+          24,
+          99
+        ],
+        [
+          27,
+          30,
+          "gap",
+          20,
+          99
+        ],
+        [
+          28,
+          40,
+          "random",
+          30,
+          40
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "random",
+          50000,
+          100000
+        ],
+        [
+          42,
+          50000,
+          "random",
+          30000,
+          99999
+        ],
+        [
+          43,
+          50000,
+          "steps",
+          48000,
+          99999
+        ],
+        [
+          44,
+          50000,
+          "early",
+          50000,
+          99999
+        ],
+        [
+          45,
+          50000,
+          "late",
+          45000,
+          99999
+        ],
+        [
+          46,
+          40000,
+          "huge",
+          30000,
+          1000000
+        ],
+        [
+          47,
+          49999,
+          "random",
+          49999,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          50000,
+          "gap",
+          35000,
+          99999
+        ],
+        [
+          62,
+          50000,
+          "gap",
+          39000,
+          100000
+        ],
+        [
+          63,
+          50000,
+          "same",
+          49999,
+          99999
+        ],
+        [
+          64,
+          50000,
+          "up",
+          50000,
+          99999
+        ],
+        [
+          65,
+          50000,
+          "down",
+          50000,
+          99999
+        ],
+        [
+          66,
+          50000,
+          "same",
+          1,
+          99999
+        ],
+        [
+          67,
+          50000,
+          "flat",
+          25000,
+          99999
+        ],
+        [
+          68,
+          50000,
+          "steps",
+          50000,
+          90000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Find one best plan for the given prices first. How does it change when one refused order must be taken?",
+    "Taking a refused order pushes out exactly one chosen order. Which chosen orders can be pushed out? Look for a day `t` where the chosen orders due by day `t` already fill all `t` days.",
+    "The first such full day `t ≥ d_i` decides everything: a refused order can replace any chosen order due by `t`, and no other. For a chosen order, ask which refused orders could replace it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n)",
+      "summary": "For every order, find the best pay without it and the best pay with it forced in at price 0, by a table over the number of carried orders. The difference is the answer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Build one best plan, find the first full day at or after every deadline, and read each answer from a prefix minimum of chosen prices or a suffix maximum of refused prices."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "mango-order-lowest-winning-pri-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The best plan carries the orders of 50, 40 and 20 rupees and refuses 30 and 10. Refused orders read the cheapest chosen order they can replace, chosen orders read the dearest refused order that can replace them.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "day",
+          "chosen",
+          "full",
+          "least",
+          "dearest",
+          "result"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "Order {i + 1} has last day {day[i]}, and the first full day from there is {full[day[i]]}. Its lowest winning price is {result[i]}.",
+            "focus": {
+              "layer": "day",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "day",
+            "layer": "array",
+            "label": "last day of each order",
+            "value": "day"
+          },
+          {
+            "id": "chosen",
+            "layer": "array",
+            "label": "is the order in the best plan?",
+            "value": "chosen"
+          },
+          {
+            "id": "least",
+            "layer": "array",
+            "label": "cheapest chosen order due by day t (index 0 is not used)",
+            "value": "least"
+          },
+          {
+            "id": "dearest",
+            "layer": "array",
+            "label": "dearest refused order whose first full day is t or later (index 0 is not used)",
+            "value": "dearest"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Unit jobs with deadlines: a job is refused. Which chosen jobs could it replace?",
+    "back": "Every chosen job due by the first full day t >= d, where chosen jobs due by t fill all t days. Its lowest winning price is the cheapest of them. For a chosen job, take the dearest refused job whose first full day is at or after its deadline."
+  },
+  "related": [
+    "ant-nest-least-late-room",
+    "worst-road-count-on-tanker-route"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Van paane ke liye sabse kam daam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me se har ek me do integers `d_i` aur `p_i` hain: order `i` ka aakhri din aur daam.",
+      "output_format": "Ek line me `n` integers print karo: orders `1, 2, ..., n` ke liye sabse chhota `x`.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ d_i ≤ 10^9`\n- `1 ≤ p_i ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek order hamesha hota hai. Jis order ko hamesha khaali din mil jaata hai uska jawab 0 hai.",
+        "ties": "Itna kaafi hai ki koi ek best plan us order ko le jaaye; doosre best plans use mana kar sakte hain."
+      },
+      "hints": [
+        "Pehle diye hue daamon ke liye ek best plan nikaalo. Agar ek mana kiya hua order lena hi pade to plan kaise badlega?",
+        "Mana kiya hua order lene se theek ek chuna hua order bahar jaata hai. Kaun se chune hue orders bahar ja sakte hain? Aisa din `t` dhoondo jahan din `t` tak wale chune hue orders saare `t` din bhar dete hain.",
+        "Aisa pehla bhara din `t ≥ d_i` sab tay karta hai: mana kiya hua order `t` tak wale kisi bhi chune hue order ki jagah le sakta hai, aur kisi ki nahi. Chune hue order ke liye poocho ki kaun se mana kiye orders uski jagah le sakte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har order ke liye uske bina sabse zyada paisa aur use daam 0 par zabardasti lekar sabse zyada paisa nikaalo, le jaaye gaye orders ki ginti par table se. Dono ka farak jawab hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek best plan banao, har deadline par ya uske baad ka pehla bhara din nikaalo, aur har jawab chune hue daamon ke prefix minimum ya mana kiye daamon ke suffix maximum se padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Best plan din 1, 2 aur 3 par 50, 40 aur 20 le jaata hai. Order 1 sirf din 1 le sakta hai, to use 50 tak pahunchna hoga. Order 2 ko order 1 ke barabar aane ke liye 30 chahiye. Order 3 ko 10 chahiye, kyunki uske bina order 5 din 2 le leta hai. Order 4 ko din 3 daam 0 par bhi khaali milta hai. Order 5 ko 40 tak pahunchna hoga."
+            },
+            {
+              "explanation": "Teen barabar orders me se do nikalte hain. Daam 7 par har order kisi na kisi best plan me hai; 6 par baaki do orders use bahar kar dete hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mango-order-lowest-winning-pri-run",
+          "alt": "Pehla sample. Best plan 50, 40 aur 20 rupaye wale orders le jaata hai aur 30 aur 10 ko mana karta hai. Mana kiye orders wo sabse sasta chuna hua order padhte hain jiski jagah le sakte hain, aur chune hue orders wo sabse mehenga mana kiya order jo unki jagah le sakta hai.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "Order {i + 1} ka aakhri din {day[i]} hai, aur wahan se pehla bhara din {full[day[i]]} hai. Iska sabse kam jeetne wala daam {result[i]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Deadline wale unit jobs: ek job mana ho gaya. Wo kin chune hue jobs ki jagah le sakta hai?",
+        "back": "Pehle bhare din t >= d tak wale har chune hue job ki, jahan t tak wale chune hue jobs saare t din bhar dete hain. Uska sabse kam jeetne wala daam inme sabse sasta hai. Chune hue job ke liye wo sabse mehenga mana kiya job lo jiska pehla bhara din uski deadline par ya baad me hai."
+      }
+    }
+  }
+}
