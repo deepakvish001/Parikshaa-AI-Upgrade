@@ -1,0 +1,621 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "roller-width-changes-in-print-queue",
+  "version": 1,
+  "title": "Which orders should the press accept?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "fenwick-tree"
+    ],
+    "patterns": [
+      "fenwick-prefix-max",
+      "split-absolute-cost-by-direction",
+      "coordinate-compression"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a printing press choosing orders, with our own numbers and tests; the classic idea is a DP over earlier elements answered by a tree on values.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP II",
+      "position": 402
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `U` and `D`. The second line has the `n` widths. The third line has the `n` earnings.",
+  "output_format": "Print one integer: the largest total.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ U, D ≤ 1000`\n- `1 ≤ h[i] ≤ 10^6`\n- `1 ≤ w[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "U",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one order is accepted, so the answer is never below the largest single earning."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-last-accepted.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only one running chain and always builds on the latest best order, instead of looking at all earlier ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-same-rate-both-ways.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses U for narrowing too, as if the roller cost did not depend on the direction."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-totals.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the answer in a 32-bit int, which overflows when many big orders are accepted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-earlier-order.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every earlier order for each order, about 5 billion pairs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2 1\n5 8 4 6\n10 9 8 7\n",
+          "expected": "20\n",
+          "explanation": "Accept orders 1, 3 and 4. They earn 25. The roller narrows by 1 (cost 1) and widens by 2 (cost 4). 25 - 5 = 20."
+        },
+        {
+          "input": "3 100 100\n1 50 2\n5 3 4\n",
+          "expected": "5\n",
+          "explanation": "Changing the roller is too costly, so only the first order is taken."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3 3\n7\n4\n",
+          "note": "one order"
+        },
+        {
+          "input": "2 9 9\n4 4\n3 5\n",
+          "note": "two equal widths"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 0 0\n1 9 5\n2 2 2\n",
+          "note": "free roller"
+        },
+        {
+          "input": "3 5 0\n1 2 3\n4 4 4\n",
+          "note": "only widening is costly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 10 10\n5 9 5\n30 1 30\n",
+          "note": "a middle order is skipped"
+        },
+        {
+          "input": "3 0 7\n9 1 2\n50 1 50\n",
+          "note": "an order with loss helps a later one"
+        },
+        {
+          "input": "4 0 6\n8 3 5 9\n10 10 10 10\n",
+          "note": "narrowing is costly, widening is free"
+        },
+        {
+          "input": "5 50 50\n7 1 9 2 7\n100 1 1 1 100\n",
+          "note": "same width twice far apart"
+        },
+        {
+          "input": "4 4 4\n100 1 1 1\n5 20 20 20\n",
+          "note": "best chain does not include the first"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 0 0\n1 2 3 4 5\n1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "total passes 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "tiny"
+        ],
+        [
+          2,
+          10,
+          "same"
+        ],
+        [
+          3,
+          9,
+          "free"
+        ],
+        [
+          4,
+          12,
+          "up"
+        ],
+        [
+          5,
+          12,
+          "down"
+        ],
+        [
+          6,
+          10,
+          "two"
+        ],
+        [
+          7,
+          7,
+          "tiny"
+        ],
+        [
+          8,
+          14,
+          "tiny"
+        ],
+        [
+          9,
+          11,
+          "two"
+        ],
+        [
+          10,
+          8,
+          "tiny"
+        ],
+        [
+          11,
+          10,
+          "same"
+        ],
+        [
+          12,
+          9,
+          "free"
+        ],
+        [
+          13,
+          12,
+          "up"
+        ],
+        [
+          14,
+          12,
+          "down"
+        ],
+        [
+          15,
+          10,
+          "two"
+        ],
+        [
+          16,
+          7,
+          "tiny"
+        ],
+        [
+          17,
+          14,
+          "tiny"
+        ],
+        [
+          18,
+          11,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          19,
+          100000,
+          "random"
+        ],
+        [
+          20,
+          100000,
+          "wide"
+        ],
+        [
+          21,
+          100000,
+          "zigzag"
+        ],
+        [
+          22,
+          100000,
+          "tiny"
+        ],
+        [
+          23,
+          100000,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          24,
+          100000,
+          "rich"
+        ],
+        [
+          25,
+          100000,
+          "same"
+        ],
+        [
+          26,
+          100000,
+          "up"
+        ],
+        [
+          27,
+          100000,
+          "wide"
+        ],
+        [
+          28,
+          99999,
+          "down"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let best[i] be the largest total when order i is the last accepted one. Which earlier orders can come before it?",
+    "Split the earlier orders into narrower ones and wider ones. For each side the roller cost has no absolute value.",
+    "For narrower ones you need the largest best[j] + U·h[j]; for wider ones the largest best[j] − D·h[j]. Keep one max tree for each, indexed by width."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every order, try every earlier order as the one just before it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Split the earlier orders by width; each side is a prefix or suffix maximum, kept in a Fenwick tree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "roller-width-changes-in-print-run",
+      "kind": "dry-run",
+      "alt": "Each order gets the best total that ends with it, taken from the narrower or the wider side.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "h",
+          "w",
+          "answer"
+        ],
+        "steps": {
+          "take": {
+            "caption": "Order {i}: width {h[i]}. The best total ending here is {best}.",
+            "focus": {
+              "layer": "h",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "The largest total is {answer}."
+        },
+        "view": [
+          {
+            "id": "h",
+            "layer": "array",
+            "label": "widths",
+            "value": "h"
+          },
+          {
+            "id": "w",
+            "layer": "array",
+            "label": "earnings",
+            "value": "w"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "answer"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A DP cost is U·(x − y) one way and D·(y − x) the other way. How do you speed up the maximum over earlier y?",
+    "back": "Split by direction. Each side is a prefix or suffix maximum of dp + U·y or dp − D·y, so two Fenwick trees give O(n log n)."
+  },
+  "related": [
+    "campsite-hops-within-a-gain-range",
+    "longest-shelf-of-pots-with-least-glaze"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Press kaun se orders le?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `U` aur `D` hain. Doosri line me `n` widths hain. Teesri line me `n` earnings hain.",
+      "output_format": "Ek integer print karo: sabse bada total.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ U, D ≤ 1000`\n- `1 ≤ h[i] ≤ 10^6`\n- `1 ≤ w[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek order lena hai, to jawab sabse badi akeli earning se kam kabhi nahi hota."
+      },
+      "hints": [
+        "best[i] wo sabse bada total ho jab order i aakhri accepted order hai. Uske pehle kaun se orders aa sakte hain?",
+        "Purane orders ko patle aur chaude me baanto. Har side me roller cost me koi absolute value nahi rehti.",
+        "Patle walon ke liye sabse bada best[j] + U·h[j] chahiye; chaude walon ke liye sabse bada best[j] − D·h[j]. Width ke index par har ek ka ek max tree rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har order ke liye har purane order ko usse theek pehle wala maan kar try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Purane orders ko width se do side me baanto; har side ek prefix ya suffix maximum hai jo Fenwick tree me rakha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Orders 1, 3 aur 4 lo. Ye 25 dete hain. Roller 1 patla hota hai (cost 1) aur 2 chauda (cost 4). 25 - 5 = 20."
+            },
+            {
+              "explanation": "Roller badalna bahut mehenga hai, isliye sirf pehla order liya jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "roller-width-changes-in-print-run",
+          "alt": "Har order ko uspar khatam hone wala sabse bada total milta hai, patli ya chaudi side se.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "Order {i}: width {h[i]}. Yahan khatam hone wala sabse bada total {best} hai."
+              }
+            },
+            "end": {
+              "caption": "Sabse bada total {answer} hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "DP cost ek taraf U·(x − y) hai aur doosri taraf D·(y − x). Purane y par maximum tez kaise loge?",
+        "back": "Direction se baanto. Har side dp + U·y ya dp − D·y ka prefix ya suffix maximum hai, to do Fenwick trees se O(n log n)."
+      }
+    }
+  }
+}
