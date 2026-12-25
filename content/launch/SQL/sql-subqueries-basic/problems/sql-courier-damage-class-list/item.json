@@ -1,0 +1,186 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-courier-damage-class-list",
+  "version": 1,
+  "title": "Packing class: riders with damaged parcel complaints",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "subqueries"
+    ],
+    "patterns": [
+      "in-subquery",
+      "semi-join"
+    ],
+    "extra": [
+      "date-ranges",
+      "duplicates"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own delivery company story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 3
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A delivery company is planning a packing class. Every rider who had a **damaged parcel** complaint in November 2026 must attend.\n\n**Tables**\n\n`riders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `rider_id` | INTEGER, primary key | |\n| `rider_name` | TEXT, not null | Two riders can have the same name |\n\n`complaints`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `complaint_id` | INTEGER, primary key | |\n| `rider_id` | INTEGER | The rider complained about; **NULL** if not known |\n| `kind` | TEXT, not null | `'damaged'`, `'late'` or `'rude'` |\n| `raised_at` | TEXT, not null | Date and time, like `'2026-11-04 18:20'` |\n\n**Task:** list every rider with at least 1 `'damaged'` complaint raised from 1 to 30 November 2026, both days fully included. Return `rider_id`, `rider_name`. Each rider appears **once**, however many complaints there are. A complaint with NULL `rider_id` points to no rider. Sort by `rider_name`, then `rider_id`, both ascending. If nobody qualifies, return no rows.",
+  "schema_sql": "CREATE TABLE riders (\n  rider_id INTEGER PRIMARY KEY,\n  rider_name TEXT NOT NULL\n);\nCREATE TABLE complaints (\n  complaint_id INTEGER PRIMARY KEY,\n  rider_id INTEGER REFERENCES riders(rider_id),\n  kind TEXT NOT NULL,\n  raised_at TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Meena'), (2, 'Arjun'), (3, 'Farid'), (4, 'Kiran');\nINSERT INTO complaints VALUES (1, 1, 'damaged', '2026-11-04 18:20'), (2, 2, 'late', '2026-11-05 09:10'), (3, 3, 'damaged', '2026-10-30 12:00');",
+      "explanation": "Only Meena has a damaged complaint in November. Arjun's complaint is for a late parcel, Farid's is from October and Kiran has none.",
+      "expected": "1\tMeena\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unknown-rider",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Vikram'), (2, 'Sunita');\nINSERT INTO complaints VALUES (1, NULL, 'damaged', '2026-11-02 10:00'), (2, 2, 'damaged', '2026-11-03 11:00');"
+    },
+    {
+      "id": "same-names",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO riders VALUES (8, 'Ravi'), (3, 'Ravi'), (5, 'Asha');\nINSERT INTO complaints VALUES (1, 8, 'damaged', '2026-11-09 10:00'), (2, 3, 'damaged', '2026-11-10 10:00'), (3, 5, 'damaged', '2026-11-11 10:00');"
+    },
+    {
+      "id": "many-complaints",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Nisha'), (2, 'Omar');\nINSERT INTO complaints VALUES (1, 1, 'damaged', '2026-11-01 08:00'), (2, 1, 'damaged', '2026-11-01 08:00'), (3, 1, 'damaged', '2026-11-20 17:30'), (4, 2, 'rude', '2026-11-21 10:00');"
+    },
+    {
+      "id": "no-complaints",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Deepak'), (2, 'Lata');"
+    },
+    {
+      "id": "month-edges",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Amit'), (2, 'Bela'), (3, 'Chetan'), (4, 'Divya');\nINSERT INTO complaints VALUES (1, 1, 'damaged', '2026-10-31 23:59'), (2, 2, 'damaged', '2026-11-01 00:00'), (3, 3, 'damaged', '2026-11-30 23:59'), (4, 4, 'damaged', '2026-12-01 00:00');"
+    },
+    {
+      "id": "big-month",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 60 500"
+      }
+    },
+    {
+      "id": "huge-month",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 300 1500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-join-distinct.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-equals-subquery.sql"
+      },
+      "why": "`=` uses only the first row of the subquery in SQLite, so at most 1 rider comes out."
+    },
+    {
+      "src": {
+        "$file": "wrong-join-repeats.sql"
+      },
+      "why": "A plain join repeats a rider once for every matching complaint."
+    },
+    {
+      "src": {
+        "$file": "wrong-between-last-day.sql"
+      },
+      "why": "Text with a time on 30 November is larger than `'2026-11-30'`, so the last day is lost."
+    }
+  ],
+  "starter": "-- rider_id, rider_name of riders with a damaged complaint in November 2026.\n-- Sorted by rider_name, then rider_id.\nSELECT rider_id, rider_name\nFROM riders;",
+  "hints": [
+    "You print only riders. Can a second query first give you the rider ids you care about?",
+    "Write the inner query first: the `rider_id` of every `'damaged'` complaint in November. Mind the time part on the last day.",
+    "`WHERE rider_id IN (SELECT rider_id FROM complaints WHERE kind = 'damaged' AND raised_at >= '2026-11-01' AND raised_at < '2026-12-01')`"
+  ],
+  "approaches": [
+    {
+      "name": "IN with a subquery",
+      "summary": "Collect the rider ids with a November damage complaint, then keep the riders whose id is in that set."
+    },
+    {
+      "name": "Join + DISTINCT",
+      "summary": "Join riders to matching complaints and remove the repeated rider rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Packing class: damaged parcel complaint wale riders",
+      "stem": "Ek delivery company packing class plan kar rahi hai. November 2026 mein jis bhi rider par **damaged parcel** ki complaint aayi, use class mein aana hai.\n\n**Tables**\n\n`riders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `rider_id` | INTEGER, primary key | |\n| `rider_name` | TEXT, not null | Do riders ka naam same ho sakta hai |\n\n`complaints`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `complaint_id` | INTEGER, primary key | |\n| `rider_id` | INTEGER | Jis rider ki complaint hai; pata na ho to **NULL** |\n| `kind` | TEXT, not null | `'damaged'`, `'late'` ya `'rude'` |\n| `raised_at` | TEXT, not null | Date aur time, jaise `'2026-11-04 18:20'` |\n\n**Task:** har woh rider list karo jiski kam se kam 1 `'damaged'` complaint 1 se 30 November 2026 ke beech aayi ho, dono din poore shaamil. `rider_id`, `rider_name` return karo. Har rider **ek hi baar** aaye, complaints chahe jitni hon. NULL `rider_id` wali complaint kisi rider ki nahi hai. `rider_name`, phir `rider_id` se sort karo, dono ascending. Koi qualify na kare to koi row return mat karo.",
+      "hints": [
+        "Aap sirf riders print karte ho. Kya ek doosri query pehle aapko kaam ke rider ids de sakti hai?",
+        "Pehle andar wali query likho: November ki har `'damaged'` complaint ka `rider_id`. Aakhri din ke time wale hisse ka dhyaan rakho.",
+        "`WHERE rider_id IN (SELECT rider_id FROM complaints WHERE kind = 'damaged' AND raised_at >= '2026-11-01' AND raised_at < '2026-12-01')`"
+      ],
+      "approaches": [
+        {
+          "name": "IN with a subquery",
+          "summary": "November ki damage complaint wale rider ids jama karo, phir woh riders rakho jinka id us set mein hai."
+        },
+        {
+          "name": "Join + DISTINCT",
+          "summary": "Riders ko matching complaints se join karo aur repeat hone wali rider rows hata do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
