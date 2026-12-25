@@ -33,7 +33,7 @@ def ints(count=None, lo=None, hi=None):
 
 
 n, limit = ints(2, 1, 10**9)
-need(n <= 5 * 10**4, "n is too large")
+need(n <= 12 * 10**4, "n is too large")
 for _ in range(n):
     t, s, c = ints(3, 1, 10**9)
     need(t <= 2 and c <= 10**4, "bad type or clothes")

@@ -32,7 +32,7 @@ Limit 3 lo. Student 2 do kapde de, phir student 5 ek kapda: line 2, 5 hai. Stude
 
 ### Brute force
 
-Sidhi list rakho aur har event par usme dhoondho. 25000 bags aur 50000 events par ye lagbhag billion steps hain.
+Sidhi list rakho aur har event par usme dhoondho. 42000 bags aur 60000 aur events par ye lagbhag dhaai billion steps hain.
 
 ### Optimal
 

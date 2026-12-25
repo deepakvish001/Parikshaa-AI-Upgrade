@@ -32,7 +32,7 @@ Let the limit be 3. Give student 2 two clothes, then student 5 one cloth: the li
 
 ### Brute force
 
-Keep a plain list and search it for every event. With 25000 bags and 50000 events this is around a billion steps.
+Keep a plain list and search it for every event. With 42000 bags and another 60000 events this is around two and a half billion steps.
 
 ### Optimal
 

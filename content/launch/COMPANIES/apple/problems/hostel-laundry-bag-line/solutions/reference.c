@@ -2,15 +2,15 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define SIZE 262144
-#define SLOTS 50005
+#define SIZE 524288
+#define SLOTS 120005
 static int table_key[SIZE], table_slot[SIZE];
 static int student[SLOTS], before[SLOTS], after[SLOTS], alive[SLOTS];
 static long long clothes[SLOTS];
 
 /* returns the cell of student s: its own cell, or the empty cell where it belongs */
 static int cell(int s) {
-    unsigned h = ((unsigned)s * 2654435761u) >> 14;
+    unsigned h = ((unsigned)s * 2654435761u) >> 13;
     while (table_key[h] != 0 && table_key[h] != s) h = (h + 1) & (SIZE - 1);
     return (int)h;
 }
@@ -66,8 +66,8 @@ int laundry_line(int n, int limit, int (*events)[3], int* students, long long* c
 }
 
 int main(void) {
-    static int events[50005][3], students[50005];
-    static long long counts[50005];
+    static int events[SLOTS][3], students[SLOTS];
+    static long long counts[SLOTS];
     int n, limit;
     if (scanf("%d %d", &n, &limit) != 2) return 0;
     for (int i = 0; i < n; i++) scanf("%d %d %d", &events[i][0], &events[i][1], &events[i][2]);

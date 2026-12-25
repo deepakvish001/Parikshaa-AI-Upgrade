@@ -33,7 +33,7 @@ Tokens 11 aur 22 dono shelves bhar dete hain. Time 5 ka GET token 11 ka end 11 s
 
 ### Brute force
 
-Dictionary rakho aur har command par har bag dekho. 20000 shelves aur 25000 commands par ye karodon steps hain.
+Dictionary rakho aur har command par har bag dekho. 20000 shelves aur 60000 tak commands par ye karodon steps hain. Sirf COUNT aur bhare room wale PUT par scan karna bhi dheema hai, jab lagbhag har PUT ko room bhara milta hai.
 
 ### Optimal
 
