@@ -1,0 +1,180 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-hostel-late-entry-window",
+  "version": 1,
+  "title": "Hostel gate register: who came in late in November?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "filtering"
+    ],
+    "patterns": [
+      "between-range"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, table, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Filtering and NULL",
+      "position": 9
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The hostel gate register stores one row each time a student walks in. The warden wants the late entries of November 2026.\n\n**Table** `entries`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | |\n| `student_name` | TEXT, not null | |\n| `entry_date` | TEXT, not null | Date written in the register, `'YYYY-MM-DD'` |\n| `entry_time` | TEXT, not null | 24-hour time, `'HH:MM'` |\n\n**Task:** return `entry_id`, `student_name`, `entry_date`, `entry_time` for every entry where both are true:\n\n- `entry_date` is from 1 November 2026 to 30 November 2026, both days included;\n- `entry_time` is **late**: from `22:30` to `23:59`, or from `00:00` to `04:00`, all ends included.\n\nUse the date as written in the register, also for times after midnight. Sort by `entry_date`, then `entry_time`, then `entry_id`, all ascending.",
+  "schema_sql": "CREATE TABLE entries (\n  entry_id INTEGER PRIMARY KEY,\n  student_name TEXT NOT NULL,\n  entry_date TEXT NOT NULL,\n  entry_time TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO entries VALUES (1, 'Asha', '2026-11-05', '23:10'), (2, 'Bela', '2026-11-05', '19:40'), (3, 'Chitra', '2026-11-12', '01:15'), (4, 'Divya', '2026-10-20', '23:30');",
+      "expected": "1\tAsha\t2026-11-05\t23:10\n3\tChitra\t2026-11-12\t01:15\n",
+      "explanation": "Entries 1 and 3 are in November and late. Entry 2 is early in the evening, and entry 4 is in October."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "same-minute",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO entries VALUES (8, 'Esha', '2026-11-09', '23:00'), (2, 'Farah', '2026-11-09', '23:00'), (5, 'Gita', '2026-11-09', '00:30'), (1, 'Hina', '2026-11-08', '23:59');"
+    },
+    {
+      "id": "same-student",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO entries VALUES (1, 'Isha', '2026-11-14', '22:45'), (2, 'Isha', '2026-11-14', '22:45'), (3, 'Isha', '2026-11-15', '03:00'), (4, 'Isha', '2026-11-15', '12:00');"
+    },
+    {
+      "id": "none-late",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO entries VALUES (1, 'Jaya', '2026-11-02', '18:00'), (2, 'Kiran', '2026-11-02', '22:29'), (3, 'Lata', '2026-11-03', '04:01'), (4, 'Mala', '2026-11-03', '12:30');"
+    },
+    {
+      "id": "time-ends",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO entries VALUES (1, 'Neha', '2026-11-10', '22:29'), (2, 'Neha', '2026-11-10', '22:30'), (3, 'Ojas', '2026-11-10', '23:59'), (4, 'Ojas', '2026-11-11', '00:00'), (5, 'Pia', '2026-11-11', '04:00'), (6, 'Pia', '2026-11-11', '04:01');"
+    },
+    {
+      "id": "month-ends",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO entries VALUES (1, 'Ritu', '2026-10-31', '23:00'), (2, 'Ritu', '2026-11-01', '00:00'), (3, 'Sana', '2026-11-30', '23:59'), (4, 'Sana', '2026-12-01', '00:10'), (5, 'Tara', '2025-11-15', '23:00'), (6, 'Tara', '2027-11-15', '02:00'), (7, 'Uma', '2026-09-03', '02:00');"
+    },
+    {
+      "id": "many-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 700"
+      }
+    },
+    {
+      "id": "many-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "63 1000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-not-between.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-brackets.sql"
+      },
+      "why": "AND is done before OR, so early-morning entries of every month get through."
+    },
+    {
+      "src": {
+        "$file": "wrong-strict-times.sql"
+      },
+      "why": "> and < drop the entries at exactly 22:30 and 04:00."
+    },
+    {
+      "src": {
+        "$file": "wrong-strict-dates.sql"
+      },
+      "why": "Strict date comparisons drop the first and the last day of the month."
+    }
+  ],
+  "starter": "-- Late entries of November 2026, sorted by date, time, entry_id.\nSELECT entry_id, student_name, entry_date, entry_time\nFROM entries;",
+  "hints": [
+    "ISO dates and `HH:MM` times sort correctly as text, so you can compare them directly.",
+    "`BETWEEN a AND b` includes both ends. The late window crosses midnight, so can one `BETWEEN` describe it?",
+    "Use one `BETWEEN` for the date, `AND` a bracketed pair of time ranges joined with `OR`."
+  ],
+  "approaches": [
+    {
+      "name": "BETWEEN with brackets",
+      "summary": "One date range, and two time ranges joined by OR inside brackets."
+    },
+    {
+      "name": "Plain comparisons",
+      "summary": "Use >= and <=, and end the month with entry_date < '2026-12-01'."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel gate register: November mein der se kaun aaya?",
+      "stem": "Hostel gate register mein har baar kisi student ke andar aane par ek row banti hai. Warden ko November 2026 ki late entries chahiye.\n\n**Table** `entries`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | |\n| `student_name` | TEXT, not null | |\n| `entry_date` | TEXT, not null | Register mein likhi date, `'YYYY-MM-DD'` |\n| `entry_time` | TEXT, not null | 24 ghante wala time, `'HH:MM'` |\n\n**Kaam:** har us entry ka `entry_id`, `student_name`, `entry_date`, `entry_time` do jiske liye dono baatein sach hon:\n\n- `entry_date` 1 November 2026 se 30 November 2026 tak ho, dono din shaamil;\n- `entry_time` **late** ho: `22:30` se `23:59` tak, ya `00:00` se `04:00` tak, saare chhor shaamil.\n\nAadhi raat ke baad ke time ke liye bhi register mein likhi date hi lo. `entry_date`, phir `entry_time`, phir `entry_id` se sort karo, sab chhote se bade kram mein.",
+      "hints": [
+        "ISO dates aur `HH:MM` times text ki tarah bhi sahi kram mein aate hain, isliye unhe seedha compare kar sakte ho.",
+        "`BETWEEN a AND b` mein dono chhor shaamil hote hain. Late window aadhi raat paar karta hai, toh kya ek `BETWEEN` kaafi hai?",
+        "Date ke liye ek `BETWEEN` lo, `AND` ke saath brackets mein do time range `OR` se jodo."
+      ],
+      "approaches": [
+        {
+          "name": "BETWEEN with brackets",
+          "summary": "Ek date range, aur brackets ke andar OR se jude do time range."
+        },
+        {
+          "name": "Plain comparisons",
+          "summary": ">= aur <= use karo, aur mahine ka ant entry_date < '2026-12-01' se likho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
