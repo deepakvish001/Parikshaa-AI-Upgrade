@@ -1,0 +1,701 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "banner-printed-in-letter-runs",
+  "version": 1,
+  "title": "The banner printed in letter runs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "strings",
+      "palindromes",
+      "math"
+    ],
+    "patterns": [
+      "manacher",
+      "run-length-encoding",
+      "count-substrings"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a printing press that stores a banner as runs of letters; palindrome radii over compressed runs is the classic idea used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings II",
+      "position": 211
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `m`. Each of the next `m` lines has a small letter and an integer: the letter and the length of one run, in order.",
+  "output_format": "Print two integers: the number of mirror pieces and the length of the longest one.",
+  "constraints": "- `1 ≤ m ≤ 10^5`\n- `1 ≤ length of a run`\n- the sum of all run lengths is at most `2·10^9`\n- neighbouring runs have different letters",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "letter",
+      "type": "char"
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 2000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The count is never 0, because every printed letter is a mirror piece by itself."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-partial-layer.cpp"
+      },
+      "expect": "WA",
+      "why": "Stops at the last pair of equal runs and forgets the shorter part of the next pair."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-letters-only-match.cpp"
+      },
+      "expect": "WA",
+      "why": "Matches runs by their letter alone, although a full layer needs equal lengths too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-square-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Multiplies a run length by the next number in 32 bits, which overflows for long runs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-expand-every-run.py"
+      },
+      "expect": "TLE",
+      "why": "Expands around every run without using the mirrored radius, which is quadratic on a banner of equal pairs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nc 1\na 2\nb 1\na 3\n",
+          "expected": "13 5\n",
+          "explanation": "The banner is `caabaaa`. Inside the runs there are 1 + 3 + 1 + 6 = 11 pieces. Around `b` two more fit, `aba` and `aabaa`, so there are 13 and the longest has 5 letters."
+        },
+        {
+          "input": "3\na 1\nb 2\na 1\n",
+          "expected": "6 4\n",
+          "explanation": "The banner is `abba`. The runs hold 1 + 3 + 1 = 5 pieces, and the whole word `abba` is one more."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nz 1\n",
+          "note": "one run of one letter"
+        },
+        {
+          "input": "2\na 1\nb 1\n",
+          "note": "two runs"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na 2000000000\n",
+          "note": "one run of the largest length"
+        },
+        {
+          "input": "2\na 1000000000\nb 1000000000\n",
+          "note": "two huge runs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\na 5\nb 1\na 2\n",
+          "note": "the outer runs differ in length"
+        },
+        {
+          "input": "5\nc 3\na 2\nb 1\na 4\nc 3\n",
+          "note": "equal letters outside, unequal lengths, nothing further"
+        },
+        {
+          "input": "5\na 2\nb 3\nc 1\nb 3\na 2\n",
+          "note": "a full mirror of runs"
+        },
+        {
+          "input": "3\na 4\nb 2\nc 4\n",
+          "note": "matching lengths but other letters"
+        },
+        {
+          "input": "3\na 1\nb 300\na 1\n",
+          "note": "a long middle run with short neighbours"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\na 250\nb 2\na 250\n",
+          "note": "the longest piece is the whole banner"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "two",
+          6
+        ],
+        [
+          2,
+          2,
+          "two",
+          5
+        ],
+        [
+          3,
+          3,
+          "two",
+          4
+        ],
+        [
+          4,
+          4,
+          "two",
+          4
+        ],
+        [
+          5,
+          5,
+          "two",
+          3
+        ],
+        [
+          6,
+          6,
+          "two",
+          3
+        ],
+        [
+          7,
+          7,
+          "two",
+          3
+        ],
+        [
+          8,
+          9,
+          "two",
+          2
+        ],
+        [
+          9,
+          11,
+          "two",
+          2
+        ],
+        [
+          10,
+          13,
+          "two",
+          2
+        ],
+        [
+          11,
+          5,
+          "three",
+          3
+        ],
+        [
+          12,
+          8,
+          "three",
+          2
+        ],
+        [
+          13,
+          12,
+          "three",
+          2
+        ],
+        [
+          14,
+          7,
+          "mirror",
+          3
+        ],
+        [
+          15,
+          9,
+          "mirror",
+          3
+        ],
+        [
+          16,
+          11,
+          "mirror",
+          2
+        ],
+        [
+          17,
+          8,
+          "mirror",
+          3
+        ],
+        [
+          18,
+          9,
+          "alternate",
+          2
+        ],
+        [
+          19,
+          7,
+          "alternate",
+          4
+        ],
+        [
+          20,
+          9,
+          "cycle",
+          3
+        ],
+        [
+          21,
+          9,
+          "uneven",
+          3
+        ],
+        [
+          22,
+          11,
+          "uneven",
+          4
+        ],
+        [
+          23,
+          6,
+          "ends",
+          9
+        ],
+        [
+          24,
+          15,
+          "two",
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "two",
+          2
+        ],
+        [
+          32,
+          100000,
+          "two",
+          20000
+        ],
+        [
+          33,
+          100000,
+          "three",
+          3
+        ],
+        [
+          34,
+          100000,
+          "mirror",
+          20000
+        ],
+        [
+          35,
+          100000,
+          "uneven",
+          30000
+        ],
+        [
+          36,
+          100000,
+          "cycle",
+          20000
+        ],
+        [
+          37,
+          1000,
+          "two",
+          2000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "alternate",
+          1
+        ],
+        [
+          42,
+          100000,
+          "alternate",
+          20000
+        ],
+        [
+          43,
+          99999,
+          "alternate",
+          1
+        ],
+        [
+          44,
+          99999,
+          "alternate",
+          19999
+        ],
+        [
+          45,
+          100000,
+          "mirror",
+          1
+        ],
+        [
+          46,
+          100000,
+          "ends",
+          900000000
+        ],
+        [
+          47,
+          1,
+          "two",
+          1
+        ],
+        [
+          48,
+          3,
+          "alternate",
+          600000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First count the pieces that stay inside one run. For the rest, ask where the middle of a mirror piece can be.",
+    "A piece that leaves its run must have its middle exactly in the middle of that run. Around it, whole runs must match in letter and length.",
+    "Run the radius algorithm on the list of (letter, length) pairs. After the last matching pair, one more partial layer of min(left, right) letters fits if the letters agree."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L^3), L is the printed length",
+      "space": "O(L)",
+      "summary": "Print the whole banner into a string and test every block."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "Count a(a+1)/2 inside each run. Then run the radius algorithm on the runs; each run's middle gains the matched lengths on one side plus one partial layer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "banner-printed-in-letter-runs-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each run counts its inner pieces. Only the middle of the single b can leave its run, by 2 letters on each side. The answer is 13 and 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "r",
+          "extra",
+          "total",
+          "longest",
+          "letters",
+          "lengths"
+        ],
+        "steps": {
+          "run": {
+            "caption": "Run {i} of {lengths[i]} letters matches {r} run pairs and can grow {extra} letters to each side. Count {total}, longest {longest}.",
+            "focus": {
+              "layer": "lengths",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of mirror pieces and the longest length."
+        },
+        "view": [
+          {
+            "id": "lengths",
+            "layer": "array",
+            "label": "length of each run",
+            "value": "lengths"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "extra",
+              "total",
+              "longest"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count palindromic substrings of a string given as runs of letters.",
+    "back": "a(a+1)/2 inside each run. A palindrome leaving its run is centred at the run's middle: run the radius algorithm on (letter, length) pairs, add matched lengths plus min of the next pair. O(m)."
+  },
+  "related": [
+    "divisor-sum-from-factorization",
+    "longest-mirror-start-in-cut-board"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Letter runs me chhapa hua banner",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `m` hai. Agli `m` lines me har ek me ek small letter aur ek integer hai: ek run ka letter aur length, kram se.",
+      "output_format": "Do integers print karo: mirror pieces ki ginti aur sabse lambe ki length.",
+      "constraints": "- `1 ≤ m ≤ 10^5`\n- `1 ≤ length of a run`\n- saari run lengths ka sum zyada se zyada `2·10^9` hai\n- padosi runs ke letters alag hain",
+      "statement_rules": {
+        "output_when_empty": "Ginti kabhi 0 nahi hoti, kyunki har chhapa letter akela ek mirror piece hai."
+      },
+      "hints": [
+        "Pehle wo pieces gino jo ek run ke andar rehte hain. Baaki ke liye poochho: mirror piece ka beech kahan ho sakta hai?",
+        "Apne run se bahar jaane wale piece ka beech theek us run ke beech me hona chahiye. Uske dono taraf poore runs letter aur length dono me milne chahiye.",
+        "(letter, length) pairs ki list par radius wala algorithm chalao. Aakhri milne wale pair ke baad, letters same hon to min(left, right) letters ki ek aur adhoori parat fit hoti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poora banner ek string me chhapo aur har block test karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har run ke andar a(a+1)/2 gino. Phir runs par radius algorithm chalao; har run ke beech ko ek taraf ki mili hui lengths aur ek adhoori parat milti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Banner `caabaaa` hai. Runs ke andar 1 + 3 + 1 + 6 = 11 pieces hain. `b` ke aaspaas do aur fit hote hain, `aba` aur `aabaa`, to total 13 aur sabse lamba 5 letters ka."
+            },
+            {
+              "explanation": "Banner `abba` hai. Runs ke andar 1 + 3 + 1 = 5 pieces hain, aur poora word `abba` ek aur hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "banner-printed-in-letter-runs-run",
+          "alt": "Pehla sample. Har run apne andar ke pieces ginta hai. Sirf akele b ka beech run se bahar ja sakta hai, dono taraf 2 letters. Jawab 13 aur 5 hai.",
+          "data": {
+            "steps": {
+              "run": {
+                "caption": "Run {i} me {lengths[i]} letters hain, {r} run pairs milte hain aur dono taraf {extra} letters badh sakta hai. Ginti {total}, sabse lamba {longest}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: mirror pieces ki ginti aur sabse lambi length."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Runs ke roop me di gayi string ke palindromic substrings gino.",
+        "back": "Har run ke andar a(a+1)/2. Run se bahar jaane wala palindrome run ke beech par centre hota hai: (letter, length) pairs par radius algorithm, mili lengths aur agle pair ka min jodo. O(m)."
+      }
+    }
+  }
+}
