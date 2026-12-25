@@ -13,6 +13,7 @@ the idea new enough. Best read by someone rated 2200 or more on Codeforces, S13 
 - S13: `camels-that-reach-their-oasis`, `one-trail-may-vanish-tonight`, `cinnamon-dryer-equal-batches`, `mine-phones-worst-cable-bill`,
   `rock-crusher-least-start`, `dust-beside-the-drilled-route`, `six-caves-six-rocks`, `rope-partners-deep-well`, the chapter `generating-functions`.
 - S11: `ladder-1900-2200` numbers 1, 8, 16, 40; `most-pumps-running-far-apart`. S10: `ladder-1700-1900` numbers 1, 2, 4, 18; `lots-needed-for-target-rank`,
+  the S10 contest problems `onboarding-order-pending-pull-requests`, `scanner-code-with-one-noise-burst`, `lockers-with-solar-power-today`,
   `sack-sizes-fewest-handcarts`, `baskets-on-counter-run-limits`. S9: test problems 6 and 12.
 
 **A slower C++ program may still pass** (a test's input is at most 1 MiB until plan P37, so `n` cannot be larger)
@@ -23,7 +24,7 @@ the idea new enough. Best read by someone rated 2200 or more on Codeforces, S13 
 **Close to a known idea** (own story and tests, a known core)
 - S13: `first-pawn-near-every-circle`, `puzzle-kit-weight-times-price`, `tunnels-no-team-can-avoid`, `night-closure-tunnel-runs`, `two-borehole-rock-logs`.
 - S11: `crane-exchanges`, the radio call count, `exactly-k-light-cable-rings`, `fair-stage-time-for-dancers`, suffix automaton 9 and 11, interactive 1, 9, 10.
-- S10: `untie-mandi-tarps`, `inspector-notes-each-new-hottest`, `houses-within-fault-van-reach`, hashing 12, prefix function 12. S9: constructive 3, 4, 7, 8, greedy 13, 14, 17.
+- S10: `untie-mandi-tarps`, `inspector-notes-each-new-hottest`, `houses-within-fault-van-reach`, `standup-line-exactly-m-boss-report-pairs`, hashing 12, prefix function 12. S9: constructive 3, 4, 7, 8, greedy 13, 14, 17.
 
 **Two that look alike**: the S7 test `post-van-trips-quarrelling-parcels` and S8 `parcel-trips-quarrelling-boxes`.
 
@@ -32,3 +33,9 @@ the idea new enough. Best read by someone rated 2200 or more on Codeforces, S13 
 the hidden data is not what catches them. Ties and boundaries were chosen by the writers: read that the statement says each one.
 
 **Times measured on a busy machine, to measure again**: S11 geometry III 11 and 12 (Python 2.3 to 2.7 s of 3 s), linear algebra 7, the hull chapter.
+
+**No mutation run** (how many small changes of the solution the tests catch is not measured): the S10 contest problems
+`scanner-code-with-one-noise-burst`, `lockers-with-solar-power-today`, `cable-run-past-the-cold-enclosure`.
+
+**S4 to S8, the harder tests**: each new test names the mistake it is for, but not every one has a wrong solution of its own that shows the
+test catches it.
