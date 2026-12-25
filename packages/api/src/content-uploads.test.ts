@@ -520,8 +520,8 @@ describe("v1.1 at intake and publish (plan P02b)", () => {
     // Past the schema's limits: refused for that alone, the checkpoints not walked.
     const tooMany = { ...manifest, tracks: [MANIFEST.tracks[0], { ...DSA_CP_TRACK_V11, checkpoints: [...checkpoints, { ...checkpoints[0], id: "cp-60" }], translations: undefined }] };
     expect((await upload([dsaItem()], tooMany)).problems.map((p: { message: string }) => p.message)).toEqual([expect.stringMatching(/tracks\[1\]\.checkpoints: must NOT have more than 60 items$/)]);
-    const tracks = { ...MANIFEST, tracks: Array.from({ length: 21 }, (_, i) => ({ ...MANIFEST.tracks[0], slug: `track-${i}` })) };
-    expect((await upload([dsaItem()], tracks)).problems.map((p: { message: string }) => p.message)).toEqual([expect.stringMatching(/tracks: must NOT have more than 20 items$/)]);
+    const tracks = { ...MANIFEST, tracks: Array.from({ length: 61 }, (_, i) => ({ ...MANIFEST.tracks[0], slug: `track-${i}` })) };
+    expect((await upload([dsaItem()], tracks)).problems.map((p: { message: string }) => p.message)).toEqual([expect.stringMatching(/tracks: must NOT have more than 60 items$/)]);
   });
 
   it("takes a checkpoint over the bundle's problems and the site's, and refuses one naming a problem neither has", async () => {
