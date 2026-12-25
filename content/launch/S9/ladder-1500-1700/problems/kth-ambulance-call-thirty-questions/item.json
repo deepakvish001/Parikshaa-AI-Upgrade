@@ -1,0 +1,629 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "kth-ambulance-call-thirty-questions",
+  "version": 1,
+  "title": "Thirty questions to the badge register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "bit-manipulation",
+      "interactive"
+    ],
+    "patterns": [
+      "walk-the-bits",
+      "count-queries",
+      "kth-smallest-xor"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an ambulance control room, with our own numbers and tests; finding the k-th smallest XOR by walking the bits is a classic idea, here with only range counts to ask.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The rating plan and the S9 ladder",
+      "position": 118
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `y` and `k`. The second line has the `n` badge numbers. The given code reads them for `ask`; your function must not use them directly.",
+  "output_format": "Print one integer: the badge number of the ambulance called k-th.",
+  "constraints": "- `1 ≤ n ≤ 8 · 10^4`\n- `0 ≤ y < 2^30`\n- `1 ≤ k ≤ n`\n- `0 ≤ badge < 2^30`, all different\n- at most `30` calls of `ask`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 80000,
+      "note": "at most n"
+    },
+    {
+      "name": "badge",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823,
+      "note": "all different"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always an answer, because k is at most n. Print one badge number.",
+    "ties": "There are no ties, because all badge numbers are different."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-key-ignored.py"
+      },
+      "expect": "WA",
+      "why": "Walks to the k-th smallest badge number and forgets that the day key changes the order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rank-not-reduced.py"
+      },
+      "expect": "WA",
+      "why": "Moves to the other half without taking away the ambulances that are called before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-both-halves.py"
+      },
+      "expect": "WA",
+      "why": "Asks about both halves at every bit, so it runs out of questions after 15 bits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lists-every-priority.py"
+      },
+      "expect": "TLE",
+      "why": "Goes through all of the 2^30 possible priorities one by one before asking, which takes far longer than the limit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 125 2\n1 4 7 6\n",
+          "expected": "7\n",
+          "explanation": "The priorities are 1 XOR 125 = 124, 4 XOR 125 = 121, 7 XOR 125 = 122 and 6 XOR 125 = 123. In increasing order the badges are 4, 7, 6, 1, so the second call goes to badge 7."
+        },
+        {
+          "input": "3 0 3\n9 2 30\n",
+          "expected": "30\n",
+          "explanation": "With key 0 the priority is the badge itself, so the third call goes to the largest badge, 30."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\n0\n",
+          "note": "one ambulance"
+        },
+        {
+          "input": "1 77 1\n12\n",
+          "note": "one ambulance with a key"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1073741823 1\n0 1073741823\n",
+          "note": "largest badge and key"
+        },
+        {
+          "input": "2 0 2\n1073741823 0\n",
+          "note": "smallest and largest, last call"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1073741823 1\n10 20 30 40\n",
+          "note": "the key flips the whole order"
+        },
+        {
+          "input": "5 8 4\n1 2 9 10 11\n",
+          "note": "the k-th is in the other half"
+        },
+        {
+          "input": "2 1 2\n6 7\n",
+          "note": "only the lowest bit differs"
+        },
+        {
+          "input": "4 3 3\n1000 1001 1002 1003\n",
+          "note": "all badges share the top bits"
+        },
+        {
+          "input": "3 500 1\n100 500 900\n",
+          "note": "key equals a badge"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 6 3\n0 6 7\n",
+          "note": "the answer is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "tiny"
+        ],
+        [
+          2,
+          2,
+          "tiny"
+        ],
+        [
+          3,
+          3,
+          "tiny"
+        ],
+        [
+          4,
+          5,
+          "tiny"
+        ],
+        [
+          5,
+          8,
+          "tiny"
+        ],
+        [
+          6,
+          10,
+          "tiny"
+        ],
+        [
+          7,
+          16,
+          "tiny",
+          "first"
+        ],
+        [
+          8,
+          16,
+          "tiny",
+          "last"
+        ],
+        [
+          9,
+          12,
+          "tiny"
+        ],
+        [
+          10,
+          8,
+          "full"
+        ],
+        [
+          11,
+          30,
+          "full"
+        ],
+        [
+          12,
+          50,
+          "low"
+        ],
+        [
+          13,
+          20,
+          "high"
+        ],
+        [
+          14,
+          40,
+          "zerokey"
+        ],
+        [
+          15,
+          40,
+          "allkey"
+        ],
+        [
+          16,
+          30,
+          "cluster"
+        ],
+        [
+          17,
+          25,
+          "random"
+        ],
+        [
+          18,
+          60,
+          "random",
+          "first"
+        ],
+        [
+          19,
+          60,
+          "random",
+          "last"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          80000,
+          "random"
+        ],
+        [
+          22,
+          80000,
+          "low"
+        ],
+        [
+          23,
+          80000,
+          "cluster"
+        ],
+        [
+          24,
+          80000,
+          "high"
+        ],
+        [
+          25,
+          80000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          80000,
+          "random",
+          "last"
+        ],
+        [
+          32,
+          80000,
+          "zerokey",
+          "last"
+        ],
+        [
+          33,
+          80000,
+          "allkey",
+          "first"
+        ],
+        [
+          34,
+          80000,
+          "full",
+          "last"
+        ],
+        [
+          35,
+          65536,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The highest bit of the priority splits all ambulances into two groups. Which group is called first?",
+    "Badges that share their top bits form one unbroken range of numbers, so one call of ask can count them.",
+    "Fix the badge bit by bit from the top. First try the bit equal to the bit of y. If that half has at least k badges, stay there; else subtract its count from k and take the other half."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "With all badges visible, sort them by badge XOR y and take the k-th one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(30) questions",
+      "space": "O(1)",
+      "summary": "Decide one bit of the badge per question, always counting the half that is called first."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "kth-ambulance-call-thirty-ques-run",
+      "kind": "dry-run",
+      "alt": "The walk asks one range for each bit. The steps show each time it skips a half with too few badges.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "low",
+          "bit",
+          "count",
+          "k",
+          "first"
+        ],
+        "steps": {
+          "skip": {
+            "caption": "Bit {bit}: only {count} badges are called first. Skip them, {k} calls remain, low is {low}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'low'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Only the skipped halves are shown. Printed {join($out)}: the badge that is called k-th."
+        },
+        "view": [
+          {
+            "id": "register",
+            "layer": "array",
+            "label": "badge numbers in the register (hidden from your function)",
+            "value": "register"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "bit",
+              "k",
+              "low"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Find the k-th smallest badge XOR y when you can only count ranges.",
+    "back": "Walk 30 bits from the top. Count the half whose bit equals the bit of y (it gives XOR 0, so it comes first). Stay if k ≤ count, else k -= count and go to the other half."
+  },
+  "related": [
+    "equal-sum-one-swap",
+    "days-between-far-dates",
+    "shortest-first-vs-best"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badge register se tees sawaal",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `y` aur `k` hain. Doosri line me `n` badge numbers hain. Diya hua code unhe `ask` ke liye padhta hai; tumhara function unhe seedha use nahi kar sakta.",
+      "output_format": "Ek integer print karo: k-th call wali ambulance ka badge number.",
+      "constraints": "- `1 ≤ n ≤ 8 · 10^4`\n- `0 ≤ y < 2^30`\n- `1 ≤ k ≤ n`\n- `0 ≤ badge < 2^30`, sab alag\n- `ask` ki zyada se zyada `30` calls",
+      "statement_rules": {
+        "output_when_empty": "Jawab hamesha hota hai, kyunki k zyada se zyada n hai. Ek badge number print karo.",
+        "ties": "Tie nahi hota, kyunki saare badge numbers alag hain."
+      },
+      "hints": [
+        "Priority ka sabse upar wala bit saari ambulances ko do groups me baant deta hai. Kaunsa group pehle call hota hai?",
+        "Jin badges ke upar ke bits same hain, wo numbers ki ek lagataar range banate hain, to ask ki ek call unhe gin sakti hai.",
+        "Badge ko upar se bit bit fix karo. Pehle y ke bit ke barabar bit try karo. Us half me kam se kam k badges hon to wahin raho; warna uski ginti k se ghatao aur doosra half lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare badges dikh rahe hon to unhe badge XOR y se sort karo aur k-th lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har sawaal me badge ka ek bit tay karo, hamesha us half ko gino jo pehle call hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Priorities hain 1 XOR 125 = 124, 4 XOR 125 = 121, 7 XOR 125 = 122 aur 6 XOR 125 = 123. Badhte order me badges 4, 7, 6, 1 hain, to doosri call badge 7 ko jaati hai."
+            },
+            {
+              "explanation": "Key 0 ho to priority khud badge hai, to teesri call sabse bade badge 30 ko jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "kth-ambulance-call-thirty-ques-run",
+          "alt": "Walk har bit par ek range poochhta hai. Steps wo har baar dikhate hain jab kam badges wala half chhoda jaata hai.",
+          "data": {
+            "steps": {
+              "skip": {
+                "caption": "Bit {bit}: sirf {count} badges pehle call hote hain. Unhe chhodo, {k} calls baaki, low {low}."
+              }
+            },
+            "end": {
+              "caption": "Sirf chhode gaye halves dikhaye gaye. Print hua {join($out)}: k-th call wala badge."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sirf range count poochh sakte ho. k-th sabse chhota badge XOR y kaise dhoondoge?",
+        "back": "Upar se 30 bits chalo. Wo half gino jiska bit y ke bit ke barabar hai (XOR 0, to pehle aata hai). k ≤ count ho to wahin raho, warna k -= count karke doosre half me jao."
+      }
+    }
+  }
+}
