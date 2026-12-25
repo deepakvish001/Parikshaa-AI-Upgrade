@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-cricket-scorer-button-table",
+  "version": 1,
+  "title": "The scorer's button table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "function-pointers",
+      "structs"
+    ],
+    "patterns": [
+      "dispatch-table"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school and cricket story and tests; the classic C idea of a table of operations made of names and function pointers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Functions, preprocessor and interview set",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow, each with a name (lowercase letters) and a number `x`.",
+  "output_format": "The first line holds the names of your buttons, separated by spaces. Then one line per press: the new score, or `?`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ x ≤ 1000000`\n- a name has 1 to 10 letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The line of names is always printed, and there is at least one press."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-matches-a-prefix.c"
+      },
+      "expect": "WA",
+      "why": "Compares only as many letters as the button name has, so `runs` presses `run`."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-undo-goes-negative.c"
+      },
+      "expect": "WA",
+      "why": "Forgets that the score cannot go below 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-best-always-takes-x.c"
+      },
+      "expect": "WA",
+      "why": "Sets the score to x even when the old score is larger."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nrun 10\nrun 5\nundo 3\n",
+          "expected": "run undo boost best\n10\n15\n12\n",
+          "explanation": "The score goes 0, 10, 15 and then 3 is taken away."
+        },
+        {
+          "input": "5\nbest 7\nboost 3\njump 4\nundo 100\nbest 2\n",
+          "expected": "run undo boost best\n7\n21\n?\n0\n2\n",
+          "explanation": "`jump` is no button. `undo 100` stops at 0, and then 2 is larger than 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nrun 0\n",
+          "note": "one press, zero"
+        },
+        {
+          "input": "1\nx 5\n",
+          "note": "one unknown name"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nrun 1000000\nrun 1000000\nundo 1\n",
+          "note": "run reaches the limit"
+        },
+        {
+          "input": "3\nrun 1000000\nboost 1000000\nboost 0\n",
+          "note": "boost by the largest number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nrun 4\nruns 9\nbestx 9\n",
+          "note": "names longer than a button"
+        },
+        {
+          "input": "4\nrun 4\nru 9\nboos 2\nund 1\n",
+          "note": "names shorter than a button"
+        },
+        {
+          "input": "3\nrun 50\nbest 10\nbest 60\n",
+          "note": "best with a smaller number"
+        },
+        {
+          "input": "3\nundo 5\nrun 2\nundo 9\n",
+          "note": "undo below zero"
+        },
+        {
+          "input": "4\nrun 1000\nboost 1001\nundo 1\nboost 2\n",
+          "note": "boost just over the limit"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nsix 1\nfour 2\nout 3\n",
+          "note": "every line is a question mark"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "odd"
+        ],
+        [
+          4,
+          8,
+          "odd"
+        ],
+        [
+          5,
+          7,
+          "big"
+        ],
+        [
+          6,
+          9,
+          "big"
+        ],
+        [
+          7,
+          8,
+          "down"
+        ],
+        [
+          8,
+          10,
+          "down"
+        ],
+        [
+          9,
+          5,
+          "up"
+        ],
+        [
+          10,
+          6,
+          "up"
+        ],
+        [
+          11,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          10,
+          "odd"
+        ],
+        [
+          14,
+          7,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "big"
+        ],
+        [
+          23,
+          2000,
+          "down"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "up"
+        ],
+        [
+          32,
+          2000,
+          "odd"
+        ],
+        [
+          33,
+          2000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep the name and the function together in one array element.",
+    "To find a button, walk until the name is `NULL` and compare with `strcmp`.",
+    "`score * x` can be as large as 10^12, so multiply as `long long` before you limit it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "A chain of if and else, one branch for each name, with the rule written inside it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "An array of name and function pointer pairs; search it by name and call the pointer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you replace a long if-else chain on a command name in C?",
+    "back": "An array of structs with a name and a function pointer, ended by a NULL name; search with strcmp and call the pointer."
+  },
+  "related": [
+    "c-sports-day-rule-counter",
+    "c-jersey-number-score-lookup"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scorer ki button table",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain, har ek mein ek naam (lowercase letters) aur number `x`.",
+      "output_format": "Pehli line mein tumhare buttons ke naam space se alag. Phir har press ki ek line: naya score, ya `?`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ x ≤ 1000000`\n- naam mein 1 se 10 letters",
+      "statement_rules": {
+        "output_when_empty": "Naamon wali line hamesha print hoti hai, aur kam se kam ek press hota hai."
+      },
+      "hints": [
+        "Naam aur function ko array ke ek hi element mein saath rakho.",
+        "Button dhoondhne ke liye tab tak chalo jab tak naam `NULL` na ho, aur `strcmp` se compare karo.",
+        "`score * x` 10^12 tak ja sakta hai, isliye limit lagane se pehle `long long` mein multiply karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "If aur else ki chain, har naam ki ek branch aur uske andar uska rule."
+        },
+        {
+          "name": "optimal",
+          "summary": "Naam aur function pointer ke jodon ka array; naam se dhoondho aur pointer call karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Score 0, 10, 15 hota hai aur phir 3 ghatta hai."
+            },
+            {
+              "explanation": "`jump` koi button nahi hai. `undo 100` 0 par rukta hai, aur phir 2, 0 se bada hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "C mein command naam par lambi if-else chain ki jagah kya likhoge?",
+        "back": "Naam aur function pointer wale structs ka array, ant mein NULL naam; strcmp se dhoondho aur pointer call karo."
+      }
+    }
+  }
+}

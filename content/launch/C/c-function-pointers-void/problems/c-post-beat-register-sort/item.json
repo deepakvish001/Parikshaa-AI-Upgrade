@@ -1,0 +1,605 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-post-beat-register-sort",
+  "version": 1,
+  "title": "The postman's beat register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "function-pointers",
+      "sorting",
+      "strings"
+    ],
+    "patterns": [
+      "qsort",
+      "bsearch",
+      "pointer-to-pointer-comparator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic interview trap of comparators for arrays of pointers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Functions, preprocessor and interview set",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `m` and `q`. The next `n` lines hold a town and a priority for parcels 1 to `n`. The next line holds the `m` beat towns. The last line holds the `q` towns asked about.",
+  "output_format": "First the parcel ids in sorted order on one line, then the beat towns in sorted order on one line, spelled as they were given. Then for every question: the position of the town in the register (from 1), the number of its parcels and the id of the first of them in sorted order (`0` if it has no parcel). If the town is not in the register print `-1`.",
+  "constraints": "- `1 ≤ n ≤ 10000`\n- `1 ≤ m ≤ 30000`\n- `1 ≤ q ≤ 30000`\n- `-2147483648 ≤ priority ≤ 2147483647`\n- a town has 1 to 11 letters, small or capital\n- no two beat towns are equal when case is ignored",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A town outside the register prints `-1`.",
+    "case": "Capital and small letters are the same letter."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-linear-register-search.c"
+      },
+      "expect": "TLE",
+      "why": "Looks through the register one name at a time for every question."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-case-sensitive.c"
+      },
+      "expect": "WA",
+      "why": "Compares the words with strcmp, so a capital letter makes a different town."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-subtracts-priority.c"
+      },
+      "expect": "WA",
+      "why": "Subtracts the priorities, and the difference of two large values wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-low-priority-first.c"
+      },
+      "expect": "WA",
+      "why": "Puts the smaller priority first within a town."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3 3\npune 2\nAgra 1\nPUNE 5\ngoa 7\nPune agra Surat\npune SURAT goa\n",
+          "expected": "2 4 3 1\nagra Pune Surat\n2 2 3\n3 0 0\n-1\n",
+          "explanation": "Agra comes first, then goa, then the two Pune parcels with priority 5 before 2. goa is not in the register, although a parcel goes there."
+        },
+        {
+          "input": "2 1 2\na 1\nA 1\na\nA b\n",
+          "expected": "1 2\na\n1 2 1\n-1\n",
+          "explanation": "Both parcels are for one town with one priority, so ids decide."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\nx 0\nX\nx\n",
+          "note": "one parcel, one town"
+        },
+        {
+          "input": "1 1 1\nx 0\ny\nx\n",
+          "note": "question outside the register"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 1\na -2147483648\na 2147483647\na 0\na\na\n",
+          "note": "extreme priorities"
+        },
+        {
+          "input": "2 2 2\nabcdefghijk 1\nabcdefghijl 2\nABCDEFGHIJL abcdefghijk\nabcdefghijk ABCDEFGHIJL\n",
+          "note": "longest names that differ at the last letter"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 3\nb 1\nC 1\na 1\nC b A\na B c\n",
+          "note": "capital letters sort with small ones"
+        },
+        {
+          "input": "3 3 4\nabc 1\nab 1\na 1\nabc a ab\na ab abc abcd\n",
+          "note": "a name that is the start of another"
+        },
+        {
+          "input": "4 1 1\nz 2000000000\nz -2000000000\nz 1\nz -1\nz\nZ\n",
+          "note": "priorities that wrap when subtracted"
+        },
+        {
+          "input": "3 2 3\nm 1\nk 2\nq 3\na z\na z m\n",
+          "note": "towns outside the register"
+        },
+        {
+          "input": "4 1 1\nQ 3\nq 3\nq 3\nQ 3\nq\nq\n",
+          "note": "same priority, ids decide"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 3\na 1\nb c\na d bb\n",
+          "note": "every question misses"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          6,
+          6,
+          "big"
+        ],
+        [
+          4,
+          10,
+          5,
+          6,
+          "tie"
+        ],
+        [
+          5,
+          8,
+          11,
+          8,
+          "prefix"
+        ],
+        [
+          6,
+          1,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          7,
+          12,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          8,
+          15,
+          10,
+          10,
+          "big"
+        ],
+        [
+          9,
+          6,
+          6,
+          6,
+          "tie"
+        ],
+        [
+          10,
+          20,
+          12,
+          12,
+          "mix"
+        ],
+        [
+          11,
+          9,
+          9,
+          9,
+          "prefix"
+        ],
+        [
+          12,
+          25,
+          15,
+          15,
+          "big"
+        ],
+        [
+          13,
+          30,
+          20,
+          20,
+          "mix"
+        ],
+        [
+          14,
+          7,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          18,
+          11,
+          12,
+          "prefix"
+        ],
+        [
+          16,
+          40,
+          25,
+          20,
+          "tie"
+        ],
+        [
+          17,
+          12,
+          3,
+          9,
+          "big"
+        ],
+        [
+          18,
+          50,
+          30,
+          30,
+          "mix"
+        ],
+        [
+          19,
+          5,
+          7,
+          7,
+          "big"
+        ],
+        [
+          20,
+          16,
+          16,
+          16,
+          "mix"
+        ],
+        [
+          21,
+          22,
+          4,
+          10,
+          "tie"
+        ],
+        [
+          22,
+          35,
+          28,
+          25,
+          "mix"
+        ],
+        [
+          23,
+          2,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          24,
+          45,
+          30,
+          30,
+          "tie"
+        ],
+        [
+          25,
+          14,
+          14,
+          14,
+          "big"
+        ],
+        [
+          26,
+          10,
+          9,
+          12,
+          "prefix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10000,
+          30000,
+          30000,
+          "mix"
+        ],
+        [
+          32,
+          10000,
+          20000,
+          30000,
+          "big"
+        ],
+        [
+          33,
+          10000,
+          30000,
+          20000,
+          "tie"
+        ],
+        [
+          34,
+          10000,
+          5000,
+          30000,
+          "mix"
+        ],
+        [
+          35,
+          5000,
+          30000,
+          30000,
+          "big"
+        ],
+        [
+          36,
+          10000,
+          29999,
+          29999,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1,
+          30000,
+          30000,
+          "long"
+        ],
+        [
+          42,
+          10,
+          30000,
+          30000,
+          "long"
+        ],
+        [
+          43,
+          100,
+          30000,
+          30000,
+          "long"
+        ],
+        [
+          44,
+          1,
+          29000,
+          30000,
+          "long"
+        ],
+        [
+          45,
+          5,
+          30000,
+          29000,
+          "long"
+        ],
+        [
+          46,
+          1,
+          28000,
+          28000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`qsort` gives the comparator the address of an element. If the element is itself a pointer, you get a pointer to a pointer.",
+    "For `beat` cast to `const char * const *`, for `view` to `struct Parcel * const *`, and then take one `*`.",
+    "For `bsearch` the first argument is your key and the second is an element; make the key the same shape as an element."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n + m log m + q * m)",
+      "space": "O(n + m)",
+      "summary": "Look through the whole register for every question and compare the names one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log(n + m) + q log m)",
+      "space": "O(n + m)",
+      "summary": "Sort the pointer arrays with comparators that take one extra step of indirection, then binary search the register."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a qsort comparator receive when the array holds pointers?",
+    "back": "The address of an element, so a pointer to a pointer; cast it and take one `*` before comparing."
+  },
+  "related": [
+    "c-goods-yard-wagon-lookup",
+    "c-post-office-find-every-match"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Postman ka beat register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `m` aur `q` hain. Agli `n` lines mein parcels 1 se `n` ka town aur priority hai. Agli line mein `m` beat towns hain. Aakhri line mein `q` poochhe gaye towns hain.",
+      "output_format": "Pehle ek line mein sorted order mein parcel ids, phir ek line mein sorted order mein beat towns, waise hi likhe jaise diye gaye. Phir har sawaal ke liye: register mein town ki position (1 se), uske parcels ki ginti aur sorted order mein unka pehla id (`0` agar koi parcel nahi). Town register mein na ho to `-1` print karo.",
+      "constraints": "- `1 ≤ n ≤ 10000`\n- `1 ≤ m ≤ 30000`\n- `1 ≤ q ≤ 30000`\n- `-2147483648 ≤ priority ≤ 2147483647`\n- town mein 1 se 11 letters hote hain, small ya capital\n- case ignore karne par koi do beat towns barabar nahi",
+      "statement_rules": {
+        "output_when_empty": "Register se bahar wale town ke liye `-1` print hota hai.",
+        "case": "Capital aur small letter ek hi letter hai."
+      },
+      "hints": [
+        "`qsort` comparator ko element ka address deta hai. Element khud pointer ho to tumhe pointer ka pointer milta hai.",
+        "`beat` ke liye `const char * const *` mein cast karo, `view` ke liye `struct Parcel * const *` mein, phir ek `*` lagao.",
+        "`bsearch` mein pehla argument tumhari key hai aur doosra element; key ko element jaisi hi shakal do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye poora register dekho aur names ek ek karke compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pointer arrays ko aise comparators se sort karo jo ek star aur kholte hain, phir register par binary search karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Agra pehle, phir goa, phir Pune ke do parcels, priority 5 pehle aur 2 baad mein. goa register mein nahi hai, chahe ek parcel wahan jaata ho."
+            },
+            {
+              "explanation": "Dono parcels ek hi town aur ek hi priority ke hain, isliye ids faisla karte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Array mein pointers hon to qsort comparator ko kya milta hai?",
+        "back": "Element ka address, yaani pointer ka pointer; cast karke compare se pehle ek `*` lagao."
+      }
+    }
+  }
+}

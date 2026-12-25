@@ -1,0 +1,555 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-sports-day-better-results-count",
+  "version": 1,
+  "title": "How many did better",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "function-pointers",
+      "qsort",
+      "bsearch"
+    ],
+    "patterns": [
+      "binary-search",
+      "callbacks",
+      "comparator-without-overflow"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school and cricket story and tests; the classic C idea of a binary search that takes the order as a function pointer and finds both ends of a run of equal items.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Functions, preprocessor and interview set",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `m` and `q`. Then `n` lines with a time and fouls. Then one line with `m` jump distances. Then `q` queries: `1 time fouls` asks about the race, `2 distance` about the jump.",
+  "output_format": "For each query two numbers: how many results are better, and how many are equal.",
+  "constraints": "- `1 ≤ n, m, q ≤ 30000`\n- every time, fouls value and distance is any `int`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -2147483648,
+      "max": 2147483647
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Both numbers may be `0`.",
+    "ties": "Equal means the comparator returns 0."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-finds-one-then-walks.c"
+      },
+      "expect": "TLE",
+      "why": "Finds any equal element with bsearch and walks to the end of the block one step at a time."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-difference.c"
+      },
+      "expect": "WA",
+      "why": "The race comparator cuts a wide difference of times to int, so its sign can flip."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-never-reaches-the-end.c"
+      },
+      "expect": "WA",
+      "why": "Starts with hi at n - 1, so the count can never be n."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3 2\n12 0\n10 1\n15 0\n300 450 410\n1 12 0\n2 410\n",
+          "expected": "1 1\n1 1\n",
+          "explanation": "Only time 10 is better than (12, 0), and one result equals it. Only 450 is longer than 410."
+        },
+        {
+          "input": "4 2 3\n9 2\n9 0\n9 2\n8 5\n100 100\n1 9 2\n1 9 1\n2 101\n",
+          "expected": "2 2\n2 0\n0 0\n",
+          "explanation": "(8, 5) and (9, 0) beat (9, 2), which appears twice. No one has (9, 1). No jump reaches 101."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 2\n5 0\n7\n1 5 0\n2 7\n",
+          "note": "one of each, equal"
+        },
+        {
+          "input": "1 1 2\n5 0\n7\n1 4 0\n2 8\n",
+          "note": "one of each, key better than all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 2\n-2147483648 0\n2147483647 0\n0\n1 2147483647 0\n1 -2147483648 0\n",
+          "note": "the two ends of int for times"
+        },
+        {
+          "input": "1 2 3\n0 0\n-2147483648 2147483647\n2 -2147483648\n2 2147483647\n2 0\n",
+          "note": "the two ends of int for jumps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 2\n1 0\n2 0\n3 0\n5 6 7\n1 9 9\n2 1\n",
+          "note": "key worse than every result"
+        },
+        {
+          "input": "4 4 2\n6 1\n6 1\n6 1\n6 1\n9 9 9 9\n1 6 1\n2 9\n",
+          "note": "all results equal the key"
+        },
+        {
+          "input": "4 1 3\n6 0\n6 2\n6 4\n6 6\n1\n1 6 3\n1 6 4\n1 6 7\n",
+          "note": "equal time, fouls decide"
+        },
+        {
+          "input": "4 4 2\n1 0\n2 0\n2 0\n2 0\n8 8 8 9\n1 2 0\n2 8\n",
+          "note": "equal block at the end"
+        },
+        {
+          "input": "3 1 3\n-2000000000 0\n0 0\n2000000000 0\n1\n1 2000000000 0\n1 -2000000000 0\n1 0 0\n",
+          "note": "far apart times"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 3\n5 0\n5 1\n3 4\n1 0 0\n2 100\n2 5\n",
+          "note": "every answer is zero zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          5,
+          "tiny"
+        ],
+        [
+          2,
+          4,
+          5,
+          6,
+          "tiny"
+        ],
+        [
+          3,
+          5,
+          4,
+          8,
+          "same"
+        ],
+        [
+          4,
+          6,
+          6,
+          8,
+          "far"
+        ],
+        [
+          5,
+          1,
+          1,
+          5,
+          "tiny"
+        ],
+        [
+          6,
+          8,
+          7,
+          9,
+          "mid"
+        ],
+        [
+          7,
+          9,
+          9,
+          10,
+          "far"
+        ],
+        [
+          8,
+          10,
+          8,
+          10,
+          "tiny"
+        ],
+        [
+          9,
+          7,
+          7,
+          8,
+          "any"
+        ],
+        [
+          10,
+          12,
+          12,
+          12,
+          "far"
+        ],
+        [
+          11,
+          2,
+          9,
+          8,
+          "same"
+        ],
+        [
+          12,
+          9,
+          2,
+          8,
+          "mid"
+        ],
+        [
+          13,
+          11,
+          11,
+          12,
+          "tiny"
+        ],
+        [
+          14,
+          8,
+          8,
+          10,
+          "far"
+        ],
+        [
+          15,
+          6,
+          10,
+          9,
+          "any"
+        ],
+        [
+          16,
+          10,
+          6,
+          9,
+          "mid"
+        ],
+        [
+          17,
+          12,
+          12,
+          14,
+          "tiny"
+        ],
+        [
+          18,
+          5,
+          5,
+          7,
+          "same"
+        ],
+        [
+          19,
+          9,
+          8,
+          10,
+          "far"
+        ],
+        [
+          20,
+          4,
+          4,
+          6,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          5000,
+          8000,
+          "any"
+        ],
+        [
+          22,
+          10000,
+          20000,
+          8000,
+          "any"
+        ],
+        [
+          23,
+          30000,
+          30000,
+          20000,
+          "mid"
+        ],
+        [
+          24,
+          30000,
+          30000,
+          20000,
+          "tiny"
+        ],
+        [
+          25,
+          12000,
+          12000,
+          10000,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          30000,
+          30000,
+          "same"
+        ],
+        [
+          32,
+          30000,
+          1,
+          30000,
+          "same"
+        ],
+        [
+          33,
+          1,
+          30000,
+          30000,
+          "same"
+        ],
+        [
+          34,
+          29999,
+          29999,
+          30000,
+          "same"
+        ],
+        [
+          35,
+          30000,
+          30000,
+          30000,
+          "tiny"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`bsearch` returns some equal element, not the first or the last one. You need the two ends.",
+    "Binary search for a count: keep `lo` and `hi`, and ask `cmp(element, key)` at the middle. The address is `(const char *)base + mid * size`.",
+    "An element counts if `cmp` is negative, or if it is zero and `past` is 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n + m)",
+      "summary": "For every query look at all results and count the better and the equal ones; at the limits that is 900 million comparisons."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m + q) log n)",
+      "space": "O(n + m)",
+      "summary": "Sort once, then two binary searches give the start and the end of the block of equal results."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "bsearch found one equal element. How do you count all the equal ones quickly?",
+    "back": "Do not walk from the hit. Binary search twice: the count before the key, and the count before or equal to it."
+  },
+  "related": [
+    "c-house-points-merit-list",
+    "c-jersey-number-score-lookup"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitno ne behtar kiya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `m` aur `q`. Phir `n` lines mein time aur fouls. Phir ek line mein `m` jump distances. Phir `q` queries: `1 time fouls` race ke baare mein, `2 distance` jump ke baare mein.",
+      "output_format": "Har query ke liye do numbers: kitne results behtar hain, aur kitne barabar.",
+      "constraints": "- `1 ≤ n, m, q ≤ 30000`\n- har time, fouls aur distance koi bhi `int`",
+      "statement_rules": {
+        "output_when_empty": "Dono numbers `0` ho sakte hain.",
+        "ties": "Barabar matlab comparator 0 deta hai."
+      },
+      "hints": [
+        "`bsearch` koi ek barabar element deta hai, pehla ya aakhri nahi. Tumhe dono sire chahiye.",
+        "Ginti ke liye binary search: `lo` aur `hi` rakho, aur beech mein `cmp(element, key)` poochho. Address `(const char *)base + mid * size` hai.",
+        "Element tab ginti mein hai jab `cmp` negative ho, ya zero ho aur `past` 1 ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har query mein saare results dekho aur behtar aur barabar gino; limit par ye 900 million comparisons hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar sort karo, phir do binary search barabar results ke block ki shuruaat aur ant dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "(12, 0) se sirf time 10 behtar hai, aur ek result uske barabar hai. 410 se lambi sirf 450 hai."
+            },
+            {
+              "explanation": "(8, 5) aur (9, 0), (9, 2) se behtar hain, jo do baar hai. (9, 1) kisi ka nahi. Koi jump 101 tak nahi pahunchi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "bsearch ne ek barabar element dhoondha. Saare barabar jaldi kaise gino?",
+        "back": "Hit se ek ek mat chalo. Do baar binary search karo: key se pehle ki ginti, aur pehle ya barabar ki ginti."
+      }
+    }
+  }
+}
