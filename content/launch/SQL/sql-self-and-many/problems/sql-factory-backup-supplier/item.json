@@ -1,0 +1,207 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-factory-backup-supplier",
+  "version": 1,
+  "title": "Backup suppliers: who can take over every part?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "joins",
+      "many-to-many"
+    ],
+    "patterns": [
+      "self-join",
+      "set-containment-by-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own factory supplier story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 205
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A pump factory fears that one of its suppliers may suddenly stop. For each supplier, the purchase manager wants to know who could take over **all** of its parts.\n\n**Tables**\n\n`suppliers`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `supplier_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Names can repeat |\n\n`quotes`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `quote_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | Who sent the quote |\n| `part_code` | TEXT | Part quoted; **NULL for a service quote** (no part) |\n| `status` | TEXT, not null | `'approved'`, `'rejected'` or `'expired'` |\n\nA supplier **can make** a part if it has at least 1 `'approved'` quote for it. A supplier may have several quotes for the same part.\n\nSupplier B is a **backup** for supplier A if B is a different supplier, A can make at least 1 part, and B can make **every** part that A can make. B may make more parts.\n\n**Task:** for every such pair return `supplier_id`, `supplier_name` (both of A), `backup_id`, `backup_name` (both of B), `parts` (number of different parts A can make) and `extra_parts` (number of parts B can make that A cannot). 2 suppliers with the same parts are backups of each other, so both rows appear. Sort by `supplier_id`, then `backup_id`, both ascending.",
+  "schema_sql": "CREATE TABLE suppliers (\n  supplier_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE quotes (\n  quote_id INTEGER PRIMARY KEY,\n  supplier_id INTEGER NOT NULL REFERENCES suppliers(supplier_id),\n  part_code TEXT,\n  status TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO suppliers VALUES (1, 'Arka Castings'), (2, 'Bharani Tools'), (3, 'Coral Alloys'), (4, 'Deccan Forge');\nINSERT INTO quotes VALUES (1, 1, 'SEAL', 'approved'), (2, 1, 'SHAFT', 'approved'), (3, 2, 'SEAL', 'approved'), (4, 2, 'SHAFT', 'approved'), (5, 2, 'IMPELLER', 'approved'), (6, 3, 'BOLT', 'approved'), (7, 4, 'BOLT', 'approved'), (8, 4, 'CASING', 'approved'), (9, 4, NULL, 'approved'), (10, 3, 'VALVE', 'rejected');",
+      "expected": "1\tArka Castings\t2\tBharani Tools\t2\t1\n3\tCoral Alloys\t4\tDeccan Forge\t1\t1\n",
+      "explanation": "Arka's parts (SEAL, SHAFT) are all made by Bharani, which has 1 extra part. Coral can make only BOLT (its VALVE quote was rejected), so Deccan backs up Coral with 1 extra part. Nobody covers Bharani or Deccan."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "null-parts",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO suppliers VALUES (1, 'Arka Castings'), (2, 'Bharani Tools'), (3, 'Coral Alloys'), (4, 'Deccan Forge');\nINSERT INTO quotes VALUES (1, 1, NULL, 'approved'), (2, 2, NULL, 'approved'), (3, 2, 'ROTOR', 'approved'), (4, 3, 'ROTOR', 'approved'), (5, 3, NULL, 'approved'), (6, 4, NULL, 'approved');"
+    },
+    {
+      "id": "same-sets",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO suppliers VALUES (5, 'Ekta Works'), (2, 'Ekta Works'), (9, 'Falcon Gears');\nINSERT INTO quotes VALUES (1, 5, 'KEY', 'approved'), (2, 5, 'PIN', 'approved'), (3, 2, 'PIN', 'approved'), (4, 2, 'KEY', 'approved'), (5, 9, 'KEY', 'approved'), (6, 9, 'PIN', 'approved');"
+    },
+    {
+      "id": "repeat-quotes",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO suppliers VALUES (1, 'Arka Castings'), (2, 'Bharani Tools'), (3, 'Coral Alloys'), (4, 'Deccan Forge');\nINSERT INTO quotes VALUES (1, 1, 'NUT', 'approved'), (2, 1, 'NUT', 'approved'), (3, 1, 'VALVE', 'approved'), (4, 2, 'NUT', 'approved'), (5, 2, 'NUT', 'approved'), (6, 2, 'NUT', 'approved'), (7, 3, 'NUT', 'approved'), (8, 3, 'VALVE', 'approved'), (9, 3, 'VALVE', 'approved'), (10, 4, 'VALVE', 'approved');"
+    },
+    {
+      "id": "one-quoting-supplier",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO suppliers VALUES (1, 'Arka Castings'), (2, 'Bharani Tools'), (3, 'Coral Alloys'), (4, 'Deccan Forge');\nINSERT INTO quotes VALUES (1, 2, 'HUB', 'approved'), (2, 2, 'CAP', 'approved'), (3, 2, 'HUB', 'rejected');"
+    },
+    {
+      "id": "old-approvals",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO suppliers VALUES (1, 'Arka Castings'), (2, 'Bharani Tools'), (3, 'Coral Alloys'), (4, 'Deccan Forge');\nINSERT INTO quotes VALUES (1, 1, 'FAN', 'approved'), (2, 1, 'BELT', 'approved'), (3, 2, 'FAN', 'approved'), (4, 2, 'BELT', 'expired'), (5, 3, 'BELT', 'approved'), (6, 3, 'FAN', 'rejected'), (7, 4, 'FAN', 'approved'), (8, 4, 'BELT', 'approved'), (9, 4, 'HOOD', 'expired');"
+    },
+    {
+      "id": "same-count-other-parts",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO suppliers VALUES (1, 'Arka Castings'), (2, 'Bharani Tools'), (3, 'Coral Alloys'), (4, 'Deccan Forge');\nINSERT INTO quotes VALUES (1, 1, 'A1', 'approved'), (2, 1, 'A2', 'approved'), (3, 2, 'A1', 'approved'), (4, 2, 'B1', 'approved'), (5, 3, 'A1', 'approved'), (6, 3, 'A2', 'approved'), (7, 3, 'B1', 'approved'), (8, 4, 'C1', 'approved'), (9, 4, 'C2', 'approved');"
+    },
+    {
+      "id": "superset-first",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO suppliers VALUES (1, 'Arka Castings'), (2, 'Bharani Tools'), (3, 'Coral Alloys'), (4, 'Deccan Forge');\nINSERT INTO quotes VALUES (1, 1, 'DISC', 'approved'), (2, 1, 'DRUM', 'approved'), (3, 1, 'PAD', 'approved'), (4, 3, 'PAD', 'approved'), (5, 4, 'DISC', 'approved'), (6, 4, 'PAD', 'approved'), (7, 2, 'HOSE', 'approved');"
+    },
+    {
+      "id": "nobody-approved",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO suppliers VALUES (1, 'Arka Castings'), (2, 'Bharani Tools'), (3, 'Coral Alloys'), (4, 'Deccan Forge');\nINSERT INTO quotes VALUES (1, 1, 'ROD', 'rejected'), (2, 2, 'ROD', 'expired'), (3, 3, 'ROD', 'rejected'), (4, 4, NULL, 'approved');"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "71 40 8"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "72 220 14"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-not-exists.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-repeat-quotes.sql"
+      },
+      "why": "Does not remove repeat quotes, so the self join counts quote pairs instead of parts."
+    },
+    {
+      "src": {
+        "$file": "wrong-backup-any-status.sql"
+      },
+      "why": "Filters approved quotes for supplier A but lets B cover a part with a rejected or expired quote."
+    },
+    {
+      "src": {
+        "$file": "wrong-compares-sizes.sql"
+      },
+      "why": "Accepts any supplier that shares a part and has at least as many parts, without checking that all parts are covered."
+    },
+    {
+      "src": {
+        "$file": "wrong-pair-once.sql"
+      },
+      "why": "Uses > between the ids, but the backup relation has a direction, so half the rows are lost."
+    }
+  ],
+  "starter": "-- supplier_id, supplier_name, backup_id, backup_name, parts, extra_parts\n-- One row when the backup can make every part of the supplier.\nSELECT supplier_id, name\nFROM suppliers;",
+  "hints": [
+    "How many parts of A must B also make? Compare that with how many parts A has.",
+    "First build one row per supplier and part from the `'approved'` quotes. Then join that list to itself on `part_code`.",
+    "Group the self join by the 2 supplier ids, count the shared parts, and keep pairs where the count equals A's number of parts."
+  ],
+  "approaches": [
+    {
+      "name": "Count the shared parts",
+      "summary": "Self join the clean supplier-part list and keep pairs whose shared count equals the size of A."
+    },
+    {
+      "name": "Double NOT EXISTS",
+      "summary": "Keep a pair when no part of A is missing from B."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Backup supplier: har part kaun sambhal sakta hai?",
+      "stem": "Ek pump factory ko darr hai ki uska koi supplier achanak band ho sakta hai. Har supplier ke liye purchase manager jaanna chahta hai ki uske **saare** parts kaun sambhal sakta hai.\n\n**Tables**\n\n`suppliers`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `supplier_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Naam repeat ho sakte hain |\n\n`quotes`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `quote_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | Quote kisne bheja |\n| `part_code` | TEXT | Jis part ka quote hai; **service quote ke liye NULL** (koi part nahi) |\n| `status` | TEXT, not null | `'approved'`, `'rejected'` ya `'expired'` |\n\nSupplier ek part **bana sakta hai** agar uske liye uska kam se kam 1 `'approved'` quote hai. Ek hi part ke liye supplier ke kai quotes ho sakte hain.\n\nSupplier B, supplier A ka **backup** hai agar B alag supplier hai, A kam se kam 1 part bana sakta hai, aur B woh **har** part bana sakta hai jo A banata hai. B zyada parts bhi bana sakta hai.\n\n**Task:** har aise pair ke liye `supplier_id`, `supplier_name` (dono A ke), `backup_id`, `backup_name` (dono B ke), `parts` (A kitne alag parts bana sakta hai) aur `extra_parts` (B ke kitne parts A nahi bana sakta) return karo. Same parts wale 2 suppliers ek dusre ke backup hain, isliye dono rows aati hain. `supplier_id`, phir `backup_id` se sort karo, dono ascending.",
+      "hints": [
+        "A ke kitne parts B ko bhi banane chahiye? Isko A ke parts ki ginti se compare karo.",
+        "Pehle `'approved'` quotes se har supplier aur part ki ek row banao. Phir us list ko `part_code` par khud se join karo.",
+        "Self join ko 2 supplier ids par group karo, shared parts gino, aur woh pairs rakho jinka count A ke parts ki ginti ke barabar ho."
+      ],
+      "approaches": [
+        {
+          "name": "Count the shared parts",
+          "summary": "Saaf supplier-part list ka self join karo aur woh pairs rakho jinka shared count A ke size ke barabar ho."
+        },
+        {
+          "name": "Double NOT EXISTS",
+          "summary": "Pair tab rakho jab A ka koi part B mein missing na ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
