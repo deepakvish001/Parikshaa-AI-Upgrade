@@ -1,0 +1,663 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stretches-where-rating-rose",
+  "version": 1,
+  "title": "Stretches of the season that lifted your rating",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "prefix-sums",
+      "fenwick-tree",
+      "stack"
+    ],
+    "patterns": [
+      "offline-count-smaller",
+      "reflected-walk"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own harbour rating with a floor; counting prefix pairs offline and the best-suffix view of a floored walk are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Contest craft II",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `start` and `floor`. The second line has the `n` values of `delta`.",
+  "output_format": "Print one integer: the number of stretches.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ floor ≤ start ≤ 10^9`\n- `-10^4 ≤ delta[i] ≤ 10^4`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "floor",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "delta",
+      "type": "int",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no stretch ends higher, print 0.",
+    "ties": "A stretch that ends exactly at start does not count."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-the-floor.py"
+      },
+      "expect": "WA",
+      "why": "Counts stretches with a positive sum, as if there were no floor."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-floor-gap-not-strict.py"
+      },
+      "expect": "WA",
+      "why": "An ending part equal to start minus floor only returns to start, but it is counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-level-endings.py"
+      },
+      "expect": "WA",
+      "why": "Counts a stretch whose sum is zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-play-every-stretch.py"
+      },
+      "expect": "TLE",
+      "why": "Plays all 5 billion stretches race by race."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 100 90\n-20 15 -5 -8 4\n",
+          "expected": "6\n",
+          "explanation": "The winning stretches (l, r) are (1,2), (2,2), (2,3), (2,4), (2,5) and (5,5). Stretch (1,2) drops to 90 and then reaches 105."
+        },
+        {
+          "input": "2 10 10\n-3 3\n",
+          "expected": "2\n",
+          "explanation": "From the floor, the loss changes nothing, so both stretches that end with race 2 win."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5 0\n1\n",
+          "note": "one gain"
+        },
+        {
+          "input": "1 5 0\n0\n",
+          "note": "one race with no change"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1000000000 1000000000\n-10000 10000 -10000\n",
+          "note": "largest changes at the largest rating"
+        },
+        {
+          "input": "3 1000000000 0\n10000 -10000 1\n",
+          "note": "floor far below"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 7 4\n-100 3 0\n",
+          "note": "the ending part equals the gap"
+        },
+        {
+          "input": "3 7 4\n-100 4 -3\n",
+          "note": "the ending part passes the gap by one"
+        },
+        {
+          "input": "5 9 2\n-1 -2 -3 -4 -5\n",
+          "note": "only losses"
+        },
+        {
+          "input": "6 50 0\n5 -5 5 -5 5 -5\n",
+          "note": "gains and losses cancel"
+        },
+        {
+          "input": "7 10 8\n-9 3 -9 3 -9 3 3\n",
+          "note": "several old falls"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 4 4\n1 1 1 1 1 1\n",
+          "note": "every stretch wins"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "random"
+        ],
+        [
+          2,
+          3,
+          "random"
+        ],
+        [
+          3,
+          5,
+          "random"
+        ],
+        [
+          4,
+          8,
+          "random"
+        ],
+        [
+          5,
+          10,
+          "random"
+        ],
+        [
+          6,
+          12,
+          "atfloor"
+        ],
+        [
+          7,
+          9,
+          "atfloor"
+        ],
+        [
+          8,
+          8,
+          "nofloor"
+        ],
+        [
+          9,
+          12,
+          "nofloor"
+        ],
+        [
+          10,
+          10,
+          "down"
+        ],
+        [
+          11,
+          15,
+          "down"
+        ],
+        [
+          12,
+          7,
+          "up"
+        ],
+        [
+          13,
+          8,
+          "zigzag"
+        ],
+        [
+          14,
+          9,
+          "zigzag"
+        ],
+        [
+          15,
+          12,
+          "zeros"
+        ],
+        [
+          16,
+          16,
+          "zeros"
+        ],
+        [
+          17,
+          20,
+          "random"
+        ],
+        [
+          18,
+          25,
+          "atfloor"
+        ],
+        [
+          19,
+          30,
+          "down"
+        ],
+        [
+          20,
+          14,
+          "zeros"
+        ],
+        [
+          21,
+          6,
+          "full"
+        ],
+        [
+          22,
+          18,
+          "random"
+        ],
+        [
+          23,
+          22,
+          "zigzag"
+        ],
+        [
+          24,
+          24,
+          "nofloor"
+        ],
+        [
+          25,
+          28,
+          "zeros"
+        ],
+        [
+          26,
+          40,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "random"
+        ],
+        [
+          32,
+          100000,
+          "atfloor"
+        ],
+        [
+          33,
+          100000,
+          "nofloor"
+        ],
+        [
+          34,
+          100000,
+          "down"
+        ],
+        [
+          35,
+          100000,
+          "zeros"
+        ],
+        [
+          36,
+          100000,
+          "zigzag"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "full"
+        ],
+        [
+          42,
+          100000,
+          "full"
+        ],
+        [
+          43,
+          99999,
+          "random"
+        ],
+        [
+          44,
+          100000,
+          "up"
+        ],
+        [
+          45,
+          90000,
+          "atfloor"
+        ],
+        [
+          46,
+          100000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Without a floor you would count pairs of prefix sums. When exactly does the floor change the result?",
+    "The final rating is the larger of start plus the whole sum, and floor plus the best ending part of the stretch.",
+    "For each r, every l up to some index J wins through an ending part larger than start - floor. After J, only the whole sum matters."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1) extra",
+      "summary": "From every first race, play forward with the floor and count each end above start."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "For each end, find the last start that wins by an ending part, then count smaller prefix sums after it with a Fenwick tree, offline."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "stretches-where-rating-rose-run",
+      "kind": "dry-run",
+      "alt": "Every end of a stretch is visited; only the end at race 2 has starts that win through the floor.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "r",
+          "last",
+          "total",
+          "gap",
+          "pre"
+        ],
+        "steps": {
+          "end": {
+            "caption": "For stretches ending at race {r}, the first {last} starts win through an ending part above {gap}.",
+            "focus": {
+              "layer": "pre",
+              "at": "r"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: these plus the stretches with a positive sum after those starts."
+        },
+        "view": [
+          {
+            "id": "pre",
+            "layer": "array",
+            "label": "sum of the changes of the first i races",
+            "value": "pre"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "last",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A walk has a floor. When does a stretch l..r end above its starting value S?",
+    "back": "When sum(l..r) > 0, or some ending part sum(j..r) > S − floor. The last such j gives all l ≤ j; count the rest by prefix sums."
+  },
+  "related": [
+    "rating-stays-above",
+    "weakest-category-in-days"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Season ke wo hisse jinse rating badhi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `start` aur `floor` hain. Doosri line me `delta` ki `n` values hain.",
+      "output_format": "Ek integer print karo: stretches ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ floor ≤ start ≤ 10^9`\n- `-10^4 ≤ delta[i] ≤ 10^4`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi stretch upar khatam nahi hoti to 0 print karo.",
+        "ties": "Jo stretch theek start par khatam ho wo nahi ginti."
+      },
+      "hints": [
+        "Floor na ho to prefix sums ki jodiyaan ginte. Floor result kab badalta hai?",
+        "Final rating do me se badi hai: start plus poora sum, ya floor plus stretch ka sabse achha aakhri hissa.",
+        "Har r ke liye ek index J tak ka har l jeetta hai, kyunki aakhri hissa start - floor se bada hai. J ke baad sirf poora sum matter karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pehli race se floor ke saath aage chalo aur start se upar wala har end gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har end ke liye wo aakhri start dhoondho jo aakhri hisse se jeetta hai, phir uske baad ke chhote prefix sums Fenwick tree se offline gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jeetne wale stretches (l, r) hain (1,2), (2,2), (2,3), (2,4), (2,5) aur (5,5). Stretch (1,2) 90 tak girta hai aur phir 105 par pahunchta hai."
+            },
+            {
+              "explanation": "Floor par nuksaan kuch nahi badalta, to race 2 par khatam hone wale dono stretches jeette hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "stretches-where-rating-rose-run",
+          "alt": "Har stretch ka end dekha jaata hai; sirf race 2 wale end par floor se jeetne wale starts hain.",
+          "data": {
+            "steps": {
+              "end": {
+                "caption": "Race {r} par khatam hone wale stretches me pehle {last} starts {gap} se bade aakhri hisse se jeette hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: ye, aur un starts ke baad positive sum wale stretches."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Walk par floor hai. Stretch l..r apni shuruaati value S se upar kab khatam hoti hai?",
+        "back": "Jab sum(l..r) > 0, ya koi aakhri hissa sum(j..r) > S − floor. Aisa aakhri j saare l ≤ j deta hai; baaki prefix sums se gino."
+      }
+    }
+  }
+}
