@@ -500,6 +500,7 @@ export function formatReport(report: ImportReport): string {
     }
     if (s.stageTests !== undefined) {
       if (s.stageTests.saved.length > 0) lines.push(`stage tests in place: ${s.stageTests.saved.join(", ")}`);
+      if (s.stageTests.retired !== undefined) lines.push(`stage tests closed, as the manifest names them no more: ${s.stageTests.retired.join(", ")}`);
       for (const w of s.stageTests.warnings) lines.push(`WARN ${w}`);
     }
     const count = (status: string) => s.items.filter((i) => i.status === status).length;

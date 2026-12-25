@@ -37,6 +37,10 @@ CREATE TABLE prep_checkpoints (
   -- [[problem ids of the first try], [of the retake], …]
   sets          jsonb       NOT NULL CHECK (jsonb_typeof(sets) = 'array' AND jsonb_array_length(sets) BETWEEN 1 AND 10),
   updated_at    timestamptz NOT NULL DEFAULT now(),
+  -- When the upload whose manifest says so was made: an older one, published after it, does not write over it.
+  source_at     timestamptz NOT NULL DEFAULT now(),
+  -- Its stage's manifest names it no more: nobody starts it. Kept, as attempts at it stay readable.
+  retired_at    timestamptz,
   PRIMARY KEY (org_id, id),
   FOREIGN KEY (org_id, track_id) REFERENCES prep_tracks (org_id, id)
 );
@@ -76,6 +80,7 @@ CREATE TABLE prep_checkpoint_submissions (
   problem_id  text        NOT NULL,
   language    text,
   answer      text        NOT NULL CHECK (length(answer) <= 262144),
+  -- 'pending' from the moment it came in until the judge has given its verdict: one it turned away is judged later.
   status      text        NOT NULL,
   passed      integer     NOT NULL,
   total       integer     NOT NULL,

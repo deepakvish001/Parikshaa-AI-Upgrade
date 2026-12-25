@@ -69,8 +69,9 @@ const attempt = z.object({
         kind: z.enum(["mcq", "short", "numeric", "code"]),
         status: z.enum(["solved", "attempted"]).nullable(),
         tries: z.number().int(),
-        verdict: z.string().nullable().describe("My newest submission's; null for none."),
+        verdict: z.string().nullable().describe("My newest judged submission's; null for none."),
         solvedAfter: z.number().int().nullable().describe("Seconds from the start to its first accepted submission."),
+        checking: z.boolean().describe("A submission of mine came in in time and has no verdict yet: it still counts, so a result may change. Read again."),
       }),
     )
     .readonly(),
@@ -291,7 +292,7 @@ export function registerLearnStageTestsRoutes(routes: LaneRoutes, deps: LaneRout
         tags: LANE_PRACTICE,
         summary: "Submit an answer in my attempt",
         description:
-          "Judged as a practice submission. It counts when it reached the server before the attempt ended, however long the judge took; one that came after is refused, 409 `test_over`. It pays no coins, and is in no list of practice submissions.",
+          "Judged as a practice submission. It counts when it reached the server before the attempt ended, however long the judge took; one that came after is refused, 409 `test_over`. Turned away by the judge (503), it is kept: it is judged when the attempt is read again, or at once when the same answer is sent again, also after the end. It pays no coins, and is in no list of practice submissions.",
         security: LANE_LEARNER,
         params: problemAt,
         body: submitBody.omit({ contest: true }),

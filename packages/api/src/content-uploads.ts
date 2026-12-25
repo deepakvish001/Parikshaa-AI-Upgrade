@@ -1572,19 +1572,19 @@ export class ContentUploads {
       }
     }
     await site.saveTracks();
-    // Only an upload that put something live has the last word on its tests: an older one, published again, has not.
-    const stageTests = published.length === 0 ? null : await saveStageTests(this.#store.stageTests, actor.orgId, upload.manifest);
+    // Only an upload that put something live has a word on its tests, and none over a newer upload's.
+    const stageTests = published.length === 0 ? null : await saveStageTests(this.#store.stageTests, actor.orgId, upload.manifest, new Date(upload.createdAt));
     return { published, refused, ...(stageTests === null ? {} : { stageTests }) };
   }
 
   /**
    * The timed tests of an upload's manifest, written once its items are live (the import's last step, content-import.ts):
-   * also where every item was live already and only a test changed. Null for a manifest that declares none.
+   * also where every item was live already and only a test changed. Null for a manifest that says nothing of tests.
    */
   async publishStageTests(orgId: OrgId, uploadId: string): Promise<StageTestsWritten | null> {
     const upload = await this.#store.upload(orgId, uploadId);
     if (upload === null) throw new PracticeError("not_found", "No such upload");
-    return saveStageTests(this.#store.stageTests, orgId, upload.manifest);
+    return saveStageTests(this.#store.stageTests, orgId, upload.manifest, new Date(upload.createdAt));
   }
 
   /**

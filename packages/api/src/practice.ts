@@ -1435,11 +1435,12 @@ export class PracticeService {
 
   /**
    * An answer judged as Submit judges it, on a problem the caller has opened to the learner by a rule of its own (a
-   * stage test's attempt): the same tests, limits and rate. Nothing is recorded: `given` is what the caller keeps.
+   * stage test's attempt): the same tests, limits and rate, in the lane of what has a clock. Nothing is recorded:
+   * `given` is what the caller keeps. `again`: one the judge turned away before, so its rate was counted then.
    */
-  judgeOn(learner: Learner, problem: PracticeProblem, answer: string, language: string | null): Promise<JudgedAnswer> {
-    this.#limit(this.#submits, learner.id);
-    return this.#judged(learner.orgId, problem, answer, language, "practice");
+  async judgeOn(learner: Learner, problem: PracticeProblem, answer: string, language: string | null, { again = false }: { readonly again?: boolean } = {}): Promise<JudgedAnswer> {
+    if (!again) this.#limit(this.#submits, learner.id);
+    return this.#judged(learner.orgId, problem, answer, language, "contest");
   }
 
   async #judged(orgId: OrgId, problem: PracticeProblem, answer: string, language: string | null, lane: JudgeLane): Promise<JudgedAnswer> {

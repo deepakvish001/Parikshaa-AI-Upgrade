@@ -35,6 +35,25 @@ export interface StageTestDraft {
   readonly sets: readonly (readonly string[])[];
 }
 
+/** What `saveTests` did with a manifest's tests. */
+export interface StageTestsSaved {
+  /** Rows written: new, changed or opened again. */
+  readonly wrote: number;
+  /** Left as they are, by id: a newer upload has said what they are. */
+  readonly newer: readonly string[];
+  /** Closed now, by id. */
+  readonly retired: readonly string[];
+}
+
+/** A test of a track as an import finds it. */
+export interface StageTestPlace {
+  readonly id: string;
+  readonly trackId: string;
+  readonly afterModule: string;
+  /** Learners may start it: every problem of its sets is there and reserved. */
+  readonly whole: boolean;
+}
+
 export interface StageTest extends Omit<StageTestDraft, "textLanguage" | "titles"> {
   /** Its track's slug. */
   readonly track: string;
@@ -58,7 +77,10 @@ export interface StageTestAttempt {
   readonly passed: boolean | null;
 }
 
-/** One submission of an attempt; `answer` is left empty where only its verdict is asked for. */
+/** A submission that came in and has no verdict yet. */
+export const STAGE_TEST_PENDING = "pending";
+
+/** One submission of an attempt; `answer` is left empty where only its verdict is asked for. `status`: STAGE_TEST_PENDING until judged. */
 export interface StageTestSubmission {
   readonly id: string;
   readonly problemId: string;
@@ -97,6 +119,10 @@ interface TestSql {
   readonly sets: string[][];
 }
 const TEST = "c.id, c.track_id, t.slug AS track, c.after_module, c.stage, c.position, c.title, c.text_language, c.translations, c.minutes, c.pass_percent, c.sets";
+/** Every problem of its sets is there and still reserved: one that Practice shows would be solved, and read about, before the test. */
+const WHOLE = `NOT EXISTS (
+  SELECT 1 FROM jsonb_array_elements(c.sets) AS a_set, jsonb_array_elements_text(a_set) AS pid
+   WHERE NOT EXISTS (SELECT 1 FROM practice_problems p WHERE p.org_id = c.org_id AND p.id = pid AND p.reserved))`;
 const titles = z.record(z.string(), z.object({ title: z.string() }));
 const toTest = (r: TestSql): StageTest => {
   const read = titles.safeParse(r.translations);
@@ -155,6 +181,7 @@ interface SubmissionSql {
   readonly memory_kb: number | null;
   readonly created_at: string | Date;
 }
+const SUBMISSION = "id, problem_id, language, answer, status, passed, total, time_ms, memory_kb, created_at";
 const toSubmission = (r: SubmissionSql): StageTestSubmission => ({
   id: r.id,
   problemId: r.problem_id,
@@ -183,12 +210,15 @@ export class LearnStageTestsStore {
 
   // --- the tests ---------------------------------------------------------------------------------------------------------
 
-  /** The tests of the tracks learners see (or the one with this id), in the course's order. */
+  /**
+   * The tests a learner may start, of the tracks learners see (or the one with this id), in the course's order: none
+   * that is retired, nor one that has a problem no longer reserved.
+   */
   async tests(orgId: OrgId, id: string | null = null): Promise<readonly StageTest[]> {
-    return this.#tests(orgId, "t.published AND ($2::text IS NULL OR c.id = $2)", id);
+    return this.#tests(orgId, `t.published AND c.retired_at IS NULL AND ${WHOLE} AND ($2::text IS NULL OR c.id = $2)`, id);
   }
 
-  /** One test, its track published or not: an attempt at it stays readable. */
+  /** One test, its track published or not, retired or not: an attempt at it stays readable. */
   async test(orgId: OrgId, id: string): Promise<StageTest | null> {
     return (await this.#tests(orgId, "c.id = $2", id))[0] ?? null;
   }
@@ -239,19 +269,42 @@ export class LearnStageTestsStore {
     });
   }
 
-  /** Writes each test over the one with its id, or as a new one; one that says the same already is left as it is. Answers how many it wrote. */
-  async saveTests(orgId: OrgId, drafts: readonly StageTestDraft[]): Promise<number> {
-    if (drafts.length === 0) return 0;
+  /** The tests of these tracks that are not retired. */
+  async places(orgId: OrgId, tracks: readonly string[]): Promise<readonly StageTestPlace[]> {
+    return this.#staff(orgId, async (tx) =>
+      (
+        await tx.query<{ id: string; track_id: string; after_module: string; whole: boolean }>(
+          `SELECT c.id, c.track_id, c.after_module, ${WHOLE} AS whole FROM prep_checkpoints c WHERE c.org_id = $1 AND c.track_id = ANY($2::text[]) AND c.retired_at IS NULL ORDER BY c.position, c.id`,
+          [orgId, [...tracks]],
+        )
+      ).map((r) => ({ id: r.id, trackId: r.track_id, afterModule: r.after_module, whole: r.whole })),
+    );
+  }
+
+  /**
+   * Writes each test over the one with its id, or as a new one; one that says the same already is left as it is. Those
+   * of `retire` are closed: kept, for the attempts at them. `at`: when the upload that says so was made. What a newer
+   * one has said of a test stands.
+   */
+  async saveTests(orgId: OrgId, drafts: readonly StageTestDraft[], { at = new Date(), retire = [] }: { readonly at?: Date; readonly retire?: readonly string[] } = {}): Promise<StageTestsSaved> {
+    const ids = [...drafts.map((d) => d.id), ...retire];
+    if (ids.length === 0) return { wrote: 0, newer: [], retired: [] };
     return this.#staff(orgId, async (tx) => {
+      const newer = (await tx.query<{ id: string }>(`SELECT id FROM prep_checkpoints WHERE org_id = $1 AND id = ANY($2::text[]) AND source_at > $3 ORDER BY id FOR UPDATE`, [orgId, ids, at])).map((r) => r.id);
+      const retired = await tx.query<{ id: string }>(
+        `UPDATE prep_checkpoints SET retired_at = now(), updated_at = now(), source_at = $3 WHERE org_id = $1 AND id = ANY($2::text[]) AND retired_at IS NULL RETURNING id`,
+        [orgId, retire.filter((id) => !newer.includes(id)), at],
+      );
+      const mine = drafts.filter((d) => !newer.includes(d.id));
       let wrote = 0;
-      for (const d of drafts) {
+      for (const d of mine) {
         const rows = await tx.query(
           `INSERT INTO prep_checkpoints AS c (org_id, id, track_id, after_module, stage, position, title, text_language, translations, minutes, pass_percent, sets)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12::jsonb)
            ON CONFLICT (org_id, id) DO UPDATE SET track_id = excluded.track_id, after_module = excluded.after_module, stage = excluded.stage, position = excluded.position,
              title = excluded.title, text_language = excluded.text_language, translations = excluded.translations, minutes = excluded.minutes,
-             pass_percent = excluded.pass_percent, sets = excluded.sets, updated_at = now()
-           WHERE (c.track_id, c.after_module, c.stage, c.position, c.title, c.text_language, c.translations, c.minutes, c.pass_percent, c.sets)
+             pass_percent = excluded.pass_percent, sets = excluded.sets, updated_at = now(), retired_at = NULL
+           WHERE c.retired_at IS NOT NULL OR (c.track_id, c.after_module, c.stage, c.position, c.title, c.text_language, c.translations, c.minutes, c.pass_percent, c.sets)
              IS DISTINCT FROM (excluded.track_id, excluded.after_module, excluded.stage, excluded.position, excluded.title, excluded.text_language, excluded.translations, excluded.minutes, excluded.pass_percent, excluded.sets)
            RETURNING id`,
           [
@@ -271,7 +324,8 @@ export class LearnStageTestsStore {
         );
         wrote += rows.length;
       }
-      return wrote;
+      await tx.query(`UPDATE prep_checkpoints SET source_at = $3 WHERE org_id = $1 AND id = ANY($2::text[]) AND source_at <> $3`, [orgId, mine.map((d) => d.id), at]);
+      return { wrote, newer, retired: retired.map((r) => r.id).sort() };
     });
   }
 
@@ -353,22 +407,48 @@ export class LearnStageTestsStore {
   // --- submissions -------------------------------------------------------------------------------------------------------
 
   /**
-   * Keeps a submission that came in at `at`, inside the attempt's time (the service has held it to that before the judge
-   * had it). The judge may be done only after the attempt ended: then the result is worked out again with it.
+   * Keeps an answer that came in at `at`, inside the attempt's time (the service has held it to that), before the judge
+   * has it: whatever becomes of the judge or of this server, it is there to be judged.
    */
-  async addSubmission(orgId: OrgId, learnerId: string, attemptId: string, draft: Omit<StageTestSubmission, "id" | "createdAt">, at: Date): Promise<StageTestSubmission> {
+  async receive(orgId: OrgId, learnerId: string, attemptId: string, given: Pick<StageTestSubmission, "problemId" | "language" | "answer">, at: Date): Promise<StageTestSubmission> {
     return this.#staff(orgId, async (tx) => {
-      const [attempt] = await tx.query<{ finished_at: string | Date | null }>(`SELECT finished_at FROM prep_checkpoint_attempts WHERE org_id = $1 AND learner_id = $2 AND id = $3 FOR UPDATE`, [orgId, learnerId, attemptId]);
-      if (attempt === undefined) throw new Error("No such attempt");
       const [row] = await tx.query<SubmissionSql>(
-        `INSERT INTO prep_checkpoint_submissions (org_id, id, attempt_id, learner_id, problem_id, language, answer, status, passed, total, time_ms, memory_kb, created_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-         RETURNING id, problem_id, language, answer, status, passed, total, time_ms, memory_kb, created_at`,
-        [orgId, this.#newId(), attemptId, learnerId, draft.problemId, draft.language, draft.answer, draft.status, draft.passed, draft.total, draft.timeMs, draft.memoryKb, at],
+        `INSERT INTO prep_checkpoint_submissions (org_id, id, attempt_id, learner_id, problem_id, language, answer, status, passed, total, created_at)
+         SELECT org_id, $4, id, learner_id, $5, $6, $7, '${STAGE_TEST_PENDING}', 0, 0, $8 FROM prep_checkpoint_attempts WHERE org_id = $1 AND learner_id = $2 AND id = $3
+         RETURNING ${SUBMISSION}`,
+        [orgId, learnerId, attemptId, this.#newId(), given.problemId, given.language, given.answer, at],
       );
-      if (attempt.finished_at !== null) await this.#end(tx, orgId, attemptId, null);
-      return toSubmission(row!);
+      if (row === undefined) throw new Error("No such attempt");
+      return toSubmission(row);
     });
+  }
+
+  /** The judge's verdict on an answer kept before. The attempt may have ended meanwhile: its result is then worked out again with it. */
+  async judged(orgId: OrgId, attemptId: string, id: string, given: Omit<StageTestSubmission, "id" | "problemId" | "createdAt">): Promise<void> {
+    await this.#staff(orgId, async (tx) => {
+      const [attempt] = await tx.query<{ finished_at: string | Date | null }>(`SELECT finished_at FROM prep_checkpoint_attempts WHERE org_id = $1 AND id = $2 FOR UPDATE`, [orgId, attemptId]);
+      // Judged twice (two servers saw it waiting): the first verdict stands.
+      await tx.query(
+        `UPDATE prep_checkpoint_submissions SET language = $4, answer = $5, status = $6, passed = $7, total = $8, time_ms = $9, memory_kb = $10
+          WHERE org_id = $1 AND attempt_id = $2 AND id = $3 AND status = '${STAGE_TEST_PENDING}'`,
+        [orgId, attemptId, id, given.language, given.answer, given.status, given.passed, given.total, given.timeMs, given.memoryKb],
+      );
+      if (attempt !== undefined && attempt.finished_at !== null) await this.#end(tx, orgId, attemptId, null);
+    });
+  }
+
+  /** Takes back an answer the judge was never to have: in a language the problem does not take, or one of too many. */
+  async drop(orgId: OrgId, id: string): Promise<void> {
+    await this.#staff(orgId, (tx) => tx.query(`DELETE FROM prep_checkpoint_submissions WHERE org_id = $1 AND id = $2 AND status = '${STAGE_TEST_PENDING}'`, [orgId, id]));
+  }
+
+  /** The learner's answers in an attempt that wait for their verdict, oldest first, with their code. */
+  async pending(orgId: OrgId, learnerId: string, attemptId: string): Promise<readonly StageTestSubmission[]> {
+    return learnScoped(this.#sql, practiceLearner(orgId, learnerId), async (tx) =>
+      (
+        await tx.query<SubmissionSql>(`SELECT ${SUBMISSION} FROM prep_checkpoint_submissions WHERE org_id = $1 AND learner_id = $2 AND attempt_id = $3 AND status = '${STAGE_TEST_PENDING}' ORDER BY created_at, id LIMIT 50`, [orgId, learnerId, attemptId])
+      ).map(toSubmission),
+    );
   }
 
   /** The learner's submissions of an attempt, newest first: of one problem with their code, or of all without it. */
