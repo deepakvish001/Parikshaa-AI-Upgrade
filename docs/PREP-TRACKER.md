@@ -1285,6 +1285,7 @@ Naya sabse upar.
 
 | Tareekh | PR | Kya bana |
 |---|---|---|
+| 25 Dec 2026 | [#181](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/181) | **Import ab SQL aur har track ka naam maanta hai** (row 163), test har content folder ke naam se |
 | 25 Dec 2026 | [#180](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/180) | **Starter code ki safai** (row 164): 39 starters jo chalte hi error dete the ab chalte hain, 758 Python starters se hal ka ishaara dene wale import hate; upload ka niyam (`content-starters.ts`); #179 ki safai ke tests |
 | 25 Dec 2026 | [#179](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/179) | **Kate hue import ka chhoota container hatta hai** (row 163): har import shuru me pichhle import ka container hataata hai, warna wo purane code se naye sawaal jaanchta rehta. Staging par agle import ke log se dekhna baaki |
 | 25 Dec 2026 | [#177](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/177), [#178](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/178) | **Wipro mocks ki doosri nazar; import jo atak jaata tha** (rows 158, 163): 5 mocks ke tests majboot; aakhri do item ek saath jaanche jaane par bhi upload "done" hota hai (`content-store.ts`), asli Postgres par 150/150 |
