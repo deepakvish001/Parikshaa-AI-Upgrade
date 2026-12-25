@@ -1,0 +1,659 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "scout-patrols-join-fair-sizes",
+  "version": 1,
+  "title": "Joining the patrols",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "binary-search",
+      "bitmasks"
+    ],
+    "patterns": [
+      "interval-reachability",
+      "balanced-split-range"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own scout camp rule about joining neighbouring patrols, with our own numbers and tests; deciding by intervals which groups can be merged is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has `n` integers `a_1, ..., a_n`.",
+  "output_format": "Print two integers: the fewest patrols and the largest patrol size.",
+  "constraints": "- `1 ≤ n ≤ 500`\n- `1 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one patrol. If no two can ever join, print n and the largest a_i."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-leftmost-pair.py"
+      },
+      "expect": "WA",
+      "why": "Joins the first allowed pair from the left again and again, which can leave a row that is stuck."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-smallest-pair.py"
+      },
+      "expect": "WA",
+      "why": "Always joins the allowed pair with the smallest sum, a tempting rule that is not always right."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-patrol-at-a-time.cpp"
+      },
+      "expect": "WA",
+      "why": "Grows a patrol only by adding one original patrol at an end, so it misses joins of two bigger groups."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-sums.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares three times a part with twice the whole in 32-bit integers, which overflow for large patrols."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-splits-again-and-again.py"
+      },
+      "expect": "TLE",
+      "why": "Checks every split of a stretch by recursion without remembering any answer, which is exponential."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1 1 2 7\n",
+          "expected": "1 11\n",
+          "explanation": "Join 1 and 1 to get 2, then 2 and 2 to get 4. Now 4 and 7 may join, since 7 is at most 8. One patrol of 11 remains."
+        },
+        {
+          "input": "3\n3 4 20\n",
+          "expected": "2 20\n",
+          "explanation": "3 and 4 join into 7. The 20 is more than twice 7, so it stays alone. The largest patrol is the 20 itself."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n",
+          "note": "one patrol"
+        },
+        {
+          "input": "2\n1 3\n",
+          "note": "two patrols that cannot join"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n500000000 1000000000\n",
+          "note": "exactly twice is allowed"
+        },
+        {
+          "input": "2\n499999999 999999999\n",
+          "note": "one more than twice is not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 1 1\n",
+          "note": "the leftmost join is a trap"
+        },
+        {
+          "input": "5\n4 2 1 1 8\n",
+          "note": "the middle must join first"
+        },
+        {
+          "input": "8\n3 3 3 3 3 3 3 3\n",
+          "note": "two big halves built separately"
+        },
+        {
+          "input": "6\n1 3 9 27 81 243\n",
+          "note": "nothing can ever join"
+        },
+        {
+          "input": "7\n5 5 1 100 1 5 5\n",
+          "note": "the largest patrol is not in the fewest way"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "the largest possible sum"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "tiny",
+          7
+        ],
+        [
+          2,
+          "tiny",
+          8
+        ],
+        [
+          3,
+          "tiny",
+          8
+        ],
+        [
+          4,
+          "tiny",
+          9
+        ],
+        [
+          5,
+          "tiny",
+          9
+        ],
+        [
+          6,
+          "tiny",
+          6
+        ],
+        [
+          7,
+          "tiny",
+          5
+        ],
+        [
+          8,
+          "tiny",
+          8
+        ],
+        [
+          9,
+          "powers",
+          7
+        ],
+        [
+          10,
+          "powers",
+          8
+        ],
+        [
+          11,
+          "powers",
+          9
+        ],
+        [
+          12,
+          "powers",
+          9
+        ],
+        [
+          13,
+          "powers",
+          8
+        ],
+        [
+          14,
+          "near",
+          7
+        ],
+        [
+          15,
+          "near",
+          8
+        ],
+        [
+          16,
+          "near",
+          9
+        ],
+        [
+          17,
+          "near",
+          9
+        ],
+        [
+          18,
+          "near",
+          8
+        ],
+        [
+          19,
+          "tiny",
+          9
+        ],
+        [
+          20,
+          "near",
+          9
+        ],
+        [
+          21,
+          "powers",
+          9
+        ],
+        [
+          22,
+          "tiny",
+          4
+        ],
+        [
+          23,
+          "near",
+          6
+        ],
+        [
+          24,
+          "tiny",
+          9
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "random",
+          500
+        ],
+        [
+          32,
+          "small",
+          500
+        ],
+        [
+          33,
+          "islands",
+          500
+        ],
+        [
+          34,
+          "big",
+          500
+        ],
+        [
+          35,
+          "split",
+          500
+        ],
+        [
+          36,
+          "valley",
+          500
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "equal",
+          500
+        ],
+        [
+          42,
+          "ones",
+          500
+        ],
+        [
+          43,
+          "doubling",
+          500
+        ],
+        [
+          44,
+          "doubling",
+          499
+        ],
+        [
+          45,
+          "islands",
+          500
+        ],
+        [
+          46,
+          "grow",
+          500
+        ],
+        [
+          47,
+          "small",
+          500
+        ],
+        [
+          48,
+          "valley",
+          500
+        ],
+        [
+          49,
+          "big",
+          60
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A final patrol is a stretch of the row. Which stretches can become one patrol?",
+    "A stretch becomes one patrol if it splits into a left and a right part that can each become one, with sizes within a factor of 2.",
+    "With the stretch's sum `T`, the left sum must lie from `T / 3` to `2T / 3`. Then cover the row with the fewest such stretches."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential in n",
+      "space": "exponential in n",
+      "summary": "Try every allowed join from every row that can be reached, and remember the rows seen."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3) simple, or O(n^2 log n) with bitmasks",
+      "space": "O(n^2)",
+      "summary": "Mark each stretch that can become one patrol by looking for a split with both parts possible and balanced sums. Then a second DP over prefixes picks the fewest stretches."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scout-patrols-join-fair-sizes-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Short stretches are found first, and longer ones are built from two parts that are already possible.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "j",
+          "whole",
+          "largest",
+          "a"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Patrols {i} to {j}, counted from 0, split into two balanced parts, so they can become one patrol of {whole}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the whole row can become one patrol."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "the patrols",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "j",
+              "whole"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Neighbours may merge only when their sizes are balanced. How do you know which stretches can become one?",
+    "back": "Interval DP: a stretch works if some split has both parts working and balanced sums. Then cover the row with the fewest working stretches."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "handshakes-big",
+    "forest-guard-stretches-pieces-and-share",
+    "chessboard-squares-big"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Patrols ko jodna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Doosri line me `n` integers `a_1, ..., a_n` hain.",
+      "output_format": "Do integers print karo: kam se kam patrols aur sabse bade patrol ka size.",
+      "constraints": "- `1 ≤ n ≤ 500`\n- `1 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek patrol hota hai. Agar koi do kabhi nahi jud sakte, to n aur sabse bada a_i print karo."
+      },
+      "hints": [
+        "Aakhri patrol line ka ek lagataar hissa hai. Kaun se hisse ek patrol ban sakte hain?",
+        "Hissa ek patrol banta hai agar wo left aur right me bante, dono ek ek patrol ban saken, aur sizes 2 guna ke andar hon.",
+        "Hisse ka sum `T` ho to left ka sum `T / 3` se `2T / 3` tak hona chahiye. Phir line ko aise kam se kam hisson se dhako."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pahunchi ja sakne wali line se har allowed join try karo, aur dekhi hui lines yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har hisse ko mark karo jo ek patrol ban sakta hai: aisa split dhoondo jiske dono hisse possible aur sums balanced hon. Phir prefixes par doosra DP kam se kam hisse chunta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 aur 1 jodkar 2, phir 2 aur 2 jodkar 4. Ab 4 aur 7 jud sakte hain, kyunki 7, 8 se zyada nahi. 11 ka ek patrol bachta hai."
+            },
+            {
+              "explanation": "3 aur 4 judkar 7 bante hain. 20, 7 ke dugne se zyada hai, to wo akela rehta hai. Sabse bada patrol khud 20 wala hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scout-patrols-join-fair-sizes-run",
+          "alt": "Pehla sample. Pehle chhote hisse milte hain, aur lambe hisse do pehle se possible parts se bante hain.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "0 se ginkar patrols {i} se {j} tak do balanced hisson me bantte hain, to wo {whole} ka ek patrol ban sakte hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: poori line ek patrol ban sakti hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Padosi tabhi judte hain jab sizes balanced hon. Kaise pata chale ki kaun se hisse ek ban sakte hain?",
+        "back": "Interval DP: hissa banta hai agar kisi split ke dono parts bante hon aur sums balanced hon. Phir line ko kam se kam aise hisson se dhako."
+      }
+    }
+  }
+}
