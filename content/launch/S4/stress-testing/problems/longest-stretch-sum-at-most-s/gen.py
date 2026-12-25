@@ -13,6 +13,8 @@
 #   dip   - blocks of large positive days, each followed by a negative day that pulls the total back
 #           (a window that drops days from the left on every overshoot loses the long stretch)
 #   wave  - +v, -v, +v, -v, ...
+#   head  - first half random in -9..-1, second half all 9: with S = 0 the longest stretch starts on
+#           day 1 (catches a prefix search that forgets the empty prefix before day 1)
 # smode (the limit S):
 #   rand  - random in -3V..3V, V the largest value size of the vmode
 #   exact - S is the total of a random stretch (totals equal to S become common)
@@ -50,6 +52,8 @@ elif vmode == "dip":
         k = rng.randint(1, 4)
         a += [rng.randint(1, 9) for _ in range(k)] + [-9]
     a = a[:n]
+elif vmode == "head":
+    a, V = [rng.randint(-9, -1) for _ in range(n // 2)] + [9] * (n - n // 2), 9
 elif vmode == "wave":
     v = rng.randint(1, B)
     a, V = [v if i % 2 == 0 else -v for i in range(n)], B
