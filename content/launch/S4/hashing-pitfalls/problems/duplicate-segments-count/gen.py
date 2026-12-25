@@ -11,6 +11,10 @@
 #   turned  - every repeated copy is turned round (only reversals make pairs)
 #   sumtrap - the pool holds groups of different segments with the same endpoint sums, like
 #             (0, 0)-(2, 2) and (0, 2)-(2, 0): a key built from p + q mixes them up
+#   perm    - different segments made of the same 4 numbers in different places (catches a key that
+#             sorts all 4 numbers, adds them or xors them)
+#   glued   - segments such as 1 23 4 5 and 12 3 4 5: the numbers written without a separator give
+#             the same text
 #   allsame - all n segments are the same 1 segment (both directions): n * (n - 1) / 2 pairs
 #   unique  - d = n different segments, no pair at all
 import random
@@ -64,6 +68,17 @@ elif mode == "sumtrap":
             continue
         pool.append(((ax, ay), (bx, by)))
         pool.append((c, dd))
+elif mode == "perm":
+    while len(pool) < d:
+        v = [rng.randint(lo, maxv) for _ in range(4)]
+        for _ in range(6):
+            rng.shuffle(v)
+            s = ((v[0], v[1]), (v[2], v[3]))
+            if s[0] != s[1]:
+                pool.append(s)
+elif mode == "glued":
+    base = [(1, 23, 4, 5), (12, 3, 4, 5), (1, 2, 34, 5), (1, 2, 3, 45), (11, 1, 1, 2), (1, 11, 1, 2)]
+    pool = [((a, b), (c, e)) for a, b, c, e in base]
 else:
     pool = [seg() for _ in range(max(1, d))]
 
