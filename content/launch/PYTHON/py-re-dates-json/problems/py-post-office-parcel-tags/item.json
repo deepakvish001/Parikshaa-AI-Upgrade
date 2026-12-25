@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-post-office-parcel-tags",
+  "version": 1,
+  "title": "Parcel tags at the post office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "regex",
+      "strings"
+    ],
+    "patterns": [
+      "re-match",
+      "regex-groups"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of checking a fixed pattern at the start of a line.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 301
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Each of the next `n` lines is one label.",
+  "output_format": "For every label one line: `route serial bag` for a good label, else `NO`. The last line is `good=k`, the number of good labels.",
+  "constraints": "- Lines: `1 ≤ n ≤ 1000`\n- Length of a label: `1 ≤ L ≤ 80`\n- Labels use letters, digits, spaces, `-` and `/`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one label. If none is good, the last line is `good=0`.",
+    "case": "Route letters must be capitals."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-uses-search.py"
+      },
+      "expect": "WA",
+      "why": "`search` also finds a tag in the middle of a label."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-end-check.py"
+      },
+      "expect": "WA",
+      "why": "Nothing checks what follows the bag, so extra digits or letters slip through."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-text.py"
+      },
+      "expect": "WA",
+      "why": "The groups are returned as text, so leading zeros stay."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nKP-0042/7 fragile\nto KP-0042/7\nAB-1200/15\n",
+          "expected": "KP 42 7\nNO\nAB 1200 15\ngood=2\n",
+          "explanation": "The second label has words before the tag, so it is not good. Numbers lose their leading zeros."
+        },
+        {
+          "input": "3\nMZ-0007/03\nMZ-00071/3\nMZ-0007/3x\n",
+          "expected": "MZ 7 3\nNO\nNO\ngood=1\n",
+          "explanation": "The serial must have exactly 4 digits, and only a space may follow the bag."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nAA-0000/0\n",
+          "note": "one good label"
+        },
+        {
+          "input": "1\nA\n",
+          "note": "one bad label"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nZZ-9999/99\nZZ-9999/999\nZZ-9999/9\n",
+          "note": "bag of two and three digits"
+        },
+        {
+          "input": "3\nQR-123/1\nQR-1234/1\nQR-12345/1\n",
+          "note": "serial of 3, 4 and 5 digits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nx AB-1234/5\nzAB-1234/5\nABC-1234/5\n AB-1234/5 x\n",
+          "note": "tag not at the start"
+        },
+        {
+          "input": "5\nAB-1234/5-\nAB-1234/5/6\nAB-1234/5A\nAB-1234/5 6\nAB-1234/5\n",
+          "note": "after the bag"
+        },
+        {
+          "input": "3\nab-1234/5\nAb-1234/5\naB-1234/5\n",
+          "note": "small letters"
+        },
+        {
+          "input": "5\nAB1234/5\nAB-1234\nAB-1234/\n-1234/5\nAB-/5\n",
+          "note": "missing pieces"
+        },
+        {
+          "input": "2\nhello AB-1234/5\nAB-12 AB-1234/5\n",
+          "note": "good tag only in the note"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nNO\nno tag here\n1234/5\n",
+          "note": "nothing is good"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "good"
+        ],
+        [
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          7,
+          "mix"
+        ],
+        [
+          5,
+          3,
+          "mix"
+        ],
+        [
+          6,
+          4,
+          "mix"
+        ],
+        [
+          7,
+          5,
+          "mix"
+        ],
+        [
+          8,
+          6,
+          "mix"
+        ],
+        [
+          9,
+          7,
+          "mix"
+        ],
+        [
+          10,
+          3,
+          "mix"
+        ],
+        [
+          11,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          6,
+          "mix"
+        ],
+        [
+          14,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          "good"
+        ],
+        [
+          23,
+          999,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          "mix"
+        ],
+        [
+          32,
+          1000,
+          "mix"
+        ],
+        [
+          33,
+          1000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The tag must be at the very start of the label. Which function of `re` looks only there?",
+    "Use `re.match` with one group in round brackets for each part you need.",
+    "Also check what follows the bag: a space or the end of the label. `(?= |$)` does that."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "Look at the characters one position at a time: letters, dash, four digits, slash, then one or two digits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "One pattern with three groups, tried with `re.match` so that it is anchored at the start."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the difference between `re.match` and `re.search`?",
+    "back": "`match` tries only at the start of the text; `search` finds the first place anywhere. Neither forces the match to reach the end."
+  },
+  "related": [
+    "py-bank-note-rupee-amounts",
+    "py-school-notice-hide-phones"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Post office ke parcel tags",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Agli `n` lines mein har ek mein ek label hai.",
+      "output_format": "Har label ke liye ek line: sahi label ke liye `route serial bag`, warna `NO`. Aakhri line `good=k` hai, yaani sahi labels ki ginti.",
+      "constraints": "- Lines: `1 ≤ n ≤ 1000`\n- Label ki length: `1 ≤ L ≤ 80`\n- Label mein letters, digits, spaces, `-` aur `/` hote hain.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek label hamesha hota hai. Koi sahi na ho to aakhri line `good=0` hai.",
+        "case": "Route ke letters capital hone chahiye."
+      },
+      "hints": [
+        "Tag label ke bilkul shuru mein hona chahiye. `re` ka kaunsa function sirf wahin dekhta hai?",
+        "`re.match` lo aur har zaroori part ke liye round brackets mein ek group banao.",
+        "Bag ke baad kya hai wo bhi check karo: space ya label ka ant. `(?= |$)` yahi karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Characters ko ek ek position par dekho: letters, dash, chaar digits, slash, phir ek ya do digits."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen groups wala ek pattern, `re.match` se chalaya taaki wo shuru se hi mile."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosre label mein tag se pehle words hain, isliye wo sahi nahi. Numbers ke shuru ke zeros hat jaate hain."
+            },
+            {
+              "explanation": "Serial mein theek 4 digits chahiye, aur bag ke baad sirf space aa sakta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`re.match` aur `re.search` mein kya farak hai?",
+        "back": "`match` sirf text ke shuru mein try karta hai; `search` kahin bhi pehli jagah dhoondhta hai. Dono mein se koi match ko ant tak jaane par majboor nahi karta."
+      }
+    }
+  }
+}

@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-school-notice-hide-phones",
+  "version": 1,
+  "title": "Hiding phone numbers on a school notice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "regex",
+      "strings"
+    ],
+    "patterns": [
+      "re-sub",
+      "regex-groups",
+      "lookaround"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of masking and tidying text by substitution.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 303
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Each of the next `n` lines is one line of a notice.",
+  "output_format": "For every line: the number of hidden phone numbers, a space, and the new line between `[` and `]`.",
+  "constraints": "- Lines: `1 ≤ n ≤ 1000`\n- Length of a line: `1 ≤ L ≤ 200`\n- Lines use letters, digits, spaces and `. , : - +`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A line with nothing to change is printed as it is, with `0` in front.",
+    "ties": "Letters or signs next to a 10-digit run do not stop it from being a phone number; only digits do."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-lookarounds.py"
+      },
+      "expect": "WA",
+      "why": "Also masks ten digits taken out of a longer run."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-word-boundary.py"
+      },
+      "expect": "WA",
+      "why": "`\\b` refuses a number that touches a letter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replace-twice-spaces.py"
+      },
+      "expect": "WA",
+      "why": "One `replace` of two spaces leaves long runs of spaces too long."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\ncall 9812345670   today\nfee id 123456789012\n",
+          "expected": "1 [call XXXXXXXX70 today]\n0 [fee id 123456789012]\n",
+          "explanation": "Line 1 has one 10-digit run and three spaces. The run in line 2 has 12 digits, so it stays."
+        },
+        {
+          "input": "2\nph:9000011111,9000022222\nx     y\n",
+          "expected": "2 [ph:XXXXXXXX11,XXXXXXXX22]\n0 [x y]\n",
+          "explanation": "Both numbers are hidden. Five spaces become one."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n",
+          "note": "one letter"
+        },
+        {
+          "input": "1\n9999999999\n",
+          "note": "only a number"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n123456789\n1234567890\n12345678901\n",
+          "note": "nine, ten and eleven digits"
+        },
+        {
+          "input": "2\n12345678901234567890\n9876543210 9876543210 9876543210 9876543210 9876543210 9876543210 9876543210 9876543210 9876543210 9876543210 9876543210 9876543210 9876543210 9876543210 9876543210 9876543210 9876543210 9876543210\n",
+          "note": "twenty digits and a full line"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nph9812345670x\nA1234567890B\n+919812345670\n+91-9812345670\n",
+          "note": "letters touch the number"
+        },
+        {
+          "input": "3\n98123-45670\n9812345670-9812345671\n9812345670.9812345671\n",
+          "note": "separators"
+        },
+        {
+          "input": "7\na  b\na   b\na    b\n lead\ntrail  \n   \n  x\n",
+          "note": "spaces"
+        },
+        {
+          "input": "2\n9812345670    9812345671\n00000000000 0000000000\n",
+          "note": "numbers next to spaces"
+        },
+        {
+          "input": "1\n0000000007\n",
+          "note": "leading zeros"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nno numbers here\nroom 12, block 4\n",
+          "note": "nothing changes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          5,
+          4,
+          1,
+          "mix"
+        ],
+        [
+          6,
+          5,
+          2,
+          "clean"
+        ],
+        [
+          7,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          8,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          9,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          10,
+          5,
+          1,
+          "mix"
+        ],
+        [
+          11,
+          6,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          30,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          30,
+          "mix"
+        ],
+        [
+          23,
+          999,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          30,
+          "clean"
+        ],
+        [
+          32,
+          1000,
+          3,
+          "mix"
+        ],
+        [
+          33,
+          1000,
+          40,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`re.sub` replaces every match; `re.subn` also tells you how many it replaced.",
+    "Capture the last 2 digits in a group and write it back in the replacement as `\\1`.",
+    "To refuse longer runs, put `(?<![0-9])` before the digits and `(?![0-9])` after them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(length)",
+      "summary": "Walk the line, cut it into runs of digits, runs of spaces and other characters, and rewrite each run."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(length)",
+      "summary": "One `subn` with lookarounds hides the phone numbers, a second `sub` squeezes the spaces."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you keep part of the matched text in `re.sub`?",
+    "back": "Put that part in round brackets and write `\\1` in the replacement; `re.subn` also returns how many matches were replaced."
+  },
+  "related": [
+    "py-bank-note-rupee-amounts",
+    "py-school-office-fill-blanks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "School notice par phone numbers chhupao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Agli `n` lines mein notice ki ek ek line hai.",
+      "output_format": "Har line ke liye: chhupaye gaye phone numbers ki ginti, ek space, aur `[` `]` ke beech nayi line.",
+      "constraints": "- Lines: `1 ≤ n ≤ 1000`\n- Line ki length: `1 ≤ L ≤ 200`\n- Line mein letters, digits, spaces aur `. , : - +` hote hain.",
+      "statement_rules": {
+        "output_when_empty": "Jis line mein kuch badalna nahi wo waisi hi print hoti hai, aage `0` ke saath.",
+        "ties": "10 digits ke run ke paas letter ya sign ho to bhi wo phone number hai; sirf digit use rokta hai."
+      },
+      "hints": [
+        "`re.sub` har match ko badalta hai; `re.subn` ye bhi batata hai ki kitne badle.",
+        "Aakhri 2 digits ko group mein pakdo aur replacement mein `\\1` se wapas likho.",
+        "Lambe runs ko rokne ke liye digits se pehle `(?<![0-9])` aur baad mein `(?![0-9])` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Line par chalo, use digits ke runs, spaces ke runs aur baaki characters mein kaato, aur har run ko dobara likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lookarounds wala ek `subn` phone numbers chhupata hai, doosra `sub` spaces ko sikodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line 1 mein ek 10-digit run aur teen spaces hain. Line 2 ka run 12 digits ka hai, isliye waisa hi rehta hai."
+            },
+            {
+              "explanation": "Dono numbers chhup jaate hain. Paanch spaces ek ban jaate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`re.sub` mein match kiye text ka ek hissa kaise bachate ho?",
+        "back": "Us hisse ko round brackets mein rakho aur replacement mein `\\1` likho; `re.subn` ye bhi batata hai ki kitne badle."
+      }
+    }
+  }
+}
