@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { forLanguage, inLanguageQuiz } from "./code-language.ts";
 
@@ -161,7 +161,7 @@ describe("the launch lessons (content/launch)", () => {
       ])
       .join("\n\n");
   const lessons = walk(join(ROOT, "content/launch"))
-    .filter((path) => path.endsWith(join("lesson", "item.json")))
+    .filter((path) => basename(dirname(path)) === "lesson" && basename(path) === "item.json")
     .map((path) => ({ path, item: resolve(JSON.parse(readFileSync(path, "utf8")), dirname(path)) as { readonly sections: readonly Section[] } }));
   const count = (md: string, lang: "cpp" | "java") => md.split("\n").filter((line) => line.trim() === `\`\`\`${lang}`).length;
 
