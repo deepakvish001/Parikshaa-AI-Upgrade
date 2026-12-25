@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-office-delete-cascade-restrict",
+  "version": 1,
+  "title": "Deleting departments with mixed key rules",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "foreign-key",
+      "cascade",
+      "restrict"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Foreign keys (PostgreSQL):\n\n- `staff.dept_id` references `dept`, `ON DELETE CASCADE`\n- `laptop.staff_id` references `staff`, `ON DELETE SET NULL`\n- `loan.staff_id` references `staff`, `ON DELETE RESTRICT`\n\n| dept.id |\n|---|\n| 1 |\n| 2 |\n\n| staff.id | staff.dept_id |\n|---|---|\n| 10 | 1 |\n| 11 | 1 |\n| 12 | 2 |\n\n| laptop.id | laptop.staff_id |\n|---|---|\n| 501 | 10 |\n| 502 | 12 |\n\n| loan.id | loan.staff_id |\n|---|---|\n| 900 | 11 |\n\nTwo statements run, each in its own transaction:\n\n```sql\nDELETE FROM dept WHERE id = 1;\nDELETE FROM dept WHERE id = 2;\n```\n\nAfterwards, how many rows are in `staff`, and how many laptops have a NULL `staff_id`?",
+  "options": [
+    "0 staff rows, 2 laptops with NULL",
+    "1 staff row, 2 laptops with NULL",
+    "2 staff rows, 1 laptop with NULL",
+    "3 staff rows, 0 laptops with NULL"
+  ],
+  "correct": 2,
+  "explanation": "A statement is **atomic**: its cascaded actions happen completely or not at all.\n\nFirst DELETE: removing department 1 cascades to staff 10 and 11. Staff 11 has a loan, and `RESTRICT` forbids deleting that row. The statement raises an error, so department 1, staff 10, staff 11 and laptop 501 stay exactly as they were.\n\nSecond DELETE: it is a separate transaction. Department 2 goes, staff 12 is deleted by cascade, and laptop 502 gets `staff_id = NULL`.\n\nLeft: **2 staff rows, 1 laptop with NULL**.\n\n\"0 staff rows\" ignores the loan. \"1 staff row\" assumes a half-done cascade, which atomicity rules out. \"3 staff rows\" carries one error into another transaction.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "ignored the RESTRICT rule on the loan"
+    },
+    {
+      "option": 1,
+      "mistake": "kept only the staff member with the loan and deleted the rest of department 1"
+    },
+    {
+      "option": 3,
+      "mistake": "thought the failure of the first delete also stops the second"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(':memory:', isolation_level=None)\ndb.executescript('''PRAGMA foreign_keys = ON;\nCREATE TABLE dept(id INTEGER PRIMARY KEY);\nCREATE TABLE staff(id INTEGER PRIMARY KEY, dept_id INT REFERENCES dept ON DELETE CASCADE);\nCREATE TABLE laptop(id INTEGER PRIMARY KEY, staff_id INT REFERENCES staff ON DELETE SET NULL);\nCREATE TABLE loan(id INTEGER PRIMARY KEY, staff_id INT REFERENCES staff ON DELETE RESTRICT);\nINSERT INTO dept VALUES (1),(2);\nINSERT INTO staff VALUES (10,1),(11,1),(12,2);\nINSERT INTO laptop VALUES (501,10),(502,12);\nINSERT INTO loan VALUES (900,11);''')\nfor d in (1, 2):\n    try:\n        db.execute('DELETE FROM dept WHERE id = ?', (d,))\n    except sqlite3.IntegrityError:\n        pass\ns = db.execute('SELECT COUNT(*) FROM staff').fetchone()[0]\nn = db.execute('SELECT COUNT(*) FROM laptop WHERE staff_id IS NULL').fetchone()[0]\nprint(json.dumps({\"answer\": f\"{s} staff row{'' if s == 1 else 's'}, {n} laptop{'' if n == 1 else 's'} with NULL\"}))\n",
+  "revision_card": {
+    "front": "A cascading delete hits a RESTRICT row. What is deleted?",
+    "back": "Nothing: the whole statement fails."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Alag key rules ke saath dept delete",
+      "stem": "Foreign keys (PostgreSQL):\n\n- `staff.dept_id` references `dept`, `ON DELETE CASCADE`\n- `laptop.staff_id` references `staff`, `ON DELETE SET NULL`\n- `loan.staff_id` references `staff`, `ON DELETE RESTRICT`\n\n| dept.id |\n|---|\n| 1 |\n| 2 |\n\n| staff.id | staff.dept_id |\n|---|---|\n| 10 | 1 |\n| 11 | 1 |\n| 12 | 2 |\n\n| laptop.id | laptop.staff_id |\n|---|---|\n| 501 | 10 |\n| 502 | 12 |\n\n| loan.id | loan.staff_id |\n|---|---|\n| 900 | 11 |\n\nDo statements chalte hain, har ek apni transaction me:\n\n```sql\nDELETE FROM dept WHERE id = 1;\nDELETE FROM dept WHERE id = 2;\n```\n\nUske baad `staff` me kitni rows hain, aur kitne laptops ka `staff_id` NULL hai?",
+      "options": [
+        "0 staff rows, NULL wale 2 laptops",
+        "1 staff row, NULL wale 2 laptops",
+        "2 staff rows, NULL wala 1 laptop",
+        "3 staff rows, NULL wala 0 laptop"
+      ],
+      "explanation": "Statement **atomic** hota hai: uske cascade actions ya to poore hote hain ya bilkul nahi.\n\nPehla DELETE: dept 1 hatane par cascade staff 10 aur 11 tak jaata hai. Staff 11 ka loan hai, aur `RESTRICT` us row ko delete nahi hone deta. Error aata hai, to dept 1, staff 10, staff 11 aur laptop 501 jaise the waise rehte hain.\n\nDoosra DELETE: alag transaction hai. Dept 2 jaata hai, staff 12 cascade se hat jaata hai, aur laptop 502 ka `staff_id = NULL` ho jaata hai.\n\nBacha: **2 staff rows, NULL wala 1 laptop**.\n\n\"0 staff rows\" loan ko chhod deta hai. \"1 staff row\" aadha cascade maanta hai, jo atomicity nahi hone deti. \"3 staff rows\" ek error ko doosri transaction tak le jaata hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "loan wale RESTRICT rule ko chhod diya"
+        },
+        {
+          "option": 1,
+          "mistake": "sirf loan wale staff ko rakha aur dept 1 ke baaki hata diye"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki pehle delete ke fail hone se doosra bhi ruk jaata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Cascade delete RESTRICT wali row se takraaye to?",
+        "back": "Kuch delete nahi hota: poora statement fail hota hai."
+      }
+    }
+  }
+}

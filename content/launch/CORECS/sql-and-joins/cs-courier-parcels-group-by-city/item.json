@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-courier-parcels-group-by-city",
+  "version": 1,
+  "title": "Parcels grouped by city",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "group-by",
+      "null"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A courier desk has this `parcels` table. Two city names were not entered.\n\n| parcel | city |\n|---|---|\n| 1 | Indore |\n| 2 | NULL |\n| 3 | Surat |\n| 4 | NULL |\n| 5 | Indore |\n| 6 | Kochi |\n\nHow many rows does this query return?\n\n```sql\nSELECT city, COUNT(*) FROM parcels GROUP BY city;\n```",
+  "options": [
+    "3",
+    "4",
+    "5",
+    "6"
+  ],
+  "correct": 1,
+  "explanation": "`GROUP BY` makes one output row for each different value of the grouping column. For grouping, all NULLs are treated as belonging together.\n\nThe groups are:\n\n1. Indore: parcels 1 and 5, count 2.\n2. Surat: parcel 3, count 1.\n3. Kochi: parcel 6, count 1.\n4. NULL: parcels 2 and 4, count 2.\n\nSo there are **4** rows. \"5\" applies the comparison rule (`NULL = NULL` is UNKNOWN) to grouping, but SQL groups NULLs as \"not distinct\" from each other. \"3\" would be right only after `WHERE city IS NOT NULL`.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought GROUP BY drops the rows with a NULL key"
+    },
+    {
+      "option": 2,
+      "mistake": "gave each NULL a group of its own because NULL is not equal to NULL"
+    },
+    {
+      "option": 3,
+      "mistake": "thought the result keeps one row for each parcel"
+    }
+  ],
+  "time_target_sec": 40,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE parcels(parcel INT, city TEXT)\")\ndb.executemany(\"INSERT INTO parcels VALUES (?,?)\", [(1, 'Indore'), (2, None), (3, 'Surat'), (4, None), (5, 'Indore'), (6, 'Kochi')])\nanswer = str(len(db.execute(\"SELECT city, COUNT(*) FROM parcels GROUP BY city;\").fetchall()))\nprint(json.dumps({\"answer\": answer}))\n",
+  "revision_card": {
+    "front": "How many groups do NULL keys make in GROUP BY?",
+    "back": "One. All NULLs go into the same group."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "City ke hisaab se parcels",
+      "stem": "Ek courier desk ke paas yeh `parcels` table hai. Do city ke naam nahi bhare gaye.\n\n| parcel | city |\n|---|---|\n| 1 | Indore |\n| 2 | NULL |\n| 3 | Surat |\n| 4 | NULL |\n| 5 | Indore |\n| 6 | Kochi |\n\nYeh query kitni rows lautati hai?\n\n```sql\nSELECT city, COUNT(*) FROM parcels GROUP BY city;\n```",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "explanation": "`GROUP BY` grouping column ki har alag value ke liye ek output row banata hai. Grouping me saare NULL ek saath maane jaate hain.\n\nGroups yeh hain:\n\n1. Indore: parcel 1 aur 5, count 2.\n2. Surat: parcel 3, count 1.\n3. Kochi: parcel 6, count 1.\n4. NULL: parcel 2 aur 4, count 2.\n\nTo **4** rows aati hain. \"5\" comparison wala niyam (`NULL = NULL` UNKNOWN hai) grouping par laga deta hai, par SQL grouping me NULLs ko ek doosre se \"not distinct\" maanta hai. \"3\" tabhi sahi hota jab pehle `WHERE city IS NOT NULL` lagta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha GROUP BY NULL key wali rows hata deta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "NULL barabar NULL nahi hota, isliye har NULL ka alag group bana diya"
+        },
+        {
+          "option": 3,
+          "mistake": "socha result me har parcel ki ek row rehti hai"
+        }
+      ],
+      "revision_card": {
+        "front": "GROUP BY me NULL keys ke kitne group bante hain?",
+        "back": "Ek. Saare NULL ek hi group me jaate hain."
+      }
+    }
+  }
+}

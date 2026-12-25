@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-hostel-fines-not-in-not-exists",
+  "version": 1,
+  "title": "NOT IN against NOT EXISTS on a fine list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "subquery",
+      "not-exists",
+      "null-keys"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "| hostel.roll |\n|---|\n| 1 |\n| 2 |\n| 3 |\n| 4 |\n| 5 |\n\n| fine.roll |\n|---|\n| 2 |\n| 4 |\n| NULL |\n\n```sql\n-- P\nSELECT roll FROM hostel h\nWHERE roll NOT IN (SELECT roll FROM fine);\n\n-- Q\nSELECT roll FROM hostel h\nWHERE NOT EXISTS (SELECT 1 FROM fine f WHERE f.roll = h.roll);\n```\n\nHow many rows do P and Q return?",
+  "options": [
+    "P: 3, Q: 3",
+    "P: 0, Q: 0",
+    "P: 3, Q: 4",
+    "P: 0, Q: 3"
+  ],
+  "correct": 3,
+  "explanation": "`x NOT IN (2, 4, NULL)` means `x <> 2 AND x <> 4 AND x <> NULL`.\n\nThe last comparison is **unknown** for every x. The whole condition is then false (for 2 and 4) or unknown (for 1, 3 and 5), and WHERE keeps only true rows. So P returns **0** rows.\n\n`NOT EXISTS` only asks whether the subquery produces a row. The NULL row never satisfies `f.roll = h.roll`, so it is simply not found. Rolls 1, 3 and 5 have no matching fine: Q returns **3** rows.\n\n\"P: 3, Q: 3\" treats the two forms as equal; they are only when the subquery has no NULL. \"P: 0, Q: 0\" misreads EXISTS. \"P: 3, Q: 4\" is impossible: Q picks rows from `hostel` only.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought the NULL in the list makes no difference to NOT IN"
+    },
+    {
+      "option": 1,
+      "mistake": "thought the NULL row spoils NOT EXISTS in the same way"
+    },
+    {
+      "option": 2,
+      "mistake": "added a fifth, unknown student for the NULL only in Q"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(':memory:', isolation_level=None)\ndb.executescript('''CREATE TABLE hostel(roll INT); CREATE TABLE fine(roll INT);\nINSERT INTO hostel VALUES (1),(2),(3),(4),(5);\nINSERT INTO fine VALUES (2),(4),(NULL);''')\np = len(db.execute('SELECT roll FROM hostel h WHERE roll NOT IN (SELECT roll FROM fine)').fetchall())\ns = len(db.execute('SELECT roll FROM hostel h WHERE NOT EXISTS (SELECT 1 FROM fine f WHERE f.roll = h.roll)').fetchall())\nprint(json.dumps({\"answer\": f\"P: {p}, Q: {s}\"}))\n",
+  "revision_card": {
+    "front": "NOT IN against a list containing NULL?",
+    "back": "Returns no rows. NOT EXISTS with an equality test is not affected."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Fine list par NOT IN banaam NOT EXISTS",
+      "stem": "| hostel.roll |\n|---|\n| 1 |\n| 2 |\n| 3 |\n| 4 |\n| 5 |\n\n| fine.roll |\n|---|\n| 2 |\n| 4 |\n| NULL |\n\n```sql\n-- P\nSELECT roll FROM hostel h\nWHERE roll NOT IN (SELECT roll FROM fine);\n\n-- Q\nSELECT roll FROM hostel h\nWHERE NOT EXISTS (SELECT 1 FROM fine f WHERE f.roll = h.roll);\n```\n\nP aur Q kitni rows lautati hain?",
+      "options": [
+        "P: 3, Q: 3",
+        "P: 0, Q: 0",
+        "P: 3, Q: 4",
+        "P: 0, Q: 3"
+      ],
+      "explanation": "`x NOT IN (2, 4, NULL)` ka matlab hai `x <> 2 AND x <> 4 AND x <> NULL`.\n\nAakhri comparison har x ke liye **unknown** hai. Poori condition false (2 aur 4) ya unknown (1, 3, 5) banti hai, aur WHERE sirf true rows rakhta hai. Isliye P **0** rows deta hai.\n\n`NOT EXISTS` sirf poochta hai ki subquery koi row deti hai ya nahi. NULL wali row `f.roll = h.roll` kabhi poora nahi karti. Roll 1, 3, 5 ka koi fine nahi: Q **3** rows deta hai.\n\n\"P: 3, Q: 3\" dono ko barabar maanta hai; wo tabhi barabar hain jab subquery me NULL na ho. \"P: 0, Q: 0\" EXISTS ko galat samajhta hai. \"P: 3, Q: 4\" namumkin hai: Q sirf `hostel` ki rows chunta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki list ka NULL, NOT IN par koi asar nahi karta"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki NULL row NOT EXISTS ko bhi waise hi bigaadti hai"
+        },
+        {
+          "option": 2,
+          "mistake": "sirf Q me NULL ke liye ek aur student jod diya"
+        }
+      ],
+      "revision_card": {
+        "front": "NULL wali list par NOT IN?",
+        "back": "Koi row nahi aati. Equality wala NOT EXISTS theek chalta hai."
+      }
+    }
+  }
+}

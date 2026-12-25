@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-hostel-fines-having-null-sum",
+  "version": 1,
+  "title": "Hostels with small total fines",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "having",
+      "aggregates",
+      "null"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Fines are recorded per student in `fines`; NULL means not yet decided.\n\n| hostel | fine |\n|---|---|\n| Amber | 40 |\n| Amber | NULL |\n| Amber | 30 |\n| Coral | NULL |\n| Coral | NULL |\n| Jade | 90 |\n| Jade | 60 |\n| Onyx | 0 |\n| Onyx | NULL |\n\nWhich rows, written as hostel (count), does this query return?\n\n```sql\nSELECT hostel, COUNT(fine)\nFROM fines\nGROUP BY hostel\nHAVING SUM(fine) < 100\nORDER BY hostel;\n```",
+  "options": [
+    "Amber (2), Onyx (1)",
+    "Amber (2), Coral (0), Onyx (1)",
+    "Amber (3), Onyx (2)",
+    "No rows are returned"
+  ],
+  "correct": 0,
+  "explanation": "`SUM` and `COUNT(fine)` both skip NULLs inside each group.\n\n| hostel | SUM(fine) | COUNT(fine) | SUM < 100 |\n|---|---|---|---|\n| Amber | 70 | 2 | TRUE |\n| Coral | NULL | 0 | UNKNOWN |\n| Jade | 150 | 2 | FALSE |\n| Onyx | 0 | 1 | TRUE |\n\n`HAVING` keeps only groups where the condition is TRUE, so the result is **Amber (2), Onyx (1)**. Coral has no known fine: its `SUM` is NULL, not 0, and `NULL < 100` is UNKNOWN. Note that Coral would also be missing from `HAVING SUM(fine) >= 100`. Write `COALESCE(SUM(fine), 0) < 100` to include it.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "took the SUM of an all-NULL group as 0"
+    },
+    {
+      "option": 2,
+      "mistake": "let COUNT(fine) count the NULL rows too"
+    },
+    {
+      "option": 3,
+      "mistake": "thought one NULL makes the SUM of a group NULL"
+    }
+  ],
+  "time_target_sec": 110,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE fines(hostel TEXT, fine INT)\")\ndb.executemany(\"INSERT INTO fines VALUES (?,?)\", [('Amber', 40), ('Amber', None), ('Amber', 30), ('Coral', None), ('Coral', None), ('Jade', 90), ('Jade', 60), ('Onyx', 0), ('Onyx', None)])\ngot = db.execute(\"\"\"SELECT hostel, COUNT(fine)\nFROM fines\nGROUP BY hostel\nHAVING SUM(fine) < 100\nORDER BY hostel;\"\"\").fetchall()\nanswer = \", \".join(f\"{h} ({n})\" for h, n in got) or \"No rows are returned\"\nprint(json.dumps({\"answer\": answer}))\n",
+  "revision_card": {
+    "front": "SUM of a group whose values are all NULL?",
+    "back": "NULL, so HAVING comparisons on it are UNKNOWN and drop the group."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kam total fine wale hostel",
+      "stem": "`fines` me har student ka fine likha hai; NULL matlab abhi tay nahi hua.\n\n| hostel | fine |\n|---|---|\n| Amber | 40 |\n| Amber | NULL |\n| Amber | 30 |\n| Coral | NULL |\n| Coral | NULL |\n| Jade | 90 |\n| Jade | 60 |\n| Onyx | 0 |\n| Onyx | NULL |\n\nYeh query kaun si rows lautati hai (hostel (count) ke roop me likhi)?\n\n```sql\nSELECT hostel, COUNT(fine)\nFROM fines\nGROUP BY hostel\nHAVING SUM(fine) < 100\nORDER BY hostel;\n```",
+      "options": [
+        "Amber (2), Onyx (1)",
+        "Amber (2), Coral (0), Onyx (1)",
+        "Amber (3), Onyx (2)",
+        "Koi row nahi lautti"
+      ],
+      "explanation": "`SUM` aur `COUNT(fine)` dono har group ke andar NULL chhodte hain.\n\n| hostel | SUM(fine) | COUNT(fine) | SUM < 100 |\n|---|---|---|---|\n| Amber | 70 | 2 | TRUE |\n| Coral | NULL | 0 | UNKNOWN |\n| Jade | 150 | 2 | FALSE |\n| Onyx | 0 | 1 | TRUE |\n\n`HAVING` wahi group rakhta hai jahan condition TRUE ho, isliye result **Amber (2), Onyx (1)** hai. Coral ka koi fine pata nahi: uska `SUM` NULL hai, 0 nahi, aur `NULL < 100` UNKNOWN hai. Dhyan do ki Coral `HAVING SUM(fine) >= 100` me bhi nahi aata. Use shaamil karna ho to `COALESCE(SUM(fine), 0) < 100` likho.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "poore NULL wale group ka SUM 0 maan liya"
+        },
+        {
+          "option": 2,
+          "mistake": "COUNT(fine) me NULL rows bhi gin li"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ek NULL se poore group ka SUM NULL ho jata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Jis group ki saari values NULL hain uska SUM?",
+        "back": "NULL, isliye HAVING comparison UNKNOWN hota hai aur group hat jata hai."
+      }
+    }
+  }
+}

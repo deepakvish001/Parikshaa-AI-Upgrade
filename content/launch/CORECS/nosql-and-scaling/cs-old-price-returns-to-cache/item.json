@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-old-price-returns-to-cache",
+  "version": 1,
+  "title": "The old price creeps back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "nosql-and-scaling",
+  "tags": {
+    "topics": [
+      "nosql-and-scaling"
+    ],
+    "patterns": [
+      "caching",
+      "invalidation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A shop uses cache-aside: a reader that misses reads the database and then stores the value with a 300 s TTL; a writer updates the database and then deletes the cache key. The key is absent, the price is 100. Order of events: (1) reader R reads 100 from the database; (2) writer changes the price to 80 and commits; (3) writer deletes the key; (4) R stores 100. No other writes follow. What do reads see next?",
+  "options": [
+    "80 from the cache, because the delete came after the database update",
+    "100 from the cache, until the entry expires or is removed",
+    "80 from the database, because the deleted key cannot be stored again",
+    "80 from the cache, because the database pushes changes into it"
+  ],
+  "correct": 1,
+  "explanation": "The delete in step 3 removes nothing, since the key was not there. Then R, still holding the value it read before the update, stores 100. The cache now disagrees with the database, and every read is a hit on 100 until the 300 s TTL ends or something else removes or evicts the key.\n\nThe delete cannot cancel a store that happens later, and a normal delete does not block the key. In cache-aside the database pushes nothing to the cache; the application does all the work. This race is rare but real, so a TTL is a useful safety net, and versioned values or leases can close the gap.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought the delete also cancels a later store"
+    },
+    {
+      "option": 2,
+      "mistake": "thought a deleted key stays blocked"
+    },
+    {
+      "option": 3,
+      "mistake": "thought a plain cache is kept in step by the database"
+    }
+  ],
+  "time_target_sec": 110,
+  "revision_card": {
+    "front": "Cache-aside race?",
+    "back": "A slow reader can re-store the old value after the writer's delete."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Purana daam wapas aa gaya",
+      "stem": "Ek shop cache-aside use karti hai: miss hone par reader database padhta hai aur value 300 s TTL ke saath rakhta hai; writer database update karke cache key delete karta hai. Key maujood nahi, daam 100 hai. Events ka order: (1) reader R database se 100 padhta hai; (2) writer daam 80 karke commit karta hai; (3) writer key delete karta hai; (4) R 100 store karta hai. Iske baad koi write nahi. Aage ke reads kya dekhte hain?",
+      "options": [
+        "Cache se 80, kyunki delete database update ke baad aaya",
+        "Cache se 100, jab tak entry expire ya remove na ho",
+        "Database se 80, kyunki deleted key dobara store nahi hoti",
+        "Cache se 80, kyunki database badlaav usme push karta hai"
+      ],
+      "explanation": "Step 3 ka delete kuch nahi hatata, kyunki key thi hi nahi. Phir R, jiske paas update se pehle padhi value hai, 100 store karta hai. Ab cache aur database alag hain, aur 300 s TTL khatam hone tak, ya koi key hataye ya evict kare tab tak, har read 100 par hit hota hai.\n\nDelete baad me hone wale store ko cancel nahi kar sakta, aur aam delete key ko block nahi karta. Cache-aside me database cache me kuch push nahi karta; saara kaam application karti hai. Ye race kam hoti hai par asli hai, isliye TTL ek achha safety net hai, aur versioned values ya leases ye gap band kar sakte hain.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki delete baad wale store ko bhi rok deta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki deleted key blocked rehti hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki database khud cache ko update rakhta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Cache-aside race?",
+        "back": "Dheema reader writer ke delete ke baad purani value rakh sakta hai."
+      }
+    }
+  }
+}

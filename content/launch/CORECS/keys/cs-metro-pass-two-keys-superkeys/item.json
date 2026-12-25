@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-metro-pass-two-keys-superkeys",
+  "version": 1,
+  "title": "Superkeys when there are two keys",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "keys",
+  "tags": {
+    "topics": [
+      "keys"
+    ],
+    "patterns": [
+      "superkey-count",
+      "inclusion-exclusion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A metro pass table `R(A, B, C, D, E)` has exactly two candidate keys: `A` and `BC`. How many superkeys does it have?",
+  "options": [
+    "24",
+    "16",
+    "28",
+    "20"
+  ],
+  "correct": 3,
+  "explanation": "A superkey is a set that contains at least one candidate key.\n\n1. Sets containing `A`: the other 4 attributes are free, so 2^4 = 16.\n2. Sets containing `BC`: the other 3 attributes are free, so 2^3 = 8.\n3. Sets containing both, that is `ABC`: `D` and `E` are free, so 2^2 = 4. These were counted twice.\n4. Total: 16 + 8 − 4 = 20.\n\n\"24\" keeps the double count. \"16\" forgets the sets that have `BC` but not `A`. \"28\" adds the 4 common sets when they must be subtracted.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "added 16 and 8 without removing the overlap"
+    },
+    {
+      "option": 1,
+      "mistake": "counted only the supersets of A"
+    },
+    {
+      "option": 2,
+      "mistake": "added the overlap instead of subtracting it"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nfrom itertools import combinations\ndef subsets(a):\n    return [frozenset(c) for n in range(len(a)+1) for c in combinations(a,n)]\ndef closure(x,fds):\n    c=set(x)\n    while True:\n        add={a for l,r in fds if set(l)<=c for a in r}-c\n        if not add: return c\n        c|=add\ndef superkeys(attrs,fds):\n    return [s for s in subsets(attrs) if closure(s,fds)==set(attrs)]\ndef candidates(attrs,fds):\n    sk=superkeys(attrs,fds)\n    return [k for k in sk if not any(o<k for o in sk)]\n\nfds=[(\"A\",\"BCDE\"),(\"BC\",\"ADE\")]\nassert sorted(\"\".join(sorted(k)) for k in candidates(\"ABCDE\",fds))==[\"A\",\"BC\"]\nprint(json.dumps({\"answer\":str(len(superkeys(\"ABCDE\",fds)))}))\n",
+  "revision_card": {
+    "front": "Superkeys with two candidate keys?",
+    "back": "Supersets of the first plus supersets of the second minus supersets of their union."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do keys ho to superkeys",
+      "stem": "Metro pass ki table `R(A, B, C, D, E)` ki theek do candidate keys hain: `A` aur `BC`. Iski kitni superkeys hain?",
+      "options": [
+        "24",
+        "16",
+        "28",
+        "20"
+      ],
+      "explanation": "Superkey woh set hai jisme kam se kam ek candidate key ho.\n\n1. `A` wale sets: baaki 4 attributes free, to 2^4 = 16.\n2. `BC` wale sets: baaki 3 attributes free, to 2^3 = 8.\n3. Dono wale, yaani `ABC`: `D` aur `E` free, to 2^2 = 4. Yeh do baar gine gaye.\n4. Kul: 16 + 8 − 4 = 20.\n\n\"24\" double count rakh leta hai. \"16\" woh sets bhool jaata hai jinme `BC` hai par `A` nahi. \"28\" 4 common sets ko jodta hai jabki ghatana tha.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "16 aur 8 jode par overlap nahi ghataya"
+        },
+        {
+          "option": 1,
+          "mistake": "sirf A ke supersets gine"
+        },
+        {
+          "option": 2,
+          "mistake": "overlap ghatane ke bajaye joda"
+        }
+      ],
+      "revision_card": {
+        "front": "Do candidate keys ho to superkeys?",
+        "back": "Pehli ke supersets + doosri ke supersets - dono ke union ke supersets."
+      }
+    }
+  }
+}

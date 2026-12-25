@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-meter-readings-partition-key",
+  "version": 1,
+  "title": "Keys for a mountain of meter readings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "nosql-and-scaling",
+  "tags": {
+    "topics": [
+      "nosql-and-scaling"
+    ],
+    "patterns": [
+      "wide-column",
+      "hot-spot"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A wide-column store (Cassandra-style) takes a reading each second from 50,000 meters. The only query is: one meter's readings for one day, in time order. Partitions are placed by hashing the partition key, and rows inside a partition are sorted by the clustering key. Which key design fits?",
+  "options": [
+    "Partition key (meter_id, day), clustering key reading_time",
+    "Partition key day, clustering key (meter_id, reading_time)",
+    "Partition key meter_id, clustering key reading_time",
+    "Partition key reading_time, clustering key meter_id"
+  ],
+  "correct": 0,
+  "explanation": "With (meter_id, day) as the partition key, the query names the whole key and reads one partition, already sorted by time. The 50,000 meters hash to many places, so writes spread out, and one partition holds at most 86,400 readings.\n\nUsing day alone sends every write of the day to one partition and its replicas: a hot spot, holding billions of rows. Using meter_id alone answers the query but the partition grows for ever, which makes it slower and harder to move. Using reading_time as the partition key spreads writes, but a day of one meter would need up to 86,400 separate lookups.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "ignored that one day's writes all land in one partition"
+    },
+    {
+      "option": 2,
+      "mistake": "let each partition grow without any limit"
+    },
+    {
+      "option": 3,
+      "mistake": "scattered one meter's day over very many partitions"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "Time-series partition key?",
+    "back": "Entity plus a time bucket; cluster by time."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Meter readings ke dher ki keys",
+      "stem": "Ek wide-column store (Cassandra jaisa) 50,000 meters se har second reading leta hai. Ek hi query hai: ek meter ki ek din ki readings, time order me. Partitions partition key ke hash se rakhe jaate hain, aur partition ke andar rows clustering key se sorted rehti hain. Kaunsa key design fit hai?",
+      "options": [
+        "Partition key (meter_id, day), clustering key reading_time",
+        "Partition key day, clustering key (meter_id, reading_time)",
+        "Partition key meter_id, clustering key reading_time",
+        "Partition key reading_time, clustering key meter_id"
+      ],
+      "explanation": "(meter_id, day) partition key ho to query poori key deti hai aur ek hi partition padhti hai, jo time se sorted hai. 50,000 meters alag alag jagah hash hote hain, to writes fail jaate hain, aur ek partition me zyada se zyada 86,400 readings hoti hain.\n\nSirf day lene par din ka har write ek partition aur uski replicas par jaata hai: arbon rows wala hot spot. Sirf meter_id query to chala deta hai par partition hamesha badhta rehta hai, jo dheema aur move karne me mushkil ho jaata hai. reading_time ko partition key banane se writes fail jaate hain, par ek meter ke ek din ke liye 86,400 tak alag lookups lagenge.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "bhool gaye ki ek din ke saare writes ek partition me girte hain"
+        },
+        {
+          "option": 2,
+          "mistake": "har partition ko bina limit badhne diya"
+        },
+        {
+          "option": 3,
+          "mistake": "ek meter ka din bahut saare partitions me bikher diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Time-series partition key?",
+        "back": "Entity aur time bucket; time se cluster."
+      }
+    }
+  }
+}

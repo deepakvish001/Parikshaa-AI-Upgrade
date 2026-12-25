@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-office-manager-cascade-delete",
+  "version": 1,
+  "title": "Deleting a manager with cascade on",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "keys",
+  "tags": {
+    "topics": [
+      "keys"
+    ],
+    "patterns": [
+      "foreign-key",
+      "on-delete-cascade",
+      "self-reference"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A table refers to itself.\n\n```sql\nCREATE TABLE emp (\n  id INT PRIMARY KEY,\n  boss INT REFERENCES emp(id)\n       ON DELETE CASCADE\n);\n```\n\nRows as (id, boss): (1, NULL), (2, 1), (3, 1), (4, 2), (5, 4), (6, 3), (7, 3). Constraints are enforced. After `DELETE FROM emp WHERE id = 2;`, how many rows remain?",
+  "options": [
+    "6",
+    "5",
+    "4",
+    "0"
+  ],
+  "correct": 2,
+  "explanation": "`ON DELETE CASCADE` removes the rows that refer to a deleted row, and then applies the same rule to those rows.\n\n1. Row 2 is deleted.\n2. Row 4 has boss 2, so it is deleted.\n3. Row 5 has boss 4, so it is deleted too.\n4. No row has boss 5, so the chain stops.\n\nRows 1, 3, 6 and 7 remain: 4 rows. \"6\" forgets the cascade, and \"5\" stops before row 5. \"0\" is wrong because the cascade moves only from the referenced row to the referring rows, never up to row 1.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "deleted only the named row"
+    },
+    {
+      "option": 1,
+      "mistake": "cascaded one level and stopped"
+    },
+    {
+      "option": 3,
+      "mistake": "thought the cascade also climbs to the boss"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nimport sqlite3\nd=sqlite3.connect(\":memory:\")\nd.execute(\"PRAGMA foreign_keys=ON\")\nd.execute(\"CREATE TABLE emp(id INT PRIMARY KEY, boss INT REFERENCES emp(id) ON DELETE CASCADE)\")\nd.executemany(\"INSERT INTO emp VALUES(?,?)\",[(1,None),(2,1),(3,1),(4,2),(5,4),(6,3),(7,3)])\nd.execute(\"DELETE FROM emp WHERE id=2\")\nprint(json.dumps({\"answer\":str(d.execute(\"SELECT COUNT(*) FROM emp\").fetchone()[0])}))\n",
+  "revision_card": {
+    "front": "How far does ON DELETE CASCADE go?",
+    "back": "Through every level of referring rows, never upward."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Cascade ke saath manager delete",
+      "stem": "Ek table khud ko refer karti hai.\n\n```sql\nCREATE TABLE emp (\n  id INT PRIMARY KEY,\n  boss INT REFERENCES emp(id)\n       ON DELETE CASCADE\n);\n```\n\nRows (id, boss): (1, NULL), (2, 1), (3, 1), (4, 2), (5, 4), (6, 3), (7, 3). Constraints laagu hain. `DELETE FROM emp WHERE id = 2;` ke baad kitni rows bachti hain?",
+      "options": [
+        "6",
+        "5",
+        "4",
+        "0"
+      ],
+      "explanation": "`ON DELETE CASCADE` deleted row ko refer karne wali rows hata deta hai, aur phir un rows par bhi wahi niyam lagata hai.\n\n1. Row 2 delete hoti hai.\n2. Row 4 ka boss 2 hai, to woh delete hoti hai.\n3. Row 5 ka boss 4 hai, to woh bhi delete hoti hai.\n4. Kisi ka boss 5 nahi, chain ruk jaati hai.\n\nRows 1, 3, 6 aur 7 bachti hain: 4 rows. \"6\" cascade bhool jaata hai, aur \"5\" row 5 se pehle ruk jaata hai. \"0\" galat hai kyunki cascade sirf referenced row se referring rows ki taraf chalta hai, upar row 1 tak kabhi nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "sirf naam wali row delete ki"
+        },
+        {
+          "option": 1,
+          "mistake": "cascade ek level tak chalakar rok diya"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki cascade upar boss tak bhi jaata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "ON DELETE CASCADE kahan tak jaata hai?",
+        "back": "Refer karne wali rows ke har level tak, upar kabhi nahi."
+      }
+    }
+  }
+}

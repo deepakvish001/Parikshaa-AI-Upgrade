@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-orders-negated-condition-nulls",
+  "version": 1,
+  "title": "A negated filter over missing values",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "three-valued-logic",
+      "null"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "An `orders` table has some missing values:\n\n| id | amount | status |\n|---|---|---|\n| 1 | 700 | paid |\n| 2 | 300 | NULL |\n| 3 | 800 | NULL |\n| 4 | NULL | paid |\n| 5 | NULL | due |\n| 6 | 900 | due |\n\nWhich ids does this query return?\n\n```sql\nSELECT id FROM orders\nWHERE NOT (amount > 500 AND status = 'paid')\nORDER BY id;\n```",
+  "options": [
+    "6",
+    "2, 3, 4, 5, 6",
+    "2, 3, 5, 6",
+    "2, 5, 6"
+  ],
+  "correct": 3,
+  "explanation": "Evaluate the bracket, then apply NOT. `FALSE AND UNKNOWN` is FALSE, `TRUE AND UNKNOWN` is UNKNOWN, and `NOT UNKNOWN` stays UNKNOWN.\n\n| id | bracket | after NOT |\n|---|---|---|\n| 1 | TRUE AND TRUE = TRUE | FALSE |\n| 2 | FALSE AND UNKNOWN = FALSE | TRUE |\n| 3 | TRUE AND UNKNOWN = UNKNOWN | UNKNOWN |\n| 4 | UNKNOWN AND TRUE = UNKNOWN | UNKNOWN |\n| 5 | UNKNOWN AND FALSE = FALSE | TRUE |\n| 6 | TRUE AND FALSE = FALSE | TRUE |\n\n`WHERE` keeps only TRUE: **2, 5, 6**. Rows 2 and 5 survive despite a NULL, because the other part already makes the AND false.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "dropped every row that holds any NULL"
+    },
+    {
+      "option": 1,
+      "mistake": "turned UNKNOWN into FALSE before applying NOT"
+    },
+    {
+      "option": 2,
+      "mistake": "treated a NULL status as a value different from 'paid'"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE orders(id INT, amount INT, status TEXT)\")\ndb.executemany(\"INSERT INTO orders VALUES (?,?,?)\", [(1, 700, 'paid'), (2, 300, None), (3, 800, None), (4, None, 'paid'), (5, None, 'due'), (6, 900, 'due')])\nanswer = \", \".join(str(r[0]) for r in db.execute(\"\"\"SELECT id FROM orders\nWHERE NOT (amount > 500 AND status = 'paid')\nORDER BY id;\"\"\"))\nprint(json.dumps({\"answer\": answer}))\n",
+  "revision_card": {
+    "front": "Does a NULL always remove a row from WHERE?",
+    "back": "No. FALSE AND UNKNOWN is FALSE, so NOT of it is TRUE."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Missing values par NOT wala filter",
+      "stem": "`orders` table me kuch values missing hain:\n\n| id | amount | status |\n|---|---|---|\n| 1 | 700 | paid |\n| 2 | 300 | NULL |\n| 3 | 800 | NULL |\n| 4 | NULL | paid |\n| 5 | NULL | due |\n| 6 | 900 | due |\n\nYeh query kaun si ids lautati hai?\n\n```sql\nSELECT id FROM orders\nWHERE NOT (amount > 500 AND status = 'paid')\nORDER BY id;\n```",
+      "options": [
+        "6",
+        "2, 3, 4, 5, 6",
+        "2, 3, 5, 6",
+        "2, 5, 6"
+      ],
+      "explanation": "Pehle bracket nikalo, phir NOT lagao. `FALSE AND UNKNOWN` FALSE hai, `TRUE AND UNKNOWN` UNKNOWN hai, aur `NOT UNKNOWN` UNKNOWN hi rehta hai.\n\n| id | bracket | NOT ke baad |\n|---|---|---|\n| 1 | TRUE AND TRUE = TRUE | FALSE |\n| 2 | FALSE AND UNKNOWN = FALSE | TRUE |\n| 3 | TRUE AND UNKNOWN = UNKNOWN | UNKNOWN |\n| 4 | UNKNOWN AND TRUE = UNKNOWN | UNKNOWN |\n| 5 | UNKNOWN AND FALSE = FALSE | TRUE |\n| 6 | TRUE AND FALSE = FALSE | TRUE |\n\n`WHERE` sirf TRUE rakhta hai: **2, 5, 6**. Row 2 aur 5 NULL ke bawajood bachti hain, kyunki doosra hissa pehle hi AND ko false bana deta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "NULL wali har row hata di"
+        },
+        {
+          "option": 1,
+          "mistake": "NOT lagane se pehle UNKNOWN ko FALSE maan liya"
+        },
+        {
+          "option": 2,
+          "mistake": "NULL status ko 'paid' se alag value maan liya"
+        }
+      ],
+      "revision_card": {
+        "front": "Kya NULL hamesha row ko WHERE se bahar karta hai?",
+        "back": "Nahi. FALSE AND UNKNOWN FALSE hai, to uska NOT TRUE hai."
+      }
+    }
+  }
+}

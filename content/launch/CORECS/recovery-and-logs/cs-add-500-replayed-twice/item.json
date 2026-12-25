@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-add-500-replayed-twice",
+  "version": 1,
+  "title": "The add-500 record replayed again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "recovery-and-logs",
+  "tags": {
+    "topics": [
+      "recovery-and-logs"
+    ],
+    "patterns": [
+      "idempotent-redo"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A toy engine logs an update as the operation `<T1, X, add 500>`. After a crash it redoes every committed record, and it keeps **no page LSN** or other mark of what is already applied. X was 1000; T1 added 500, committed, and the new value reached disk. The system then crashed. Recovery redid the record and wrote X to disk, crashed again before finishing, and on restart redid the record once more. What is X now?",
+  "options": [
+    "1500",
+    "2000",
+    "2500",
+    "1000"
+  ],
+  "correct": 2,
+  "explanation": "Follow the value on disk.\n\n1. T1 runs: 1000 + 500 = 1500, on disk before the first crash.\n2. First recovery redoes \"add 500\": 2000.\n3. Second recovery redoes it again: **2500**.\n\n\"Add 500\" is not **idempotent**: doing it twice differs from doing it once. Logging the new value (\"set X to 1500\") would be safe to repeat, and so would a page LSN that lets recovery skip a record already applied. \"1500\" assumes that safety, which this engine lacks. \"2000\" forgets one redo pass. \"1000\" would mean a committed update was undone.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "assumed redoing an add changes nothing the second time"
+    },
+    {
+      "option": 1,
+      "mistake": "counted only one of the two redo passes"
+    },
+    {
+      "option": 3,
+      "mistake": "thought recovery undoes the committed update"
+    }
+  ],
+  "time_target_sec": 80,
+  "solver": "import json\nlog = [(\"T1\", \"X\", 500)]\ndisk = {\"X\": 1000}\ndisk[\"X\"] += 500\nfor _ in range(2):\n    for _, item, delta in log:\n        disk[item] += delta\nprint(json.dumps({\"answer\": str(disk[\"X\"])}))\n",
+  "revision_card": {
+    "front": "Why must redo be idempotent?",
+    "back": "Recovery can crash and run again, so repeating a record must not change the result."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Add-500 record dobara chala",
+      "stem": "Ek toy engine update ko operation ke roop me log karta hai: `<T1, X, add 500>`. Crash ke baad wo har committed record redo karta hai, aur **koi page LSN** ya aisa nishaan nahi rakhta ki kya lag chuka hai. X 1000 tha; T1 ne 500 joda, commit hua, aur nayi value disk par pahunch gayi. Phir system crash hua. Recovery ne record redo karke X disk par likha, khatam hone se pehle phir crash hui, aur restart par record ek baar aur redo kiya. Ab X kya hai?",
+      "options": [
+        "1500",
+        "2000",
+        "2500",
+        "1000"
+      ],
+      "explanation": "Disk wali value ko follow karo.\n\n1. T1 chala: 1000 + 500 = 1500, pehle crash se pehle disk par.\n2. Pehli recovery \"add 500\" redo karti hai: 2000.\n3. Doosri recovery phir redo karti hai: **2500**.\n\n\"Add 500\" **idempotent** nahi hai: do baar karna ek baar karne jaisa nahi. Nayi value log karna (\"X ko 1500 karo\") dohrane par safe hota, aur page LSN bhi, jisse recovery lag chuke record ko chhod deti hai. \"1500\" wahi safety maan leta hai jo is engine me nahi. \"2000\" ek redo pass bhool jata hai. \"1000\" ka matlab committed update undo ho gaya.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "maan liya ki add dobara redo karne se kuch nahi badalta"
+        },
+        {
+          "option": 1,
+          "mistake": "do redo me se sirf ek gina"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki recovery committed update ko undo karti hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Redo idempotent kyun hona chahiye?",
+        "back": "Recovery crash hokar dobara chal sakti hai, isliye record dohrane se result na badle."
+      }
+    }
+  }
+}
