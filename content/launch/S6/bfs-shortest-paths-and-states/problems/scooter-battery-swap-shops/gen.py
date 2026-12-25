@@ -3,6 +3,8 @@ import sys
 
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
+# Args: seed n m k b kind. Kinds: random, tree, line; allshops (a shop everywhere),
+# spur (shops on side branches), exact (shops exactly b apart on a line), gap (one stretch is b+1).
 
 
 def edges(n, m, connected=False, directed=False):
@@ -32,6 +34,32 @@ n, m, k, b, kind = A[1], A[2], A[3], A[4], A[5]
 if kind == "line":
     lanes = [(i + 1, i) for i in range(n - 1, 0, -1)]
     shops = [i for i in range(1, n + 1) if i % (b - 1) == 0]
+elif kind == "allshops":
+    lanes = edges(n, m, True, False)
+    shops = list(range(1, n + 1))
+elif kind in ("exact", "gap"):
+    lanes = [(i, i + 1) for i in range(1, n)]
+    rng.shuffle(lanes)
+    shops, at = [], 1
+    skip = rng.randint(2, (n - 1) // b - 2)
+    t = 0
+    while at + b < n:
+        t += 1
+        at += b + (1 if kind == "gap" and t == skip else 0)
+        shops.append(at)
+elif kind == "spur":
+    step = b - 2
+    length = (n - 1) * step // (step + 1)
+    path = [1] + rng.sample(range(2, n), length - 1) + [n]
+    spare = sorted(set(range(2, n)) - set(path))
+    lanes = [(path[i], path[i + 1]) for i in range(length)]
+    shops = []
+    for i in range(step, length, step):
+        leaf = spare.pop()
+        lanes.append((path[i], leaf))
+        shops.append(leaf)
+    lanes += [(path[0], leaf) for leaf in spare]
+    rng.shuffle(lanes)
 else:
     if kind == "tree":
         lanes = edges(n, n - 1, True, False) if n > 1 else []
