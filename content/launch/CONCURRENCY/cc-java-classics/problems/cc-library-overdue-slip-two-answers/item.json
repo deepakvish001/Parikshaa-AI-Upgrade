@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-library-overdue-slip-two-answers",
+  "version": 1,
+  "title": "The overdue slip waits for two answers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "completable-future"
+    ],
+    "patterns": [
+      "then-apply",
+      "then-combine",
+      "non-blocking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; chaining and combining two CompletableFutures.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds `d c first`: the days, the category, and which answer comes first, `D` for days or `C` for the category.",
+  "output_format": "For each line of input two lines. After the first answer: the letters of the steps run so far and then `wait` if your future is not done, else `done`. After the second answer: all the letters run so far and then the text of the future. The letters are `L` (late), `P` (perDay), `F` (fine), `S` (print).",
+  "constraints": "- `1 ≤ q ≤ 200`\n- `0 ≤ d ≤ 10000`\n- `1 ≤ c ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-waits-with-join.java"
+      },
+      "expect": "WA",
+      "why": "Calls join inside slip, so the method never returns while the answers are not there."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-arguments-swapped.java"
+      },
+      "expect": "WA",
+      "why": "Combines from the category's side, so the two arguments of fine arrive swapped."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-everything-at-the-end.java"
+      },
+      "expect": "WA",
+      "why": "Does late and perDay inside the combine, so nothing runs until both answers are there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n20 2 D\n9 4 C\n",
+          "expected": "L wait\nLPFS due 25\nP wait\nPLFS clear\n",
+          "explanation": "20 days is 6 days late; a day costs 5 and the first is free, so 25. In the second request the category answers first, and 9 days are not late."
+        },
+        {
+          "input": "1\n16 1 C\n",
+          "expected": "P wait\nPLFS due 3\n",
+          "explanation": "Two days late with the first one free leaves one paid day of 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 1 D\n",
+          "note": "same day return"
+        },
+        {
+          "input": "1\n0 1 C\n",
+          "note": "same day, category first"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n10000 5 D\n",
+          "note": "largest values"
+        },
+        {
+          "input": "2\n15 5 D\n16 5 D\n",
+          "note": "one late day is free"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n14 3 D\n14 3 C\n",
+          "note": "exactly the last free day"
+        },
+        {
+          "input": "4\n30 1 D\n30 1 C\n30 2 D\n30 2 C\n",
+          "note": "order flips every time"
+        },
+        {
+          "input": "2\n21 4 C\n21 4 C\n",
+          "note": "same numbers twice"
+        },
+        {
+          "input": "1\n16 5 C\n",
+          "note": "category larger than late days"
+        },
+        {
+          "input": "1\n100 1 D\n",
+          "note": "late days larger than price"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1 D\n14 5 C\n15 2 D\n",
+          "note": "nobody pays"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "edge"
+        ],
+        [
+          3,
+          5,
+          "early"
+        ],
+        [
+          4,
+          5,
+          "dfirst"
+        ],
+        [
+          5,
+          5,
+          "cfirst"
+        ],
+        [
+          6,
+          6,
+          "mix"
+        ],
+        [
+          7,
+          6,
+          "edge"
+        ],
+        [
+          8,
+          7,
+          "mix"
+        ],
+        [
+          9,
+          8,
+          "edge"
+        ],
+        [
+          10,
+          8,
+          "mix"
+        ],
+        [
+          11,
+          9,
+          "dfirst"
+        ],
+        [
+          12,
+          9,
+          "cfirst"
+        ],
+        [
+          13,
+          10,
+          "mix"
+        ],
+        [
+          14,
+          10,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          "big"
+        ],
+        [
+          23,
+          200,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          "cfirst"
+        ],
+        [
+          32,
+          200,
+          "dfirst"
+        ],
+        [
+          33,
+          200,
+          "early"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A future can be told what to do with its value before the value exists.",
+    "`thenApply` changes one value; `thenCombine` takes the values of two futures.",
+    "Apply `late` to `days`, `perDay` to `category`, combine the two new futures with `fine`, then apply `print`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) per request",
+      "space": "O(1)",
+      "summary": "Wait for both answers with join and then do all four steps; the caller is stuck until then."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per request",
+      "space": "O(1)",
+      "summary": "Build the chain once: one thenApply on each input, a thenCombine to join them, and a last thenApply; each step runs when its input arrives."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "thenApply or thenCombine?",
+    "back": "thenApply transforms the value of one future; thenCombine uses the values of two, and neither blocks the caller."
+  },
+  "related": [
+    "java-scoresheets-through-a-pool",
+    "java-train-waits-for-coach-checks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Overdue slip ko do jawab chahiye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein `d c first` hai: din, category, aur kaunsa jawab pehle aata hai, din ke liye `D` ya category ke liye `C`.",
+      "output_format": "Input ki har line ke liye do lines. Pehle jawab ke baad: ab tak chale steps ke letters aur phir `wait` agar aapka future done nahi, warna `done`. Doosre jawab ke baad: ab tak ke saare letters aur phir future ka text. Letters hain `L` (late), `P` (perDay), `F` (fine), `S` (print).",
+      "constraints": "- `1 ≤ q ≤ 200`\n- `0 ≤ d ≤ 10000`\n- `1 ≤ c ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai."
+      },
+      "hints": [
+        "Value aane se pehle hi future ko bataya ja sakta hai ki us value ke saath kya karna hai.",
+        "`thenApply` ek value badalta hai; `thenCombine` do futures ki values leta hai.",
+        "`days` par `late`, `category` par `perDay`, dono naye futures ko `fine` se combine karo, phir `print` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "join se dono jawab ka wait karo aur phir chaaron steps karo; tab tak caller atka rehta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chain ek baar banao: har input par ek thenApply, unhe jodne ko thenCombine, aur aakhir mein thenApply; har step apna input aate hi chalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "20 din matlab 6 din late; ek din 5 ka aur pehla muft, to 25. Doosri request mein category pehle aati hai, aur 9 din late nahi."
+            },
+            {
+              "explanation": "Do din late, pehla muft, to ek paid din 3 ka."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "thenApply ya thenCombine?",
+        "back": "thenApply ek future ki value badalta hai; thenCombine do ki values use karta hai, aur dono caller ko nahi rokte."
+      }
+    }
+  }
+}

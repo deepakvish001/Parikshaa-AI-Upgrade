@@ -1,0 +1,454 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-library-return-box-that-closes",
+  "version": 1,
+  "title": "The return box that closes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "blocking-queue"
+    ],
+    "patterns": [
+      "wait-notify",
+      "guarded-wait",
+      "shutdown"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic bounded blocking queue, with a close operation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `cap` and `q`. Then `q` commands follow, one a line: `P x` (a new thread calls `put(x)`), `T` (a new thread calls `take()`), `C` (the box is closed). While two or more `put` calls are waiting, no `T` comes.",
+  "output_format": "One line per command, after everything it set free has finished. It lists, sorted as text, the calls that finished: `in x` for a `put` that returned `true`, `no x` for one that returned `false`, `got x` or `end` (for `-1`) for a `take`, and `closed` for `C`. Entries are joined with `, `. If nothing finished, the line is `waits`. Each line ends with ` | ` and `size()`. After the last command the program closes the box once more and prints one last line of the same kind.",
+  "constraints": "- `1 ≤ cap ≤ 5`\n- `1 ≤ q ≤ 40`\n- `1 ≤ x ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A line where nothing finished says waits."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-checks-once-with-if.java"
+      },
+      "expect": "WA",
+      "why": "take checks for an empty box only once, so a second sleeper woken by one book takes from an empty box."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-close-wakes-only-one.java"
+      },
+      "expect": "WA",
+      "why": "close calls notify, so only one of several waiting threads learns that the box is closed."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-closing-throws-books-away.java"
+      },
+      "expect": "WA",
+      "why": "After closing, take returns -1 even while books are still inside."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 4\nT\nP 7\nP 8\nP 9\n",
+          "expected": "waits | 0\ngot 7, in 7 | 0\nin 8 | 1\nwaits | 1\nclosed, no 9 | 1\n",
+          "explanation": "The first librarian waits until book 7 arrives. Book 8 fills the box, so book 9 waits. Closing sends it back."
+        },
+        {
+          "input": "2 5\nP 4\nC\nP 5\nT\nT\n",
+          "expected": "in 4 | 1\nclosed | 1\nno 5 | 1\ngot 4 | 0\nend | 0\nclosed | 0\n",
+          "explanation": "After closing, book 5 is refused but book 4 can still be taken."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nT\n",
+          "note": "one take, nothing to take"
+        },
+        {
+          "input": "1 1\nP 1\n",
+          "note": "one book"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 7\nP 1000000\nP 2\nP 3\nP 4\nP 5\nP 6\nP 7\n",
+          "note": "largest box, filled and over"
+        },
+        {
+          "input": "5 3\nC\nT\nP 3\n",
+          "note": "closed at once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5\nT\nT\nT\nP 11\nP 12\n",
+          "note": "three sleepers and one book"
+        },
+        {
+          "input": "3 4\nT\nT\nT\nC\n",
+          "note": "three sleepers when closing"
+        },
+        {
+          "input": "1 4\nP 1\nP 2\nP 3\nC\n",
+          "note": "two writers asleep when closing"
+        },
+        {
+          "input": "3 7\nP 3\nP 1\nP 2\nT\nP 9\nT\nT\n",
+          "note": "order of the books"
+        },
+        {
+          "input": "2 6\nP 5\nP 6\nC\nC\nT\nT\n",
+          "note": "closing twice with books inside"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\nT\nT\nT\nT\n",
+          "note": "every line waits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          8,
+          "takers"
+        ],
+        [
+          3,
+          1,
+          8,
+          "givers"
+        ],
+        [
+          4,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          2,
+          10,
+          "takers"
+        ],
+        [
+          6,
+          2,
+          10,
+          "givers"
+        ],
+        [
+          7,
+          1,
+          6,
+          "shut"
+        ],
+        [
+          8,
+          2,
+          8,
+          "shut"
+        ],
+        [
+          9,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          10,
+          1,
+          10,
+          "open"
+        ],
+        [
+          11,
+          2,
+          10,
+          "open"
+        ],
+        [
+          12,
+          3,
+          12,
+          "takers"
+        ],
+        [
+          13,
+          3,
+          12,
+          "givers"
+        ],
+        [
+          14,
+          2,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5,
+          40,
+          "mix"
+        ],
+        [
+          22,
+          2,
+          40,
+          "givers"
+        ],
+        [
+          23,
+          3,
+          40,
+          "takers"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          30,
+          "takers"
+        ],
+        [
+          32,
+          1,
+          30,
+          "givers"
+        ],
+        [
+          33,
+          5,
+          40,
+          "open"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A thread that cannot go on must sleep until something changes: which things can change?",
+    "Use `synchronized` methods with `wait()` inside a `while` loop, and `notifyAll()` after every change.",
+    "Both loops also look at a `closed` flag, and `close()` calls `notifyAll()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(cap)",
+      "summary": "Loop and check the box again and again until it has room; it wastes the processor and the waiting thread never really waits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(cap)",
+      "summary": "Keep the books in a plain deque, guard every method with the object's monitor, wait in a while loop and notifyAll on every change."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What are the three rules of a blocking queue written with wait and notifyAll?",
+    "back": "Wait in a while loop, change the state under the monitor, call notifyAll after every change (also on close)."
+  },
+  "related": [
+    "java-sack-trolley-wait-notify",
+    "java-shelf-handoff-wait-notify"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Band hone wala return box",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `cap` aur `q` hain. Phir `q` commands, har line mein ek: `P x` (naya thread `put(x)` call karta hai), `T` (naya thread `take()` call karta hai), `C` (box band hota hai). Jab do ya zyada `put` calls ruki hon, tab koi `T` nahi aata.",
+      "output_format": "Har command ki ek line, us command se chhoote saare kaam khatam hone ke baad. Usme khatam hui calls text ki tarah sort hoke aati hain: `true` dene wale `put` ke liye `in x`, `false` wale ke liye `no x`, `take` ke liye `got x` ya `end` (`-1` ke liye), aur `C` ke liye `closed`. Entries `, ` se judi hoti hain. Kuch khatam na ho to line `waits` hai. Har line ` | ` aur `size()` par khatam hoti hai. Aakhri command ke baad program box ek baar aur band karta hai aur isi tarah ki ek aakhri line print karta hai.",
+      "constraints": "- `1 ≤ cap ≤ 5`\n- `1 ≤ q ≤ 40`\n- `1 ≤ x ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Jis line mein kuch khatam na ho wahan waits likha jaata hai."
+      },
+      "hints": [
+        "Jo thread aage nahi badh sakta use kuch badalne tak sona hai: kya kya badal sakta hai?",
+        "`synchronized` methods, `while` loop ke andar `wait()`, aur har change ke baad `notifyAll()`.",
+        "Dono loops `closed` flag bhi dekhte hain, aur `close()` `notifyAll()` call karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Loop mein baar baar check karo ki jagah hui ya nahi; processor barbaad hota hai aur thread sach mein wait nahi karta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kitaabein saadi deque mein rakho, har method object ke monitor se bachao, while loop mein wait karo aur har change par notifyAll."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla librarian kitaab 7 aane tak rukta hai. Kitaab 8 se box full hai, to 9 rukti hai. Band hone par wo wapas jaati hai."
+            },
+            {
+              "explanation": "Band hone ke baad kitaab 5 mana hai, par kitaab 4 ab bhi li ja sakti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "wait aur notifyAll se bani blocking queue ke teen niyam kya hain?",
+        "back": "while loop mein wait karo, state monitor ke andar badlo, har change ke baad (close par bhi) notifyAll karo."
+      }
+    }
+  }
+}

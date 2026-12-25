@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-nets-open-for-three",
+  "version": 1,
+  "title": "The nets open for three",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "concurrency"
+    ],
+    "patterns": [
+      "group-barrier",
+      "wait-notify"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cricket story and tests; the classic idea of threads that pass a gate only as a complete mixed group.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. The second line holds `q` letters separated by spaces: `B` for a batter and `W` for a bowler, in the order they arrive. Players are numbered `1` to `q` in this order.",
+  "output_format": "After each arrival print one line: `wait` if nobody got in, else `in` followed by `number:group` for each player who got in, in order of number. At the end print `left w`, the number of players still waiting.",
+  "constraints": "- `1 ≤ q ≤ 36`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 36
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one player, so the `left` line is always printed, even when it is `left 0`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-batter-is-enough.java"
+      },
+      "expect": "WA",
+      "why": "A group counts as complete with one batter and one bowler instead of two batters."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-wakes-only-one.java"
+      },
+      "expect": "WA",
+      "why": "The player who completes a group wakes only one of the two friends."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-everyone-leaves-with-any-group.java"
+      },
+      "expect": "WA",
+      "why": "Every waiting player leaves as soon as any new group forms, even one whose own group is not complete."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nB B W B\n",
+          "expected": "wait\nwait\nin 1:1 2:1 3:1\nwait\nleft 1\n",
+          "explanation": "Two batters wait until the bowler comes. All three go in as group 1. Batter 4 starts group 2."
+        },
+        {
+          "input": "7\nW W B B B B B\n",
+          "expected": "wait\nwait\nwait\nin 1:1 3:1 4:1\nwait\nin 2:2 5:2 6:2\nwait\nleft 1\n",
+          "explanation": "Both bowlers wait. Each pair of batters takes the bowler who has waited longest."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nB\n",
+          "note": "one batter"
+        },
+        {
+          "input": "1\nW\n",
+          "note": "one bowler"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nB B W\n",
+          "note": "exactly one group, bowler last"
+        },
+        {
+          "input": "10\nB B B B B B B B B B\n",
+          "note": "only batters, nobody can enter"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nW B B\n",
+          "note": "bowler first"
+        },
+        {
+          "input": "9\nB B B B B B W W W\n",
+          "note": "many batters before any bowler"
+        },
+        {
+          "input": "9\nW W W B B B B B B\n",
+          "note": "many bowlers before batters"
+        },
+        {
+          "input": "6\nB W B W B B\n",
+          "note": "two groups interleaved"
+        },
+        {
+          "input": "6\nB B B W B W\n",
+          "note": "third batter must not leave with group 1"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nW W W W W\n",
+          "note": "everybody waits, only bowlers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          7,
+          "bats"
+        ],
+        [
+          5,
+          8,
+          "bats"
+        ],
+        [
+          6,
+          6,
+          "bowls"
+        ],
+        [
+          7,
+          9,
+          "bowls"
+        ],
+        [
+          8,
+          9,
+          "batsfirst"
+        ],
+        [
+          9,
+          12,
+          "batsfirst"
+        ],
+        [
+          10,
+          9,
+          "bowlsfirst"
+        ],
+        [
+          11,
+          12,
+          "bowlsfirst"
+        ],
+        [
+          12,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          11,
+          "mix"
+        ],
+        [
+          14,
+          12,
+          "mix"
+        ],
+        [
+          15,
+          7,
+          "mix"
+        ],
+        [
+          16,
+          8,
+          "mix"
+        ],
+        [
+          17,
+          10,
+          "bats"
+        ],
+        [
+          18,
+          12,
+          "bowls"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          36,
+          "mix"
+        ],
+        [
+          22,
+          36,
+          "bats"
+        ],
+        [
+          23,
+          36,
+          "bowls"
+        ],
+        [
+          24,
+          33,
+          "mix"
+        ],
+        [
+          25,
+          35,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          36,
+          "batsfirst"
+        ],
+        [
+          32,
+          36,
+          "bowlsfirst"
+        ],
+        [
+          33,
+          36,
+          "mix"
+        ],
+        [
+          34,
+          36,
+          "batsfirst"
+        ],
+        [
+          35,
+          36,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A player can know his group number the moment he arrives.",
+    "The k-th batter belongs to group `(k + 1) / 2`, the k-th bowler to group k. How many groups are complete so far?",
+    "Count batters and bowlers ever arrived. Groups formed is `min(batters / 2, bowlers)`; wait while it is less than your group."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(1)",
+      "summary": "Each new player makes every waiting player check in a loop whether a group exists; it wastes time on checks that change nothing."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q^2)",
+      "space": "O(1)",
+      "summary": "Give each arrival a group number at once and sleep until that many groups are complete."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you let threads through only in groups of a fixed mix, in arrival order?",
+    "back": "Give each arrival its group number at once, count complete groups from the arrivals, and wait while that count is below your number."
+  },
+  "related": [
+    "cc-mess-menu-board-readers-first",
+    "cc-hostel-barber-and-bench"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nets teen ke liye khulte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Doosri line mein `q` letters space se alag hain: `B` batter ke liye aur `W` bowler ke liye, aane ke order mein. Players ko is order mein `1` se `q` tak number milta hai.",
+      "output_format": "Har arrival ke baad ek line print hoti hai: koi andar nahi gaya to `wait`, warna `in` aur har andar gaye player ke liye `number:group`, number ke order mein. Aakhir mein `left w` print hota hai, yaani abhi bhi wait karte players.",
+      "constraints": "- `1 ≤ q ≤ 36`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek player hota hai, isliye `left` line hamesha print hoti hai, `left 0` ho tab bhi."
+      },
+      "hints": [
+        "Player aate hi apna group number jaan sakta hai.",
+        "k-th batter group `(k + 1) / 2` mein hai, k-th bowler group k mein. Ab tak kitne group poore hue?",
+        "Ab tak aaye batters aur bowlers gino. Bane hue group `min(batters / 2, bowlers)` hain; jab tak ye tumhare group se kam hai, wait karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har naye player par sab wait karne wale loop mein check karein ki group bana ya nahi; bekaar checks mein time jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har aane wale ko turant group number do aur utne group poore hone tak soo jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do batters bowler ke aane tak wait karte hain. Teeno group 1 ban kar andar jaate hain. Batter 4 group 2 shuru karta hai."
+            },
+            {
+              "explanation": "Dono bowlers wait karte hain. Batters ka har joda sabse der se wait kar rahe bowler ko le jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Threads ko fix mix wale groups mein, aane ke order mein, kaise aage jaane doge?",
+        "back": "Har aane wale ko turant group number do, arrivals se poore groups gino, aur jab tak ginti tumhare number se kam hai wait karo."
+      }
+    }
+  }
+}
