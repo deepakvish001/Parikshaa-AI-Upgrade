@@ -1,0 +1,624 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-library-lookup-that-forgets",
+  "version": 1,
+  "title": "The library lookup that forgets",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "closures",
+      "caching"
+    ],
+    "patterns": [
+      "memoization",
+      "least-recently-used"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; memoization with a size limit, a lifetime on a clock of the program and results that are not stored.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Functions in depth",
+      "position": 111
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `cap`, `life` and `q`. Then `q` lines: `g shelf title` calls `get`; `s shelf title v` sets the server's number of copies to `v` (`-1` removes the book); `t d` moves the clock forward by `d` minutes. The clock starts at `0` and the server starts empty.",
+  "output_format": "For every `g` line: the answer of `get` and the number of `lookup` calls made so far. The last line is the total number of `lookup` calls.",
+  "constraints": "- `1 ≤ cap ≤ 1000`, `1 ≤ life ≤ 1000000`\n- `1 ≤ q ≤ 20000`\n- each word has 1 to 6 small letters\n- `-1 ≤ v ≤ 1000`, `0 ≤ d ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "life",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The total is always printed, even with no `g` line."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-glued-key.js"
+      },
+      "expect": "WA",
+      "why": "Without a separator the pairs `a bc` and `ab c` get the same key."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-first-in-first-out.js"
+      },
+      "expect": "WA",
+      "why": "A hit does not move the entry, so the oldest stored one is dropped, not the least recently used."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-age-restarts.js"
+      },
+      "expect": "WA",
+      "why": "Every hit restarts the lifetime, so an old answer never goes stale while it is asked often."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-truthy-value.js"
+      },
+      "expect": "WA",
+      "why": "A stored answer of `0` is taken for a missing one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-stores-missing.js"
+      },
+      "expect": "WA",
+      "why": "The result `-1` is stored, so a book added later is not seen."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 10 6\ns a x 5\ng a x\ns a x 3\ng a x\nt 10\ng a x\n",
+          "expected": "5 1\n5 1\n3 2\n2\n",
+          "explanation": "The second call uses the stored `5`. After 10 minutes it is no longer fresh, so `lookup` runs again and finds `3`."
+        },
+        {
+          "input": "2 100 10\ns a bc 1\ns ab c 2\ns d d 0\ng a bc\ng ab c\ng a bc\ng d d\ng d d\ng a bc\ng ab c\n",
+          "expected": "1 1\n2 2\n1 2\n0 3\n0 3\n1 3\n2 4\n4\n",
+          "explanation": "Storing `d d` needs room, and `ab c` has the oldest use, so it goes. The stored `0` is a real answer. The last call must look `ab c` up again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\ng a a\n",
+          "note": "one question for a missing book"
+        },
+        {
+          "input": "1 1 1\nt 0\n",
+          "note": "no question at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1000000 6\ns a a 1000\ng a a\nt 999999\ng a a\nt 1\ng a a\n",
+          "note": "fresh one minute before the end, stale at it"
+        },
+        {
+          "input": "1 5 7\ns a a 1\ns b b 2\ng a a\ng b b\ng b b\ng a a\ng a a\n",
+          "note": "room for one only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5 4\ns a a 0\ng a a\ng a a\ng a a\n",
+          "note": "zero copies are stored"
+        },
+        {
+          "input": "2 50 5\ng a a\ng a a\ns a a 4\ng a a\ng a a\n",
+          "note": "a missing book appears later"
+        },
+        {
+          "input": "2 3 7\ns a a 2\ng a a\ns a a -1\ng a a\nt 3\ng a a\ng a a\n",
+          "note": "removed on the server, still fresh here"
+        },
+        {
+          "input": "3 9 7\ns a bc 1\ns ab c 2\ng a bc\ng ab c\ns b a 3\ng b a\ng ab c\n",
+          "note": "glued words look alike"
+        },
+        {
+          "input": "2 10 7\ns a a 6\ng a a\ns a a 8\nt 6\ng a a\nt 4\ng a a\n",
+          "note": "hits do not make an answer younger"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 4\ng a b\ng b a\ng a b\nt 2\n",
+          "note": "every answer is -1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          15,
+          "tiny"
+        ],
+        [
+          2,
+          1,
+          10,
+          20,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          4,
+          20,
+          "tiny"
+        ],
+        [
+          4,
+          2,
+          6,
+          30,
+          "mix"
+        ],
+        [
+          5,
+          3,
+          5,
+          30,
+          "mix"
+        ],
+        [
+          6,
+          2,
+          1,
+          20,
+          "tiny"
+        ],
+        [
+          7,
+          2,
+          100,
+          30,
+          "tiny"
+        ],
+        [
+          8,
+          3,
+          100,
+          40,
+          "mix"
+        ],
+        [
+          9,
+          4,
+          8,
+          40,
+          "mix"
+        ],
+        [
+          10,
+          1,
+          100,
+          20,
+          "tiny"
+        ],
+        [
+          11,
+          3,
+          3,
+          30,
+          "tiny"
+        ],
+        [
+          12,
+          5,
+          20,
+          50,
+          "mix"
+        ],
+        [
+          13,
+          2,
+          50,
+          40,
+          "mix"
+        ],
+        [
+          14,
+          3,
+          7,
+          50,
+          "tiny"
+        ],
+        [
+          15,
+          6,
+          12,
+          60,
+          "mix"
+        ],
+        [
+          16,
+          4,
+          1000,
+          60,
+          "mix"
+        ],
+        [
+          17,
+          2,
+          2,
+          40,
+          "mix"
+        ],
+        [
+          18,
+          3,
+          30,
+          60,
+          "tiny"
+        ],
+        [
+          19,
+          8,
+          15,
+          80,
+          "mix"
+        ],
+        [
+          20,
+          2,
+          9,
+          60,
+          "mix"
+        ],
+        [
+          21,
+          1,
+          2,
+          30,
+          "mix"
+        ],
+        [
+          22,
+          5,
+          100,
+          80,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          1000000,
+          20000,
+          "many"
+        ],
+        [
+          32,
+          100,
+          500,
+          20000,
+          "many"
+        ],
+        [
+          33,
+          1000,
+          100,
+          20000,
+          "wide"
+        ],
+        [
+          34,
+          1,
+          1000000,
+          20000,
+          "mix"
+        ],
+        [
+          35,
+          25,
+          1000000,
+          20000,
+          "mix"
+        ],
+        [
+          36,
+          1000,
+          1000000,
+          20000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          2,
+          1000000,
+          20000,
+          "tiny"
+        ],
+        [
+          42,
+          3,
+          1000000,
+          20000,
+          "tiny"
+        ],
+        [
+          43,
+          20,
+          1000000,
+          20000,
+          "mix"
+        ],
+        [
+          44,
+          24,
+          40,
+          20000,
+          "mix"
+        ],
+        [
+          45,
+          10,
+          3,
+          20000,
+          "mix"
+        ],
+        [
+          46,
+          1000,
+          1,
+          20000,
+          "many"
+        ],
+        [
+          47,
+          1000,
+          1000000,
+          20000,
+          "mix"
+        ],
+        [
+          48,
+          50,
+          100000,
+          20000,
+          "many"
+        ],
+        [
+          49,
+          12,
+          200,
+          20000,
+          "mix"
+        ],
+        [
+          50,
+          500,
+          1000000,
+          20000,
+          "many"
+        ],
+        [
+          51,
+          4,
+          6,
+          20000,
+          "tiny"
+        ],
+        [
+          52,
+          5,
+          1000,
+          10000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The returned function needs a store that lives between calls, and one entry per pair, not per word.",
+    "A `Map` keeps the order of insertion. Delete a key and set it again to move it to the end.",
+    "Join the two words with a space; keep `{ value, savedAt }`; test with `has`, not with the value."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * cap)",
+      "space": "O(cap)",
+      "summary": "Keep the entries in a list and search all of it for each call, and again for the oldest use."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(cap)",
+      "summary": "A Map in the closure, with keys kept in order of last use, finds an entry and the one to drop at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must a real memoize decide besides storing the result?",
+    "back": "A key that cannot collide, how many entries to keep and which one to drop, how long an entry stays fresh, and which results not to store."
+  },
+  "related": [
+    "js-post-office-token-module",
+    "js-hospital-bell-that-waits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library ka bhoolne wala lookup",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `cap`, `life` aur `q` hain. Phir `q` lines: `g shelf title` `get` bulata hai; `s shelf title v` server par copies ki sankhya `v` karta hai (`-1` book hata deta hai); `t d` clock ko `d` minute aage badhata hai. Clock `0` se shuru hoti hai aur server khaali hota hai.",
+      "output_format": "Har `g` line ke liye: `get` ka answer aur ab tak ki `lookup` calls ki ginti. Aakhri line mein `lookup` calls ka total.",
+      "constraints": "- `1 ≤ cap ≤ 1000`, `1 ≤ life ≤ 1000000`\n- `1 ≤ q ≤ 20000`\n- each word has 1 to 6 small letters\n- `-1 ≤ v ≤ 1000`, `0 ≤ d ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Total hamesha print hota hai, chahe koi `g` line na ho."
+      },
+      "hints": [
+        "Returned function ko aisa store chahiye jo calls ke beech zinda rahe, aur entry har pair ki ho, har word ki nahi.",
+        "`Map` insert karne ka order yaad rakhta hai. Key ko delete karke dobara set karo to wo ant mein aa jaati hai.",
+        "Dono words ko space se jodo; `{ value, savedAt }` rakho; `has` se check karo, value se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Entries ek list mein rakho aur har call par poori list dhoondho, aur sabse purane use ke liye phir se."
+        },
+        {
+          "name": "optimal",
+          "summary": "Closure mein ek Map, jismein keys aakhri use ke order mein hain, entry aur hataane wali key turant deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosri call rakha hua `5` use karti hai. 10 minute baad wo fresh nahi rehta, isliye `lookup` phir chalta hai aur `3` paata hai."
+            },
+            {
+              "explanation": "`d d` store karne ke liye jagah chahiye, aur `ab c` ka use sabse purana hai, isliye wo hatta hai. Rakha hua `0` asli answer hai. Aakhri call ko `ab c` phir dhoondhna padta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Asli memoize ko result store karne ke alawa kya tay karna padta hai?",
+        "back": "Aisi key jo takraye nahi, kitni entries rakhni hain aur kaunsi hataani hai, entry kab tak fresh hai, aur kaunse results store nahi karne."
+      }
+    }
+  }
+}

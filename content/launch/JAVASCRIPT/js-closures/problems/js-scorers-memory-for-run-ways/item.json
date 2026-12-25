@@ -1,0 +1,481 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-scorers-memory-for-run-ways",
+  "version": 1,
+  "title": "The scorer's memory",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "closures",
+      "functions"
+    ],
+    "patterns": [
+      "memoization",
+      "closures"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cricket story and tests; the classic idea of remembering the answers of a function in a closure.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Functions in depth",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` and the `k` shots of batter 1. The second line holds `m` and the `m` shots of batter 2. The third line holds `q`. Then `q` lines follow, each with `who balls runs`, where `who` is `1` or `2`.",
+  "output_format": "For every question one line with two numbers: the number of ways, and the number of times `fn` ran for this question.",
+  "constraints": "- `1 ≤ k, m ≤ 7`\n- the shots of one batter are different numbers from `0` to `6`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ balls ≤ 60`\n- `0 ≤ runs ≤ 360`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 7
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "balls",
+      "type": "int",
+      "min": 0,
+      "max": 60
+    },
+    {
+      "name": "runs",
+      "type": "int",
+      "min": 0,
+      "max": 360
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-zero-answer-forgotten.js"
+      },
+      "expect": "WA",
+      "why": "It checks the saved value for truth, so an answer of 0 is computed again."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-key-glued-together.js"
+      },
+      "expect": "WA",
+      "why": "The arguments are joined with nothing between them, so (1, 23) and (12, 3) share a key."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-one-shared-memory.js"
+      },
+      "expect": "WA",
+      "why": "The map lives outside memoize, so the two batters read each other's answers."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-recursion-skips-memory.js"
+      },
+      "expect": "TLE",
+      "why": "Only the outer call is saved, the inner calls go straight back to fn."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 1 2\n1 4\n3\n1 2 3\n1 2 3\n1 3 3\n",
+          "expected": "2 6\n2 0\n1 6\n",
+          "explanation": "Two balls make 3 as `1+2` or `2+1`. The first question runs `fn` for 6 pairs, the second finds its pair saved, the third needs only 6 new pairs for the one way `1+1+1`."
+        },
+        {
+          "input": "1 6\n1 4\n3\n1 1 6\n2 1 9\n1 1 6\n",
+          "expected": "1 2\n0 2\n1 0\n",
+          "explanation": "Batter 1 hits one six. Batter 2 cannot make 9 with one four. The last question is already in the memory of batter 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n1 0\n1\n1 0 0\n",
+          "note": "no balls, no runs"
+        },
+        {
+          "input": "1 1\n1 1\n1\n2 0 1\n",
+          "note": "no balls, one run"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 0 1 2 3 4 5 6\n7 0 1 2 3 4 5 6\n2\n1 60 360\n2 60 180\n",
+          "note": "the largest question"
+        },
+        {
+          "input": "1 6\n1 6\n2\n1 60 360\n2 60 359\n",
+          "note": "the most runs with sixes only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\n1 6\n4\n1 1 3\n1 1 3\n2 1 3\n2 1 3\n",
+          "note": "a zero answer asked again"
+        },
+        {
+          "input": "2 0 1\n2 0 1\n4\n1 1 12\n1 11 2\n2 1 23\n2 12 3\n",
+          "note": "pairs that look alike when glued"
+        },
+        {
+          "input": "2 1 2\n2 4 6\n4\n1 2 6\n2 2 6\n1 2 6\n2 2 6\n",
+          "note": "both batters ask the same pair"
+        },
+        {
+          "input": "1 0\n1 0\n3\n1 60 0\n1 59 0\n1 60 1\n",
+          "note": "dot balls only"
+        },
+        {
+          "input": "2 1 2\n2 1 2\n3\n1 6 9\n1 5 7\n1 4 8\n",
+          "note": "a smaller question after a larger one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1 2 3 4 5 6\n6 1 2 3 4 5 6\n2\n1 40 140\n2 60 200\n",
+          "note": "the count passes the modulus"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          "same"
+        ],
+        [
+          5,
+          8,
+          "same"
+        ],
+        [
+          6,
+          10,
+          "sparse"
+        ],
+        [
+          7,
+          12,
+          "sparse"
+        ],
+        [
+          8,
+          20,
+          "glue"
+        ],
+        [
+          9,
+          20,
+          "glue"
+        ],
+        [
+          10,
+          9,
+          "mix"
+        ],
+        [
+          11,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          15,
+          "same"
+        ],
+        [
+          14,
+          25,
+          "sparse"
+        ],
+        [
+          15,
+          40,
+          "mix"
+        ],
+        [
+          16,
+          5,
+          "mix"
+        ],
+        [
+          17,
+          30,
+          "glue"
+        ],
+        [
+          18,
+          50,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "sparse"
+        ],
+        [
+          23,
+          2000,
+          "glue"
+        ],
+        [
+          24,
+          1500,
+          "same"
+        ],
+        [
+          25,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "full"
+        ],
+        [
+          32,
+          2000,
+          "deep"
+        ],
+        [
+          33,
+          1000,
+          "deep"
+        ],
+        [
+          34,
+          2000,
+          "full"
+        ],
+        [
+          35,
+          500,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The saved answers must survive between calls, but must not be shared by two memos. Where can such a variable live?",
+    "Make a `Map` inside `memoize`, and let the returned function use it. Build the key from all the arguments.",
+    "Pass `memo` itself as the first argument of `fn`, keep the two numbers apart in the key, and test the key with `has`, not with the value."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k^balls) per question",
+      "space": "O(balls)",
+      "summary": "Call the counting function again for every smaller case; the same cases are counted again and again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(balls * runs * k) in total for a batter",
+      "space": "O(balls * runs)",
+      "summary": "A map held by the closure keeps one answer for each pair, so every case is computed once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you give a function a private memory of its past answers?",
+    "back": "Create a `Map` inside a wrapper, return an inner function that looks there first, and test with `has` so that 0 counts as saved."
+  },
+  "related": [
+    "js-sweet-order-given-in-pieces",
+    "js-farm-machines-joined-in-lines"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scorer ki yaaddasht",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` aur batter 1 ke `k` shots hain. Doosri line mein `m` aur batter 2 ke `m` shots hain. Teesri line mein `q` hai. Phir `q` lines hain, har ek mein `who balls runs`, jahan `who` `1` ya `2` hai.",
+      "output_format": "Har sawaal ke liye ek line mein do numbers: tareekon ki ginti, aur is sawaal mein `fn` kitni baar chala.",
+      "constraints": "- `1 ≤ k, m ≤ 7`\n- ek batter ke shots `0` se `6` tak ke alag alag numbers hain\n- `1 ≤ q ≤ 2000`\n- `0 ≤ balls ≤ 60`\n- `0 ≤ runs ≤ 360`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hamesha hota hai."
+      },
+      "hints": [
+        "Saved answers calls ke beech bache rehne chahiye, par do memos mein share nahi hone chahiye. Aisa variable kahan rahega?",
+        "`memoize` ke andar ek `Map` banao aur lautaya hua function use kare. Key saare arguments se banao.",
+        "`fn` ka pehla argument khud `memo` do, key mein dono numbers ko alag rakho, aur key ko `has` se check karo, value se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har chhote case ke liye counting function dobara call karo; wahi cases baar baar gine jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Closure ke paas rakha map har pair ka ek answer rakhta hai, isliye har case ek hi baar banta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do balls mein 3 runs `1+2` ya `2+1` se bante hain. Pehla sawaal 6 pairs ke liye `fn` chalata hai, doosre ka pair saved hai, teesre ko ek tareeke `1+1+1` ke liye sirf 6 naye pairs chahiye."
+            },
+            {
+              "explanation": "Batter 1 ek six maarta hai. Batter 2 ek four se 9 nahi bana sakta. Aakhri sawaal batter 1 ki yaaddasht mein pehle se hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi function ko apne purane answers ki private yaaddasht kaise doge?",
+        "back": "Wrapper ke andar `Map` banao, andar wala function lautao jo pehle wahan dekhe, aur `has` se check karo taaki 0 bhi saved maana jaaye."
+      }
+    }
+  }
+}
