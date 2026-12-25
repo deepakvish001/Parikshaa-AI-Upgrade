@@ -31,10 +31,10 @@
     "A=8, B=14, C=27, D=39",
     "A=5, B=14, C=20, D=30",
     "A=8, B=10, C=27, D=30",
-    "A=5, B=10, C=20, D=30"
+    "A=8, B=14, C=27, D=30"
   ],
   "correct": 0,
-  "explanation": "WAL says a changed page may reach disk only **after** its log record is on stable storage. The stable log has no record for D = 39, so the page with D cannot have been written: D must still be 30. Hence \"A=8, B=14, C=27, D=39\" is impossible.\n\nA, B and C have log records, so each may hold either its old or its new value. \"A=5, B=14, C=20, D=30\" is possible because no-force lets the committed change to A stay in memory. \"A=8, B=10, C=27, D=30\" is possible because steal lets T3's uncommitted page be written. \"A=5, B=10, C=20, D=30\" is possible when no page was written at all.",
+  "explanation": "WAL says a changed page may reach disk only **after** its log record is on stable storage. The stable log has no record for D = 39, so the page with D cannot have been written: D must still be 30. Hence \"A=8, B=14, C=27, D=39\" is impossible.\n\nA, B and C have log records, so each may hold either its old or its new value. \"A=5, B=14, C=20, D=30\" is possible because no-force lets the committed change to A stay in memory. \"A=8, B=10, C=27, D=30\" is possible because steal lets T3's uncommitted page be written. \"A=8, B=14, C=27, D=30\" is possible when the pages of A, B and C were all written and the page of D was not.",
   "distractors": [
     {
       "option": 1,
@@ -46,11 +46,11 @@
     },
     {
       "option": 3,
-      "mistake": "thought logged changes must already be on disk"
+      "mistake": "thought uncommitted B and C cannot both be on disk"
     }
   ],
   "time_target_sec": 120,
-  "solver": "import json\nfrom itertools import product\nstart = {\"A\": 5, \"B\": 10, \"C\": 20, \"D\": 30}\nstable = {\"A\": 8, \"B\": 14, \"C\": 27}\npossible = set()\nfor values in product(*[[start[x]] + ([stable[x]] if x in stable else []) for x in start]):\n    possible.add(\", \".join(f\"{k}={v}\" for k, v in zip(start, values)))\noptions = [\"A=8, B=14, C=27, D=39\", \"A=5, B=14, C=20, D=30\", \"A=8, B=10, C=27, D=30\", \"A=5, B=10, C=20, D=30\"]\nbad = [o for o in options if o not in possible]\nassert len(bad) == 1\nprint(json.dumps({\"answer\": bad[0]}))\n",
+  "solver": "import json\nfrom itertools import product\nstart = {\"A\": 5, \"B\": 10, \"C\": 20, \"D\": 30}\nstable = {\"A\": 8, \"B\": 14, \"C\": 27}\npossible = set()\nfor values in product(*[[start[x]] + ([stable[x]] if x in stable else []) for x in start]):\n    possible.add(\", \".join(f\"{k}={v}\" for k, v in zip(start, values)))\noptions = [\"A=8, B=14, C=27, D=39\", \"A=5, B=14, C=20, D=30\", \"A=8, B=10, C=27, D=30\", \"A=8, B=14, C=27, D=30\"]\nbad = [o for o in options if o not in possible]\nassert len(bad) == 1\nprint(json.dumps({\"answer\": bad[0]}))\n",
   "revision_card": {
     "front": "Under WAL, can a change be on disk with no stable log record?",
     "back": "No. The log record always reaches stable storage first."
@@ -63,9 +63,9 @@
         "A=8, B=14, C=27, D=39",
         "A=5, B=14, C=20, D=30",
         "A=8, B=10, C=27, D=30",
-        "A=5, B=10, C=20, D=30"
+        "A=8, B=14, C=27, D=30"
       ],
-      "explanation": "WAL kehta hai ki badla page disk par tabhi ja sakta hai jab uska log record **pehle** stable storage par ho. Stable log me D = 39 ka record nahi, to D wala page likha hi nahi ja sakta tha: D abhi bhi 30 hoga. Isliye \"A=8, B=14, C=27, D=39\" namumkin hai.\n\nA, B aur C ke log records hain, to har ek me purani ya nayi value ho sakti hai. \"A=5, B=14, C=20, D=30\" mumkin hai kyunki no-force me A ka committed badlaav memory me reh sakta hai. \"A=8, B=10, C=27, D=30\" mumkin hai kyunki steal me T3 ka uncommitted page likha ja sakta hai. \"A=5, B=10, C=20, D=30\" tab mumkin hai jab koi page likha hi na gaya ho.",
+      "explanation": "WAL kehta hai ki badla page disk par tabhi ja sakta hai jab uska log record **pehle** stable storage par ho. Stable log me D = 39 ka record nahi, to D wala page likha hi nahi ja sakta tha: D abhi bhi 30 hoga. Isliye \"A=8, B=14, C=27, D=39\" namumkin hai.\n\nA, B aur C ke log records hain, to har ek me purani ya nayi value ho sakti hai. \"A=5, B=14, C=20, D=30\" mumkin hai kyunki no-force me A ka committed badlaav memory me reh sakta hai. \"A=8, B=10, C=27, D=30\" mumkin hai kyunki steal me T3 ka uncommitted page likha ja sakta hai. \"A=8, B=14, C=27, D=30\" tab mumkin hai jab A, B aur C ke pages likhe gaye hon aur D ka nahi.",
       "distractors": [
         {
           "option": 1,
@@ -77,7 +77,7 @@
         },
         {
           "option": 3,
-          "mistake": "socha ki log hue badlaav disk par pahunch chuke honge"
+          "mistake": "socha ki uncommitted B aur C dono disk par nahi ho sakte"
         }
       ],
       "revision_card": {
