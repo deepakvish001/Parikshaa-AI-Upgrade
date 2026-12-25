@@ -35,6 +35,10 @@ elif kind == "onesided":
 elif kind == "clusters":
     d = 500000
     rows = [(rng.choice([0, 500000, 10 ** 6]), rng.choice([499999, 500000, 10 ** 6])) for _ in range(n)]
+elif kind == "crowd":
+    # many radios on a short stretch: short lines, so the file holds more of them
+    d = rng.randint(1, 5)
+    rows = [(rng.randint(0, 99), rng.choice([99, 99, rng.randint(10, 99)])) for _ in range(n)]
 elif kind == "deaf":
     rows = [(rng.randint(0, 10 ** 6), 10 ** 6 if rng.random() < 0.5 else 0) for _ in range(n)]
 print(n, d)

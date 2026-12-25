@@ -31,7 +31,7 @@ Stop 4 company 1 se ek ride door hai, aur company 2 se teen ride door. Aakhir ka
 
 ### Brute force
 
-Stop aur company ka har joda rakho. 20000 companies ke 20000 routes wala busy stop tab 20000 baar scan hota hai, jo bahut slow hai.
+Stop aur company ka har joda rakho. 60000 companies ke 60000 routes wala busy stop tab 60000 baar scan hota hai, jo bahut slow hai.
 
 ### Optimal
 

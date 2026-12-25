@@ -20,7 +20,7 @@ Sorted positions are 1, 3, 4, 7, 7 with reaches 6, 2, 9, 5, 0. The pairs 1 with 
 - A gap below `d` never counts, even when both reaches are large.
 - Radios may share a position and come in any order.
 
-> **Note:** With 60000 radios there can be almost 1.8 billion pairs, so they cannot be visited one by one.
+> **Note:** With 150000 radios there can be more than 11 billion pairs, so they cannot be visited one by one.
 
 ## Coming Up With The Solution
 
@@ -32,7 +32,7 @@ Take d = 3 and radios at 0, 5 and 8 with reaches 8, 4 and 9. The pair 0 and 5 ha
 
 ### Brute force
 
-Check all pairs. That is about 1.8 billion checks, too slow.
+Check all pairs. That is more than 11 billion checks, too slow even for a very tight loop.
 
 ### Optimal
 

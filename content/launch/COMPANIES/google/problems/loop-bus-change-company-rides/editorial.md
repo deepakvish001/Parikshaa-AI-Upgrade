@@ -31,7 +31,7 @@ Stop 4 is one ride away by company 1, and three rides away by company 2. The roa
 
 ### Brute force
 
-Keep every pair of stop and company. A busy stop with 20000 routes of 20000 companies is then scanned 20000 times, which is far too slow.
+Keep every pair of stop and company. A busy stop with 60000 routes of 60000 companies is then scanned 60000 times, which is far too slow.
 
 ### Optimal
 

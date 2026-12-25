@@ -20,7 +20,7 @@ Sorted positions 1, 3, 4, 7, 7 hain aur reach 6, 2, 9, 5, 0. Jode 1 aur 3, 1 aur
 - `d` se kam doori kabhi nahi ginti, chahe dono reach badi hon.
 - Radios ek hi position par ho sakte hain aur kisi bhi kram me aate hain.
 
-> **Note:** 60000 radios me lagbhag 1.8 billion jode ho sakte hain, to unhe ek-ek karke nahi dekh sakte.
+> **Note:** 150000 radios me 11 billion se zyada jode ho sakte hain, to unhe ek-ek karke nahi dekh sakte.
 
 ## Hal tak pahuncho
 
@@ -32,7 +32,7 @@ d = 3 lo aur radios 0, 5, 8 par jinki reach 8, 4, 9 hai. Jode 0 aur 5 ki doori 5
 
 ### Brute force
 
-Saare jode check karo. Ye lagbhag 1.8 billion checks hain, bahut slow.
+Saare jode check karo. Ye 11 billion se zyada checks hain; bahut tight loop ke liye bhi bahut slow.
 
 ### Optimal
 

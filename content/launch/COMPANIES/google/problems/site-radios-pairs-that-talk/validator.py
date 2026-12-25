@@ -33,7 +33,7 @@ def ints(count=None, lo=None, hi=None):
 
 
 n, d = ints(2, 0, 10 ** 6)
-need(1 <= n <= 60000 and d >= 1, "n or d is out of range")
+need(1 <= n <= 150000 and d >= 1, "n or d is out of range")
 for _ in range(n):
     ints(2, 0, 10 ** 6)
 

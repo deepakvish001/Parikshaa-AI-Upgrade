@@ -32,14 +32,14 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n, m = ints(2, 0, 30000)
-need(n >= 1, "n")
+n, m = ints(2, 0, 60000)
+need(1 <= n <= 30000, "n")
 total = 0
 for _ in range(m):
     a = ints(None, 1)
-    need(1 <= a[0] <= 30000 and len(a) == a[1] + 2 and a[1] >= 1, "route")
+    need(1 <= a[0] <= 60000 and len(a) == a[1] + 2 and a[1] >= 1, "route")
     need(len(set(a[2:])) == a[1] and all(1 <= s <= n for s in a[2:]), "stops")
     total += a[1]
-need(total <= 60000, "total length")
+need(total <= 120000, "total length")
 
 need(AT == len(DATA), "extra lines at the end")
