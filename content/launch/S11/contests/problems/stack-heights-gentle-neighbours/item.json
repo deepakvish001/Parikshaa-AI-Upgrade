@@ -1,0 +1,863 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stack-heights-gentle-neighbours",
+  "version": 1,
+  "title": "How high to build each stack",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "flows",
+      "graphs"
+    ],
+    "patterns": [
+      "min-cut",
+      "ordered-labels-as-chains",
+      "infinite-edges",
+      "dinic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of brick stacks in a kiln yard with our own numbers and tests; choosing one of several ordered levels for every item by a minimum cut over chains is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `k` and `m`. Each of the next `n` lines has `k` integers `cost[i][0], ..., cost[i][k-1]`. Each of the last `m` lines has four integers `a`, `b`, `w`, `d`.",
+  "output_format": "Print one integer: the smallest total cost.",
+  "constraints": "- `1 ≤ n ≤ 40`, `2 ≤ k ≤ 12`, `0 ≤ m ≤ 200`\n- `0 ≤ cost[i][x] ≤ 10^6`\n- `1 ≤ a, b ≤ n`, `a ≠ b`\n- `0 ≤ w ≤ 10^6`, `0 ≤ d < k`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 12
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 11,
+      "note": "below k"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no neighbour pairs, every place simply takes its cheapest height."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-the-limit.py"
+      },
+      "expect": "WA",
+      "why": "Pays the ramps but never enforces that two neighbours differ by at most d."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ramp-one-way.py"
+      },
+      "expect": "WA",
+      "why": "The ramp edge goes only from the first place to the second, so a pair costs nothing when the second stack is the taller one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-place-at-a-time.py"
+      },
+      "expect": "WA",
+      "why": "Starts from the best common height and changes one stack at a time, which gets stuck when several stacks must move together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-choice.py"
+      },
+      "expect": "TLE",
+      "why": "Tries all k^n choices of heights, which is far too many already for 40 places."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3 1\n0 5 9\n9 5 0\n1 2 1 2\n",
+          "expected": "2\n",
+          "explanation": "Heights 0 and 2 cost 0 + 0 to build. They differ by 2, which is allowed, and the ramp costs 1 · 2 = 2."
+        },
+        {
+          "input": "3 3 2\n0 8 20\n7 2 9\n20 8 0\n1 2 3 2\n2 3 3 2\n",
+          "expected": "8\n",
+          "explanation": "Heights 0, 1 and 2 cost 0 + 2 + 0 to build, and the two ramps cost 3 each: 8 in all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 0\n5 3\n",
+          "note": "one place"
+        },
+        {
+          "input": "2 2 0\n4 1\n0 7\n",
+          "note": "two places, no pair"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3 1\n0 50 100\n100 50 0\n1 2 0 0\n",
+          "note": "equal heights forced"
+        },
+        {
+          "input": "2 4 1\n0 9 9 9\n9 9 9 0\n2 1 0 3\n",
+          "note": "the limit allows everything"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3 1\n9 9 0\n0 9 9\n2 1 4 2\n",
+          "note": "the second stack is the taller one"
+        },
+        {
+          "input": "4 4 3\n0 90 90 90\n50 50 50 50\n50 50 50 50\n90 90 90 0\n1 2 1 1\n2 3 1 1\n3 4 1 1\n",
+          "note": "a line forces a staircase"
+        },
+        {
+          "input": "3 3 3\n6 0 6\n6 0 6\n6 0 6\n1 2 10 2\n2 3 10 2\n1 3 10 2\n",
+          "note": "three stacks must move together"
+        },
+        {
+          "input": "2 4 2\n0 5 6 7\n7 6 5 0\n1 2 0 3\n2 1 1 1\n",
+          "note": "the same pair twice, the tighter limit wins"
+        },
+        {
+          "input": "4 2 4\n9 0\n3 4\n3 4\n3 4\n2 1 5 1\n3 2 5 1\n4 3 5 1\n1 4 5 1\n",
+          "note": "a group that only wins together"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 0\n1000000 1000000\n1000000 1000000\n",
+          "note": "the largest total with no choice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          1,
+          "rand"
+        ],
+        [
+          2,
+          3,
+          3,
+          3,
+          "rand"
+        ],
+        [
+          3,
+          3,
+          4,
+          3,
+          "free"
+        ],
+        [
+          4,
+          4,
+          3,
+          5,
+          "free"
+        ],
+        [
+          5,
+          4,
+          4,
+          4,
+          "tight"
+        ],
+        [
+          6,
+          5,
+          3,
+          6,
+          "tight"
+        ],
+        [
+          7,
+          5,
+          4,
+          7,
+          "costly"
+        ],
+        [
+          8,
+          6,
+          3,
+          8,
+          "costly"
+        ],
+        [
+          9,
+          6,
+          4,
+          6,
+          "rand"
+        ],
+        [
+          10,
+          4,
+          4,
+          4,
+          "equal"
+        ],
+        [
+          11,
+          6,
+          2,
+          9,
+          "rand"
+        ],
+        [
+          12,
+          5,
+          4,
+          4,
+          "chain"
+        ],
+        [
+          13,
+          6,
+          4,
+          5,
+          "chain"
+        ],
+        [
+          14,
+          5,
+          4,
+          4,
+          "steps"
+        ],
+        [
+          15,
+          6,
+          3,
+          7,
+          "steps"
+        ],
+        [
+          16,
+          3,
+          4,
+          3,
+          "big"
+        ],
+        [
+          17,
+          4,
+          4,
+          6,
+          "big"
+        ],
+        [
+          18,
+          5,
+          3,
+          8,
+          "bigtight"
+        ],
+        [
+          19,
+          5,
+          4,
+          5,
+          "bigdense"
+        ],
+        [
+          20,
+          6,
+          4,
+          8,
+          "bigchain"
+        ],
+        [
+          21,
+          6,
+          4,
+          7,
+          "bigsteps"
+        ],
+        [
+          22,
+          6,
+          2,
+          12,
+          "costly"
+        ],
+        [
+          23,
+          2,
+          4,
+          2,
+          "tight"
+        ],
+        [
+          24,
+          3,
+          4,
+          4,
+          "rand"
+        ],
+        [
+          25,
+          4,
+          4,
+          8,
+          "tight"
+        ],
+        [
+          26,
+          5,
+          4,
+          10,
+          "free"
+        ],
+        [
+          27,
+          6,
+          3,
+          10,
+          "rand"
+        ],
+        [
+          28,
+          4,
+          3,
+          5,
+          "equal"
+        ],
+        [
+          29,
+          5,
+          2,
+          8,
+          "free"
+        ],
+        [
+          30,
+          6,
+          4,
+          6,
+          "tight"
+        ],
+        [
+          31,
+          4,
+          4,
+          5,
+          "costly"
+        ],
+        [
+          32,
+          3,
+          2,
+          3,
+          "costly"
+        ],
+        [
+          33,
+          6,
+          4,
+          10,
+          "rand"
+        ],
+        [
+          34,
+          5,
+          4,
+          6,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40,
+          12,
+          200,
+          "rand"
+        ],
+        [
+          42,
+          40,
+          12,
+          200,
+          "big"
+        ],
+        [
+          43,
+          40,
+          12,
+          80,
+          "tight"
+        ],
+        [
+          44,
+          40,
+          12,
+          200,
+          "bigtight"
+        ],
+        [
+          45,
+          40,
+          2,
+          200,
+          "rand"
+        ],
+        [
+          46,
+          39,
+          11,
+          60,
+          "free"
+        ],
+        [
+          47,
+          40,
+          12,
+          40,
+          "costly"
+        ],
+        [
+          48,
+          25,
+          12,
+          150,
+          "bigsteps"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          40,
+          12,
+          200,
+          "bigdense"
+        ],
+        [
+          52,
+          40,
+          12,
+          200,
+          "bigtight"
+        ],
+        [
+          53,
+          40,
+          12,
+          39,
+          "bigchain"
+        ],
+        [
+          54,
+          40,
+          12,
+          200,
+          "bigchain"
+        ],
+        [
+          55,
+          40,
+          12,
+          80,
+          "bigsteps"
+        ],
+        [
+          56,
+          40,
+          12,
+          200,
+          "equal"
+        ],
+        [
+          57,
+          40,
+          12,
+          200,
+          "free"
+        ],
+        [
+          58,
+          40,
+          12,
+          0,
+          "big"
+        ],
+        [
+          59,
+          40,
+          12,
+          200,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "With only two heights this is a split of the places into two groups. What tool gives the cheapest split?",
+    "Give every place a chain of k − 1 yes or no questions, \"is the height at least x?\". A cut through the chain picks the height and pays its cost.",
+    "Join the same level of two neighbours with edges of capacity w both ways. To forbid a gap, add an infinite edge from level x of one to level x − d of the other."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k^n · (n + m))",
+      "space": "O(n)",
+      "summary": "Try every choice of heights, skip the ones that break a limit, and keep the cheapest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(V² E) with V = n · k, far less in practice",
+      "space": "O(n · k + m · k)",
+      "summary": "Build a chain per place whose cut edge is its height, join equal levels of neighbours with capacity w, add infinite edges for the limit d, and take the maximum flow."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "stack-heights-gentle-neighbour-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Two chains are built, one per place, then their two levels are linked.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "x",
+          "a",
+          "b",
+          "w",
+          "d",
+          "total",
+          "cost"
+        ],
+        "steps": {
+          "chain": {
+            "caption": "Place {i+1} gets its chain: cutting it at a level picks the height and pays that cost.",
+            "focus": {
+              "layer": "cost",
+              "at": "(i, 0)"
+            }
+          },
+          "link": {
+            "caption": "Level {x+1} of places {a} and {b} is joined with capacity {w} both ways.",
+            "focus": {
+              "layer": "cost",
+              "at": "(a-1, x+1)"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the maximum flow equals the cheapest total."
+        },
+        "view": [
+          {
+            "id": "cost",
+            "layer": "grid",
+            "label": "cost of every height, one row for each place",
+            "value": "cost"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "x",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Each item takes one of k ordered levels, any cost per level, plus w·|difference| and |difference| ≤ d on pairs. How?",
+    "back": "Chain of k − 1 nodes per item, cut edge = level. Equal levels of a pair joined with capacity w both ways, infinite edge from level x to level x − d. Max flow."
+  },
+  "related": [
+    "all-ferries-run-except-cancelled",
+    "one-way-boat-lines-fewest-boardings",
+    "cheapest-pass-within-ride-limit",
+    "two-corridor-runs-before-the-bell"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har stack kitna ooncha banayein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `k` aur `m` hain. Agli har `n` lines me `k` integers `cost[i][0], ..., cost[i][k-1]` hain. Aakhri har `m` lines me chaar integers `a`, `b`, `w`, `d` hain.",
+      "output_format": "Ek integer print karo: sabse kam kul kharcha.",
+      "constraints": "- `1 ≤ n ≤ 40`, `2 ≤ k ≤ 12`, `0 ≤ m ≤ 200`\n- `0 ≤ cost[i][x] ≤ 10^6`\n- `1 ≤ a, b ≤ n`, `a ≠ b`\n- `0 ≤ w ≤ 10^6`, `0 ≤ d < k`",
+      "statement_rules": {
+        "output_when_empty": "Koi padosi jodi na ho to har jagah apni sabse sasti height leti hai."
+      },
+      "hints": [
+        "Sirf do heights hon to ye jagahon ko do groups me baantna hai. Sabse sasta batwara kaunsa tool deta hai?",
+        "Har jagah ko k − 1 haan ya na wale sawaalon ki chain do, \"kya height kam se kam x hai?\". Chain par cut height chunta hai aur uski cost deta hai.",
+        "Do padosiyon ke same level ko dono taraf w capacity ke edges se jodo. Bada fark rokne ke liye ek ke level x se doosre ke level x − d tak infinite edge daalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Heights ka har chunaav try karo, limit todne wale chhodo, aur sabse sasta rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har jagah ki ek chain banao jiska kata hua edge uski height hai, padosiyon ke same level ko capacity w se jodo, limit d ke liye infinite edges daalo, aur maximum flow nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Heights 0 aur 2 banane me 0 + 0 lagte hain. Unka fark 2 hai, jo allowed hai, aur ramp 1 · 2 = 2 ka hai."
+            },
+            {
+              "explanation": "Heights 0, 1 aur 2 banane me 0 + 2 + 0 lagte hain, aur dono ramp 3-3 ke hain: kul 8."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "stack-heights-gentle-neighbour-run",
+          "alt": "Pehla sample. Har jagah ki ek chain banti hai, phir unke do levels jode jaate hain.",
+          "data": {
+            "steps": {
+              "chain": {
+                "caption": "Jagah {i+1} ko uski chain milti hai: kisi level par cut height chunta hai aur cost deta hai."
+              },
+              "link": {
+                "caption": "Jagah {a} aur {b} ka level {x+1} dono taraf capacity {w} se juda."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: maximum flow hi sabse sasta total hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har item k ordered levels me se ek leta hai, har level ki koi bhi cost, jodi par w·|fark| aur |fark| ≤ d. Kaise?",
+        "back": "Har item ki k − 1 nodes ki chain, kata edge = level. Jodi ke same levels dono taraf capacity w se, level x se level x − d tak infinite edge. Max flow."
+      }
+    }
+  }
+}

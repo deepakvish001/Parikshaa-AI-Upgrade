@@ -1,0 +1,761 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "truck-bed-yards-smallest-start",
+  "version": 1,
+  "title": "The smallest load to start with",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "trees",
+      "segment-tree",
+      "heavy-light-decomposition"
+    ],
+    "patterns": [
+      "heavy-light-decomposition",
+      "clamp-function-composition",
+      "ordered-merge",
+      "path-query"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a brick kiln contractor's truck crossing yards on a tree of roads, with our own numbers and tests; composing clamp functions along heavy paths is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n` integers `a[1], ..., a[n]` and the third line has `n` integers `h[1], ..., h[n]`. Each of the next `n − 1` lines has two yards joined by a road. Each of the last `q` lines is one operation, `1 w x y` or `2 u v t`.",
+  "output_format": "Print one line for every operation of type 2.",
+  "constraints": "- `1 ≤ n, q ≤ 20000`\n- `-1000 ≤ a[w], x ≤ 1000`\n- `0 ≤ h[w], y, t ≤ 100000`\n- `1 ≤ w, u, v ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no operation of type 2, print nothing.",
+    "no_answer": "Print -1 when even a huge starting load ends with fewer than t bricks."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-direction-only.py"
+      },
+      "expect": "WA",
+      "why": "Uses the top-to-bottom function also for the part of the route that goes up, so those yards are visited in the wrong order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-empty-floor.py"
+      },
+      "expect": "WA",
+      "why": "Lets the truck hold a negative number of bricks, so unloading more than it has is remembered later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-floor-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Answers t minus the total change even when the truck reaches t from an empty start."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drive-every-route.py"
+      },
+      "expect": "TLE",
+      "why": "Drives the whole route again and again, up to 20000 yards for every one of 20000 trips."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4\n5 -3 4\n10 10 6\n1 2\n2 3\n2 1 3 6\n2 3 1 6\n1 2 -8 10\n2 1 3 5\n",
+          "expected": "0\n0\n4\n",
+          "explanation": "From yard 1 to 3 an empty truck has 5, then 2, then 6 bricks, so 0 is enough. From 3 to 1 it has 4, 1 and 6. After the change, yard 2 unloads 8: starting with 4 gives 9, then 1, then 5."
+        },
+        {
+          "input": "4 3\n3 -7 2 1\n8 9 4 20\n1 2\n2 3\n2 4\n2 1 4 2\n2 1 3 5\n2 3 4 1\n",
+          "expected": "5\n-1\n0\n",
+          "explanation": "From yard 1 to 4 the truck passes yards 1, 2 and 4. Starting with 5 gives 8, then 1, then 2 bricks. Yard 3 never lets more than 4 stay, so 5 is impossible there. From 3 to 4 even an empty truck ends with 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n3\n2 1 1 3\n",
+          "note": "one yard, no road"
+        },
+        {
+          "input": "1 1\n0\n0\n1 1 4 4\n",
+          "note": "one yard, only a change"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n0 0\n5 100\n1 2\n2 1 2 6\n2 2 1 5\n",
+          "note": "the ceiling makes the trip impossible"
+        },
+        {
+          "input": "2 2\n-1000 1000\n0 100000\n1 2\n2 1 2 1000\n2 2 1 0\n",
+          "note": "the floor makes a zero start enough"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n-5 10 0\n100 100 100\n1 2\n2 3\n2 1 3 8\n2 3 1 8\n",
+          "note": "order matters on the way up and down"
+        },
+        {
+          "input": "3 1\n4 -9 3\n50 50 50\n1 2\n2 3\n2 1 3 3\n",
+          "note": "unloading more than the truck has"
+        },
+        {
+          "input": "4 3\n1 -2 3 -4\n10 10 10 10\n1 2\n1 3\n1 4\n2 2 3 2\n2 4 2 0\n2 3 3 9\n",
+          "note": "a star, through the middle"
+        },
+        {
+          "input": "3 3\n0 0 0\n10 10 10\n1 2\n1 3\n2 2 3 7\n1 1 -2 5\n2 2 3 4\n",
+          "note": "a change is used by the next trip"
+        },
+        {
+          "input": "2 4\n2 2\n9 9\n2 1\n1 2 -5 1\n1 2 5 8\n2 1 2 8\n2 2 1 9\n",
+          "note": "the same yard twice in a row of changes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 1\n2 2\n1 2\n1 1 3 3\n1 2 4 4\n",
+          "note": "no trip at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          6,
+          "sstar"
+        ],
+        [
+          2,
+          4,
+          8,
+          "spath"
+        ],
+        [
+          3,
+          5,
+          9,
+          "srandom"
+        ],
+        [
+          4,
+          7,
+          10,
+          "sdeep"
+        ],
+        [
+          5,
+          8,
+          10,
+          "sbinary"
+        ],
+        [
+          6,
+          9,
+          10,
+          "sbroom"
+        ],
+        [
+          7,
+          10,
+          12,
+          "scater"
+        ],
+        [
+          8,
+          6,
+          12,
+          "srandom"
+        ],
+        [
+          9,
+          3,
+          8,
+          "spath"
+        ],
+        [
+          10,
+          11,
+          12,
+          "sdeep"
+        ],
+        [
+          11,
+          12,
+          12,
+          "srandom"
+        ],
+        [
+          12,
+          9,
+          14,
+          "spath"
+        ],
+        [
+          13,
+          13,
+          12,
+          "sbinary"
+        ],
+        [
+          14,
+          8,
+          14,
+          "sstar"
+        ],
+        [
+          15,
+          15,
+          12,
+          "sdeep"
+        ],
+        [
+          16,
+          5,
+          14,
+          "srandom"
+        ],
+        [
+          17,
+          14,
+          14,
+          "sbroom"
+        ],
+        [
+          18,
+          10,
+          10,
+          "srandom"
+        ],
+        [
+          19,
+          16,
+          15,
+          "scater"
+        ],
+        [
+          20,
+          6,
+          15,
+          "spath"
+        ],
+        [
+          21,
+          18,
+          15,
+          "sdeep"
+        ],
+        [
+          22,
+          20,
+          16,
+          "srandom"
+        ],
+        [
+          23,
+          7,
+          16,
+          "sbinary"
+        ],
+        [
+          24,
+          4,
+          16,
+          "sstar"
+        ],
+        [
+          25,
+          22,
+          16,
+          "spath"
+        ],
+        [
+          26,
+          25,
+          18,
+          "sdeep"
+        ],
+        [
+          27,
+          30,
+          20,
+          "srandom"
+        ],
+        [
+          28,
+          12,
+          20,
+          "sbroom"
+        ],
+        [
+          29,
+          17,
+          20,
+          "sbinary"
+        ],
+        [
+          30,
+          28,
+          20,
+          "scater"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          20000,
+          "random"
+        ],
+        [
+          42,
+          20000,
+          20000,
+          "deep"
+        ],
+        [
+          43,
+          20000,
+          20000,
+          "star"
+        ],
+        [
+          44,
+          19999,
+          20000,
+          "broom"
+        ],
+        [
+          45,
+          2000,
+          20000,
+          "random"
+        ],
+        [
+          46,
+          20000,
+          2000,
+          "binary"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          20000,
+          20000,
+          "path"
+        ],
+        [
+          52,
+          20000,
+          20000,
+          "cater"
+        ],
+        [
+          53,
+          20000,
+          20000,
+          "binary"
+        ],
+        [
+          54,
+          20000,
+          20000,
+          "broom"
+        ],
+        [
+          55,
+          20000,
+          20000,
+          "path"
+        ],
+        [
+          56,
+          16384,
+          20000,
+          "binary"
+        ],
+        [
+          57,
+          20000,
+          20000,
+          "cater"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one yard as a function: bricks before → bricks after. What shape does it have?",
+    "It is x + a, held between a floor and a ceiling. Doing two such functions one after the other gives a function of the same shape, so a whole stretch is three numbers.",
+    "Split the route into heavy paths and keep a segment tree with the combined function in both directions. Join the pieces in driving order, then solve f(x) ≥ t from the three numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n · log)",
+      "space": "O(n)",
+      "summary": "Find the route with a search, then binary search the starting load by driving the truck along it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log² n)",
+      "space": "O(n)",
+      "summary": "A stretch of yards is the function min(hi, max(lo, x + a)); join them in a segment tree over heavy paths, in both directions, and read the smallest x from a, lo and hi."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "truck-bed-yards-smallest-start-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each trip joins the pieces of its route into three numbers, and one change in between updates the tree.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "kind",
+          "p",
+          "r",
+          "s",
+          "add",
+          "lo",
+          "hi",
+          "a"
+        ],
+        "steps": {
+          "change": {
+            "caption": "Yard {p} changes: the stored functions above it are joined again.",
+            "focus": {
+              "layer": "a",
+              "at": "p"
+            }
+          },
+          "trip": {
+            "caption": "The route is x+{add} held between {lo} and {hi}; the wanted number is {s}.",
+            "focus": {
+              "layer": "a",
+              "at": "r"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one answer for every trip."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "bricks loaded at each yard at the start (index 0 is not used)",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "s",
+              "add",
+              "lo",
+              "hi"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Path on a tree, each node does x → min(h, max(0, x + a)), with updates. Smallest start to end at t or more?",
+    "back": "Clamp functions compose into (a, lo, hi). HLD plus a segment tree in both directions; answer -1 if hi < t, 0 if lo ≥ t, else max(0, t − a)."
+  },
+  "related": [
+    "trolley-visits-listed-stations-any-end",
+    "whistle-relay-from-many-towers",
+    "three-sisters-least-travel-house",
+    "shared-trench-from-any-substation"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shuru me kam se kam kitni eentein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` integers `a[1], ..., a[n]` aur teesri line me `n` integers `h[1], ..., h[n]` hain. Agli har `n − 1` lines me sadak se jude do yards hain. Aakhri har `q` lines me ek operation hai, `1 w x y` ya `2 u v t`.",
+      "output_format": "Type 2 ke har operation ke liye ek line print karo.",
+      "constraints": "- `1 ≤ n, q ≤ 20000`\n- `-1000 ≤ a[w], x ≤ 1000`\n- `0 ≤ h[w], y, t ≤ 100000`\n- `1 ≤ w, u, v ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Type 2 ka koi operation na ho to kuch print mat karo.",
+        "no_answer": "Bahut badi shuruaati load se bhi t se kam eentein bachein to -1 print karo."
+      },
+      "hints": [
+        "Ek yard ko function ki tarah likho: pehle ki eentein → baad ki eentein. Uska shape kya hai?",
+        "Wo x + a hai jo ek floor aur ek ceiling ke beech roka gaya hai. Aise do functions ek ke baad ek lagao to usi shape ka function milta hai, to poora stretch teen numbers hai.",
+        "Raaste ko heavy paths me todo aur segment tree me dono direction ka joda hua function rakho. Tukdon ko driving kram me jodo, phir teen numbers se f(x) ≥ t hal karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Search se raasta nikaalo, phir truck ko raaste par chalakar shuruaati load par binary search karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Yards ka ek stretch function min(hi, max(lo, x + a)) hai; heavy paths par segment tree me dono direction me jodo aur a, lo, hi se sabse chhota x padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Yard 1 se 3 tak khaali truck me 5, phir 2, phir 6 eentein hoti hain, to 0 kaafi hai. 3 se 1 tak 4, 1 aur 6. Badlaav ke baad yard 2 se 8 utarti hain: 4 se shuru karo to 9, phir 1, phir 5."
+            },
+            {
+              "explanation": "Yard 1 se 4 tak yards 1, 2 aur 4 aate hain. 5 se shuru karo to 8, phir 1, phir 2 eentein. Yard 3 me 4 se zyada nahi reh sakti, isliye wahan 5 asambhav hai. 3 se 4 tak khaali truck bhi 1 ke saath pahunchta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "truck-bed-yards-smallest-start-run",
+          "alt": "Pehla sample. Har trip apne raaste ke tukde teen numbers me jodta hai, aur beech ka ek badlaav tree update karta hai.",
+          "data": {
+            "steps": {
+              "change": {
+                "caption": "Yard {p} badalta hai: uske upar ke functions dobara jude."
+              },
+              "trip": {
+                "caption": "Raasta x+{add} hai jo {lo} aur {hi} ke beech roka gaya hai; chahiye {s}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har trip ka ek jawab."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree path, har node x → min(h, max(0, x + a)) karta hai, updates ke saath. t tak pahunchne ka sabse chhota start?",
+        "back": "Clamp functions (a, lo, hi) me compose hote hain. HLD aur dono direction ka segment tree; hi < t ho to -1, lo ≥ t ho to 0, warna max(0, t − a)."
+      }
+    }
+  }
+}
