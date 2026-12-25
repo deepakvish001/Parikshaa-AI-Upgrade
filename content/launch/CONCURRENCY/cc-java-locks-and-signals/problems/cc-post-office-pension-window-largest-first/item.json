@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-post-office-pension-window-largest-first",
+  "version": 1,
+  "title": "Waiting at the pension window",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "wait-notify"
+    ],
+    "patterns": [
+      "wait-in-a-loop",
+      "notify-all",
+      "monitor-lock"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of guarded waiting with a different condition for every waiter.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `c` and `q`. Each of the next `q` lines is `W amount` (a new customer, ids `1, 2, ...`) or `D x` (cash arrives).",
+  "output_format": "After every line, once everyone who can be paid has been paid: `paid` followed by the ids in the order of payment (or `none`), then `waiting` and the number of customers still waiting.",
+  "constraints": "- `0 ≤ c ≤ 1000`\n- `1 ≤ q ≤ 40`\n- `1 ≤ amount, x ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line.",
+    "ties": "Equal amounts are paid in the order of arrival."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-if-instead-of-while.java"
+      },
+      "expect": "WA",
+      "why": "A thread woken for no reason does not test again and takes money it may not take."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-first-come-among-payable.java"
+      },
+      "expect": "WA",
+      "why": "It pays the earliest customer who can be paid and ignores the largest amount rule."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-wake-only-for-biggest.java"
+      },
+      "expect": "WA",
+      "why": "The van wakes the customers only if the largest waiting amount is covered, so smaller ones sleep on."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "100 3\nW 30\nD 10\nW 50\n",
+          "expected": "paid 1 waiting 0\npaid none waiting 0\npaid 2 waiting 0\n",
+          "explanation": "There is always enough cash: 100 pays 30, the van makes it 80, and 80 pays 50."
+        },
+        {
+          "input": "0 5\nW 40\nW 70\nW 30\nD 80\nD 60\n",
+          "expected": "paid none waiting 1\npaid none waiting 2\npaid none waiting 3\npaid 2 waiting 2\npaid 1 3 waiting 0\n",
+          "explanation": "With 80 the largest amount that fits is 70. It leaves 10. With 70 in the drawer, 40 goes first and then 30."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\nW 1\n",
+          "note": "one customer, not enough cash"
+        },
+        {
+          "input": "0 1\nD 1\n",
+          "note": "one deposit, nobody"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000 3\nW 1000\nW 1000\nD 1000\n",
+          "note": "exact fit and largest values"
+        },
+        {
+          "input": "0 4\nW 1000\nD 999\nD 1\nD 1000\n",
+          "note": "largest amount waits for two deposits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 4\nW 50\nW 5\nD 3\nD 100\n",
+          "note": "a smaller customer passes a waiting bigger one"
+        },
+        {
+          "input": "0 5\nW 10\nW 10\nW 10\nD 10\nD 20\n",
+          "note": "equal amounts go in the order of arrival"
+        },
+        {
+          "input": "0 5\nW 5\nW 20\nW 10\nW 15\nD 50\n",
+          "note": "one deposit pays many, largest first"
+        },
+        {
+          "input": "0 4\nW 900\nW 10\nW 20\nD 30\n",
+          "note": "the biggest is never covered, others must still wake"
+        },
+        {
+          "input": "0 6\nW 7\nW 9\nD 6\nD 1\nD 8\nD 1\n",
+          "note": "deposit too small, then enough"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 4\nW 500\nW 600\nD 1\nD 2\n",
+          "note": "nobody is ever paid"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "poor"
+        ],
+        [
+          3,
+          7,
+          "ties"
+        ],
+        [
+          4,
+          8,
+          "burst"
+        ],
+        [
+          5,
+          8,
+          "rich"
+        ],
+        [
+          6,
+          10,
+          "mix"
+        ],
+        [
+          7,
+          10,
+          "poor"
+        ],
+        [
+          8,
+          12,
+          "ties"
+        ],
+        [
+          9,
+          12,
+          "burst"
+        ],
+        [
+          10,
+          15,
+          "mix"
+        ],
+        [
+          11,
+          15,
+          "poor"
+        ],
+        [
+          12,
+          9,
+          "ties"
+        ],
+        [
+          13,
+          7,
+          "burst"
+        ],
+        [
+          14,
+          20,
+          "rich"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40,
+          "mix"
+        ],
+        [
+          22,
+          40,
+          "poor"
+        ],
+        [
+          23,
+          40,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          "burst"
+        ],
+        [
+          32,
+          25,
+          "ties"
+        ],
+        [
+          33,
+          40,
+          "rich"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A woken thread only knows that something may have changed. What must it check again?",
+    "Keep a list of the waiting customers, and let each one ask: am I the one the rule picks right now?",
+    "Loop with `while` around `wait`, and call `notifyAll` both after a deposit and after a payment."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^3)",
+      "space": "O(q)",
+      "summary": "Let every customer poll the drawer in a loop without sleeping; it wastes the processor and the order of payment is left to luck."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q) for each wake",
+      "space": "O(q)",
+      "summary": "Each thread loops until the rule picks its own entry, then pays itself and wakes all, because the next pick may be another sleeper."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why is wait() always inside a while loop?",
+    "back": "A thread may wake without its condition being true, for no reason or because another thread took what was there. It must test again."
+  },
+  "related": [
+    "java-sack-trolley-wait-notify",
+    "cc-post-office-savings-book-rounds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pension window par intezaar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `c` aur `q` hain. Agli `q` lines mein har ek `W amount` (naya customer, ids `1, 2, ...`) ya `D x` (cash aata hai) hai.",
+      "output_format": "Har line ke baad, jab saare paane layak log paisa le chuke hon: `paid` aur phir payment ke order mein ids (ya `none`), phir `waiting` aur abhi rukte customers ki ginti.",
+      "constraints": "- `0 ≤ c ≤ 1000`\n- `1 ≤ q ≤ 40`\n- `1 ≤ amount, x ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai.",
+        "ties": "Barabar amount aane ke order mein diye jaate hain."
+      },
+      "hints": [
+        "Jaage hue thread ko sirf ye pata hai ki shayad kuch badla. Use dobara kya check karna chahiye?",
+        "Rukte customers ki ek list rakho, aur har ek khud se pooche: kya rule abhi mujhe hi chunta hai?",
+        "`wait` ko `while` loop mein rakho, aur deposit ke baad bhi aur payment ke baad bhi `notifyAll` call karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har customer bina soye loop mein drawer jhaankta rahe; processor barbaad hota hai aur payment ka order kismat par chhoota hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har thread tab tak loop karta hai jab tak rule uski entry na chune, phir khud paisa leta hai aur sabko jagata hai, kyunki agla chunaav koi aur sota hua ho sakta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Cash hamesha kaafi hai: 100 se 30 jaata hai, van 80 bana deti hai, aur 80 se 50."
+            },
+            {
+              "explanation": "80 mein sabse bada fit hone wala amount 70 hai. 10 bachte hain. Drawer mein 70 hone par pehle 40 aur phir 30."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "wait() hamesha while loop ke andar kyun hota hai?",
+        "back": "Thread bina condition sahi hue bhi jaag sakta hai, bina wajah ya isliye ki koi aur cheez le gaya. Use dobara test karna hota hai."
+      }
+    }
+  }
+}

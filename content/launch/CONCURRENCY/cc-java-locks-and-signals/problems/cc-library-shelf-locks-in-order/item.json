@@ -1,0 +1,578 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-library-shelf-locks-in-order",
+  "version": 1,
+  "title": "Librarians and the locked shelves",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "locks"
+    ],
+    "patterns": [
+      "trylock",
+      "lock-ordering",
+      "deadlock-avoidance",
+      "try-finally"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of taking several locks in one global order, with tryLock for the impatient.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `s` and `q`. Then `q` rounds follow, one a line. A list is written as its length and then its shelf numbers.\n\n- `W A B`: two librarians call `work` at the same moment, with lists `A` and `B`.\n- `I A B`: the same, but `A` and `B` share no shelf and each job waits for the other to start.\n- `T H A`: another thread holds the shelves of `H`, and one librarian calls `tryWork` with `A`.\n- `E f A`: the job throws; it is run with `work` if `f` is `0`, with `tryWork` if `f` is `1`.",
+  "output_format": "One line a round. `W`: `W ok`, or `W unlocked` if a job ran without all its locks. `I`: `I together` or `I apart`. `T`: `T true` or `T false`. `E`: `E thrown` if the exception came out, else `E lost`. Add ` leak` to a line if a lock is still held after the round. The last line holds, for every shelf, how many jobs of `W`, `I` and `T` used it.",
+  "constraints": "- `2 ≤ s ≤ 8`\n- `1 ≤ q ≤ 40`\n- every list has `1` to `4` different shelves (`H` may be empty)",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "int",
+      "min": 2,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one round."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-locks-in-the-given-order.java"
+      },
+      "expect": "WA",
+      "why": "Takes the locks in the order of the list, so two librarians can hold one shelf each and wait for the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-keeps-locks-when-refused.java"
+      },
+      "expect": "WA",
+      "why": "When one shelf is busy, tryWork returns false and keeps the locks it already took."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-finally-in-work.java"
+      },
+      "expect": "WA",
+      "why": "A job that throws leaves every shelf locked."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-big-lock.java"
+      },
+      "expect": "WA",
+      "why": "Puts all work behind one lock of the whole library, so jobs on different shelves cannot run together."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3\nW 2 1 3 2 0 1\nT 1 3 2 0 3\nT 1 3 2 0 2\n",
+          "expected": "W ok\nT false\nT true\n2 2 1 1\n",
+          "explanation": "The first two librarians share shelf 1 and both finish. Shelf 3 is busy, so asking for 0 and 3 fails; 0 and 2 are free. The W round used 1, 3 and 0, 1."
+        },
+        {
+          "input": "3 2\nE 0 2 2 0\nI 1 0 2 1 2\n",
+          "expected": "E thrown\nI together\n1 1 1\n",
+          "explanation": "The failing job releases shelves 0 and 2. The next two jobs share no shelf and run side by side."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\nT 0 1 0\n",
+          "note": "one try on a free shelf"
+        },
+        {
+          "input": "2 1\nT 1 1 1 1\n",
+          "note": "one try on the busy shelf"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 1\nW 4 7 6 5 4 4 4 5 6 7\n",
+          "note": "eight shelves, two full lists crossed"
+        },
+        {
+          "input": "8 2\nT 1 7 4 0 1 2 7\nT 0 4 0 1 2 7\n",
+          "note": "the busy shelf is the last one in order"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\nW 2 0 1 2 1 0\nW 2 1 0 2 0 1\nT 0 2 1 0\n",
+          "note": "opposite orders"
+        },
+        {
+          "input": "3 2\nW 2 0 1 2 1 2\nW 2 2 0 2 0 1\n",
+          "note": "a circle of three shelves"
+        },
+        {
+          "input": "4 4\nE 0 3 2 1 0\nE 1 3 0 1 2\nW 3 0 1 2 3 2 1 0\nT 0 4 0 1 2 3\n",
+          "note": "failing jobs both ways then use the shelves"
+        },
+        {
+          "input": "5 3\nT 1 2 3 1 2 3\nW 2 1 3 2 3 1\nT 2 0 4 3 1 2 3\n",
+          "note": "busy in the middle"
+        },
+        {
+          "input": "6 2\nI 3 0 2 4 3 1 3 5\nI 1 5 1 0\n",
+          "note": "independent jobs"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\nT 3 0 1 2 1 0\nT 3 0 1 2 1 1\nT 1 2 2 0 2\nT 1 0 1 0\n",
+          "note": "every try refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          4,
+          "cross"
+        ],
+        [
+          3,
+          3,
+          3,
+          "try"
+        ],
+        [
+          4,
+          3,
+          4,
+          "boom"
+        ],
+        [
+          5,
+          3,
+          4,
+          "apart"
+        ],
+        [
+          6,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          7,
+          4,
+          4,
+          "cross"
+        ],
+        [
+          8,
+          4,
+          5,
+          "try"
+        ],
+        [
+          9,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          10,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          11,
+          5,
+          4,
+          "boom"
+        ],
+        [
+          12,
+          5,
+          4,
+          "apart"
+        ],
+        [
+          13,
+          5,
+          6,
+          "cross"
+        ],
+        [
+          14,
+          5,
+          6,
+          "try"
+        ],
+        [
+          15,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          17,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          18,
+          6,
+          5,
+          "cross"
+        ],
+        [
+          19,
+          7,
+          5,
+          "try"
+        ],
+        [
+          20,
+          7,
+          6,
+          "mix"
+        ],
+        [
+          21,
+          8,
+          4,
+          "cross"
+        ],
+        [
+          22,
+          8,
+          6,
+          "mix"
+        ],
+        [
+          23,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          24,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          25,
+          4,
+          2,
+          "try"
+        ],
+        [
+          26,
+          4,
+          2,
+          "boom"
+        ],
+        [
+          27,
+          6,
+          2,
+          "apart"
+        ],
+        [
+          28,
+          8,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          8,
+          40,
+          "mix"
+        ],
+        [
+          42,
+          8,
+          40,
+          "mix"
+        ],
+        [
+          43,
+          5,
+          40,
+          "mix"
+        ],
+        [
+          44,
+          4,
+          30,
+          "try"
+        ],
+        [
+          45,
+          8,
+          40,
+          "try"
+        ],
+        [
+          46,
+          6,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          2,
+          30,
+          "cross"
+        ],
+        [
+          52,
+          3,
+          30,
+          "cross"
+        ],
+        [
+          53,
+          8,
+          40,
+          "cross"
+        ],
+        [
+          54,
+          6,
+          30,
+          "try"
+        ],
+        [
+          55,
+          6,
+          30,
+          "boom"
+        ],
+        [
+          56,
+          8,
+          30,
+          "apart"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What happens if one thread holds shelf 1 and wants 2, while another holds 2 and wants 1?",
+    "Sort a copy of the list and always lock the smaller number first; then no circle of waiting can form.",
+    "In `tryWork` count how many locks you got, and unlock exactly those in a `finally` block."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * s)",
+      "space": "O(s)",
+      "summary": "Use one big lock for the whole library; it cannot deadlock, but jobs on different shelves can no longer run together."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * s)",
+      "space": "O(s)",
+      "summary": "Take the locks in increasing shelf number, with tryLock in tryWork, and release what was taken in a finally block."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you take several locks without deadlock?",
+    "back": "Always take them in one fixed order; release in finally; use tryLock when you must not wait."
+  },
+  "related": [
+    "java-tatkal-seats-two-windows",
+    "java-depot-fare-boxes-in-parts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Librarians aur lock wali shelves",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `s` aur `q` hain. Phir `q` rounds, har line mein ek. List apni length aur phir shelf numbers se likhi jaati hai.\n\n- `W A B`: do librarians ek hi pal `work` call karte hain, lists `A` aur `B` ke saath.\n- `I A B`: wahi, par `A` aur `B` mein koi shelf common nahi aur har job doosri ke shuru hone ka wait karti hai.\n- `T H A`: ek aur thread `H` ki shelves pakde hue hai, aur ek librarian `A` ke saath `tryWork` call karta hai.\n- `E f A`: job exception phenkti hai; `f` `0` ho to `work` se, `f` `1` ho to `tryWork` se chalti hai.",
+      "output_format": "Har round ki ek line. `W`: `W ok`, ya `W unlocked` agar koi job apne saare locks ke bina chali. `I`: `I together` ya `I apart`. `T`: `T true` ya `T false`. `E`: exception bahar aayi to `E thrown`, warna `E lost`. Round ke baad koi lock pakda reh gaya ho to line mein ` leak` jodo. Aakhri line mein har shelf ke liye likha hai ki `W`, `I` aur `T` ki kitni jobs ne use use kiya.",
+      "constraints": "- `2 ≤ s ≤ 8`\n- `1 ≤ q ≤ 40`\n- every list has `1` to `4` different shelves (`H` may be empty)",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek round hamesha hota hai."
+      },
+      "hints": [
+        "Agar ek thread ke paas shelf 1 hai aur use 2 chahiye, aur doosre ke paas 2 hai aur use 1 chahiye, to kya hoga?",
+        "List ki copy sort karo aur hamesha chhota number pehle lock karo; tab wait ka gola ban hi nahi sakta.",
+        "`tryWork` mein gino ki kitne lock mile, aur `finally` block mein theek unhe hi unlock karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori library ke liye ek bada lock rakho; deadlock nahi hoga, par alag shelves wali jobs ab saath nahi chal sakti."
+        },
+        {
+          "name": "optimal",
+          "summary": "Locks badhte shelf number mein lo, tryWork mein tryLock se, aur jo liya use finally block mein chhodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle do librarians shelf 1 share karte hain aur dono khatam karte hain. Shelf 3 busy hai, to 0 aur 3 maangna fail; 0 aur 2 free hain. W round ne 1, 3 aur 0, 1 use kiye."
+            },
+            {
+              "explanation": "Fail hone wali job shelves 0 aur 2 chhod deti hai. Agli do jobs ki koi shelf common nahi, to wo saath chalti hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai locks bina deadlock ke kaise lete ho?",
+        "back": "Hamesha ek tay order mein lo; finally mein chhodo; jahan rukna mana ho wahan tryLock."
+      }
+    }
+  }
+}

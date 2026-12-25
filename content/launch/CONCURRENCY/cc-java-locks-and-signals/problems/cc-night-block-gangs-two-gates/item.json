@@ -1,0 +1,494 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-night-block-gangs-two-gates",
+  "version": 1,
+  "title": "The night block on the track",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "synchronizers"
+    ],
+    "patterns": [
+      "count-down-latch",
+      "start-gate"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway story and tests; the classic idea of a start gate and a done gate made with one-time latches.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of nights. Each of the next `t` lines holds `g`, then `g` numbers: the metres of track each gang repairs, or `-1` if that gang's work fails.",
+  "output_format": "Two lines per night. At the power cut: `cut: reported r`, the gangs that have reported. At the restore: `restore: finished f, early e, metres m, faults x`, where `e` counts gangs that began work before the cut and `m` adds the metres of the gangs that did not fail.",
+  "constraints": "- `1 ≤ t ≤ 8`\n- `1 ≤ g ≤ 8`\n- each work value is `-1` or from `0` to `10^9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "work",
+      "type": "int64",
+      "min": -1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one night."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-cuts-without-waiting.java"
+      },
+      "expect": "WA",
+      "why": "The controller cuts the power without waiting for every gang to report."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-restores-without-waiting.java"
+      },
+      "expect": "WA",
+      "why": "The controller restores the power right after opening the start gate, while gangs may still be working."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-finally.java"
+      },
+      "expect": "WA",
+      "why": "A failing work skips the count down, so the controller waits for ever."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 40 25 35\n",
+          "expected": "cut: reported 3\nrestore: finished 3, early 0, metres 100, faults 0\n",
+          "explanation": "The power is cut only when all 3 gangs have reported, and restored when all 3 have finished their 100 metres."
+        },
+        {
+          "input": "2\n2 10 -1\n1 7\n",
+          "expected": "cut: reported 2\nrestore: finished 2, early 0, metres 10, faults 1\ncut: reported 1\nrestore: finished 1, early 0, metres 7, faults 0\n",
+          "explanation": "In night 1 the second gang fails. It still counts as finished, but adds no metres."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\n",
+          "note": "one gang, no metres"
+        },
+        {
+          "input": "1\n1 -1\n",
+          "note": "one gang that fails"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "the largest values"
+        },
+        {
+          "input": "8\n1 1\n1 2\n1 3\n1 4\n1 5\n1 6\n1 7\n1 8\n",
+          "note": "the most nights"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 -1 5 6 7\n",
+          "note": "only the first gang fails"
+        },
+        {
+          "input": "1\n4 5 6 7 -1\n",
+          "note": "only the last gang fails"
+        },
+        {
+          "input": "2\n3 -1 -1 -1\n3 1 2 3\n",
+          "note": "every gang fails, then a clean night"
+        },
+        {
+          "input": "3\n2 4 4\n2 -1 9\n2 8 8\n",
+          "note": "a fault night between clean ones"
+        },
+        {
+          "input": "4\n8 1 1 1 1 1 1 1 1\n1 2\n7 3 3 3 3 3 3 3\n2 4 4\n",
+          "note": "sizes go down and up"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 0 0\n3 0 0 0\n",
+          "note": "every printed total is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "calm"
+        ],
+        [
+          2,
+          2,
+          3,
+          "calm"
+        ],
+        [
+          3,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          4,
+          4,
+          "faulty"
+        ],
+        [
+          6,
+          2,
+          5,
+          "full"
+        ],
+        [
+          7,
+          3,
+          5,
+          "allfail"
+        ],
+        [
+          8,
+          4,
+          5,
+          "zero"
+        ],
+        [
+          9,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          10,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          11,
+          6,
+          3,
+          "faulty"
+        ],
+        [
+          12,
+          2,
+          8,
+          "calm"
+        ],
+        [
+          13,
+          3,
+          8,
+          "full"
+        ],
+        [
+          14,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          5,
+          4,
+          "full"
+        ],
+        [
+          16,
+          6,
+          2,
+          "allfail"
+        ],
+        [
+          17,
+          4,
+          7,
+          "faulty"
+        ],
+        [
+          18,
+          8,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          22,
+          8,
+          8,
+          "full"
+        ],
+        [
+          23,
+          8,
+          8,
+          "calm"
+        ],
+        [
+          24,
+          7,
+          8,
+          "faulty"
+        ],
+        [
+          25,
+          8,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          8,
+          8,
+          "big"
+        ],
+        [
+          32,
+          8,
+          8,
+          "faulty"
+        ],
+        [
+          33,
+          8,
+          8,
+          "allfail"
+        ],
+        [
+          34,
+          8,
+          1,
+          "mix"
+        ],
+        [
+          35,
+          8,
+          2,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A thread needs to wait until something has happened a given number of times. Java has a one-time counter for that.",
+    "One `CountDownLatch` is not enough: think of who waits for whom at the start, at the cut and at the end.",
+    "Use three latches: reports (count `g`), power cut (count `1`) and finished (count `g`), and count down the last one in `finally`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t * g)",
+      "space": "O(1)",
+      "summary": "Keep two counters and a flag under `synchronized`, and `wait` in loops until the needed count is reached."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t * g)",
+      "space": "O(1)",
+      "summary": "One latch counts the reports, one with count 1 is the start gate, and one counts the finished gangs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you make threads start together after a signal, and another thread wait until all of them finish?",
+    "back": "A start latch with count 1 that the signaller counts down, and a done latch with the number of workers, counted down in `finally`. A latch works only once."
+  },
+  "related": [
+    "cc-porter-crew-halt-by-halt",
+    "cc-journey-riders-board-and-leave"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Track par raat ka block",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, raaton ki ginti. Agli `t` lines mein se har ek mein `g` aur phir `g` numbers hain: har gang kitne metre track theek karti hai, ya `-1` agar us gang ka kaam fail hota hai.",
+      "output_format": "Har raat ki do lines. Power katne par: `cut: reported r`, jitni gangs report kar chuki. Restore par: `restore: finished f, early e, metres m, faults x`, jahan `e` wo gangs hain jinhone cut se pehle kaam shuru kiya aur `m` un gangs ke metre jodta hai jo fail nahi hui.",
+      "constraints": "- `1 ≤ t ≤ 8`\n- `1 ≤ g ≤ 8`\n- each work value is `-1` or from `0` to `10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek raat hamesha hoti hai."
+      },
+      "hints": [
+        "Thread ko tab tak rukna hai jab tak koi kaam tay baar na ho jaaye. Java mein iske liye ek one-time counter hai.",
+        "Ek `CountDownLatch` kaafi nahi: socho shuru mein, cut par aur ant mein kaun kiska intezaar karta hai.",
+        "Teen latches lo: reports (count `g`), power cut (count `1`) aur finished (count `g`), aur aakhri wale ko `finally` mein count down karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "`synchronized` ke andar do counters aur ek flag rakho, aur zaroori count tak loop mein `wait` karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek latch reports ginta hai, count 1 wala start gate hai, aur ek khatam hui gangs ginta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Power tabhi katti hai jab saari 3 gangs report kar dein, aur tab chalu hoti hai jab saari 3 apne 100 metre khatam kar lein."
+            },
+            {
+              "explanation": "Raat 1 mein doosri gang fail hoti hai. Wo phir bhi khatam gini jaati hai, par metre nahi jodti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Signal ke baad threads saath shuru hon, aur ek thread sabke khatam hone ka intezaar kare, ye kaise?",
+        "back": "Count 1 wala start latch jise signal dene wala count down kare, aur workers jitne count wala done latch, `finally` mein count down. Latch ek hi baar kaam karta hai."
+      }
+    }
+  }
+}
