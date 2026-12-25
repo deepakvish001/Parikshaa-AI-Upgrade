@@ -1,0 +1,604 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-sports-day-result-desk",
+  "version": 1,
+  "title": "The sports day result desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "stl-algorithms",
+      "lambdas"
+    ],
+    "patterns": [
+      "stable-sort",
+      "partition",
+      "binary-search",
+      "custom-comparator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic ideas of stable ordering, shared ranks and range counting by binary search.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Algorithms, lambdas and modern C++",
+      "position": 18
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `q`, `m` and `top`. Then `n` lines follow: `name time house flag`. Then `q` lines follow: `low high`.",
+  "output_format": "First one line for each runner of the arranged list: `rank name` for a finisher, `DQ name` for a disqualified runner. Then one line with the word `houses` and the points of houses `1` to `m`. Then one line for each question.",
+  "constraints": "- `1 ≤ n ≤ 40000`\n- `0 ≤ q ≤ 40000`\n- `1 ≤ m ≤ 8`, `1 ≤ top ≤ 100`\n- `1 ≤ time ≤ 100000`, `1 ≤ house ≤ m`, `1 ≤ low ≤ high ≤ 100000`\n- names have `1` to `6` lowercase letters and may repeat",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "top",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With `q = 0` nothing follows the `houses` line. If every runner is disqualified, all houses have `0`.",
+    "ties": "Equal times keep the order of the slips and share a rank."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-one-by-one.cpp"
+      },
+      "expect": "TLE",
+      "why": "Scans all finishers for every question."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ties-by-name.cpp"
+      },
+      "expect": "WA",
+      "why": "Breaks equal times by name instead of keeping the order of the slips."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ranks-without-gaps.cpp"
+      },
+      "expect": "WA",
+      "why": "Gives the next different time the next number and does not skip ranks."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-upper-end-left-out.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses the lower bound of the upper end, so times equal to high are not counted."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2 2 3\nravi 12 1 0\nmeena 11 2 0\njohn 9 2 1\nsara 12 2 0\n11 12\n1 10\n",
+          "expected": "1 meena\n2 ravi\n2 sara\nDQ john\nhouses 2 5\n3\n0\n",
+          "explanation": "Meena is first and earns 3. Ravi and Sara share rank 2 and earn 2 each. John is disqualified, so he has no rank and his 9 is never counted."
+        },
+        {
+          "input": "2 1 3 1\nbo 5 3 1\nal 5 1 1\n1 9\n",
+          "expected": "DQ bo\nDQ al\nhouses 0 0 0\n0\n",
+          "explanation": "Nobody finished, so the slips stay in order, every house has 0 and the count is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1 1\na 1 1 0\n",
+          "note": "one runner, no question"
+        },
+        {
+          "input": "1 1 1 100\na 100000 1 1\n100000 100000\n",
+          "note": "one runner, disqualified"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3 8 100\nzzzzzz 100000 8 0\na 1 1 0\n1 100000\n100000 100000\n1 1\n",
+          "note": "largest time and points"
+        },
+        {
+          "input": "3 2 2 5\na 50 1 0\nb 60 2 0\nc 70 1 0\n1 49\n71 100000\n",
+          "note": "question outside every time"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 2 3\nzed 7 1 0\namy 7 2 0\nkim 7 1 0\nbob 7 2 0\n7 7\n",
+          "note": "everyone has the same time, names out of order"
+        },
+        {
+          "input": "5 2 3 4\nd 3 1 0\nc 3 2 0\nb 3 3 0\na 4 1 0\ne 5 2 0\n3 4\n4 5\n",
+          "note": "a skipped rank after a tie"
+        },
+        {
+          "input": "5 0 2 1\na 1 1 0\nb 2 2 0\nc 3 1 0\nd 4 2 0\ne 5 1 0\n",
+          "note": "more finishers than point places"
+        },
+        {
+          "input": "4 2 2 2\nx 1 1 1\ny 9 2 0\nz 2 1 1\nw 8 1 0\n1 8\n9 9\n",
+          "note": "disqualified runners were the fastest"
+        },
+        {
+          "input": "4 1 2 2\nann 6 1 0\nann 5 2 0\nann 6 2 1\nann 5 1 0\n5 5\n",
+          "note": "repeated names"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 4 9\nc 1 1 1\nb 2 2 1\na 3 3 1\n1 3\n2 2\n",
+          "note": "every line is a disqualification"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          6,
+          "ties"
+        ],
+        [
+          3,
+          8,
+          8,
+          "ties"
+        ],
+        [
+          4,
+          10,
+          10,
+          "mix"
+        ],
+        [
+          5,
+          12,
+          8,
+          "same"
+        ],
+        [
+          6,
+          7,
+          5,
+          "out"
+        ],
+        [
+          7,
+          9,
+          6,
+          "out"
+        ],
+        [
+          8,
+          6,
+          4,
+          "allout"
+        ],
+        [
+          9,
+          10,
+          10,
+          "clean"
+        ],
+        [
+          10,
+          15,
+          12,
+          "ties"
+        ],
+        [
+          11,
+          20,
+          15,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          10,
+          "clean"
+        ],
+        [
+          13,
+          30,
+          20,
+          "ties"
+        ],
+        [
+          14,
+          18,
+          10,
+          "out"
+        ],
+        [
+          15,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          50,
+          25,
+          "ties"
+        ],
+        [
+          17,
+          16,
+          16,
+          "same"
+        ],
+        [
+          18,
+          17,
+          9,
+          "mix"
+        ],
+        [
+          19,
+          35,
+          12,
+          "clean"
+        ],
+        [
+          20,
+          45,
+          30,
+          "out"
+        ],
+        [
+          21,
+          60,
+          30,
+          "mix"
+        ],
+        [
+          22,
+          22,
+          11,
+          "ties"
+        ],
+        [
+          23,
+          33,
+          22,
+          "mix"
+        ],
+        [
+          24,
+          2,
+          6,
+          "ties"
+        ],
+        [
+          25,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          26,
+          80,
+          40,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          24000,
+          24000,
+          "full"
+        ],
+        [
+          42,
+          24000,
+          24000,
+          "full2"
+        ],
+        [
+          43,
+          24000,
+          24000,
+          "full"
+        ],
+        [
+          44,
+          20000,
+          20000,
+          "ties"
+        ],
+        [
+          45,
+          24000,
+          24000,
+          "full2"
+        ],
+        [
+          46,
+          20000,
+          20000,
+          "out"
+        ],
+        [
+          47,
+          20000,
+          20000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          40000,
+          40000,
+          "short"
+        ],
+        [
+          52,
+          40000,
+          39000,
+          "short"
+        ],
+        [
+          53,
+          39000,
+          40000,
+          "short"
+        ],
+        [
+          54,
+          38000,
+          40000,
+          "short"
+        ],
+        [
+          55,
+          40000,
+          38000,
+          "short"
+        ],
+        [
+          56,
+          37000,
+          40000,
+          "short"
+        ],
+        [
+          57,
+          40000,
+          37000,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are standard algorithms that split a range or sort it without disturbing the order of equal items.",
+    "Use `stable_partition` for the flag, then `stable_sort` only the finishers. A rank is the position of the first runner with that time.",
+    "After sorting, the finishers' times only rise, so `lower_bound` and `upper_bound` with a lambda answer each question."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n + q * n)",
+      "space": "O(n)",
+      "summary": "Count the matching finishers one by one for every question; with many questions this is far too slow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + q log n)",
+      "space": "O(n)",
+      "summary": "Partition and sort once without breaking ties, then answer every range with two binary searches."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which algorithms keep the original order of equal items, and how do you count a value range in sorted data?",
+    "back": "`stable_sort` and `stable_partition` keep it; `sort` and `partition` promise nothing. Count with `upper_bound(high) - lower_bound(low)`."
+  },
+  "related": [
+    "cpp-ready-parcels-first",
+    "cpp-seats-in-a-score-range",
+    "cpp-count-above-the-cutoff"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sports day ka result desk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `q`, `m` aur `top` hain. Phir `n` lines: `name time house flag`. Phir `q` lines: `low high`.",
+      "output_format": "Pehle arranged list ke har runner ki ek line: finisher ke liye `rank name`, disqualified ke liye `DQ name`. Phir ek line mein shabd `houses` aur house `1` se `m` tak ke points. Phir har sawaal ki ek line.",
+      "constraints": "- `1 ≤ n ≤ 40000`\n- `0 ≤ q ≤ 40000`\n- `1 ≤ m ≤ 8`, `1 ≤ top ≤ 100`\n- `1 ≤ time ≤ 100000`, `1 ≤ house ≤ m`, `1 ≤ low ≤ high ≤ 100000`\n- naam `1` se `6` lowercase letters ke hain aur repeat ho sakte hain",
+      "statement_rules": {
+        "output_when_empty": "`q = 0` ho to `houses` line ke baad kuch nahi. Sab runners disqualified hon to har house ke `0` points.",
+        "ties": "Barabar time wale slips ke order mein rehte hain aur same rank paate hain."
+      },
+      "hints": [
+        "Kuch standard algorithms range ko baant te ya sort karte hain bina barabar items ka order bigaade.",
+        "Flag ke liye `stable_partition`, phir sirf finishers par `stable_sort`. Rank us time wale pehle runner ki position hai.",
+        "Sort ke baad finishers ke times sirf badhte hain, to lambda ke saath `lower_bound` aur `upper_bound` har sawaal ka jawab dete hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal par matching finishers ek ek karke gino; bahut sawaal hon to ye bahut slow hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar ties bigaade bina partition aur sort karo, phir har range do binary searches se batao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Meena pehli hai aur 3 points leti hai. Ravi aur Sara rank 2 par hain, 2-2 points. John disqualified hai, to uski rank nahi aur uska 9 kabhi nahi gina jaata."
+            },
+            {
+              "explanation": "Kisi ne finish nahi kiya, to slips order mein rehti hain, har house ka 0 aur ginti 0."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunse algorithms barabar items ka original order rakhte hain, aur sorted data mein value range kaise ginte hain?",
+        "back": "`stable_sort` aur `stable_partition` rakhte hain; `sort` aur `partition` koi vaada nahi karte. Ginti `upper_bound(high) - lower_bound(low)` hai."
+      }
+    }
+  }
+}
