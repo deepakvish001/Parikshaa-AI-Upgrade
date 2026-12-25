@@ -1,0 +1,617 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "glass-kiosk-chat-mirror-stretches",
+  "version": 1,
+  "title": "Read from behind the glass",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "strings",
+      "palindromes"
+    ],
+    "patterns": [
+      "manacher"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a support chat kiosk seen through its glass; the classic idea is Manacher's radius method, changed so that letters match their mirror images.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with the message `s`, made of lowercase English letters.",
+  "output_format": "Print one integer: the number of glass safe stretches.",
+  "constraints": "- `1 ≤ |s| ≤ 3·10^5`\n- `s` has only the letters `a` to `z`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 300000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no stretch is glass safe, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-expand-every-centre.py"
+      },
+      "expect": "TLE",
+      "why": "Grows every centre letter by letter without reusing earlier radii, which is quadratic on a long safe message."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-any-centre-letter.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the ordinary palindrome code and flips only the outer pairs, so an odd stretch may have a centre that does not look like itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-counter.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the count in a 32 bit integer, which overflows on a long safe message."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-radius-not-clipped.py"
+      },
+      "expect": "WA",
+      "why": "Copies the mirrored radius without cutting it at the edge of the known stretch."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "bodxo\n",
+          "expected": "4\n",
+          "explanation": "The safe stretches are `o` (position 2), `x`, `o` (position 5) and `bod`."
+        },
+        {
+          "input": "pqbd\n",
+          "expected": "2\n",
+          "explanation": "Only `pq` and `bd` are safe. The whole `pqbd` is not: seen from behind it reads `bdpq`. A single `p` or `b` is not safe either."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "o\n",
+          "note": "one letter that looks the same"
+        },
+        {
+          "input": "a\n",
+          "note": "one letter that looks like nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "bb\n",
+          "note": "two equal flipping letters are not safe"
+        },
+        {
+          "input": "db\n",
+          "note": "two partner letters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "bobpopaba\n",
+          "note": "a plain palindrome that is not glass safe"
+        },
+        {
+          "input": "pbqdpq\n",
+          "note": "an odd stretch with a centre that changes when flipped"
+        },
+        {
+          "input": "aceghjkmnrstuyz\n",
+          "note": "only letters that look like nothing"
+        },
+        {
+          "input": "pbowdqxpbowdq\n",
+          "note": "nested safe stretches"
+        },
+        {
+          "input": "vvvvvvvvvva\n",
+          "note": "the last letter breaks a long safe run"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "oooooooooooooooooooo\n",
+          "note": "every stretch is safe"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mixed",
+          12
+        ],
+        [
+          2,
+          "mixed",
+          30
+        ],
+        [
+          3,
+          "tiny",
+          8
+        ],
+        [
+          4,
+          "tiny",
+          15
+        ],
+        [
+          5,
+          "tiny",
+          25
+        ],
+        [
+          6,
+          "built",
+          20
+        ],
+        [
+          7,
+          "built",
+          40
+        ],
+        [
+          8,
+          "built",
+          60
+        ],
+        [
+          9,
+          "same",
+          17
+        ],
+        [
+          10,
+          "same",
+          18
+        ],
+        [
+          11,
+          "same",
+          19
+        ],
+        [
+          12,
+          "all",
+          30
+        ],
+        [
+          13,
+          "tiny",
+          40
+        ],
+        [
+          14,
+          "mixed",
+          50
+        ],
+        [
+          15,
+          "built",
+          35
+        ],
+        [
+          16,
+          "solid",
+          23
+        ],
+        [
+          17,
+          "bd",
+          24
+        ],
+        [
+          18,
+          "bod",
+          26
+        ],
+        [
+          19,
+          "badmid",
+          21
+        ],
+        [
+          20,
+          "other",
+          16
+        ],
+        [
+          21,
+          "tiny",
+          50
+        ],
+        [
+          22,
+          "built",
+          55
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "mixed",
+          300000
+        ],
+        [
+          42,
+          "built",
+          300000
+        ],
+        [
+          43,
+          "all",
+          300000
+        ],
+        [
+          44,
+          "tiny",
+          300000
+        ],
+        [
+          45,
+          "blocks",
+          300000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "solid",
+          300000
+        ],
+        [
+          52,
+          "bd",
+          300000
+        ],
+        [
+          53,
+          "huge",
+          300000
+        ],
+        [
+          54,
+          "huge",
+          299999
+        ],
+        [
+          55,
+          "bod",
+          300000
+        ],
+        [
+          56,
+          "badmid",
+          299999
+        ],
+        [
+          57,
+          "other",
+          300000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must hold between the first and the last letter of a glass safe stretch? And between the second and the second last?",
+    "Grow stretches around a centre. An odd centre letter must look like itself. Growing from every centre alone is too slow.",
+    "Inside a large glass safe stretch, the left half tells you the radius of the mirrored centre on the right: reuse it as in the palindrome radius method."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n)",
+      "summary": "Take every stretch, build the view from behind by reversing and flipping it, and compare the two texts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Run the palindrome radius method for odd and even centres, where two letters match when one is the flip of the other."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "glass-kiosk-chat-mirror-stretc-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Every centre is grown, and its radius is added to the total.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "i",
+          "k",
+          "even",
+          "total"
+        ],
+        "steps": {
+          "centre": {
+            "caption": "Centre {i} (even = {even}): {k} safe stretches are centred here, total {total}.",
+            "focus": {
+              "layer": "s",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: all safe stretches, odd and even, added over the centres."
+        },
+        "view": [
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "the message",
+            "value": "s"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "k",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count substrings equal to their reversed-and-flipped copy. What changes in Manacher?",
+    "back": "Match s[i+k] with flip(s[i-k]). An odd centre counts only if the letter flips to itself. Radius reuse still holds because flipping twice gives the letter back. O(n), 64 bit answer."
+  },
+  "related": [
+    "duplicate-segments-count",
+    "window-distinct-anti-hash",
+    "pair-sum-count-anti-hash",
+    "stretch-product-queries-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaanch ke peeche se padhna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me message `s`, sirf lowercase English letters.",
+      "output_format": "Ek integer print karo: glass safe stretches ki ginti.",
+      "constraints": "- `1 ≤ |s| ≤ 3·10^5`\n- `s` me sirf `a` se `z` tak ke letters hain",
+      "statement_rules": {
+        "output_when_empty": "Agar koi stretch glass safe nahi hai, to 0 print karo."
+      },
+      "hints": [
+        "Glass safe stretch ke pehle aur aakhri letter me kya rishta hona chahiye? Aur doosre aur doosre aakhri me?",
+        "Stretch ko centre se badhao. Odd centre wala letter apne jaisa dikhna chahiye. Har centre se alag badhana bahut slow hai.",
+        "Bade glass safe stretch ke andar, left half bata deta hai ki right wale mirrored centre ka radius kitna hai: palindrome radius wali method ki tarah use dobara use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stretch lo, use reverse aur flip karke peeche wala view banao, aur dono texts milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Odd aur even centres ke liye palindrome radius method chalao, jahan do letters tab match karte hain jab ek doosre ka flip ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Safe stretches hain `o` (position 2), `x`, `o` (position 5) aur `bod`."
+            },
+            {
+              "explanation": "Sirf `pq` aur `bd` safe hain. Poora `pqbd` safe nahi: peeche se wo `bdpq` dikhta hai. Akela `p` ya `b` bhi safe nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "glass-kiosk-chat-mirror-stretc-run",
+          "alt": "Pehla sample. Har centre badhaya jaata hai aur uska radius total me judta hai.",
+          "data": {
+            "steps": {
+              "centre": {
+                "caption": "Centre {i} (even = {even}): yahan {k} safe stretches centred hain, total {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saare centres ke odd aur even safe stretches ka jod."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wo substrings gino jo reverse aur flip karne par waisi hi rahein. Manacher me kya badlega?",
+        "back": "s[i+k] ko flip(s[i-k]) se milao. Odd centre tabhi gino jab letter flip hokar khud bane. Radius reuse chalta hai kyunki do baar flip karne par letter wapas aata hai. O(n), 64 bit jawab."
+      }
+    }
+  }
+}
