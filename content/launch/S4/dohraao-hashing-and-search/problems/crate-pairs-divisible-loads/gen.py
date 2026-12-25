@@ -3,6 +3,8 @@
 # would be about 2.2 MB, far over the 900 KB input cap. So the tests with n near 2 * 10^5 use loads of
 # at most 3 digits (vmax <= 999), and the tests with 10-digit loads stop at about 7 * 10^4 crates.
 # mode (loads are always between 1 and vmax):
+#   distinct - (k >= 2, vmax >= k - 1) pairs r, k - r with many different r: thousands of remainders, so
+#             searching the list of remainders for each partner is too slow
 #   rand    - uniform random loads
 #   rem     - loads built from a few chosen remainders, so many crates can pair up
 #   nomatch - every load leaves remainder 1 (k >= 3): no 2 crates fit together, 0 pairs
@@ -43,6 +45,13 @@ elif mode == "lopsided":
     for _ in range(n):
         x = rng.randint(1, 10)
         w.append(with_rem(1) if x <= 6 else with_rem(k - 1) if x == 7 else rng.randint(1, vmax))
+elif mode == "distinct":
+    w = []
+    while len(w) + 1 < n:
+        r = rng.randint(max(1, k - vmax), min(vmax, k - 1))
+        w += [r, k - r]
+    w += [with_rem(1)] * (n - len(w))
+    rng.shuffle(w)
 else:
     raise SystemExit("unknown mode " + mode)
 

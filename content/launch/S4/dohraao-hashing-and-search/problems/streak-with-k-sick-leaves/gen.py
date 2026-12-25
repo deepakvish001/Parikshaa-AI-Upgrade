@@ -8,6 +8,8 @@
 #   rep   - about n / 2 different days, each written 1 to 3 times
 #   runs  - short runs of consecutive days with random gaps of 1 to 6 missing days between them
 #   top   - days uniform in D - 3n .. D (the largest day numbers)
+#   tail  - sparse days first (gaps of 2 to 5), then an almost solid block of n / 3 days at the very end
+#           (D is not used): the best window is the last one
 #   perm  - n different days chosen from 1..D (D >= n), no repeats: the most distinct days per byte
 import random
 import sys
@@ -40,6 +42,15 @@ elif mode == "runs":
     days = days[:n]
 elif mode == "top":
     days = [rng.randint(max(1, D - 3 * n), D) for _ in range(n)]
+elif mode == "tail":
+    days, cur = [], rng.randint(1, 5)
+    block = max(1, n // 3)
+    for _ in range(n - block):
+        days.append(cur)
+        cur += rng.randint(3, 6)
+    for _ in range(block):
+        days.append(cur)
+        cur += 2 if rng.random() < 0.002 else 1
 elif mode == "perm":
     days = rng.sample(range(1, D + 1), n)
 else:
