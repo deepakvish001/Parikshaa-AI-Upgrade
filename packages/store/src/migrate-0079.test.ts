@@ -190,7 +190,8 @@ describe("migration 0079_text_languages", () => {
       { position: 4, languages: ["hi-Latn", "en"] },
     ]);
 
-    // A row from before reads through the store with the defaults.
+    // A row from before reads through the store with the defaults. The store of today reads columns of 0116 and 0118 too, which this database has not.
+    await sql.exec(`ALTER TABLE practice_problems ADD COLUMN reserved boolean NOT NULL DEFAULT false; ALTER TABLE prep_items ADD COLUMN place numeric`);
     await sql.exec(`SET ROLE parikshaa_app`);
     const visitor = practiceLearner(orgId("org-a"), null);
     const legacy = (await new PracticeStore(sql).problemBySlug(visitor, "legacy", { withTranslations: true }))!;
@@ -316,7 +317,8 @@ describe("migration 0079_text_languages", () => {
       { id: "m-1", translations: {} },
       { id: "m-h", translations: { "hi-Latn": { title: "Chhupa" } } },
     ]);
-    // The store reads only the modules of the tracks the learner may read.
+    // The store reads only the modules of the tracks the learner may read (and a column of 0118).
+    await sql.exec(`RESET ROLE; ALTER TABLE prep_items ADD COLUMN place numeric; SET ROLE parikshaa_app`);
     const tracks = await new PrepStore(sql).tracks(practiceLearner(orgId("org-a"), null), { withTranslations: true });
     expect(tracks.map((t) => [t.id, t.modules.map((m) => m.id)])).toEqual([["t-1", ["m-1"]]]);
     expect(JSON.stringify(tracks)).not.toMatch(/Chhupa|t-hidden|m-h/);

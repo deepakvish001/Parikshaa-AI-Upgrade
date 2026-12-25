@@ -78,10 +78,10 @@ function fenced(lang, s) {
 }
 
 /** Every S0-S5 problem and lesson: problems by slug, lessons by chapter. */
-export function launchIndex(root = LAUNCH) {
+export function launchIndex(root = LAUNCH, stages = STAGES) {
   const problems = new Map();
   const lessons = new Map();
-  for (const stage of STAGES) {
+  for (const stage of stages) {
     let names = [];
     try {
       names = readdirSync(join(root, stage), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();

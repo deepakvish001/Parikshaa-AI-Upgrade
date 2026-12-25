@@ -339,6 +339,8 @@ export interface TrackStage {
 export interface TrackCheckpoint {
   readonly id: string;
   readonly title: string;
+  /** `test` when it is left out: a stage's timed test; `contest`: a practice contest, one set and no retake. */
+  readonly kind?: "test" | "contest";
   readonly after_module: string;
   readonly minutes: number;
   readonly pass_percent: number;

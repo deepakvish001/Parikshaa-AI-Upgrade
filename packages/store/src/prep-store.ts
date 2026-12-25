@@ -99,6 +99,8 @@ export interface TrackItem {
   readonly position: number;
   readonly problemId: string | null;
   readonly lessonId: string | null;
+  /** The position its content's `placement` gives it in this module (0118), read only with `withTranslations`; null when no content placed it here. */
+  readonly place?: number | null;
 }
 export interface TrackModule {
   readonly id: string;
@@ -132,10 +134,13 @@ export interface TrackDraft {
   readonly textLanguage?: TextLanguage;
   /** Absent: none for a new track; for one saved before, as they were. */
   readonly translations?: Translations<TrackTextOverlay>;
-  /** A module's `translations` absent: those of the module of the same title the track had (none for a new title). */
+  /**
+   * A module's `translations` absent: those of the module of the same title the track had (none for a new title). An
+   * item's `place` (the position its content gives it) absent: the one it had in the module of that title.
+   */
   readonly modules: readonly {
     readonly title: string;
-    readonly items: readonly ({ readonly problemId: string } | { readonly lessonId: string })[];
+    readonly items: readonly (({ readonly problemId: string } | { readonly lessonId: string }) & { readonly place?: number })[];
     readonly translations?: Translations<ModuleTextOverlay>;
   }[];
 }
@@ -468,7 +473,7 @@ export class PrepStore {
       );
       const problemIds = [...new Set(items.flatMap((i) => (i.problem_id === null ? [] : [i.problem_id])))];
       const lessonIds = [...new Set(items.flatMap((i) => (i.lesson_id === null ? [] : [i.lesson_id])))];
-      const problems = problemIds.length === 0 ? [] : await tx.query(`UPDATE practice_problems SET published = $3, updated_at = now() WHERE org_id = $1 AND id = ANY($2::text[]) RETURNING id`, [orgId, problemIds, published]);
+      const problems = problemIds.length === 0 ? [] : await tx.query(`UPDATE practice_problems SET published = $3, updated_at = now() WHERE org_id = $1 AND id = ANY($2::text[]) AND NOT (reserved AND $3) RETURNING id`, [orgId, problemIds, published]);
       const lessons = lessonIds.length === 0 ? [] : await tx.query(`UPDATE prep_lessons SET published = $3, updated_at = now() WHERE org_id = $1 AND id = ANY($2::text[]) RETURNING id`, [orgId, lessonIds, published]);
       return { problems: problems.length, lessons: lessons.length };
     });
@@ -496,14 +501,14 @@ export class PrepStore {
         `SELECT id, track_id, title, position${texts ? ", translations" : ""} FROM prep_modules WHERE org_id = $1 AND track_id = ANY($2) ORDER BY position`,
         [scope.orgId, tracks.map((t) => t.id)],
       );
-      const items = await tx.query<{ id: string; module_id: string; position: number; problem_id: string | null; lesson_id: string | null }>(
-        `SELECT id, module_id, position, problem_id, lesson_id FROM prep_items WHERE org_id = $1 AND module_id = ANY($2) ORDER BY position`,
+      const items = await tx.query<{ id: string; module_id: string; position: number; problem_id: string | null; lesson_id: string | null; place?: number | string | null }>(
+        `SELECT id, module_id, position, problem_id, lesson_id${texts ? ", place" : ""} FROM prep_items WHERE org_id = $1 AND module_id = ANY($2) ORDER BY position`,
         [scope.orgId, modules.map((m) => m.id)],
       );
       const itemsOf = new Map<string, TrackItem[]>();
       for (const i of items) {
         const list = itemsOf.get(i.module_id) ?? [];
-        list.push({ id: i.id, position: Number(i.position), problemId: i.problem_id, lessonId: i.lesson_id });
+        list.push({ id: i.id, position: Number(i.position), problemId: i.problem_id, lessonId: i.lesson_id, ...(texts ? { place: i.place == null ? null : Number(i.place) } : {}) });
         itemsOf.set(i.module_id, list);
       }
       const modulesOf = new Map<string, TrackModule[]>();
@@ -536,7 +541,7 @@ export class PrepStore {
    * Save a track whole: its modules and items are replaced by the draft's. A module's texts in other languages are the
    * draft's, or else those of the module of the same title the track had: the console and publishing save a track
    * whole, with no texts but its own, and a reorder keeps them (plan P09). Never in the track's own language: given,
-   * that throws; kept from before a change of the track's language, it goes.
+   * that throws; kept from before a change of the track's language, it goes. An item keeps its `place` the same way.
    */
   async saveTrack(orgId: OrgId, id: string | null, draft: TrackDraft): Promise<string | null> {
     const translations = storedTranslations(trackTranslations, draft.translations);
@@ -564,9 +569,17 @@ export class PrepStore {
         throw error;
       }
       const before = new Map<string, Translations<ModuleTextOverlay>>();
+      const places = new Map<string, number>();
       if (id !== null) {
         const old = await tx.query<{ title: string; translations: unknown }>(`SELECT title, translations FROM prep_modules WHERE org_id = $1 AND track_id = $2`, [orgId, trackId]);
         for (const m of old) before.set(m.title, readTranslations(moduleTextOverlay, m.translations));
+        const placed = await tx.query<{ title: string; item: string; place: number | string }>(
+          `SELECT m.title, coalesce('p:' || i.problem_id, 'l:' || i.lesson_id) AS item, i.place
+             FROM prep_items i JOIN prep_modules m ON m.org_id = i.org_id AND m.id = i.module_id
+            WHERE m.org_id = $1 AND m.track_id = $2 AND i.place IS NOT NULL`,
+          [orgId, trackId],
+        );
+        for (const i of placed) places.set(`${i.title}\u0000${i.item}`, Number(i.place));
       }
       await tx.query(`DELETE FROM prep_modules WHERE org_id = $1 AND track_id = $2`, [orgId, trackId]);
       for (const [m, module] of draft.modules.entries()) {
@@ -582,13 +595,14 @@ export class PrepStore {
           storedTranslations(moduleTranslations, texts),
         ]);
         for (const [i, item] of module.items.entries()) {
-          await tx.query(`INSERT INTO prep_items (org_id, id, module_id, position, problem_id, lesson_id) VALUES ($1, $2, $3, $4, $5, $6)`, [
+          await tx.query(`INSERT INTO prep_items (org_id, id, module_id, position, problem_id, lesson_id, place) VALUES ($1, $2, $3, $4, $5, $6, $7)`, [
             orgId,
             this.#newId(),
             moduleId,
             i,
             "problemId" in item ? item.problemId : null,
             "lessonId" in item ? item.lessonId : null,
+            item.place ?? places.get(`${module.title}\u0000${"problemId" in item ? `p:${item.problemId}` : `l:${item.lessonId}`}`) ?? null,
           ]);
         }
       }

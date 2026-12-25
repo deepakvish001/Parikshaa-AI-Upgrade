@@ -58,7 +58,7 @@ for (const [name, viewport] of [
     const now = page.getByRole("region", { name: next.title });
     await expect(now.getByText("S0 · First program and first mistakes", { exact: false })).toBeVisible();
     await expect(now.getByRole("link", { name: /Continue/ })).toHaveAttribute("href", `/practice/${SITE}/problems/${next.slug}?course=track-cpp`);
-    await expect(page.getByRole("region", { name: "Your course: C++, DSA and CP" }).getByRole("listitem")).toHaveCount(13);
+    await expect(page.getByRole("region", { name: "Your course: C++, DSA and CP" }).getByRole("listitem")).toHaveCount(14);
     await expect(page.getByRole("complementary", { name: "Beside the page" })).toHaveCount(0);
     if (phone) {
       const tabs = page.getByRole("navigation", { name: "Main tabs" });
@@ -176,6 +176,84 @@ test("a hidden screen's address opens the Courses page; Contests opens its list;
   await page.goto(`/practice/${SITE}/sheet?learn_full=0`);
   await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/courses\\?learn_full=0$`));
   await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("listitem")).toHaveCount(3);
+});
+
+/**
+ * The stages whose lessons are not written yet (LearnChapter.tsx): S6 opens like any other, its chapters listed with
+ * "Lesson coming soon" and their live problems; a chapter's page says what the lesson will teach, at the address the
+ * lesson will have, with its problems to practise now and the chapters before and after.
+ */
+test.describe("the chapters still to come", () => {
+  let site = "";
+  let learner = "";
+
+  test.beforeAll(async ({ request, browserName }) => {
+    site = `e2e-learn-to-come-${browserName}`;
+    ({ session: learner } = await seedLearnLaunch(request, { org: site, site, trees: true, learner: { name: "Kabir Das", email: `kabir@${site}.test` } }));
+  });
+
+  for (const [name, viewport] of [
+    ["a laptop (1440 px)", { width: 1440, height: 900 }],
+    ["a phone (390 px)", { width: 390, height: 844 }],
+  ] as const) {
+    test(`S6 opens on ${name}: a chapter with problems, one with none, and the way between them`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${site}.session`, learner]);
+      await page.goto(`/practice/${site}/course/track-cpp?learn_v2=1`);
+      const stages = page.getByRole("region", { name: "Stages" });
+      await expect(stages.getByRole("heading", { level: 2 })).toHaveCount(14);
+      // S2 has neither lessons nor outlines; S6 has four problems; S9 to S13 what their chapters will teach.
+      await expect(stages.getByRole("heading", { level: 2, name: /^S2 / })).toContainText("Coming soon");
+      const s6 = stages.getByRole("button", { name: /^S6 / });
+      await expect(s6).toContainText("0 / 4");
+      await expect(stages.getByRole("button", { name: /^S13 / })).toContainText("21 chapters");
+      await s6.click();
+      const trees = stages.getByRole("region", { name: "Binary trees", exact: true });
+      await expect(trees.getByRole("listitem").filter({ hasText: "Lesson coming soon" })).toHaveCount(6);
+      await expect(stages.getByRole("region", { name: "Graph basics" })).toBeVisible();
+      await trees.getByRole("button", { name: "Problems 0/3 , Binary trees: basics and three traversals" }).click();
+      await expect(trees.getByRole("link", { name: "Mirror a family chart" })).toHaveAttribute("href", `/practice/${site}/problems/mirror-a-family-chart?course=track-cpp`);
+      expect(await seriousOrCritical(page)).toEqual([]);
+
+      // A chapter with problems: what it will teach, and its three problems first.
+      await trees.getByRole("link", { name: "Binary trees: basics and three traversals" }).click();
+      await expect(page).toHaveURL(new RegExp(`/practice/${site}/lessons/tree-basics-traversals\\?track=dsa-cp&course=track-cpp$`));
+      await expect(page.getByRole("heading", { level: 1, name: "Binary trees: basics and three traversals" })).toBeVisible();
+      await expect(page.getByText("Lesson coming soon")).toBeVisible();
+      const practise = page.getByRole("region", { name: "Practise now: 3 problems" });
+      await expect(practise.getByRole("link", { name: /^Solve the first one ?: Mirror a family chart$/ })).toHaveAttribute("href", `/practice/${site}/problems/mirror-a-family-chart?course=track-cpp`);
+      for (const h of ["What you will learn", "What the lesson will cover", "Worked examples planned", "Mistakes to avoid"]) await expect(page.getByRole("heading", { level: 2, name: h })).toBeVisible();
+      // Not a lesson: nothing to mark done, no bookmark, no quiz.
+      await expect(page.getByRole("button", { name: /Mark as done|Bookmark|Check/ })).toHaveCount(0);
+      await expect(page.getByRole("article")).toHaveCount(0);
+      expect(await seriousOrCritical(page)).toEqual([]);
+
+      // On to the next two: one problem, then none; and back.
+      const around = page.getByRole("navigation", { name: "Chapters before and after" });
+      await around.getByRole("link", { name: /^Next chapter/ }).click();
+      await expect(page).toHaveURL(/\/lessons\/heap-internals\?/);
+      await expect(page.getByRole("region", { name: "Practise now: 1 problem" })).toBeVisible();
+      await around.getByRole("link", { name: /^Next chapter/ }).click();
+      await expect(page).not.toHaveURL(/heap-internals/);
+      await expect(page.getByRole("heading", { level: 2, name: "What you will learn" })).toBeVisible();
+      await expect(page.getByRole("region", { name: /^Practise now/ })).toHaveCount(0);
+      await around.getByRole("link", { name: /^Previous chapter/ }).click();
+      await expect(page).toHaveURL(/\/lessons\/heap-internals\?/);
+      await around.getByRole("link", { name: /^Previous chapter/ }).click();
+      // Before S6's first chapter, the last chapter the site has: S1's lesson.
+      await around.getByRole("link", { name: "Previous chapter Variables and data types" }).click();
+      await expect(page.getByRole("article", { name: "Variables and data types" })).toBeVisible();
+
+      // Every number is of what is published: five lessons.
+      await page.goto(`/practice/${site}/course/track-cpp`);
+      await expect(page.getByText(/^14 stages · 5 lessons and \d+ problems so far/)).toBeVisible();
+    });
+  }
+
+  test("an address that is no chapter still says there is no lesson", async ({ page }) => {
+    await page.goto(`/practice/${site}/lessons/no-such-chapter?learn_v2=1`);
+    await expect(page.getByRole("heading", { level: 2, name: "No lesson at this address" })).toBeVisible();
+  });
 });
 
 /**

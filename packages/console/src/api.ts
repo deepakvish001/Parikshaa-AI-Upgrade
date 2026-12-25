@@ -2633,6 +2633,8 @@ export interface PracticeProblem {
   readonly fromBank: string | null;
   readonly position: number;
   readonly published: boolean;
+  /** Kept for a stage test: never published, and in no contest, track or quiz. */
+  readonly reserved?: boolean;
   readonly updatedAt: string;
   readonly submissions: number;
   readonly solvedBy: number;
@@ -2941,6 +2943,8 @@ export interface ContentPublished {
   readonly published: readonly (ContentKey & { readonly version: number })[];
   /** `code` when the publish rules refused it: a part Learn cannot show yet, a premium problem, a lesson's tier against its place. */
   readonly refused: readonly (ContentKey & { readonly message: string; readonly code?: "needs_platform" | "premium_unsupported" | "placement_tier" })[];
+  /** The timed tests its manifest declares: in place now, and why each other one is left out. */
+  readonly stageTests?: { readonly saved: readonly string[]; readonly warnings: readonly string[]; readonly retired?: readonly string[] };
 }
 
 export interface StaffCompany {

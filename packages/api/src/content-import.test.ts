@@ -97,12 +97,23 @@ function zipOf(root: string): Uint8Array {
   return zipSync(files);
 }
 
+/** A stage's folder without its timed tests: its manifest names none, as its reserved problems are taken out. */
+function withoutTests(folder: string): void {
+  const file = join(folder, "manifest.json");
+  const doc = JSON.parse(readFileSync(file, "utf8")) as { manifest: { tracks: { checkpoints?: unknown; translations?: Record<string, { checkpoints?: unknown }> }[] } };
+  for (const track of doc.manifest.tracks) {
+    delete track.checkpoints;
+    for (const text of Object.values(track.translations ?? {})) delete text.checkpoints;
+  }
+  writeFileSync(file, JSON.stringify(doc));
+}
+
 describe("reading a stage folder", () => {
   it("gives the bundle a ZIP of the folder gives the console's upload", () => {
     const folder = readFolder(S0);
     const zip = readBundle(zipOf(S0));
     expect(folder.bundle.problems).toEqual([]);
-    expect(folder.bundle.items).toHaveLength(37);
+    expect(folder.bundle.items).toHaveLength(57);
     expect(folder.bundle.items.map((i) => [i.file, i.item, i.problems])).toEqual(zip.items.map((i) => [i.file, i.item, i.problems]));
     expect(folder.bundle.manifest).toEqual(zip.manifest);
     expect([...folder.bundle.assets.keys()].sort()).toEqual([...zip.assets.keys()].sort());
@@ -118,14 +129,14 @@ describe("importing content/launch/S0", () => {
     const report = await run([S0], true);
     expect(report.stages[0]!.problems).toEqual([]);
     expect(report.stages[0]!.items.filter((i) => i.status !== "passed" || !i.live)).toEqual([]);
-    expect(report).toMatchObject({ ok: true, gates: "produce", stages: [{ folder: "S0", bundleId: "dsa-cp-s0-launch-v1", published: 37 }] });
+    expect(report).toMatchObject({ ok: true, gates: "produce", stages: [{ folder: "S0", bundleId: "dsa-cp-s0-launch-v1", published: 57 }] });
 
     // Only the producing steps ran: Python generators and references, never C, C++, Java or JavaScript.
     expect(new Set(requests.map((r) => r.language))).toEqual(new Set(["python"]));
     expect(requests.every((r) => r.fullOutput === true)).toBe(true);
     // Recorded on the upload, in every item's report, and in the audit entries.
     const upload = await uploads.detail(ORG, report.stages[0]!.uploadId!);
-    expect(upload).toMatchObject({ source: "repo", gates: "produce", state: "done", counts: { total: 37, passed: 37 } });
+    expect(upload).toMatchObject({ source: "repo", gates: "produce", state: "done", counts: { total: 57, passed: 57 } });
     expect(upload.items.every((i) => i.warnings.includes(NOT_CHECKED.produce))).toBe(true);
     expect(audit.map((a) => [a.action, a.detail.gates, a.detail.source])).toEqual([
       ["practice.content_imported", "produce", "repo"],
@@ -147,7 +158,7 @@ describe("importing content/launch/S0", () => {
       ["How to learn", ["how-to-learn-coding", "what-is-a-program"]],
       ["First program and first mistakes", ["hello-world-in-studio", "errors-are-friends", "exact-output-format"]],
     ]);
-    expect(formatReport(report)).toMatch(/S0: 37 items: 37 passed, 0 skipped \(same version\), 0 failed; 37 live\n\nOK: nothing failed$/);
+    expect(formatReport(report)).toMatch(/S0: 57 items: 57 passed, 0 skipped \(same version\), 0 failed; 57 live\n\nOK: nothing failed$/);
   });
 
   it("imports only what is new or changed on a second run, and publishes what an earlier run kept as drafts", { timeout: 240_000 }, async () => {
@@ -165,7 +176,7 @@ describe("importing content/launch/S0", () => {
     const second = await run([S0], true);
     expect(second.ok).toBe(true);
     const items = second.stages[0]!.items;
-    expect(items.filter((i) => i.status === "passed").length).toBe(37 - kept);
+    expect(items.filter((i) => i.status === "passed").length).toBe(57 - kept);
     expect(items.filter((i) => i.status === "skipped").length).toBe(kept);
     expect(items.every((i) => i.live)).toBe(true);
     expect(requests.slice(asked).length).toBeGreaterThan(0);
@@ -244,7 +255,7 @@ describe("the text-only path (lane 2A)", () => {
     const text = formatReport(report);
     expect(text).toContain(`PASS dsa-problem ${slugs[0]} v`);
     expect(text).toContain("(text only: the version before's runner gates stand, the runner ran nothing), live");
-    expect(text).toMatch(/S0: 37 items: 10 passed \(10 text only\), 27 skipped \(same version\), 0 failed; 37 live/);
+    expect(text).toMatch(/S0: 57 items: 10 passed \(10 text only\), 47 skipped \(same version\), 0 failed; 57 live/);
     // STAGING-FINISH §4 2A: ten text-only versions in under five minutes. Here, without a network, in seconds.
     expect(took).toBeLessThan(60_000);
   });
@@ -299,7 +310,8 @@ describe("a run that was cut off", () => {
     // Three chapters of S0: 13 items.
     const folder = join(tmp, "S0");
     cpSync(S0, folder, { recursive: true });
-    for (const chapter of ["hello-world-in-studio", "exact-output-format"]) rmSync(join(folder, chapter), { recursive: true });
+    for (const chapter of ["hello-world-in-studio", "exact-output-format", "checkpoints"]) rmSync(join(folder, chapter), { recursive: true });
+    withoutTests(folder);
 
     // The first run's worker stops after one item (the job's time ran out) while a second is on the runner.
     const cut = new ContentStore(pgliteExecutor(db));

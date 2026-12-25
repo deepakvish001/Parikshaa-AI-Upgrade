@@ -10,7 +10,7 @@ import { expect, type APIRequestContext, type APIResponse } from "@playwright/te
 import { hashPassword } from "@parikshaa/api/passwords";
 // The aptitude starter pack's questions (K2-8), as data: the pack waits for the owner's approval, so e2e files them itself.
 import { APTITUDE_STARTER } from "@parikshaa/api/aptitude-pack";
-import { appUrl, seedOrganisation } from "../src/database.js";
+import { appUrl, placeProblems, seedOrganisation } from "../src/database.js";
 import { ownAddress, turnOnTwoStep } from "./support.js";
 
 /**
@@ -347,11 +347,13 @@ export interface LearnLaunch {
  * holds both languages' code and a section about Java only. S1's module is
  * made first, before S0's two, so a course's order has to come from the
  * curriculum and not the track. A learner has read S0's first three
- * lessons, solved one problem and answered the next one wrong.
+ * lessons, solved one problem and answered the next one wrong. `trees`: S6's
+ * first module too, as its bundle publishes it before its lessons are
+ * written: three problems of its first chapter, one of its second.
  */
 export async function seedLearnLaunch(
   request: APIRequestContext,
-  { org, site, learner }: { readonly org: string; readonly site: string; readonly learner: { readonly name: string; readonly email: string } },
+  { org, site, learner, trees = false }: { readonly trees?: boolean; readonly org: string; readonly site: string; readonly learner: { readonly name: string; readonly email: string } },
 ): Promise<LearnLaunch> {
   const owner = await seedOrganisation(hashPassword, org, "Nalanda Institute of Technology");
   const signedIn = await ok(request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } }));
@@ -411,6 +413,9 @@ export async function seedLearnLaunch(
   const bracesJava = await code("hello-braces-java", "Hello with braces (Java)", ["java"]);
   const firstError = await problem("read-the-first-error", "Read the first error", "Which error do you fix first?", ["The first one", "The last one"], 0);
   const sayHello = await code("say-hello-name", "Say hello to a name", ["python", "cpp", "java"]);
+  const treeProblems = trees
+    ? [await code("mirror-a-family-chart", "Mirror a family chart", ["cpp", "java"]), await code("count-the-leaf-rooms", "Count the leaf rooms", ["cpp", "java"]), await code("read-a-menu-in-order", "Read a menu in order", ["cpp", "java"]), await code("queue-at-the-clinic", "Queue at the clinic", ["cpp", "java"])]
+    : [];
   const boxes = await problem("boxes-and-values", "Boxes and values", "Which type holds 3.5?", ["int", "double"], 1);
   await ok(
     request.post("/api/practice-admin/tracks", {
@@ -436,11 +441,14 @@ export async function seedLearnLaunch(
               { problemId: sayHello.id },
             ],
           },
+          ...(trees ? [{ title: "Binary trees", items: treeProblems.map((p) => ({ problemId: p.id })) }] : []),
         ],
       },
     }),
     201,
   );
+  // A hundred positions a chapter, as the stage bundles place them (docs/content/curriculum/FACTORY.md).
+  if (trees) await placeProblems(org, Object.fromEntries(treeProblems.map((p, i) => [p.slug, i < 3 ? i + 1 : 101])));
   const signedUp = await ok(request.post(`/api/practice/${site}/signup`, { headers: ownAddress(), data: { name: learner.name, email: learner.email, password: "practice every single day" } }), 201);
   const session = signedUp["token"] as string;
   const auth = { authorization: `Bearer ${session}` };

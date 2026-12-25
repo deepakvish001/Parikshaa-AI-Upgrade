@@ -1,0 +1,745 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "space-probe-growing-fuel",
+  "version": 1,
+  "title": "A probe that grows stronger as it travels",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "graph",
+      "dsu",
+      "offline"
+    ],
+    "patterns": [
+      "kruskal-reconstruction-tree",
+      "binary-lifting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own space probe story with our own rules and tests; merging components in order of edge weight is a classic idea, here with values that grow the traveller.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `m` and `q`. The second line has `f[1..n]`. Each of the next `m` lines has `u`, `v` and `d`. Each of the last `q` lines has `s` and `p`.",
+  "output_format": "Print `q` lines: the final fuel of each mission.",
+  "constraints": "- `1 ≤ n, q ≤ 20000`\n- `0 ≤ m ≤ 20000`\n- `0 ≤ f[i] ≤ 10000`\n- `1 ≤ d ≤ 10^9`, `0 ≤ p ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the probe can use no lane, its final fuel is p plus the fuel of s."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fuel-never-grows.py"
+      },
+      "expect": "WA",
+      "why": "Compares each lane with the starting fuel plus the first planet only, so collected fuel never opens new lanes."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-needs-strictly-more.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses a lane only when the fuel is strictly more than its need."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-search-each.py"
+      },
+      "expect": "TLE",
+      "why": "Explores the graph again for every mission, which is hundreds of millions of queue steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3 3\n2 3 4 5\n1 2 4\n2 3 8\n3 4 30\n1 2\n1 1\n4 10\n",
+          "expected": "7\n3\n15\n",
+          "explanation": "Mission 1 has 2 + 2 = 4, which opens the lane to planet 2 and gives 7, below the need 8. Mission 2 has only 3 and stays. Mission 3 has 15, below the need 30."
+        },
+        {
+          "input": "2 1 1\n5 5\n1 2 10\n1 5\n",
+          "expected": "15\n",
+          "explanation": "The probe has 5 + 5 = 10, exactly the need of the lane, so it flies to planet 2 and ends with 15."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\n5\n1 0\n",
+          "note": "one planet"
+        },
+        {
+          "input": "2 0 2\n0 7\n1 3\n2 0\n",
+          "note": "two planets, no lane"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 2\n1 1\n1 2 5\n1 4\n1 3\n",
+          "note": "fuel exactly equal to the need"
+        },
+        {
+          "input": "2 1 2\n10000 10000\n1 2 1000000000\n1 1000000000\n1 999990000\n",
+          "note": "largest need"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3 2\n1 2 4 8\n1 2 1\n2 3 3\n3 4 7\n1 0\n4 0\n",
+          "note": "collected fuel opens a chain of lanes"
+        },
+        {
+          "input": "4 2 2\n5 5 5 5\n1 2 1\n3 4 1\n1 0\n3 0\n",
+          "note": "two groups that never meet"
+        },
+        {
+          "input": "2 2 1\n0 9\n1 2 100\n1 2 1\n1 1\n",
+          "note": "a cheaper second lane between the same planets"
+        },
+        {
+          "input": "4 3 3\n1 1 1 1\n1 2 2\n2 3 2\n3 4 2\n2 1\n2 0\n4 5\n",
+          "note": "equal needs"
+        },
+        {
+          "input": "2 2 1\n3 4\n1 1 1\n1 2 3\n1 0\n",
+          "note": "a self lane"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 3\n0 0 0\n1 2 5\n2 3 5\n1 0\n2 4\n3 1\n",
+          "note": "every mission stays home"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          3,
+          5,
+          "rand",
+          9,
+          15
+        ],
+        [
+          2,
+          5,
+          4,
+          5,
+          "rand",
+          5,
+          20
+        ],
+        [
+          3,
+          6,
+          8,
+          6,
+          "rand",
+          8,
+          30
+        ],
+        [
+          4,
+          7,
+          6,
+          7,
+          "rand",
+          3,
+          10
+        ],
+        [
+          5,
+          8,
+          10,
+          8,
+          "rand",
+          20,
+          60
+        ],
+        [
+          6,
+          9,
+          9,
+          6,
+          "rand",
+          10,
+          40
+        ],
+        [
+          7,
+          10,
+          14,
+          8,
+          "rand",
+          6,
+          25
+        ],
+        [
+          8,
+          3,
+          2,
+          4,
+          "rand",
+          9,
+          9
+        ],
+        [
+          9,
+          12,
+          12,
+          10,
+          "rand",
+          15,
+          80
+        ],
+        [
+          10,
+          8,
+          20,
+          8,
+          "rand",
+          4,
+          12
+        ],
+        [
+          11,
+          15,
+          15,
+          10,
+          "rand",
+          30,
+          200
+        ],
+        [
+          12,
+          20,
+          25,
+          12,
+          "rand",
+          7,
+          50
+        ],
+        [
+          13,
+          6,
+          5,
+          6,
+          "chain",
+          9,
+          20
+        ],
+        [
+          14,
+          14,
+          13,
+          9,
+          "rand",
+          50,
+          300
+        ],
+        [
+          15,
+          11,
+          11,
+          11,
+          "rand",
+          2,
+          6
+        ],
+        [
+          16,
+          16,
+          18,
+          10,
+          "rand",
+          12,
+          90
+        ],
+        [
+          17,
+          18,
+          30,
+          10,
+          "rand",
+          9,
+          70
+        ],
+        [
+          18,
+          5,
+          3,
+          9,
+          "rand",
+          40,
+          100
+        ],
+        [
+          19,
+          25,
+          30,
+          15,
+          "rand",
+          8,
+          90
+        ],
+        [
+          20,
+          30,
+          40,
+          15,
+          "rand",
+          6,
+          100
+        ],
+        [
+          21,
+          9,
+          0,
+          4,
+          "rand",
+          6,
+          10
+        ],
+        [
+          22,
+          13,
+          12,
+          8,
+          "rand",
+          0,
+          5
+        ],
+        [
+          23,
+          10,
+          9,
+          7,
+          "chain",
+          3,
+          9
+        ],
+        [
+          24,
+          22,
+          21,
+          12,
+          "rand",
+          25,
+          250
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          20000,
+          20000,
+          "rand",
+          10000,
+          1000000000
+        ],
+        [
+          42,
+          20000,
+          20000,
+          20000,
+          "rand",
+          10000,
+          50000000
+        ],
+        [
+          43,
+          20000,
+          15000,
+          20000,
+          "rand",
+          100,
+          100000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          20000,
+          0,
+          20000,
+          "chain",
+          10000,
+          1000000
+        ],
+        [
+          52,
+          20000,
+          0,
+          20000,
+          "chain",
+          1,
+          3
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The probe only gets stronger, so a lane that it could use once stays usable. What is the set of planets reachable with a fixed limit?",
+    "Join planets with lanes in increasing order of need, and remember each merge as a node with the total fuel of its planets.",
+    "From the leaf of s, climb while p plus the node's total is at least the need of the lane above. Use binary lifting to jump many levels at once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · m log m)",
+      "space": "O(n + m)",
+      "summary": "For each mission, keep a priority queue of lanes leaving the visited planets and take the cheapest while the probe can use it."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m + q) log n)",
+      "space": "O(n log n)",
+      "summary": "Build the merge tree of the lanes sorted by need; a mission climbs it with binary lifting while its fuel meets the next need."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "space-probe-growing-fuel-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Lanes merge groups in order of need, and each mission climbs the merges it can pay.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "d",
+          "size",
+          "total",
+          "s",
+          "p",
+          "x"
+        ],
+        "steps": {
+          "merge": {
+            "caption": "The lane {u}-{v} with need {d} merges two groups: the new group holds {total[size]} fuel.",
+            "focus": {
+              "layer": "total",
+              "at": "size"
+            }
+          },
+          "answer": {
+            "caption": "Mission from {s} with {p} fuel climbs to a group holding {total[x]}.",
+            "focus": {
+              "layer": "total",
+              "at": "x"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the final fuel of each mission."
+        },
+        "view": [
+          {
+            "id": "total",
+            "layer": "array",
+            "label": "fuel inside each group (index 0 is not used)",
+            "value": "total"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "v",
+              "d",
+              "s",
+              "p"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Values grow as you move through lanes of limited need. How do you answer many starts?",
+    "back": "Build the Kruskal merge tree with group sums. Climb from the start while p + sum meets the parent's need; binary lift on need − sum."
+  },
+  "related": [
+    "day-two-people-got-linked",
+    "dance-clubs-hall-seat-limit",
+    "cheapest-plan-after-every-survey"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Safar karte karte taakatwar hota probe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `m` aur `q` hain. Doosri line me `f[1..n]` hain. Agli `m` lines me `u`, `v` aur `d` hain. Aakhri `q` lines me `s` aur `p` hain.",
+      "output_format": "`q` lines print karo: har mission ka aakhri fuel.",
+      "constraints": "- `1 ≤ n, q ≤ 20000`\n- `0 ≤ m ≤ 20000`\n- `0 ≤ f[i] ≤ 10000`\n- `1 ≤ d ≤ 10^9`, `0 ≤ p ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar probe koi lane use nahi kar sakta, to aakhri fuel p plus s ka fuel hai."
+      },
+      "hints": [
+        "Probe sirf taakatwar hota hai, to jo lane ek baar chal gayi wo hamesha chalegi. Ek tay limit se kaunse planets tak pahunch sakte ho?",
+        "Lanes ko need ke badhte order me jodo, aur har merge ko ek node banao jisme uske planets ka total fuel ho.",
+        "s ke leaf se upar chadho jab tak p plus node ka total upar wali lane ki need se bada ya barabar ho. Ek saath kai levels kudne ke liye binary lifting use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har mission ke liye visited planets se nikalne wali lanes ki priority queue rakho aur sabse sasti lete raho jab tak probe use chala sake."
+        },
+        {
+          "name": "optimal",
+          "summary": "Need ke order me lanes ka merge tree banao; har mission binary lifting se us par chadhta hai jab tak fuel agli need poori kare."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Mission 1 ke paas 2 + 2 = 4 hai, jo planet 2 wali lane kholta hai aur 7 ho jaata hai, jo need 8 se kam hai. Mission 2 ke paas sirf 3 hai, to wahi rukta hai. Mission 3 ke paas 15 hai, jo need 30 se kam hai."
+            },
+            {
+              "explanation": "Probe ke paas 5 + 5 = 10 hai, theek lane ki need jitna, to wo planet 2 jaata hai aur 15 par khatam karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "space-probe-growing-fuel-run",
+          "alt": "Pehla sample. Lanes need ke order me groups jodti hain, aur har mission wahan tak chadhta hai jahan tak fuel chale.",
+          "data": {
+            "steps": {
+              "merge": {
+                "caption": "Need {d} wali lane {u}-{v} do groups jodti hai: naye group me {total[size]} fuel hai."
+              },
+              "answer": {
+                "caption": "Planet {s} se {p} fuel wala mission {total[x]} fuel wale group tak chadhta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har mission ka aakhri fuel."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Chalte chalte value badhti hai aur lanes ki need hai. Bahut saare starts ka jawab kaise?",
+        "back": "Group sums ke saath Kruskal merge tree banao. Start se chadho jab tak p + sum parent ki need poori kare; need − sum par binary lifting."
+      }
+    }
+  }
+}

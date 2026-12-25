@@ -24,8 +24,8 @@ const NONE = { translations: false, traceVisuals: false, media: false, reserved:
 const trace = { id: "walk", kind: "dry-run", alt: "The running total after each value of 1 2 3.", data: { schema: "parikshaa.visual/trace@1", input: "3\n1 2 3\n" } };
 
 describe("the publish rules' switches", () => {
-  it("are the launch preview's: Hinglish, dry runs and pictures (P20b) publish, the reserved pool waits, premium problems wait, placement is not held", () => {
-    expect(V11_PUBLISH_READY).toEqual({ translations: true, traceVisuals: true, media: true, reserved: false });
+  it("are the launch preview's: Hinglish, dry runs and pictures (P20b) publish, the reserved pool too since P44, premium problems wait, placement is not held", () => {
+    expect(V11_PUBLISH_READY).toEqual({ translations: true, traceVisuals: true, media: true, reserved: true });
     expect(PREMIUM_PROBLEMS_LOCKED).toBe(false);
     expect(PLACEMENT_TIER_ENFORCED).toBe(false);
   });
@@ -48,13 +48,15 @@ describe("needs_platform: a part Learn cannot show yet", () => {
     expect(publishRefusal("sql-problem", sqlItem({ media: [{ key: "schema", file: "media/schema.png", alt: "The two tables and the key that joins them." }] }), { ready: off })?.code).toBe("needs_platform");
   });
 
-  it("refuses a reserved problem or MCQ: the reserved pool would show in practice", () => {
-    expect(publishRefusal("dsa-problem", dsaItem({ reserved: true }))).toEqual({
+  it("publishes a reserved problem or MCQ since P44, hidden (content-stage-tests.test.ts); with the switch off, refuses it", () => {
+    const off = { ...V11_PUBLISH_READY, reserved: false };
+    expect(publishRefusal("dsa-problem", dsaItem({ reserved: true }))).toBeNull();
+    expect(publishRefusal("dsa-problem", dsaItem({ reserved: true }), { ready: off })).toEqual({
       code: "needs_platform",
       message: "this item has a reserved flag (reserved: true, for checkpoints); Learn cannot show it yet: publish it without them, or wait for the slice that shows them",
     });
-    expect(publishRefusal("mcq", mcqItem({ reserved: true }))?.code).toBe("needs_platform");
-    expect(publishRefusal("mcq", mcqItem({ reserved: false }))).toBeNull();
+    expect(publishRefusal("mcq", mcqItem({ reserved: true }), { ready: off })?.code).toBe("needs_platform");
+    expect(publishRefusal("mcq", mcqItem({ reserved: false }), { ready: off })).toBeNull();
   });
 
   it("publishes Hinglish and traced dry runs now, and would refuse them with their switches off", () => {
@@ -96,7 +98,7 @@ describe("premium_unsupported: problems have no lock yet (P40)", () => {
     expect(publishRefusal("lesson", lessonItem())).toBeNull();
     expect(publishRefusal("lesson", lessonItem({ tier: "premium" }), { premiumLocked: true })).toBeNull();
     // What Learn cannot show is still said first.
-    expect(publishRefusal("lesson", lessonItem({ tier: "premium", reserved: true, media: [{ key: "split", media: LIBRARY_PICTURE(1), alt: "A table split into two smaller tables." }] }))?.code).toBe("needs_platform");
+    expect(publishRefusal("lesson", lessonItem({ tier: "premium", reserved: true, media: [{ key: "split", media: LIBRARY_PICTURE(1), alt: "A table split into two smaller tables." }] }), { ready: NONE })?.code).toBe("needs_platform");
   });
 });
 

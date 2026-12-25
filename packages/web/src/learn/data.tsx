@@ -6,6 +6,7 @@ import {
   normalizeLearnConfig,
   type CatalogCodeLang,
   type CatalogIndex,
+  type ChapterView,
   type CourseDetail,
   type HubView,
   type LearnConfig,
@@ -54,7 +55,8 @@ import {
 } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { leaveDevice } from "./ide-desk.ts";
-import { LANE_ROUTE, screenById } from "./screens.ts";
+import { LANE_ROUTE, screenById, TEST_WORK_ROUTE } from "./screens.ts";
+import { useTestWork } from "./test-work.ts";
 import { chooseTextLang, primeReadingOn, readingOn, setReadingOn, TEXT_MISSED, textChoice, useTextLang, type TextLang } from "./text-lang.ts";
 import { AI, D } from "./text.ts";
 import { endPush } from "../practice/push.ts";
@@ -120,13 +122,15 @@ const nextKey = (site: string) => `parikshaa.learn.next.${site}`;
  * `<screen>`, `sheet/<track>`, `aptitude/<topic>`, `course/<course>`, or `problems/<slug>` / `lessons/<slug>` (the
  * old site's addresses, which Learn opens too). A lesson may keep the sheet and the course
  * it is read in (`?track=<track>&course=<course>`), a problem its course (`?course=<course>`).
+ * A stage test's start keeps its course too; a problem of an attempt has no query.
  * Anything else (another site, a scheme, `//`, `..`, any other query) is dropped, so no link
  * can send a learner off the site.
  */
 export function safeNext(raw: string | null | undefined): string | null {
   if (raw === null || raw === undefined) return null;
   // Below a lane's screen (`achievements/rewards`, `help/<article>`; screens.ts), without a query.
-  if (LANE_ROUTE.test(raw)) return raw;
+  if (LANE_ROUTE.test(raw) || TEST_WORK_ROUTE.test(raw)) return raw;
+  if (/^stage-tests\/[a-z0-9][a-z0-9-]{0,120}\?course=[a-z0-9][a-z0-9-]{0,40}$/.test(raw)) return raw;
   const match = /^([a-z][a-z0-9-]{0,30})(?:\/([a-z0-9][a-z0-9-]{0,120}))?(?:\?((?:track|course)=[a-z0-9][a-z0-9-]{0,120}(?:&(?:track|course)=[a-z0-9][a-z0-9-]{0,120})?))?$/.exec(raw);
   if (match === null) return null;
   const [, screen, slug, query] = match;
@@ -295,9 +299,11 @@ export const useContests = (): UseQueryResult<readonly ContestSummary[]> => useL
 export const useProctoredContests = (): UseQueryResult<readonly ProctoredContestCard[]> =>
   useLearnQuery(["proctored-contests"], (client) => client.proctoredContests(), { staleTime: 60_000 });
 
-/** A problem's submissions by this learner, newest first; nothing is read without a problem. */
-export const useSubmissions = (slug: string | null): UseQueryResult<readonly Submission[]> =>
-  useLearnQuery(["submissions", slug], (client) => client.submissions(slug ?? ""), { enabled: slug !== null });
+/** A problem's submissions by this learner, newest first (in a stage test, that attempt's); nothing is read without a problem. */
+export function useSubmissions(slug: string | null): UseQueryResult<readonly Submission[]> {
+  const test = useTestWork();
+  return useLearnQuery(test === null ? ["submissions", slug] : ["stage-tests", "attempt", test.id, "submissions", slug], (client) => (test?.calls(client) ?? client).submissions(slug ?? ""), { enabled: slug !== null });
+}
 
 /** The practice site itself; read only to tell a closed or missing site from one thing missing on it. Open to anyone. */
 export const useSite = (enabled = true): UseQueryResult<Site> => useLearnQuery(["site"], (client) => client.site(), { session: false, enabled });
@@ -435,16 +441,34 @@ export const useTrack = (slug: string | null): UseQueryResult<TrackView> =>
  * (K2-4). Read with its `[[visual:]]` and `[[img:]]` markers kept (`embeds=1`, P25a): Learn draws them (visuals.tsx).
  * Open to anyone.
  */
-export const useLesson = (slug: string): UseQueryResult<Lesson> => useReading(["lesson", slug], (client, reading) => client.lesson(slug, { ...reading, embeds: true }), { session: false });
+export const useLesson = (slug: string): UseQueryResult<Lesson | null> =>
+  useReading<Lesson | null>(
+    ["lesson", slug],
+    (client, reading) =>
+      client.lesson(slug, { ...reading, embeds: true }).catch((error: unknown) => {
+        // "None here" is an answer, not a failure: the page it gives (a chapter still to come) stays through a later check.
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+      }),
+    { session: false },
+  );
 
 /** The site's problems, each with the learner's standing (K2-4), titled in the reading language. The API gives them all at once. Open to anyone. */
 export const useProblems = (enabled = true): UseQueryResult<readonly ProblemSummary[]> => useReading(["problems"], (client, reading) => client.problems(reading), { session: false, enabled });
 
 /**
  * One problem (K2-5) in the reading language: its statement, samples and starters, the editorial once it opens, and the
- * learner's standing. With its markers kept (`embeds=1`), as a lesson. Open to anyone.
+ * learner's standing. With its markers kept (`embeds=1`), as a lesson. Open to anyone. In a stage test (test-work.ts) it
+ * is read through the attempt, and again once that is over: its editorial opens then.
  */
-export const useProblem = (slug: string): UseQueryResult<Problem> => useReading(["problem", slug], (client, reading) => client.problem(slug, undefined, { ...reading, embeds: true }), { session: false });
+export function useProblem(slug: string): UseQueryResult<Problem> {
+  const test = useTestWork();
+  return useReading(
+    test === null ? ["problem", slug] : ["stage-tests", "attempt", test.id, "problem", slug, test.over],
+    (client, reading) => (test === null ? client.problem(slug, undefined, { ...reading, embeds: true }) : test.calls(client).problem(slug, { ...reading, embeds: true })),
+    { session: false },
+  );
+}
 
 /** Whose dry run: a problem's (its editorial's) or a lesson's. */
 export interface VisualOwner {
@@ -527,6 +551,10 @@ export const useHub = (slug: string | null, roadmap?: string, lang?: CatalogCode
 /** A course's card, About, FAQ and sections (its items: `useTrack`); nothing is read without a course. Open. */
 export const useCourseDetail = (slug: string | null): UseQueryResult<CourseDetail> =>
   useReading(["catalog-course", slug], (client, reading) => client.courseDetail(slug ?? "", reading), { session: false, enabled: slug !== null });
+
+/** A chapter whose lesson is not published yet (LearnChapter.tsx), in a course or in none; signed in, with the learner's standing on its problems. Open. */
+export const useChapter = (slug: string, course: string | null): UseQueryResult<ChapterView> =>
+  useReading(["catalog-chapter", slug, course], (client, reading) => client.chapter(slug, { ...reading, ...(course === null ? {} : { course }) }), { session: false });
 
 /**
  * A sheet's sections, sub-sections and items by level, with the learner's next; nothing is read without a sheet. Open.

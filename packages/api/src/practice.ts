@@ -37,6 +37,7 @@ import {
   practiceLearner,
   practiceStaff,
   type Contest,
+  type CourseOrder,
   type Difficulty,
   type Learner,
   type News,
@@ -47,6 +48,7 @@ import {
   type PracticeStore,
   type ProblemBrief,
   type ProblemDraft,
+  type ProblemStats,
   type QuestionBank,
   type Submission,
 } from "@parikshaa/store";
@@ -131,7 +133,13 @@ export class PracticeError extends Error {
       /** A paid-plan feature not open yet (Sahayak's AI while `TUTOR_COMING_SOON`): 403, and nothing is spent. */
       | "coming_soon"
       /** The problem is in a proctored contest running now (docs/learn/CONTEST.md §8.4 #9): 403 until it ends. */
-      | "in_live_contest",
+      | "in_live_contest"
+      /** A stage test's problem, put where learners would meet it outside the test (migration 0116): 409, staff only. */
+      | "reserved"
+      /** A stage test's attempt that is over takes no more runs or submissions: 409. */
+      | "test_over"
+      /** Something the learner's stage test keeps shut while it runs: 409 until it ends. */
+      | "test_running",
     message: string,
   ) {
     super(message);
@@ -259,6 +267,15 @@ export interface StaffPeerSolution {
  * (practice.ts cannot import prep.ts, which imports it; a test holds them equal).
  */
 export const SHARES_PER_DAY = 20;
+
+/**
+ * Refuses a stage test's problem (`reserved`, migration 0116) where staff would put it before learners: published, or in
+ * a contest, a quiz, a set, a track or a plan. A learner who has seen it has seen the test.
+ */
+export function refuseReserved(problems: readonly { readonly title: string; readonly reserved?: true }[]): void {
+  const kept = problems.find((p) => p.reserved === true);
+  if (kept !== undefined) throw new PracticeError("reserved", `${kept.title} is reserved for a stage test: learners meet it only there`);
+}
 
 /** Similar problems on a problem's page, at most. */
 export const SIMILAR_MAX = 6;
@@ -404,6 +421,28 @@ export interface Verdict {
   readonly stopped: StopReason | null;
   readonly submissionId: string;
   readonly firstSolve: boolean;
+}
+
+/** An answer judged, and what a submission of it keeps. */
+export interface JudgedAnswer {
+  readonly verdict: Omit<Verdict, "submissionId" | "firstSolve">;
+  readonly given: Pick<Submission, "language" | "answer" | "status" | "passed" | "total" | "timeMs" | "memoryKb">;
+}
+
+/** A problem as a learner opened it, with what its locks came to (`PracticeService` #opened, `testProblem`). */
+interface OpenedProblem {
+  /** The row as stored: its search fields. */
+  readonly found: PracticeProblem;
+  readonly localized: ReturnType<typeof localizeProblem> | null;
+  /** In the reading language. */
+  readonly problem: PracticeProblem;
+  readonly contest: Contest | null;
+  readonly running: boolean;
+  /** Nothing that helps is served. */
+  readonly closed: boolean;
+  readonly editorialOpen: boolean;
+  readonly mine: readonly Submission[];
+  readonly extras: ProblemExtras;
 }
 
 export interface LevelCounts {
@@ -790,6 +829,11 @@ export class PracticeService {
     return course === null ? { problems } : { problems, course: courseHeadings(course, want) };
   }
 
+  /** The published course with its stages' titles, kept with the problem list; null on a site without it. */
+  async course(orgId: OrgId): Promise<CourseOrder | null> {
+    return (await this.#published.of(orgId)).course;
+  }
+
   /**
    * A problem as a learner may see it: published, or in a contest that has
    * started — and opened from that contest.
@@ -814,7 +858,8 @@ export class PracticeService {
     // scope because row-level security keeps unpublished problems from learners.
     if (contest === null) throw new PracticeError("not_found", "No such problem");
     const hidden = await this.#store.problemBySlug(practiceStaff(site.orgId), slug, read);
-    if (hidden === null || !contest.problemIds.includes(hidden.id)) throw new PracticeError("not_found", "No such problem");
+    // A stage test's problem is met in its attempt alone, whatever a contest names.
+    if (hidden === null || hidden.reserved === true || !contest.problemIds.includes(hidden.id)) throw new PracticeError("not_found", "No such problem");
     return { problem: hidden, contest };
   }
 
@@ -833,8 +878,30 @@ export class PracticeService {
     const siteWide = Promise.all([this.#store.problemStatsOf(site.orgId, slug), this.#companies(site, learner), this.#potdToday(site).catch(() => null), this.#learnConfig(site.orgId)]);
     siteWide.catch(() => undefined);
     const opened = await this.#opened(site, slug, learner, contestSlug, reading.textLang, true);
+    return this.#view(site, learner, opened, await siteWide, reading);
+  }
+
+  /**
+   * A stage test's problem, for the learner whose attempt it is in (learn-stage-tests.ts, which has checked that): the
+   * same view, by the attempt's own rule. While the test runs, nothing that helps: no editorial, hints, extras, similar
+   * problems or tags (they name the idea). Once it is over (`over`), the editorial with everything that opens with it,
+   * solved or not. `mine`: their submissions in the attempt.
+   */
+  async testProblem(site: PracticeSite, learner: Learner, problem: PracticeProblem, attempt: { readonly over: boolean; readonly mine: readonly Submission[] }, reading: ReadingOptions = {}): Promise<ProblemView> {
+    const [config, hintsOn] = await Promise.all([this.#learnConfig(site.orgId), this.#hintsOn(site)]);
+    const opened = this.#read(problem, null, attempt.mine, { closed: !attempt.over, editorialOpen: attempt.over && problem.editorial.trim() !== "", hintsOn, want: reading.textLang });
+    const view = await this.#view(site, learner, opened, [null, new Map(), null, { ...config, features: { ...config.features, contestVirtual: false } }], reading);
+    return { ...view, tags: attempt.over ? view.tags : [], seo: null };
+  }
+
+  async #view(
+    site: PracticeSite,
+    learner: Learner | null,
+    opened: OpenedProblem,
+    [s, companies, potd, config]: readonly [Pick<ProblemStats, "submissions" | "accepted" | "solvedBy"> | null, ReadonlyMap<string, ProblemCompanyEntry>, string | null, LearnConfig],
+    reading: ReadingOptions,
+  ): Promise<ProblemView> {
     const { found, localized, problem, contest, running, closed, editorialOpen, mine } = opened;
-    const [s, companies, potd, config] = await siteWide;
     const editorial = editorialOpen ? problem.editorial : null;
     const question = candidateQuestion(problem.question);
     const lang = localized?.served ?? problem.textLanguage ?? "en";
@@ -861,7 +928,7 @@ export class PracticeService {
       editorialLocked: problem.editorial.trim() !== "" && !editorialOpen,
       visuals,
       media: media.list,
-      seo: seoOf(found.problem),
+      seo: seoOf(found),
       acceptance: s === null || s.submissions === 0 ? null : s.accepted / s.submissions,
       solvedBy: s?.solvedBy ?? 0,
       status: mine.some((m) => m.status === "passed") ? "solved" : mine.length > 0 ? "attempted" : null,
@@ -891,15 +958,23 @@ export class PracticeService {
    * round it); the editorial's lock; and its extras in that language, their hints as the site serves them (its tutor
    * switch; a problem published before 0100 has its one authored hint).
    */
-  async #opened(site: PracticeSite, slug: string, learner: Learner | null, contestSlug: string | undefined, want: TextLanguage | undefined, withSeo: boolean) {
-    const found = await this.#find(site, slug, contestSlug, { withTranslations: want !== undefined, withSeo, withExtras: true });
-    const localized = want === undefined ? null : localizeProblem(found.problem, want);
-    const problem = localized?.value ?? found.problem;
-    const contest = found.contest;
-    const [mine, inContest, hintsOn] = await Promise.all([this.#mine(site, learner, problem), this.contestLocked(site.orgId, problem.id), this.#hintsOn(site)]);
+  async #opened(site: PracticeSite, slug: string, learner: Learner | null, contestSlug: string | undefined, want: TextLanguage | undefined, withSeo: boolean): Promise<OpenedProblem> {
+    const { problem: found, contest } = await this.#find(site, slug, contestSlug, { withTranslations: want !== undefined, withSeo, withExtras: true });
+    const [mine, inContest, hintsOn] = await Promise.all([this.#mine(site, learner, found), this.contestLocked(site.orgId, found.id), this.#hintsOn(site)]);
+    const closed = this.#running(contest) || inContest;
+    // The lock reads whether there is an editorial, the same in every language.
+    return this.#read(found, contest, mine, { closed, editorialOpen: this.#editorialOpen(found, closed, mine), hintsOn, want });
+  }
+
+  #read(
+    found: PracticeProblem,
+    contest: Contest | null,
+    mine: readonly Submission[],
+    { closed, editorialOpen, hintsOn, want }: { readonly closed: boolean; readonly editorialOpen: boolean; readonly hintsOn: boolean; readonly want: TextLanguage | undefined },
+  ): OpenedProblem {
+    const localized = want === undefined ? null : localizeProblem(found, want);
+    const problem = localized?.value ?? found;
     const running = this.#running(contest);
-    const closed = running || inContest;
-    const editorialOpen = this.#editorialOpen(problem, closed, mine);
     const own = problem.extras ?? EMPTY_PROBLEM_EXTRAS;
     // The author's hints are served only where tutor/hint would give them: the site's tutor switch on (`hintsOn`).
     const authored = own.hints.length > 0 ? own.hints : problem.hint.trim() !== "" ? [problem.hint] : [];
@@ -1276,13 +1351,18 @@ export class PracticeService {
   async run(site: PracticeSite, learner: Learner, slug: string, answer: CodeAnswer, input?: string, contestSlug?: string) {
     const { problem, contest } = await this.#find(site, slug, contestSlug);
     await this.#refuseInLiveContest(site.orgId, problem.id);
+    return this.runOn(learner, problem, answer, input, this.#lane(contest));
+  }
+
+  /** The same on a problem the caller has opened to the learner by a rule of its own (a stage test's attempt). */
+  async runOn(learner: Learner, problem: PracticeProblem, answer: CodeAnswer, input: string | undefined, lane: JudgeLane) {
     const question = this.#code(problem, answer.language);
     this.#limit(this.#runs, learner.id);
     // The visible tests, from the row: Run never reads storage.
     const samples = sampleTests(question);
     const tests =
       input !== undefined ? [{ id: "custom", input, expected: "" }] : samples.map((t, i) => ({ id: `sample-${i + 1}`, input: t.input, expected: t.expected }));
-    const result = await this.#run(question, answer, tests, this.#lane(contest), { ownInput: input !== undefined });
+    const result = await this.#run(question, answer, tests, lane, { ownInput: input !== undefined });
     if (!result.compiled) return { compiled: false as const, compileOutput: result.compileOutput };
     return {
       compiled: true as const,
@@ -1347,6 +1427,23 @@ export class PracticeService {
     const scope = practiceLearner(site.orgId, learner.id);
     const before = await this.#store.submissions(scope, { problemId: problem.id, limit: 500 });
     const solvedBefore = before.some((s) => s.status === "passed");
+    const { verdict, given } = await this.#judged(site.orgId, problem, answer, language, running === null ? "practice" : "contest");
+    const saved = await this.#store.addSubmission(scope, { problemId: problem.id, contestId: running?.id ?? null, ...given }, running === null ? undefined : receivedAt);
+    if (running !== null) this.#boards.delete(running.id);
+    return { ...verdict, submissionId: saved.id, firstSolve: !solvedBefore && verdict.status === "passed" };
+  }
+
+  /**
+   * An answer judged as Submit judges it, on a problem the caller has opened to the learner by a rule of its own (a
+   * stage test's attempt): the same tests, limits and rate, in the lane of what has a clock. Nothing is recorded:
+   * `given` is what the caller keeps. `again`: one the judge turned away before, so its rate was counted then.
+   */
+  async judgeOn(learner: Learner, problem: PracticeProblem, answer: string, language: string | null, { again = false }: { readonly again?: boolean } = {}): Promise<JudgedAnswer> {
+    if (!again) this.#limit(this.#submits, learner.id);
+    return this.#judged(learner.orgId, problem, answer, language, "contest");
+  }
+
+  async #judged(orgId: OrgId, problem: PracticeProblem, answer: string, language: string | null, lane: JudgeLane): Promise<JudgedAnswer> {
     const question = problem.question;
 
     let verdict: Omit<Verdict, "submissionId" | "firstSolve">;
@@ -1362,10 +1459,10 @@ export class PracticeService {
         if (this.#judge === null || !this.#judging) throw new RunnerUnavailable("No code runner is configured");
         this.#judge.refuseIfFull();
       }
-      const tests = await this.#tests.testsOf(site.orgId, question);
+      const tests = await this.#tests.testsOf(orgId, question);
       if (tests.length === 0) throw new PracticeError("not_practicable", "This problem has no tests to check an answer against");
       // Stopped at the first failing test, or once the tests together take SUBMIT_WALL_MS (SUBMIT_STOP).
-      const result = await this.#run(question, code, tests, running === null ? "practice" : "contest", { stop: SUBMIT_STOP });
+      const result = await this.#run(question, code, tests, lane, { stop: SUBMIT_STOP });
       verdict = this.#codeVerdict(tests, result);
     } else if (question.kind === "mcq" || question.kind === "numeric") {
       stored = answer;
@@ -1375,20 +1472,18 @@ export class PracticeService {
     } else {
       throw new PracticeError("not_practicable", "This problem cannot be checked automatically");
     }
-
-    const saved = await this.#store.addSubmission(scope, {
-      problemId: problem.id,
-      contestId: running?.id ?? null,
-      language: question.kind === "code" ? decodeCodeAnswer(stored, question).language : null,
-      answer: question.kind === "code" ? answer : stored,
-      status: verdict.status,
-      passed: verdict.passed,
-      total: verdict.total,
-      timeMs: verdict.timeMs,
-      memoryKb: verdict.memoryKb,
-    }, running === null ? undefined : receivedAt);
-    if (running !== null) this.#boards.delete(running.id);
-    return { ...verdict, submissionId: saved.id, firstSolve: !solvedBefore && verdict.status === "passed" };
+    return {
+      verdict,
+      given: {
+        language: question.kind === "code" ? decodeCodeAnswer(stored, question).language : null,
+        answer: question.kind === "code" ? answer : stored,
+        status: verdict.status,
+        passed: verdict.passed,
+        total: verdict.total,
+        timeMs: verdict.timeMs,
+        memoryKb: verdict.memoryKb,
+      },
+    };
   }
 
   #codeVerdict(tests: NonNullable<CodeQuestion["tests"]>, result: RunResult): Omit<Verdict, "submissionId" | "firstSolve"> {
@@ -1737,6 +1832,7 @@ export class PracticeService {
       position: patch.position ?? current.position,
       published: patch.published ?? current.published,
     };
+    if (next.published && current.reserved === true) refuseReserved([current]);
     if (!SLUG.test(next.slug)) throw new PracticeError("invalid", "An address is lowercase letters, digits and dashes");
     if (patch.editorial !== undefined && patch.editorial !== current.editorial) await this.#checkEditorial(orgId, current.question, patch.editorial);
     let saved: PracticeProblem | null;
@@ -1770,8 +1866,10 @@ export class PracticeService {
     input: { title: string; slug?: string; description: string; startsAt: string; endsAt: string; problemIds: readonly string[] },
   ): Promise<Contest> {
     if (input.problemIds.length < 1 || input.problemIds.length > 26) throw new PracticeError("invalid", "A contest has 1 to 26 problems");
-    const known = new Set((await this.#store.problemBriefsByIds(practiceStaff(orgId), input.problemIds)).map((p) => p.id));
+    const chosen = await this.#store.problemBriefsByIds(practiceStaff(orgId), input.problemIds);
+    const known = new Set(chosen.map((p) => p.id));
     if (input.problemIds.some((pid) => !known.has(pid))) throw new PracticeError("invalid", "Every problem must be one of the site's");
+    refuseReserved(chosen);
     if (!(Date.parse(input.endsAt) > Date.parse(input.startsAt))) throw new PracticeError("invalid", "A contest ends after it starts");
     const slug = input.slug ?? slugOf(input.title);
     if (!SLUG.test(slug)) throw new PracticeError("invalid", "An address is lowercase letters, digits and dashes");

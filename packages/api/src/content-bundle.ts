@@ -472,7 +472,7 @@ export function manifestProblems(doc: unknown): GateProblem[] {
  * their own modules of a curriculum track, so a stage or checkpoint may name
  * another stage's module that way.
  */
-function knownModules(t: ManifestTrack): Map<string, string> {
+export function knownModules(t: ManifestTrack): Map<string, string> {
   const known = new Map<string, string>();
   const curriculum = CURRICULA[t.slug]?.stages.flatMap((s) => s.modules) ?? [];
   const namesOf = (m: (typeof curriculum)[number]) => [m.title, ...(m.title_en === undefined ? [] : [m.title_en]), m.slug];

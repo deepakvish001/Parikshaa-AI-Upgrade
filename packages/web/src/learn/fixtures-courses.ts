@@ -141,7 +141,7 @@ export const LAUNCH_SHEET: SheetCard = {
   label: "Sheet",
   badge: null,
   track: "dsa-cp",
-  stats: { ...zero, sections: 13 },
+  stats: { ...zero, sections: 14 },
   progress: null,
   live: true,
   textLanguage: "en",

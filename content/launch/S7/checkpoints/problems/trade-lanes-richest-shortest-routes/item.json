@@ -1,0 +1,676 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "trade-lanes-richest-shortest-routes",
+  "version": 1,
+  "title": "The richest voyage with the fewest stops",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "graphs"
+    ],
+    "patterns": [
+      "dag-dp",
+      "path-counting",
+      "topological-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own sea story of one-way trade lanes, with our own numbers and tests; longest paths in a graph without cycles is a classic idea, here ties go to fewer legs and the best routes are counted.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `m`. Each of the next `m` lines has `u`, `v` and `gold`. Port numbers need not increase along a lane.",
+  "output_format": "Print three integers: the total coins, the number of lanes, and the number of voyages modulo `1000000007`. Print `NO` if there is no voyage.",
+  "constraints": "- `2 ≤ n ≤ 2·10^4`\n- `0 ≤ m ≤ 4·10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, no cycles\n- `-10^9 ≤ gold ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "gold",
+      "type": "int64",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If port n cannot be reached from port 1, print NO.",
+    "no_answer": "NO, when there is no voyage from port 1 to port n.",
+    "ties": "More coins first; with equal coins fewer lanes; all voyages equal in both are counted."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-legs.py"
+      },
+      "expect": "WA",
+      "why": "Treats all routes with equal coins as tied, whatever their number of lanes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-one-way.py"
+      },
+      "expect": "WA",
+      "why": "Never adds up the routes that tie."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-voyage.py"
+      },
+      "expect": "TLE",
+      "why": "Walks every voyage one by one, and there are exponentially many."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5\n1 2 3\n1 3 3\n2 4 4\n3 4 4\n1 4 5\n",
+          "expected": "7 2 2\n",
+          "explanation": "Going through port 2 or port 3 earns 7 coins with 2 lanes. The direct lane earns only 5."
+        },
+        {
+          "input": "3 1\n2 3 10\n",
+          "expected": "NO\n",
+          "explanation": "No lane leaves port 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2 -4\n",
+          "note": "one lane"
+        },
+        {
+          "input": "2 0\n",
+          "note": "no lanes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 2 1000000000\n2 3 1000000000\n",
+          "note": "largest coins along a line"
+        },
+        {
+          "input": "3 2\n1 2 -1000000000\n2 3 -1000000000\n",
+          "note": "most negative"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2 2\n2 3 3\n1 3 5\n",
+          "note": "equal coins, fewer lanes wins"
+        },
+        {
+          "input": "2 3\n1 2 7\n1 2 7\n1 2 6\n",
+          "note": "parallel lanes counted apart"
+        },
+        {
+          "input": "4 3\n1 3 1\n3 2 1\n2 4 1\n",
+          "note": "port numbers go down along lanes"
+        },
+        {
+          "input": "4 3\n2 3 100\n1 4 1\n3 4 100\n",
+          "note": "a richer route from an unreachable port is useless"
+        },
+        {
+          "input": "4 5\n1 2 0\n2 4 0\n1 3 0\n3 4 0\n2 3 0\n",
+          "note": "zero coins everywhere"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 8\n1 2 1\n1 3 1\n2 4 1\n3 4 1\n4 5 1\n4 6 1\n5 7 1\n6 7 1\n",
+          "note": "two diamonds in a row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "rand",
+          3,
+          3,
+          3
+        ],
+        [
+          2,
+          "rand",
+          4,
+          5,
+          2
+        ],
+        [
+          3,
+          "rand",
+          4,
+          8,
+          1
+        ],
+        [
+          4,
+          "rand",
+          5,
+          7,
+          3
+        ],
+        [
+          5,
+          "rand",
+          5,
+          10,
+          1
+        ],
+        [
+          6,
+          "rand",
+          6,
+          9,
+          4
+        ],
+        [
+          7,
+          "rand",
+          6,
+          14,
+          1
+        ],
+        [
+          8,
+          "rand",
+          7,
+          12,
+          2
+        ],
+        [
+          9,
+          "rand",
+          7,
+          18,
+          1
+        ],
+        [
+          10,
+          "rand",
+          8,
+          14,
+          9
+        ],
+        [
+          11,
+          "rand",
+          8,
+          24,
+          1
+        ],
+        [
+          12,
+          "rand",
+          9,
+          16,
+          2
+        ],
+        [
+          13,
+          "rand",
+          9,
+          30,
+          0
+        ],
+        [
+          14,
+          "rand",
+          10,
+          20,
+          5
+        ],
+        [
+          15,
+          "rand",
+          10,
+          30,
+          1
+        ],
+        [
+          16,
+          "rand",
+          11,
+          25,
+          3
+        ],
+        [
+          17,
+          "rand",
+          12,
+          30,
+          1000000000
+        ],
+        [
+          18,
+          "rand",
+          6,
+          2,
+          5
+        ],
+        [
+          19,
+          "rand",
+          8,
+          6,
+          5
+        ],
+        [
+          20,
+          "line",
+          6,
+          1
+        ],
+        [
+          21,
+          "line",
+          9,
+          5
+        ],
+        [
+          22,
+          "line",
+          12,
+          0
+        ],
+        [
+          23,
+          "rand",
+          10,
+          45,
+          1
+        ],
+        [
+          24,
+          "rand",
+          5,
+          20,
+          2
+        ],
+        [
+          25,
+          "line",
+          7,
+          -3
+        ],
+        [
+          26,
+          "rand",
+          12,
+          18,
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "rand",
+          20000,
+          40000,
+          1000000
+        ],
+        [
+          42,
+          "rand",
+          300,
+          40000,
+          1
+        ],
+        [
+          43,
+          "line",
+          15000,
+          5
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "line",
+          20000,
+          1
+        ],
+        [
+          52,
+          "line",
+          20000,
+          0
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In which order can you handle the ports so that every lane into a port is done before the port itself?",
+    "Each port keeps three things: the most coins to reach it, the fewest lanes for that, and the number of such routes.",
+    "Process ports whose incoming lanes are all done, and pass the triple along each outgoing lane."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n + m)",
+      "summary": "Follow every voyage from port 1 and compare them all at the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Visit ports in topological order and keep for each the best coins, fewest lanes and count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "trade-lanes-richest-shortest-r-run",
+      "kind": "dry-run",
+      "alt": "The first sample with four ports. Each lane improves or adds to the routes at its end port.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "at",
+          "v",
+          "g",
+          "best",
+          "ways"
+        ],
+        "steps": {
+          "lane": {
+            "caption": "The lane {at} to {v} with {g} coins gives port {v} a best total of {best[v][0]} by {ways[v]} routes.",
+            "focus": {
+              "layer": "ways",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: coins, lanes and number of voyages."
+        },
+        "view": [
+          {
+            "id": "ways",
+            "layer": "array",
+            "label": "number of best routes to each port",
+            "value": "ways"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "at",
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Most coins from 1 to n in a graph without cycles, fewest edges on ties, count routes. How?",
+    "back": "Topological order; each node keeps (coins, -edges, count); better replaces, equal adds. O(n+m)."
+  },
+  "related": [
+    "bridge-walk-no-two-steep-legs",
+    "bridge-jobs-earliest-finish-day",
+    "cricket-kth-batting-chain"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse kam stops wala sabse ameer safar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `m` hain. Agli `m` lines me har ek me `u`, `v` aur `gold`. Lane par port number badhna zaroori nahi.",
+      "output_format": "Teen integers print karo: total coins, lanes ki ginti, aur voyages ki ginti modulo `1000000007`. Koi voyage na ho to `NO`.",
+      "constraints": "- `2 ≤ n ≤ 2·10^4`\n- `0 ≤ m ≤ 4·10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, no cycles\n- `-10^9 ≤ gold ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar port 1 se port n tak pahunch nahi, to NO print karo.",
+        "no_answer": "NO, jab port 1 se port n tak koi voyage nahi.",
+        "ties": "Pehle zyada coins; coins barabar ho to kam lanes; dono me barabar sab voyages gine jaate hain."
+      },
+      "hints": [
+        "Ports ko kis order me lo ki har port se pehle uski saari aane wali lanes ho chuki hon?",
+        "Har port teen cheezein rakhta hai: wahan tak sabse zyada coins, uske liye sabse kam lanes, aur aise routes ki ginti.",
+        "Jinki saari aane wali lanes ho chuki hain unhe process karo aur triple har jaane wali lane par aage bhejo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Port 1 se har voyage chalo aur ant me sab compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ports ko topological order me lo aur har ek ke liye best coins, kam lanes aur count rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Port 2 ya port 3 se jaane par 2 lanes me 7 coins milte hain. Seedhi lane sirf 5 deti hai."
+            },
+            {
+              "explanation": "Port 1 se koi lane nahi nikalti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "trade-lanes-richest-shortest-r-run",
+          "alt": "Pehla sample, chaar ports. Har lane apne aakhri port ke routes ko behtar karti hai ya badhati hai.",
+          "data": {
+            "steps": {
+              "lane": {
+                "caption": "Lane {at} se {v}, {g} coins: port {v} ka best total {best[v][0]}, {ways[v]} routes."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: coins, lanes aur voyages ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bina cycle wale graph me 1 se n tak sabse zyada coins, tie par kam edges, routes ginna. Kaise?",
+        "back": "Topological order; har node (coins, -edges, count) rakhe; behtar replace kare, barabar jode. O(n+m)."
+      }
+    }
+  }
+}

@@ -368,6 +368,14 @@ export function UploadReport({ client, id, publish: may, pollMs }: { client: Con
               ))}
             </ul>
           ) : null}
+          {(publish.data.stageTests?.retired ?? []).length > 0 ? <p>Stage tests closed, as this upload names them no more: {publish.data.stageTests!.retired!.join(", ")}.</p> : null}
+          {(publish.data.stageTests?.warnings ?? []).length > 0 ? (
+            <ul aria-label="Stage tests left out">
+              {publish.data.stageTests!.warnings.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+          ) : null}
         </Banner>
       ) : null}
       {publish.isError ? (

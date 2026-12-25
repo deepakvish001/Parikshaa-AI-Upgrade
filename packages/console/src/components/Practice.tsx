@@ -598,7 +598,7 @@ function Problems({
                     <td>
                       <DifficultyBadge difficulty={p.difficulty} />
                     </td>
-                    <td>{p.published ? <span className="pill ok">Published</span> : <span className="pill">Hidden</span>}</td>
+                    <td>{p.reserved === true ? <span className="pill">Reserved</span> : p.published ? <span className="pill ok">Published</span> : <span className="pill">Hidden</span>}</td>
                     <td className="num">{p.submissions}</td>
                     <td className="num">{p.solvedBy}</td>
                     <td className="actions">
@@ -728,6 +728,7 @@ function ProblemEditor({ client, problem, publish, onDone }: { client: ConsoleCl
     },
   });
   const id = (name: string) => `edit-${problem.id}-${name}`;
+  const shownNote = problem.reserved === true ? "Reserved for a stage test: learners meet it only there, so it cannot be shown in Practice." : showingNote(publish);
   return (
     <form
       className="inline-editor"
@@ -778,15 +779,15 @@ function ProblemEditor({ client, problem, publish, onDone }: { client: ConsoleCl
         <input
           type="checkbox"
           checked={published}
-          disabled={showingNote(publish) !== null}
-          {...(showingNote(publish) === null ? {} : { "aria-describedby": id("shown-help") })}
+          disabled={shownNote !== null}
+          {...(shownNote === null ? {} : { "aria-describedby": id("shown-help") })}
           onChange={(e) => setPublished(e.target.checked)}
         />{" "}
         Shown to learners (a hidden problem can still be set in a contest)
       </label>
-      {showingNote(publish) === null ? null : (
+      {shownNote === null ? null : (
         <p className="notice" id={id("shown-help")}>
-          {showingNote(publish)}
+          {shownNote}
         </p>
       )}
       {save.isError ? <p className="error">{failure(save.error, "Not saved.")}</p> : null}
@@ -960,7 +961,7 @@ function ContestForm({
         </div>
         <fieldset>
           <legend>Problems, in the order chosen (A, B, C…)</legend>
-          {problems.map((p) => (
+          {problems.filter((p) => p.reserved !== true).map((p) => (
             <label key={p.id} className="inline problem-pick">
               <input type="checkbox" checked={chosen.includes(p.id)} onChange={() => toggle(p.id)} />
               {chosen.includes(p.id) ? <strong>{String.fromCharCode(65 + chosen.indexOf(p.id))}.</strong> : null} {p.title}{" "}

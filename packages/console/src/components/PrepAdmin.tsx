@@ -102,7 +102,7 @@ function TrackForm({
 }: {
   client: ConsoleClient;
   track: PrepTrack | null;
-  problems: readonly { id: string; title: string; published: boolean }[];
+  problems: readonly { id: string; title: string; published: boolean; reserved?: boolean }[];
   lessons: readonly PrepLesson[];
   onDone: () => void;
 }) {
@@ -211,7 +211,7 @@ function TrackForm({
                 ))}
               </optgroup>
               <optgroup label="Problems">
-                {problems.map((p) => (
+                {problems.filter((p) => p.reserved !== true).map((p) => (
                   <option key={p.id} value={`p:${p.id}`}>
                     {p.title}
                     {p.published ? "" : " (hidden)"}
@@ -404,7 +404,7 @@ function LessonQuizForm({ client, lesson, onDone }: { client: ConsoleClient; les
     mutationFn: () => client.setLessonQuiz(lesson.id, picked),
     onSuccess: onDone,
   });
-  const askable = (problems.data ?? []).filter((p) => p.question.kind === "mcq" || p.question.kind === "numeric");
+  const askable = (problems.data ?? []).filter((p) => p.reserved !== true && (p.question.kind === "mcq" || p.question.kind === "numeric"));
   const toggle = (id: string) => setChosen(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
   return (
     <form

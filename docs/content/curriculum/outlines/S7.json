@@ -1,0 +1,1896 @@
+{
+ "dp-introduction": {
+  "title": "Dynamic programming: remember, do not repeat",
+  "about": "Dynamic programming solves a problem from smaller ones and stores each answer once. This turns many exponential recursions into fast programs.",
+  "minutes": 15,
+  "outcomes": [
+   "Recognise overlapping subproblems and optimal substructure",
+   "Move from recursion to memoization, tabulation and less space",
+   "Write the state and transition in words",
+   "Solve a stair-climbing style counting task"
+  ],
+  "sections": [
+   {
+    "title": "Why it matters",
+    "detail": "Counting ways and finding best values often have too many choices to try one by one. DP reuses work.",
+    "points": [
+     "Where DP appears",
+     "Difference from greedy and divide and conquer",
+     "The two signs"
+    ]
+   },
+   {
+    "title": "The cost of repeating",
+    "detail": "A plain Fibonacci-like recursion calls the same inputs again and again and grows exponentially.",
+    "points": [
+     "Draw the call tree",
+     "Count repeated calls",
+     "Distinct inputs are only n+1"
+    ]
+   },
+   {
+    "title": "Memoization",
+    "detail": "Keep the recursion and store each result; check the store before computing. Time becomes states times work per state, here `O(n)`.",
+    "points": [
+     "Use a sentinel that cannot be a real answer",
+     "Only needed states are computed",
+     "Recursion depth is O(n)"
+    ]
+   },
+   {
+    "title": "Tabulation",
+    "detail": "Fill an array from the base cases upward so every value is ready when needed. It avoids recursion.",
+    "points": [
+     "Base cases first",
+     "Loop order follows dependencies",
+     "Final cell is the answer"
+    ]
+   },
+   {
+    "title": "Space optimization",
+    "detail": "If a state needs only the last few values, keep just those: `O(1)` space for a two-step recurrence.",
+    "points": [
+     "Rolling variables",
+     "Lose the ability to rebuild choices",
+     "Update in the right order"
+    ]
+   },
+   {
+    "title": "State and transition",
+    "detail": "State says what a cell means in one sentence; transition says how it comes from smaller states. For 1 or 2 steps, `ways[i] = ways[i-1] + ways[i-2]`.",
+    "points": [
+     "`ways[0] = 1`",
+     "Optimal substructure: a best answer uses best sub-answers",
+     "Check small values by hand"
+    ]
+   },
+   {
+    "title": "Step-by-step visual walk",
+    "detail": "Show the call tree shrinking with memo and then the table filling left to right.",
+    "points": [
+     "n about 5",
+     "Mark cache hits",
+     "Show two rolling variables"
+    ]
+   },
+   {
+    "title": "Interviews and contests",
+    "detail": "Explain the brute force first, then the repeated work, then the table.",
+    "points": [
+     "State the complexity",
+     "Mention modulo for counts",
+     "Test n = 0 and 1"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Climbing the temple steps",
+    "idea": "Input the number of steps and count ways using one or two at a time. It shows the basic recurrence."
+   },
+   {
+    "title": "Skipping costly stones",
+    "idea": "Input stone tolls and find the cheapest crossing. It shows min instead of sum."
+   },
+   {
+    "title": "Ways to pay with fixed notes in order",
+    "idea": "Input an amount and count ordered ways using notes 1, 3 and 4. It shows several transitions."
+   },
+   {
+    "title": "Frog with limited jumps",
+    "idea": "Input heights and a jump limit k and find the least effort. It shows looping over choices in O(nk)."
+   },
+   {
+    "title": "Tiling a narrow path",
+    "idea": "Input length and count tilings with two tile sizes. It shows seeing the same recurrence in a new story."
+   },
+   {
+    "title": "Saving memory",
+    "idea": "Take the stair count and keep only two numbers. It shows the space step."
+   }
+  ],
+  "mistakes": [
+   "Skipping the memo check or never storing the result",
+   "Using 0 as the not-computed mark when 0 is a real answer",
+   "Vague state definitions; write one full sentence",
+   "Wrong base cases; verify the smallest inputs by hand",
+   "Counts overflowing; apply the required modulo at each addition"
+  ],
+  "cpp": "Use a `vector` with -1 as the unknown mark, and `long long` for counts.",
+  "java": "Use an array filled with -1 or a `boolean` seen array; `HashMap` memo is slower.",
+  "quiz": [
+   "Identify overlapping subproblems",
+   "Define the state for a stair problem",
+   "Write the transition",
+   "Give the base cases",
+   "Compare memo and table",
+   "Fill a small table",
+   "Give time and space complexity",
+   "Say when rolling variables are enough",
+   "Spot a memo bug",
+   "Tell whether a problem has optimal substructure"
+  ],
+  "summary": [
+   "State, transition, base, order, answer",
+   "Time is states times work per state",
+   "Memo is top-down, table is bottom-up",
+   "Keep only what later states need"
+  ]
+ },
+ "dp-from-recursion-drills": {
+  "title": "From recursion to table: practice drills",
+  "about": "Repetition of one routine makes DP mechanical. You will turn recursions into memos, then tables, then small variables.",
+  "minutes": 10,
+  "outcomes": [
+   "Add memoization to any recursion",
+   "Convert a memo into a table with a correct loop order",
+   "Reduce a table to a few variables",
+   "Write state, transition and base case for each drill"
+  ],
+  "sections": [
+   {
+    "title": "Why drill",
+    "detail": "Most DP mistakes come from skipping a step. A fixed routine removes guesswork.",
+    "points": [
+     "Four-step ladder",
+     "Check each step against the previous",
+     "Small inputs"
+    ]
+   },
+   {
+    "title": "The ladder",
+    "detail": "Write a correct recursion, add memo, convert to table, then shrink space. Outputs must match at every step.",
+    "points": [
+     "Recursion defines the meaning",
+     "Same transition all the way",
+     "Stop when limits are met"
+    ]
+   },
+   {
+    "title": "Three steps to memoize",
+    "detail": "Make the changing values parameters, return the answer instead of using globals, and store by those parameters.",
+    "points": [
+     "Look up before computing",
+     "Store before returning",
+     "Table size from parameter ranges"
+    ]
+   },
+   {
+    "title": "Loop order for tables",
+    "detail": "Compute states only after those they depend on: if the call goes to smaller `i`, loop upward; if to larger `i`, loop downward.",
+    "points": [
+     "Draw the arrows",
+     "Base cases seed the table",
+     "Two parameters need nested order"
+    ]
+   },
+   {
+    "title": "Shrinking space",
+    "detail": "Keep one previous row or two previous values when older ones are never read again.",
+    "points": [
+     "Order of updates",
+     "Keep full table if choices must be listed",
+     "Memory formula before and after"
+    ]
+   },
+   {
+    "title": "Step-by-step visual walk",
+    "detail": "Take one recursion through all four forms with the same trace.",
+    "points": [
+     "Same inputs",
+     "Compare results",
+     "Show the memory drop"
+    ]
+   },
+   {
+    "title": "Interviews and contests",
+    "detail": "Saying the recursion first is a safe way to reach a table under pressure.",
+    "points": [
+     "Explain parameters",
+     "Count states",
+     "Decide memo or table"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Staircase with three strides",
+    "idea": "Input n and apply the four steps. It shows the routine end to end."
+   },
+   {
+    "title": "Collecting coins along a street",
+    "idea": "Input values and choose houses with a rule. It shows memo to table with index order."
+   },
+   {
+    "title": "Cheapest food along a route",
+    "idea": "Input costs where you can move one or two stalls. It shows a backward-looking recursion with a downward loop."
+   },
+   {
+    "title": "Path count in a corner of a map",
+    "idea": "Input rows and columns. It shows two parameters and one-row space."
+   }
+  ],
+  "mistakes": [
+   "Keeping hidden global state so memo results depend on history",
+   "Looping in an order where needed cells are not ready",
+   "Shrinking space before the table is correct",
+   "Forgetting a parameter in the memo key"
+  ],
+  "cpp": "Recursive lambdas or plain functions with a global `vector`; initialise with `assign` for each test.",
+  "java": "Use arrays as fields and reset them per test; deep memo recursion may overflow.",
+  "quiz": [
+   "Convert a recursion into a memo",
+   "Find the missing state parameter",
+   "Choose the loop direction",
+   "Identify base cells",
+   "Reduce a table to two variables",
+   "Count states and give complexity"
+  ],
+  "summary": [
+   "Recursion, memo, table, small space",
+   "The memo key holds every changing value",
+   "Dependencies decide loop order",
+   "Verify each step"
+  ]
+ },
+ "dp-1d": {
+  "title": "One-dimensional DP: pick, skip, decode and jump",
+  "about": "Many tasks move along a line and decide something at each index. You will solve the pick-or-skip, jump, decoding and circular forms.",
+  "minutes": 15,
+  "outcomes": [
+   "Solve maximum sum with no two neighbours",
+   "Find minimum jump cost",
+   "Count ways to decode a digit string",
+   "Handle circular arrangements"
+  ],
+  "sections": [
+   {
+    "title": "Why it matters",
+    "detail": "A single index is the simplest state and shows the main ideas clearly.",
+    "points": [
+     "Choice at each position",
+     "Best versus count",
+     "O(n) goals"
+    ]
+   },
+   {
+    "title": "No two neighbours",
+    "detail": "`best[i] = max(best[i-1], best[i-2] + a[i])`: either skip item i or take it. It is `O(n)` time and `O(1)` space.",
+    "points": [
+     "Handle one item",
+     "Negative values: decide if choosing nothing is allowed",
+     "Recover picks with the full table"
+    ]
+   },
+   {
+    "title": "Jumps",
+    "detail": "`cost[i]` is the least over allowed previous positions plus the jump cost, `O(n*k)` for jumps up to k.",
+    "points": [
+     "Unreachable cells as infinity",
+     "Fixed jump sizes",
+     "Sliding minimum can speed some forms later"
+    ]
+   },
+   {
+    "title": "Decoding ways",
+    "detail": "From index `i`, add ways for a valid one-digit code and a valid two-digit code.",
+    "points": [
+     "A lone 0 is invalid",
+     "Two-digit range 10 to 26 for letter codes",
+     "Use modulo for long strings"
+    ]
+   },
+   {
+    "title": "Circular version",
+    "detail": "The first and last items are neighbours, so solve twice: without the first and without the last, and take the better.",
+    "points": [
+     "Handle n = 1 separately",
+     "Each run is linear",
+     "Same idea for other circles"
+    ]
+   },
+   {
+    "title": "Step-by-step visual walk",
+    "detail": "Fill the table for a short array and a short digit string.",
+    "points": [
+     "Show both choices",
+     "Show a zero case",
+     "Show the two circular runs"
+    ]
+   },
+   {
+    "title": "Interviews and contests",
+    "detail": "State the meaning of `dp[i]`, whether it includes item i, and the answer cell.",
+    "points": [
+     "Ending at i versus up to i",
+     "Explain the choice",
+     "Test tiny inputs"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Watering alternate gardens",
+    "idea": "Input garden yields where adjacent ones cannot both be picked. It shows pick or skip."
+   },
+   {
+    "title": "Stepping across a stream",
+    "idea": "Input stone costs and jump sizes. It shows minimum cost."
+   },
+   {
+    "title": "Reading a scrambled code",
+    "idea": "Input a digit string and count letter readings. It shows zero handling."
+   },
+   {
+    "title": "Round table gifts",
+    "idea": "Input values in a circle. It shows two linear runs."
+   },
+   {
+    "title": "Days of rest",
+    "idea": "Input daily pay with a required break after working. It shows the same choice in a new rule."
+   }
+  ],
+  "mistakes": [
+   "Mixing up best ending at i with best within the first i",
+   "Reading index -1 or -2; add base cases or shift indexes",
+   "Accepting codes like 06 as two digits",
+   "Forgetting the single-item circle case"
+  ],
+  "cpp": "Use two variables for rolling values and `long long` for sums.",
+  "java": "Use `long` for sums and `charAt(i) - '0'` for digits.",
+  "quiz": [
+   "Compute the no-neighbour maximum",
+   "Write the recurrence for jumps",
+   "Count decodings with a zero",
+   "Explain the circular split",
+   "Define dp[i] precisely",
+   "Give time and space",
+   "Spot an index-bound bug"
+  ],
+  "summary": [
+   "Skip or take gives two terms",
+   "Count uses sum, best uses max or min",
+   "Circle means two linear runs",
+   "Zero needs care when decoding"
+  ]
+ },
+ "dp-grids": {
+  "title": "Grid DP: paths, sums and two walkers",
+  "about": "Moving through a grid only right or down gives a natural order for DP. You will count paths, find cheapest ones and handle two travellers.",
+  "minutes": 10,
+  "outcomes": [
+   "Count paths with blocked cells",
+   "Find minimum path and triangle sums",
+   "Model two walkers with a three-part state",
+   "Reduce memory to one row"
+  ],
+  "sections": [
+   {
+    "title": "Why it matters",
+    "detail": "Grids appear in many interview tasks and show how two indexes form a state.",
+    "points": [
+     "Right and down moves",
+     "No cycles so order exists",
+     "Unlike general grid search"
+    ]
+   },
+   {
+    "title": "Counting paths",
+    "detail": "`ways[r][c] = ways[r-1][c] + ways[r][c-1]`, with blocked cells set to 0. Time is `O(R*C)`.",
+    "points": [
+     "Start cell is 1 unless blocked",
+     "First row stops after a block",
+     "Use modulo"
+    ]
+   },
+   {
+    "title": "Minimum path and triangle",
+    "detail": "`best = cell + min(from above, from left)`; a triangle is easiest filled from the bottom row upward.",
+    "points": [
+     "Borders have one parent",
+     "Path can be rebuilt",
+     "Negative values are fine here because moves only go forward"
+    ]
+   },
+   {
+    "title": "Two walkers",
+    "detail": "Move both together: after `t` steps their columns are `t - r`, so the state is (t, r1, r2). Count a shared cell once; cost is about `O(n^3)`.",
+    "points": [
+     "A round trip is two forward trips",
+     "Four move combinations",
+     "Invalid states are minus infinity"
+    ]
+   },
+   {
+    "title": "Saving space by row",
+    "detail": "A row only reads the row above and itself, so one array of width `C` is enough.",
+    "points": [
+     "Left-to-right update",
+     "Old value is the cell above",
+     "Keep full table to print the path"
+    ]
+   },
+   {
+    "title": "Step-by-step visual walk",
+    "detail": "Fill a 4 by 4 table with a wall, then show the single row changing.",
+    "points": [
+     "Show borders",
+     "Show the blocked cell",
+     "Show two walker positions"
+    ]
+   },
+   {
+    "title": "Interviews and contests",
+    "detail": "Check allowed moves first; with all four directions this DP does not work and a search is needed.",
+    "points": [
+     "Ask about obstacles",
+     "Start or end blocked",
+     "Overflow"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Delivery through closed lanes",
+    "idea": "Input a map with blocks and count routes. It shows zero cells."
+   },
+   {
+    "title": "Cheapest trek across fields",
+    "idea": "Input costs and find the lowest total. It shows min from two parents."
+   },
+   {
+    "title": "Lamps in a triangle",
+    "idea": "Input a triangular list and find the best descent. It shows bottom-up filling."
+   },
+   {
+    "title": "Two gatherers",
+    "idea": "Input a grid of fruit and collect with two people moving together. It shows the shared-cell rule."
+   }
+  ],
+  "mistakes": [
+   "Filling the whole first row with 1 past a block",
+   "Letting two walkers count the same cell twice",
+   "Using DP when moves can go back; use a graph search",
+   "Updating the single row in the wrong order"
+  ],
+  "cpp": "Use `vector<vector<long long>>` or one row vector.",
+  "java": "Use `long[]` for a row and `Arrays.fill` with `Long.MIN_VALUE / 4` for impossible states.",
+  "quiz": [
+   "Count paths with an obstacle",
+   "Fill a minimum path table",
+   "Explain bottom-up triangle filling",
+   "Give the state for two walkers",
+   "Justify one-row space",
+   "Say why four-way movement breaks the order"
+  ],
+  "summary": [
+   "Cell depends on above and left",
+   "Blocked means zero ways",
+   "Two walkers share the step count",
+   "One row is often enough"
+  ]
+ },
+ "dp-subset-sum": {
+  "title": "Subset sum and equal partition",
+  "about": "Deciding whether some items reach a target is a basic DP family. You will test, split fairly, count subsets and speed up with bitsets.",
+  "minutes": 10,
+  "outcomes": [
+   "Write the boolean subset sum table",
+   "Solve equal partition and minimum difference",
+   "Count subsets with a given sum, including zeros",
+   "Use a bitset to speed up"
+  ],
+  "sections": [
+   {
+    "title": "Why it matters",
+    "detail": "Splitting loads, budgets or teams reduces to choosing a subset.",
+    "points": [
+     "2^n subsets are too many",
+     "Sum-sized state",
+     "Positive integer limits"
+    ]
+   },
+   {
+    "title": "Subset sum",
+    "detail": "`can[s]` is true if some items make `s`; process each item looping `s` downward so it is used once. Time `O(n*S)`, space `O(S)`.",
+    "points": [
+     "`can[0] = true`",
+     "This is pseudo-polynomial",
+     "Negative values need an offset"
+    ]
+   },
+   {
+    "title": "Partition",
+    "detail": "An equal split needs an even total and a subset of half. The minimum difference is `total - 2*s` for the largest reachable `s` not above half.",
+    "points": [
+     "Odd total is impossible for equal split",
+     "Scan down from total/2",
+     "Non-negative items"
+    ]
+   },
+   {
+    "title": "Counting and zeros",
+    "detail": "Replace OR with addition: `ways[s] += ways[s-x]`, looping downward. A zero item doubles the counts, which this loop does naturally.",
+    "points": [
+     "`ways[0] = 1`",
+     "Do not return early at sum 0",
+     "Apply modulo"
+    ]
+   },
+   {
+    "title": "Bitset trick",
+    "detail": "`bits |= bits << x` updates all sums at once, about `O(n*S/64)`.",
+    "points": [
+     "Set bit 0 first",
+     "Size fixed at compile time in C++",
+     "Only answers reachability, not counts"
+    ]
+   },
+   {
+    "title": "Step-by-step visual walk",
+    "detail": "Show the boolean row after each item for a target of about 10.",
+    "points": [
+     "Show downward loop",
+     "Show an upward loop error",
+     "Show the bit view"
+    ]
+   },
+   {
+    "title": "Interviews and contests",
+    "detail": "Check the size of the sum: up to about 10^5 or 10^6 suits DP; tiny n with huge values does not.",
+    "points": [
+     "Read limits",
+     "Meet in the middle for n near 40",
+     "Reconstruct with a 2D table"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Exact change from gift cards",
+    "idea": "Input card values and a bill. It shows the boolean row."
+   },
+   {
+    "title": "Fair split of parcels",
+    "idea": "Input weights and minimise the difference. It shows half-sum search."
+   },
+   {
+    "title": "Number of ways to fund a trip",
+    "idea": "Input donations with some zeros and count subsets. It shows counting."
+   },
+   {
+    "title": "Quick check for many weights",
+    "idea": "Input weights and use shifts to mark sums. It shows the bitset."
+   }
+  ],
+  "mistakes": [
+   "Looping sums upward, which reuses an item",
+   "Skipping the odd-total check",
+   "Initialising `ways[0]` to 0",
+   "Using this DP when sums are enormous"
+  ],
+  "cpp": "`std::bitset<N>` gives `b |= b << x`; choose `N` above the maximum total.",
+  "java": "`BitSet` has no shift; use a `boolean[]` loop, `BigInteger.shiftLeft` or your own `long[]` shifting.",
+  "quiz": [
+   "Fill the reachable sums for a small set",
+   "Explain the downward loop",
+   "Decide if equal partition is possible",
+   "Compute the minimum difference",
+   "Count subsets with zeros present",
+   "Give the complexity with and without bitset"
+  ],
+  "summary": [
+   "`can[0]` true, loop sums downward",
+   "Partition is half of the total",
+   "Counting adds, deciding ORs",
+   "Cost grows with the sum value"
+  ]
+ },
+ "dp-knapsack": {
+  "title": "Knapsack and coin change variants",
+  "about": "Choosing items under a capacity to gain value is a central DP model. You will handle single use, unlimited use and coin questions.",
+  "minutes": 15,
+  "outcomes": [
+   "Write 0/1 knapsack in 2D and 1D",
+   "Explain the reverse capacity loop",
+   "Write unbounded knapsack with a forward loop",
+   "Solve minimum coins and number of ways",
+   "Model rod cutting"
+  ],
+  "sections": [
+   {
+    "title": "Why it matters",
+    "detail": "Budgets, time limits and cargo all look like a capacity choice.",
+    "points": [
+     "Value and weight",
+     "Why greedy by ratio fails for whole items",
+     "Capacity in the state"
+    ]
+   },
+   {
+    "title": "0/1 knapsack",
+    "detail": "`dp[i][c] = max(dp[i-1][c], dp[i-1][c-w] + v)`, costing `O(n*W)`.",
+    "points": [
+     "Skip or take",
+     "Base row zero",
+     "Trace back to list items"
+    ]
+   },
+   {
+    "title": "One row, reverse loop",
+    "detail": "With one array, loop capacity from `W` down to `w` so `dp[c-w]` still holds the previous item's value.",
+    "points": [
+     "Upward would reuse the item",
+     "O(W) space",
+     "Show both orders"
+    ]
+   },
+   {
+    "title": "Unbounded",
+    "detail": "Each item can repeat, so loop capacity upward and `dp[c-w]` may already include it.",
+    "points": [
+     "Same formula, other direction",
+     "Every weight should be positive",
+     "Rod cutting is this form"
+    ]
+   },
+   {
+    "title": "Two coin questions",
+    "detail": "Minimum coins uses `min` with infinity for impossible amounts. Counting combinations loops coins outside; looping amounts outside counts ordered sequences.",
+    "points": [
+     "`dp[0]` is 0 coins or 1 way",
+     "Report -1 if unreachable",
+     "Greedy coin picking can fail"
+    ]
+   },
+   {
+    "title": "Step-by-step visual walk",
+    "detail": "Fill a small value table and compare the 1D row in forward and reverse.",
+    "points": [
+     "Three items, capacity about 7",
+     "Show reuse bug",
+     "Show coin ways"
+    ]
+   },
+   {
+    "title": "Interviews and contests",
+    "detail": "Decide 0/1 or unlimited, and whether order matters. If capacity is huge but values small, switch the state to value.",
+    "points": [
+     "dp over value stores minimum weight",
+     "Pseudo-polynomial note",
+     "Check overflow"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Packing a school bag",
+    "idea": "Input books with weight and usefulness. It shows 0/1 choice."
+   },
+   {
+    "title": "Cutting a ribbon",
+    "idea": "Input prices per length. It shows unlimited pieces."
+   },
+   {
+    "title": "Fewest tokens for a ride",
+    "idea": "Input token values and fare. It shows infinity handling."
+   },
+   {
+    "title": "Ways to make the fee",
+    "idea": "Input coins and count combinations. It shows loop order."
+   }
+  ],
+  "mistakes": [
+   "Using a forward loop for single-use items",
+   "Swapping coin and amount loops and counting orders by accident",
+   "Adding 1 to an infinity that overflows; use a safe large value",
+   "Using ratio greed for whole items"
+  ],
+  "cpp": "Use `vector<long long> dp(W+1)` and a large but safe infinity.",
+  "java": "Use `long[]` and `Arrays.fill` with `Long.MAX_VALUE / 4` for minimisation.",
+  "quiz": [
+   "Compute the best value for a small knapsack",
+   "Explain why the loop is reversed",
+   "Choose the loop direction for unlimited items",
+   "Find minimum coins",
+   "Count combinations versus orders",
+   "Model rod cutting",
+   "Give the complexity and its pseudo-polynomial nature"
+  ],
+  "summary": [
+   "0/1: capacity downward",
+   "Unbounded: capacity upward",
+   "Coins outside counts combinations",
+   "Cost is `O(n*W)`"
+  ]
+ },
+ "dp-lcs-family": {
+  "title": "Longest common subsequence and its relatives",
+  "about": "Comparing two strings with a two-index table solves a whole family. You will find common parts, merged strings and palindrome edits.",
+  "minutes": 15,
+  "outcomes": [
+   "Build the LCS table and print one answer",
+   "Find the longest common substring",
+   "Construct a shortest common supersequence",
+   "Compute insertions needed to make a palindrome"
+  ],
+  "sections": [
+   {
+    "title": "Why it matters",
+    "detail": "Comparing files, DNA and typed words all ask what two sequences share.",
+    "points": [
+     "Subsequence versus substring",
+     "Prefix states",
+     "Table size n by m"
+    ]
+   },
+   {
+    "title": "LCS",
+    "detail": "If last characters match, `dp[i][j] = dp[i-1][j-1] + 1`, else the maximum of dropping one; time and space `O(n*m)`.",
+    "points": [
+     "Empty prefix is 0",
+     "Two rows suffice for length",
+     "Order is preserved"
+    ]
+   },
+   {
+    "title": "Printing the LCS",
+    "detail": "Walk back from `(n,m)`: take a matching character, else move to the larger neighbour, then reverse.",
+    "points": [
+     "Ties give other valid answers",
+     "Needs the full table",
+     "O(n+m) walk"
+    ]
+   },
+   {
+    "title": "Common substring",
+    "detail": "The state is the common suffix ending at both positions: add one on match, reset to 0 otherwise, and keep the maximum.",
+    "points": [
+     "Different meaning of the cell",
+     "Answer is not the last cell",
+     "O(n*m)"
+    ]
+   },
+   {
+    "title": "Supersequence and palindromes",
+    "detail": "Shortest common supersequence length is `n + m - LCS`. Minimum insertions to make a palindrome is `n - LCS(s, reverse s)`.",
+    "points": [
+     "Merge while walking back",
+     "Deletions give the same count",
+     "Why the palindrome link holds"
+    ]
+   },
+   {
+    "title": "Next-position table",
+    "detail": "Precompute `nxt[i][c]`, the next position of `c` from `i`, to test many patterns in `O(pattern length)` each.",
+    "points": [
+     "O(n*alphabet) build from the back",
+     "Missing mark",
+     "Versus two pointers"
+    ]
+   },
+   {
+    "title": "Step-by-step visual walk",
+    "detail": "Fill a table for two words of about six letters and trace the path back.",
+    "points": [
+     "Show diagonal arrows",
+     "Show ties",
+     "Show substring resets"
+    ]
+   },
+   {
+    "title": "Interviews and contests",
+    "detail": "Say what a cell means on prefixes and watch memory for long strings.",
+    "points": [
+     "n*m limit",
+     "Rolling rows",
+     "Define subsequence aloud"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Shared songs in two playlists",
+    "idea": "Input two lists and find the longest common order. It shows LCS."
+   },
+   {
+    "title": "Copied phrase",
+    "idea": "Input two sentences and find the longest shared run. It shows the reset."
+   },
+   {
+    "title": "One script for two actors",
+    "idea": "Input two cue strings and output the shortest merged script. It shows supersequence."
+   },
+   {
+    "title": "Mirror the name",
+    "idea": "Input a word and count letters to add for a palindrome. It shows the reverse trick."
+   }
+  ],
+  "mistakes": [
+   "Confusing substring with subsequence",
+   "Indexing the string with `i` instead of `i-1` in a shifted table",
+   "Returning the last cell for substring length",
+   "Keeping only two rows and then trying to print the answer"
+  ],
+  "cpp": "Use `vector<vector<int>>` of size `(n+1) x (m+1)` and `reverse` the built string.",
+  "java": "Use `int[][]` and a `StringBuilder`, then `reverse`.",
+  "quiz": [
+   "Fill part of an LCS table",
+   "Trace back one answer",
+   "Compare substring and subsequence recurrences",
+   "Compute supersequence length",
+   "Compute insertions for a palindrome",
+   "Use a next-position table"
+  ],
+  "summary": [
+   "Match: diagonal plus one",
+   "Mismatch: max of two neighbours",
+   "Supersequence: `n+m-LCS`",
+   "Palindrome insertions: `n - LCS(s, rev)`"
+  ]
+ },
+ "dp-edit-distance-matching": {
+  "title": "Edit distance and pattern matching",
+  "about": "These tables compare a string with another string or a pattern. You will count edits, match wildcards and count subsequences.",
+  "minutes": 15,
+  "outcomes": [
+   "Compute edit distance with insert, delete and replace",
+   "Match patterns with ? and *",
+   "Count distinct subsequences under a modulus",
+   "Set base cases correctly",
+   "Handle '.' and '*' style patterns"
+  ],
+  "sections": [
+   {
+    "title": "Why it matters",
+    "detail": "Spell correction and filename search rely on these.",
+    "points": [
+     "Prefix states",
+     "Cost or true-false",
+     "O(n*m)"
+    ]
+   },
+   {
+    "title": "Edit distance",
+    "detail": "If characters match take the diagonal; otherwise `1 + min(replace, delete, insert)` from diagonal, up and left.",
+    "points": [
+     "`dp[i][0] = i`, `dp[0][j] = j`",
+     "Two rows suffice",
+     "Trace back the operations"
+    ]
+   },
+   {
+    "title": "Wildcard matching",
+    "detail": "`?` matches one character; `*` matches any run, so `dp[i][j] = dp[i][j-1] or dp[i-1][j]`.",
+    "points": [
+     "Empty text matches only stars",
+     "Stars in a row act as one",
+     "O(n*m)"
+    ]
+   },
+   {
+    "title": "Distinct subsequences",
+    "detail": "Count ways `t` appears in `s`: always skip the current char of `s`, and add the diagonal when the chars match.",
+    "points": [
+     "`dp[i][0] = 1`",
+     "`dp[0][j] = 0` for j>0",
+     "1D with reverse j"
+    ]
+   },
+   {
+    "title": "Base cases",
+    "detail": "The first row and column describe an empty string and differ per problem. Fill them from the meaning, not from memory.",
+    "points": [
+     "Write what empty means",
+     "Check 1 by 1 cases",
+     "Off-by-one indexes"
+    ]
+   },
+   {
+    "title": "Dot and star patterns",
+    "detail": "Here `x*` means zero or more of `x`: use zero copies with `dp[i][j-2]`, or consume a text char if it matches `x` and stay at `j`.",
+    "points": [
+     "Differs from wildcard star",
+     "`.` matches any one char",
+     "Pattern starting cells"
+    ]
+   },
+   {
+    "title": "Step-by-step visual walk",
+    "detail": "Fill the edit table for two short words and show the chosen operations.",
+    "points": [
+     "Show three neighbours",
+     "Show a star row",
+     "Show base row"
+    ]
+   },
+   {
+    "title": "Interviews and contests",
+    "detail": "Name the three operations and their cell directions; ask about different costs.",
+    "points": [
+     "Weighted edits",
+     "Memory",
+     "Exact pattern rules"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Fix a typed city name",
+    "idea": "Input two words and count edits. It shows the three choices."
+   },
+   {
+    "title": "Find files by mask",
+    "idea": "Input a name and a mask with stars. It shows wildcard matching."
+   },
+   {
+    "title": "Hidden word count",
+    "idea": "Input a long text and a short word and count its spellings in order. It shows counting."
+   },
+   {
+    "title": "Simple rule checker",
+    "idea": "Input text and a pattern with dot and star. It shows the zero-copy step."
+   }
+  ],
+  "mistakes": [
+   "Mixing wildcard star with repeat star",
+   "Leaving the first row zeros for edit distance",
+   "Overflow in counting; apply modulo",
+   "Adding 1 to the diagonal on a match in edit distance"
+  ],
+  "cpp": "Use `vector<vector<int>>` or two rows with `std::min({a,b,c})`.",
+  "java": "Use nested `Math.min` calls and `boolean[][]` for matching.",
+  "quiz": [
+   "Fill a cell of the edit table",
+   "Give base row and column",
+   "Explain the star transition in wildcard",
+   "Count subsequence occurrences",
+   "Distinguish the two star meanings",
+   "Give time and space"
+  ],
+  "summary": [
+   "Match costs nothing",
+   "Else one plus the best of three",
+   "Wildcard star: skip it or eat one char",
+   "Base cases come from empty strings"
+  ]
+ },
+ "dp-lis": {
+  "title": "Longest increasing subsequence, both methods",
+  "about": "Finding the longest rising sequence is a classic with a simple slow method and a clever fast one. It also solves many ordering tasks.",
+  "minutes": 10,
+  "outcomes": [
+   "Write the O(n^2) DP",
+   "Write the O(n log n) tails method",
+   "Print one longest sequence",
+   "Solve bitonic and divisible-subset variants"
+  ],
+  "sections": [
+   {
+    "title": "Why it matters",
+    "detail": "Growth trends and nesting boxes reduce to this.",
+    "points": [
+     "Subsequence keeps order",
+     "Strict or not",
+     "Where it hides"
+    ]
+   },
+   {
+    "title": "Quadratic DP",
+    "detail": "`len[i] = 1 + max len[j]` over `j < i` with `a[j] < a[i]`.",
+    "points": [
+     "Answer is the maximum over i",
+     "O(n^2) time",
+     "Fine up to a few thousand"
+    ]
+   },
+   {
+    "title": "Tails array",
+    "detail": "Keep the smallest possible tail for each length; replace using `lower_bound` or append. It runs in `O(n log n)`.",
+    "points": [
+     "The array stays sorted",
+     "It is not the actual sequence",
+     "Use `upper_bound` for non-decreasing"
+    ]
+   },
+   {
+    "title": "Printing",
+    "detail": "Store a parent index for each element and the index at each tail length, then walk back.",
+    "points": [
+     "Reverse the result",
+     "Works for both methods",
+     "O(n) extra memory"
+    ]
+   },
+   {
+    "title": "Variants",
+    "detail": "Bitonic combines increasing lengths from the left and from the right, minus one. A divisible subset sorts first and replaces the less-than test with divisibility.",
+    "points": [
+     "Divisibility is transitive after sorting",
+     "Pairs: sort one key ascending and break ties descending",
+     "Decreasing version by negating"
+    ]
+   },
+   {
+    "title": "Step-by-step visual walk",
+    "detail": "Show the tails array after every element of an eight-number list.",
+    "points": [
+     "Show replacements",
+     "Show why length is right",
+     "Show parents"
+    ]
+   },
+   {
+    "title": "Interviews and contests",
+    "detail": "Explain the slow method first, then why smaller tails are always better.",
+    "points": [
+     "Strictness",
+     "Constraints",
+     "Reconstruct if asked"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Rising marks streak with gaps",
+    "idea": "Input test scores and find the longest rising chain. It shows the quadratic table."
+   },
+   {
+    "title": "Stack of boxes",
+    "idea": "Input box sizes and find the tallest chain by strict size. It shows sort then LIS."
+   },
+   {
+    "title": "Climb and descend",
+    "idea": "Input hill heights and find the longest rise then fall. It shows two passes."
+   },
+   {
+    "title": "Chain of divisible tickets",
+    "idea": "Input ticket numbers and find the largest set where each pair divides. It shows parents."
+   }
+  ],
+  "mistakes": [
+   "Reporting the tails array as the answer sequence",
+   "Using the wrong bound for equal values",
+   "Returning `len[n-1]` instead of the maximum",
+   "Sorting pairs without the tie rule"
+  ],
+  "cpp": "`lower_bound` on a `vector<int>` gives strict increase.",
+  "java": "`Arrays.binarySearch` does not promise the first of equal values; write your own lower bound for non-strict cases.",
+  "quiz": [
+   "Compute the quadratic table",
+   "Trace the tails array",
+   "Choose lower or upper bound",
+   "Rebuild the sequence from parents",
+   "Solve a bitonic case",
+   "Give both complexities"
+  ],
+  "summary": [
+   "Quadratic: extend any smaller earlier element",
+   "Fast: smallest tail per length",
+   "Tails is not the sequence",
+   "Ties decide the bound"
+  ]
+ },
+ "dp-state-machines": {
+  "title": "State machine DP: buying, selling and limits",
+  "about": "Some problems move between a few situations each day. You will draw those states and write transitions for trading rules.",
+  "minutes": 10,
+  "outcomes": [
+   "Model holding and not holding as states",
+   "Add cooldown and fee rules",
+   "Limit the number of transactions",
+   "Draw the state diagram and turn it into code"
+  ],
+  "sections": [
+   {
+    "title": "Why it matters",
+    "detail": "Rules that depend on what you did before need the situation in the state.",
+    "points": [
+     "Daily decisions",
+     "Small number of states",
+     "Linear time"
+    ]
+   },
+   {
+    "title": "Finding states",
+    "detail": "Ask what you must remember to know which actions are legal: holding, free or resting.",
+    "points": [
+     "One cell per day per state",
+     "Start states",
+     "Unreachable states are minus infinity"
+    ]
+   },
+   {
+    "title": "Transitions",
+    "detail": "`hold = max(hold, free - price)` and `free = max(free, hold + price)` using the previous day's values.",
+    "points": [
+     "Each arrow is an action",
+     "Staying is an arrow too",
+     "O(n) time, O(1) space"
+    ]
+   },
+   {
+    "title": "Cooldown and fee",
+    "detail": "Cooldown adds a sold state so buying comes only from rested money. A fee is subtracted once per trade, at buy or at sell.",
+    "points": [
+     "Three states",
+     "Keep old values before updating",
+     "Final answer excludes holding"
+    ]
+   },
+   {
+    "title": "At most k transactions",
+    "detail": "Add the transaction count to the state, giving `O(n*k)`. If `k >= n/2` the limit never binds.",
+    "points": [
+     "Count a trade at buy or sell, consistently",
+     "Arrays of size k+1",
+     "Unlimited shortcut"
+    ]
+   },
+   {
+    "title": "Step-by-step visual walk",
+    "detail": "Draw the diagram and fill the state values over five days.",
+    "points": [
+     "Arrows labelled with money",
+     "Table per day",
+     "Show the best final state"
+    ]
+   },
+   {
+    "title": "Interviews and contests",
+    "detail": "Draw the machine first; code then follows line by line.",
+    "points": [
+     "Name states",
+     "Start values",
+     "Which states can end"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Mango trader",
+    "idea": "Input daily prices with unlimited trades. It shows two states."
+   },
+   {
+    "title": "Shop that must close after selling",
+    "idea": "Input prices with a rest day. It shows cooldown."
+   },
+   {
+    "title": "Two festival deals",
+    "idea": "Input prices with at most two trades. It shows the count dimension."
+   }
+  ],
+  "mistakes": [
+   "Starting the hold state at 0 instead of impossible or minus the first price",
+   "Using today's updated value where yesterday's is needed",
+   "Charging the fee twice",
+   "Ending in the holding state as the answer"
+  ],
+  "cpp": "Use a few `long long` variables, or `vector` arrays of size `k+1`.",
+  "java": "Use `long` variables and `Long.MIN_VALUE / 4` for impossible states.",
+  "quiz": [
+   "Draw states for a rule",
+   "Write the two basic transitions",
+   "Add a cooldown",
+   "Place the fee correctly",
+   "State the complexity for k trades",
+   "Give start values"
+  ],
+  "summary": [
+   "State equals what limits the next action",
+   "Arrows are transitions",
+   "End in a not-holding state",
+   "k trades: `O(n*k)`"
+  ]
+ },
+ "dohraao-dp-classic": {
+  "title": "Revision: recognising the classic DP families",
+  "about": "A mixed review of knapsack, string, LIS and state machine problems with no labels. It ends with a timed mini-checkpoint.",
+  "minutes": 5,
+  "outcomes": [
+   "Identify the DP family from a statement",
+   "Write state and transition before coding",
+   "Recall the cost of each family",
+   "Solve at least 5 of 8 tasks in 30 minutes"
+  ],
+  "sections": [
+   {
+    "title": "Why revise",
+    "detail": "The families are easy to learn one by one and harder to tell apart.",
+    "points": [
+     "Recall first",
+     "Mix them",
+     "Space the practice"
+    ]
+   },
+   {
+    "title": "Short summary of the module",
+    "detail": "Subset sum and knapsack use capacity, LCS and edit use two prefixes, LIS uses ending positions, trading uses machine states.",
+    "points": [
+     "Typical state per family",
+     "Typical cost",
+     "Loop order traps"
+    ]
+   },
+   {
+    "title": "Which tool when",
+    "detail": "Capacity and items suggest knapsack; two strings suggest a 2D table; rising order suggests LIS; daily rules suggest states.",
+    "points": [
+     "Clue table",
+     "Read limits",
+     "Test with tiny input"
+    ]
+   },
+   {
+    "title": "Timed mini-checkpoint rules",
+    "detail": "Eight tasks, 30 minutes, write the state line first, target five.",
+    "points": [
+     "Easy first",
+     "Time cap per task",
+     "Note misses"
+    ]
+   },
+   {
+    "title": "Questions and answers",
+    "detail": "Self-test on why loop orders and base cases are what they are.",
+    "points": [
+     "Reverse loop",
+     "Coins order",
+     "Empty-string rows"
+    ]
+   },
+   {
+    "title": "How to use the practice set",
+    "detail": "Time each, then rewrite the missed ones from blank a day later.",
+    "points": [
+     "Diary",
+     "Compare memo and table",
+     "Check memory"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Festival budget",
+    "idea": "Input gift prices and joy values. It shows recognising knapsack."
+   },
+   {
+    "title": "Two recipe lists",
+    "idea": "Input steps of two recipes and find the shared order. It shows recognising LCS."
+   },
+   {
+    "title": "Daily currency rule",
+    "idea": "Input rates with a rest rule. It shows recognising a state machine."
+   }
+  ],
+  "mistakes": [
+   "Coding without a written state",
+   "Wrong loop direction in one-row knapsack",
+   "Missing base cases",
+   "Memory too large for the limits"
+  ],
+  "cpp": "Watch for table size, `long long` overflow and reusing tables between tests.",
+  "java": "Watch array memory, integer overflow and boxed memo maps.",
+  "quiz": [
+   "Name the family from a statement",
+   "Write the state for it",
+   "Choose a loop order",
+   "Give time and space",
+   "Find the wrong base case",
+   "Decide between DP and greedy"
+  ],
+  "summary": [
+   "Capacity: knapsack",
+   "Two strings: 2D prefixes",
+   "Rising order: LIS",
+   "Daily rules: state machine"
+  ]
+ },
+ "dp-intervals": {
+  "title": "Interval DP: solving ranges from the inside out",
+  "about": "Some answers for a segment depend on answers for smaller segments inside it. You will model splits, last actions and two-player games.",
+  "minutes": 15,
+  "outcomes": [
+   "Set up the matrix chain recurrence",
+   "Find minimum cuts for palindrome pieces",
+   "Think in terms of the last operation",
+   "Loop ranges by increasing length"
+  ],
+  "sections": [
+   {
+    "title": "Why it matters",
+    "detail": "Merging, bursting and splitting tasks cannot be solved left to right.",
+    "points": [
+     "State is (i, j)",
+     "About n^2 states",
+     "n up to a few hundred"
+    ]
+   },
+   {
+    "title": "Interval state",
+    "detail": "`dp[i][j]` is the best result for the segment from i to j, built from smaller segments.",
+    "points": [
+     "Single element base case",
+     "Empty segment meaning",
+     "Prefix sums for segment totals"
+    ]
+   },
+   {
+    "title": "Matrix chain",
+    "detail": "`dp[i][j] = min over k of dp[i][k] + dp[k+1][j] + p[i-1]*p[k]*p[j]`, for matrices 1 to n. Time `O(n^3)`, space `O(n^2)`.",
+    "points": [
+     "k is the last split",
+     "Order changes cost, not result",
+     "Palindrome min cuts can be done as a 1D cut DP with a palindrome table in O(n^2)"
+    ]
+   },
+   {
+    "title": "Who is last",
+    "detail": "Choose which item is handled last in the range; then the two sides become independent.",
+    "points": [
+     "Contrast with choosing first",
+     "Add sentinels at the ends",
+     "Balloon-like removals"
+    ]
+   },
+   {
+    "title": "Loop order",
+    "detail": "Loop length from small to large, then every start i, so both parts are ready.",
+    "points": [
+     "j = i + len - 1",
+     "Looping i downward and j upward also works",
+     "Draw the diagonal fill"
+    ]
+   },
+   {
+    "title": "Two-player games",
+    "detail": "Store the best score difference for the player to move: `dp[i][j] = max(a[i] - dp[i+1][j], a[j] - dp[i][j-1])`. It is `O(n^2)`.",
+    "points": [
+     "Both play optimally",
+     "Positive means first player wins",
+     "Greedy end picking can fail"
+    ]
+   },
+   {
+    "title": "Step-by-step visual walk",
+    "detail": "Fill the upper triangle of a four-matrix table by diagonals.",
+    "points": [
+     "Show each k tried",
+     "Record the chosen k",
+     "Show bracketing"
+    ]
+   },
+   {
+    "title": "Interviews and contests",
+    "detail": "Small n and adjacent merging hint at interval DP. State what the last action is.",
+    "points": [
+     "Check n^3 budget",
+     "Define ends",
+     "Overflow"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Cheapest order to join logs",
+    "idea": "Input lengths of adjacent logs and merge neighbours. It shows split points and segment sums."
+   },
+   {
+    "title": "Cut a slogan into mirror words",
+    "idea": "Input a string and count minimum cuts. It shows a palindrome table with a cut DP."
+   },
+   {
+    "title": "Two children taking end sweets",
+    "idea": "Input a row of values and compute the winning margin. It shows the difference state."
+   }
+  ],
+  "mistakes": [
+   "Looping i and j in an order where subranges are missing",
+   "Choosing the first action when parts stay linked; choose the last",
+   "Using the wrong dimension indexes in the cost term",
+   "Recomputing segment sums in an inner loop; use prefix sums"
+  ],
+  "cpp": "Use `vector<vector<long long>>`, filling by length.",
+  "java": "Use `long[][]` and fill with `Long.MAX_VALUE` before taking minimums.",
+  "quiz": [
+   "Fill a short matrix chain table",
+   "Explain the split index",
+   "Choose the last operation in a removal task",
+   "Give a valid loop order",
+   "Compute a game margin",
+   "State the complexity"
+  ],
+  "summary": [
+   "State is a segment",
+   "Try every split or last item",
+   "Loop by length",
+   "Games store score difference"
+  ]
+ },
+ "dp-on-trees-intro": {
+  "title": "DP on trees: answers from subtrees",
+  "about": "A tree has no cycles, so each node can combine its children's answers. You will choose nodes, measure subtrees and take a first look at changing the root.",
+  "minutes": 10,
+  "outcomes": [
+   "Find the maximum independent set on a tree",
+   "Compute subtree sizes and sums",
+   "Get the diameter by DP",
+   "Explain the idea of rerooting"
+  ],
+  "sections": [
+   {
+    "title": "Why it matters",
+    "detail": "Hierarchies need choices that respect parent and child links.",
+    "points": [
+     "Postorder is the order",
+     "O(n) solutions",
+     "Builds on tree recursion"
+    ]
+   },
+   {
+    "title": "Subtree state",
+    "detail": "Define what a node reports about its own subtree, often with a flag such as taken or not taken.",
+    "points": [
+     "Combine children one by one",
+     "Leaf is the base",
+     "Skip the parent edge"
+    ]
+   },
+   {
+    "title": "Independent set",
+    "detail": "`take[u] = val[u] + sum skip[child]` and `skip[u] = sum max(take[child], skip[child])`.",
+    "points": [
+     "No two adjacent nodes",
+     "Answer is max at the root",
+     "O(n)"
+    ]
+   },
+   {
+    "title": "Diameter",
+    "detail": "Keep the two longest child depths at each node; their sum is the longest path through it.",
+    "points": [
+     "Return only the longest",
+     "Global best",
+     "Edge weights allowed if non-negative"
+    ]
+   },
+   {
+    "title": "Rerooting idea",
+    "detail": "Compute answers for one root, then move the root across an edge and adjust: for distance sums, `ans[child] = ans[u] + n - 2*size[child]`.",
+    "points": [
+     "Two passes",
+     "O(n) for all roots",
+     "Edge lengths of one"
+    ]
+   },
+   {
+    "title": "Step-by-step visual walk",
+    "detail": "Annotate a tree with take and skip pairs from leaves to root.",
+    "points": [
+     "Seven nodes",
+     "Show the chosen set",
+     "Show one reroot step"
+    ]
+   },
+   {
+    "title": "Interviews and contests",
+    "detail": "Write the pair returned per node and test on a chain and a star.",
+    "points": [
+     "Recursion depth",
+     "64-bit sums",
+     "Iterative order"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Guest list without bosses and staff together",
+    "idea": "Input a hierarchy with fun values. It shows take and skip."
+   },
+   {
+    "title": "Longest pipe run",
+    "idea": "Input a tree and find its diameter. It shows two best depths."
+   },
+   {
+    "title": "Best depot location",
+    "idea": "Input a road tree and find the node with the least total distance. It shows rerooting."
+   }
+  ],
+  "mistakes": [
+   "Revisiting the parent and looping forever",
+   "Using greedy level selection for independent set",
+   "Forgetting to add skip values when a node is taken",
+   "Ignoring stack depth on long chains"
+  ],
+  "cpp": "Return a `pair<long long,long long>` from the DFS.",
+  "java": "Return a small `long[]` or fill two arrays; use an iterative order for large `n`.",
+  "quiz": [
+   "Compute take and skip for a small tree",
+   "Give the leaf base case",
+   "Find the diameter from child depths",
+   "Compute subtree sizes",
+   "Apply the reroot formula once",
+   "State the complexity"
+  ],
+  "summary": [
+   "Children first, then parent",
+   "Take forbids taking children",
+   "Diameter is the two longest depths",
+   "Rerooting reuses one full solve"
+  ]
+ },
+ "dp-bitmask-intro": {
+  "title": "Bitmask DP: states made of subsets",
+  "about": "When there are only about twenty items, a number's bits can record which are used. This solves routing and assignment tasks exactly.",
+  "minutes": 10,
+  "outcomes": [
+   "Use a mask as the set of used items",
+   "Write the visit-every-city DP",
+   "Solve assignment in O(2^n * n)",
+   "Estimate memory for the table"
+  ],
+  "sections": [
+   {
+    "title": "Why it matters",
+    "detail": "Trying all orders is n factorial; grouping by set cuts this down.",
+    "points": [
+     "Small n signal",
+     "Order forgotten except what matters",
+     "Exponential still"
+    ]
+   },
+   {
+    "title": "Mask as subset",
+    "detail": "Bit i on means item i is used; test with `mask >> i & 1`, add with `mask|(1<<i)`, remove with XOR.",
+    "points": [
+     "Full mask is `(1<<n)-1`",
+     "Count bits",
+     "Adding a bit gives a larger number, so loop masks upward"
+    ]
+   },
+   {
+    "title": "Travelling over all cities",
+    "detail": "`dp[mask][last]` is the cheapest path visiting `mask` and ending at `last`; extend to unvisited cities. Time `O(2^n * n^2)`, memory `O(2^n * n)`.",
+    "points": [
+     "Start state has one city",
+     "Add return edge for a tour",
+     "Unreachable is infinity"
+    ]
+   },
+   {
+    "title": "Assignment",
+    "detail": "The person index is the number of bits in the mask, so `dp[mask]` alone suffices: try each free job for that person.",
+    "points": [
+     "O(2^n * n) time",
+     "O(2^n) memory",
+     "Cost matrix"
+    ]
+   },
+   {
+    "title": "Memory count",
+    "detail": "`2^20 * 20` is about 21 million entries: about 84 MB with 4-byte ints and 168 MB with 8-byte values.",
+    "points": [
+     "Check the limit",
+     "Choose the type",
+     "Java array overhead"
+    ]
+   },
+   {
+    "title": "Step-by-step visual walk",
+    "detail": "Show masks in binary for three cities and the transitions between them.",
+    "points": [
+     "Table rows per mask",
+     "Highlight popcount layers",
+     "Rebuild with parents"
+    ]
+   },
+   {
+    "title": "How to recognise it in contests",
+    "detail": "n of about 15 to 20 with every item used once is the signal.",
+    "points": [
+     "Read constraints",
+     "Compare with backtracking",
+     "What else must be in the state"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Delivery round of a few shops",
+    "idea": "Input distances among a few places and find the shortest tour. It shows mask and last."
+   },
+   {
+    "title": "Assign chores to children",
+    "idea": "Input a cost table and match one to one. It shows popcount as index."
+   },
+   {
+    "title": "Smallest team covering all skills",
+    "idea": "Input each person's skill bits and find the fewest people. It shows OR transitions."
+   }
+  ],
+  "mistakes": [
+   "Shifting `1` in 32-bit when n exceeds 30; use 64-bit",
+   "Missing parentheses around bit tests",
+   "Ignoring memory limits",
+   "Allowing a city twice by not checking its bit"
+  ],
+  "cpp": "Use `__builtin_popcount` and put parentheses around `mask & (1<<i)`.",
+  "java": "Use `Integer.bitCount` and flat arrays to reduce overhead.",
+  "quiz": [
+   "Read a mask as a set",
+   "Write the travelling transition",
+   "Explain the popcount index in assignment",
+   "Compare both time costs",
+   "Estimate memory",
+   "Recognise the constraint signal"
+  ],
+  "summary": [
+   "Mask records used items",
+   "Travelling: `O(2^n n^2)`",
+   "Assignment: `O(2^n n)`",
+   "Check memory first"
+  ]
+ },
+ "dp-counting-and-dags": {
+  "title": "Counting DP and DP on acyclic graphs",
+  "about": "Counting needs each object counted exactly once. You will count paths on acyclic graphs, avoid double counting and speed up transitions.",
+  "minutes": 10,
+  "outcomes": [
+   "Find longest, shortest and number of paths in a DAG",
+   "Fix an order to avoid counting twice",
+   "Split cases by the first step",
+   "Use prefix sums to speed transitions"
+  ],
+  "sections": [
+   {
+    "title": "Why it matters",
+    "detail": "Many counting problems are path counting in a hidden graph.",
+    "points": [
+     "States as nodes",
+     "Transitions as edges",
+     "Modulus"
+    ]
+   },
+   {
+    "title": "Topological order is DP order",
+    "detail": "Process nodes so all incoming values are final; longest, shortest and counting are each `O(V+E)`.",
+    "points": [
+     "Negative weights are fine on a DAG",
+     "Memoized DFS is the same",
+     "A cycle breaks it"
+    ]
+   },
+   {
+    "title": "Counting paths",
+    "detail": "`ways[v]` is the sum of `ways[u]` over edges into v, taken modulo M, with `ways[source] = 1`.",
+    "points": [
+     "Parallel edges count separately",
+     "Unreachable gives 0",
+     "Count only shortest paths with a second array"
+    ]
+   },
+   {
+    "title": "Avoid double counting",
+    "detail": "If order should not matter, fix one, such as processing item types in turn. Each selection then has one build sequence.",
+    "points": [
+     "Combinations versus sequences",
+     "Disjoint cases",
+     "Check by brute force on small input"
+    ]
+   },
+   {
+    "title": "Prefix sums for transitions",
+    "detail": "If `dp[i]` sums a range of earlier values, keep running prefix sums so each step is `O(1)`.",
+    "points": [
+     "Window of size k",
+     "Add M before mod after subtraction",
+     "O(nk) to O(n)"
+    ]
+   },
+   {
+    "title": "Counting partitions",
+    "detail": "Count ways to write n as parts by looping allowed part sizes outside and totals inside, `O(n^2)`.",
+    "points": [
+     "Part limit variants",
+     "Compositions differ",
+     "`ways[0] = 1`"
+    ]
+   },
+   {
+    "title": "Step-by-step visual walk",
+    "detail": "Show a small DAG with counts filled in topological order.",
+    "points": [
+     "Show a naive double count",
+     "Show the prefix array",
+     "Show modulo"
+    ]
+   },
+   {
+    "title": "Interviews and contests",
+    "detail": "Say what one counted object is, then prove cases do not overlap and cover all.",
+    "points": [
+     "Define equality of answers",
+     "Test tiny cases",
+     "Modulus after every operation"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Routes through a campus with one-way paths",
+    "idea": "Input a DAG and count routes to the library. It shows order and modulo."
+   },
+   {
+    "title": "Unordered snack combos",
+    "idea": "Input prices and a total and count selections. It shows fixing item order."
+   },
+   {
+    "title": "Dice with many faces",
+    "idea": "Input total and faces and count roll sequences. It shows prefix sums."
+   }
+  ],
+  "mistakes": [
+   "Counting permutations when selections are asked",
+   "Negative remainders after prefix subtraction; add M",
+   "Running DP on a graph with cycles",
+   "Taking modulo of a maximum or minimum value"
+  ],
+  "cpp": "Use `long long` and reduce with `% MOD` after each add or multiply.",
+  "java": "Use `long` for products before `% MOD`; `Math.floorMod` handles negatives.",
+  "quiz": [
+   "Count paths in a small DAG",
+   "Explain why topological order works",
+   "Spot double counting",
+   "Apply the first-step method",
+   "Rewrite a range sum with prefixes",
+   "Count partitions of a small number"
+  ],
+  "summary": [
+   "Topological order equals DP order",
+   "Count each object once",
+   "Prefix sums make range transitions `O(1)`",
+   "Keep values reduced by the modulus"
+  ]
+ },
+ "dp-pattern-recognition": {
+  "title": "Which DP is it? Practice without labels",
+  "about": "This set mixes DP problems with no topic tag, rated about 1300 to 1800. You will practise finding the state and managing contest time.",
+  "minutes": 10,
+  "outcomes": [
+   "Identify the DP type without a label",
+   "Order problems and budget time",
+   "Upsolve within 24 hours and log mistakes",
+   "Avoid this stage's common traps"
+  ],
+  "sections": [
+   {
+    "title": "Goal of the set",
+    "detail": "Prove you can derive a state on your own.",
+    "points": [
+     "Rating band",
+     "Success measure",
+     "Records"
+    ]
+   },
+   {
+    "title": "Why topics are hidden",
+    "detail": "Recognition is the hardest part and only improves without hints.",
+    "points": [
+     "Constraints as clues",
+     "Brute recursion first",
+     "Do not trust titles"
+    ]
+   },
+   {
+    "title": "Order and time plan",
+    "detail": "Read all, start with the clearest, take one hint after a set time and read the editorial last.",
+    "points": [
+     "Time box",
+     "Partial ideas",
+     "Move on rules"
+    ]
+   },
+   {
+    "title": "Clue map",
+    "detail": "Best or count over choices suggests DP; capacity, two strings, ranges, trees and small n point to families.",
+    "points": [
+     "Greedy counterexamples",
+     "Limits and complexity",
+     "Order matters or not"
+    ]
+   },
+   {
+    "title": "Four questions for a state",
+    "detail": "Ask what changes, what is wanted, what choices exist and what the base case is.",
+    "points": [
+     "Answer in one line each",
+     "Count states",
+     "Remove unused parameters"
+    ]
+   },
+   {
+    "title": "Map of families",
+    "detail": "1D, grid, knapsack, strings, LIS, interval, tree, mask and counting each have a usual state and cost.",
+    "points": [
+     "One line per family",
+     "Typical limits",
+     "Loop order notes"
+    ]
+   },
+   {
+    "title": "Upsolve and mistake diary",
+    "detail": "Solve misses within a day and write the clue you missed.",
+    "points": [
+     "Rewrite from blank",
+     "Group errors",
+     "Review weekly"
+    ]
+   },
+   {
+    "title": "Questions and answers",
+    "detail": "How to move from brute force to DP and how to explain it.",
+    "points": [
+     "Say the repeated work",
+     "Complexity",
+     "What to do when stuck"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Hidden knapsack",
+    "idea": "Input study topics with hours and marks. It shows the four questions."
+   },
+   {
+    "title": "Hidden interval",
+    "idea": "Input a row of tiles merged with a cost. It shows the range state."
+   },
+   {
+    "title": "Hidden tree choice",
+    "idea": "Input a hierarchy where neighbours cannot both be chosen. It shows the take or skip pair."
+   }
+  ],
+  "mistakes": [
+   "Choosing a state that misses something the future needs",
+   "Too many dimensions for the limits",
+   "Trusting a greedy idea without a counterexample search",
+   "Forgetting modulo or 64-bit values",
+   "Not resetting tables between tests"
+  ],
+  "cpp": "Size tables from the constraints and reset them per test.",
+  "java": "Prefer arrays to maps for memo and watch heap size.",
+  "quiz": [
+   "Name the DP family from a statement",
+   "Identify the changing values",
+   "Check whether a state is complete",
+   "Estimate complexity against limits",
+   "Choose an order for solving a set"
+  ],
+  "summary": [
+   "Four questions: change, need, choices, base",
+   "Limits point to the family",
+   "Brute recursion first",
+   "Upsolve within 24 hours"
+  ]
+ }
+}

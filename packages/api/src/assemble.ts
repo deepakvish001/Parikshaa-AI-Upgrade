@@ -528,7 +528,7 @@ export function assemble(o: AssembleOptions): {
     // ---- TP1 L7 ----
     // ---- end L7 ----
     prepCampus,
-    prepPlus: { plus: prepPlus, tutor: new Sahayak({ client: o.client, ...(o.tutorModel === undefined ? {} : { model: o.tutorModel }), ...(o.tutorSoon === undefined ? {} : { soon: o.tutorSoon }), practice: practiceStore, prep: prepStore, plus: prepPlus, lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked, runningPaper: (site, learner) => learnLanes.aptitude.runningPaper(site, learner) }) },
+    prepPlus: { plus: prepPlus, tutor: new Sahayak({ client: o.client, ...(o.tutorModel === undefined ? {} : { model: o.tutorModel }), ...(o.tutorSoon === undefined ? {} : { soon: o.tutorSoon }), practice: practiceStore, prep: prepStore, plus: prepPlus, lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked, runningPaper: (site, learner) => learnLanes.runningPaper(site, learner) }) },
     contests,
     ...o.server,
   });

@@ -1282,7 +1282,7 @@ Module ke naam ke saath bracket me uska band (chapters ke `cf_rating` se nikla).
 
 **Checkpoint S12:** Final: (1) 3 rated contests me 2000+ performance (learner ka apna account); (2) 3 poore ICPC team mocks (5 ghante, 10-12 sawaal, ek computer), 2 me medal-zone ke barabar (7+/12); (3) 25-page team notebook taiyaar, snippet → chapter nakshe ke saath, har snippet tested; (4) solo 2200-band set: 5 sawaal, 3 ghante, 3+. Pool: 41 + 21 (rolling reserve).
 
-### S13. CP 4: Candidate Master se Master (CF 2200-2500) (tay, abhi JSON me nahi)
+### S13. CP 4: Candidate Master se Master (CF 2200-2500)
 
 Owner (25 Dec 2026): plan me jodo, banana baad me. **Kyun:** S11-S12 ka sabse upar ka rating 2,400 hai aur L4 ke sirf 26 sawaal
 hain; 2200-2500 ke liye volume chahiye. **Kitna:** ~300 sawaal, L3 ~120 aur L4 ~180, CF 2200-2600. **Kram:** S12 ke baad;

@@ -8,6 +8,13 @@
  *   node scripts/content-compact.mjs build <file.txt | folder>...   [--out <content/launch folder>] [--no-sample-run]
  *   node scripts/content-compact.mjs card <chapter>                 the chapter's card, cut to what a problem needs
  *   node scripts/content-compact.mjs manifest <S6|S7|S8|...>        content/launch/<stage>/manifest.json, once
+ *   node scripts/content-compact.mjs slots <folder>                 docs/content/curriculum/slots/<pool>-<from>-<to>.json:
+ *                                                                   which problem of the folder is at which slot
+ *   node scripts/content-compact.mjs checkpoints <stage> [folder]   the stage's timed tests and contests into its
+ *                                                                   manifest, from the files of `slots` (or a folder)
+ *
+ * The problems of a stage's timed tests have the card `checkpoints-s0` ... `checkpoints-s8` (checkpoints.json in the
+ * curriculum's folder): they are reserved, so they are in no chapter and never in Practice.
  *
  * The file's format: docs/content/COMPACT-PROBLEM.md. A source lives in content/incoming/compact/<stage>/<chapter>/
  * and its item goes to content/launch/<stage>/<chapter>/problems/<slug>/. The Python reference is run here on the two
@@ -20,6 +27,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CARDS = join(ROOT, "docs", "content", "briefs", "CHAPTER-CARDS-S6-S12.md");
+const SLOTS = join(ROOT, "docs", "content", "curriculum", "slots");
 const DIFFICULTY = { L0: "easy", L1: "easy", L2: "medium", L3: "hard", L4: "hard" };
 const LANGS = ["c", "cpp", "java", "python", "javascript"];
 const SHORT = { py: "python", cpp: "cpp", java: "java", c: "c", js: "javascript" };
@@ -260,11 +268,13 @@ const list = (text) => (text ?? "").split(",").map((x) => x.trim()).filter(Boole
 const number = (text, where) => (/^-?\d+$/.test(text) ? Number(text) : /^-?\d+(\.\d+)?e\d+$/i.test(text) ? Number(text) : bad(`${where}: ${text} is not a number (write 100000 or 1e5)`));
 
 const EDITORIAL = {
-  en: { h: ["Problem", "Understand The Problem", "Coming Up With The Solution", "Writing The Solution", "Testing / Reflection"], why: "**Why this example?**", write: (fn) => (/^[A-Z]/.test(fn) ? `Make one \`${fn}\`, run the operations of the input on it in order, and print each answer.` : `Read the input, call \`${fn}\`, and print what it returns.`), cost: (t, s) => `The time complexity is ${t} and the extra space is ${s}.`, slow: "Common mistake:" },
-  hg: { h: ["Samasya", "Samasya samjho", "Hal tak pahuncho", "Code likho", "Jaancho aur seekho"], why: "**Kyun ye example?**", write: (fn) => (/^[A-Z]/.test(fn) ? `Ek \`${fn}\` banao, input ke operations kram se us par chalao, aur har jawab print karo.` : `Input padho, \`${fn}\` ko call karo, aur jo wo lautaye use print karo.`), cost: (t, s) => `Time complexity ${t} hai aur extra space ${s} hai.`, slow: "Aam galti:" },
+  en: { h: ["Problem", "Understand The Problem", "Coming Up With The Solution", "Writing The Solution", "Testing / Reflection"], why: "**Why this example?**", write: (fn) => (/^[A-Z]/.test(fn) ? `Make one \`${fn}\`, run the operations of the input on it in order, and print each answer.` : `Read the input, call \`${fn}\`, and print what it returns.`), cost: (t, s) => `The time complexity is ${t} and the extra space is ${s}.`, slow: "Common mistake:", read: "The input is already read for you. Write the rest in place of the comment.", unread: "Read the input, work out the answer, and print it." },
+  hg: { h: ["Samasya", "Samasya samjho", "Hal tak pahuncho", "Code likho", "Jaancho aur seekho"], why: "**Kyun ye example?**", write: (fn) => (/^[A-Z]/.test(fn) ? `Ek \`${fn}\` banao, input ke operations kram se us par chalao, aur har jawab print karo.` : `Input padho, \`${fn}\` ko call karo, aur jo wo lautaye use print karo.`), cost: (t, s) => `Time complexity ${t} hai aur extra space ${s} hai.`, slow: "Aam galti:", read: "Input pehle se padha hua hai. Baaki program comment ki jagah likho.", unread: "Input padho, jawab nikalo, aur print karo." },
 };
 
-function editorial(lang, e, { fn, sample, cost, visual }) {
+function editorial(lang, e, { fn, starter, sample, cost, visual }) {
+  // A program with no function of its own (stage S0 and the like): there is nothing to call.
+  const plain = fn === "main" || fn === "print" ? (/\binput\(|sys\.stdin/.test(starter) ? "read" : "unread") : null;
   const w = EDITORIAL[lang];
   const need = (k) => e[k] ?? bad(`editorial.${lang}: no "${k}:"`);
   const inn = lines(sample.input);
@@ -305,7 +315,7 @@ ${need("optimal")}
 
 ## ${w.h[3]}
 
-${w.write(fn)}
+${(plain === null ? w.write(fn) : w[plain])}
 
 [[code-tabs]]
 
@@ -344,11 +354,104 @@ export function card(chapter, text = readFileSync(CARDS, "utf8")) {
   const body = /```text\n([\s\S]*?)\n```/.exec(text.slice(at))[1];
   const field = (name) => new RegExp(`^${name}[^:]*: ?(.*)$`, "m").exec(body)?.[1] ?? null;
   const problems = Number(/^(\d+)/.exec(field("problems") ?? "0")?.[1] ?? 0);
-  return { chapter, body, stage: /· (S\d+) ·/.exec(body)[1], module: field("placement.module"), base: Number(/(\d+)/.exec(field("position base") ?? "0")[1]), problems };
+  const stage = /· (S\d+) ·/.exec(body)[1];
+  return { chapter, body, stage, hard: isHard(stage), module: field("placement.module"), base: Number(/(\d+)/.exec(field("position base") ?? "0")[1]), problems };
+}
+
+const readCurriculum = (name) => JSON.parse(readFileSync(join(ROOT, "docs", "content", "curriculum", name), "utf8"));
+
+/**
+ * The place of a stage's reserved problems, `checkpoints-s6` (its timed tests) or `contests-s6` (its practice contests):
+ * its slots, the first set's of every test and then the retakes'.
+ */
+export function pool(name, data = readCurriculum("checkpoints.json")) {
+  const [, kind, id] = /^(checkpoints|contests)-(s\d+)$/.exec(name) ?? [];
+  if (kind === undefined) return null;
+  const stage = id.toUpperCase();
+  const tests = (kind === "contests" ? data.contests : data.stages)[stage] ?? bad(`no ${kind} for ${stage} in checkpoints.json`);
+  const setsOf = (test) => test.sets ?? data.sets;
+  const most = Math.max(...tests.map(setsOf));
+  const slots = Array.from({ length: most }, (_, set) => tests.filter((test) => set < setsOf(test)).flatMap((test) => test.slots.map((slot) => ({ ...slot, set, test: test.id })))).flat();
+  return { chapter: kind, name, kind, stage, reserved: true, hard: kind === "contests" || isHard(stage), tests, slots, sets: Object.fromEntries(tests.map((t) => [t.id, setsOf(t)])) };
+}
+
+/** From S9 on (and in every contest) a problem's tests are held to HARD. */
+const isHard = (stage) => Number(stage.slice(1)) >= 9;
+
+/** What HARD asks of an item: tests in all, tests of a group, and wrong solutions that the tests must catch. */
+export const HARD = {
+  L0: { total: 25, random_small: 12, random_large: 3, anti: 2, wrong: 2 },
+  L1: { total: 30, random_small: 14, random_large: 3, anti: 3, wrong: 3 },
+  L2: { total: 40, random_small: 18, random_large: 5, anti: 5, wrong: 3 },
+  L3: { total: 50, random_small: 22, random_large: 6, anti: 6, wrong: 4 },
+  L4: { total: 60, random_small: 26, random_large: 6, anti: 8, wrong: 4 },
+};
+
+/** What is missing for HARD, as one line, or null. */
+export function tooEasy(level, plan, solutions) {
+  const want = HARD[level];
+  const count = (name) => plan.filter((g) => name === undefined || g.group === name).reduce((n, g) => n + (g.tests ?? g.args).length, 0);
+  const wrong = solutions.filter((x) => x.role === "wrong");
+  const short = ["random_small", "random_large", "anti"].filter((g) => count(g) < want[g]).map((g) => `${g} ${count(g)} of ${want[g]}`);
+  if (count() < want.total) short.push(`${count()} tests of ${want.total}`);
+  if (wrong.length < want.wrong) short.push(`${wrong.length} wrong solutions of ${want.wrong}`);
+  if (level !== "L0" && level !== "L1" && !wrong.some((x) => x.expect === "TLE")) short.push("no wrong solution that is too slow (TLE)");
+  return short.length === 0 ? null : short.join(", ");
+}
+
+/** Every chapter's stage. */
+const stageOf = (chapter) => readCurriculum("dsa-cp.json").levels.find((l) => l.modules.some((m) => m.chapters.some((c) => c.slug === chapter)))?.id ?? bad(`chapters: no chapter ${chapter} in the curriculum`);
+
+/**
+ * `related: auto` with `chapters: a, b`: up to 4 practice problems of those chapters, the nearest in level first; of a
+ * chapter with no problems yet, the ones its card names.
+ */
+export function relatedOf(chapters, level) {
+  const near = (l) => Math.abs(Number(l.slice(1)) - Number(level.slice(1)));
+  const each = chapters.map((chapter) => {
+    const dir = join(ROOT, "content", "launch", stageOf(chapter), chapter, "problems");
+    if (!existsSync(dir)) return [...card(chapter).body.matchAll(/^- ([a-z0-9-]+) \(S\d+, L\d\)/gm)].map((m) => m[1]);
+    return readdirSync(dir)
+      .sort()
+      .map((slug) => ({ slug, level: JSON.parse(readFileSync(join(dir, slug, "item.json"), "utf8")).level }))
+      .sort((a, b) => near(a.level) - near(b.level))
+      .map((x) => x.slug);
+  });
+  const out = [];
+  for (let i = 0; i < 4 && out.length < 4; i++) for (const slugs of each) if (slugs[i] !== undefined && !out.includes(slugs[i]) && out.length < 4) out.push(slugs[i]);
+  return out.length >= 2 ? out : bad(`chapters: ${chapters.join(", ")} give ${out.length} problems for "related", need 2`);
+}
+
+/** What a writer of a stage's reserved problems needs: each slot, and what the stage teaches with problems to name in `related`. */
+export function poolCard(name) {
+  const p = pool(name);
+  const level = readCurriculum("dsa-cp.json").levels.find((l) => l.id === p.stage);
+  const taught = level.modules.flatMap((m) =>
+    m.chapters.map((c) => {
+      const dir = join(ROOT, "content", "launch", p.stage, c.slug, "problems");
+      const slugs = existsSync(dir) ? readdirSync(dir).sort() : [];
+      return `  ${c.slug}${slugs.length > 0 ? `: ${slugs.slice(0, 6).join(", ")}` : ` (${c.title})`}`;
+    }),
+  );
+  const rows = p.slots.map((s, i) => {
+    const t = p.tests.find((x) => x.id === s.test);
+    return `  n ${i + 1}: ${s.level}, rating ${s.rating} · ${t.title}${s.set > 0 ? " (retake)" : ""} · ${s.note}`;
+  });
+  return [`RESERVED PROBLEMS of stage ${p.stage}: ${p.slots.length}, for its ${p.kind === "contests" ? "practice contests" : "timed tests"}. Never seen before.`, "slots:", ...rows, "chapters of the stage (for `chapters:` and `related:`):", ...taught].join("\n");
+}
+
+/** The stage's tests as its manifest keeps them; `slugs` has the slug at each slot's number. */
+export function checkpointsOf(name, slugs) {
+  const p = pool(name);
+  const missing = p.slots.map((_, i) => i + 1).filter((n) => !slugs.has(n));
+  if (missing.length > 0) bad(`${name}: no problem at n ${missing.join(", ")}`);
+  const sets = (id) => Array.from({ length: p.sets[id] }, (_, set) => p.slots.flatMap((s, i) => (s.test === id && s.set === set ? [slugs.get(i + 1)] : [])));
+  return p.tests.map((t) => ({ id: t.id, ...(p.kind === "contests" ? { kind: "contest" } : {}), title: t.title, title_hg: t.title_hg, minutes: t.minutes, pass_percent: t.pass_percent, sets: sets(t.id) }));
 }
 
 /** What a writer of problems needs of the card: no lesson, no quiz, no folders. */
 export function shortCard(chapter) {
+  if (pool(chapter) !== null) return poolCard(chapter);
   const c = card(chapter);
   const drop = /^(lesson\b|lesson:|lesson sections|\s*\d+\. |previous stage|languages:|folder:|author:|CHAPTER CARD|starters)/;
   return c.body
@@ -431,7 +534,7 @@ export function make(text, place, { runSamples = true } = {}) {
     if (found.length === 0 && !optional) bad(`no "=== ${name}" part`);
     return found[0]?.body ?? null;
   };
-  const known = new Set(["meta", "statement.en", "statement.hg", "input.en", "input.hg", "output.en", "output.hg", "constraints", "constraints.hg", "vars", "rules.en", "rules.hg", "hints.en", "hints.hg", "brute", "optimal", "card.en", "card.hg", "editorial.en", "editorial.hg", "py", "cpp", "java", "c", "js", "wrong", "gen", "valid", "dry", "sample", "tests", "args"]);
+  const known = new Set(["meta", "statement.en", "statement.hg", "input.en", "input.hg", "output.en", "output.hg", "constraints", "constraints.hg", "vars", "rules.en", "rules.hg", "hints.en", "hints.hg", "brute", "optimal", "card.en", "card.hg", "editorial.en", "editorial.hg", "py", "cpp", "java", "c", "js", "wrong", "gen", "valid", "checker", "dry", "sample", "tests", "args"]);
   for (const p of parts) if (!known.has(p.name)) bad(`"=== ${p.name}" is not a part of the format`);
 
   const meta = keyed(one("meta"), "meta");
@@ -439,6 +542,10 @@ export function make(text, place, { runSamples = true } = {}) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(meta.slug)) bad(`meta: slug ${meta.slug}`);
   if (DIFFICULTY[meta.level] === undefined) bad(`meta: level ${meta.level}`);
   const n = number(meta.n, "meta n");
+  if (place.reserved) {
+    const slot = place.slots[n - 1] ?? bad(`meta: n ${meta.n} is not a slot (1 to ${place.slots.length})`);
+    if (slot.level !== meta.level) bad(`meta: slot ${n} asks for ${slot.level}, not ${meta.level}`);
+  }
   const files = {};
   const solutions = [];
   const programs = {};
@@ -519,12 +626,23 @@ export function make(text, place, { runSamples = true } = {}) {
     if (!c.front || !c.back) bad(`card.${lang}: needs "front:" and "back:"`);
     return { front: c.front, back: c.back };
   };
+  if (place.hard) {
+    const missing = tooEasy(meta.level, plan, solutions);
+    if (missing !== null) bad(`the tests are too few or too easy for ${meta.level} here (COMPACT-PROBLEM.md, "Hard tests"): ${missing}`);
+  }
+  const judge = one("checker", true);
+  if (judge !== null) {
+    if (meta.checker) bad('meta: "checker:" and a "=== checker" part: keep one');
+    files["checker.py"] = block(judge);
+  }
+  const chapters = list(meta.chapters);
+  const related = meta.related === "auto" ? relatedOf(chapters.length > 0 ? chapters : bad('meta: "related: auto" needs "chapters:"'), meta.level) : list(meta.related);
   const visual = dryRun(one("dry"), `${meta.slug.slice(0, 30).replace(/-+$/, "")}-run`);
   const cost = { time: optimal.time, space: optimal.space };
   files["statement.md"] = block(one("statement.en"));
   files["statement.hg.md"] = block(one("statement.hg"));
-  files["editorial.md"] = editorial("en", keyed(one("editorial.en"), "editorial.en"), { fn: meta.fn, sample: samples[0], cost, visual: visual.id });
-  files["editorial.hg.md"] = editorial("hg", keyed(one("editorial.hg"), "editorial.hg"), { fn: meta.fn, sample: samples[0], cost, visual: visual.id });
+  files["editorial.md"] = editorial("en", keyed(one("editorial.en"), "editorial.en"), { fn: meta.fn, starter: files["starters/starter.py"], sample: samples[0], cost, visual: visual.id });
+  files["editorial.hg.md"] = editorial("hg", keyed(one("editorial.hg"), "editorial.hg"), { fn: meta.fn, starter: files["starters/starter.py"], sample: samples[0], cost, visual: visual.id });
 
   const times = Object.fromEntries(LANGS.map((l) => [l, Math.min(10_000, Math.round(LIMITS[l] * Number(meta.time ?? 1)))]));
   const constraints = one("constraints");
@@ -540,7 +658,7 @@ export function make(text, place, { runSamples = true } = {}) {
     ...(meta.rating ? { rating: number(meta.rating, "meta rating") } : {}),
     tags: { topics: list(meta.topics), patterns: list(meta.patterns), ...(meta.extra ? { extra: list(meta.extra) } : {}) },
     authoring: { author: "Parikshaa content team", generated_with: "ai+human", originality: meta.origin, review: { state: "self-checked" } },
-    placement: [{ track: "dsa-cp", module: place.module, position: place.base + n }],
+    ...(place.reserved ? { reserved: true } : { placement: [{ track: "dsa-cp", module: place.module, position: place.base + n }] }),
     statement: { $file: "statement.md" },
     input_format: one("input.en"),
     output_format: one("output.en"),
@@ -553,7 +671,7 @@ export function make(text, place, { runSamples = true } = {}) {
     generators: [{ name: "gen", lang: "python", src: { $file: "gen.py" } }],
     validator: { lang: "python", src: { $file: "validator.py" } },
     test_plan: plan,
-    checker: checkerOf(meta.checker),
+    checker: judge === null ? checkerOf(meta.checker) : { kind: "custom", source: { $file: "checker.py" } },
     limits: { time_ms: times, memory_mb: Number(meta.memory ?? 256) },
     hints: hints.en,
     approaches: [
@@ -564,7 +682,7 @@ export function make(text, place, { runSamples = true } = {}) {
     editorial_length: { form: "standard", target_words: TARGET_WORDS },
     visuals: [visual.en],
     revision_card: revision("en"),
-    related: list(meta.related),
+    related,
     translations: {
       "hi-Latn": {
         title: meta.title_hg,
@@ -586,7 +704,7 @@ export function make(text, place, { runSamples = true } = {}) {
     },
   };
   files["item.json"] = `${JSON.stringify(item, null, 2)}\n`;
-  return { slug: meta.slug, files };
+  return { slug: meta.slug, n, chapters, files };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -634,7 +752,47 @@ function main(argv) {
     }
     return void console.log(`wrote ${file}`);
   }
-  if (command !== "build") throw new CompactError("usage: content-compact.mjs build <file|folder>... | card <chapter> | manifest <stage>");
+  if (command === "slots") {
+    // One session's part of a pool: which slug is at which slot, for `checkpoints` once every part is there.
+    const folder = resolve(rest[0]);
+    const name = basename(folder);
+    if (pool(name) === null) bad(`${name}: the folder is named checkpoints-s9 or contests-s9`);
+    const metas = sources(folder).map((f) => keyed(parse(readFileSync(f, "utf8")).find((p) => p.name === "meta")?.body ?? bad(`${f}: no "=== meta" part`), "meta"));
+    const at = metas.map((m) => Number(m.n)).sort((x, y) => x - y);
+    if (new Set(at).size !== at.length) bad(`${name}: two problems have the same n`);
+    const file = join(SLOTS, `${name}-${at[0]}-${at.at(-1)}.json`);
+    mkdirSync(SLOTS, { recursive: true });
+    writeFileSync(file, `${JSON.stringify(Object.fromEntries(metas.sort((x, y) => x.n - y.n).map((m) => [m.n, { slug: m.slug, ...(m.chapters ? { chapters: list(m.chapters) } : {}) }])), null, 2)}\n`);
+    return void console.log(`${file}: ${at.length} slots`);
+  }
+  if (command === "checkpoints") {
+    const id = rest[0].toLowerCase();
+    // The stage's parts: a folder of sources, or every file `slots` wrote.
+    const given = rest[1] === undefined ? null : resolve(rest[1]);
+    const names = given === null ? ["checkpoints", "contests"].map((k) => `${k}-${id}`).filter((n) => existsSync(SLOTS) && readdirSync(SLOTS).some((f) => f.startsWith(`${n}-`))) : [`checkpoints-${id}`];
+    const tests = names.flatMap((name) => {
+      const slugs = new Map();
+      const put = (n, slug, where) => (slugs.has(n) ? bad(`${where}: n ${n} is ${slugs.get(n)} already`) : slugs.set(n, slug));
+      if (given === null) for (const f of readdirSync(SLOTS).filter((x) => x.startsWith(`${name}-`))) for (const [n, x] of Object.entries(JSON.parse(readFileSync(join(SLOTS, f), "utf8")))) put(Number(n), x.slug, f);
+      else
+        for (const f of sources(given)) {
+          const meta = keyed(parse(readFileSync(f, "utf8")).find((p) => p.name === "meta")?.body ?? bad(`${f}: no "=== meta" part`), "meta");
+          put(Number(meta.n), meta.slug, f);
+        }
+      return checkpointsOf(name, slugs);
+    });
+    const file = join(ROOT, "content", "launch", rest[0], "manifest.json");
+    const whole = JSON.parse(readFileSync(file, "utf8"));
+    const track = whole.manifest.tracks[0];
+    const hinglish = track.translations["hi-Latn"];
+    const ids = new Set(tests.map((t) => t.id));
+    const others = (old) => (old ?? []).filter((c) => !ids.has(c.id));
+    track.checkpoints = [...others(track.checkpoints), ...tests.map(({ title_hg: _, id: test, title, ...t }) => ({ id: test, title, after_module: track.modules.at(-1), ...t }))];
+    hinglish.checkpoints = [...others(hinglish.checkpoints), ...tests.map((t) => ({ id: t.id, title: t.title_hg }))];
+    writeFileSync(file, `${JSON.stringify(whole, null, 2)}\n`);
+    return void console.log(`${file}: ${tests.length} timed tests and contests`);
+  }
+  if (command !== "build") throw new CompactError("usage: content-compact.mjs build <file|folder>... | card <chapter> | manifest <stage> | slots <folder> | checkpoints <stage> [folder]");
   const outAt = rest.indexOf("--out");
   const out = outAt < 0 ? join(ROOT, "content", "launch") : resolve(rest[outAt + 1]);
   const paths = rest.filter((a, i) => !a.startsWith("--") && !(outAt >= 0 && i === outAt + 1));
@@ -642,7 +800,7 @@ function main(argv) {
   const built = [];
   for (const file of paths.flatMap((p) => sources(resolve(p)))) {
     try {
-      const place = card(basename(dirname(file)));
+      const place = pool(basename(dirname(file))) ?? card(basename(dirname(file)));
       const { slug, files } = make(readFileSync(file, "utf8"), place, { runSamples: !rest.includes("--no-sample-run") });
       const folder = join(out, place.stage, place.chapter, "problems", slug);
       rmSync(folder, { recursive: true, force: true });

@@ -123,7 +123,9 @@ describe("a learner's rows", () => {
 
   it("the download reads every older table that names a learner, or says why not", async () => {
     const tables = await sql.query<{ table_name: string }>(`SELECT c.table_name FROM information_schema.columns c JOIN pg_tables t ON t.tablename = c.table_name AND t.schemaname = 'public' WHERE c.table_schema = 'public' AND c.column_name = 'learner_id'`);
-    const known = new Set([...EXPORT_TABLES.map((t) => t.table), ...Object.keys(EXPORT_LEFT_OUT)]);
+    // The stage tests' two tables carry an older name, but are their lane's own part (learn-stage-tests-store.ts).
+    const parts = ["prep_checkpoint_attempts", "prep_checkpoint_submissions"];
+    const known = new Set([...EXPORT_TABLES.map((t) => t.table), ...Object.keys(EXPORT_LEFT_OUT), ...parts]);
     // The newer tables are their lanes' own (learner-data.ts); each lane tests its part.
     const older = tables.map((t) => t.table_name).filter((t) => /^(prep|practice|contest|integrity|learner)_/.test(t));
     expect(older.length).toBeGreaterThan(30);

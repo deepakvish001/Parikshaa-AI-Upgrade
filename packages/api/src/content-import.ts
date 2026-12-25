@@ -5,6 +5,7 @@ import { staffScope, type ContentNamespace, type GateMode, type GateProblem, typ
 import { BundleRefused, filesBundle, shownName, unsafeNameChar, type Bundle } from "./content-bundle.js";
 import { NOT_CHECKED } from "./content-gates.js";
 import { CONTENT_LANE_DEFAULTS, judgeSettingsFromEnv, wholeNumberSetting } from "./judge-queue.js";
+import type { StageTestsWritten } from "./content-stage-tests.js";
 import { GATES_REUSED, type ContentActor, type ContentUploads, type PublishResult } from "./content-uploads.js";
 
 /**
@@ -125,6 +126,8 @@ export interface StageReport {
   readonly problems: readonly string[];
   readonly items: readonly ImportedItem[];
   readonly published: number;
+  /** With `publish`, for a stage whose manifest declares timed tests: those in place now, and why each other one is left out. */
+  readonly stageTests?: StageTestsWritten;
 }
 
 export interface ImportReport {
@@ -249,7 +252,10 @@ async function publishStage(o: ImportOptions, d: UploadDetail): Promise<PublishR
     drafts.set(c.uploadId, [...(drafts.get(c.uploadId) ?? []), { namespace: i.namespace, slug: i.slug }]);
   }
   for (const [uploadId, keys] of drafts) add(await o.uploads.publish(o.actor, uploadId, keys));
-  return { published, refused };
+  // Last, from this stage's own manifest: every problem of its tests is live by now, also those an earlier run kept, and
+  // where nothing was left to publish.
+  const stageTests = await o.uploads.publishStageTests(o.actor.orgId, d.id);
+  return { published, refused, ...(stageTests === null ? {} : { stageTests }) };
 }
 
 /**
@@ -298,15 +304,18 @@ export async function importStages(o: ImportOptions): Promise<ImportReport> {
       stopped = name;
     }
     let refusals = new Map<string, string>();
+    let stageTests: StageTestsWritten | undefined;
     if (o.publish && d.state === "done") {
       const result = await publishStage(o, d);
       refusals = new Map(result.refused.map((r) => [keyOf(r), r.message]));
+      stageTests = result.stageTests;
       await o.audit?.("practice.content_published", d.id, {
         source: "repo",
         gates: o.gates,
         published: result.published.length,
         refused: result.refused.length,
         items: result.published.map((p) => `${p.namespace}:${p.slug}@${p.version}`).slice(0, 100),
+        ...(result.stageTests === undefined ? {} : { stageTests: result.stageTests.saved, stageTestsLeftOut: result.stageTests.warnings.length }),
       });
       d = await o.uploads.detail(o.actor.orgId, d.id);
     }
@@ -323,7 +332,7 @@ export async function importStages(o: ImportOptions): Promise<ImportReport> {
         refused: refusals.get(keyOf(i)) ?? null,
       }),
     );
-    stages.push({ folder: name, uploadId: d.id, bundleId: d.bundleId, problems, items, published: items.filter((i) => i.live).length });
+    stages.push({ folder: name, uploadId: d.id, bundleId: d.bundleId, problems, items, published: items.filter((i) => i.live).length, ...(stageTests === undefined ? {} : { stageTests }) });
   }
   const ok = stages.every((s) => s.problems.length === 0 && s.items.every((i) => (i.status === "passed" || i.status === "skipped") && i.refused === null));
   return { gates: o.gates, publish: o.publish, stages, ok };
@@ -488,6 +497,11 @@ export function formatReport(report: ImportReport): string {
       lines.push(`${word} ${i.type} ${i.slug} v${i.version}${note}${i.live ? ", live" : ""}`);
       for (const p of i.problems) lines.push(`  ${p.gate}: ${p.message}`);
       if (i.refused !== null) lines.push(`  publish refused: ${i.refused}`);
+    }
+    if (s.stageTests !== undefined) {
+      if (s.stageTests.saved.length > 0) lines.push(`stage tests in place: ${s.stageTests.saved.join(", ")}`);
+      if (s.stageTests.retired !== undefined) lines.push(`stage tests closed, as the manifest names them no more: ${s.stageTests.retired.join(", ")}`);
+      for (const w of s.stageTests.warnings) lines.push(`WARN ${w}`);
     }
     const count = (status: string) => s.items.filter((i) => i.status === status).length;
     const textOnly = s.items.filter((i) => i.textOnly).length;

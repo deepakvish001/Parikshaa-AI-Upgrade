@@ -140,6 +140,7 @@ export class ContestMcqService {
       if (item.problemId !== undefined) {
         const source = sources.get(item.problemId);
         if (source === undefined) throw new ContestError(404, "not_found", `${at}: no practice question ${item.problemId}`);
+        if (source.reserved === true) throw new ContestError(409, "reserved", `${at}: ${source.title} is reserved for a stage test: learners meet it only there`, { problemId: source.id });
         if (source.question.kind !== "mcq") throw new ContestError(422, "not_mcq", `${at}: ${source.title} is not a multiple-choice question`);
         if (contest.rated && source.published) {
           throw new ContestError(409, "problem_public", `${at}: ${source.title} is published on Learn: learners could have seen it. Use a private question, or make the contest unrated.`, { problemId: source.id });
@@ -186,7 +187,7 @@ export class ContestMcqService {
     const problems = await this.#o.practiceStore.problems(practiceStaff(actor.orgId), { kind: "mcq" });
     const asked = await this.#o.practiceStore.askedInSets(practiceStaff(actor.orgId), problems.map((p) => p.id));
     return problems
-      .filter((p) => p.question.kind === "mcq")
+      .filter((p) => p.question.kind === "mcq" && p.reserved !== true)
       // Asked in a set or a quiz: as good as published, for whether learners could have seen it.
       .map((p) => ({ id: p.id, slug: p.slug, title: p.title, published: p.published || asked.has(p.id), stem: p.question.stem.slice(0, 280), options: (p.question as McqQuestion).options.length, points: p.question.maxScore }))
       .sort((a, b) => Number(a.published) - Number(b.published));

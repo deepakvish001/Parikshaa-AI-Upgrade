@@ -1,3 +1,5 @@
+import { keepTest } from "./test-work.ts";
+
 /**
  * Where the IDE keeps its tabs on this device (LearnIde.tsx): under the learner's own id, so another learner on the same
  * computer never sees them; under none while signed out. Small and apart from the IDE, as signing out (data.tsx) needs it.
@@ -57,4 +59,6 @@ export function leaveDevice(site: string, learner: string | null): void {
   } catch {
     // No storage: nothing was kept.
   }
+  // Their stage test may still run, on the server: the next learner here is not told of it.
+  keepTest(site, null);
 }

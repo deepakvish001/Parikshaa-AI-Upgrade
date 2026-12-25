@@ -89,7 +89,7 @@ const courseHeadings = z
   .optional()
   .describe("The main course's order, so that Practice can go from 1 to the last. Absent without that course, and while staff keep the order off.");
 
-const problemView = z.object({
+export const problemView = z.object({
   slug: z.string(),
   title: z.string(),
   difficulty,
@@ -129,14 +129,14 @@ const problemView = z.object({
   ...servedText,
 });
 
-const runBody = z.object({
+export const runBody = z.object({
   language: z.string().min(1),
   source: z.string().max(256 * 1024),
   input: z.string().max(1024 * 1024).optional(),
   contest: z.string().max(80).optional(),
 });
 
-const submitBody = z.object({
+export const submitBody = z.object({
   answer: z.string().max(256 * 1024).describe("The source for code; an option's position, or several comma-separated, or a number."),
   language: z.string().min(1).optional(),
   contest: z.string().max(80).optional(),
@@ -144,7 +144,7 @@ const submitBody = z.object({
 
 const testStatus = z.string().describe("passed, wrong_answer, time_limit, memory_limit, runtime_error, output_limit, checker_error or compile_error.");
 
-const verdict = z.object({
+export const verdict = z.object({
   status: testStatus,
   passed: z.number(),
   total: z.number(),
@@ -178,7 +178,7 @@ const verdict = z.object({
   reward: reward.optional(),
 });
 
-const submission = z.object({
+export const submission = z.object({
   id: z.string(),
   language: z.string().nullable(),
   answer: z.string(),
@@ -251,6 +251,7 @@ const staffProblem = z.object({
   fromBank: z.string().nullable(),
   position: z.number(),
   published: z.boolean(),
+  reserved: z.boolean().optional().describe("True for a stage test's problem: never published (409 `reserved`), and in no contest, track or quiz. Absent for every other."),
   updatedAt: z.string(),
   submissions: z.number(),
   solvedBy: z.number(),

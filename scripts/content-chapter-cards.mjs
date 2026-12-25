@@ -33,9 +33,9 @@ const LAUNCH = join(ROOT, "content", "launch");
 export const AUTHOR = "Parikshaa content team";
 export const CARDS = join(ROOT, "docs", "content", "briefs", "CHAPTER-CARDS-S6-S12.md");
 /** The stages the cards cover: the ones with no content in content/launch yet. */
-export const STAGES = Object.freeze(["S6", "S7", "S8", "S9", "S10", "S11", "S12"]);
+export const STAGES = Object.freeze(["S6", "S7", "S8", "S9", "S10", "S11", "S12", "S13"]);
 /** The stages whose problems exist, for the related candidates. */
-const WRITTEN = Object.freeze(["S0", "S1", "S2", "S3", "S4", "S5"]);
+const WRITTEN = Object.freeze(["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"]);
 /** How many existing problem slugs a card offers for `related` (the schema takes 2-8). */
 export const RELATED_MAX = 6;
 /** Level → the item's difficulty (CONTENT-FORMAT §2b). */
@@ -85,6 +85,12 @@ export const MODULE_EN = Object.freeze({
   "s11-problem-solving-2000": "Problem solving at 2000",
   "s12-contest-craft": "Contest craft II",
   "s12-icpc": "ICPC team practice",
+  "s13-hard-adhoc": "Hard ad hoc, constructive and games",
+  "s13-hard-dp": "Hard DP",
+  "s13-mixed-ds": "Data structures together",
+  "s13-graphs-strings": "Graphs, flows and strings",
+  "s13-counting": "Hard counting and number theory",
+  "s13-mixed": "Timed mixed sets 2200-2500",
 });
 
 /** The rating buckets of the ladder chapters (DSA-CP.md §5d), "rating: count". */
@@ -145,7 +151,7 @@ export function writtenProblems(stage, chapter, root = LAUNCH) {
 }
 
 /**
- * Up to RELATED_MAX problems that exist already (S0-S5), for a chapter's `related`: the chapter's prerequisites
+ * Up to RELATED_MAX problems that exist already (S0-S8), for a chapter's `related`: the chapter's prerequisites
  * first, breadth first through theirs, taking from each written chapter its last (hardest) 3 problems.
  */
 export function relatedCandidates(entry, bySlug, problemsOf) {
@@ -247,9 +253,9 @@ export function cardsFile(curriculum, options = {}) {
   };
   const stages = curriculum.levels.filter((s) => STAGES.includes(s.id));
   const out = [];
-  out.push("# Chapter cards: S6 to S12");
+  out.push("# Chapter cards: S6 to S13");
   out.push("");
-  out.push("<!-- Made by scripts/content-chapter-cards.mjs from docs/content/curriculum/dsa-cp.json (and the S0-S5 problem slugs in content/launch). Do not edit by hand: run the script again (`--check` says when the data moved on). -->");
+  out.push("<!-- Made by scripts/content-chapter-cards.mjs from docs/content/curriculum/dsa-cp.json (and the S0-S8 problem slugs in content/launch). Do not edit by hand: run the script again (`--check` says when the data moved on). -->");
   out.push("");
   out.push("Owner ke liye: har chapter ka ek block. Bahar ke AI ko naya chapter banwana ho to us chapter ka poora code box copy karke");
   out.push("prompt P6 (ek naya DSA problem) ya P6b (chapter ka lesson aur quiz) ke INPUT me paste karo:");

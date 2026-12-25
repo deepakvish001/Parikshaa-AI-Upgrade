@@ -8,13 +8,20 @@ import type { SqlExecutor } from "./sql.js";
  *
  * The stages are the curriculum's (packages/api content/curricula.ts), which the database does not have: the caller
  * gives each chapter (a lesson's slug) with its stage, in order. A module stands where its first lesson that is a
- * chapter stands, as in a sheet (learn-catalog.ts `placeModules`); one with no such lesson comes after them all, where
- * the track has it.
+ * chapter stands, as in a sheet (learn-catalog.ts `placeModules`); one whose lessons are not written yet, where the
+ * curriculum's module of its title starts; any other comes after them all, where the track has it.
  */
 
 export interface CourseChapter {
   readonly slug: string;
   readonly stage: string;
+}
+
+/** A curriculum module, by a title its row may have: its stage, and the number (from 1) of its first chapter among all. */
+export interface CourseModule {
+  readonly title: string;
+  readonly stage: string;
+  readonly at: number;
 }
 
 export interface CourseOrder {
@@ -48,12 +55,14 @@ export async function readProblemListStamp(tx: SqlExecutor, orgId: OrgId): Promi
 }
 
 /** The order of the published track `track`; null when the scope reads no such track, or it holds no code problem. */
-export async function readCourseOrder(tx: SqlExecutor, orgId: OrgId, track: string, chapters: readonly CourseChapter[]): Promise<CourseOrder | null> {
+export async function readCourseOrder(tx: SqlExecutor, orgId: OrgId, track: string, chapters: readonly CourseChapter[], titled: readonly CourseModule[] = []): Promise<CourseOrder | null> {
   const rows = await tx.query<{ id: string; no: number | string; module_id: string; stage: string | null; title: string; text_language: TextLanguage; translations: unknown }>(
     `WITH chapter AS (
        SELECT slug, stage, at FROM unnest($3::text[], $4::text[]) WITH ORDINALITY AS c (slug, stage, at)
+     ), titled AS (
+       SELECT DISTINCT ON (title) title, stage, at FROM unnest($5::text[], $6::text[], $7::bigint[]) AS c (title, stage, at) ORDER BY title, at
      ), module AS (
-       SELECT m.id, m.position, place.stage, place.at
+       SELECT m.id, m.position, coalesce(place.stage, titled.stage) AS stage, coalesce(place.at, titled.at) AS at
          FROM prep_tracks t
          JOIN prep_modules m ON m.org_id = t.org_id AND m.track_id = t.id
          LEFT JOIN LATERAL (
@@ -64,6 +73,7 @@ export async function readCourseOrder(tx: SqlExecutor, orgId: OrgId, track: stri
             WHERE i.org_id = m.org_id AND i.module_id = m.id
             ORDER BY i.position LIMIT 1
          ) place ON true
+         LEFT JOIN titled ON titled.title = m.title
         WHERE t.org_id = $1 AND t.slug = $2 AND t.published
      ), first AS (
        SELECT DISTINCT ON (p.id) p.id, m.id AS module_id, m.stage, m.at, m.position AS module_at, i.position AS item_at
@@ -79,7 +89,7 @@ export async function readCourseOrder(tx: SqlExecutor, orgId: OrgId, track: stri
        JOIN prep_modules m ON m.org_id = $1 AND m.id = f.module_id
        JOIN prep_tracks t ON t.org_id = m.org_id AND t.id = m.track_id
       ORDER BY no`,
-    [orgId, track, chapters.map((c) => c.slug), chapters.map((c) => c.stage)],
+    [orgId, track, chapters.map((c) => c.slug), chapters.map((c) => c.stage), titled.map((m) => m.title), titled.map((m) => m.stage), titled.map((m) => m.at)],
   );
   if (rows.length === 0) return null;
   const places = new Map<string, number>();

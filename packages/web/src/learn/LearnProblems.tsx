@@ -1,4 +1,4 @@
-import { memo, startTransition, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, startTransition, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Donut, Empty, Meter, Seg, Skel, useMedia } from "@parikshaa/brand/kit";
 import { DEFAULT_PATTERNS, patternsOfTags, readableTags, tagSlug, topicsToRead, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
@@ -7,6 +7,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, useCompanies, useLearnData, useLists, useOnline, useProblems, useProgress, useTracks, waitingForNetwork } from "./data.tsx";
 import { continueAt, coursePath, courseProblems, sectionsOf } from "./course-order.ts";
 import { ArrowRight, Bookmark, Building2, icon, ListChecks, Search, Target } from "./icons.tsx";
+import { optional } from "./optional.ts";
 import { pickUnsolved } from "./sequence.ts";
 import { screenOn, useShownConfig } from "./screen-on.ts";
 import { screenById, type Tri } from "./screens.ts";
@@ -374,6 +375,9 @@ export function topicsOf(all: readonly ProblemSummary[]): readonly (readonly [na
 
 const CHIPS = 12;
 
+/** The way to the main course's timed tests (P44), on a site that has any: their own chunk. */
+const StageTestsLink = optional(() => import("./stage-test-parts.tsx").then((m) => ({ default: m.StageTestsLink })));
+
 /**
  * The topics, each a filter that is on or off; the one an address asked for is there whatever its place. One that was on
  * stays while the page is open: switched off, it is still there for the keyboard's focus, and to switch on again.
@@ -536,6 +540,11 @@ function Bank({
               <Target aria-hidden="true" />
               {t(PB.potd)}
             </ScreenLink>
+          )}
+          {sql || !config.features.stageTests ? null : (
+            <Suspense fallback={null}>
+              <StageTestsLink />
+            </Suspense>
           )}
         </div>
       </header>

@@ -43,7 +43,7 @@ import { publishedTracks, type PublishedTracks, type StampedCache } from "./publ
 import { editorialPrograms } from "./editorial-code.js";
 import { progressOf } from "./learn-catalog.js";
 import type { LearnerStep } from "./learn-lane-base.js";
-import { EDITORIAL_AFTER_FAILURES, PracticeError, istDay, slugOf, streaks, type People, type ReadingOptions } from "./practice.js";
+import { EDITORIAL_AFTER_FAILURES, PracticeError, istDay, refuseReserved, slugOf, streaks, type People, type ReadingOptions } from "./practice.js";
 import { addDays, countStudyDays, daysBetween, generatePlan, reschedule, review, studyDays, type PlanItem } from "./prep-plan.js";
 import type { PrepPlus } from "./prep-plus.js";
 
@@ -119,6 +119,8 @@ export interface ItemView {
   readonly languages: readonly string[];
   /** A lesson's quiz questions (0 for none); absent on a problem. */
   readonly quiz?: number;
+  /** A problem's chapter in the track's curriculum, only while that chapter's lesson is not published (then the lesson before it says it). */
+  readonly chapter?: string;
   /** Asked with a reading language (`textLang`) only: the reading languages the item has (its title is in the one asked for where it has it). */
   readonly textLanguages?: readonly TextLanguage[];
 }
@@ -314,6 +316,7 @@ export class PrepService {
     const missing: string[] = [];
     const modules = track.modules.map((m) => ({
       title: m.title,
+      place: state.places.get(m.id),
       items: m.items.flatMap((item): (ItemView & { id: string })[] => {
         if (item.problemId !== null) {
           const p = state.problems.get(item.problemId);
@@ -332,6 +335,7 @@ export class PrepService {
               status: state.solved.has(p.id) ? "done" : state.attempted.has(p.id) ? "attempted" : null,
               locked: false,
               languages: p.languages,
+              ...(state.places.get(m.id)?.chapters.has(p.id) === true ? { chapter: state.places.get(m.id)!.chapters.get(p.id)! } : {}),
             },
           ];
         }
@@ -436,7 +440,7 @@ export class PrepService {
     if (found === undefined) return null;
     const shown = want === undefined ? null : localizeTrack(found, want);
     const track = shown?.value ?? found;
-    const modules = this.#items(track, state, locked).map((m) => ({ title: m.title, items: m.items.map((i) => (want === undefined ? i : this.#itemTitle(i, state, want))).map(({ id: _, ...item }) => item) }));
+    const modules = this.#items(track, state, locked).map((m) => ({ title: m.title, ...(m.place === undefined ? {} : { slug: m.place.slug }), items: m.items.map((i) => (want === undefined ? i : this.#itemTitle(i, state, want))).map(({ id: _, ...item }) => item) }));
     const items = modules.flatMap((m) => m.items);
     return {
       slug: track.slug,
@@ -1569,6 +1573,7 @@ export class PrepService {
     const scope = practiceStaff(orgId);
     const named = input.modules.flatMap((m) => m.items.flatMap((i) => (i.problemId === undefined ? [] : [i.problemId])));
     const [problems, lessons] = await Promise.all([this.#practice.problemBriefsByIds(scope, named), this.#store.lessonBriefs(scope)]);
+    refuseReserved(problems);
     const problemIds = new Set(problems.map((p) => p.id));
     const lessonIds = new Set(lessons.map((l) => l.id));
     const modules = input.modules.map((m) => {
@@ -1678,6 +1683,7 @@ export class PrepService {
     for (const id of ids) {
       const p = byId.get(id);
       if (p === undefined) throw new PracticeError("not_found", "No such problem");
+      refuseReserved([p]);
       if (p.kind !== "mcq" && p.kind !== "numeric") throw new PracticeError("invalid", `${p.title} cannot be checked at once: a quiz asks multiple choice and number questions`);
     }
     await this.#store.setLessonQuiz(orgId, lessonId, ids);

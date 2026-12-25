@@ -221,10 +221,11 @@ ruke item ko `refused[]` me code ke saath batata hai (CONTENT-FORMAT §12):
 |---|---|---|
 | Hinglish translation wala, traced dry run wala | **Hota hai** (launch preview, owner 30 Nov 2026): Learn English base dikhata, Hinglish aur dry run data me rakhe rehte | Hinglish P19/P24, dry-run player P20a |
 | `media` (pictures) wala, ya MCQ jiski `images` library se | `needs_platform` | P20b (M2b) |
-| `reserved: true` (checkpoint ka sawaal) | `needs_platform` | P44 |
+| `reserved: true` (checkpoint ka sawaal) | **Hota hai, chhupa hua** (P44): kisi list, search ya Practice me nahi; learner use sirf stage test me dekhta hai. Test tab banta hai jab uske saare sawaal live aur reserved ho, warna report me warning | — |
 | `tier: premium` DSA, SQL, MCQ | `premium_unsupported` | P40 |
 | `tier: premium` lesson (har lesson me quiz hai, uske sawaal bina lock ke problem bante) | `premium_unsupported` | P40 |
 | Free modules ke andar premium lesson, ya unke baad public lesson | abhi nahi rukta (`placement_tier` band) | P38 |
 
-Glossary, `expected_from: "cpp"`, stages aur checkpoints upload me rakhe jaate hain, publish nahi rokte; Learn par
-apne slices ke saath (P46, P35g, P38, P44–P45).
+Glossary, `expected_from: "cpp"` aur stages upload me rakhe jaate hain, publish nahi rokte; Learn par apne slices ke
+saath (P46, P35g, P38). Checkpoints publish par site par likhe jaate hain (P44–P45): ek hi `id`, dobara import par
+wahi test badalta hai, naya nahi banta.

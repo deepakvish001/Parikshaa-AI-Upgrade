@@ -1,5 +1,5 @@
 import { LAUNCH_CATALOG, type TextLanguage } from "@parikshaa/core";
-import type { CourseChapter, CourseOrder } from "@parikshaa/store";
+import type { CourseChapter, CourseModule, CourseOrder } from "@parikshaa/store";
 import { titleIn } from "./content-view.js";
 import { CURRICULA } from "./content/curricula.js";
 
@@ -13,6 +13,10 @@ export const COURSE_TRACK = "dsa-cp";
 
 const STAGES = CURRICULA[COURSE_TRACK]!.stages;
 export const COURSE_CHAPTERS: readonly CourseChapter[] = STAGES.flatMap((s) => s.modules.flatMap((m) => m.chapters.map((slug) => ({ slug, stage: s.id }))));
+/** The curriculum's modules by each title a module's row may have: where one stands whose lessons are not written yet. */
+export const COURSE_MODULES: readonly CourseModule[] = STAGES.flatMap((s) =>
+  s.modules.flatMap((m) => [...new Set([m.title, m.title_en ?? m.title])].map((title) => ({ title, stage: s.id, at: COURSE_CHAPTERS.findIndex((c) => c.slug === m.chapters[0]) + 1 }))),
+);
 
 /** The stages' built-in titles: the sections of the built-in sheet of the course, else the curriculum's own. */
 const BUILT_IN = new Map(
@@ -28,17 +32,22 @@ export interface CourseHeadings {
   readonly modules: readonly { readonly title: string; readonly stage: string | null; readonly lang: TextLanguage }[];
 }
 
+/** A stage's title in the reading language asked for: as staff keep it in the catalog (`order`), else the built-in one. Null for no such stage. */
+export function stageTitle(stage: string, order: CourseOrder | null, want: TextLanguage | undefined): string | null {
+  const s = order?.stages.get(stage) ?? BUILT_IN.get(stage);
+  return s === undefined ? null : want === undefined ? s.title : titleIn(s.texts, s.title, want);
+}
+
 /** The course's headings in the reading language asked for, where they have it. */
 export function courseHeadings(order: CourseOrder, want: TextLanguage | undefined): CourseHeadings {
   return {
     track: COURSE_TRACK,
     total: order.problems.size,
     modules: order.modules.map((m) => {
-      const stage = m.stage === null ? undefined : (order.stages.get(m.stage) ?? BUILT_IN.get(m.stage));
       const inWant = want !== undefined && m.texts.titles[want] !== undefined;
       return {
         title: want === undefined ? m.title : titleIn(m.texts, m.title, want),
-        stage: stage === undefined ? null : want === undefined ? stage.title : titleIn(stage.texts, stage.title, want),
+        stage: m.stage === null ? null : stageTitle(m.stage, order, want),
         lang: inWant ? want : m.texts.textLanguage,
       };
     }),

@@ -76,6 +76,7 @@ import {
   type TrackSpec,
 } from "./content-publish.js";
 import { publishRefusal, type PublishRefusalCode } from "./content-publish-rules.js";
+import { saveStageTests, type StageTestsWritten } from "./content-stage-tests.js";
 import { buildItemVisuals, currentVisuals, isTraced, withVisuals, type VisualBuild } from "./content-visuals.js";
 import { CURRICULA } from "./content/curricula.js";
 import { ruleGates, shingles, TextIndex } from "./content-rules.js";
@@ -156,6 +157,8 @@ export interface PublishResult {
   readonly published: readonly { readonly namespace: ContentNamespace; readonly slug: string; readonly version: number }[];
   /** With a code when the publish rules refused it (content-publish-rules.ts); without one for the rest (not passed, changed since, live already). */
   readonly refused: readonly { readonly namespace: ContentNamespace; readonly slug: string; readonly message: string; readonly code?: PublishRefusalCode }[];
+  /** The manifest's timed tests, once its problems are live (content-stage-tests.ts). Absent for a manifest without one. */
+  readonly stageTests?: StageTestsWritten;
 }
 
 /** How long a worker may go without reporting on an item before another takes it. */
@@ -1569,7 +1572,19 @@ export class ContentUploads {
       }
     }
     await site.saveTracks();
-    return { published, refused };
+    // Only an upload that put something live has a word on its tests, and none over a newer upload's.
+    const stageTests = published.length === 0 ? null : await saveStageTests(this.#store.stageTests, actor.orgId, upload.manifest, new Date(upload.createdAt));
+    return { published, refused, ...(stageTests === null ? {} : { stageTests }) };
+  }
+
+  /**
+   * The timed tests of an upload's manifest, written once its items are live (the import's last step, content-import.ts):
+   * also where every item was live already and only a test changed. Null for a manifest that says nothing of tests.
+   */
+  async publishStageTests(orgId: OrgId, uploadId: string): Promise<StageTestsWritten | null> {
+    const upload = await this.#store.upload(orgId, uploadId);
+    if (upload === null) throw new PracticeError("not_found", "No such upload");
+    return saveStageTests(this.#store.stageTests, orgId, upload.manifest, new Date(upload.createdAt));
   }
 
   /**
@@ -1688,9 +1703,9 @@ class SiteWriter {
   /**
    * Write one problem: over the one it was published as before, or as a new one. In the item's language, with its
    * texts in the others it has (plan H3; none: `{}`): those of the version before never stay, as they do not fit this
-   * one's text.
+   * one's text. A `reserved` one (a stage test's, migration 0116) is kept hidden: learners meet it in an attempt alone.
    */
-  async #problem(p: ProblemProjection, id: string | null, textLanguage: TextLanguage, translations: Translations<ProblemTextOverlay>): Promise<string> {
+  async #problem(p: ProblemProjection, id: string | null, textLanguage: TextLanguage, translations: Translations<ProblemTextOverlay>, reserved = false): Promise<string> {
     const bySlug = await this.#problemsBySlug();
     const current = id === null ? undefined : [...bySlug.values()].find((x) => x.id === id);
     const draft: ProblemDraft = {
@@ -1703,7 +1718,8 @@ class SiteWriter {
       hint: p.hint,
       fromBank: null,
       position: current?.position ?? this.#next,
-      published: true,
+      published: !reserved,
+      reserved,
       textLanguage,
       translations,
       // Its level and extras (migration 0100, TP1 L4a), in the same write: an MCQ's or a lesson's problem has none.
@@ -1761,7 +1777,7 @@ class SiteWriter {
     const first = plain === null ? { projection, texts } : plain;
     if (projection.kind === "problem") {
       const shown = first.projection.kind === "problem" ? first.projection.problem : projection.problem;
-      const problemId = await this.#problem({ ...projection.problem, editorial: shown.editorial }, kept.problemId, textLanguage, (first.texts?.main ?? {}) as Translations<ProblemTextOverlay>);
+      const problemId = await this.#problem({ ...projection.problem, editorial: shown.editorial }, kept.problemId, textLanguage, (first.texts?.main ?? {}) as Translations<ProblemTextOverlay>, (kept.item as { reserved?: unknown }).reserved === true);
       await this.#content.setSeo(this.#orgId, { namespace: "problem", id: problemId, seo });
       await this.#embeds(kept, { namespace: "problem", id: problemId }, projection.visuals, projection.media.uses, plain === null ? null : { text: projection.problem.editorial, translations: texts?.main ?? {} });
       await this.#place(placement, manifest, [{ problemId }]);
@@ -1913,8 +1929,8 @@ class SiteWriter {
     }
   }
 
-  /** Each touched track's modules and items in order (see the class), from where every published item says it goes. */
-  async #order() {
+  /** Each touched track's modules and items in order (see the class), from where every published item says it goes; and each item's place. */
+  async #order(): Promise<(track: string, module: string, entry: Entry) => number | undefined> {
     const placed = await this.#content.placements(this.#orgId);
     // An entry's position in each module it is placed in: "track\0module" to key.
     const keys = new Map<string, Map<string, number>>();
@@ -1964,10 +1980,12 @@ class SiteWriter {
       }
       t.modules = orderByKeys(t.modules, (m) => before.get(m.title) ?? rankOf(m));
     }
+    return (track, module, entry) => keys.get(entryKey(entry))?.get(`${track}\u0000${module}`);
   }
 
   async saveTracks() {
-    if (this.#touched.size > 0) await this.#order();
+    if (this.#touched.size === 0) return;
+    const placeOf = await this.#order();
     for (const slug of this.#touched) {
       const t = this.#tracks!.get(slug)!;
       // Its and its modules' texts in other languages from this publish's manifests, over what the site has (plan H3):
@@ -1980,7 +1998,11 @@ class SiteWriter {
       const translations = Object.keys(texts.translations).length === 0 ? undefined : { ...t.translations, ...texts.translations };
       const modules = t.modules.map((m) => {
         const own = texts.modules.get(m.title);
-        return own === undefined ? { title: m.title, items: m.items } : { title: m.title, items: m.items, translations: { ...m.translations, ...own } };
+        const items = m.items.map((e) => {
+          const place = placeOf(t.slug, m.title, e);
+          return place === undefined ? e : { ...e, place };
+        });
+        return own === undefined ? { title: m.title, items } : { title: m.title, items, translations: { ...m.translations, ...own } };
       });
       try {
         await this.#prep.saveTrack(this.#orgId, t.id, {

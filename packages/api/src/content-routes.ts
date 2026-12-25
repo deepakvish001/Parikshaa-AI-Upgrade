@@ -162,7 +162,7 @@ export function registerContentRoutes(routes: Routes, deps: ContentRouteDeps): v
         tags: ADMIN,
         summary: "Publish an upload's drafts to Learn",
         description:
-          "The items named, or, without items, every item of the upload that passed. Each is published as the version that upload brought: written to the practice site's problems or lessons (a lesson's quiz and hands-on tasks as problems), placed in its track, and shown to learners. Projects and system design cases stay drafts: Learn has no page for them yet. An item is refused, with the reason, when it did not pass, a later upload changed it, it is live already, or the publish rules refuse it (`code`: needs_platform, a part Learn cannot show yet, such as pictures or a reserved flag; premium_unsupported, a premium problem, or a premium lesson with a quiz or hands-on tasks, before problems can be locked; placement_tier, a lesson whose tier disagrees with its place among the free modules); the others are published.",
+          "The items named, or, without items, every item of the upload that passed. Each is published as the version that upload brought: written to the practice site's problems or lessons (a lesson's quiz and hands-on tasks as problems), placed in its track, and shown to learners. Projects and system design cases stay drafts: Learn has no page for them yet. An item is refused, with the reason, when it did not pass, a later upload changed it, it is live already, or the publish rules refuse it (`code`: needs_platform, a part Learn cannot show yet; premium_unsupported, a premium problem, or a premium lesson with a quiz or hands-on tasks, before problems can be locked; placement_tier, a lesson whose tier disagrees with its place among the free modules); the others are published. A reserved problem (`reserved: true`) stays hidden from every list: learners meet it in a stage test alone, and the manifest's tests are written once all their problems are on the site.",
         security: STAFF,
         body: z.object({ upload: z.string().min(1).max(80), items: z.array(key).min(1).max(600).optional() }),
         response: {
@@ -179,6 +179,10 @@ export function registerContentRoutes(routes: Routes, deps: ContentRouteDeps): v
                 }),
               )
               .readonly(),
+            stageTests: z
+              .object({ saved: z.array(z.string()).readonly(), warnings: z.array(z.string()).readonly(), retired: z.array(z.string()).readonly().optional().describe("Closed: the manifest names them no more. Absent for none.") })
+              .optional()
+              .describe("The timed tests the upload's manifest declares: the ids in place now, and why each other one is left out (a problem of it not on the site yet, or not reserved; or a newer upload has said what it is). Absent for a manifest that says nothing of tests."),
           }),
           ...refusals,
         },

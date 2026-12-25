@@ -64,13 +64,13 @@ describe("chapter cards", () => {
     expect(run(["--write-everything"]).code).toBe(2);
   });
 
-  it("cover the 164 chapters of S6-S12 and their 1,945 problems, once each", () => {
+  it("cover the 185 chapters of S6-S13 and their 2,245 problems, once each", () => {
     const md = cards.cardsFile(curriculum);
     const all = stages().flatMap((s) => s.modules.flatMap((m) => m.chapters));
-    expect(all).toHaveLength(164);
-    expect(all.reduce((n, c) => n + Object.values(c.problems).reduce((a, b) => a + b, 0), 0)).toBe(1945);
+    expect(all).toHaveLength(185);
+    expect(all.reduce((n, c) => n + Object.values(c.problems).reduce((a, b) => a + b, 0), 0)).toBe(2245);
     for (const c of all) expect(md.split(`CHAPTER CARD · Parikshaa dsa-cp curriculum · `).filter((x) => x.split("\n")[0]!.endsWith(` · ${c.slug}`))).toHaveLength(1);
-    expect(md).toContain("| **All** | **164** | **1,945** | **4** | **173** | **712** | **1,030** | **26** | **991** | **357,900** |");
+    expect(md).toContain("| **All** | **185** | **2,245** | **4** | **173** | **712** | **1,146** | **210** | **1096** | **408,300** |");
   });
 
   it("give every module an English title, each once in the whole track", () => {
