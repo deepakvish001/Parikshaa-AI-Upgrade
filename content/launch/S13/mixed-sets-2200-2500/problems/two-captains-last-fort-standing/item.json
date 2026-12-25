@@ -1,0 +1,930 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-captains-last-fort-standing",
+  "version": 1,
+  "title": "Two captains and the last fort",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "games",
+      "strings"
+    ],
+    "patterns": [
+      "minimax-over-segments",
+      "binary-search-on-answer",
+      "run-merging",
+      "heap"
+    ],
+    "extra": [
+      "set-3"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of two captains giving up desert forts from the ends of a line, with our own turn rule, numbers and tests; solving a game backwards over segments is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Timed mixed sets 2200-2500",
+      "position": 13
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `m` and `k`. Each of the next `m` lines has two integers `sacks[i]` and `count[i]`. Each of the next `k` lines has a letter, `A` or `B`, and an integer `turns[j]`, in the order of play.",
+  "output_format": "Print one integer: the sacks in the last fort.",
+  "constraints": "- `1 ≤ m ≤ 30000`\n- `0 ≤ k ≤ 30000`\n- `1 ≤ sacks[i], count[i], turns[j] ≤ 10^6`\n- the sum of all `turns[j]` is the sum of all `count[i]` minus 1",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "sacks",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "turns",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "all turns together are one less than all forts"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one fort there are no turns (k is 0). Print the sacks of that fort.",
+    "ties": "Several best moves may exist; the result is the same number of sacks."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-turns-read-forwards.cpp"
+      },
+      "expect": "WA",
+      "why": "Applies the turns from the first to the last, but short segments belong to the end of the game."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-vanished-group-not-counted.cpp"
+      },
+      "expect": "WA",
+      "why": "Joins two groups by adding only their own sizes and forgets the group that vanished between them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-worse-end.py"
+      },
+      "expect": "WA",
+      "why": "Lets each captain give up the end fort that he likes less now, without thinking about later turns."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-only-groups-of-the-start.java"
+      },
+      "expect": "WA",
+      "why": "Never puts a joined group back into the heap, so a joined group can not vanish later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-every-group.py"
+      },
+      "expect": "TLE",
+      "why": "Goes over all groups after every order to find the ones that vanish, which is up to 900 million steps for one value."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n4 1\n9 1\n2 1\n7 1\n5 1\nA 1\nB 2\nA 1\n",
+          "expected": "7\n",
+          "explanation": "Go back from the end. The last turn is of A, so two neighbours give the larger one: 9, 9, 7, 7. The two turns of B before it give the smaller one: 9, 7, 7 and then 7, 7. The first turn of A gives 7."
+        },
+        {
+          "input": "3 1\n5 2\n8 1\n6 2\nA 4\n",
+          "expected": "8\n",
+          "explanation": "Captain A has all four turns. He gives up both forts on each side, and the fort with 8 sacks is left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n7 1\n",
+          "note": "one fort, no turns"
+        },
+        {
+          "input": "2 1\n3 1\n9 1\nB 1\n",
+          "note": "two forts, captain B"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 1\n5 1\n9 1\nA 1\nB 1\n",
+          "note": "three forts, one turn each: the last turn decides"
+        },
+        {
+          "input": "3 2\n1 1\n5 1\n9 1\nB 1\nA 1\n",
+          "note": "the same forts, the other order"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n6 300\nA 150\nB 149\n",
+          "note": "one block: the play does not matter"
+        },
+        {
+          "input": "5 3\n9 2\n1 2\n9 1\n1 3\n9 2\nB 4\nA 2\nB 3\n",
+          "note": "a group vanishes exactly at the end of an order"
+        },
+        {
+          "input": "7 4\n5 1\n2 1\n5 1\n2 2\n5 1\n2 1\n5 1\nA 1\nB 4\nA 1\nB 1\n",
+          "note": "joined groups vanish again"
+        },
+        {
+          "input": "4 2\n3 2\n3 3\n7 1\n3 2\nA 3\nB 4\n",
+          "note": "neighbouring blocks with the same sacks"
+        },
+        {
+          "input": "4 3\n4 1\n8 1\n2 1\n6 1\nB 1\nB 1\nA 1\n",
+          "note": "two orders of one captain in a row"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 20\n1000000 20\n1 20\nA 20\nA 20\nA 19\n",
+          "note": "long blocks, the largest value wins"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          3,
+          9,
+          3,
+          "any"
+        ],
+        [
+          2,
+          5,
+          4,
+          9,
+          3,
+          "any"
+        ],
+        [
+          3,
+          6,
+          5,
+          9,
+          4,
+          "any"
+        ],
+        [
+          4,
+          7,
+          6,
+          9,
+          4,
+          "any"
+        ],
+        [
+          5,
+          8,
+          7,
+          20,
+          5,
+          "any"
+        ],
+        [
+          6,
+          9,
+          5,
+          20,
+          5,
+          "any"
+        ],
+        [
+          7,
+          10,
+          8,
+          30,
+          6,
+          "any"
+        ],
+        [
+          8,
+          8,
+          20,
+          9,
+          4,
+          "any"
+        ],
+        [
+          9,
+          6,
+          4,
+          9,
+          4,
+          "saw"
+        ],
+        [
+          10,
+          8,
+          6,
+          12,
+          5,
+          "saw"
+        ],
+        [
+          11,
+          10,
+          8,
+          20,
+          6,
+          "saw"
+        ],
+        [
+          12,
+          12,
+          10,
+          30,
+          6,
+          "saw"
+        ],
+        [
+          13,
+          9,
+          6,
+          9,
+          4,
+          "hill"
+        ],
+        [
+          14,
+          9,
+          6,
+          9,
+          4,
+          "valley"
+        ],
+        [
+          15,
+          8,
+          6,
+          9,
+          8,
+          "grow"
+        ],
+        [
+          16,
+          10,
+          8,
+          20,
+          9,
+          "grow"
+        ],
+        [
+          17,
+          12,
+          5,
+          12,
+          1,
+          "ones"
+        ],
+        [
+          18,
+          20,
+          9,
+          30,
+          1,
+          "ones"
+        ],
+        [
+          19,
+          30,
+          15,
+          60,
+          1,
+          "ones"
+        ],
+        [
+          20,
+          40,
+          20,
+          60,
+          1,
+          "ones"
+        ],
+        [
+          21,
+          10,
+          8,
+          9,
+          9,
+          "nest"
+        ],
+        [
+          22,
+          14,
+          10,
+          20,
+          9,
+          "nest"
+        ],
+        [
+          23,
+          10,
+          9,
+          9,
+          4,
+          "two"
+        ],
+        [
+          24,
+          14,
+          12,
+          9,
+          5,
+          "two"
+        ],
+        [
+          25,
+          20,
+          14,
+          9,
+          4,
+          "two"
+        ],
+        [
+          26,
+          8,
+          5,
+          9,
+          5,
+          "same"
+        ],
+        [
+          27,
+          30,
+          12,
+          40,
+          4,
+          "saw"
+        ],
+        [
+          28,
+          30,
+          25,
+          90,
+          5,
+          "any"
+        ],
+        [
+          31,
+          60,
+          40,
+          200,
+          1,
+          "ones"
+        ],
+        [
+          32,
+          40,
+          30,
+          60,
+          3,
+          "nest"
+        ],
+        [
+          33,
+          30,
+          25,
+          60,
+          5,
+          "saw"
+        ],
+        [
+          34,
+          25,
+          24,
+          40,
+          8,
+          "any"
+        ],
+        [
+          35,
+          50,
+          45,
+          99,
+          2,
+          "grow"
+        ],
+        [
+          36,
+          2,
+          1,
+          9,
+          9,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          1000000,
+          1000000,
+          "any"
+        ],
+        [
+          42,
+          30000,
+          30000,
+          1000000,
+          1000000,
+          "saw"
+        ],
+        [
+          43,
+          30000,
+          20000,
+          1000,
+          1000000,
+          "any"
+        ],
+        [
+          44,
+          20000,
+          30000,
+          1000000,
+          1000,
+          "any"
+        ],
+        [
+          45,
+          30000,
+          29000,
+          1000000,
+          1,
+          "ones"
+        ],
+        [
+          46,
+          30000,
+          30000,
+          1000000,
+          1000000,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          30000,
+          1000000,
+          1000000,
+          "grow"
+        ],
+        [
+          52,
+          30000,
+          30000,
+          1000000,
+          100000,
+          "grow"
+        ],
+        [
+          53,
+          30000,
+          30000,
+          1000000,
+          1000,
+          "saw"
+        ],
+        [
+          54,
+          30000,
+          30000,
+          1000000,
+          100,
+          "saw"
+        ],
+        [
+          55,
+          30000,
+          30000,
+          1000000,
+          1000000,
+          "nest"
+        ],
+        [
+          56,
+          30000,
+          15000,
+          1000000,
+          30000,
+          "nest"
+        ],
+        [
+          57,
+          30000,
+          30000,
+          1000000,
+          1000000,
+          "valley"
+        ],
+        [
+          58,
+          30000,
+          30000,
+          1000000,
+          1000000,
+          "hill"
+        ],
+        [
+          59,
+          30000,
+          29999,
+          1000000,
+          1,
+          "ones"
+        ],
+        [
+          61,
+          29999,
+          30000,
+          999999,
+          900000,
+          "nest"
+        ],
+        [
+          62,
+          30000,
+          12000,
+          1000000,
+          400000,
+          "grow"
+        ],
+        [
+          63,
+          30000,
+          30000,
+          1000000,
+          1000000,
+          "same"
+        ],
+        [
+          64,
+          29998,
+          29000,
+          500,
+          1,
+          "ones"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The forts left always form a segment, and the number of turns played tells its length. So whose turn it is depends only on the length. Solve all segments of one length together, from short to long: the last turn of the game comes first.",
+    "Ask only: can `A` get at least `x` sacks? Then every fort is 1 or 0. A turn of `A` makes each group of ones longer by one and each group of zeros shorter by one. A turn of `B` does the opposite.",
+    "Keep the groups with one shared shift. Only the shortest groups can vanish, and then two groups join. The new group again follows the shared shift."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(F²)",
+      "space": "O(F²)",
+      "summary": "Write all forts and all turns out, and play the game from every segment with memory."
+    },
+    {
+      "name": "optimal",
+      "time": "O((m + k) log m · log m)",
+      "space": "O(m + k)",
+      "summary": "Binary search on the answer. For one value the forts become groups of ones and zeros, and the turns, read backwards, grow one kind and shrink the other. Two heaps give the groups that vanish."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "two-captains-last-fort-standin-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The values 5, 7 and 9 are tested. For each one the orders are read from the last to the first. A can force 5 and 7 but not 9.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "values",
+          "lo",
+          "hi",
+          "mid",
+          "need",
+          "won",
+          "lost",
+          "turns"
+        ],
+        "steps": {
+          "grow": {
+            "caption": "Test {need}: this order gives A {turns} turns. Read backwards, A has {won} and B has {lost} so far. Each group of forts with {need} or more grows by {turns}.",
+            "focus": {
+              "layer": "values",
+              "at": "mid"
+            }
+          },
+          "shrink": {
+            "caption": "Test {need}: this order gives B {turns} turns. Read backwards, A has {won} and B has {lost} so far. Each group of forts with {need} or more shrinks by {turns}.",
+            "focus": {
+              "layer": "values",
+              "at": "mid"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the largest value that A can force."
+        },
+        "view": [
+          {
+            "id": "values",
+            "layer": "array",
+            "label": "different numbers of sacks, sorted",
+            "value": "values"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "need",
+              "won",
+              "lost"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two players remove an end of a line until one element is left, and the turn order is fixed. How do you solve it for long lines?",
+    "back": "The turn depends only on the segment length, so each turn, read from the last to the first, is a window maximum or minimum of size 2. Fix a threshold: groups of ones grow and zeros shrink by one, or the other way round. Merge the groups that vanish."
+  },
+  "related": [
+    "boat-nets-current-spoil-least",
+    "cricket-circle-merge-gap-cost"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do captain aur aakhri kila",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `m` aur `k` hain. Agli `m` lines me se har ek me do integers `sacks[i]` aur `count[i]` hain. Agli `k` lines me se har ek me ek letter, `A` ya `B`, aur ek integer `turns[j]` hai, khel ke kram me.",
+      "output_format": "Ek integer print karo: aakhri kile ki boriyan.",
+      "constraints": "- `1 ≤ m ≤ 30000`\n- `0 ≤ k ≤ 30000`\n- `1 ≤ sacks[i], count[i], turns[j] ≤ 10^6`\n- saare `turns[j]` ka jod, saare `count[i]` ke jod se 1 kam hai",
+      "statement_rules": {
+        "output_when_empty": "Ek hi kila ho to koi turn nahi (k 0 hai). Us kile ki boriyan print karo.",
+        "ties": "Kai best moves ho sakti hain; boriyon ki ginti wahi rehti hai."
+      },
+      "hints": [
+        "Bache hue kile hamesha ek segment hote hain, aur khele gaye turns se uski length pata chalti hai. Isliye kiska turn hai ye sirf length par depend karta hai. Ek length ke saare segments saath me solve karo, chhote se bade: khel ka aakhri turn sabse pehle aata hai.",
+        "Sirf ye poocho: kya `A` ko kam se kam `x` boriyan mil sakti hain? Tab har kila 1 ya 0 hai. `A` ka turn ones ke har group ko ek lamba aur zeros ke har group ko ek chhota karta hai. `B` ka turn ulta karta hai.",
+        "Groups ko ek common shift ke saath rakho. Sirf sabse chhote groups gayab ho sakte hain, aur tab do groups jud jaate hain. Naya group phir usi common shift par chalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare kile aur saare turns poore likho, aur har segment se khel ko memory ke saath khelo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jawab par binary search karo. Ek value ke liye kile ones aur zeros ke groups ban jaate hain, aur turns, ulte padhkar, ek kism ko badhate aur doosri ko ghatate hain. Do heaps gayab hone wale groups dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ant se peeche chalo. Aakhri turn A ka hai, to do padosiyon se bada milta hai: 9, 9, 7, 7. Usse pehle B ke do turns chhota dete hain: 9, 7, 7 aur phir 7, 7. A ka pehla turn 7 deta hai."
+            },
+            {
+              "explanation": "Chaaron turns captain A ke hain. Wo dono taraf ke do do kile chhodta hai, aur 8 boriyon wala kila bachta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-captains-last-fort-standin-run",
+          "alt": "Pehla sample. Values 5, 7 aur 9 ki jaanch hoti hai. Har ek ke liye orders aakhri se pehle tak padhe jaate hain. A 5 aur 7 pakka kar sakta hai, 9 nahi.",
+          "data": {
+            "steps": {
+              "grow": {
+                "caption": "{need} ki jaanch: is order me A ke {turns} turns hain. Ulta padhkar ab tak A ke {won} aur B ke {lost} hain. {need} ya zyada wale kilon ka har group {turns} badhta hai."
+              },
+              "shrink": {
+                "caption": "{need} ki jaanch: is order me B ke {turns} turns hain. Ulta padhkar ab tak A ke {won} aur B ke {lost} hain. {need} ya zyada wale kilon ka har group {turns} ghatta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse badi value jo A pakki kar sakta hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do players line ke kisi end ko hataate hain jab tak ek element bache, aur turn ka kram tay hai. Lambi line ke liye kaise solve karoge?",
+        "back": "Turn sirf segment ki length par depend karta hai, isliye har turn, aakhri se pehle tak padhkar, size 2 ki window ka maximum ya minimum hai. Threshold fix karo: ones ke groups ek badhte aur zeros ek ghatte hain, ya ulta. Gayab hone wale groups ko jodo."
+      }
+    }
+  }
+}
