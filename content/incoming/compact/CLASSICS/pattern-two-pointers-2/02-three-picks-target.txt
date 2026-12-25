@@ -1,0 +1,443 @@
+=== meta
+n: 2
+slug: classic-three-picks-near-target
+title: Three players, total closest to the target
+title_hg: Teen players, total target ke sabse paas
+level: L2
+rating: 1450
+topics: arrays, sorting
+patterns: three-sum-closest, sorting, two-pointers
+fn: closestTotal
+related: classic-squash-scorer-ball-log, classic-count-safe-squads, classic-fewest-merges-mirror-overs
+origin: Our own story of a captain picking three players, with our own numbers and tests; finding the three-number sum closest to a target is a classic idea.
+=== statement.en
+A cricket captain has a **form score** for each of her `n` players. A score may be negative after a bad season. She must pick **exactly three different players** for a practice match. The coach wants the total of their scores to be as close to `target` as possible. The closeness of a total is `|total − target|`.
+
+**Find the total of the three picked players that is closest to `target`.** Two players with the same score are still two players. If two totals are equally close, take the smaller total.
+
+Write the function `closestTotal(score, target)` (in Python and C: `closest_total`) that returns this total.
+=== statement.hg
+Cricket captain ke paas apne `n` players me se har ek ka **form score** hai. Kharab season ke baad score negative bhi ho sakta hai. Use practice match ke liye **theek teen alag players** chunne hain. Coach chahta hai ki unke scores ka total `target` ke jitna paas ho sake utna ho. Kisi total ki nazdiki `|total − target|` hai.
+
+**Teen chune players ka wo total batao jo `target` ke sabse paas ho.** Barabar score wale do players bhi do alag players hain. Agar do totals barabar paas hon, to chhota total lo.
+
+Function `closestTotal(score, target)` likho (Python aur C me: `closest_total`) jo ye total lautaye.
+=== input.en
+The first line has two integers `n` and `target`. The second line has `n` integers, the form scores.
+=== input.hg
+Pehli line me do integers `n` aur `target` hain. Doosri line me `n` integers hain, form scores.
+=== output.en
+Print one integer: the closest total.
+=== output.hg
+Ek integer print karo: sabse paas wala total.
+=== constraints
+- `3 ≤ n ≤ 2000`
+- `-10^9 ≤ score[i] ≤ 10^9`
+- `-3·10^9 ≤ target ≤ 3·10^9`
+=== vars
+n int 3 2000
+target int64 -3000000000 3000000000
+score int -1000000000 1000000000
+=== rules.en
+output_when_empty: There are always at least three players, so there is always a total to print.
+ties: If two totals are equally far from target, print the smaller total.
+=== rules.hg
+output_when_empty: Kam se kam teen players hamesha hote hain, to print karne ke liye total hamesha hota hai.
+ties: Do totals target se barabar door hon to chhota total print karo.
+=== hints.en
+- Trying every group of three is too slow for 2000 players. The order of the players does not matter, so you may sort the scores.
+- Fix the smallest of the three. Then you need two more from the part on its right.
+- Put one pointer at each end of that part. If the total is below the target, move the left one up, else move the right one down.
+=== hints.hg
+- 2000 players ke liye teen ka har group try karna bahut slow hai. Players ka order matter nahi karta, to scores sort kar sakte ho.
+- Teeno me sabse chhota fix karo. Phir uske daayin taraf wale hisse se do aur chahiye.
+- Us hisse ke dono siron par ek-ek pointer rakho. Total target se kam ho to left wala aage badhao, warna right wala peeche lao.
+=== brute
+time: O(n^3)
+space: O(1)
+en: Try every group of three players and keep the total that is closest, with the smaller total on a tie.
+hg: Teen players ka har group try karo aur sabse paas wala total rakho, barabari me chhota total.
+code:
+import itertools
+
+
+def main():
+    data = sys.stdin.read().split()
+    target = int(data[1])
+    score = [int(x) for x in data[2:]]
+    best = None
+    for group in itertools.combinations(score, 3):
+        total = sum(group)
+        key = (abs(total - target), total)
+        if best is None or key < best:
+            best = key
+    print(best[1])
+
+
+main()
+=== optimal
+time: O(n^2)
+space: O(n)
+en: After sorting, fix the first score and close two pointers from both ends of the rest. A total below the target can only be improved by a larger left score, above it by a smaller right score. An interviewer may go on to count the triples below a target, or to four numbers.
+hg: Sort karne ke baad pehla score fix karo aur baaki ke dono siron se do pointers andar laao. Target se kam total sirf bade left score se behtar ho sakta hai, zyada total sirf chhote right score se. Interviewer aage target se kam wale triples ginwa sakta hai, ya chaar numbers par ja sakta hai.
+=== py
+def closest_total(score, target):
+    # Return the total of three different players that is closest to target.
+    #> # TODO: your code here ~ return 0
+    s = sorted(score)
+    n = len(s)
+    best = s[0] + s[1] + s[2]
+    far = abs(best - target)
+    for i in range(n - 2):
+        lo = i + 1
+        hi = n - 1
+        first = s[i]
+        while lo < hi:
+            total = first + s[lo] + s[hi]  # viz: try
+            d = total - target
+            if d < 0:
+                lo += 1
+                d = -d
+            else:
+                hi -= 1
+            if d <= far and (d < far or total < best):
+                best = total
+                far = d
+    return best
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    target = int(data[1])
+    score = [int(x) for x in data[2:]]
+    print(closest_total(score, target))
+    #<
+
+
+main()
+=== cpp
+// Return the total of three different players that is closest to target.
+long long closestTotal(vector<int> score, long long target) {
+    //> // TODO: your code here ~ return 0;
+    sort(score.begin(), score.end());
+    int n = score.size();
+    long long best = (long long)score[0] + score[1] + score[2];
+    for (int i = 0; i < n - 2; i++) {
+        int lo = i + 1, hi = n - 1;
+        while (lo < hi) {
+            long long total = (long long)score[i] + score[lo] + score[hi];  // viz: try
+            long long d = llabs(total - target), far = llabs(best - target);
+            if (d < far || (d == far && total < best)) best = total;
+            if (total < target) lo++;
+            else hi--;
+        }
+    }
+    return best;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int n;
+    long long target;
+    cin >> n >> target;
+    vector<int> score(n);
+    for (int& x : score) cin >> x;
+    cout << closestTotal(score, target) << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    // Return the total of three different players that is closest to target.
+    static long closestTotal(int[] score, long target) {
+        //> // TODO: your code here ~ return 0;
+        int[] s = score.clone();
+        Arrays.sort(s);
+        int n = s.length;
+        long best = (long) s[0] + s[1] + s[2];
+        for (int i = 0; i < n - 2; i++) {
+            int lo = i + 1, hi = n - 1;
+            while (lo < hi) {
+                long total = (long) s[i] + s[lo] + s[hi];  // viz: try
+                long d = Math.abs(total - target), far = Math.abs(best - target);
+                if (d < far || (d == far && total < best)) best = total;
+                if (total < target) lo++;
+                else hi--;
+            }
+        }
+        return best;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int n = in.nextInt();
+        long target = in.nextLong();
+        int[] score = new int[n];
+        for (int i = 0; i < n; i++) score[i] = in.nextInt();
+        System.out.println(closestTotal(score, target));
+        //<
+    }
+}
+=== c
+//>
+static int by_value(const void* a, const void* b) {
+    int x = *(const int*)a, y = *(const int*)b;
+    return (x > y) - (x < y);
+}
+//<
+/* Return the total of three different players that is closest to target. The array may be reordered. */
+long long closest_total(int* score, int n, long long target) {
+    //> /* TODO: your code here */ ~ return 0;
+    qsort(score, n, sizeof(int), by_value);
+    long long best = (long long)score[0] + score[1] + score[2];
+    for (int i = 0; i < n - 2; i++) {
+        int lo = i + 1, hi = n - 1;
+        while (lo < hi) {
+            long long total = (long long)score[i] + score[lo] + score[hi];
+            long long d = llabs(total - target), far = llabs(best - target);
+            if (d < far || (d == far && total < best)) best = total;
+            if (total < target) lo++;
+            else hi--;
+        }
+    }
+    return best;
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    int n;
+    long long target;
+    if (scanf("%d %lld", &n, &target) != 2) return 0;
+    int* score = (int*)malloc(sizeof(int) * n);
+    for (int i = 0; i < n; i++) scanf("%d", &score[i]);
+    printf("%lld\n", closest_total(score, n, target));
+    free(score);
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+// Return the total of three different players that is closest to target.
+function closestTotal(score, target) {
+  //> // TODO: your code here ~ return 0;
+  const s = Float64Array.from(score).sort();
+  const n = s.length;
+  let best = s[0] + s[1] + s[2];
+  let far = Math.abs(best - target);
+  for (let i = 0; i < n - 2; i++) {
+    let lo = i + 1;
+    let hi = n - 1;
+    while (lo < hi) {
+      const total = s[i] + s[lo] + s[hi];
+      const d = Math.abs(total - target);
+      if (d < far || (d === far && total < best)) {
+        best = total;
+        far = d;
+      }
+      if (total < target) lo++;
+      else hi--;
+    }
+  }
+  return best;
+  //<
+}
+
+//> // read the input, solve, print
+console.log(String(closestTotal(data.slice(2), data[1])));
+//<
+=== wrong first-found-on-a-tie cpp WA
+why: Keeps the first total it meets among equally close ones, not the smaller total.
+<<<
+if (d < far || (d == far && total < best)) best = total;
+---
+if (d < far) best = total;
+>>>
+=== wrong same-player-twice py WA
+why: Lets the left pointer start at the fixed player, so one player can be picked twice.
+<<<
+        lo = i + 1
+---
+        lo = i
+>>>
+=== wrong sum-in-int java WA
+why: Adds three scores in 32-bit int, which overflows for scores near a billion.
+<<<
+long total = (long) s[i] + s[lo] + s[hi];  // viz: try
+---
+long total = s[i] + s[lo] + s[hi];  // viz: try
+>>>
+=== wrong every-group py TLE
+why: Tries all groups of three, which is more than a billion groups for 2000 players.
+from: brute
+=== gen
+n, kind = A[1], A[2]
+if kind == "small":
+    s = arr(n, -10, 10)
+    t = rng.randint(-35, 35)
+elif kind == "equal":
+    v = rng.randint(-5, 5)
+    s = [v] * n
+    t = rng.randint(-20, 20)
+elif kind == "tie":
+    s = [2 * rng.randint(-8, 8) for _ in range(n)]
+    t = 2 * rng.randint(-10, 10) + 1
+elif kind == "far":
+    s = arr(n, -100, 100)
+    t = rng.choice([-1, 1]) * 3 * 10**9
+elif kind == "big":
+    s = [rng.choice([-1, 1]) * rng.randint(9 * 10**8, 10**9) for _ in range(n)]
+    t = rng.choice([-1, 1]) * rng.randint(27 * 10**8, 3 * 10**9)
+elif kind == "huge":
+    s = [rng.randint(9 * 10**8, 10**9) for _ in range(n)]
+    t = 3 * 10**9
+elif kind == "wide":
+    s = arr(n, -10**9, 10**9)
+    t = rng.randint(-10**9, 10**9)
+else:
+    s = [3 * rng.randint(-3 * 10**8, 3 * 10**8) for _ in range(n)]
+    t = 1
+print(n, t)
+print(*s)
+=== valid
+n, t = ints(2, -3 * 10**9, 3 * 10**9)
+need(3 <= n <= 2000, "n out of range")
+ints(n, -10**9, 10**9)
+=== dry
+watch: s, i, lo, hi, total, target, best
+vars: i, best
+array: s | sorted form scores
+step: try | s @ lo | First score {s[i]}, then {s[lo]} and a partner from the right end: total {total}, target {target}. | Pehla score {s[i]}, phir {s[lo]} aur right sire se saathi: total {total}, target {target}.
+end_en: Printed {join($out)}: the total closest to the target.
+end_hg: Print hua {join($out)}: target ke sabse paas wala total.
+alt_en: The first sample. The sorted scores are -4, 1, 3, 8, 12 and the target is 10. The best total found is 9.
+alt_hg: Pehla sample. Sorted scores -4, 1, 3, 8, 12 hain aur target 10 hai. Sabse achha total 9 milta hai.
+=== sample
+5 10
+12 -4 8 1 3
+->
+9
+en: The total `1 + 12 - 4 = 9` is 1 away from 10. No other total is closer, so 9 wins.
+hg: Total `1 + 12 - 4 = 9` target 10 se 1 door hai. Koi aur total isse paas nahi hai, to 9 jeetta hai.
+=== sample
+4 100
+5 5 5 7
+->
+17
+en: All totals are far below 100, so the largest one, `5 + 5 + 7 = 17`, is the closest.
+hg: Saare totals 100 se bahut kam hain, to sabse bada `5 + 5 + 7 = 17` sabse paas hai.
+=== tests minimal
+# exactly three players
+3 0
+4 -2 -2
+---
+# three players, target far below
+3 -100
+1 2 3
+=== tests boundary
+# largest values, sum needs 64 bits
+3 3000000000
+1000000000 1000000000 1000000000
+---
+# smallest values
+3 -3000000000
+-1000000000 -1000000000 -1000000000
+=== tests edge
+# two totals equally close, smaller wins
+4 10
+1 2 4 8
+---
+# exact hit
+5 0
+-7 3 4 9 -2
+---
+# the same score repeated
+6 4
+2 2 2 2 2 2
+---
+# all negative
+5 -10
+-1 -2 -3 -9 -20
+---
+# tie around a negative target
+4 -5
+-4 -2 -1 1
+=== tests output_edge
+# answer far below zero
+3 3000000000
+-1000000000 -1000000000 -999999999
+=== args random_small
+1 4 small
+2 5 small
+3 6 small
+4 7 small
+5 8 small
+6 9 small
+7 10 small
+8 12 tie
+9 8 tie
+10 6 tie
+11 10 tie
+12 7 equal
+13 5 far
+14 9 far
+15 8 big
+16 10 big
+17 6 huge
+18 9 wide
+19 12 small
+20 11 tie
+=== args random_large nobrute
+21 2000 wide
+22 2000 small
+23 1500 tie
+24 2000 big
+25 1999 far
+=== args anti nobrute
+31 2000 huge
+32 2000 big
+33 2000 thirds
+34 2000 wide
+35 1998 thirds
+=== card.en
+front: How do you find the sum of three numbers closest to a target faster than trying all triples?
+back: Sort. Fix the smallest number, then close two pointers on the rest: below the target move left up, else move right down. Keep the best total. O(n^2).
+=== card.hg
+front: Saare triples try kiye bina target ke sabse paas teen numbers ka sum kaise nikaaloge?
+back: Sort karo. Sabse chhota number fix karo, phir baaki par do pointers: target se kam ho to left aage, warna right peeche. Best total rakho. O(n^2).
+=== editorial.en
+task: Find the total of three different players that is closest to the target.
+sample: The players with `-4`, `1` and `12` give 9, which is 1 away from 10. No total is exactly 10, and 9 is the smallest among the closest ones.
+points: - Three different players means three different places, even with equal scores.
+- Scores and target can be negative.
+- A total can reach 3 billion, so it does not fit in a 32-bit integer.
+note: On a tie in closeness the smaller total wins.
+example: a small sorted row
+walk: Take scores `1, 4, 5, 9` and target 16. Fix 1: the pair 4 and 9 gives 14, so move left. Then 5 and 9 gives 15, the best so far. Fix 4: 5 and 9 gives 18, which is 2 away. The answer stays 15.
+why: The best total comes from the first fixed score, and a later total is farther. So you must keep the best and not the last.
+brute: Try all groups of three. For 2000 players this is about 1.3 billion groups, far too slow in one second.
+optimal: Sort the scores. Fix score `i`, and put `lo` right after it and `hi` at the end. If the total is below the target, every pair with this `lo` and a smaller `hi` is even lower, so move `lo`. Otherwise move `hi`. Each fixed score costs one pass, so O(n^2) in total.
+mistake: adding in 32-bit, or keeping the first total on a tie.
+last: Sorting lets one comparison throw away a whole row of pairs.
+=== editorial.hg
+task: Teen alag players ka wo total batao jo target ke sabse paas ho.
+sample: `-4`, `1` aur `12` wale players se 9 milta hai, jo 10 se 1 door hai. Theek 10 wala koi total nahi hai, aur sabse paas walon me 9 sabse chhota hai.
+points: - Teen alag players matlab teen alag jagahein, chahe scores barabar hon.
+- Scores aur target negative bhi ho sakte hain.
+- Total 3 billion tak ja sakta hai, to 32-bit integer me nahi aata.
+note: Nazdiki barabar ho to chhota total jeetta hai.
+example: ek chhoti sorted row
+walk: Scores `1, 4, 5, 9` aur target 16 lo. 1 fix karo: 4 aur 9 se 14 milta hai, to left aage. Phir 5 aur 9 se 15, ab tak ka best. 4 fix karo: 5 aur 9 se 18, jo 2 door hai. Jawab 15 hi rehta hai.
+why: Best total pehle fix kiye score se aata hai aur baad wala total zyada door hai. Isliye best yaad rakhna hai, aakhri nahi.
+brute: Teen ke saare groups try karo. 2000 players par ye karib 1.3 billion groups hain, ek second ke liye bahut slow.
+optimal: Scores sort karo. Score `i` fix karo, `lo` uske theek baad aur `hi` end par rakho. Total target se kam ho to is `lo` ke saath chhote `hi` wale saare pairs aur bhi kam honge, to `lo` badhao. Warna `hi` ghatao. Har fix kiye score par ek pass, to kul O(n^2).
+mistake: 32-bit me jodna, ya barabari me pehla total rakhna.
+last: Sort karne se ek comparison pairs ki poori row hata deta hai.
