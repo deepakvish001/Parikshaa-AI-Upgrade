@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-shop-bill-own-concat",
+  "version": 1,
+  "title": "The one-line bill",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "strings"
+    ],
+    "patterns": [
+      "string-concatenation",
+      "null-terminator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of joining strings by hand, with a capacity and a separator added.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Strings by hand",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `cap` and `q`. Then `q` lines follow, each with one item, a word of letters.",
+  "output_format": "For each item print the returned `1` or `0`. Then print the final bill in square brackets, and on the last line `safe`, or `spilled` if any byte beyond the room was changed. The program checks this itself.",
+  "constraints": "- `1 ≤ cap ≤ 200`\n- `1 ≤ q ≤ 200`\n- each item has `1` to `20` letters",
+  "constraints_structured": [
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "item",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no item fits, the bill stays empty and prints as `[]`."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-plus.c"
+      },
+      "expect": "WA",
+      "why": "The fit check leaves out the separator, so the bill can grow one character past the capacity."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-strict-fit.c"
+      },
+      "expect": "WA",
+      "why": "A bill that would be exactly cap long is refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-item.c"
+      },
+      "expect": "WA",
+      "why": "When the item does not fit, it writes the part that fits instead of leaving the bill alone."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12 4\nrice\ndal\ntoothpaste\noil\n",
+          "expected": "1\n1\n0\n1\n[rice+dal+oil]\nsafe\n",
+          "explanation": "`rice+dal` has `8` characters. Adding `+toothpaste` would give `19`, so it is refused. `+oil` gives exactly `12`, which fits."
+        },
+        {
+          "input": "3 3\nsoap\ntea\npen\n",
+          "expected": "0\n1\n0\n[tea]\nsafe\n",
+          "explanation": "`soap` is longer than `3`. `tea` fills the line with no `+`, and then nothing else fits."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na\n",
+          "note": "cap one, one letter fits"
+        },
+        {
+          "input": "1 1\nab\n",
+          "note": "cap one, two letters do not"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "20 2\nabcdefghijabcdefghij\na\n",
+          "note": "first item exactly the capacity"
+        },
+        {
+          "input": "200 11\nabcdefghijabcdefghij\nabcdefghijabcdefghij\nabcdefghijabcdefghij\nabcdefghijabcdefghij\nabcdefghijabcdefghij\nabcdefghijabcdefghij\nabcdefghijabcdefghij\nabcdefghijabcdefghij\nabcdefghijabcdefghij\nabcdefghijab\na\n",
+          "note": "largest capacity, items until it is full"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\ntea\na\n",
+          "note": "the plus alone does not fit"
+        },
+        {
+          "input": "7 2\natta\nghee\n",
+          "note": "one character over only because of the plus"
+        },
+        {
+          "input": "4 3\nbiscuit\nmilk\nx\n",
+          "note": "refused first, the next one starts without a plus"
+        },
+        {
+          "input": "5 5\na\na\na\na\na\n",
+          "note": "repeats until full"
+        },
+        {
+          "input": "6 3\nsugar\na\nb\n",
+          "note": "one below the capacity, then nothing"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\nabc\ndefg\nhello\n",
+          "note": "nothing ever fits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          4,
+          "ones"
+        ],
+        [
+          3,
+          3,
+          5,
+          "ones"
+        ],
+        [
+          4,
+          4,
+          5,
+          "near"
+        ],
+        [
+          5,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          6,
+          "near"
+        ],
+        [
+          7,
+          7,
+          6,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          9,
+          9,
+          8,
+          "near"
+        ],
+        [
+          10,
+          10,
+          8,
+          "mix"
+        ],
+        [
+          11,
+          11,
+          9,
+          "ones"
+        ],
+        [
+          12,
+          12,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          13,
+          10,
+          "mix"
+        ],
+        [
+          14,
+          15,
+          12,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          200,
+          "mix"
+        ],
+        [
+          22,
+          150,
+          200,
+          "long"
+        ],
+        [
+          23,
+          200,
+          200,
+          "ones"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          200,
+          "long"
+        ],
+        [
+          32,
+          19,
+          200,
+          "near"
+        ],
+        [
+          33,
+          199,
+          200,
+          "ones"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First find where the bill ends now, that is the index of its `'\\0'`.",
+    "Work out the new length before writing anything, counting the `+` only when the bill is not empty.",
+    "If it fits, write the `+`, copy the item from that index on and finish with `'\\0'`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * cap)",
+      "space": "O(cap)",
+      "summary": "Build the new bill in a second array, measure it, and copy it back only if it is short enough."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * cap)",
+      "space": "O(1)",
+      "summary": "Measure both lengths, check the sum with the separator against the capacity, then write at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you join a second string to the end of a first one by hand?",
+    "back": "Find the first string's `'\\0'`, check that all of it fits, then copy the second from there, its `'\\0'` included."
+  },
+  "related": [
+    "c-library-label-own-copy",
+    "c-cricket-roll-own-compare",
+    "c-telegram-squeeze-in-place"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek line ka bill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `cap` aur `q` hain. Phir `q` lines hain, har ek mein ek item, letters ka ek word.",
+      "output_format": "Har item ke liye return hua `1` ya `0` print karo. Phir aakhri bill square brackets mein, aur last line mein `safe`, ya `spilled` agar jagah ke aage koi byte badla ho. Ye check program khud karta hai.",
+      "constraints": "- `1 ≤ cap ≤ 200`\n- `1 ≤ q ≤ 200`\n- each item has `1` to `20` letters",
+      "statement_rules": {
+        "output_when_empty": "Koi item fit na ho to bill khaali rehta hai aur `[]` print hota hai."
+      },
+      "hints": [
+        "Pehle dhoondo ki bill abhi kahan khatam hota hai, yaani uske `'\\0'` ka index.",
+        "Kuch bhi likhne se pehle nayi length nikalo, `+` tabhi gino jab bill khaali na ho.",
+        "Fit ho to `+` likho, us index se item copy karo aur `'\\0'` se band karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek doosre array mein poora naya bill banao, uski length naapo, aur wo chhota ho tabhi use wapas bill mein copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono lengths naapo, separator ke saath jod ko capacity se check karo, phir ant mein likho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`rice+dal` mein `8` characters hain. `+toothpaste` jodne par `19` ho jaate, isliye mana. `+oil` se theek `12` hote hain, jo fit hai."
+            },
+            {
+              "explanation": "`soap` `3` se lamba hai. `tea` bina `+` ke line bhar deta hai, phir aur kuch fit nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Haath se doosri string ko pehli ke ant mein kaise jodte hain?",
+        "back": "Pehli string ka `'\\0'` dhoondo, check karo ki sab fit hoga, phir wahin se doosri copy karo, uske `'\\0'` samet."
+      }
+    }
+  }
+}
