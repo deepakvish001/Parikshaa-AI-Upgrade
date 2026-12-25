@@ -1,0 +1,848 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "saffron-orders-smallest-serving-list",
+  "version": 1,
+  "title": "Small order numbers first, but nobody waits too long",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2405,
+  "tags": {
+    "topics": [
+      "greedy",
+      "segment-tree",
+      "scheduling"
+    ],
+    "patterns": [
+      "slack-tree",
+      "lexicographic-greedy",
+      "exchange-argument"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a saffron shop with one packing table, with our own numbers and tests; it builds on the classic rule that jobs in deadline order are the safest.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard ad hoc, constructive and games",
+      "position": 312
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines has two integers `p_i` and `d_i` of one order.",
+  "output_format": "Print the `n` order numbers of the list on one line, or `-1` if there is no such list.",
+  "constraints": "- `1 ≤ n ≤ 5 * 10^4`\n- `1 ≤ p_i ≤ 3`\n- `1 ≤ d_i ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "p_i",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "d_i",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one order, so the list is never empty.",
+    "no_answer": "Print -1 if no list finishes every order in time."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-most-urgent-order.py"
+      },
+      "expect": "WA",
+      "why": "Only checks that the most urgent waiting order still fits, but a later group of deadlines can be just as tight."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-number-last.py"
+      },
+      "expect": "WA",
+      "why": "Builds the list from its end and puts the largest possible number there, which is a different wish from a small number at the front."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-swaps-of-neighbours.py"
+      },
+      "expect": "WA",
+      "why": "Starts from the deadline order and swaps neighbours while that helps, and gets stuck when a better list is several swaps away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slack-from-scratch.py"
+      },
+      "expect": "TLE",
+      "why": "Works out the slack of all deadlines again at each step, which is 2.5 * 10^9 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n2 9\n1 2\n3 6\n1 9\n2 8\n",
+          "expected": "2 1 3 5 4\n",
+          "explanation": "If order 1 went first, order 2 would be finished at minute 3, too late. After orders 2, 1 and 3 it is minute 6. If order 4 went next, order 5 would be finished at minute 9, too late. So order 5 comes before order 4."
+        },
+        {
+          "input": "3\n2 3\n2 3\n1 9\n",
+          "expected": "-1\n",
+          "explanation": "Orders 1 and 2 need 4 minutes together, and both must be finished at minute 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n",
+          "note": "one order in time"
+        },
+        {
+          "input": "1\n3 2\n",
+          "note": "one order that cannot be in time"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n3 1000000000\n1 1000000000\n2 1000000000\n1 1000000000\n",
+          "note": "all deadlines far away"
+        },
+        {
+          "input": "4\n2 7\n1 1\n2 5\n2 3\n",
+          "note": "only one list is possible"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n2 20\n1 9\n3 5\n2 6\n",
+          "note": "the second group of deadlines is the tight one"
+        },
+        {
+          "input": "4\n3 10\n2 10\n1 10\n3 4\n",
+          "note": "a short order may go first, a long one may not"
+        },
+        {
+          "input": "5\n1 9\n3 9\n2 9\n1 9\n2 9\n",
+          "note": "all deadlines are equal"
+        },
+        {
+          "input": "3\n2 2\n3 6\n1 6\n",
+          "note": "the smallest number is urgent anyway"
+        },
+        {
+          "input": "6\n1 6\n1 3\n2 6\n2 3\n3 12\n3 12\n",
+          "note": "two tight groups"
+        },
+        {
+          "input": "5\n1 10\n2 9\n3 7\n2 4\n2 2\n",
+          "note": "the numbers run against the deadlines"
+        },
+        {
+          "input": "4\n3 9\n1 1\n3 9\n2 9\n",
+          "note": "a packed order must not block the next long one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n3 11\n3 11\n3 11\n3 11\n",
+          "note": "not possible by one minute"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "mixed",
+          123,
+          3
+        ],
+        [
+          2,
+          6,
+          "mixed",
+          123,
+          3
+        ],
+        [
+          3,
+          7,
+          "mixed",
+          123,
+          4
+        ],
+        [
+          4,
+          7,
+          "mixed",
+          123,
+          1
+        ],
+        [
+          5,
+          7,
+          "mixed",
+          123,
+          0
+        ],
+        [
+          6,
+          7,
+          "mixed",
+          1,
+          3
+        ],
+        [
+          7,
+          7,
+          "mixed",
+          3,
+          4
+        ],
+        [
+          8,
+          7,
+          "mixed",
+          13,
+          3
+        ],
+        [
+          9,
+          7,
+          "mixed",
+          12,
+          5
+        ],
+        [
+          10,
+          8,
+          "mixed",
+          123,
+          4
+        ],
+        [
+          11,
+          6,
+          "reversed",
+          123,
+          3
+        ],
+        [
+          12,
+          7,
+          "reversed",
+          123,
+          5
+        ],
+        [
+          13,
+          7,
+          "reversed",
+          123,
+          1
+        ],
+        [
+          14,
+          8,
+          "reversed",
+          13,
+          6
+        ],
+        [
+          15,
+          7,
+          "near",
+          123,
+          3
+        ],
+        [
+          16,
+          8,
+          "near",
+          123,
+          2
+        ],
+        [
+          17,
+          7,
+          "halves",
+          123,
+          3
+        ],
+        [
+          18,
+          8,
+          "halves",
+          123,
+          5
+        ],
+        [
+          19,
+          8,
+          "halves",
+          13,
+          7
+        ],
+        [
+          20,
+          7,
+          "blocks",
+          123,
+          0
+        ],
+        [
+          21,
+          8,
+          "blocks",
+          123,
+          1
+        ],
+        [
+          22,
+          8,
+          "blocks",
+          12,
+          2
+        ],
+        [
+          23,
+          7,
+          "late",
+          123,
+          2
+        ],
+        [
+          24,
+          8,
+          "late",
+          123,
+          1
+        ],
+        [
+          25,
+          8,
+          "late",
+          13,
+          3
+        ],
+        [
+          26,
+          7,
+          "same",
+          123,
+          0
+        ],
+        [
+          27,
+          7,
+          "impossible",
+          123,
+          3
+        ],
+        [
+          28,
+          6,
+          "impossible",
+          123,
+          1
+        ],
+        [
+          29,
+          4,
+          "wild",
+          123,
+          9
+        ],
+        [
+          30,
+          5,
+          "wild",
+          123,
+          12
+        ],
+        [
+          31,
+          7,
+          "free",
+          123,
+          0
+        ],
+        [
+          32,
+          8,
+          "mixed",
+          123,
+          8
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "mixed",
+          123,
+          1000
+        ],
+        [
+          42,
+          50000,
+          "mixed",
+          123,
+          100000
+        ],
+        [
+          43,
+          50000,
+          "mixed",
+          123,
+          5
+        ],
+        [
+          44,
+          50000,
+          "halves",
+          123,
+          60000
+        ],
+        [
+          45,
+          50000,
+          "blocks",
+          123,
+          40
+        ],
+        [
+          46,
+          49999,
+          "mixed",
+          13,
+          20000
+        ],
+        [
+          47,
+          50000,
+          "near",
+          123,
+          30
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          50000,
+          "reversed",
+          123,
+          1000
+        ],
+        [
+          62,
+          50000,
+          "reversed",
+          123,
+          100000
+        ],
+        [
+          63,
+          50000,
+          "reversed",
+          3,
+          50000
+        ],
+        [
+          64,
+          50000,
+          "late",
+          123,
+          0
+        ],
+        [
+          65,
+          50000,
+          "late",
+          13,
+          1000
+        ],
+        [
+          66,
+          50000,
+          "same",
+          123,
+          0
+        ],
+        [
+          67,
+          50000,
+          "free",
+          123,
+          0
+        ],
+        [
+          68,
+          50000,
+          "impossible",
+          123,
+          1000
+        ],
+        [
+          69,
+          50000,
+          "blocks",
+          123,
+          0
+        ],
+        [
+          70,
+          50000,
+          "mixed",
+          123,
+          0
+        ],
+        [
+          71,
+          1000,
+          "halves",
+          123,
+          1000
+        ],
+        [
+          72,
+          1000,
+          "reversed",
+          13,
+          1500
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When is it safe to pack order `i` next? After it, the other orders must still fit. For them, one way of ordering is always the safest.",
+    "Sort the orders by deadline. For each deadline, its slack is the time that would be left over if all waiting orders up to there were packed first. Packing order `i` now costs `p_i` minutes of slack at every earlier deadline and nothing at the others.",
+    "So for each packing time 1, 2 and 3, find the first deadline that has less slack than that. Orders up to there may go next. Take the smallest number of the three groups. A tree over the deadlines can hold both the slack and the smallest numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n! · n)",
+      "space": "O(n)",
+      "summary": "Go through all lists from the smallest to the largest and stop at the first one that finishes every order in time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort by deadline and keep the slack before every deadline in a tree, together with the smallest waiting number of every packing time. At each step, for the times 1, 2 and 3, walk down to the first deadline without enough slack and take the smallest number up to there."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "saffron-orders-smallest-servin-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Order 1 cannot start, because order 2 must be finished at minute 2. Later, order 4 has to wait until order 5 is packed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "p",
+          "d",
+          "queue",
+          "order",
+          "now",
+          "best",
+          "i",
+          "t"
+        ],
+        "steps": {
+          "pack": {
+            "caption": "Order {best} is the smallest number that can go next. It takes {p[i]} minute(s) and is finished at minute {now}, with the deadline {d[i]}.",
+            "focus": {
+              "layer": "d",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "p",
+            "layer": "array",
+            "label": "packing minutes of the orders (index 0 is order 1)",
+            "value": "p"
+          },
+          {
+            "id": "d",
+            "layer": "array",
+            "label": "deadlines of the orders (index 0 is order 1)",
+            "value": "d"
+          },
+          {
+            "id": "order",
+            "layer": "array",
+            "label": "the list so far",
+            "value": "order"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "now"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Jobs with short lengths and deadlines on one machine. How do you find the smallest list of numbers that is in time?",
+    "back": "Job i may go next exactly when every deadline before its own has slack at least p_i. For each length, find the first deadline with too little slack and take the smallest number up to there, with a tree over the deadlines."
+  },
+  "related": [
+    "ant-nest-least-late-room",
+    "earliest-and-latest-gate-turn",
+    "mango-order-lowest-winning-price"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote order pehle, par koi late nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me se har ek me ek order ke do integers `p_i` aur `d_i` hain.",
+      "output_format": "List ke `n` order numbers ek line me print karo, ya `-1` agar aisi list nahi hai.",
+      "constraints": "- `1 ≤ n ≤ 5 * 10^4`\n- `1 ≤ p_i ≤ 3`\n- `1 ≤ d_i ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek order hamesha hota hai, to list kabhi khaali nahi hoti.",
+        "no_answer": "Agar koi list har order ko waqt par khatam nahi karti, to -1 print karo."
+      },
+      "hints": [
+        "Order `i` ko agla pack karna kab safe hai? Uske baad baaki orders ab bhi fit hone chahiye. Unke liye ek kram hamesha sabse safe hai.",
+        "Orders ko deadline se sort karo. Har deadline ka slack wo waqt hai jo bachega agar wahan tak ke saare baaki orders pehle pack ho jaayein. Abhi order `i` pack karne se har pehle wali deadline ka slack `p_i` minute ghat-ta hai, aur baaki ka nahi.",
+        "To har packing time 1, 2 aur 3 ke liye wo pehli deadline dhoondho jiska slack usse kam hai. Wahan tak ke orders agle ho sakte hain. Teeno groups me sabse chhota number lo. Deadlines par bana tree slack aur sabse chhote numbers dono rakh sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari lists sabse chhoti se sabse badi tak dekho aur pehli us list par ruko jo har order waqt par khatam karti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Deadline se sort karo aur har deadline ka slack ek tree me rakho, saath me har packing time ka sabse chhota baaki number. Har step par time 1, 2 aur 3 ke liye pehli kam slack wali deadline tak neeche jao aur wahan tak ka sabse chhota number lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Agar order 1 pehle jaata, to order 2 minute 3 par khatam hota, jo late hai. Orders 2, 1 aur 3 ke baad minute 6 hai. Agar order 4 agla hota, to order 5 minute 9 par khatam hota, jo late hai. Isliye order 5, order 4 se pehle aata hai."
+            },
+            {
+              "explanation": "Orders 1 aur 2 ko milkar 4 minute chahiye, aur dono minute 3 tak khatam hone chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "saffron-orders-smallest-servin-run",
+          "alt": "Pehla sample. Order 1 pehle nahi ho sakta, kyunki order 2 minute 2 tak khatam hona chahiye. Baad me order 4 ko order 5 ke pack hone tak rukna padta hai.",
+          "data": {
+            "steps": {
+              "pack": {
+                "caption": "Order {best} wo sabse chhota number hai jo agla ho sakta hai. Use {p[i]} minute lagte hain aur wo minute {now} par khatam hota hai, deadline {d[i]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek machine par chhoti lambai aur deadlines wale jobs hain. Waqt par khatam hone wali sabse chhoti number list kaise nikaaloge?",
+        "back": "Job i tabhi agla ho sakta hai jab uski deadline se pehle ki har deadline ka slack kam se kam p_i ho. Har lambai ke liye pehli kam slack wali deadline dhoondho aur wahan tak ka sabse chhota number lo, deadlines par bane tree se."
+      }
+    }
+  }
+}
