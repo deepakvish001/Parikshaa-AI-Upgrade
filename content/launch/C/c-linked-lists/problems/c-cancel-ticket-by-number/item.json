@@ -1,0 +1,454 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-cancel-ticket-by-number",
+  "version": 1,
+  "title": "Cancel the bus tickets",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "linked-list",
+      "dynamic-memory"
+    ],
+    "patterns": [
+      "delete-by-value",
+      "delete-by-position",
+      "free-node"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of deleting nodes from a linked list, with every match removed at once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Data structures by hand",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds `n` seat numbers in booking order (the line is empty when `n` is 0). Each of the next `q` lines is `T seat` (for `cancel_number`) or `S k` (for `cancel_place`).",
+  "output_format": "After each request one line: the number of tickets left and the front seat (`-1` if none is left). Then a line `held x`, where `x` is the number of nodes made and not yet dropped. Then a line with the seats left, front to back.",
+  "constraints": "- `0 ≤ n ≤ 2000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ seat ≤ 1000000`\n- `1 ≤ k ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "seat",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no ticket is left, the front seat is `-1` and the last line is empty."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-only-one-head.c"
+      },
+      "expect": "WA",
+      "why": "Only one matching node is removed from the front, so a second match right behind it stays."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-skips-neighbour.c"
+      },
+      "expect": "WA",
+      "why": "After unlinking it still steps forward, so two matches side by side are not both removed."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-no-head-place.c"
+      },
+      "expect": "WA",
+      "why": "Place 1 is not treated separately, so the second ticket is removed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n5 8 3 8\nT 8\nS 2\n",
+          "expected": "2 5\n1 5\nheld 1\n5\n",
+          "explanation": "Both nodes with seat 8 go, leaving 5 and 3. Then the second ticket, 3, is removed."
+        },
+        {
+          "input": "3 3\n4 4 6\nS 9\nT 4\nS 1\n",
+          "expected": "3 4\n1 6\n0 -1\nheld 0\n",
+          "explanation": "Place 9 does not exist. Then the two 4s at the front go, and last the only ticket left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 2\n\nT 1\nS 1\n",
+          "note": "empty list"
+        },
+        {
+          "input": "1 1\n7\nT 7\n",
+          "note": "one ticket, removed by number"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1000000 1\nS 1000000\nT 1000000\n",
+          "note": "largest seat and place"
+        },
+        {
+          "input": "3 2\n1 2 3\nS 3\nS 3\n",
+          "note": "place exactly the last one, then one past it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n2 2 2 2\nT 2\n",
+          "note": "every ticket has the same seat"
+        },
+        {
+          "input": "5 1\n1 9 9 9 2\nT 9\n",
+          "note": "matches side by side in the middle"
+        },
+        {
+          "input": "4 1\n1 2 3 3\nT 3\n",
+          "note": "matches at the end"
+        },
+        {
+          "input": "3 4\n1 2 3\nS 1\nS 1\nS 1\nS 1\n",
+          "note": "drain from the front"
+        },
+        {
+          "input": "3 2\n1 2 3\nT 4\nS 2\n",
+          "note": "number that is not there"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2 3\nS 4\nT 9\nS 100\n",
+          "note": "nothing changes at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          4,
+          "two"
+        ],
+        [
+          4,
+          6,
+          3,
+          "same"
+        ],
+        [
+          5,
+          6,
+          5,
+          "place"
+        ],
+        [
+          6,
+          7,
+          4,
+          "block"
+        ],
+        [
+          7,
+          8,
+          8,
+          "drain"
+        ],
+        [
+          8,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          9,
+          9,
+          5,
+          "two"
+        ],
+        [
+          10,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          11,
+          10,
+          6,
+          "block"
+        ],
+        [
+          12,
+          0,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          7,
+          7,
+          "place"
+        ],
+        [
+          14,
+          12,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          2000,
+          "wide"
+        ],
+        [
+          23,
+          2000,
+          2000,
+          "place"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          2000,
+          "drain"
+        ],
+        [
+          32,
+          2000,
+          2000,
+          "same"
+        ],
+        [
+          33,
+          2000,
+          2000,
+          "block"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is different when the node to remove is the first one?",
+    "To unlink a node you need the node before it. Read the node's `next` before you drop it.",
+    "While the head holds the seat, move the head and drop the old one. Then walk `p`: if `p->next` holds it, unlink and drop it and stay at `p`; else step forward."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Build a new list of the tickets that stay and drop all the others."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Unlink matching nodes in place, treating the head separately."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must you do when deleting a node from a linked list?",
+    "back": "Handle the head separately, link the node before it to the node after it, and only then free it; after a removal do not step forward."
+  },
+  "related": [
+    "c-ration-queue-front-and-back",
+    "c-strike-out-with-a-pointer-to-pointer",
+    "c-free-the-whole-chain"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus tickets cancel karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein booking order mein `n` seat numbers hain (`n` 0 ho to line khali). Agli `q` lines mein har ek `T seat` (`cancel_number`) ya `S k` (`cancel_place`) hai.",
+      "output_format": "Har request ke baad ek line: bache tickets ki ginti aur front seat (koi na bache to `-1`). Phir line `held x`, jahan `x` un nodes ki ginti hai jo bane par drop nahi hue. Phir ek line mein bachi seats, front se back.",
+      "constraints": "- `0 ≤ n ≤ 2000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ seat ≤ 1000000`\n- `1 ≤ k ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi ticket na bache, front seat `-1` hai aur aakhri line khali."
+      },
+      "hints": [
+        "Jab hatane wala node sabse pehla ho, tab kya alag hota hai?",
+        "Node ko nikalne ke liye usse pehle wala node chahiye. Drop karne se pehle uska `next` padh lo.",
+        "Jab tak head mein wahi seat hai, head aage karo aur purana drop karo. Phir `p` chalao: agar `p->next` mein wo seat hai to use nikaal kar drop karo aur `p` par hi raho; warna aage badho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bachne wale tickets ki nayi list banao aur baaki sab drop karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Match wale nodes ko wahin se nikalo, head ko alag sambhalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Seat 8 wale dono nodes hat jaate hain, 5 aur 3 bachte hain. Phir doosra ticket, 3, hata diya jaata hai."
+            },
+            {
+              "explanation": "Jagah 9 hai hi nahi. Phir aage ke dono 4 hatte hain, aur aakhir mein bacha hua ticket."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Linked list se node delete karte waqt kya karna zaroori hai?",
+        "back": "Head ko alag sambhalo, pehle wale node ko baad wale se jodo, tab free karo; hatane ke baad aage mat badho."
+      }
+    }
+  }
+}
