@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-power-feeder-slice-of-zone",
+  "version": 1,
+  "title": "Feeders that carry a big slice of their zone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "aggregation"
+    ],
+    "patterns": [
+      "share-of-total"
+    ],
+    "extra": [
+      "integer-division",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 301
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The power utility wants to know which feeders carry a **big slice of their zone** in **November 2026**.\n\n**Tables**\n\n`feeders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `feeder_id` | INTEGER, primary key | |\n| `feeder` | TEXT, unique | Feeder name |\n| `zone` | TEXT, not null | Zone of the feeder |\n\n`supply`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | One meter entry |\n| `feeder_id` | INTEGER, not null | Feeder that was read |\n| `bill_date` | TEXT, not null | ISO date |\n| `units` | INTEGER | Units delivered, 0 or more; **NULL if the meter was not read** |\n\nA feeder's November units are the sum of its non-NULL `units` dated in November 2026 (it may have several entries, even on one day). A feeder with no such entry takes no part.\n\n**Task:** list every feeder that delivered **at least a quarter (25%)** of its zone's November units. Return `zone`, `feeder`, `units`, `zone_pct` (its percent of the zone total) and `city_pct` (its percent of the total of **all** feeders, listed or not). Round both percents to 1 decimal; decide the 25% rule on the unrounded share. A zone whose total is 0 lists nothing. Sort by `zone`, then `units` from highest to lowest, then `feeder`.",
+  "schema_sql": "CREATE TABLE feeders (\n  feeder_id INTEGER PRIMARY KEY,\n  feeder TEXT NOT NULL UNIQUE,\n  zone TEXT NOT NULL\n);\nCREATE TABLE supply (\n  entry_id INTEGER PRIMARY KEY,\n  feeder_id INTEGER NOT NULL REFERENCES feeders(feeder_id),\n  bill_date TEXT NOT NULL,\n  units INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO feeders VALUES (1, 'Canal Road', 'North'), (2, 'Mill Gate', 'North'), (3, 'Lake View', 'North'), (4, 'Spare Line', 'North'), (5, 'Depot', 'South'), (6, 'Temple Street', 'South');\nINSERT INTO supply VALUES (1, 1, '2026-11-10', 400), (2, 2, '2026-11-10', 300), (3, 3, '2026-11-10', 300), (4, 4, '2026-11-10', 0), (5, 5, '2026-11-10', 600), (6, 6, '2026-11-05', 250), (7, 6, '2026-11-20', 150);",
+      "explanation": "North delivered 1000 units and the city 2000. Canal Road has 40% of its zone and 20% of the city; Mill Gate and Lake View have 30% and 15% each. Spare Line (0 units) is below a quarter, so it is not listed. Temple Street's two entries add up to 400."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO feeders VALUES (1, 'Hill Top', 'East'), (2, 'Old Fort', 'East');\nINSERT INTO supply VALUES (1, 1, '2026-11-01', 450), (2, 2, '2026-11-30', 550);",
+      "explanation": "The city has one zone here, so each feeder's zone share equals its city share."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "missing-readings",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO feeders VALUES (1, 'A Line', 'West'), (2, 'B Line', 'West'), (3, 'C Line', 'West'), (4, 'D Line', 'Port');\nINSERT INTO supply VALUES (1, 1, '2026-11-10', NULL), (2, 1, '2026-11-11', 80), (3, 2, '2026-11-10', NULL), (4, 3, '2026-11-10', 120), (5, 4, '2026-11-10', NULL);"
+    },
+    {
+      "id": "exact-quarter",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO feeders VALUES (1, 'Zinc', 'North'), (2, 'Amber', 'North'), (3, 'Coral', 'North'), (4, 'Pearl', 'North');\nINSERT INTO supply VALUES (1, 1, '2026-11-10', 250), (2, 2, '2026-11-10', 250), (3, 3, '2026-11-10', 250), (4, 4, '2026-11-10', 250);"
+    },
+    {
+      "id": "many-meters",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO feeders VALUES (1, 'Ring Main', 'Core'), (2, 'Ring Spur', 'Core'), (3, 'Yard', 'Core');\nINSERT INTO supply VALUES (1, 1, '2026-11-10', 70), (2, 1, '2026-11-10', 70), (3, 1, '2026-11-10', 70), (4, 2, '2026-11-10', 70), (5, 2, '2026-11-10', 70), (6, 3, '2026-11-10', 333);"
+    },
+    {
+      "id": "lone-feeder",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO feeders VALUES (1, 'Only One', 'Island'), (2, 'Silent', 'Island');\nINSERT INTO supply VALUES (1, 1, '2026-11-10', 7);"
+    },
+    {
+      "id": "month-borders",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO feeders VALUES (1, 'Early', 'North'), (2, 'Late', 'North'), (3, 'Inside', 'North');\nINSERT INTO supply VALUES (1, 1, '2026-10-31', 900), (2, 1, '2026-11-01', 100), (3, 2, '2026-12-01', 800), (4, 2, '2026-11-30', 200), (5, 3, '2026-11-15', 300), (6, 3, '2025-11-15', 999);"
+    },
+    {
+      "id": "zero-zone",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO feeders VALUES (1, 'Dead A', 'Flood'), (2, 'Dead B', 'Flood'), (3, 'Live', 'Dry'), (4, 'Small', 'Dry');\nINSERT INTO supply VALUES (1, 1, '2026-11-10', 0), (2, 2, '2026-11-10', 0), (3, 3, '2026-11-10', 997), (4, 4, '2026-11-10', 3);"
+    },
+    {
+      "id": "thirds",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO feeders VALUES (1, 'One', 'T'), (2, 'Two', 'T'), (3, 'Three', 'T'), (4, 'Big', 'U'), (5, 'Tiny', 'U'), (6, 'Mid', 'U');\nINSERT INTO supply VALUES (1, 1, '2026-11-10', 1), (2, 2, '2026-11-10', 1), (3, 3, '2026-11-10', 1), (4, 4, '2026-11-10', 997), (5, 5, '2026-11-10', 11), (6, 6, '2026-11-10', 402);"
+    },
+    {
+      "id": "many-small",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 6 80"
+      }
+    },
+    {
+      "id": "many-large",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 12 600"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-grouped-totals.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-integer-division.sql"
+      },
+      "why": "Multiplies integers, so SQLite cuts the fraction off the percent."
+    },
+    {
+      "src": {
+        "$file": "wrong-filter-before-city.sql"
+      },
+      "why": "Drops the small feeders before adding up the city total, so city_pct is too high."
+    },
+    {
+      "src": {
+        "$file": "wrong-all-months.sql"
+      },
+      "why": "Forgets the November condition and adds other months too."
+    },
+    {
+      "src": {
+        "$file": "wrong-more-than-quarter.sql"
+      },
+      "why": "Uses > instead of >=, so a feeder with exactly 25% is lost."
+    }
+  ],
+  "starter": "-- zone, feeder, units, zone_pct, city_pct\n-- November 2026 only.\nSELECT zone, feeder, 0 AS units, 0 AS zone_pct, 0 AS city_pct\nFROM feeders;",
+  "hints": [
+    "First get one row per feeder for November. What two totals does each row need beside it?",
+    "A window `SUM(units)` keeps every feeder row while adding up the zone, and another with an empty `OVER ()` adds up the city.",
+    "Filter on the share only after both totals exist, in an outer query, and divide with `100.0`."
+  ],
+  "approaches": [
+    {
+      "name": "Window totals",
+      "summary": "Sum per feeder, attach zone and city totals with windows, then filter."
+    },
+    {
+      "name": "Grouped totals and join",
+      "summary": "Compute zone and city totals separately and join them back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you filter on a share without changing the totals?",
+    "back": "Compute the totals with window functions first, then filter in an outer query; multiply by 100.0."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Zone ka bada hissa uthane wale feeders",
+      "stem": "Bijli company jaanna chahti hai ki **November 2026** me kaun se feeders apne **zone ka bada hissa** uthate hain.\n\n**Tables**\n\n`feeders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `feeder_id` | INTEGER, primary key | |\n| `feeder` | TEXT, unique | Feeder ka naam |\n| `zone` | TEXT, not null | Feeder ka zone |\n\n`supply`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | Ek meter entry |\n| `feeder_id` | INTEGER, not null | Kis feeder ki reading hai |\n| `bill_date` | TEXT, not null | ISO date |\n| `units` | INTEGER | Diye gaye units, 0 ya zyada; **NULL matlab meter padha nahi gaya** |\n\nFeeder ke November units uski November 2026 ki non-NULL `units` ka sum hai (kai entries ho sakti hain, ek hi din par bhi). Jis feeder ki aisi koi entry nahi, wo hisaab me nahi aata.\n\n**Task:** har wo feeder list karo jisne apne zone ke November units ka **kam se kam ek chauthai (25%)** diya. Columns: `zone`, `feeder`, `units`, `zone_pct` (zone total me uska percent) aur `city_pct` (**saare** feeders ke total me uska percent, chahe wo list me hon ya nahi). Dono percent 1 decimal tak round karo; 25% ka faisla bina round kiye hisse par karo. Jis zone ka total 0 hai, us se kuch list nahi hota. Sort: `zone`, phir `units` zyada se kam, phir `feeder`.",
+      "hints": [
+        "Pehle November ke liye har feeder ki ek row banao. Har row ke saath kaun se do totals chahiye?",
+        "Window `SUM(units)` har feeder row ko rakhte hue zone jodta hai, aur khaali `OVER ()` wala doosra window poori city jodta hai.",
+        "Hisse par filter tabhi lagao jab dono totals ban jaayein, bahar wali query me, aur `100.0` se divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "Window totals",
+          "summary": "Har feeder ka sum nikalo, windows se zone aur city total lagao, phir filter karo."
+        },
+        {
+          "name": "Grouped totals and join",
+          "summary": "Zone aur city totals alag nikalo aur wapas join karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Totals badle bina share par filter kaise lagate hain?",
+        "back": "Pehle window functions se totals nikalo, phir bahar wali query me filter karo; 100.0 se multiply karo."
+      }
+    }
+  }
+}
