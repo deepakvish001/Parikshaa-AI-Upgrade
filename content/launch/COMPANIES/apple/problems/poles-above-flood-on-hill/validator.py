@@ -33,7 +33,7 @@ def ints(count=None, lo=None, hi=None):
 
 
 n, q = ints(2, 1, 8 * 10**4)
-need(q <= 4 * 10**4, "q is too large")
+need(q <= 8 * 10**4, "q is too large")
 h = ints(n, 1, 10**6)
 top = h.index(max(h))
 for i in range(n - 1):

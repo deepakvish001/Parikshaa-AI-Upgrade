@@ -6,6 +6,7 @@ def main():
     q, a, b = int(data[0]), int(data[1]), int(data[2])
     farms = []
     out = []
+    daily = 0
     for i in range(q):
         farms.append((int(data[3 + 2 * i]), int(data[4 + 2 * i])))
         farms.sort()
@@ -20,8 +21,10 @@ def main():
         cost = 0
         for x, w in farms:
             cost += w * (a * (p - x) if x < p else b * (x - p))
-        out.append("%d %d" % (p, cost))
+        daily += cost
+        out.append(str(p))
     print("\n".join(out))
+    print(daily)
 
 
 main()

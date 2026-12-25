@@ -29,7 +29,7 @@ Take heights 1, 3, 4, 6, 8, 2 and level 3. The highest pole is position 5. On th
 
 ### Brute force
 
-For every level look at all poles. That is 3·10^9 checks for 80000 poles and 40000 levels.
+For every level look at all poles, or walk in from both ends to the first dry pole. With high water the walks cover almost the whole road: about 6·10^9 steps for 80000 poles and 80000 levels.
 
 ### Optimal
 

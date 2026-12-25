@@ -2,10 +2,10 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-    // farm i is at xs[i] with ws[i] cans. Return {p, cost} for each.
-    static long[][] centreReport(long a, long b, long[] xs, long[] ws) {
+    // farm i is at xs[i] with ws[i] cans. Fill points[i]; return the sum of all the daily costs.
+    static long centreReport(long a, long b, long[] xs, long[] ws, long[] points) {
         // TODO: your code here
-        return new long[0][];
+        return 0;
     }
 
     public static void main(String[] args) throws IOException {

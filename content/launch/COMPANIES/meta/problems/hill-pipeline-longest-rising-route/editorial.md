@@ -1,6 +1,6 @@
 ## Problem
 
-**Find the most tanks on a route where every step goes up by at least 1 and at most d.**
+**Find the most tanks on a route where every step goes to a height greater by at least 1 and at most d.**
 
 ```text
 Input   Output

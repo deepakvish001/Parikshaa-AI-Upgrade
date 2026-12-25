@@ -1,17 +1,17 @@
 ## Problem
 
-**After each new farm, find the cheapest centre point and its daily cost.**
+**After each new farm, find the cheapest centre point, and add up the daily costs of all these points.**
 
 ```text
 Input   Output
-4 1 3   10 0
-10 1    10 8
-2 1     20 28
-20 2    10 88
-5 4
+4 1 3   10
+10 1    10
+2 1     20
+20 2    10
+5 4     124
 ```
 
-Coming down costs 3 and climbing costs 1, so at least three quarters of the cans must be at or below the centre.
+The daily costs are 0, 8, 28 and 88, so the last line is 124. Coming down costs 3 and climbing costs 1, so at least three quarters of the cans must be at or below the centre.
 
 ## Understand The Problem
 
@@ -31,7 +31,7 @@ Take a = b = 1 and light farms at 1 to 6, one can each. A farm at 100 with 20 ca
 
 ### Brute force
 
-Keep the farms sorted, find the first point that satisfies the rule, then add all the costs again. For 30000 farms that is hundreds of millions of steps.
+Keep the farms sorted, find the first point that satisfies the rule, then add all the costs again. For 10^5 farms that is billions of steps. The sum is asked so that every daily cost must really be computed.
 
 ### Optimal
 

@@ -2,10 +2,12 @@ import sys
 
 
 def centre_report(a, b, farms):
-    # farms is a list of (x, w) in joining order. Return a list of (p, cost).
+    # farms is a list of (x, w) in joining order. Return (points, total):
+    # the best point after each farm, and the sum of all the daily costs.
     low, high = [], []
     low_cans = low_sum = high_cans = high_sum = 0
     result = []
+    total = 0
     for x, w in farms:
         if low and x <= -low[0][0]:
             heapq.heappush(low, (-x, w))  # viz: join
@@ -32,16 +34,18 @@ def centre_report(a, b, farms):
             high_sum -= y * c
         p = -low[0][0]
         cost = a * (p * low_cans - low_sum) + b * (high_sum - p * high_cans)
-        result.append((p, cost))  # viz: report
-    return result
+        total += cost
+        result.append(p)  # viz: report
+    return result, total
 
 
 def main():
     data = sys.stdin.read().split()
     q, a, b = int(data[0]), int(data[1]), int(data[2])
     farms = [(int(data[3 + 2 * i]), int(data[4 + 2 * i])) for i in range(q)]
-    for p, cost in centre_report(a, b, farms):
-        print(p, cost)
+    points, total = centre_report(a, b, farms)
+    print(*points, sep="\n")
+    print(total)
 
 
 import heapq

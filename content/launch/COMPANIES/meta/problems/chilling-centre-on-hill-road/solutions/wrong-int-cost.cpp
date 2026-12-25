@@ -1,13 +1,14 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// farms holds {x, w} in joining order. Return {p, cost} for each.
-vector<pair<long long, long long>> centreReport(long long a, long long b, const vector<pair<long long, long long>>& farms) {
+// farms holds {x, w} in joining order. Return the best point after each farm, and the sum of all the daily costs.
+pair<vector<long long>, long long> centreReport(long long a, long long b, const vector<pair<long long, long long>>& farms) {
     typedef pair<long long, long long> Farm;
     priority_queue<Farm> low;
     priority_queue<Farm, vector<Farm>, greater<Farm>> high;
     long long lowCans = 0, lowSum = 0, highCans = 0, highSum = 0;
-    vector<pair<long long, long long>> result;
+    vector<long long> result;
+    long long total = 0;
     for (auto& farm : farms) {
         long long x = farm.first, w = farm.second;
         if (!low.empty() && x <= low.top().first) {
@@ -40,9 +41,10 @@ vector<pair<long long, long long>> centreReport(long long a, long long b, const 
         }
         long long p = low.top().first;
         int cost = a * (p * lowCans - lowSum) + b * (highSum - p * highCans);
-        result.push_back({p, cost});  // viz: report
+        total += cost;
+        result.push_back(p);  // viz: report
     }
-    return result;
+    return {result, total};
 }
 
 int main() {
@@ -53,6 +55,8 @@ int main() {
     cin >> q >> a >> b;
     vector<pair<long long, long long>> farms(q);
     for (auto& f : farms) cin >> f.first >> f.second;
-    for (auto& r : centreReport(a, b, farms)) cout << r.first << ' ' << r.second << '\n';
+    auto report = centreReport(a, b, farms);
+    for (long long p : report.first) cout << p << '\n';
+    cout << report.second << '\n';
     return 0;
 }
