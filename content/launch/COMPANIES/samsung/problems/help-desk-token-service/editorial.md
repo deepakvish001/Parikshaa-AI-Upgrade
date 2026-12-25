@@ -41,7 +41,7 @@ Keep a hash map from id to priority and stamp, a max heap of (priority, stamp, i
 
 ## Writing The Solution
 
-Read the input, call `serve`, and print what it returns.
+Read the input, call `run`, and print what it returns.
 
 [[code-tabs]]
 
