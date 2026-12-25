@@ -15,7 +15,8 @@
  */
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -78,6 +79,35 @@ const front = (text, where) => {
   return { front: m[1].trim(), back: m[2].trim() };
 };
 
+const SETUPS = {
+  c: ["main.c", ["gcc", "-std=c17", "-O2", "-Wall", "-o", "main", "main.c"], ["./main"]],
+  cpp: ["main.cpp", ["g++", "-std=c++17", "-O2", "-Wall", "-o", "main", "main.cpp"], ["./main"]],
+  java: ["Main.java", ["javac", "Main.java"], ["java", "Main"]],
+  python: ["main.py", null, ["python3", "-I", "main.py"]],
+  javascript: ["main.js", null, ["node", "main.js"]],
+};
+const plain = (text) => text.replace(/`/g, "").replace(/\s+/g, " ").trim();
+
+/** The program in the stem's first fence, run: the right option is what it prints (its lines joined by a space), or says that it does not compile. */
+function ran(stem, lang, right, say) {
+  const [file, compile, run] = SETUPS[lang] ?? say(`run: ${lang} is not one of ${Object.keys(SETUPS).join(", ")}`);
+  const source = /```[a-z+]*\n([\s\S]*?)\n```/.exec(stem)?.[1] ?? say("run: the stem has no fenced program");
+  const dir = mkdtempSync(join(tmpdir(), "mcq-"));
+  try {
+    writeFileSync(join(dir, file), source);
+    const go = ([cmd, ...args]) => spawnSync(cmd, args, { cwd: dir, encoding: "utf8", timeout: 20_000 });
+    const made = compile === null ? null : go(compile);
+    if (made !== null && made.status !== 0) {
+      if (!/compil/i.test(right)) say(`the program does not compile: ${made.stderr.split("\n")[0]}`);
+      return;
+    }
+    const r = go(run);
+    if (plain(r.stdout) !== plain(right)) say(`the program prints "${plain(r.stdout).slice(0, 80)}"${r.status === 0 ? "" : ` and ends with ${r.status}`}, the right option is "${right}"`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 /** One question as its item. */
 export function item(q, t) {
   const k = q.keys;
@@ -130,6 +160,8 @@ export function item(q, t) {
     }
     if (String(answer).trim() !== given[0].text) say(`the solver says "${answer}", the right option is "${given[0].text}"`);
   }
+  if (k.run) ran(p.stem, k.run, given[0].text, say);
+  else if (/-output-/.test(t.slug)) say('no "run: <c|cpp|java|python|javascript>": the build runs the program and holds the right option to what it prints');
   if (!p.card || !p.card_hg) say('no "--- card" or "--- card_hg" ("front :: back")');
   if ((p.passage === undefined) !== (k.passage === undefined)) say('a passage has "passage: <id>" and "--- passage" (its first line the title)');
   const passage = (text) => {
