@@ -1,0 +1,711 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pole-radio-links-in-stretch",
+  "version": 1,
+  "title": "Radio links between poles of a stretch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "fenwick-tree",
+      "stacks",
+      "offline-queries"
+    ],
+    "patterns": [
+      "fenwick-tree",
+      "monotonic-stack-pairs",
+      "offline-by-right-end"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of line-of-sight radio boxes on poles, with our own numbers and tests; visible pairs from a stack and offline range counting are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 114
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has the `n` heights. Each of the next `q` lines has `l` and `r`.",
+  "output_format": "Print the `q` answers on one line, separated by spaces.",
+  "constraints": "- `1 ≤ n, q ≤ 5·10^4`\n- `1 ≤ h[i] ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "height",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A stretch with one pole has no pair: its answer is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-poles-stay.py"
+      },
+      "expect": "WA",
+      "why": "Keeps an equal pole on the stack, so a later pole is said to see through a pole of the same height."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-taller-one-missed.py"
+      },
+      "expect": "WA",
+      "why": "Pairs a pole only with the poles it pops and forgets the taller pole left on the stack."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pairs-leaving-the-stretch.py"
+      },
+      "expect": "WA",
+      "why": "Counts all pairs whose left pole is inside the stretch, even when the right pole is beyond r."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-every-question.py"
+      },
+      "expect": "TLE",
+      "why": "Walks through the whole stretch again for every question."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n6 2 3 5 1\n1 5\n2 4\n1 3\n",
+          "expected": "6 2 3\n",
+          "explanation": "The talking pairs are (1,2), (2,3), (1,3), (3,4), (1,4) and (4,5). Inside 2..4 only (2,3) and (3,4) lie, and inside 1..3 there are three."
+        },
+        {
+          "input": "4 2\n5 5 5 9\n1 4\n1 3\n",
+          "expected": "3 2\n",
+          "explanation": "Equal poles block the view: only neighbours can talk."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n4\n1 1\n",
+          "note": "one pole"
+        },
+        {
+          "input": "2 2\n1 1000000\n1 2\n2 2\n",
+          "note": "two poles"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n1000000 1 1 1 1000000\n1 5\n2 4\n",
+          "note": "two towers around low poles"
+        },
+        {
+          "input": "6 2\n3 3 3 3 3 3\n1 6\n2 5\n",
+          "note": "all of one height"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n1 2 3 4 5\n1 5\n2 5\n1 2\n",
+          "note": "rising heights"
+        },
+        {
+          "input": "5 3\n5 4 3 2 1\n1 5\n3 5\n4 4\n",
+          "note": "falling heights"
+        },
+        {
+          "input": "5 3\n4 1 4 1 4\n1 5\n1 3\n3 5\n",
+          "note": "equal heights with a dip"
+        },
+        {
+          "input": "7 3\n9 5 3 1 3 5 9\n1 7\n2 6\n3 5\n",
+          "note": "a valley"
+        },
+        {
+          "input": "7 3\n1 2 3 9 3 2 1\n1 7\n1 4\n4 7\n",
+          "note": "a peak in the middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n2 7 2\n1 1\n2 2\n3 3\n",
+          "note": "every stretch has one pole"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          5,
+          "two"
+        ],
+        [
+          2,
+          5,
+          8,
+          "two"
+        ],
+        [
+          3,
+          7,
+          10,
+          "few"
+        ],
+        [
+          4,
+          8,
+          12,
+          "flat"
+        ],
+        [
+          5,
+          6,
+          10,
+          "up"
+        ],
+        [
+          6,
+          6,
+          10,
+          "down"
+        ],
+        [
+          7,
+          9,
+          15,
+          "valley"
+        ],
+        [
+          8,
+          10,
+          15,
+          "walls"
+        ],
+        [
+          9,
+          11,
+          20,
+          "zigzag"
+        ],
+        [
+          10,
+          12,
+          20,
+          "rand"
+        ],
+        [
+          11,
+          15,
+          25,
+          "few"
+        ],
+        [
+          12,
+          18,
+          30,
+          "two"
+        ],
+        [
+          13,
+          20,
+          30,
+          "rand"
+        ],
+        [
+          14,
+          25,
+          40,
+          "few"
+        ],
+        [
+          15,
+          30,
+          40,
+          "valley"
+        ],
+        [
+          16,
+          4,
+          8,
+          "few"
+        ],
+        [
+          17,
+          14,
+          20,
+          "walls"
+        ],
+        [
+          18,
+          22,
+          30,
+          "zigzag"
+        ],
+        [
+          19,
+          35,
+          40,
+          "two"
+        ],
+        [
+          20,
+          40,
+          50,
+          "rand"
+        ],
+        [
+          21,
+          13,
+          26,
+          "flat"
+        ],
+        [
+          22,
+          16,
+          30,
+          "few"
+        ],
+        [
+          23,
+          28,
+          40,
+          "two"
+        ],
+        [
+          24,
+          33,
+          45,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          50000,
+          "rand"
+        ],
+        [
+          42,
+          50000,
+          50000,
+          "two"
+        ],
+        [
+          43,
+          50000,
+          50000,
+          "few"
+        ],
+        [
+          44,
+          40000,
+          50000,
+          "rand"
+        ],
+        [
+          45,
+          50000,
+          50000,
+          "walls"
+        ],
+        [
+          46,
+          30000,
+          50000,
+          "zigzag"
+        ],
+        [
+          47,
+          50000,
+          1000,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          50000,
+          "flat"
+        ],
+        [
+          52,
+          50000,
+          50000,
+          "up"
+        ],
+        [
+          53,
+          50000,
+          50000,
+          "down"
+        ],
+        [
+          54,
+          50000,
+          50000,
+          "valley"
+        ],
+        [
+          55,
+          49999,
+          50000,
+          "walls"
+        ],
+        [
+          56,
+          50000,
+          50000,
+          "zigzag"
+        ],
+        [
+          57,
+          50000,
+          49999,
+          "flat"
+        ],
+        [
+          58,
+          50000,
+          50000,
+          "valley"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many pairs can talk in the whole line? Try a few small lines: is it ever near n squared?",
+    "There are fewer than `2n` such pairs, and a stack of poles that are not yet hidden finds all of them in one pass. Treat equal heights with care.",
+    "List every talking pair `(i, j)`. Sweep `r` from left to right, add 1 at position `i` for each pair ending at `r`, and count the positions from `l` to the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "For every question, start at each pole of the stretch and walk right while it can still see, counting the partners."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "A stack finds the fewer than 2n talking pairs. Then each question counts pairs lying inside a range, answered offline with a Fenwick tree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "pole-radio-links-in-stretch-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Poles are taken from left to right, and every pair found is noted at its left pole.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "r",
+          "i",
+          "total",
+          "height"
+        ],
+        "steps": {
+          "link": {
+            "caption": "Pole {r} can talk to pole {i}. Pairs found so far: {total}.",
+            "focus": {
+              "layer": "height",
+              "at": "r - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: each question counted the pairs with both poles inside its stretch."
+        },
+        "view": [
+          {
+            "id": "height",
+            "layer": "array",
+            "label": "heights of the poles",
+            "value": "height"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs that see each other with both ends in l..r.",
+    "back": "A monotonic stack gives all O(n) visible pairs. Sweep r, add each pair at its left end, answer with a suffix count."
+  },
+  "related": [
+    "stock-days-queries",
+    "min-flips-sorted-signal",
+    "fair-removal-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hisse ke poles ke beech radio links",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n` heights hain. Agli `q` lines me `l` aur `r` hain.",
+      "output_format": "`q` jawab ek line me, space se alag, print karo.",
+      "constraints": "- `1 ≤ n, q ≤ 5·10^4`\n- `1 ≤ h[i] ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Ek pole wale hisse me koi pair nahi: jawab 0."
+      },
+      "hints": [
+        "Poori line me kitne pairs baat kar sakte hain? Kuch chhoti lines try karo: kya ye kabhi n squared ke paas pahunchta hai?",
+        "Aise pairs `2n` se kam hote hain, aur abhi tak na chhupe poles ka stack ek pass me saare dhoondh leta hai. Barabar heights par dhyan do.",
+        "Har baat karne wala pair `(i, j)` likho. `r` ko left se right chalao, `r` par khatam hone wale har pair ke liye position `i` par 1 jodo, aur `l` se end tak gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye hisse ke har pole se right chalo jab tak dikh sakta hai, aur partners gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stack 2n se kam baat karne wale pairs dhoondhta hai. Phir har sawaal range ke andar wale pairs ginta hai, jo Fenwick tree se offline nikalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Baat karne wale pairs (1,2), (2,3), (1,3), (3,4), (1,4) aur (4,5) hain. 2..4 ke andar sirf (2,3) aur (3,4), aur 1..3 ke andar teen."
+            },
+            {
+              "explanation": "Barabar poles nazar rok dete hain: sirf padosi baat kar sakte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "pole-radio-links-in-stretch-run",
+          "alt": "Pehla sample. Poles left se right liye jate hain, aur har mila pair uske left pole par note hota hai.",
+          "data": {
+            "steps": {
+              "link": {
+                "caption": "Pole {r}, pole {i} se baat kar sakta hai. Ab tak pairs: {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har sawaal ne apne hisse ke andar dono poles wale pairs gine."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "l..r ke andar dono sire wale, ek doosre ko dekhne wale pairs gino.",
+        "back": "Monotonic stack saare O(n) visible pairs deta hai. r sweep karo, har pair left end par jodo, suffix count se jawab."
+      }
+    }
+  }
+}
