@@ -1,0 +1,699 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "poles-fed-from-chosen-substation",
+  "version": 1,
+  "title": "Wire bill when poles change their feeder",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "segment-tree",
+      "lazy-propagation",
+      "prefix-sums"
+    ],
+    "patterns": [
+      "lazy-propagation",
+      "range-assign",
+      "static-prefix-formula"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of poles fed from a chosen source pole, with our own numbers and tests; range assignment with lazy tags is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 309
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n` integers `pos`, in strictly increasing order. The third line has `n` integers `w`. Each of the next `q` lines is `1 l r p` or `2 l r`.",
+  "output_format": "Print the answer of every entry of type 2, one per line.",
+  "constraints": "- `1 ≤ n, q ≤ 3·10^4`\n- `1 ≤ pos[1] < pos[2] < ... < pos[n] ≤ 10^6`\n- `1 ≤ w[i] ≤ 1000`\n- `1 ≤ l ≤ r ≤ n`, `1 ≤ p ≤ n`\n- There is at least one entry of type 2.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "pos",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "strictly increasing"
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one entry of type 2, so the output is never empty."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-source-always-outside.py"
+      },
+      "expect": "WA",
+      "why": "Uses the difference of the two block totals as if the source pole were never inside the block, so wires of both sides cancel."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-push-on-update.cpp"
+      },
+      "expect": "WA",
+      "why": "Does not push the waiting source down before a partial update, so an old source later overwrites the new one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-wire-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the answer of a block in a 32-bit int, which overflows on long roads."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pole-by-pole.py"
+      },
+      "expect": "TLE",
+      "why": "Changes and adds the poles one at a time, which is about 9 · 10^8 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4\n10 20 30 50\n1 2 1 1\n2 1 4\n1 2 4 3\n2 1 4\n2 3 4\n",
+          "expected": "80\n40\n20\n",
+          "explanation": "At first the wires are `0 + 2·10 + 20 + 40 = 80`. After poles 2 to 4 take power from pole 3, they need `2·10 + 0 + 20 = 40`. Pole 1 still uses itself. Poles 3 and 4 alone need `0 + 20 = 20`."
+        },
+        {
+          "input": "3 3\n1 5 9\n3 1 2\n1 1 3 2\n2 1 1\n2 1 3\n",
+          "expected": "12\n20\n",
+          "explanation": "All poles use pole 2 at metre 5. Pole 1 needs `3 · 4 = 12`, pole 2 needs 0 and pole 3 needs `2 · 4 = 8`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n7\n2 1 1\n",
+          "note": "one pole, one question"
+        },
+        {
+          "input": "1 2\n1000000\n1000\n1 1 1 1\n2 1 1\n",
+          "note": "one pole fed from itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n1 1000000\n1000 1000\n2 1 2\n1 1 2 2\n2 1 2\n",
+          "note": "two poles at the ends of the road"
+        },
+        {
+          "input": "3 2\n1 2 3\n1 1 1\n1 1 3 3\n2 1 3\n",
+          "note": "the source is the last pole"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n1 2 4 8 16\n1 2 3 4 5\n1 1 5 3\n2 1 5\n2 2 4\n",
+          "note": "source in the middle of the changed block"
+        },
+        {
+          "input": "5 3\n1 2 4 8 16\n5 4 3 2 1\n1 1 2 5\n2 1 2\n2 1 5\n",
+          "note": "source to the right of the block"
+        },
+        {
+          "input": "8 5\n1 2 3 4 5 6 7 8\n1 1 1 1 1 1 1 1\n1 1 8 8\n1 1 2 4\n2 1 8\n2 1 1\n2 3 3\n",
+          "note": "an old waiting source must not come back"
+        },
+        {
+          "input": "4 4\n3 7 8 20\n2 2 2 2\n2 1 4\n2 1 4\n1 1 4 4\n2 1 4\n",
+          "note": "many questions on the same block"
+        },
+        {
+          "input": "6 4\n1 3 6 10 15 21\n9 8 7 6 5 4\n1 4 4 6\n2 4 4\n2 3 5\n2 1 6\n",
+          "note": "change one pole only"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n1 999998 999999 1000000\n1000 1000 1000 1000\n2 1 4\n",
+          "note": "a large answer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "tiny"
+        ],
+        [
+          2,
+          2,
+          6,
+          "tiny"
+        ],
+        [
+          3,
+          3,
+          8,
+          "tiny"
+        ],
+        [
+          4,
+          4,
+          10,
+          "tiny"
+        ],
+        [
+          5,
+          5,
+          12,
+          "tiny"
+        ],
+        [
+          6,
+          6,
+          14,
+          "tiny"
+        ],
+        [
+          7,
+          7,
+          16,
+          "tiny"
+        ],
+        [
+          8,
+          8,
+          20,
+          "tiny"
+        ],
+        [
+          9,
+          9,
+          20,
+          "tiny"
+        ],
+        [
+          10,
+          10,
+          25,
+          "tiny"
+        ],
+        [
+          11,
+          12,
+          25,
+          "tiny"
+        ],
+        [
+          12,
+          16,
+          30,
+          "tiny"
+        ],
+        [
+          13,
+          17,
+          30,
+          "tiny"
+        ],
+        [
+          14,
+          20,
+          40,
+          "tiny"
+        ],
+        [
+          15,
+          5,
+          30,
+          "inside"
+        ],
+        [
+          16,
+          8,
+          30,
+          "inside"
+        ],
+        [
+          17,
+          12,
+          30,
+          "wide"
+        ],
+        [
+          18,
+          13,
+          30,
+          "wide"
+        ],
+        [
+          19,
+          9,
+          30,
+          "big"
+        ],
+        [
+          20,
+          31,
+          40,
+          "tiny"
+        ],
+        [
+          21,
+          33,
+          40,
+          "tiny"
+        ],
+        [
+          22,
+          40,
+          50,
+          "tiny"
+        ],
+        [
+          23,
+          11,
+          30,
+          "normal"
+        ],
+        [
+          24,
+          25,
+          40,
+          "normal"
+        ],
+        [
+          25,
+          6,
+          20,
+          "big"
+        ],
+        [
+          26,
+          15,
+          40,
+          "inside"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          "normal"
+        ],
+        [
+          42,
+          30000,
+          30000,
+          "tiny"
+        ],
+        [
+          43,
+          30000,
+          30000,
+          "normal"
+        ],
+        [
+          44,
+          20000,
+          30000,
+          "inside"
+        ],
+        [
+          45,
+          30000,
+          30000,
+          "big"
+        ],
+        [
+          46,
+          1000,
+          30000,
+          "normal"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          30000,
+          "wide"
+        ],
+        [
+          52,
+          30000,
+          30000,
+          "wide"
+        ],
+        [
+          53,
+          30000,
+          30000,
+          "big"
+        ],
+        [
+          54,
+          30000,
+          30000,
+          "inside"
+        ],
+        [
+          55,
+          30000,
+          30000,
+          "big"
+        ],
+        [
+          56,
+          29999,
+          30000,
+          "inside"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After an entry of type 1, all poles in a whole block have the same source. Do you need to visit them one by one?",
+    "For one block and one source `p`, the poles left of `p` and right of `p` can each be summed from running totals of `w` and `w · pos`.",
+    "Keep a segment tree where a node stores its total wire and a pending source. Applying a source to a node takes O(1) with those running totals."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "Keep the source of every pole. Change poles one by one and add the wire one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n)",
+      "summary": "A segment tree with a lazy source. With running totals of w and w times pos, the wire of a whole node for any source is found in O(1)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "poles-fed-from-chosen-substati-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The first question finds 80 metres. Poles 2 to 4 then move to pole 3, and the next questions find 40 and 30.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "kind",
+          "l",
+          "r"
+        ],
+        "steps": {
+          "entry": {
+            "caption": "This entry is of type {kind} and covers poles {l} to {r}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'kind'"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "out[:]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "kind",
+              "l",
+              "r"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Range assign where the value of each element depends on its position. How can a node be updated in O(1)?",
+    "back": "Store static running totals (w and w·pos). For one source p, split the node at p and use the totals on each side. The lazy tag is just p."
+  },
+  "related": [
+    "stock-days-queries",
+    "min-flips-sorted-signal"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pole ka feeder badle to wire ka hisaab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n` integers `pos` hain, strictly badhte kram me. Teesri line me `n` integers `w` hain. Agli har `q` line `1 l r p` ya `2 l r` hai.",
+      "output_format": "Type 2 ki har entry ka jawab alag line me print karo.",
+      "constraints": "- `1 ≤ n, q ≤ 3·10^4`\n- `1 ≤ pos[1] < pos[2] < ... < pos[n] ≤ 10^6`\n- `1 ≤ w[i] ≤ 1000`\n- `1 ≤ l ≤ r ≤ n`, `1 ≤ p ≤ n`\n- Type 2 ki kam se kam ek entry hai.",
+      "statement_rules": {
+        "output_when_empty": "Type 2 ki kam se kam ek entry hamesha hoti hai, to output kabhi khali nahi hota."
+      },
+      "hints": [
+        "Type 1 ke baad poore block ke poles ka source ek hi hota hai. Kya unhe ek-ek karke dekhna zaroori hai?",
+        "Ek block aur ek source `p` ke liye, `p` ke left aur `p` ke right wale poles ko `w` aur `w · pos` ke running totals se jod sakte ho.",
+        "Segment tree rakho jisme node apna total wire aur pending source rakhe. In totals se ek node par source lagana O(1) hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pole ka source rakho. Poles ko ek-ek karke badlo aur wire ek-ek karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lazy source wala segment tree. w aur w guna pos ke running totals se kisi bhi source ke liye poore node ka wire O(1) me milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shuru me wire `0 + 2·10 + 20 + 40 = 80` hai. Poles 2 se 4 jab pole 3 se bijli lete hain, to unhe `2·10 + 0 + 20 = 40` chahiye. Pole 1 apne aap se hi leta hai. Sirf pole 3 aur 4 ko `0 + 20 = 20` chahiye."
+            },
+            {
+              "explanation": "Sab pole metre 5 wale pole 2 se lete hain. Pole 1 ko `3 · 4 = 12`, pole 2 ko 0 aur pole 3 ko `2 · 4 = 8` chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "poles-fed-from-chosen-substati-run",
+          "alt": "Pehla sample. Pehle sawaal ka jawab 80 metre hai. Phir pole 2 se 4, pole 3 par jaate hain, aur agle jawab 40 aur 30 hain.",
+          "data": {
+            "steps": {
+              "entry": {
+                "caption": "Ye entry type {kind} ki hai aur poles {l} se {r} tak hai."
+              }
+            },
+            "end": {
+              "caption": "Jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Range assign jisme har element ki value uski position par depend kare. Node O(1) me kaise update hoga?",
+        "back": "Static running totals rakho (w aur w·pos). Ek source p ke liye node ko p par todo aur dono taraf totals lagao. Lazy tag sirf p hai."
+      }
+    }
+  }
+}
