@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-pharmacy-two-strip-limit",
+  "version": 1,
+  "title": "The counter that gives only two strips",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-oop",
+  "topic": "solid-principles",
+  "tags": {
+    "topics": [
+      "solid-principles"
+    ],
+    "patterns": [
+      "liskov-substitution",
+      "preconditions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "The documented contract of `Counter.issue(n)` is: any `n` from 1 to the current stock is issued. All billing code holds a `Counter` and relies on this. A night-shift counter is added as below. What exactly is wrong?\n\n```java\nclass Counter {\n    protected int stock = 50;\n    void issue(int n) {\n        if (n < 1 || n > stock) throw new IllegalArgumentException();\n        stock -= n;\n    }\n}\nclass NightCounter extends Counter {\n    @Override void issue(int n) {\n        if (n > 2) throw new IllegalArgumentException();\n        super.issue(n);\n    }\n}\n```",
+  "options": [
+    "The subclass allows callers more than the base contract ever does",
+    "The base class must be edited each time a new counter is added",
+    "The subclass now has two unrelated reasons for it to be changed",
+    "The subclass demands more of callers than the base contract does"
+  ],
+  "correct": 3,
+  "explanation": "This breaks Liskov substitution: a subtype must work wherever the base type is expected. The base accepts any quantity from 1 to the stock. `NightCounter` rejects 3 or more, so it strengthens the precondition. Billing code that correctly asks a `Counter` for 5 now fails when it is handed a `NightCounter`.\n\nIt does not allow more: every call it accepts, the base accepts too, and it refuses some others. No edit to `Counter` was needed to add it. It still does one job, issuing stock, under a tighter rule. A repair is to make the limit part of the base contract, for example a `maxPerIssue()` that callers check.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "got the direction backwards: the new check narrows what is accepted"
+    },
+    {
+      "option": 1,
+      "mistake": "named an open-closed fault, but the new counter was added without touching the base"
+    },
+    {
+      "option": 2,
+      "mistake": "read an extra rule as an extra responsibility"
+    }
+  ],
+  "time_target_sec": 75,
+  "revision_card": {
+    "front": "A subclass rejects inputs the base accepts?",
+    "back": "It strengthens the precondition and breaks Liskov substitution."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf do strip dene wala counter",
+      "stem": "`Counter.issue(n)` ka likha hua contract hai: 1 se maujooda stock tak koi bhi `n` issue hoga. Saara billing code `Counter` rakhta hai aur isi par bharosa karta hai. Raat ki shift ka counter neeche jaisa joda gaya. Asal me galat kya hai?\n\n```java\nclass Counter {\n    protected int stock = 50;\n    void issue(int n) {\n        if (n < 1 || n > stock) throw new IllegalArgumentException();\n        stock -= n;\n    }\n}\nclass NightCounter extends Counter {\n    @Override void issue(int n) {\n        if (n > 2) throw new IllegalArgumentException();\n        super.issue(n);\n    }\n}\n```",
+      "options": [
+        "Subclass callers ko base contract se zyada chhoot deta hai",
+        "Har naye counter ke liye base class ko edit karna padta hai",
+        "Subclass ke paas ab badalne ki do alag-alag wajah ho gayi hain",
+        "Subclass callers se base contract se zyada shart maangta hai"
+      ],
+      "explanation": "Isse Liskov substitution tootta hai: jahan base type chahiye wahan subtype bhi chalna chahiye. Base 1 se stock tak koi bhi quantity leta hai. `NightCounter` 3 ya zyada ko mana karta hai, yaani precondition sakht kar deta hai. Jo billing code sahi tareeke se `Counter` se 5 maangta hai, woh `NightCounter` milne par fail hota hai.\n\nYeh zyada chhoot nahi deta: jo call yeh leta hai woh base bhi leta hai, aur kuch calls yeh mana karta hai. Ise jodne ke liye `Counter` edit nahi hua. Iska kaam ab bhi ek hai, stock dena, bas rule sakht hai. Repair: limit ko base contract ka hissa banao, jaise `maxPerIssue()` jise callers check karein.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "disha ulti samjhi: naya check accept hone wali values ko kam karta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "open-closed ki galti boli, jabki naya counter base ko chhue bina juda"
+        },
+        {
+          "option": 2,
+          "mistake": "ek extra rule ko extra responsibility samjha"
+        }
+      ],
+      "revision_card": {
+        "front": "Subclass woh input mana kare jo base leta hai?",
+        "back": "Precondition sakht hui, Liskov substitution tooti."
+      }
+    }
+  }
+}
