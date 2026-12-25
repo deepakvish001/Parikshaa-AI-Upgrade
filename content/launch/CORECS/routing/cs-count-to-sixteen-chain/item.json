@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-count-to-sixteen-chain",
+  "version": 1,
+  "title": "Counting up after a link dies",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "routing",
+  "tags": {
+    "topics": [
+      "routing"
+    ],
+    "patterns": [
+      "count-to-infinity",
+      "rip"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Routers A and B and network N form a chain: A – B – N. Each hop costs 1, so B has metric 1 to N and A has metric 2 through B. They use RIP rules without split horizon, with 16 as infinity.\n\nThe B–N link fails and B marks N as lost. Before B advertises this, A's old advertisement (metric 2) arrives and B accepts it. From then on the two take turns: each change is sent to the other at once, nothing is lost, and there is no other path to N.\n\nCounting B's acceptance of metric 2 as the first change, how many times in total do A's and B's metrics for N change until both hold 16?",
+  "options": [
+    "14",
+    "16",
+    "15",
+    "7"
+  ],
+  "correct": 2,
+  "explanation": "Each router takes the other's metric and adds 1, capped at 16.\n\n1. B: 2 + 1 = 3.\n2. A: 3 + 1 = 4.\n3. B: 5, A: 6, B: 7, A: 8, and so on, one change each time.\n4. The values run 3, 4, 5, ..., 15, 16: the 14th change is A reaching 16.\n5. B still holds 15. It hears 16 and sets min(16 + 1, 16) = 16. That is the 15th change.\n\nSo the answer is **15**. \"14\" stops while B is still at 15. \"16\" just copies the infinity value. \"7\" counts only one router's earlier steps. Split horizon would have stopped this two-router loop at once.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "stopped when A reached 16 and missed B's final change to 16"
+    },
+    {
+      "option": 1,
+      "mistake": "took the number of changes to equal the value of infinity"
+    },
+    {
+      "option": 3,
+      "mistake": "counted only one router's steps"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nINF = 16\nm = {\"A\": 2, \"B\": INF}\nchanges, turn = 0, \"B\"\nwhile not (m[\"A\"] == INF and m[\"B\"] == INF and changes):\n    other = \"A\" if turn == \"B\" else \"B\"\n    new = min(m[other] + 1, INF)\n    if new != m[turn]:\n        m[turn] = new\n        changes += 1\n    turn = other\nprint(json.dumps({\"answer\": str(changes)}))\n",
+  "revision_card": {
+    "front": "Count to infinity: what bounds it in RIP?",
+    "back": "Infinity = 16, so metrics climb a step at a time up to 16."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Link tootne ke baad ginti badhna",
+      "stem": "Routers A, B aur network N ek chain banate hain: A – B – N. Har hop ki cost 1 hai, to B ka N tak metric 1 hai aur A ka B ke through 2. Ye RIP ke rules bina split horizon ke chalate hain, 16 infinity hai.\n\nB–N link toot jata hai aur B, N ko lost mark karta hai. B ye advertise kare usse pehle A ka purana advertisement (metric 2) aata hai aur B use accept kar leta hai. Uske baad dono baari-baari chalte hain: har badlaav turant doosre ko bheja jata hai, kuch lost nahi hota, aur N tak koi doosra path nahi.\n\nB ke metric 2 accept karne ko pehla badlaav maankar, dono ke 16 par pahunchne tak A aur B ke N wale metric kul kitni baar badalte hain?",
+      "options": [
+        "14",
+        "16",
+        "15",
+        "7"
+      ],
+      "explanation": "Har router doosre ka metric lekar 1 jodta hai, 16 se upar nahi.\n\n1. B: 2 + 1 = 3.\n2. A: 3 + 1 = 4.\n3. B: 5, A: 6, B: 7, A: 8, aur aise hi, har baar ek badlaav.\n4. Values 3, 4, 5, ..., 15, 16 chalti hain: 14va badlaav A ka 16 par pahunchna hai.\n5. B abhi 15 par hai. Wo 16 sunkar min(16 + 1, 16) = 16 set karta hai. Ye 15va badlaav hai.\n\nTo jawab **15** hai. \"14\" tab ruk jata hai jab B abhi 15 par hai. \"16\" sirf infinity ki value copy karta hai. \"7\" sirf ek router ke shuru ke steps ginta hai. Split horizon is do-router loop ko turant rok deta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "A ke 16 par ruk gaya, B ka aakhri 16 wala badlaav chhod diya"
+        },
+        {
+          "option": 1,
+          "mistake": "badlaavon ki ginti ko infinity ki value ke barabar maan liya"
+        },
+        {
+          "option": 3,
+          "mistake": "sirf ek router ke steps gine"
+        }
+      ],
+      "revision_card": {
+        "front": "RIP me count to infinity ko kya rokta hai?",
+        "back": "Infinity = 16, metric ek-ek badhkar 16 tak hi jata hai."
+      }
+    }
+  }
+}

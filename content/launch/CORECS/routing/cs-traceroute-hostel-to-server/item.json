@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-traceroute-hostel-to-server",
+  "version": 1,
+  "title": "Counting traceroute replies",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-cn",
+  "topic": "routing",
+  "tags": {
+    "topics": [
+      "routing"
+    ],
+    "patterns": [
+      "ttl",
+      "traceroute",
+      "icmp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A UDP-based traceroute sends one probe per TTL value, starting at TTL = 1. There are exactly 5 routers between the source and the destination host. The probe goes to an unused UDP port, no probe or reply is lost, and every device answers with ICMP.\n\nWhich replies does the source receive before traceroute stops?",
+  "options": [
+    "6 Time Exceeded, then 1 Port Unreachable",
+    "5 Time Exceeded, then 1 Port Unreachable",
+    "4 Time Exceeded, then 1 Port Unreachable",
+    "5 Time Exceeded, then 1 Echo Reply"
+  ],
+  "correct": 1,
+  "explanation": "1. The probe with TTL = k, for k from 1 to 5, dies at the k-th router. That router sends **ICMP Time Exceeded**.\n2. The probe with TTL = 6 reaches the destination host. A host does not forward it, so it does not expire it.\n3. No program listens on that UDP port, so the host sends **ICMP Port Unreachable**, and traceroute stops.\n\n\"6 Time Exceeded, then 1 Port Unreachable\" treats the host as a sixth router. \"4 Time Exceeded, then 1 Port Unreachable\" misses a router. \"5 Time Exceeded, then 1 Echo Reply\" fits probes that are ICMP Echo Requests, not UDP.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought the destination also expires the TTL"
+    },
+    {
+      "option": 2,
+      "mistake": "lost one router by starting the count at TTL 0"
+    },
+    {
+      "option": 3,
+      "mistake": "used the reply of ICMP echo based traceroute"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import json\nrouters, ttl, te = 5, 0, 0\nwhile True:\n    ttl += 1\n    left = ttl\n    died = False\n    for _ in range(routers):\n        left -= 1\n        if left == 0:\n            died = True\n            break\n    if not died:\n        break\n    te += 1\nprint(json.dumps({\"answer\": f\"{te} Time Exceeded, then 1 Port Unreachable\"}))\n",
+  "revision_card": {
+    "front": "How does UDP traceroute know it has arrived?",
+    "back": "The destination answers ICMP Port Unreachable."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Traceroute ke replies ginna",
+      "stem": "Ek UDP-based traceroute har TTL value par ek probe bhejta hai, TTL = 1 se shuru. Source aur destination host ke beech theek 5 routers hain. Probe ek unused UDP port par jata hai, koi probe ya reply lost nahi hota, aur har device ICMP se jawab deta hai.\n\nTraceroute rukne se pehle source ko kaunse replies milte hain?",
+      "options": [
+        "6 Time Exceeded, phir 1 Port Unreachable",
+        "5 Time Exceeded, phir 1 Port Unreachable",
+        "4 Time Exceeded, phir 1 Port Unreachable",
+        "5 Time Exceeded, phir 1 Echo Reply"
+      ],
+      "explanation": "1. TTL = k wala probe, k = 1 se 5, k-ve router par khatam hota hai. Wo router **ICMP Time Exceeded** bhejta hai.\n2. TTL = 6 wala probe destination host tak pahunchta hai. Host ise forward nahi karta, to expire bhi nahi karta.\n3. Us UDP port par koi program nahi sun raha, isliye host **ICMP Port Unreachable** bhejta hai, aur traceroute ruk jata hai.\n\n\"6 Time Exceeded, phir 1 Port Unreachable\" host ko chhatha router maanta hai. \"4 Time Exceeded, phir 1 Port Unreachable\" ek router chhod deta hai. \"5 Time Exceeded, phir 1 Echo Reply\" tab hota jab probes ICMP Echo Request hote, UDP nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki destination bhi TTL expire karta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "TTL 0 se ginkar ek router kho diya"
+        },
+        {
+          "option": 3,
+          "mistake": "ICMP echo wale traceroute ka reply le liya"
+        }
+      ],
+      "revision_card": {
+        "front": "UDP traceroute ko kaise pata ki pahunch gaye?",
+        "back": "Destination ICMP Port Unreachable bhejta hai."
+      }
+    }
+  }
+}
