@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-parcel-hub-city-normal-form",
+  "version": 1,
+  "title": "Parcels, hubs and cities",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "cs-dbms",
+  "topic": "normalization",
+  "tags": {
+    "topics": [
+      "normalization"
+    ],
+    "patterns": [
+      "highest-normal-form"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A courier stores `Parcel(tracking_no, hub, hub_city)` with atomic values. The only functional dependencies given are `tracking_no → hub` and `hub → hub_city`. What is the highest normal form of this relation?",
+  "options": [
+    "2NF",
+    "1NF",
+    "3NF",
+    "BCNF"
+  ],
+  "correct": 0,
+  "explanation": "The only candidate key is `tracking_no`, since it determines `hub` and through it `hub_city`.\n\n- **2NF:** a partial dependency needs a key with two or more attributes. This key has one, so the relation is in 2NF. That rules out \"1NF\" as the highest.\n- **3NF:** for `hub → hub_city`, `hub` is not a superkey and `hub_city` is not part of any key. So 3NF fails: `hub_city` depends on the key transitively.\n- **BCNF** is stricter than 3NF, so it fails too.\n\nSplitting into `(tracking_no, hub)` and `(hub, hub_city)` removes the problem.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "thought a non-key determinant is a partial dependency"
+    },
+    {
+      "option": 2,
+      "mistake": "missed that hub_city depends on the key through hub"
+    },
+    {
+      "option": 3,
+      "mistake": "checked only the first dependency, whose left side is the key"
+    }
+  ],
+  "time_target_sec": 60,
+  "solver": "import json\nfrom itertools import combinations\ndef clo(x, F):\n    x = set(x)\n    while True:\n        n = set(x)\n        for l, r in F:\n            if set(l) <= n: n |= set(r)\n        if n == x: return x\n        x = n\ndef subs(a):\n    a = sorted(a)\n    return [set(c) for k in range(len(a) + 1) for c in combinations(a, k)]\ndef level(R, F):\n    keys = [k for k in subs(R) if clo(k, F) >= R and not any(clo(k - {a}, F) >= R for a in k)]\n    prime = set().union(*keys)\n    full = [(x, a) for x in subs(R) for a in clo(x, F) & R - x]\n    sup = lambda x: clo(x, F) >= R\n    bcnf = all(sup(x) for x, a in full)\n    third = all(sup(x) or a in prime for x, a in full)\n    second = not any(x < k and a not in prime for x, a in full for k in keys)\n    return \"BCNF\" if bcnf else \"3NF\" if third else \"2NF\" if second else \"1NF\"\nR = {\"t\", \"h\", \"c\"}\nprint(json.dumps({\"answer\": level(R, [([\"t\"], [\"h\"]), ([\"h\"], [\"c\"])])}))\n",
+  "revision_card": {
+    "front": "Single-attribute key, but a non-key column determines another. Highest form?",
+    "back": "2NF: the transitive dependency breaks 3NF."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Parcel, hub aur shehar",
+      "stem": "Ek courier `Parcel(tracking_no, hub, hub_city)` atomic values ke saath rakhta hai. Diye gaye functional dependencies sirf `tracking_no → hub` aur `hub → hub_city` hain. Is relation ka sabse ooncha normal form kya hai?",
+      "options": [
+        "2NF",
+        "1NF",
+        "3NF",
+        "BCNF"
+      ],
+      "explanation": "Ek hi candidate key hai `tracking_no`, kyunki woh `hub` aur uske zariye `hub_city` tay karta hai.\n\n- **2NF:** partial dependency ke liye key me do ya zyada attributes chahiye. Yahan ek hai, isliye relation 2NF me hai. To \"1NF\" sabse ooncha nahi.\n- **3NF:** `hub → hub_city` me `hub` superkey nahi hai aur `hub_city` kisi key ka hissa nahi. To 3NF toot gaya: `hub_city` key par transitively tika hai.\n- **BCNF** 3NF se sakht hai, isliye woh bhi nahi.\n\n`(tracking_no, hub)` aur `(hub, hub_city)` me todne se samasya khatam.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "non-key determinant ko partial dependency samjha"
+        },
+        {
+          "option": 2,
+          "mistake": "yeh chhod diya ki hub_city key par hub ke zariye tika hai"
+        },
+        {
+          "option": 3,
+          "mistake": "sirf pehli dependency dekhi, jiska left side key hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Ek attribute ki key, par ek non-key column doosre ko tay karta hai. Sabse ooncha form?",
+        "back": "2NF: transitive dependency 3NF todti hai."
+      }
+    }
+  }
+}

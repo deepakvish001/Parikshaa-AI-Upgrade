@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-five-column-three-way-chase",
+  "version": 1,
+  "title": "Three tables, one lossless join",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "normalization",
+  "tags": {
+    "topics": [
+      "normalization"
+    ],
+    "patterns": [
+      "lossless-join",
+      "chase-test"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "`R(A, B, C, D, E)` has `A → B`, `C → D` and `BC → E`. Which three-table decomposition of `R` is **lossless**?",
+  "options": [
+    "(A, B), (C, D), (B, D, E)",
+    "(A, B), (B, C, E), (C, D)",
+    "(A, B, E), (C, D), (D, E)",
+    "(A, B), (C, D), (A, C, E)"
+  ],
+  "correct": 3,
+  "explanation": "Use the chase: make one row per table, marking known columns, and fill columns using the dependencies until some row is complete.\n\nFor `(A, B), (C, D), (A, C, E)`, look at the third row, which knows `A, C, E`:\n\n1. `A → B` with row 1 gives it `B`.\n2. `C → D` with row 2 gives it `D`.\n\nIt now has all five columns, so the join is **lossless**, although `(A, B)` and `(C, D)` share nothing.\n\n- `(B, D, E)`: no left side matches across rows, nothing is filled.\n- `(B, C, E)`: it gains `D`, but no row ever gains both `A` and `E`.\n- `(A, B, E), (C, D), (D, E)`: the shared `D` and `E` determine nothing, so no row is completed.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "used B and D as links although neither determines its table"
+    },
+    {
+      "option": 1,
+      "mistake": "saw a chain of shared columns and missed that B does not determine A"
+    },
+    {
+      "option": 2,
+      "mistake": "linked the tables through D and E, which determine nothing"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nfrom itertools import combinations\ndef clo(x, F):\n    x = set(x)\n    while True:\n        n = set(x)\n        for l, r in F:\n            if set(l) <= n: n |= set(r)\n        if n == x: return x\n        x = n\ndef subs(a):\n    a = sorted(a)\n    return [set(c) for k in range(len(a) + 1) for c in combinations(a, k)]\ndef lossless(R, F, D):\n    t = [{a: (a if a in d else a + str(i)) for a in R} for i, d in enumerate(D)]\n    again = True\n    while again:\n        again = False\n        for l, r in F:\n            for x in t:\n                for y in t:\n                    if all(x[a] == y[a] for a in l):\n                        for a in r:\n                            if x[a] != y[a]:\n                                old, new = sorted([x[a], y[a]], key=lambda v: (len(v), v), reverse=True)\n                                for z in t:\n                                    if z[a] == old: z[a] = new\n                                again = True\n    return any(all(z[a] == a for a in R) for z in t)\ndef keeps(F, D, l, r):\n    z = set(l)\n    while True:\n        n = set(z)\n        for d in D: n |= clo(n & set(d), F) & set(d)\n        if n == z: return set(r) <= z\n        z = n\nR = set(\"ABCDE\")\nF = [(\"A\", \"B\"), (\"C\", \"D\"), (\"BC\", \"E\")]\nopts = {\"(A, B), (C, D), (A, C, E)\": [\"AB\", \"CD\", \"ACE\"], \"(A, B), (C, D), (B, D, E)\": [\"AB\", \"CD\", \"BDE\"],\n        \"(A, B), (B, C, E), (C, D)\": [\"AB\", \"BCE\", \"CD\"], \"(A, B, E), (C, D), (D, E)\": [\"ABE\", \"CD\", \"DE\"]}\ngood = [n for n, D in opts.items() if lossless(R, F, D)]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "Three or more tables: how to test lossless join?",
+    "back": "Chase: one row per table, apply FDs; lossless if a row gets all columns."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen tables, ek lossless join",
+      "stem": "`R(A, B, C, D, E)` me `A → B`, `C → D` aur `BC → E` hain. `R` ka kaunsa teen-table decomposition **lossless** hai?",
+      "options": [
+        "(A, B), (C, D), (B, D, E)",
+        "(A, B), (B, C, E), (C, D)",
+        "(A, B, E), (C, D), (D, E)",
+        "(A, B), (C, D), (A, C, E)"
+      ],
+      "explanation": "Chase lagao: har table ki ek row banao, pata columns mark karo, aur dependencies se column bharo jab tak koi row poori na ho.\n\n`(A, B), (C, D), (A, C, E)` me teesri row dekho, jise `A, C, E` pata hain:\n\n1. Row 1 ke saath `A → B` se use `B` milta hai.\n2. Row 2 ke saath `C → D` se `D` milta hai.\n\nAb paanchon column hain, to join **lossless** hai, chahe `(A, B)` aur `(C, D)` me kuch common na ho.\n\n- `(B, D, E)`: kisi left side ka match nahi, kuch nahi bharta.\n- `(B, C, E)`: use `D` milta hai, par kisi row ko `A` aur `E` dono nahi milte.\n- `(A, B, E), (C, D), (D, E)`: common `D` aur `E` se kuch tay nahi hota, koi row poori nahi hoti.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "B aur D ko jod maana, jabki koi apni table tay nahi karta"
+        },
+        {
+          "option": 1,
+          "mistake": "common columns ki chain dekhi, yeh chhoda ki B se A tay nahi hota"
+        },
+        {
+          "option": 2,
+          "mistake": "D aur E se tables jodi, jo kuch tay nahi karte"
+        }
+      ],
+      "revision_card": {
+        "front": "Teen ya zyada tables: lossless join kaise jaanchein?",
+        "back": "Chase: har table ki ek row, FDs lagao; kisi row me saare columns aa jayein to lossless."
+      }
+    }
+  }
+}

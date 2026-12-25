@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-cab-ride-lossless-split",
+  "version": 1,
+  "title": "Splitting the cab ride table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "cs-dbms",
+  "topic": "normalization",
+  "tags": {
+    "topics": [
+      "normalization"
+    ],
+    "patterns": [
+      "lossless-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A cab company has `Ride(ride_id, driver, car_model, fare)` with `ride_id → driver, fare` and `driver → car_model`. Which split into two tables is **lossless** (joining them back always gives exactly the original rows)?",
+  "options": [
+    "(ride_id, driver, fare), (driver, car_model)",
+    "(ride_id, car_model, fare), (driver, car_model)",
+    "(ride_id, driver, car_model), (car_model, fare)",
+    "(ride_id, driver), (car_model, fare)"
+  ],
+  "correct": 0,
+  "explanation": "A two-way split is lossless exactly when the shared columns determine all of one part.\n\n- `(ride_id, driver, fare), (driver, car_model)` share `driver`. Since `driver → car_model`, `driver` is a key of the second part. **Lossless.**\n- `(ride_id, car_model, fare), (driver, car_model)` share `car_model`, which determines neither `ride_id` nor `driver`. Two drivers with the same model give false rows.\n- `(ride_id, driver, car_model), (car_model, fare)` also share only `car_model`, which does not determine `fare`, so a ride picks up fares of other rides.\n- `(ride_id, driver), (car_model, fare)` share nothing, so the join is a cross product.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "joined on car_model, which is a key of neither part"
+    },
+    {
+      "option": 2,
+      "mistake": "thought any shared column makes the join safe"
+    },
+    {
+      "option": 3,
+      "mistake": "thought a join needs no shared column"
+    }
+  ],
+  "time_target_sec": 60,
+  "solver": "import json\nfrom itertools import combinations\ndef clo(x, F):\n    x = set(x)\n    while True:\n        n = set(x)\n        for l, r in F:\n            if set(l) <= n: n |= set(r)\n        if n == x: return x\n        x = n\ndef subs(a):\n    a = sorted(a)\n    return [set(c) for k in range(len(a) + 1) for c in combinations(a, k)]\ndef lossless(R, F, D):\n    t = [{a: (a if a in d else a + str(i)) for a in R} for i, d in enumerate(D)]\n    again = True\n    while again:\n        again = False\n        for l, r in F:\n            for x in t:\n                for y in t:\n                    if all(x[a] == y[a] for a in l):\n                        for a in r:\n                            if x[a] != y[a]:\n                                old, new = sorted([x[a], y[a]], key=lambda v: (len(v), v), reverse=True)\n                                for z in t:\n                                    if z[a] == old: z[a] = new\n                                again = True\n    return any(all(z[a] == a for a in R) for z in t)\ndef keeps(F, D, l, r):\n    z = set(l)\n    while True:\n        n = set(z)\n        for d in D: n |= clo(n & set(d), F) & set(d)\n        if n == z: return set(r) <= z\n        z = n\nR = set(\"rdcf\")\nF = [(\"r\", \"df\"), (\"d\", \"c\")]\nopts = {\"(ride_id, driver, fare), (driver, car_model)\": [\"rdf\", \"dc\"], \"(ride_id, car_model, fare), (driver, car_model)\": [\"rcf\", \"dc\"],\n        \"(ride_id, driver, car_model), (car_model, fare)\": [\"rdc\", \"cf\"], \"(ride_id, driver), (car_model, fare)\": [\"rd\", \"cf\"]}\ngood = [n for n, D in opts.items() if lossless(R, F, D)]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "When is a split into two tables lossless?",
+    "back": "When the common columns are a superkey of at least one part."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Cab ride table ko todna",
+      "stem": "Ek cab company ke paas `Ride(ride_id, driver, car_model, fare)` hai, jahan `ride_id → driver, fare` aur `driver → car_model`. Do tables me kaunsa bantwara **lossless** hai (wapas join karne par hamesha bilkul wahi rows milein)?",
+      "options": [
+        "(ride_id, driver, fare), (driver, car_model)",
+        "(ride_id, car_model, fare), (driver, car_model)",
+        "(ride_id, driver, car_model), (car_model, fare)",
+        "(ride_id, driver), (car_model, fare)"
+      ],
+      "explanation": "Do hisson ka bantwara tabhi lossless hai jab common columns kisi ek hisse ko poora tay karein.\n\n- `(ride_id, driver, fare), (driver, car_model)` me common `driver` hai. `driver → car_model`, isliye `driver` doosre hisse ki key hai. **Lossless.**\n- `(ride_id, car_model, fare), (driver, car_model)` me common `car_model` hai, jo na `ride_id` tay karta hai na `driver`. Ek hi model wale do drivers jhoothi rows banate hain.\n- `(ride_id, driver, car_model), (car_model, fare)` me bhi common sirf `car_model` hai, jo `fare` tay nahi karta, to ride par doosri rides ke fare bhi lag jaate hain.\n- `(ride_id, driver), (car_model, fare)` me kuch common nahi, to join cross product hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "car_model par join kiya, jo kisi bhi hisse ki key nahi"
+        },
+        {
+          "option": 2,
+          "mistake": "socha koi bhi common column join ko surakshit banata hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha join ke liye common column zaroori nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "Do tables me bantwara kab lossless hai?",
+        "back": "Jab common columns kam se kam ek hisse ki superkey hon."
+      }
+    }
+  }
+}

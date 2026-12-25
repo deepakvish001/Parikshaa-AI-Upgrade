@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-closure-parcel-hub",
+  "version": 1,
+  "title": "What A and C can reach",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "cs-dbms",
+  "topic": "normalization",
+  "tags": {
+    "topics": [
+      "normalization"
+    ],
+    "patterns": [
+      "attribute-closure"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A courier company's table R(A, B, C, D, E, F) obeys these functional dependencies:\n\nD → E,  BC → D,  A → B,  BF → A\n\nWhat is the closure {A, C}⁺?",
+  "options": [
+    "{A, B, C, D}",
+    "{A, B, C}",
+    "{A, B, C, D, E}",
+    "{A, B, C, D, E, F}"
+  ],
+  "correct": 2,
+  "explanation": "Start with {A, C} and keep applying any dependency whose **whole** left side is already inside, until nothing new comes.\n\n1. A → B: {A, B, C}.\n2. BC → D: B and C are both inside, so {A, B, C, D}.\n3. D → E: go back to the top of the list, giving {A, B, C, D, E}.\n4. BF → A needs F, which we do not have, and no dependency ever produces F.\n\n\"{A, B, C}\" and \"{A, B, C, D}\" stop too early: the order of the list does not matter, so repeat until a full pass adds nothing. \"{A, B, C, D, E, F}\" reads BF → A from right to left, which a dependency never allows.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "stopped before going back to D → E"
+    },
+    {
+      "option": 1,
+      "mistake": "read the list only once, top to bottom, after applying A → B"
+    },
+    {
+      "option": 3,
+      "mistake": "used BF → A backwards to get F"
+    }
+  ],
+  "time_target_sec": 60,
+  "solver": "import json, itertools\ndef parse(s):\n    return [(frozenset(l.replace(\" \", \"\")), frozenset(r.replace(\" \", \"\"))) for l, r in (f.split(\"->\") for f in s.split(\";\"))]\ndef subsets(a, lo=1):\n    return [frozenset(c) for n in range(lo, len(a) + 1) for c in itertools.combinations(sorted(a), n)]\ndef clo(x, F):\n    c = set(x)\n    while True:\n        add = set().union(*[r for l, r in F if l <= c]) - c\n        if not add:\n            return frozenset(c)\n        c |= add\ndef keys(R, F):\n    sup = [s for s in subsets(R) if clo(s, F) >= set(R)]\n    return [s for s in sup if not any(t < s for t in sup)]\nc = clo(\"AC\", parse(\"D->E;BC->D;A->B;BF->A\"))\nprint(json.dumps({\"answer\": \"{\" + \", \".join(sorted(c)) + \"}\"}))\n",
+  "revision_card": {
+    "front": "How do you compute X⁺?",
+    "back": "Keep applying FDs whose full left side is inside, until a full pass adds nothing."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "A aur C se kahan tak pahunchenge",
+      "stem": "Ek courier company ki table R(A, B, C, D, E, F) par yeh functional dependencies lagti hain:\n\nD → E,  BC → D,  A → B,  BF → A\n\nClosure {A, C}⁺ kya hai?",
+      "options": [
+        "{A, B, C, D}",
+        "{A, B, C}",
+        "{A, B, C, D, E}",
+        "{A, B, C, D, E, F}"
+      ],
+      "explanation": "{A, C} se shuru karo aur har woh dependency lagao jiska **poora** left side andar aa chuka hai, jab tak kuch naya na mile.\n\n1. A → B: {A, B, C}.\n2. BC → D: B aur C dono andar hain, to {A, B, C, D}.\n3. D → E: list ke upar wapas jao, {A, B, C, D, E}.\n4. BF → A ko F chahiye, jo hamare paas nahin, aur koi dependency F deti hi nahin.\n\n\"{A, B, C}\" aur \"{A, B, C, D}\" jaldi ruk jaate hain: list ka order matter nahin karta, isliye tab tak dohrao jab tak poore chakkar me kuch na jude. \"{A, B, C, D, E, F}\" BF → A ko right se left padhta hai, jo dependency me kabhi allowed nahin.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "D → E par wapas jaane se pehle ruk gaye"
+        },
+        {
+          "option": 1,
+          "mistake": "A → B lagane ke baad list dobara nahin padhi"
+        },
+        {
+          "option": 3,
+          "mistake": "F paane ke liye BF → A ko ulta chalaya"
+        }
+      ],
+      "revision_card": {
+        "front": "X⁺ kaise nikaalte hain?",
+        "back": "Jin FDs ka poora left side andar hai unhe lagate raho, jab tak poore chakkar me kuch na jude."
+      }
+    }
+  }
+}

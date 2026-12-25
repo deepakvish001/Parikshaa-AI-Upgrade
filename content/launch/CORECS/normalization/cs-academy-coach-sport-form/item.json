@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-academy-coach-sport-form",
+  "version": 1,
+  "title": "One coach, one sport",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "normalization",
+  "tags": {
+    "topics": [
+      "normalization"
+    ],
+    "patterns": [
+      "bcnf",
+      "highest-normal-form"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A sports academy stores `Training(trainee, sport, coach)` with atomic values. A trainee has one coach for each sport: `{trainee, sport} → coach`. Each coach teaches only one sport: `coach → sport`. Which describes this relation?",
+  "options": [
+    "In BCNF",
+    "In 2NF, but not in 3NF",
+    "In 3NF, but not in BCNF",
+    "In 1NF, but not in 2NF"
+  ],
+  "correct": 2,
+  "explanation": "The candidate keys are `{trainee, sport}` and `{trainee, coach}`, so all three attributes are prime.\n\n- With no non-prime attribute, there can be no partial or transitive dependency of one. So 2NF and 3NF both hold.\n- `{trainee, sport} → coach` has a key on the left, which is fine.\n- `coach → sport`: `coach` alone is **not a superkey**. 3NF still allows it because `sport` is prime, but BCNF does not.\n\nSo the answer is \"In 3NF, but not in BCNF\". The cost: a coach's sport is repeated in every row of that coach's trainees.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "assumed every determinant is a key"
+    },
+    {
+      "option": 1,
+      "mistake": "forgot that 3NF allows a right side that is part of a key"
+    },
+    {
+      "option": 3,
+      "mistake": "treated coach → sport as a partial dependency of a non-key column"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nfrom itertools import combinations\ndef clo(x, F):\n    x = set(x)\n    while True:\n        n = set(x)\n        for l, r in F:\n            if set(l) <= n: n |= set(r)\n        if n == x: return x\n        x = n\ndef subs(a):\n    a = sorted(a)\n    return [set(c) for k in range(len(a) + 1) for c in combinations(a, k)]\ndef level(R, F):\n    keys = [k for k in subs(R) if clo(k, F) >= R and not any(clo(k - {a}, F) >= R for a in k)]\n    prime = set().union(*keys)\n    full = [(x, a) for x in subs(R) for a in clo(x, F) & R - x]\n    sup = lambda x: clo(x, F) >= R\n    bcnf = all(sup(x) for x, a in full)\n    third = all(sup(x) or a in prime for x, a in full)\n    second = not any(x < k and a not in prime for x, a in full for k in keys)\n    return \"BCNF\" if bcnf else \"3NF\" if third else \"2NF\" if second else \"1NF\"\nR = {\"t\", \"s\", \"c\"}\nnames = {\"BCNF\": \"In BCNF\", \"3NF\": \"In 3NF, but not in BCNF\", \"2NF\": \"In 2NF, but not in 3NF\", \"1NF\": \"In 1NF, but not in 2NF\"}\nprint(json.dumps({\"answer\": names[level(R, [([\"t\", \"s\"], [\"c\"]), ([\"c\"], [\"s\"])])]}))\n",
+  "revision_card": {
+    "front": "A non-key determines part of a candidate key. Which forms hold?",
+    "back": "3NF holds, BCNF fails."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek coach, ek khel",
+      "stem": "Ek sports academy `Training(trainee, sport, coach)` atomic values ke saath rakhti hai. Har trainee ka har khel ke liye ek coach hai: `{trainee, sport} → coach`. Har coach sirf ek khel sikhata hai: `coach → sport`. Is relation par kaunsi baat sahi hai?",
+      "options": [
+        "BCNF me hai",
+        "2NF me hai, par 3NF me nahi",
+        "3NF me hai, par BCNF me nahi",
+        "1NF me hai, par 2NF me nahi"
+      ],
+      "explanation": "Candidate keys `{trainee, sport}` aur `{trainee, coach}` hain, isliye teeno attributes prime hain.\n\n- Koi non-prime attribute hi nahi, to uski partial ya transitive dependency nahi ho sakti. 2NF aur 3NF dono sahi.\n- `{trainee, sport} → coach` me left side key hai, theek hai.\n- `coach → sport`: akela `coach` **superkey nahi** hai. 3NF ise chalne deta hai kyunki `sport` prime hai, BCNF nahi.\n\nJawab: \"3NF me hai, par BCNF me nahi\". Nuksaan: coach ka khel uske har trainee ki row me dohraya jaata hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "maan liya ki har determinant key hai"
+        },
+        {
+          "option": 1,
+          "mistake": "bhool gaye ki 3NF me key ka hissa right side par chalta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "coach → sport ko non-key column ki partial dependency maana"
+        }
+      ],
+      "revision_card": {
+        "front": "Ek non-key candidate key ke hisse ko tay karta hai. Kaunse form sahi?",
+        "back": "3NF sahi, BCNF toota."
+      }
+    }
+  }
+}
