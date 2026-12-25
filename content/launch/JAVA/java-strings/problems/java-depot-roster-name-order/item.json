@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-depot-roster-name-order",
+  "version": 1,
+  "title": "The depot roster",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "strings",
+      "comparator"
+    ],
+    "patterns": [
+      "compare-to",
+      "strip",
+      "string-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of dictionary order with a tie rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Strings and wrappers",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Each of the next `n` lines holds one name of English letters, possibly with `_` (a space) before and after it.",
+  "output_format": "Three lines: the number of entries, the entries in order joined by ` | `, and `first.compareTo(last)`.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ length of a name ≤ 10`\n- `0 to 3` spaces (`_`) at each end",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 16
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one name.",
+    "ties": "Names that differ only in capital or small letters are different entries."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-plain-compare-to.java"
+      },
+      "expect": "WA",
+      "why": "Plain compareTo puts every capital letter before every small letter."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-ignore-case-only.java"
+      },
+      "expect": "WA",
+      "why": "Returning 0 for names that differ only in case makes the TreeSet drop one of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-strip.java"
+      },
+      "expect": "WA",
+      "why": "The spaces stay on the name, so they change its place and make copies look different."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n__ravi\nMeena_\nravi\n",
+          "expected": "2\nMeena | ravi\n-37\n",
+          "explanation": "Both `ravi` slips are one entry once the spaces are gone. `m` comes before `r`, and `'M' - 'r'` is `77 - 114`, so the last line is `-37`."
+        },
+        {
+          "input": "3\nom\nOm\n__om__\n",
+          "expected": "2\nOm | om\n-32\n",
+          "explanation": "`Om` and `om` are the same in small letters, so `compareTo` on the written forms decides: `79 - 111 = -32`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n",
+          "note": "one letter"
+        },
+        {
+          "input": "1\n___Z___\n",
+          "note": "one name with spaces"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nabcdefghij\nabcdefghik\n",
+          "note": "longest names"
+        },
+        {
+          "input": "2\nravindra\nravi\n",
+          "note": "a name is a prefix of the other"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nZoya\namit\n",
+          "note": "capital Z against small a"
+        },
+        {
+          "input": "4\nRAVI\nravi\nRavi\nrAvi\n",
+          "note": "case only differences"
+        },
+        {
+          "input": "3\n_Anu\nAnu_\n__Anu__\n",
+          "note": "all the same after strip"
+        },
+        {
+          "input": "3\nRaj\nrajesh\nRAJA\n",
+          "note": "prefix with capital"
+        },
+        {
+          "input": "3\n__asha\n_bala\nchand\n",
+          "note": "already sorted with spaces"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ndev\ndev\n",
+          "note": "one entry, so the number is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "tiny"
+        ],
+        [
+          2,
+          4,
+          "tiny"
+        ],
+        [
+          3,
+          5,
+          "tiny"
+        ],
+        [
+          4,
+          6,
+          "case"
+        ],
+        [
+          5,
+          7,
+          "case"
+        ],
+        [
+          6,
+          8,
+          "case"
+        ],
+        [
+          7,
+          5,
+          "prefix"
+        ],
+        [
+          8,
+          6,
+          "prefix"
+        ],
+        [
+          9,
+          7,
+          "mixed"
+        ],
+        [
+          10,
+          8,
+          "mixed"
+        ],
+        [
+          11,
+          9,
+          "mixed"
+        ],
+        [
+          12,
+          4,
+          "long"
+        ],
+        [
+          13,
+          9,
+          "tiny"
+        ],
+        [
+          14,
+          10,
+          "case"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "long"
+        ],
+        [
+          22,
+          2000,
+          "mixed"
+        ],
+        [
+          23,
+          1999,
+          "case"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "tiny"
+        ],
+        [
+          32,
+          2000,
+          "prefix"
+        ],
+        [
+          33,
+          2000,
+          "case"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look for a `String` method that removes the white space at both ends.",
+    "`compare` returns an `int`: negative, zero or positive. `compareTo` already gives one.",
+    "First compare the lower case forms; only when that gives `0`, return `a.compareTo(b)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * n * L)",
+      "space": "O(n * L)",
+      "summary": "Keep a list and put each new name at its place by comparing it letter by letter with every entry."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * L * log n)",
+      "space": "O(n * L)",
+      "summary": "Strip each name and let a TreeSet keep the order given by a two step comparator."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `a.compareTo(b)` return in Java?",
+    "back": "The difference of the first two characters that differ, or the difference of the lengths; capitals come before small letters."
+  },
+  "related": [
+    "java-parcel-label-editor",
+    "java-shop-bill-columns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Depot ka roster",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Agli `n` lines mein har ek mein English letters ka ek naam hai, aage aur peeche `_` (space) ho sakte hain.",
+      "output_format": "Teen lines: entries ki ginti, ` | ` se jodi hui entries order mein, aur `first.compareTo(last)`.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ length of a name ≤ 10`\n- `0 to 3` spaces (`_`) at each end",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek naam hamesha hota hai.",
+        "ties": "Sirf capital ya small letters ka farak ho tab bhi naam alag entries hain."
+      },
+      "hints": [
+        "Aisa `String` method dhoondo jo dono sire ki white space hataye.",
+        "`compare` ek `int` lautata hai: negative, zero ya positive. `compareTo` yahi deta hai.",
+        "Pehle lower case roop compare karo; sirf jab `0` aaye tab `a.compareTo(b)` lautao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek list rakho aur har naye naam ko har entry se letter by letter compare karke uski jagah rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har naam ko strip karo aur TreeSet ko do step wale comparator se order rakhne do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Spaces hatne par dono `ravi` parchiyan ek entry hain. `m`, `r` se pehle aata hai, aur `'M' - 'r'` `77 - 114` hai, isliye aakhri line `-37` hai."
+            },
+            {
+              "explanation": "`Om` aur `om` small letters mein same hain, isliye likhe hue roop par `compareTo` faisla karta hai: `79 - 111 = -32`."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Java mein `a.compareTo(b)` kya lautata hai?",
+        "back": "Pehle alag characters ka antar, ya lengths ka antar; capital letters small letters se pehle aate hain."
+      }
+    }
+  }
+}
