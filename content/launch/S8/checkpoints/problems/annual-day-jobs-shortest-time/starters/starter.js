@@ -1,0 +1,9 @@
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+// rules holds [a, b]: job b waits for job a. Jobs are 1..n, time[0] is job 1.
+function readyTime(n, time, rules) {
+  // TODO: your code here
+  return -1;
+}
+
+// read the input, solve, print
