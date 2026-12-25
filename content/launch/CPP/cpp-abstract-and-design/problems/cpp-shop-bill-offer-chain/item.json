@@ -1,0 +1,605 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-shop-bill-offer-chain",
+  "version": 1,
+  "title": "The offers on a shop bill",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "polymorphism",
+      "smart-pointers"
+    ],
+    "patterns": [
+      "abstract-class",
+      "strategy-pattern"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop story and tests; the classic billing design with interchangeable discount rules.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Inheritance and polymorphism",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second holds `n` prices (items `1` to `n`). Each next line is one of: `free item k`, `pct p`, `flat m f`, `drop id`, `used id`, `bill c i1 q1 ... ic qc` (`c` lines; an item may repeat).",
+  "output_format": "For a new rule print its number. For `drop` print `ok` or `no`. For `used` print the count. For `bill` print the amount to pay.",
+  "constraints": "- `1 ≤ n ≤ 50`, `1 ≤ q ≤ 2000`\n- `1 ≤ price ≤ 10^6`\n- `2 ≤ k ≤ 100`, `0 ≤ p ≤ 100`, `0 ≤ m, f ≤ 10^12`\n- `0 ≤ c ≤ 20`, `1 ≤ qty ≤ 1000`\n- at most 50 rules are present at once",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 100
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "m",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000
+    },
+    {
+      "name": "f",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints one line, so the output is never empty. An empty bill costs 0."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-free-per-line.cpp"
+      },
+      "expect": "WA",
+      "why": "The free units are counted line by line, so an item split over two lines gets too few."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-on-full-price.cpp"
+      },
+      "expect": "WA",
+      "why": "Every rule looks at the full price instead of what is left after the earlier rules."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-more-than-m.cpp"
+      },
+      "expect": "WA",
+      "why": "The flat offer is refused when the amount is exactly m."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-every-bill.cpp"
+      },
+      "expect": "WA",
+      "why": "A rule is counted as used even when it took nothing off."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4\n10 25\nfree 1 3\npct 10\nbill 2 1 3 2 2\nused 1\n",
+          "expected": "1\n2\n63\n1\n",
+          "explanation": "The bill is 30 + 50 = 80. Three units of item 1 give one free: 70. Ten percent of 70 is 7, so 63 is paid."
+        },
+        {
+          "input": "1 5\n100\nflat 200 30\nbill 1 1 2\ndrop 1\ndrop 1\nbill 1 1 2\n",
+          "expected": "1\n170\nok\nno\n200\n",
+          "explanation": "The amount 200 is exactly m, so 30 comes off. After the rule is dropped the same bill costs 200."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\nbill 0\n",
+          "note": "empty bill"
+        },
+        {
+          "input": "1 2\n5\nused 1\ndrop 1\n",
+          "note": "ask for a rule that never was"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1000000\nbill 20 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000\n",
+          "note": "largest bill"
+        },
+        {
+          "input": "1 3\n9\npct 100\nbill 1 1 5\nused 1\n",
+          "note": "everything off"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n10\nfree 1 3\nbill 3 1 2 1 2 1 2\n",
+          "note": "one item split over lines"
+        },
+        {
+          "input": "1 4\n10\nflat 0 1000\nfree 1 2\nbill 1 1 2\nused 2\n",
+          "note": "flat bigger than the bill"
+        },
+        {
+          "input": "1 3\n100\npct 50\nflat 100 40\nbill 1 1 1\n",
+          "note": "order matters"
+        },
+        {
+          "input": "1 6\n7\npct 10\ndrop 1\npct 10\nused 1\nused 2\nbill 1 1 1\n",
+          "note": "numbers are not used again"
+        },
+        {
+          "input": "2 6\n3 4\nfree 2 5\nflat 100 5\npct 1\nbill 1 1 2\nused 1\nused 3\n",
+          "note": "rule that takes nothing is not counted"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\n1\nbill 0\nbill 0\nbill 0\n",
+          "note": "bills that all cost nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          8,
+          "few"
+        ],
+        [
+          3,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          5,
+          1,
+          10,
+          "few"
+        ],
+        [
+          6,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          7,
+          2,
+          12,
+          "few"
+        ],
+        [
+          8,
+          3,
+          15,
+          "mix"
+        ],
+        [
+          9,
+          1,
+          15,
+          "mix"
+        ],
+        [
+          10,
+          2,
+          18,
+          "mix"
+        ],
+        [
+          11,
+          3,
+          18,
+          "few"
+        ],
+        [
+          12,
+          4,
+          20,
+          "mix"
+        ],
+        [
+          13,
+          2,
+          20,
+          "mix"
+        ],
+        [
+          14,
+          1,
+          22,
+          "few"
+        ],
+        [
+          15,
+          3,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          5,
+          25,
+          "mix"
+        ],
+        [
+          17,
+          2,
+          30,
+          "few"
+        ],
+        [
+          18,
+          3,
+          30,
+          "mix"
+        ],
+        [
+          19,
+          4,
+          35,
+          "mix"
+        ],
+        [
+          20,
+          2,
+          40,
+          "mix"
+        ],
+        [
+          21,
+          1,
+          12,
+          "big"
+        ],
+        [
+          22,
+          2,
+          20,
+          "big"
+        ],
+        [
+          23,
+          1,
+          20,
+          "mix"
+        ],
+        [
+          24,
+          2,
+          25,
+          "mix"
+        ],
+        [
+          25,
+          3,
+          40,
+          "few"
+        ],
+        [
+          26,
+          4,
+          40,
+          "mix"
+        ],
+        [
+          27,
+          1,
+          30,
+          "mix"
+        ],
+        [
+          28,
+          2,
+          50,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          2000,
+          "mix"
+        ],
+        [
+          32,
+          10,
+          2000,
+          "few"
+        ],
+        [
+          33,
+          1,
+          2000,
+          "mix"
+        ],
+        [
+          34,
+          50,
+          1999,
+          "mix"
+        ],
+        [
+          35,
+          2,
+          1500,
+          "mix"
+        ],
+        [
+          36,
+          5,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1,
+          2000,
+          "big"
+        ],
+        [
+          42,
+          50,
+          1500,
+          "big"
+        ],
+        [
+          43,
+          3,
+          1000,
+          "big"
+        ],
+        [
+          44,
+          1,
+          1000,
+          "few"
+        ],
+        [
+          45,
+          2,
+          2000,
+          "few"
+        ],
+        [
+          46,
+          50,
+          300,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The till should not care which rule it holds. What one question must every rule answer?",
+    "Give `Rule` a pure virtual `off(bill, due)` and keep each rule's use count in the base.",
+    "`checkout` subtracts `min(off, due)` rule by rule. `FreeUnit` adds up the quantity of its item over all lines before it divides."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * (r + c))",
+      "space": "O(r)",
+      "summary": "Keep a list of tuples with a kind word and test the kind inside checkout; each new offer changes the till."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * r * c)",
+      "space": "O(r)",
+      "summary": "Each rule overrides one virtual function; the till owns the rules and applies them in order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you let a till use offers that are added and removed at run time?",
+    "back": "One abstract `Rule` with a virtual function, rules owned as `vector<unique_ptr<Rule>>`, applied in order; state per rule lives in the object."
+  },
+  "related": [
+    "cpp-farm-field-plan-copies",
+    "cpp-bus-delay-alert-channels"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dukaan ke bill par offers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q`. Doosri mein `n` daam (items `1` se `n`). Har agli line inme se ek: `free item k`, `pct p`, `flat m f`, `drop id`, `used id`, `bill c i1 q1 ... ic qc` (`c` lines; item dobara aa sakta hai).",
+      "output_format": "Naye rule par uska number print karo. `drop` par `ok` ya `no`. `used` par ginti. `bill` par dene wala paisa.",
+      "constraints": "- `1 ≤ n ≤ 50`, `1 ≤ q ≤ 2000`\n- `1 ≤ price ≤ 10^6`\n- `2 ≤ k ≤ 100`, `0 ≤ p ≤ 100`, `0 ≤ m, f ≤ 10^12`\n- `0 ≤ c ≤ 20`, `1 ≤ qty ≤ 1000`\n- at most 50 rules are present at once",
+      "statement_rules": {
+        "output_when_empty": "Har command ek line print karta hai, isliye output khaali nahi hota. Khaali bill 0 ka hai."
+      },
+      "hints": [
+        "Till ko farak nahi padna chahiye ki uske paas kaunsa rule hai. Har rule ko kaunsa ek sawaal jawab dena chahiye?",
+        "`Rule` mein pure virtual `off(bill, due)` rakho aur har rule ki use ginti base mein.",
+        "`checkout` rule dar rule `min(off, due)` ghatata hai. `FreeUnit` divide karne se pehle apne item ki quantity sab lines se jodta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kind word wali tuples ki list rakho aur checkout mein kind test karo; har naya offer till ko badalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har rule ek virtual function override karta hai; till rules ko own karta hai aur order mein lagata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bill 30 + 50 = 80 hai. Item 1 ki teen units par ek free: 70. 70 ka das percent 7 hai, to 63 dene hain."
+            },
+            {
+              "explanation": "Amount 200 theek m ke barabar hai, isliye 30 ghat-ta hai. Rule hatne ke baad wahi bill 200 ka hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Till run time par jude aur hate offers kaise use kare?",
+        "back": "Virtual function wala ek abstract `Rule`, rules `vector<unique_ptr<Rule>>` mein, order se lagao; har rule ka state uske object mein."
+      }
+    }
+  }
+}

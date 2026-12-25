@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-reading-desk-setup-log",
+  "version": 1,
+  "title": "Setting up the reading desks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "classes",
+      "object-lifetime"
+    ],
+    "patterns": [
+      "construction-order",
+      "destructors"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of logging the order in which members and locals are made and destroyed.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Classes and objects",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `b`, the number of batches. Each batch is one line: `k`, followed by `k` desk ids.",
+  "output_format": "The log, one message a line, with `---` after every batch.",
+  "constraints": "- `1 ≤ b ≤ 200`\n- `1 ≤ k ≤ 50`\n- an id has 1 to 6 lowercase letters or digits",
+  "constraints_structured": [
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "min": 1,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one desk."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-lamp-before-chair.cpp"
+      },
+      "expect": "WA",
+      "why": "The members are declared in another order, so the lamp arrives first."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-close.cpp"
+      },
+      "expect": "WA",
+      "why": "The destructor is missing, so no close line is printed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shared-parts.cpp"
+      },
+      "expect": "WA",
+      "why": "The parts are made as temporaries in the constructor body, so they leave at once."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 a1\n2 b c\n",
+          "expected": "in a1.chair\nin a1.lamp\nin a1.stand\nopen a1\nclose a1\nout a1.stand\nout a1.lamp\nout a1.chair\n---\nin b.chair\nin b.lamp\nin b.stand\nopen b\nin c.chair\nin c.lamp\nin c.stand\nopen c\nclose c\nout c.stand\nout c.lamp\nout c.chair\nclose b\nout b.stand\nout b.lamp\nout b.chair\n---\n",
+          "explanation": "In the second batch desk c is made after desk b, so it is removed before desk b."
+        },
+        {
+          "input": "1\n1 z\n",
+          "expected": "in z.chair\nin z.lamp\nin z.stand\nopen z\nclose z\nout z.stand\nout z.lamp\nout z.chair\n---\n",
+          "explanation": "One desk: parts arrive, it opens, it closes, the parts leave in reverse."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 a\n",
+          "note": "one desk"
+        },
+        {
+          "input": "1\n1 abc123\n",
+          "note": "one desk with a long id"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 a b\n",
+          "note": "two desks in one batch"
+        },
+        {
+          "input": "2\n1 a\n1 b\n",
+          "note": "two batches of one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 q q\n",
+          "note": "same id twice in a batch"
+        },
+        {
+          "input": "1\n5 a b c d e\n",
+          "note": "five desks"
+        },
+        {
+          "input": "2\n2 1 2\n2 3 4\n",
+          "note": "digits only"
+        },
+        {
+          "input": "3\n2 x y\n2 x y\n2 x y\n",
+          "note": "same batch repeated"
+        },
+        {
+          "input": "3\n1 m\n4 n o p q\n2 r s\n",
+          "note": "mixed sizes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 zzzzzz zzzzzz zzzzzz\n",
+          "note": "the longest id"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          3,
+          "same"
+        ],
+        [
+          5,
+          5,
+          4,
+          "single"
+        ],
+        [
+          6,
+          2,
+          5,
+          "full"
+        ],
+        [
+          7,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          8,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          9,
+          6,
+          2,
+          "full"
+        ],
+        [
+          10,
+          5,
+          5,
+          "long"
+        ],
+        [
+          11,
+          3,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          7,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          4,
+          4,
+          "same"
+        ],
+        [
+          14,
+          6,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40,
+          50,
+          "mix"
+        ],
+        [
+          22,
+          30,
+          50,
+          "full"
+        ],
+        [
+          23,
+          200,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30,
+          50,
+          "long"
+        ],
+        [
+          32,
+          200,
+          5,
+          "single"
+        ],
+        [
+          33,
+          20,
+          50,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In what order does C++ build the members of a class, and in what order does it destroy them?",
+    "Members are built in the order they are declared, before the constructor body runs.",
+    "Declare chair, lamp, stand in this order, print `open` in the constructor body and `close` in the destructor body."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total desks)",
+      "space": "O(k)",
+      "summary": "Print every line of the log by hand in the constructor and destructor, one statement for each part."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total desks)",
+      "space": "O(k)",
+      "summary": "Declare the three members in the order of arrival; C++ builds them in that order and destroys them in reverse on its own."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In what order are members and locals built and destroyed?",
+    "back": "Members are built in declaration order before the constructor body; everything is destroyed in the reverse order of construction."
+  },
+  "related": [
+    "cpp-mess-slips-that-vanish",
+    "cpp-hostel-gate-pass-counter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Reading desks ko lagana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `b` hai, batches ki ginti. Har batch ek line hai: `k`, uske baad `k` desk ids.",
+      "output_format": "Log, ek line mein ek message, aur har batch ke baad `---`.",
+      "constraints": "- `1 ≤ b ≤ 200`\n- `1 ≤ k ≤ 50`\n- an id has 1 to 6 lowercase letters or digits",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek desk hamesha hota hai."
+      },
+      "hints": [
+        "C++ class ke members kis order mein banata hai, aur kis order mein destroy karta hai?",
+        "Members declare hone ke order mein bante hain, constructor body chalne se pehle.",
+        "Chair, lamp, stand isi order mein declare karo, constructor body mein `open` aur destructor body mein `close` print karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Log ki har line constructor aur destructor mein haath se print karo, har part ke liye ek statement."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teeno members ko aane ke order mein declare karo; C++ unhe usi order mein banata hai aur apne aap ulte order mein destroy karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosre batch mein desk c desk b ke baad banta hai, isliye wo desk b se pehle hataya jaata hai."
+            },
+            {
+              "explanation": "Ek desk: parts aate hain, wo open hota hai, close hota hai, parts ulte order mein jaate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Members aur locals kis order mein bante aur destroy hote hain?",
+        "back": "Members declaration ke order mein, constructor body se pehle bante hain; sab kuch banne ke ulte order mein destroy hota hai."
+      }
+    }
+  }
+}

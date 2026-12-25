@@ -1,0 +1,507 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-bank-account-chain-desk",
+  "version": 1,
+  "title": "One line at the bank counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "classes"
+    ],
+    "patterns": [
+      "this-pointer",
+      "method-chaining"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of member functions that return a reference to the object.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Classes and objects",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second holds `n` starting balances of accounts `1..n`. Each of the next `q` lines holds a starting account `i`, a count `k`, and `k` operations: `d x`, `w x`, `t j x` or `r j`.",
+  "output_format": "`q` lines with an id and a balance, then one line with the `n` final balances.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ k`, and the sum of all `k` is at most `10000`\n- `0 ≤ balance ≤ 1000000000`, `1 ≤ x ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "balance",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one chain.",
+    "ties": "`richer` keeps the current account when the balances are equal."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-fee-on-self.cpp"
+      },
+      "expect": "WA",
+      "why": "A transfer to the same account still charges the fee."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-fee-not-checked.cpp"
+      },
+      "expect": "WA",
+      "why": "Checks only the amount, so the fee can push the balance below zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-tie-moves-on.cpp"
+      },
+      "expect": "WA",
+      "why": "With equal balances the chain moves to the other account."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2\n10 20\n1 3 d 5 w 100 t 2 8\n1 2 r 2 d 1\n",
+          "expected": "1 5\n2 29\n5 29\n",
+          "explanation": "Account 1 goes to 15, cannot take 100, then pays 8 and the fee 2, leaving 5. In the second chain account 2 is richer (28), so the deposit goes there."
+        },
+        {
+          "input": "1 1\n5\n1 2 t 1 3 w 5\n",
+          "expected": "1 0\n0\n",
+          "explanation": "The transfer to itself costs nothing, so all 5 can be taken out."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0\n1 1 d 1\n",
+          "note": "one account, one deposit"
+        },
+        {
+          "input": "1 1\n0\n1 1 w 1\n",
+          "note": "withdraw from empty"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1000000000 1000000000\n1 2 d 1000000000 d 1000000000\n2 1 t 1 1000000000\n",
+          "note": "the largest values add past int"
+        },
+        {
+          "input": "3 2\n12 11 0\n1 1 t 3 10\n2 1 t 3 10\n",
+          "note": "exactly amount plus fee, and one short"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n7 7\n1 2 r 2 d 1\n",
+          "note": "equal balances stay"
+        },
+        {
+          "input": "1 1\n3\n1 2 r 1 d 2\n",
+          "note": "richer of itself"
+        },
+        {
+          "input": "1 2\n1\n1 1 t 1 1\n1 2 w 1 t 1 1\n",
+          "note": "self transfer with little money"
+        },
+        {
+          "input": "3 1\n1 2 3\n1 4 r 2 r 3 w 3 r 1\n",
+          "note": "move twice along richer"
+        },
+        {
+          "input": "1 1\n9\n1 2 w 9 w 1\n",
+          "note": "exactly the balance withdrawn"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n0 0\n1 1 w 5\n2 1 t 1 1\n1 1 r 2\n",
+          "note": "nothing ever changes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          3,
+          "equal"
+        ],
+        [
+          3,
+          3,
+          2,
+          "self"
+        ],
+        [
+          4,
+          3,
+          4,
+          "move"
+        ],
+        [
+          5,
+          2,
+          3,
+          "big"
+        ],
+        [
+          6,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          7,
+          3,
+          4,
+          "equal"
+        ],
+        [
+          8,
+          2,
+          3,
+          "self"
+        ],
+        [
+          9,
+          3,
+          2,
+          "move"
+        ],
+        [
+          10,
+          3,
+          4,
+          "big"
+        ],
+        [
+          11,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          2,
+          "equal"
+        ],
+        [
+          13,
+          3,
+          4,
+          "self"
+        ],
+        [
+          14,
+          2,
+          3,
+          "move"
+        ],
+        [
+          15,
+          3,
+          2,
+          "big"
+        ],
+        [
+          16,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          17,
+          2,
+          3,
+          "equal"
+        ],
+        [
+          18,
+          3,
+          2,
+          "self"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          1999,
+          "equal"
+        ],
+        [
+          23,
+          1000,
+          1998,
+          "self"
+        ],
+        [
+          24,
+          1000,
+          1997,
+          "move"
+        ],
+        [
+          25,
+          1000,
+          1996,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          42,
+          2,
+          2000,
+          "equal"
+        ],
+        [
+          43,
+          1000,
+          2000,
+          "self"
+        ],
+        [
+          44,
+          2,
+          2000,
+          "move"
+        ],
+        [
+          45,
+          1000,
+          2000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Every function of a chain must hand back an object that already exists, not a copy of it.",
+    "Inside a member function, `*this` is the object it was called on.",
+    "In `transfer`, compare `&to` with `this` first; `richer` returns `other` or `*this`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sum of k)",
+      "space": "O(n)",
+      "summary": "Keep a list of balances and a variable for the current account, and apply each operation to it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(sum of k)",
+      "space": "O(n)",
+      "summary": "Return `*this` or `other` by reference so the next call works on the real account."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What lets `a.deposit(5).withdraw(2)` work on the same object?",
+    "back": "Each function returns `*this` by reference (`Account&`). Returning by value would give the next call a copy."
+  },
+  "related": [
+    "cpp-cricket-batter-friend-printer",
+    "cpp-parcel-ids-never-repeat"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bank counter ki ek line",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri mein accounts `1..n` ke `n` shuruaati balances. Agli `q` lines mein har ek mein shuru ka account `i`, count `k`, aur `k` operations: `d x`, `w x`, `t j x` ya `r j`.",
+      "output_format": "`q` lines mein id aur balance, phir ek line mein `n` aakhri balances.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ k`, and the sum of all `k` is at most `10000`\n- `0 ≤ balance ≤ 1000000000`, `1 ≤ x ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek chain hamesha hoti hai.",
+        "ties": "Balance barabar ho to `richer` current account hi rakhta hai."
+      },
+      "hints": [
+        "Chain ka har function ek pehle se maujood object wapas de, uski copy nahi.",
+        "Member function ke andar `*this` wahi object hai jis par call hua.",
+        "`transfer` mein pehle `&to` ko `this` se compare karo; `richer` `other` ya `*this` return karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Balances ki list aur current account ka variable rakho, aur har operation us par lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "`*this` ya `other` ko reference se return karo, taaki agli call asli account par chale."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Account 1 15 par jaata hai, 100 nahi nikal sakta, phir 8 aur fee 2 deta hai, bachta hai 5. Doosri chain mein account 2 ameer hai (28), isliye deposit wahan jaata hai."
+            },
+            {
+              "explanation": "Khud ko transfer muft hai, isliye poore 5 nikal jaate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`a.deposit(5).withdraw(2)` usi object par kaise chalta hai?",
+        "back": "Har function `*this` ko reference se return karta hai (`Account&`). Value se return karte to agli call ko copy milti."
+      }
+    }
+  }
+}

@@ -1,0 +1,520 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-shot-gear-setup-log",
+  "version": 1,
+  "title": "Setting up and packing the shot",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "destructors",
+      "static-members",
+      "object-lifetime"
+    ],
+    "patterns": [
+      "construction-order",
+      "copy-constructor"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of logging constructors and destructors to see the order of object lifetime.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Classes and objects",
+      "position": 111
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command:\n\n- `1 x`: a local `Shot` x inside a block; the block prints `action x`.\n- `2 x`: a temporary `Shot{x};`, then the line `after x`.\n- `3 x`: a local shot x, passed by value to a function that prints `rehearse x`; then `back x`.\n- `4 x y`: a local shot x, then a local shot y, then `action x y`.\n- `5 x`: one gear `P` with id x goes to the store and stays.\n- `6`: print `onSet` and `Gear::onSet()`.\n\nAt the end the store is emptied, last kept first, and `onSet` is printed once more.",
+  "output_format": "The log of all lines, in the order they happen.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ x, y ≤ 999`\n- at most `12000` commands of kinds `1` to `4`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last line `onSet n` is always printed."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-mic-declared-first.cpp"
+      },
+      "expect": "WA",
+      "why": "The members are declared mic, camera, light; the initialiser list does not change the order."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-copy-not-counted.cpp"
+      },
+      "expect": "WA",
+      "why": "No copy constructor is written, so copies are silent and only their destructors count."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-copy-builds-anew.cpp"
+      },
+      "expect": "WA",
+      "why": "The shot gets its own copy constructor that builds fresh gear, so the log shows new gear and a ready line."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-walks-a-list.cpp"
+      },
+      "expect": "TLE",
+      "why": "Keeps every live gear in a list and walks it at each death."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 5\n6\n",
+          "expected": "+L5\n+C5\n+M5\nready 5\nwrap 5\n-M5\n-C5\n-L5\nafter 5\nonSet 0\nonSet 0\n",
+          "explanation": "The temporary dies at the end of its own statement, before `after 5` is printed."
+        },
+        {
+          "input": "3\n5 9\n3 2\n6\n",
+          "expected": "+P9\n+L2\n+C2\n+M2\nready 2\n*L2\n*C2\n*M2\nrehearse 2\nwrap 2\n-M2\n-C2\n-L2\nback 2\nwrap 2\n-M2\n-C2\n-L2\nonSet 1\n-P9\nonSet 0\n",
+          "explanation": "Passing by value copies the three members; the copy dies when the call is over, the original when its block ends."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\n",
+          "note": "only a count"
+        },
+        {
+          "input": "1\n1 1\n",
+          "note": "one local shot"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4 999 999\n3 999\n",
+          "note": "largest ids"
+        },
+        {
+          "input": "2\n5 999\n6\n",
+          "note": "one stored gear only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n3 4\n3 4\n6\n",
+          "note": "copies twice with the same id"
+        },
+        {
+          "input": "1\n4 7 8\n",
+          "note": "pair with different ids"
+        },
+        {
+          "input": "4\n5 1\n5 2\n5 3\n6\n",
+          "note": "store emptied last first"
+        },
+        {
+          "input": "4\n5 1\n2 2\n5 3\n6\n",
+          "note": "temporary between stored gear"
+        },
+        {
+          "input": "6\n1 1\n2 2\n3 3\n4 4 5\n5 6\n6\n",
+          "note": "every kind once"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n6\n6\n6\n6\n",
+          "note": "the same count again and again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          12,
+          "mix"
+        ],
+        [
+          7,
+          15,
+          "mix"
+        ],
+        [
+          8,
+          20,
+          "mix"
+        ],
+        [
+          9,
+          6,
+          "copies"
+        ],
+        [
+          10,
+          9,
+          "copies"
+        ],
+        [
+          11,
+          14,
+          "copies"
+        ],
+        [
+          12,
+          20,
+          "copies"
+        ],
+        [
+          13,
+          5,
+          "temps"
+        ],
+        [
+          14,
+          9,
+          "temps"
+        ],
+        [
+          15,
+          16,
+          "temps"
+        ],
+        [
+          16,
+          3,
+          "pairs"
+        ],
+        [
+          17,
+          7,
+          "pairs"
+        ],
+        [
+          18,
+          12,
+          "pairs"
+        ],
+        [
+          19,
+          8,
+          "store"
+        ],
+        [
+          20,
+          10,
+          "keep"
+        ],
+        [
+          21,
+          18,
+          "keep"
+        ],
+        [
+          22,
+          25,
+          "mix"
+        ],
+        [
+          23,
+          25,
+          "copies"
+        ],
+        [
+          24,
+          25,
+          "temps"
+        ],
+        [
+          25,
+          11,
+          "pairs"
+        ],
+        [
+          26,
+          29,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          "mix"
+        ],
+        [
+          32,
+          4000,
+          "copies"
+        ],
+        [
+          33,
+          4000,
+          "temps"
+        ],
+        [
+          34,
+          4000,
+          "pairs"
+        ],
+        [
+          35,
+          30000,
+          "keep"
+        ],
+        [
+          36,
+          5000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          44000,
+          "store"
+        ],
+        [
+          42,
+          44000,
+          "store"
+        ],
+        [
+          43,
+          44000,
+          "store"
+        ],
+        [
+          44,
+          43000,
+          "store"
+        ],
+        [
+          45,
+          42000,
+          "store"
+        ],
+        [
+          46,
+          12000,
+          "copies"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In which order are members built, and in which order are they destroyed?",
+    "Members follow the order in which they are declared; the destructor body runs before the members die.",
+    "Keep one static counter; raise it in the constructor and in the copy constructor, lower it in the destructor."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * s)",
+      "space": "O(s)",
+      "summary": "Keep a list of all live gear and walk it to count or to remove one; with s stored pieces every step costs s."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(s)",
+      "summary": "One static int counts the objects; declaring the members in the right order gives the whole log for free."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In which order are the parts of an object built and destroyed?",
+    "back": "Members are built in declaration order, then the constructor body runs. On death the destructor body runs first, then the members die in reverse order."
+  },
+  "related": [
+    "cpp-library-desk-lamp-guard",
+    "cpp-rake-coach-serial-trap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shot ka setup aur packup",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein ek ek command hai:\n\n- `1 x`: ek block ke andar local `Shot` x; block `action x` print karta hai.\n- `2 x`: ek temporary `Shot{x};`, phir line `after x`.\n- `3 x`: ek local shot x, jo by value ek function ko diya jaata hai jo `rehearse x` print karta hai; phir `back x`.\n- `4 x y`: pehle local shot x, phir local shot y, phir `action x y`.\n- `5 x`: id x wala ek gear `P` store mein jaata hai aur wahin rehta hai.\n- `6`: `onSet` aur `Gear::onSet()` print hote hain.\n\nAnt mein store khali hota hai, sabse aakhri wala pehle, aur `onSet` ek baar phir print hota hai.",
+      "output_format": "Saari lines ka log, usi order mein jismein wo hoti hain.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ x, y ≤ 999`\n- at most `12000` commands of kinds `1` to `4`",
+      "statement_rules": {
+        "output_when_empty": "Aakhri line `onSet n` hamesha print hoti hai."
+      },
+      "hints": [
+        "Members kis order mein bante hain, aur kis order mein destroy hote hain?",
+        "Members declaration ke order mein bante hain; destructor ki body members ke marne se pehle chalti hai.",
+        "Ek static counter rakho; constructor aur copy constructor mein badhao, destructor mein ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare zinda gear ki list rakho aur ginne ya hatane ke liye poori chalo; store mein s cheezein hon to har kadam s ka padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek static int objects ginta hai; members sahi order mein declare karo to poora log apne aap ban jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Temporary apni hi statement ke ant mein mar jaata hai, `after 5` print hone se pehle."
+            },
+            {
+              "explanation": "By value dene par teeno members copy hote hain; copy call khatam hote hi marti hai, asli shot block ke ant mein."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Object ke hisse kis order mein bante aur destroy hote hain?",
+        "back": "Members declaration order mein bante hain, phir constructor body chalti hai. Marte waqt pehle destructor body, phir members ulte order mein."
+      }
+    }
+  }
+}
