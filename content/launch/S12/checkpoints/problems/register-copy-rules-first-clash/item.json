@@ -1,0 +1,765 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "register-copy-rules-first-clash",
+  "version": 1,
+  "title": "The first rule that cannot be true",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "union-find",
+      "divide-and-conquer"
+    ],
+    "patterns": [
+      "weighted-dsu",
+      "power-of-two-blocks",
+      "amortised-merging"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an auditor comparing stretches of a vote register, with our own numbers and tests; joining equal blocks through power-of-two pieces is a classic idea, asked here with offsets, online, and with a contradiction to find.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. Each of the next `q` lines has one rule `a b len d`.",
+  "output_format": "Print two integers: `t` and `f`.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 30000`\n- `1 ≤ a, b ≤ n`\n- `1 ≤ len`, and both `a + len - 1` and `b + len - 1` are at most `n`\n- `-10^9 ≤ d ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When all rules can be true together, print 0 and f for all of them.",
+    "ties": "Only the first rule that clashes counts; the rules after it are not used."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-after-the-clash.py"
+      },
+      "expect": "WA",
+      "why": "Returns the number of free pages as it is at the moment of the clash, after the clashing rule has already joined some pages."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raw-offset-on-roots.py"
+      },
+      "expect": "WA",
+      "why": "Stores d itself between the two roots and forgets how far each page already is from its root."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-a-joined-pair.py"
+      },
+      "expect": "WA",
+      "why": "Treats two blocks that are already in one group as done, without comparing the difference."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-block-only.py"
+      },
+      "expect": "WA",
+      "why": "Covers a rule with one block of the largest power of two and forgets the second block that reaches the end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-page-by-page.py"
+      },
+      "expect": "TLE",
+      "why": "Joins the pages of every rule one pair at a time, which is about 900 million joins for long rules."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 3\n1 4 3 5\n1 2 2 1\n4 5 1 2\n",
+          "expected": "3 1\n",
+          "explanation": "Rules 1 and 2 fix every page from page 1 (they are 0, 1, 2, 5, 6, 7 above it). Rule 3 wants page 5 to be 2 above page 4, but it is 1 above."
+        },
+        {
+          "input": "5 2\n1 3 3 0\n2 4 2 0\n",
+          "expected": "0 2\n",
+          "explanation": "Rule 1 makes pages 1, 3, 5 equal and pages 2, 4 equal. Rule 2 says nothing new, so there are 2 free pages."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 1 1 0\n",
+          "note": "one page, a true rule"
+        },
+        {
+          "input": "1 1\n1 1 1 5\n",
+          "note": "one page, a false rule"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2 1 1000000000\n2 3 1 1000000000\n1 3 1 -1000000000\n",
+          "note": "the largest and smallest offsets in a chain"
+        },
+        {
+          "input": "8 2\n1 1 8 0\n1 1 8 1\n",
+          "note": "a rule over the whole register against itself"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 3\n1 2 8 4\n1 4 6 12\n1 9 1 31\n",
+          "note": "overlapping stretches make a ladder"
+        },
+        {
+          "input": "10 3\n7 8 1 1\n2 3 1 0\n1 6 5 0\n",
+          "note": "the clash is in the second half of a long rule"
+        },
+        {
+          "input": "7 3\n1 4 4 3\n1 4 4 3\n4 1 4 3\n",
+          "note": "the same rule twice, then reversed direction"
+        },
+        {
+          "input": "8 2\n3 7 1 0\n1 5 4 1\n",
+          "note": "free pages before a rule that joins and then clashes"
+        },
+        {
+          "input": "16 3\n1 9 8 2\n1 5 4 1\n1 9 8 3\n",
+          "note": "a long block already known with another offset"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12 3\n1 1 12 0\n5 5 3 0\n12 12 1 0\n",
+          "note": "no rule joins anything"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          4,
+          "any"
+        ],
+        [
+          2,
+          6,
+          5,
+          "any"
+        ],
+        [
+          3,
+          8,
+          6,
+          "period"
+        ],
+        [
+          4,
+          10,
+          8,
+          "line"
+        ],
+        [
+          5,
+          12,
+          8,
+          "flat"
+        ],
+        [
+          6,
+          7,
+          10,
+          "any"
+        ],
+        [
+          7,
+          16,
+          10,
+          "period"
+        ],
+        [
+          8,
+          9,
+          12,
+          "line"
+        ],
+        [
+          9,
+          2,
+          4,
+          "any"
+        ],
+        [
+          10,
+          20,
+          10,
+          "period"
+        ],
+        [
+          11,
+          15,
+          12,
+          "flat"
+        ],
+        [
+          12,
+          5,
+          6,
+          "long"
+        ],
+        [
+          13,
+          17,
+          9,
+          "late"
+        ],
+        [
+          14,
+          24,
+          14,
+          "period"
+        ],
+        [
+          15,
+          11,
+          7,
+          "any"
+        ],
+        [
+          16,
+          32,
+          12,
+          "line"
+        ],
+        [
+          17,
+          13,
+          14,
+          "late"
+        ],
+        [
+          18,
+          30,
+          16,
+          "period"
+        ],
+        [
+          19,
+          3,
+          5,
+          "flat"
+        ],
+        [
+          20,
+          21,
+          10,
+          "long"
+        ],
+        [
+          21,
+          8,
+          15,
+          "any"
+        ],
+        [
+          22,
+          27,
+          12,
+          "late"
+        ],
+        [
+          23,
+          40,
+          20,
+          "period"
+        ],
+        [
+          24,
+          33,
+          20,
+          "line"
+        ],
+        [
+          25,
+          6,
+          12,
+          "period"
+        ],
+        [
+          26,
+          14,
+          8,
+          "any"
+        ],
+        [
+          27,
+          36,
+          24,
+          "period"
+        ],
+        [
+          28,
+          18,
+          7,
+          "flat"
+        ],
+        [
+          29,
+          25,
+          11,
+          "any"
+        ],
+        [
+          30,
+          50,
+          30,
+          "line"
+        ],
+        [
+          51,
+          9,
+          30,
+          "period"
+        ],
+        [
+          52,
+          16,
+          14,
+          "long"
+        ],
+        [
+          53,
+          33,
+          15,
+          "late"
+        ],
+        [
+          54,
+          12,
+          20,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          30000,
+          "period"
+        ],
+        [
+          32,
+          30000,
+          30000,
+          "line"
+        ],
+        [
+          33,
+          30000,
+          30000,
+          "flat"
+        ],
+        [
+          34,
+          30000,
+          30000,
+          "late"
+        ],
+        [
+          35,
+          16384,
+          30000,
+          "period"
+        ],
+        [
+          36,
+          30000,
+          30000,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          "long"
+        ],
+        [
+          42,
+          29999,
+          30000,
+          "long"
+        ],
+        [
+          43,
+          16383,
+          30000,
+          "long"
+        ],
+        [
+          44,
+          30000,
+          30000,
+          "late"
+        ],
+        [
+          45,
+          30000,
+          30000,
+          "period"
+        ],
+        [
+          46,
+          30000,
+          30000,
+          "line"
+        ],
+        [
+          47,
+          20000,
+          30000,
+          "long"
+        ],
+        [
+          48,
+          30000,
+          30000,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One rule is many facts \"page y = page x + d\". A structure that joins groups and remembers differences answers each fact, but there are too many facts.",
+    "Keep such a structure for blocks of length `1, 2, 4, 8, ...`. A rule of any length is covered by two blocks of one power of two.",
+    "To join two blocks: if they are already in one group, only compare the difference. If not, join them, then join their two halves. Each level can join at most `n - 1` times."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · (n + total length))",
+      "space": "O(total length)",
+      "summary": "Add every fact of every rule as an edge between two pages, and after each rule walk through all groups to see whether the differences still agree."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n + q log n)",
+      "space": "O(n log n)",
+      "summary": "A weighted union-find on every power-of-two block length; joining two blocks that are new to each other also joins their halves."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "register-copy-rules-first-clas-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The first two rules join all six pages into one group. The third rule disagrees with a difference already fixed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "free",
+          "number",
+          "before",
+          "parent",
+          "u",
+          "v"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Rule {number} joins two groups of single pages. Free pages left: {free}.",
+            "focus": {
+              "layer": "array1",
+              "at": "v"
+            }
+          },
+          "clash": {
+            "caption": "Rule {number} asks for a different difference inside one group, so it clashes.",
+            "focus": {
+              "layer": "array1",
+              "at": "u"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the third rule clashes, and 1 page was free before it."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "parent of each page at block length 1",
+            "value": "parent[0]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "free",
+              "number"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many rules \"stretch b equals stretch a plus d\", find the first contradiction. How?",
+    "back": "Weighted union-find per block length 2^k. A rule is two blocks. Same group: compare. New: join, then join the halves. At most n joins a level."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "forest-guard-stretches-pieces-and-share",
+    "honey-bonus-total-of-top-third",
+    "when-towers-lose-control-room"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehla niyam jo sach ho hi nahi sakta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Agli `q` lines me se har ek me ek niyam `a b len d` hai.",
+      "output_format": "Do integers print karo: `t` aur `f`.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 30000`\n- `1 ≤ a, b ≤ n`\n- `1 ≤ len`, aur `a + len - 1` aur `b + len - 1` dono zyada se zyada `n`\n- `-10^9 ≤ d ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Jab saare niyam ek saath sach ho sakte hain, to 0 aur saare niyamon wala f print karo.",
+        "ties": "Sirf pehla takraane wala niyam ginti me hai; uske baad wale niyam use nahi hote."
+      },
+      "hints": [
+        "Ek niyam bahut saare facts \"page y = page x + d\" hai. Groups jodne wala structure jo antar yaad rakhe har fact sambhal leta hai, par facts bahut zyada hain.",
+        "Aisa structure lambai `1, 2, 4, 8, ...` wale blocks ke liye rakho. Kisi bhi lambai ka niyam ek hi power of two ke do blocks se dhak jaata hai.",
+        "Do blocks jodne ke liye: agar wo pehle se ek group me hain, to bas antar milao. Warna unhe jodo, phir unke dono aadhe hisse jodo. Har level par zyada se zyada `n - 1` baar jod hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har niyam ka har fact do pages ke beech ek edge banao, aur har niyam ke baad saare groups me ghoom kar dekho ki antar ab bhi match karte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har power of two lambai par ek weighted union-find; do naye blocks jodne par unke aadhe hisse bhi jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Niyam 1 aur 2 page 1 se har page tay kar dete hain (usse 0, 1, 2, 5, 6, 7 upar). Niyam 3 chahta hai ki page 5, page 4 se 2 upar ho, par wo 1 upar hai."
+            },
+            {
+              "explanation": "Niyam 1 pages 1, 3, 5 ko barabar aur pages 2, 4 ko barabar karta hai. Niyam 2 kuch naya nahi kehta, to 2 free pages hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "register-copy-rules-first-clas-run",
+          "alt": "Pehla sample. Pehle do niyam chhe ke chhe pages ko ek group me jod dete hain. Teesra niyam pehle se tay antar se mel nahi khaata.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Niyam {number} akele pages ke do groups jodta hai. Free pages bache: {free}."
+              },
+              "clash": {
+                "caption": "Niyam {number} ek hi group ke andar alag antar maangta hai, to ye takraata hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: teesra niyam takraata hai, aur usse pehle 1 page free tha."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut saare niyam \"hissa b = hissa a + d\", pehla contradiction dhundo. Kaise?",
+        "back": "Har block lambai 2^k par weighted union-find. Niyam do blocks hai. Ek group: milao. Naye: jodo, phir aadhe jodo. Har level par zyada se zyada n jod."
+      }
+    }
+  }
+}

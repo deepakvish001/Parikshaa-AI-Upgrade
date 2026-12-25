@@ -1,0 +1,752 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "campaign-van-every-lane-loops",
+  "version": 1,
+  "title": "The van that must cover every lane",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "graphs",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "cactus-dp",
+      "parity-join",
+      "euler-walk"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an election van on the lanes of a town, with our own numbers and tests; walking every road of a graph is the classic postman idea, asked here with free ends on a graph whose loops share no lane.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has three integers `u v w`: a lane between crossings `u` and `v` of length `w`.",
+  "output_format": "Print one integer: the smallest total length.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `n - 1 ≤ m ≤ 45000`\n- `1 ≤ w ≤ 10^6`\n- the town is connected, and every lane is in at most one loop",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 45000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one crossing and no lane, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closing-lane-fixed.py"
+      },
+      "expect": "WA",
+      "why": "Never tries to double the first lane of a loop, so only one of the two parity choices of every loop is looked at."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-end-per-branch.py"
+      },
+      "expect": "WA",
+      "why": "Lets at most one end of the walk lie in the part hanging on a bridge, so both ends can never be deep inside one branch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-end-per-loop.py"
+      },
+      "expect": "WA",
+      "why": "Lets each crossing of a loop hold at most one end of the walk, forgetting that both can hang below the same crossing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closed-tour-minus-longest-bridge.py"
+      },
+      "expect": "WA",
+      "why": "Takes the best closed tour and then saves only the longest single lane, as if the walk could end one lane early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fix-one-end-each-time.py"
+      },
+      "expect": "TLE",
+      "why": "Fixes one end of the walk at every crossing in turn and repeats the whole DP, about 900 million steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 6\n1 2 3\n2 3 4\n3 4 2\n4 1 6\n3 5 20\n1 6 7\n",
+          "expected": "49\n",
+          "explanation": "All lanes add up to 42. The van starts at crossing 5 and ends at crossing 6, and drives lanes 1-2 and 2-3 a second time, which adds 7."
+        },
+        {
+          "input": "3 3\n1 2 5\n2 3 6\n3 1 7\n",
+          "expected": "18\n",
+          "explanation": "The three lanes form one loop. Driving round it once covers everything."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "one crossing"
+        },
+        {
+          "input": "2 1\n1 2 1000000\n",
+          "note": "one lane"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2 1000000\n1 3 1000000\n1 4 1000000\n",
+          "note": "three lanes from one crossing"
+        },
+        {
+          "input": "4 4\n1 2 1\n2 3 1\n3 1 1\n3 4 1000000\n",
+          "note": "a triangle with a tail"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 8\n1 2 1\n2 3 100\n3 4 1\n4 1 100\n1 5 3\n2 6 3\n3 7 3\n4 8 3\n",
+          "note": "a loop with four tails: the long way round is not doubled"
+        },
+        {
+          "input": "7 6\n1 2 1\n2 3 50\n2 4 50\n2 5 50\n1 6 1\n1 7 1\n",
+          "note": "both ends deep in one branch of crossing 1"
+        },
+        {
+          "input": "6 7\n1 2 4\n2 3 4\n3 1 4\n3 4 100\n4 5 4\n5 6 4\n6 4 4\n",
+          "note": "two triangles joined by a long bridge"
+        },
+        {
+          "input": "6 6\n1 2 1\n2 3 9\n3 4 9\n4 1 9\n1 5 2\n2 6 2\n",
+          "note": "doubling the first lane of a loop is needed"
+        },
+        {
+          "input": "9 10\n1 2 2\n2 3 2\n3 1 9\n1 4 2\n4 5 2\n5 1 9\n3 6 5\n5 7 5\n1 8 5\n1 9 5\n",
+          "note": "two loops at one crossing with tails at their far ends"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 5\n1 2 1000000\n2 3 1000000\n2 4 1000000\n2 5 1000000\n2 6 1000000\n",
+          "note": "a long total: heavy path of four lanes and a star"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mixed",
+          9
+        ],
+        [
+          2,
+          5,
+          "mixed",
+          9
+        ],
+        [
+          3,
+          6,
+          "tree",
+          9
+        ],
+        [
+          4,
+          7,
+          "mixed",
+          20
+        ],
+        [
+          5,
+          8,
+          "mixed",
+          5
+        ],
+        [
+          6,
+          8,
+          "ringpend",
+          9
+        ],
+        [
+          7,
+          9,
+          "mixed",
+          9
+        ],
+        [
+          8,
+          7,
+          "ring",
+          30
+        ],
+        [
+          9,
+          9,
+          "flower",
+          9
+        ],
+        [
+          10,
+          9,
+          "chain",
+          9
+        ],
+        [
+          11,
+          9,
+          "mixed",
+          100
+        ],
+        [
+          12,
+          8,
+          "tree",
+          50
+        ],
+        [
+          13,
+          9,
+          "squares",
+          9
+        ],
+        [
+          14,
+          6,
+          "unit",
+          1
+        ],
+        [
+          15,
+          9,
+          "heavy",
+          100
+        ],
+        [
+          16,
+          9,
+          "ringpend",
+          50
+        ],
+        [
+          17,
+          5,
+          "flower",
+          20
+        ],
+        [
+          18,
+          9,
+          "mixed",
+          3
+        ],
+        [
+          19,
+          8,
+          "heavy",
+          1000
+        ],
+        [
+          20,
+          9,
+          "star",
+          9
+        ],
+        [
+          21,
+          9,
+          "path",
+          9
+        ],
+        [
+          22,
+          9,
+          "mixed",
+          1000000
+        ],
+        [
+          23,
+          8,
+          "mixed",
+          2
+        ],
+        [
+          24,
+          9,
+          "ringpend",
+          4
+        ],
+        [
+          25,
+          7,
+          "chain",
+          100
+        ],
+        [
+          26,
+          9,
+          "tree",
+          3
+        ],
+        [
+          27,
+          9,
+          "mixed",
+          30
+        ],
+        [
+          28,
+          9,
+          "mixed",
+          6
+        ],
+        [
+          29,
+          9,
+          "ringpend",
+          100
+        ],
+        [
+          30,
+          8,
+          "heavy",
+          50
+        ],
+        [
+          49,
+          9,
+          "squares",
+          100
+        ],
+        [
+          50,
+          9,
+          "mixed",
+          7
+        ],
+        [
+          51,
+          9,
+          "flower",
+          100
+        ],
+        [
+          52,
+          9,
+          "heavy",
+          9
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          "mixed",
+          1000000
+        ],
+        [
+          32,
+          30000,
+          "tree",
+          1000000
+        ],
+        [
+          33,
+          30000,
+          "ringpend",
+          1000000
+        ],
+        [
+          34,
+          30000,
+          "chain",
+          1000000
+        ],
+        [
+          35,
+          30000,
+          "squares",
+          1000000
+        ],
+        [
+          36,
+          30000,
+          "heavy",
+          1000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          "path",
+          1000000
+        ],
+        [
+          42,
+          30000,
+          "ring",
+          1000000
+        ],
+        [
+          43,
+          29999,
+          "chain",
+          1000000
+        ],
+        [
+          44,
+          30000,
+          "flower",
+          1000000
+        ],
+        [
+          45,
+          30000,
+          "star",
+          1000000
+        ],
+        [
+          46,
+          30000,
+          "unit",
+          1
+        ],
+        [
+          47,
+          29999,
+          "ringpend",
+          3
+        ],
+        [
+          48,
+          30000,
+          "mixed",
+          3
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Count how many times each lane is driven. Where must the number of visits at a crossing be odd? Only the lanes driven twice need to be chosen.",
+    "The doubled lanes must fix every crossing of odd degree, except the start and the end. On a lane outside all loops the choice is forced. On a loop, once you fix one lane, all the others are forced, so there are only two choices.",
+    "Do a tree-like DP that records how many ends of the walk (0, 1 or 2) are in the part below. Run along each loop with the state (ends used, is the current lane doubled)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^m · n log)",
+      "space": "O(2^m · n)",
+      "summary": "Shortest path over states (crossing, set of lanes already driven), starting at every crossing at once."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Choose the doubled lanes as a parity join: forced on a bridge, two choices on a loop, with a DP for where the two ends of the walk lie."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "campaign-van-every-lane-loops-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Crossings are finished from the deepest one back to crossing 1, and the last one gives the answer.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "order",
+          "odd",
+          "here",
+          "total",
+          "depth"
+        ],
+        "steps": {
+          "done": {
+            "caption": "Crossing {v} is finished. Extra length with 0, 1 or 2 ends below it: {here[0]}, {here[1]}, {here[2]}.",
+            "focus": {
+              "layer": "odd",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: all lanes once, plus the cheapest lanes driven a second time."
+        },
+        "view": [
+          {
+            "id": "odd",
+            "layer": "array",
+            "label": "parity of odd crossings below each crossing (index 0 is not used)",
+            "value": "odd"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Shortest walk over every edge, free ends, no edge in two cycles. How?",
+    "back": "Choose doubled edges by parity: a bridge is forced, a cycle has 2 choices. DP with the number of walk ends (0, 1, 2) below; along a cycle keep (ends, doubled bit)."
+  },
+  "related": [
+    "handshakes-big",
+    "retiring-room-nearest-wanted-number-queue",
+    "chessboard-squares-big",
+    "forest-guard-stretches-pieces-and-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har gali se guzarne wali gaadi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me se har ek me teen integers `u v w` hain: chauraahe `u` aur `v` ke beech lambai `w` ki gali.",
+      "output_format": "Ek integer print karo: sabse chhoti kul doori.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `n - 1 ≤ m ≤ 45000`\n- `1 ≤ w ≤ 10^6`\n- kasba connected hai, aur har gali zyada se zyada ek loop me hai",
+      "statement_rules": {
+        "output_when_empty": "Ek hi chauraaha ho aur koi gali na ho, to 0 print karo."
+      },
+      "hints": [
+        "Gino ki har gali kitni baar chalti hai. Kis chauraahe par aana-jaana odd ho sakta hai? Bas do baar chalne wali galiyan chunni hain.",
+        "Do baar wali galiyon ko har odd degree wala chauraaha theek karna hai, shuru aur ant chhod kar. Loop ke bahar ki gali par faisla majboori hai. Loop me ek gali tay karte hi baaki sab tay ho jaati hain, to sirf do hi choices hain.",
+        "Tree jaisa DP karo jo yaad rakhe ki neeche wale hisse me walk ke kitne sire (0, 1 ya 2) hain. Har loop par state (kitne sire use hue, abhi wali gali double hai ya nahi) ke saath chalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "(chauraaha, ab tak chali galiyon ka set) wali states par shortest path, saare chauraahon se ek saath shuru."
+        },
+        {
+          "name": "optimal",
+          "summary": "Double galiyan parity se chuno: pul par majboori, loop me do choices, aur DP batata hai ki walk ke do sire kahan hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saari galiyan milaakar 42 hain. Gaadi chauraahe 5 se shuru karke 6 par khatam karti hai, aur galiyan 1-2 aur 2-3 dobara chalti hai, yaani 7 aur."
+            },
+            {
+              "explanation": "Teeno galiyan ek loop banati hain. Ek chakkar me sab ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "campaign-van-every-lane-loops-run",
+          "alt": "Pehla sample. Chauraahe sabse gehre se crossing 1 tak poore hote hain, aur aakhri wala jawab deta hai.",
+          "data": {
+            "steps": {
+              "done": {
+                "caption": "Chauraaha {v} poora hua. Uske neeche 0, 1 ya 2 sire hone par extra doori: {here[0]}, {here[1]}, {here[2]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saari galiyan ek baar, aur sabse sasti galiyan dobara."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har edge par kam se kam ek baar, sire azaad, koi edge do cycles me nahi. Kaise?",
+        "back": "Parity se double edges chuno: pul par majboori, cycle me 2 choices. Neeche ke siron (0, 1, 2) wala DP; cycle par (sire, double bit) rakho."
+      }
+    }
+  }
+}

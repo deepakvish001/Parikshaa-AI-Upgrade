@@ -1,0 +1,744 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lost-letter-reaches-head-office-first",
+  "version": 1,
+  "title": "The lost letter and the two ends",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "probability",
+      "segment-tree"
+    ],
+    "patterns": [
+      "gamblers-ruin",
+      "segment-tree-of-composable-sums",
+      "modular-inverse"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a wrongly addressed letter moving between post offices, with our own numbers and tests; the chance of a random walk on a line reaching one end first is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n` integers `p[1], ..., p[n]`. Each of the next `q` lines is one operation: `1 i x` or `2 l s r`.",
+  "output_format": "Print one number on its own line for every operation of type 2.",
+  "constraints": "- `3 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 30000`, at least one operation of type 2\n- `1 ≤ p[i], x ≤ 99`, `1 ≤ i ≤ n`\n- `1 ≤ l < s < r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 3,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 99
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one operation of type 2, so at least one line is printed.",
+    "floating": "No decimals are printed. The fraction is given modulo 998244353."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fair-walk.py"
+      },
+      "expect": "WA",
+      "why": "Treats every office as sending left and right equally and answers by distance alone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-includes-left-end.py"
+      },
+      "expect": "WA",
+      "why": "Takes the ratio of office l into the sums, although the walk stops there and office l never sends the letter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-in-wrong-order.py"
+      },
+      "expect": "WA",
+      "why": "Joins the blocks on the right side in the reverse order, although the order of offices matters."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-every-office.py"
+      },
+      "expect": "TLE",
+      "why": "Walks over all offices of the range for every question, which is about 900 million steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3\n50 50 75 50\n2 1 2 4\n1 3 50\n2 1 2 4\n",
+          "expected": "570425345\n332748118\n",
+          "explanation": "At first the chance is 3/7: office 3 pushes the letter right. After the change all offices are fair and the chance is 1/3."
+        },
+        {
+          "input": "3 1\n10 20 90\n2 1 2 3\n",
+          "expected": "598946612\n",
+          "explanation": "Only office 2 decides. It sends the letter right with chance 20 percent, so the answer is 1/5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n50 50 50\n2 1 2 3\n",
+          "note": "one office between the ends"
+        },
+        {
+          "input": "3 1\n99 1 99\n2 1 2 3\n",
+          "note": "the middle office almost always sends left"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n30 40 60 70\n2 1 3 4\n1 1 99\n1 4 1\n2 1 3 4\n",
+          "note": "a change to an end office does not matter"
+        },
+        {
+          "input": "3 4\n50 1 50\n2 1 2 3\n1 2 99\n2 1 2 3\n2 1 2 3\n",
+          "note": "the middle office goes from 1 to 99"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 2\n50 20 80 30 70 10 90 50\n2 1 2 8\n2 1 7 8\n",
+          "note": "the start next to each end"
+        },
+        {
+          "input": "5 3\n10 10 10 10 10\n1 3 90\n1 2 75\n2 1 3 5\n",
+          "note": "changes before the first question"
+        },
+        {
+          "input": "5 5\n40 40 40 40 40\n1 3 1\n2 2 3 5\n1 3 99\n2 2 3 5\n2 1 4 5\n",
+          "note": "the same office changed twice"
+        },
+        {
+          "input": "9 3\n11 22 33 44 55 66 77 88 99\n2 4 5 6\n2 7 8 9\n2 3 6 8\n",
+          "note": "short stretches inside a long row"
+        },
+        {
+          "input": "10 3\n50 50 50 50 50 50 50 50 50 50\n2 1 4 10\n2 3 5 7\n2 2 9 10\n",
+          "note": "all fair offices give a ratio of distances"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 4\n25 25 25 25 25 25\n2 1 2 6\n2 1 2 6\n2 1 5 6\n2 1 5 6\n",
+          "note": "many equal questions print equal lines"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          6,
+          "any"
+        ],
+        [
+          2,
+          3,
+          8,
+          "updates"
+        ],
+        [
+          3,
+          4,
+          8,
+          "any"
+        ],
+        [
+          4,
+          4,
+          10,
+          "updates"
+        ],
+        [
+          5,
+          5,
+          10,
+          "any"
+        ],
+        [
+          6,
+          5,
+          12,
+          "half"
+        ],
+        [
+          7,
+          6,
+          12,
+          "updates"
+        ],
+        [
+          8,
+          6,
+          12,
+          "two"
+        ],
+        [
+          9,
+          7,
+          14,
+          "any"
+        ],
+        [
+          10,
+          7,
+          14,
+          "low"
+        ],
+        [
+          11,
+          8,
+          16,
+          "updates"
+        ],
+        [
+          12,
+          8,
+          16,
+          "high"
+        ],
+        [
+          13,
+          9,
+          16,
+          "any"
+        ],
+        [
+          14,
+          9,
+          18,
+          "long"
+        ],
+        [
+          15,
+          10,
+          18,
+          "two"
+        ],
+        [
+          16,
+          10,
+          20,
+          "updates"
+        ],
+        [
+          17,
+          11,
+          20,
+          "any"
+        ],
+        [
+          18,
+          12,
+          20,
+          "half"
+        ],
+        [
+          19,
+          13,
+          22,
+          "long"
+        ],
+        [
+          20,
+          14,
+          22,
+          "updates"
+        ],
+        [
+          21,
+          16,
+          24,
+          "any"
+        ],
+        [
+          22,
+          17,
+          24,
+          "low"
+        ],
+        [
+          23,
+          18,
+          26,
+          "high"
+        ],
+        [
+          24,
+          20,
+          26,
+          "updates"
+        ],
+        [
+          25,
+          24,
+          28,
+          "any"
+        ],
+        [
+          26,
+          31,
+          30,
+          "two"
+        ],
+        [
+          27,
+          33,
+          30,
+          "long"
+        ],
+        [
+          28,
+          40,
+          40,
+          "updates"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          "any"
+        ],
+        [
+          42,
+          30000,
+          30000,
+          "updates"
+        ],
+        [
+          43,
+          30000,
+          30000,
+          "two"
+        ],
+        [
+          44,
+          20000,
+          30000,
+          "low"
+        ],
+        [
+          45,
+          30000,
+          30000,
+          "high"
+        ],
+        [
+          46,
+          16385,
+          30000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          30000,
+          "long"
+        ],
+        [
+          52,
+          30000,
+          30000,
+          "half"
+        ],
+        [
+          53,
+          30000,
+          30000,
+          "two"
+        ],
+        [
+          54,
+          29999,
+          30000,
+          "low"
+        ],
+        [
+          55,
+          30000,
+          30000,
+          "high"
+        ],
+        [
+          56,
+          16384,
+          30000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let h(i) be the chance from office i. Write h(i) using its two neighbours, and then look at the differences h(i+1) − h(i).",
+    "Each difference is the one before it times (1−p)/p. So all differences are products of ratios, and the answer is one sum of such products divided by another.",
+    "For a stretch keep the product P of its ratios and the sum S of its prefix products. Two stretches join as P = P1·P2 and S = S1 + P1·S2. A segment tree does the rest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n + q)",
+      "summary": "For each question, write the chance of every office from l to r as a multiple of the unknown chance at office l+1, one office after another, then scale so that office r gets 1."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log n)",
+      "space": "O(n)",
+      "summary": "A segment tree keeps for every block the product of the ratios and the sum of their prefix products. Two queries of it give the top and the bottom of the fraction."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "lost-letter-reaches-head-offic-run",
+      "kind": "dry-run",
+      "alt": "The first sample. A question takes blocks of the tree for offices 2 and 3. A change rebuilds the blocks above office 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "lo",
+          "hi",
+          "left_p",
+          "left_s",
+          "right_p",
+          "right_s",
+          "k",
+          "top",
+          "bottom",
+          "product",
+          "total"
+        ],
+        "steps": {
+          "left": {
+            "caption": "Node {lo} is taken from the left side: the sum becomes {left_s}.",
+            "focus": {
+              "layer": "total",
+              "at": "lo"
+            }
+          },
+          "right": {
+            "caption": "Node {hi} is taken from the right side and goes in front: the sum becomes {right_s}.",
+            "focus": {
+              "layer": "total",
+              "at": "hi"
+            }
+          },
+          "up": {
+            "caption": "After the change, node {k} is built again from its two children: {total[k]}.",
+            "focus": {
+              "layer": "total",
+              "at": "k"
+            }
+          },
+          "answer": {
+            "caption": "The top is {top} and the bottom is {bottom}, both modulo 998244353.",
+            "focus": {
+              "layer": "total",
+              "at": "1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The two answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "product",
+            "layer": "array",
+            "label": "product of ratios of each tree node",
+            "value": "product"
+          },
+          {
+            "id": "total",
+            "layer": "array",
+            "label": "sum of prefix products of each tree node",
+            "value": "total"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "top",
+              "bottom"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A walk on a line with a different right chance at every point: how to answer \"which end first\" with updates?",
+    "back": "Differences h(i+1)-h(i) multiply by (1-p)/p. The answer is (1+S(l+1..s-1))/(1+S(l+1..r-1)). Keep (P, S) in a segment tree: P=P1P2, S=S1+P1S2. O(log n) a query."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "forest-guard-stretches-pieces-and-share",
+    "honey-bonus-total-of-top-third",
+    "when-towers-lose-control-room"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bhatakti chitthi aur do sire",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` integers `p[1], ..., p[n]` hain. Agli `q` lines me se har ek me ek operation hai: `1 i x` ya `2 l s r`.",
+      "output_format": "Type 2 ke har operation ke liye alag line me ek number print karo.",
+      "constraints": "- `3 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 30000`, kam se kam ek operation type 2 ka\n- `1 ≤ p[i], x ≤ 99`, `1 ≤ i ≤ n`\n- `1 ≤ l < s < r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Type 2 ka kam se kam ek operation hota hai, to kam se kam ek line print hoti hai.",
+        "floating": "Koi decimal print nahi hota. Fraction modulo 998244353 me diya jaata hai."
+      },
+      "hints": [
+        "h(i) ko office i se chance maano. h(i) ko dono padosiyon se likho, phir differences h(i+1) − h(i) dekho.",
+        "Har difference pichhle wale gunaa (1−p)/p hai. To saare differences ratios ke products hain, aur jawab aise products ke ek jod ko doosre jod se divide karna hai.",
+        "Har stretch ke liye ratios ka product P aur prefix products ka jod S rakho. Do stretches P = P1·P2 aur S = S1 + P1·S2 se judte hain. Baaki segment tree karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal me l se r tak har office ka chance office l+1 ke unknown chance ke multiple ki tarah ek-ek karke likho, phir aise scale karo ki office r ko 1 mile."
+        },
+        {
+          "name": "optimal",
+          "summary": "Segment tree har block ke ratios ka product aur unke prefix products ka jod rakhta hai. Uski do queries fraction ka upar aur neeche dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle chance 3/7 hai: office 3 chitthi ko right dhakelta hai. Badlav ke baad sab offices barabar hain aur chance 1/3 hai."
+            },
+            {
+              "explanation": "Sirf office 2 tay karta hai. Wo 20 percent chance se right bhejta hai, to jawab 1/5 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lost-letter-reaches-head-offic-run",
+          "alt": "Pehla sample. Sawaal offices 2 aur 3 ke liye tree ke blocks leta hai. Badlav office 3 ke upar ke blocks dobara banata hai.",
+          "data": {
+            "steps": {
+              "left": {
+                "caption": "Node {lo} left side se liya: jod {left_s} ho jaata hai."
+              },
+              "right": {
+                "caption": "Node {hi} right side se liya aur aage juda: jod {right_s} ho jaata hai."
+              },
+              "up": {
+                "caption": "Badlav ke baad node {k} dono children se dobara banta hai: {total[k]}."
+              },
+              "answer": {
+                "caption": "Upar {top} hai aur neeche {bottom}, dono modulo 998244353."
+              }
+            },
+            "end": {
+              "caption": "Dono jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Line par walk jahan har point ka right chance alag hai: updates ke saath \"pehle kaunsa sira\" kaise batayein?",
+        "back": "Differences h(i+1)-h(i) (1-p)/p se gunaa hote hain. Jawab (1+S(l+1..s-1))/(1+S(l+1..r-1)). Segment tree me (P, S): P=P1P2, S=S1+P1S2. Har query O(log n)."
+      }
+    }
+  }
+}
