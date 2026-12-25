@@ -1,0 +1,771 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "one-closed-road-kitchens-lose-stands",
+  "version": 1,
+  "title": "The one road closure that hurts most",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "graphs",
+      "dfs"
+    ],
+    "patterns": [
+      "low-link",
+      "subtree-counts"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of kitchens and aircraft stands on airport service roads, with our own numbers and tests; finding bridges with low-link values is a classic idea, here weighted by two kinds of places.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. The second line is a string of `n` characters; character `i` tells what junction `i` is. Each of the next `m` lines has two integers `u` and `v`: road number `i` is the `i`-th of these lines.",
+  "output_format": "Print two integers: the road number and the number of pairs cut off, or `0 0`.",
+  "constraints": "- `2 ≤ n ≤ 5·10^4`\n- `n - 1 ≤ m ≤ 6·10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- the string has only `K`, `S` and `.`\n- the road network is connected",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 50000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "min": 2,
+      "max": 50000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no closure separates any kitchen from any stand, print 0 0.",
+    "ties": "Among roads with the same number of pairs, the smallest road number wins."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-the-parent-junction.py"
+      },
+      "expect": "WA",
+      "why": "Ignores every road back to the parent junction, so a second parallel road is missed and a safe road looks like a bridge."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-side-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts only kitchens below the bridge with stands above, and forgets the stands below with kitchens above."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-last-road-wins-ties.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the road found first in the walk instead of the smallest road number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-close-every-road.py"
+      },
+      "expect": "TLE",
+      "why": "Closes each road and searches the whole network again, about 3 billion steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 8\nKK.S.SS\n1 2\n2 3\n3 1\n3 4\n3 5\n5 6\n6 5\n6 7\n",
+          "expected": "5 4\n",
+          "explanation": "Road 5 (3-5) cuts 2 kitchens from the stands at 6 and 7: 4 pairs. Roads 6 and 7 are a double road, so neither cuts anything alone."
+        },
+        {
+          "input": "3 3\nKS.\n1 2\n2 3\n3 1\n",
+          "expected": "0 0\n",
+          "explanation": "The three roads form a ring, so after any one closure there is still a way round."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\nKS\n1 2\n",
+          "note": "one road, kitchen and stand"
+        },
+        {
+          "input": "2 1\nK.\n2 1\n",
+          "note": "one road, no stand"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\nKS\n1 2\n2 1\n",
+          "note": "two roads between the same two junctions"
+        },
+        {
+          "input": "4 3\nKKSS\n1 2\n3 4\n2 3\n",
+          "note": "a line, the middle road is best"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\nS.S\n1 2\n2 3\n",
+          "note": "tie: the smaller road number"
+        },
+        {
+          "input": "5 4\nKS.SS\n1 5\n1 4\n1 3\n1 2\n",
+          "note": "tie found later in the walk"
+        },
+        {
+          "input": "4 4\nK..S\n1 2\n1 2\n2 3\n3 4\n",
+          "note": "double road right below the start"
+        },
+        {
+          "input": "6 5\nKSSKKS\n1 2\n2 3\n3 4\n4 5\n5 6\n",
+          "note": "bridge with stands below and kitchens above and both"
+        },
+        {
+          "input": "4 3\nKKKK\n1 2\n2 3\n3 4\n",
+          "note": "only kitchens"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 7\nKKKKSSSS\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n",
+          "note": "the closure cuts many pairs at once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          3,
+          "tree",
+          "mix"
+        ],
+        [
+          2,
+          5,
+          4,
+          "tree",
+          "mix"
+        ],
+        [
+          3,
+          6,
+          7,
+          "extra",
+          "mix"
+        ],
+        [
+          4,
+          7,
+          8,
+          "extra",
+          "mix"
+        ],
+        [
+          5,
+          8,
+          9,
+          "double",
+          "mix"
+        ],
+        [
+          6,
+          9,
+          10,
+          "blobs",
+          "mix"
+        ],
+        [
+          7,
+          10,
+          9,
+          "path",
+          "half"
+        ],
+        [
+          8,
+          8,
+          7,
+          "star",
+          "mix"
+        ],
+        [
+          9,
+          6,
+          6,
+          "cycle",
+          "mix"
+        ],
+        [
+          10,
+          12,
+          14,
+          "blobs",
+          "half"
+        ],
+        [
+          11,
+          12,
+          15,
+          "double",
+          "half"
+        ],
+        [
+          12,
+          9,
+          8,
+          "deep",
+          "rare"
+        ],
+        [
+          13,
+          15,
+          18,
+          "extra",
+          "rare"
+        ],
+        [
+          14,
+          11,
+          20,
+          "extra",
+          "mix"
+        ],
+        [
+          15,
+          20,
+          25,
+          "blobs",
+          "mix"
+        ],
+        [
+          16,
+          10,
+          9,
+          "tree",
+          "nostand"
+        ],
+        [
+          17,
+          14,
+          14,
+          "extra",
+          "half"
+        ],
+        [
+          18,
+          7,
+          12,
+          "double",
+          "mix"
+        ],
+        [
+          19,
+          16,
+          15,
+          "deep",
+          "half"
+        ],
+        [
+          20,
+          30,
+          33,
+          "extra",
+          "mix"
+        ],
+        [
+          21,
+          25,
+          30,
+          "blobs",
+          "rare"
+        ],
+        [
+          22,
+          3,
+          2,
+          "tree",
+          "mix"
+        ],
+        [
+          23,
+          5,
+          9,
+          "extra",
+          "mix"
+        ],
+        [
+          24,
+          18,
+          30,
+          "double",
+          "mix"
+        ],
+        [
+          25,
+          13,
+          12,
+          "path",
+          "mix"
+        ],
+        [
+          26,
+          24,
+          23,
+          "star",
+          "half"
+        ],
+        [
+          27,
+          40,
+          44,
+          "extra",
+          "mix"
+        ],
+        [
+          28,
+          8,
+          12,
+          "blobs",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          60000,
+          "extra",
+          "mix"
+        ],
+        [
+          42,
+          50000,
+          49999,
+          "tree",
+          "mix"
+        ],
+        [
+          43,
+          50000,
+          60000,
+          "blobs",
+          "half"
+        ],
+        [
+          44,
+          50000,
+          60000,
+          "double",
+          "mix"
+        ],
+        [
+          45,
+          40000,
+          60000,
+          "extra",
+          "rare"
+        ],
+        [
+          46,
+          50000,
+          49999,
+          "deep",
+          "half"
+        ],
+        [
+          47,
+          50000,
+          60000,
+          "blobs",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          49999,
+          "path",
+          "half"
+        ],
+        [
+          52,
+          50000,
+          60000,
+          "cycle",
+          "half"
+        ],
+        [
+          53,
+          50000,
+          60000,
+          "double",
+          "half"
+        ],
+        [
+          54,
+          50000,
+          49999,
+          "star",
+          "half"
+        ],
+        [
+          55,
+          50000,
+          49999,
+          "path",
+          "rare"
+        ],
+        [
+          56,
+          49999,
+          60000,
+          "blobs",
+          "rare"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A closure cuts something off only if there is no other way round that road.",
+    "Walk the graph in depth first order. For each tree road, learn the earliest junction that the part below can reach without using that road.",
+    "If that road is a bridge, count the kitchens k and stands s below it: the pairs are k(S−s) + (K−k)s."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · (n + m))",
+      "space": "O(n + m)",
+      "summary": "Close each road in turn, search from one of its ends, and count the pairs split between the reached part and the rest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "One depth first walk finds the bridges with low-link values and the kitchens and stands under each of them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "one-closed-road-kitchens-lose-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The walk finishes junctions from the deepest up. Roads in the triangle and the double road cut nothing; road 5 cuts 4 pairs.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "came",
+          "low",
+          "order",
+          "pairs",
+          "best",
+          "road"
+        ],
+        "steps": {
+          "back": {
+            "caption": "Junction {x} is finished. The road {came} to it cuts off {pairs} pairs; best is {best} by road {road}.",
+            "focus": {
+              "layer": "low",
+              "at": "x"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: closing road 5 cuts off the most pairs."
+        },
+        "view": [
+          {
+            "id": "order",
+            "layer": "array",
+            "label": "visit number of each junction (index 0 unused)",
+            "value": "order"
+          },
+          {
+            "id": "low",
+            "layer": "array",
+            "label": "earliest visit number reachable from below",
+            "value": "low"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "came",
+              "pairs",
+              "best",
+              "road"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Which single road closure separates the most pairs of two kinds of places?",
+    "back": "Only bridges matter. One DFS: low-link finds bridges, subtree counts give k and s, pairs = k(S−s)+(K−k)s. Skip the parent by road number, not by junction."
+  },
+  "related": [
+    "shared-trench-from-any-substation",
+    "headworks-site-with-least-relining",
+    "longest-test-route-one-old-cable",
+    "close-one-lane-to-end-every-loop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse zyada nuksaan wala ek road closure",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Doosri line me `n` characters ki string hai; character `i` batata hai junction `i` kya hai. Agli `m` lines me do integers `u` aur `v` hain: in me se `i`-wi line road number `i` hai.",
+      "output_format": "Do integers print karo: road number aur cut off pairs ki ginti, ya `0 0`.",
+      "constraints": "- `2 ≤ n ≤ 5·10^4`\n- `n - 1 ≤ m ≤ 6·10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- the string has only `K`, `S` and `.`\n- the road network is connected",
+      "statement_rules": {
+        "output_when_empty": "Agar koi bhi closure kisi kitchen ko kisi stand se alag nahi karta, to 0 0 print karo.",
+        "ties": "Barabar pairs wali roads me sabse chhota road number jeetta hai."
+      },
+      "hints": [
+        "Closure tabhi kuch cut karta hai jab us road ke bina koi doosra raasta nahi.",
+        "Graph ko depth first order me ghoomo. Har tree road ke liye pata karo ki neeche wala hissa us road ke bina sabse pehle kis junction tak pahunchta hai.",
+        "Agar road bridge hai, to uske neeche ke kitchens k aur stands s gino: pairs k(S−s) + (K−k)s hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har road ko baari-baari band karo, uske ek end se search karo, aur reached hisse aur baaki ke beech bate pairs gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek depth first walk low-link values se bridges dhoondh leta hai aur har ek ke neeche ke kitchens aur stands bhi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Road 5 (3-5) 2 kitchens ko 6 aur 7 wale stands se alag karti hai: 4 pairs. Roads 6 aur 7 double road hain, to akeli koi kuch cut nahi karti."
+            },
+            {
+              "explanation": "Teeno roads ek ring banati hain, to kisi ek ke band hone par bhi doosra raasta rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "one-closed-road-kitchens-lose-run",
+          "alt": "Pehla sample. Walk sabse gehre junction se upar ki taraf poora hota hai. Triangle aur double road kuch cut nahi karte; road 5 4 pairs cut karti hai.",
+          "data": {
+            "steps": {
+              "back": {
+                "caption": "Junction {x} poora hua. Uski road {came} {pairs} pairs cut karti hai; best {best} hai, road {road} se."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: road 5 band karne se sabse zyada pairs cut hote hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunsi ek road band karne se do tarah ki jagahon ke sabse zyada pairs alag hote hain?",
+        "back": "Sirf bridges matter karte hain. Ek DFS: low-link se bridges, subtree counts se k aur s, pairs = k(S−s)+(K−k)s. Parent ko road number se skip karo, junction se nahi."
+      }
+    }
+  }
+}
