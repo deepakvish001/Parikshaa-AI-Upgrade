@@ -1,0 +1,531 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-hostel-slip-template-engine",
+  "version": 1,
+  "title": "The hostel slip printer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "regex",
+      "strings",
+      "objects"
+    ],
+    "patterns": [
+      "template-engine",
+      "replace-callback"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of filling placeholders in a template, with our own filters and rules for bad tags.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Advanced JavaScript and interview design",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k`. Then `k` lines, each a path, a space and the value, which is the rest of the line; a line with only a path gives an empty value. Then a line with `t`, and `t` template lines. The program builds `data` for you; a value that is a whole number becomes a number.",
+  "output_format": "The `t` rendered lines, in order.",
+  "constraints": "- `0 ≤ k ≤ 100`, `1 ≤ t ≤ 200`\n- a path in `data` has at most `20` characters and none is the start of another path's names\n- a value has at most `20` characters, a number at most `9` digits\n- a template has `1` to `200` printable characters\n- no line starts or ends with a space or has two spaces together",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "template",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A template may render to an empty line; print that empty line."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-zero-is-empty.js"
+      },
+      "expect": "WA",
+      "why": "A falsy value such as the number 0 is treated as missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-inherited-keys.js"
+      },
+      "expect": "WA",
+      "why": "Reads inherited keys such as constructor or length, which are not in the data."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-reads-values-again.js"
+      },
+      "expect": "WA",
+      "why": "Repeats the replacing until nothing changes, so a tag inside a value is filled too."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-ignores-bad-filters.js"
+      },
+      "expect": "WA",
+      "why": "An unknown filter is skipped instead of leaving the tag as written."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nname Ravi\nroom.no 12\n2\nSlip for {{ name | upper }}, room {{room.no}}.\n{{name}} owes {{fee}}\n",
+          "expected": "Slip for RAVI, room 12.\nRavi owes\n",
+          "explanation": "`fee` is not in the data, so its tag becomes empty."
+        },
+        {
+          "input": "2\ndue 0\nnote {{due}}\n2\n{{due|pad:3}} {{note}} {{ bad | trim }}\n{{ who | or:guest | upper }} {{Due}}\n",
+          "expected": "0.. {{due}} {{ bad | trim }}\nGUEST {{Due}}\n",
+          "explanation": "`0` is a real value. The value of `note` is not read again. `trim` is no filter and `Due` is no path, so those tags stay."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n1\nhello\n",
+          "note": "no data, plain text"
+        },
+        {
+          "input": "0\n1\n[{{a}}]\n",
+          "note": "one tag, no data"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na ab\n1\n{{a|pad:99}}{{a|pad:00}}{{a|pad:1}}{{a|pad:100}}\n",
+          "note": "the widest pads"
+        },
+        {
+          "input": "2\nx.y 999999999\nz -7\n1\n{{x.y}}/{{z|pad:4}}/{{x}}\n",
+          "note": "the largest and a negative number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nroom.no 4\n1\n<{{constructor}}><{{room.toString}}><{{room.no.length}}><{{__proto__}}>\n",
+          "note": "inherited names are not data"
+        },
+        {
+          "input": "1\na 1\n4\n{{{a}}}\n{{a}\n{{ {{a}} }}\n}}{{a}}{{\n",
+          "note": "braces around and inside"
+        },
+        {
+          "input": "3\na $&\nb $1\nc {{a}}\n2\n{{a}} {{b}} {{c}}\n{{c|upper}}\n",
+          "note": "dollar signs and tags in values"
+        },
+        {
+          "input": "1\na Ab\n1\n{{a|pad:4|upper|or:no}} {{m|or:Ab|lower}} {{m|pad:2|or:z}} {{m|or:q|pad:3}}\n",
+          "note": "filters in order"
+        },
+        {
+          "input": "1\na 5\n1\n{{a|}} {{|upper}} {{a|UPPER}} {{a.}} {{.a}} {{ }} {{}} {{a|or:x y}} {{a b}}\n",
+          "note": "bad filters and bad paths stay"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ne\n2\n{{e}}\n{{gone}}{{e|upper}}\n",
+          "note": "every line renders empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          4,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          4,
+          50,
+          "odd"
+        ],
+        [
+          4,
+          6,
+          5,
+          60,
+          "odd"
+        ],
+        [
+          5,
+          2,
+          5,
+          40,
+          "braces"
+        ],
+        [
+          6,
+          4,
+          5,
+          50,
+          "braces"
+        ],
+        [
+          7,
+          0,
+          3,
+          30,
+          "none"
+        ],
+        [
+          8,
+          8,
+          6,
+          80,
+          "mix"
+        ],
+        [
+          9,
+          10,
+          6,
+          80,
+          "mix"
+        ],
+        [
+          10,
+          1,
+          4,
+          30,
+          "mix"
+        ],
+        [
+          11,
+          6,
+          4,
+          60,
+          "braces"
+        ],
+        [
+          12,
+          8,
+          5,
+          70,
+          "odd"
+        ],
+        [
+          13,
+          3,
+          8,
+          30,
+          "mix"
+        ],
+        [
+          14,
+          9,
+          5,
+          100,
+          "mix"
+        ],
+        [
+          15,
+          7,
+          5,
+          60,
+          "braces"
+        ],
+        [
+          16,
+          10,
+          6,
+          60,
+          "odd"
+        ],
+        [
+          17,
+          5,
+          7,
+          50,
+          "mix"
+        ],
+        [
+          18,
+          4,
+          6,
+          40,
+          "odd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          200,
+          200,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          200,
+          200,
+          "odd"
+        ],
+        [
+          23,
+          60,
+          200,
+          200,
+          "braces"
+        ],
+        [
+          24,
+          16,
+          200,
+          120,
+          "mix"
+        ],
+        [
+          25,
+          10,
+          200,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          200,
+          200,
+          "braces"
+        ],
+        [
+          32,
+          3,
+          200,
+          200,
+          "mix"
+        ],
+        [
+          33,
+          0,
+          200,
+          200,
+          "none"
+        ],
+        [
+          34,
+          8,
+          200,
+          200,
+          "odd"
+        ],
+        [
+          35,
+          2,
+          200,
+          200,
+          "braces"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`replace` with a global regular expression can call a function for every match.",
+    "Return the whole match from that function when the tag is not valid; check each filter before using any.",
+    "Walk the path with `Object.prototype.hasOwnProperty.call`, and test the value's type, not whether it is truthy."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t * L^2)",
+      "space": "O(L)",
+      "summary": "Read the template character by character, and at every `{{` search forward for the closing braces."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t * L)",
+      "space": "O(L)",
+      "summary": "One pass of `replace` with a callback that validates the tag, looks the path up with own keys and applies the filters."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you fill placeholders so that values are never expanded again?",
+    "back": "One `replace` with a global regex and a callback. The callback's return value is put in as it is: no `$` patterns, no second scan."
+  },
+  "related": [
+    "js-mess-shelf-lru-cache",
+    "js-mess-notice-event-emitter",
+    "js-library-deep-clone-cycles"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ki parchi printer",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` hai. Phir `k` lines, har ek mein path, ek space aur value, jo line ka baaki hissa hai; sirf path wali line ki value khaali hai. Phir ek line mein `t`, aur `t` template lines. `data` program banata hai; poora number wali value number ban jaati hai.",
+      "output_format": "`t` bhari hui lines, usi order mein.",
+      "constraints": "- `0 ≤ k ≤ 100`, `1 ≤ t ≤ 200`\n- `data` ke path mein zyada se zyada `20` characters, aur koi path kisi doosre path ke names ki shuruaat nahi\n- value zyada se zyada `20` characters, number zyada se zyada `9` digits\n- template mein `1` se `200` printable characters\n- koi line space se shuru ya khatam nahi hoti, na do spaces saath hote hain",
+      "statement_rules": {
+        "output_when_empty": "Template se khaali line ban sakti hai; wo khaali line print hoti hai."
+      },
+      "hints": [
+        "Global regular expression wala `replace` har match ke liye ek function call kar sakta hai.",
+        "Tag galat ho to us function se poora match wapas do; koi filter lagane se pehle sab check karo.",
+        "Path par `Object.prototype.hasOwnProperty.call` se chalo, aur value ka type dekho, truthy hai ya nahi ye nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Template ko ek ek character padho, aur har `{{` par aage band braces dhundo."
+        },
+        {
+          "name": "optimal",
+          "summary": "`replace` ka ek hi pass, jiska callback tag check karta hai, own keys se path dhundta hai aur filters lagata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`fee` data mein nahi hai, isliye uska tag khaali ho jaata hai."
+            },
+            {
+              "explanation": "`0` ek asli value hai. `note` ki value dobara nahi padhi jaati. `trim` koi filter nahi aur `Due` koi path nahi, isliye wo tags waise rehte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Placeholders aise kaise bharein ki values dobara expand na hon?",
+        "back": "Global regex aur callback wala ek `replace`. Callback ka return jaisa hai waisa lagta hai: na `$` patterns, na doosra scan."
+      }
+    }
+  }
+}

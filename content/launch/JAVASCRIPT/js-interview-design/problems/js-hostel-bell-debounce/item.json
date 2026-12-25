@@ -1,0 +1,563 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-hostel-bell-debounce",
+  "version": 1,
+  "title": "The hostel gate bells",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "closures",
+      "timers"
+    ],
+    "patterns": [
+      "debounce",
+      "injected-clock"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic debounce idea, run on a clock given by the program, with cancel and flush and several independent bells.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Advanced JavaScript and interview design",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m` and `q`. The second line holds `m` numbers, the `wait` of each button. Then `q` lines follow in time order: `t press k name`, `t cancel k` or `t flush k`, where `t` is the time and `k` the button.",
+  "output_format": "One line `time k name` for every ring, in time order. Rings of different timers due at the same moment are listed by button number. The last line holds the number of rings.",
+  "constraints": "- `1 ≤ m ≤ 5`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ wait ≤ 1000000`\n- `0 ≤ t ≤ 1000000000`, never going down\n- `name` has `1` to `8` small letters",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "wait",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If nothing ever rings, print only `0`.",
+    "ties": "A timer due at time T runs before an event at time T."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-shared-timer.js"
+      },
+      "expect": "WA",
+      "why": "The timer and the last name live outside debounce, so all the bells share them."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-cancel-keeps-id.js"
+      },
+      "expect": "WA",
+      "why": "cancel removes the timer but keeps its id, so a later flush still rings."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-fired-stays-waiting.js"
+      },
+      "expect": "WA",
+      "why": "The id is not reset when the bell rings, so a later flush rings the same name again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 3\n10\n0 press 1 asha\n4 press 1 ravi\n30 press 1 meena\n",
+          "expected": "14 1 ravi\n40 1 meena\n2\n",
+          "explanation": "The press at 4 restarts the wait, so only `ravi` rings, at 4 + 10. The press at 30 rings at 40."
+        },
+        {
+          "input": "2 6\n5 100\n0 press 2 isha\n1 press 1 kabir\n6 press 1 neel\n8 flush 1\n9 press 1 om\n10 cancel 2\n",
+          "expected": "6 1 kabir\n8 1 neel\n14 1 om\n3\n",
+          "explanation": "`kabir` is due at 6 and rings before the press at 6. `neel` is flushed at 8, `om` rings at 14, and `isha` is cancelled."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n0 press 1 a\n",
+          "note": "one press"
+        },
+        {
+          "input": "1 1\n5\n0 flush 1\n",
+          "note": "only a flush, nothing waiting"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1000000\n1000000000 press 1 zzzzzzzz\n",
+          "note": "the largest wait and time"
+        },
+        {
+          "input": "5 5\n3 3 3 3 3\n0 press 5 e\n0 press 4 d\n0 press 3 c\n0 press 2 b\n0 press 1 a\n",
+          "note": "five buttons due together, pressed in reverse order"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\n4\n0 press 1 a\n4 press 1 b\n8 press 1 c\n",
+          "note": "presses exactly one wait apart all ring"
+        },
+        {
+          "input": "1 3\n4\n0 press 1 a\n3 press 1 b\n6 press 1 c\n",
+          "note": "presses one short of the wait never ring until the end"
+        },
+        {
+          "input": "1 3\n9\n0 press 1 a\n1 cancel 1\n2 flush 1\n",
+          "note": "cancel then flush"
+        },
+        {
+          "input": "1 3\n2\n0 press 1 a\n5 flush 1\n9 flush 1\n",
+          "note": "flush after the bell has rung"
+        },
+        {
+          "input": "2 4\n10 3\n0 press 1 a\n1 press 2 b\n5 press 2 c\n20 flush 1\n",
+          "note": "two buttons with different waits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n9 9\n0 press 1 a\n0 press 2 b\n1 cancel 1\n1 cancel 2\n",
+          "note": "everything cancelled"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          6,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          8,
+          2,
+          4,
+          "flush"
+        ],
+        [
+          4,
+          3,
+          10,
+          2,
+          5,
+          "cancel"
+        ],
+        [
+          5,
+          1,
+          8,
+          6,
+          4,
+          "calm"
+        ],
+        [
+          6,
+          3,
+          12,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          7,
+          2,
+          10,
+          0,
+          4,
+          "mix"
+        ],
+        [
+          8,
+          4,
+          14,
+          2,
+          3,
+          "calm"
+        ],
+        [
+          9,
+          2,
+          9,
+          4,
+          5,
+          "flush"
+        ],
+        [
+          10,
+          5,
+          15,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          11,
+          1,
+          10,
+          2,
+          2,
+          "flush"
+        ],
+        [
+          12,
+          2,
+          10,
+          3,
+          6,
+          "cancel"
+        ],
+        [
+          13,
+          3,
+          9,
+          3,
+          3,
+          "calm"
+        ],
+        [
+          14,
+          5,
+          20,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          15,
+          1,
+          6,
+          1,
+          9,
+          "long"
+        ],
+        [
+          16,
+          4,
+          12,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          17,
+          2,
+          15,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          18,
+          3,
+          16,
+          4,
+          7,
+          "flush"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5,
+          2000,
+          40,
+          100,
+          "mix"
+        ],
+        [
+          22,
+          5,
+          2000,
+          10,
+          50,
+          "flush"
+        ],
+        [
+          23,
+          3,
+          2000,
+          100,
+          60,
+          "calm"
+        ],
+        [
+          24,
+          5,
+          2000,
+          3,
+          20,
+          "cancel"
+        ],
+        [
+          25,
+          2,
+          2000,
+          500,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5,
+          2000,
+          1,
+          2,
+          "calm"
+        ],
+        [
+          32,
+          5,
+          2000,
+          400000,
+          1000000,
+          "mix"
+        ],
+        [
+          33,
+          5,
+          2000,
+          5,
+          9,
+          "long"
+        ],
+        [
+          34,
+          5,
+          2000,
+          2,
+          3,
+          "flush"
+        ],
+        [
+          35,
+          1,
+          2000,
+          10,
+          9,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The returned function must remember something between two calls. Where can it live so that two bells do not share it?",
+    "On every call remove the old timer and start a new one; keep the last name in a variable of `debounce`.",
+    "Keep the timer id, and set it to `null` when the timer fires or is cancelled; `flush` acts only when it is not `null`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep the whole history of presses and, at each moment, search it to decide which ones had a quiet gap after them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * m)",
+      "space": "O(m)",
+      "summary": "Each bell keeps one timer id and the last name in its own closure, and restarts the timer on every press."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a debounced function remember between calls?",
+    "back": "The id of its waiting timer and the latest arguments, in its own closure. Each call clears the timer and starts a new one."
+  },
+  "related": [
+    "js-shop-gate-throttle",
+    "js-mess-notice-event-emitter",
+    "js-railway-task-scheduler"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel gate ki ghantiyan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` aur `q` hain. Doosri line mein `m` numbers hain, har button ka `wait`. Phir `q` lines time ke order mein hain: `t press k name`, `t cancel k` ya `t flush k`, jahan `t` time hai aur `k` button.",
+      "output_format": "Har ring ke liye ek line `time k name`, time ke order mein. Ek hi pal par due alag alag timers ki rings button number ke order mein aati hain. Aakhri line mein rings ki ginti.",
+      "constraints": "- `1 ≤ m ≤ 5`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ wait ≤ 1000000`\n- `0 ≤ t ≤ 1000000000`, never going down\n- `name` has `1` to `8` small letters",
+      "statement_rules": {
+        "output_when_empty": "Agar kuch nahi baja, to sirf `0` print hota hai.",
+        "ties": "Time T par due timer, time T ke event se pehle chalta hai."
+      },
+      "hints": [
+        "Returned function ko do calls ke beech kuch yaad rakhna hai. Wo kahan rakhein ki do ghantiyan use share na karein?",
+        "Har call par purana timer hatao aur naya lagao; aakhri name ko `debounce` ke ek variable mein rakho.",
+        "Timer id rakho, aur timer chalne ya cancel hone par use `null` karo; `flush` tabhi kaam kare jab wo `null` na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare presses ki history rakho aur har pal usme dhundo ki kis ke baad shaant gap aaya."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har ghanti apne closure mein ek timer id aur aakhri name rakhti hai, aur har press par timer dobara lagati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Time 4 ka press wait dobara shuru karta hai, isliye sirf `ravi` 4 + 10 par bajta hai. Time 30 wala press 40 par bajta hai."
+            },
+            {
+              "explanation": "`kabir` time 6 par due hai aur 6 wale press se pehle bajta hai. `neel` 8 par flush hota hai, `om` 14 par bajta hai, aur `isha` cancel ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Debounced function do calls ke beech kya yaad rakhta hai?",
+        "back": "Apne ruke hue timer ki id aur sabse naye arguments, apne closure mein. Har call timer hata kar naya lagati hai."
+      }
+    }
+  }
+}
