@@ -13,6 +13,8 @@
 #   cluster   - every code shares the same random bits 29..12; bits 11..0 are random and different
 #   highsplit - half the codes just below 2^29, half just above: the closest numbers 2^29 - 1 and 2^29
 #               have the largest possible XOR
+#   onedup    - n - 1 different codes below 10^6 and 1 repeat of one of them: the answer is 0
+#               (catches dropping repeated codes)
 #   pow2      - n different powers of 2 (n <= 30)
 #   spread    - n codes spread evenly over 0..2^30 - 1 (a large answer)
 #   trap      - codes below 2^30 built so that the pairs with difference 1 have XOR at least 7 while 1 pair
@@ -53,6 +55,10 @@ elif vmode == "small":
     a = [rng.randint(0, 999) for _ in range(n)]
 elif vmode == "distinct6":
     a = rng.sample(range(10**6), n)
+elif vmode == "onedup":
+    a = rng.sample(range(10**6), n - 1)
+    a.append(rng.choice(a))
+    rng.shuffle(a)
 elif vmode == "dup":
     pool = [rng.randint(0, F) for _ in range(max(2, n // 20))]
     a = [rng.choice(pool) for _ in range(n)]

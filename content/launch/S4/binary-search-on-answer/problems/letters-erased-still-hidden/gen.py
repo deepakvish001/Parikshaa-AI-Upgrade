@@ -12,6 +12,8 @@
 #   tail  - a subsequence of s that ends near the end of s (the check must read almost all of s)
 #   rand  - m random letters from the first A letters (often not hidden at all)
 #   none  - a subsequence of s with 1 letter changed to 'z', which is never in s when A < 26 (answer -1)
+#   reorder - the letters of a subsequence of s, sorted: the letters are all there, but not in that order
+#             (a check that only counts letters says it is hidden)
 #   long  - p = s with every 2nd letter, so m is about n / 2 (m is ignored)
 # emode (the wipe order):
 #   rand    - r distinct random positions
@@ -51,6 +53,9 @@ if pmode in ("sub", "none"):
     p = [s[i] for i in used]
     if pmode == "none":
         p[rng.randrange(m)] = "z"
+elif pmode == "reorder":
+    m = min(m, n)
+    p = sorted(s[i] for i in rng.sample(range(n), m))
 elif pmode == "tail":
     m = min(m, n)
     used = sorted(rng.sample(range(n - 1), m - 1)) + [n - 1]

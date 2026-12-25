@@ -7,6 +7,7 @@
 #   low   - uniform in 1..V // 3 (easy to feed)
 #   high  - uniform in V - V // 3 .. V (hard to feed)
 #   const - every child has the same random hunger
+#   digits - values with very different digit counts (catches sorting as text); also an smode
 #   giant - like rand, but about 1 child in 20 has hunger V while no laddoo reaches V
 #           (catches stopping at the first child who cannot be fed)
 # smode (the laddoo sizes, in 1..V; giant keeps every size below V):
@@ -38,6 +39,8 @@ def values(mode, k, hi):
     if mode == "const":
         c = rng.randint(1, hi)
         return [c] * k
+    if mode == "digits":
+        return [rng.randint(1, min(hi, 10 ** rng.randint(1, len(str(hi))))) for _ in range(k)]
     raise SystemExit("unknown mode " + mode)
 
 

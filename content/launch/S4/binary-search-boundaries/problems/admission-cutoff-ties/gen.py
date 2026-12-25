@@ -13,12 +13,14 @@
 #   blocks   - 2..6 distinct values in 0..1000, random block sizes
 #   high     - random in 10^9 - 5..10^9 (ties at the top of the range)
 #   zero     - a few positive scores, then a long tail of 0
+#   stairs   - consecutive integers, each held by 1..3 students (the values v - 1 and v + 1 are always there)
 # kmode (the seat counts):
 #   rand     - k uniform in 1..n
 #   first    - k = 1
 #   last     - k = n
 #   inner    - k is inside its tie block, never its first rank (catches counting only downwards)
 #   all      - k = 1, 2, ..., n, 1, 2, ... in order
+#   edges    - k is the first or the last rank of a tie block (off-by-one at either end of the block)
 import random
 import sys
 
@@ -47,6 +49,12 @@ elif smode == "high":
 elif smode == "zero":
     k0 = max(1, n // 20)
     a = [rng.randint(1, 100) for _ in range(k0)] + [0] * (n - k0)
+elif smode == "stairs":
+    v, a = rng.randint(n, B), []
+    while len(a) < n:
+        a += [v] * rng.randint(1, 3)
+        v -= 1
+    a = a[:n]
 else:
     raise SystemExit("unknown smode " + smode)
 a.sort(reverse=True)
@@ -55,6 +63,7 @@ start = [0] * n   # start[i] = first index of the tie block of i
 for i in range(1, n):
     start[i] = start[i - 1] if a[i] == a[i - 1] else i
 inner = [i + 1 for i in range(n) if start[i] != i]
+edges = [i + 1 for i in range(n) if start[i] == i or i == n - 1 or a[i + 1] != a[i]]
 
 ks = []
 for j in range(q):
@@ -64,6 +73,8 @@ for j in range(q):
         ks.append(n)
     elif kmode == "inner" and inner:
         ks.append(rng.choice(inner))
+    elif kmode == "edges":
+        ks.append(rng.choice(edges))
     elif kmode == "all":
         ks.append(j % n + 1)
     else:

@@ -10,8 +10,11 @@
 #   big     - n = nmax and a, b in vmax - 100..vmax: answers near nmax * vmax
 #   tiny    - a, b in 1..3: many lucky tickets, answers close to n
 #   mix     - each round picks one of the modes above
+#   gcd     - a = g * x, b = g * y with a large g: lcm is far below a * b
+#   shared  - like gcd with small x, y, and the n-th lucky ticket is a multiple of the lcm or right next to it
 import random
 import sys
+from math import gcd
 
 args = sys.stdin.readline().split()
 seed, q, nmax, vmax = int(args[0]), int(args[1]), int(args[2]), int(args[3])
@@ -38,6 +41,16 @@ def one(m):
         a, b = rng.randint(max(1, vmax - 100), vmax), rng.randint(max(1, vmax - 100), vmax)
     elif m == "tiny":
         a, b = rng.randint(1, 3), rng.randint(1, 3)
+    elif m in ("gcd", "shared"):
+        top = max(2, min(1000, vmax))
+        x, y = rng.randint(1, top), rng.randint(1, top)
+        d = gcd(x, y)
+        x, y = x // d, y // d
+        g = rng.randint(max(1, vmax // max(x, y) // 2), max(1, vmax // max(x, y)))
+        a, b = g * x, g * y
+        if m == "shared":
+            per = x + y - 1
+            n = max(1, min(nmax, per * rng.randint(1, max(1, nmax // per)) + rng.choice([-1, 0, 0, 1])))
     else:
         raise SystemExit("unknown mode " + m)
     if rng.random() < 0.5:

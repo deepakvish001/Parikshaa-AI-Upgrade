@@ -7,6 +7,8 @@
 #   first   - k = 1, the cheapest combo
 #   last    - k = n*m, the dearest combo
 #   mid     - k = n*m // 2 + 1, about the median
+#   groupend  - k = number of combos costing at most some combo's price X: place k is the LAST of its ties
+#   groupnext - k = that number + 1 (or n*m): place k is the first of the next price
 #   big     - k uniform in the top half of 1..n*m (large k when n*m > 2^31)
 # vmode (the prices):
 #   rand    - uniform in 1..V
@@ -54,6 +56,13 @@ elif kmode == "last":
     k = total
 elif kmode == "mid":
     k = total // 2 + 1
+elif kmode in ("groupend", "groupnext"):
+    import bisect
+    sd = sorted(d)
+    x = rng.choice(p) + rng.choice(d)
+    k = sum(bisect.bisect_right(sd, x - a) for a in p)
+    if kmode == "groupnext":
+        k = min(total, k + 1)
 elif kmode == "big":
     k = rng.randint(total // 2 + 1, total)
 else:

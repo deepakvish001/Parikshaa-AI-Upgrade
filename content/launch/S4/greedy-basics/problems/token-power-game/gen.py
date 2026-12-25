@@ -10,6 +10,10 @@
 #   spread  - most cards cheap, a few very dear: selling 1 dear card buys many cheap ones
 #   same    - every card has the same value
 #   skew    - most cards dear, a few cheap: selling rarely pays
+#   exact   - E is exactly the sum of the cheapest half of the cards (catches paying only when the energy
+#             is strictly more than the card)
+#   final   - many cards of value 1 that E just covers, then dear ones: the last card must stay unused
+#             (catches turning down the last card)
 import random
 import sys
 
@@ -42,6 +46,14 @@ elif mode == "same":
 elif mode == "skew":
     a = [rng.randint(V // 2, V) if rng.random() < 0.9 else rng.randint(1, max(1, V // 100)) for _ in range(n)]
     e = rng.randint(0, V)
+elif mode == "exact":
+    a = [rng.randint(1, V) for _ in range(n)]
+    e = sum(sorted(a)[: (n + 1) // 2])
+elif mode == "final":
+    k = max(1, n // 2)
+    a = [1] * k + [rng.randint(max(1, V // 2), V) for _ in range(n - k)]
+    rng.shuffle(a)
+    e = k
 else:
     raise SystemExit("unknown mode " + mode)
 if E_arg is not None:

@@ -13,6 +13,8 @@
 #   climb   - long climbs and long descents in small steps (catches keeping the first pick of a climb)
 #   plateau - flat tops and flat bottoms between climbs (catches the next-door-only turn test)
 #   stairs  - each run rises in a few steps, with an equal step inside (both traps at once)
+#   lead    - the first half of the road is flat, then random heights (catches taking the first direction
+#             from checkpoints 1 and 2)
 import random
 import sys
 
@@ -74,6 +76,9 @@ elif mode == "plateau":
     h = out[:n]
 elif mode == "stairs":
     h = runs(2, 8, 1, max(1, V // 30), 0.25)
+elif mode == "lead":
+    x = rng.randint(0, V)
+    h = [x] * (n // 2) + [rng.randint(0, V) for _ in range(n - n // 2)]
 else:
     raise SystemExit("unknown mode " + mode)
 

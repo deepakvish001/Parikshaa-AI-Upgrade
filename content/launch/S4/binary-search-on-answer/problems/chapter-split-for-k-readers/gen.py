@@ -9,6 +9,8 @@
 #   rise   - page counts sorted upwards, so the last readers get the long chapters
 #   tiny   - every p[i] in 1..3, with k close to n: the fewest blocks is far below k, so the split
 #            must leave chapters for the readers still to come
+#   exact  - k blocks of n//k chapters (the last takes the rest), each block summing to exactly maxv:
+#            the answer is maxv and every block is full, so "<" for "<=" or a limit off by 1 fails
 import random
 import sys
 
@@ -17,7 +19,18 @@ seed, n, k, maxv = int(args[0]), int(args[1]), int(args[2]), int(args[3])
 mode = args[4] if len(args) > 4 else "random"
 rng = random.Random(seed)
 
-if mode == "equal":
+if mode == "exact":
+    k = max(1, min(k, n))
+    size = n // k
+    p = []
+    for b in range(k):
+        m = size if b < k - 1 else n - size * (k - 1)
+        w = [rng.randint(50, 150) for _ in range(m)]
+        sw = sum(w)
+        block = [maxv * x // sw for x in w]
+        block[0] += maxv - sum(block)
+        p += block
+elif mode == "equal":
     p = [maxv] * n
 elif mode == "onebig":
     p = [rng.randint(1, max(1, maxv // 50)) for _ in range(n)]

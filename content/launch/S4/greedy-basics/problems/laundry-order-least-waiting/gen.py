@@ -13,6 +13,8 @@
 #              integer division t / w ties many different ratios)
 #   sorted   - random bags, given already in the best order
 #   reverse  - random bags, given in the worst order
+#   close    - ratios k / (k + 1) with k just below T: they differ only after many digits (catches
+#              ratios kept in a 32-bit float or rounded before comparing)
 import random
 import sys
 
@@ -62,6 +64,13 @@ elif mode == "trap":
             bags.append((rng.randint(1, max(1, T // 10)), rng.randint(0, max(1, W // 100))))
         else:
             bags.append((rng.randint(T // 2, T), rng.randint(W // 2, W)))
+elif mode == "close":
+    hi = max(2, min(T, W) - 1)
+    lo = max(1, hi - 2000)
+    bags = []
+    for _ in range(n):
+        k = rng.randint(lo, hi)
+        bags.append((k, k + 1) if rng.random() < 0.5 else (k + 1, k))
 else:
     raise SystemExit("unknown mode " + mode)
 

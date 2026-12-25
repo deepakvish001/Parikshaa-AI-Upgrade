@@ -14,6 +14,9 @@
 #   spikes  - mostly 1 repeated value with a few random weights: most buckets are empty
 #   ends    - only the values 0 and vmax, in random order
 #   zigzag  - small, large, small, large ...: neighbours in input order are far apart
+#   lowgap  - 1 weight at 0, the rest in the upper half: the widest gap is the very first one
+#   nearly  - evenly spaced weights where exactly 1 gap is 1 wider (catches estimating from the
+#             bucket width or from smallest-to-smallest of the buckets)
 import random
 import sys
 
@@ -52,6 +55,16 @@ elif mode == "ends":
     a = [0 if rng.random() < 0.5 else vmax for _ in range(n)]
 elif mode == "zigzag":
     a = [rng.randint(0, vmax // 10) if i % 2 == 0 else rng.randint(vmax - vmax // 10, vmax) for i in range(n)]
+elif mode == "lowgap":
+    a = [rng.randint(vmax - vmax // 2, vmax) for _ in range(n - 1)] + [0]
+    rng.shuffle(a)
+elif mode == "nearly":
+    k = max(1, min(n, vmax))
+    d = max(1, (vmax - 1) // max(1, k - 1))
+    j = rng.randint(1, max(1, k - 1))
+    pts = [d * i + (1 if i >= j else 0) for i in range(k)]
+    a = pts + [rng.choice(pts) for _ in range(n - k)]
+    rng.shuffle(a)
 else:
     raise SystemExit("unknown mode " + mode)
 
