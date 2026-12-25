@@ -1,0 +1,831 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lamp-room-nearest-to-all-miners",
+  "version": 1,
+  "title": "Where should the lamp room go?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "trees",
+      "fenwick-tree"
+    ],
+    "patterns": [
+      "weighted-centroid",
+      "heavy-light-decomposition",
+      "range-add-range-sum",
+      "binary-search-on-prefix"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a lamp room for the miners of a coal mine, with our own numbers and tests; the weighted centre of a tree is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Data structures together",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n - 1` integers: for each cave `2, 3, ..., n` the cave from which it was dug, always a smaller number. Each of the next `q` lines is `1 u v x`, `2 v x` or `3`. At least one line is `3`.",
+  "output_format": "For every line `3` print one integer on its own line: the number of the best cave.",
+  "constraints": "- `2 ≤ n ≤ 5·10^4`\n- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ u, v ≤ n`\n- `1 ≤ x ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line 3. If the mine has no miners yet, all caves are equally good, so the answer is 1.",
+    "ties": "Among equally good caves take the one with the fewest tunnels to cave 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-the-larger-cave-below.cpp"
+      },
+      "expect": "WA",
+      "why": "Starts in cave 1 and goes down only into the child with the most caves below it; the miners can crowd in a smaller child."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-jump-up.py"
+      },
+      "expect": "WA",
+      "why": "After the first jump to another chain it takes that cave at once, without checking that its part holds more than half."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-thirty-two-bit-miners.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts all miners in 32 bits, but 50000 caves can get 10^5 miners each time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-every-cave.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every cave for the lamp room and walks for every miner, far too slow even for one question."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 6\n1 1 2 2\n1 4 5 3\n3\n2 3 9\n3\n2 1 1\n3\n",
+          "expected": "2\n1\n2\n",
+          "explanation": "First caves 4, 2 and 5 have 3 miners each. A room in cave 2 needs 3 + 3 = 6 tunnels in all. Then 9 miners join in cave 3. Now cave 1 and cave 2 both need 24, and cave 1 is nearer to the mouth. Then every cave gets 1 more miner. Cave 2 needs 1 + 20 + 4 + 4 = 29, and cave 1 needs 4 + 10 + 8 + 8 = 30."
+        },
+        {
+          "input": "3 3\n1 2\n3\n1 3 3 1\n3\n",
+          "expected": "1\n3\n",
+          "explanation": "With no miners every cave is equally good, so cave 1 wins. Then the only miner works in cave 3, and the lamp room goes to him."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1\n3\n",
+          "note": "no miners at all"
+        },
+        {
+          "input": "2 2\n1\n2 1 1\n3\n",
+          "note": "one miner in each of two caves"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2 3\n1 1 1 5\n1 4 4 5\n3\n",
+          "note": "two equal ends of a line with empty caves between"
+        },
+        {
+          "input": "4 3\n1 2 3\n1 1 1 5\n1 4 4 6\n3\n",
+          "note": "one more miner at the deep end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 3\n1 2 3 4 1 6\n1 7 7 100\n2 2 10\n3\n",
+          "note": "the crowd is in the smallest branch"
+        },
+        {
+          "input": "6 4\n1 2 2 2 1\n1 3 3 5\n1 4 4 5\n1 5 5 5\n3\n",
+          "note": "the crowd is split between the children of cave 2"
+        },
+        {
+          "input": "9 4\n1 1 2 2 3 4 4 5\n1 7 7 4\n1 8 9 1\n1 6 6 3\n3\n",
+          "note": "the middle miner is two chains below the answer"
+        },
+        {
+          "input": "6 2\n1 1 1 1 1\n2 1 7\n3\n",
+          "note": "star with equal miners"
+        },
+        {
+          "input": "5 4\n1 1 3 3\n1 4 4 3\n1 5 5 3\n1 1 1 6\n3\n",
+          "note": "exactly half is not enough"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2\n1 2 3 4 5\n2 6 100000\n3\n",
+          "note": "the answer is the last cave"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          8,
+          "random",
+          "any",
+          3
+        ],
+        [
+          2,
+          4,
+          10,
+          "path",
+          "any",
+          3
+        ],
+        [
+          3,
+          5,
+          12,
+          "random",
+          "point",
+          2
+        ],
+        [
+          4,
+          6,
+          15,
+          "star",
+          "any",
+          3
+        ],
+        [
+          5,
+          6,
+          20,
+          "path",
+          "deep",
+          3
+        ],
+        [
+          6,
+          7,
+          20,
+          "random",
+          "any",
+          1
+        ],
+        [
+          7,
+          7,
+          20,
+          "binary",
+          "point",
+          5
+        ],
+        [
+          8,
+          8,
+          25,
+          "deep",
+          "any",
+          9
+        ],
+        [
+          9,
+          8,
+          25,
+          "random",
+          "even",
+          2
+        ],
+        [
+          10,
+          9,
+          25,
+          "comb",
+          "any",
+          4
+        ],
+        [
+          11,
+          10,
+          30,
+          "arms",
+          "point",
+          2
+        ],
+        [
+          12,
+          10,
+          30,
+          "bush",
+          "any",
+          6
+        ],
+        [
+          13,
+          12,
+          40,
+          "random",
+          "deep",
+          8
+        ],
+        [
+          14,
+          12,
+          40,
+          "binary",
+          "same",
+          1
+        ],
+        [
+          15,
+          14,
+          40,
+          "path",
+          "point",
+          1
+        ],
+        [
+          16,
+          15,
+          40,
+          "deep",
+          "same",
+          2
+        ],
+        [
+          17,
+          15,
+          40,
+          "random",
+          "even",
+          2
+        ],
+        [
+          18,
+          16,
+          40,
+          "comb",
+          "point",
+          10
+        ],
+        [
+          19,
+          18,
+          40,
+          "path",
+          "heavy",
+          1
+        ],
+        [
+          20,
+          20,
+          40,
+          "binary",
+          "point",
+          1
+        ],
+        [
+          21,
+          22,
+          40,
+          "random",
+          "any",
+          100000
+        ],
+        [
+          22,
+          22,
+          40,
+          "path",
+          "any",
+          100000
+        ],
+        [
+          23,
+          24,
+          40,
+          "bush",
+          "point",
+          3
+        ],
+        [
+          24,
+          24,
+          40,
+          "random",
+          "point",
+          30
+        ],
+        [
+          25,
+          25,
+          40,
+          "binary",
+          "deep",
+          5
+        ],
+        [
+          26,
+          25,
+          40,
+          "star",
+          "point",
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          50000,
+          "random",
+          "any",
+          999
+        ],
+        [
+          32,
+          50000,
+          50000,
+          "deep",
+          "any",
+          999
+        ],
+        [
+          33,
+          50000,
+          50000,
+          "binary",
+          "any",
+          999
+        ],
+        [
+          34,
+          50000,
+          50000,
+          "bush",
+          "any",
+          999
+        ],
+        [
+          35,
+          50000,
+          50000,
+          "comb",
+          "any",
+          999
+        ],
+        [
+          36,
+          40000,
+          40000,
+          "random",
+          "even",
+          100000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          50000,
+          "path",
+          "any",
+          999
+        ],
+        [
+          42,
+          50000,
+          50000,
+          "path",
+          "heavy",
+          100000
+        ],
+        [
+          43,
+          50000,
+          50000,
+          "binary",
+          "deep",
+          999
+        ],
+        [
+          44,
+          49000,
+          49000,
+          "binary",
+          "point",
+          100000
+        ],
+        [
+          45,
+          50000,
+          50000,
+          "star",
+          "any",
+          999
+        ],
+        [
+          46,
+          50000,
+          50000,
+          "arms",
+          "any",
+          999
+        ],
+        [
+          47,
+          50000,
+          50000,
+          "path",
+          "deep",
+          100000
+        ],
+        [
+          48,
+          49000,
+          49000,
+          "comb",
+          "point",
+          100000
+        ],
+        [
+          49,
+          50000,
+          50000,
+          "random",
+          "same",
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Stand in some cave and look at one cave dug from it. When does the total walk get smaller if the lamp room moves there?",
+    "Moving down into `c` helps only if more than half of all miners are in the part below `c`. So the answer is the deepest cave whose part holds more than half.",
+    "Write the caves in walk order, so that every part is one block. The miner in the middle of this line is inside every block with more than half. Find his cave, then climb over heavy chains."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n² · h), h is the depth of the mine",
+      "space": "O(n)",
+      "summary": "Keep the miners of every cave. For each line 3 try every cave and add up the walks of all miners to it."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) · log² n)",
+      "space": "O(n)",
+      "summary": "In heavy-first walk order both routes and parts are blocks, so one Fenwick pair does all additions. The middle miner lies under the answer; climb from him to the first cave whose part has more than half."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "lamp-room-nearest-to-all-miner-run",
+      "kind": "dry-run",
+      "alt": "The first sample line by line. Three additions and three questions; the total number of miners grows and the best cave moves from 2 to 1 and back to 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "op",
+          "answers",
+          "total"
+        ],
+        "steps": {
+          "route": {
+            "caption": "{op[3]} miners join in every cave from {op[1]} to {op[2]}. The mine now has {total} miners.",
+            "focus": {
+              "layer": "op",
+              "at": "0"
+            }
+          },
+          "part": {
+            "caption": "{op[2]} miners join in every cave of the part below {op[1]}. The mine now has {total} miners.",
+            "focus": {
+              "layer": "op",
+              "at": "0"
+            }
+          },
+          "ask": {
+            "caption": "Cave {answers[len(answers) - 1]} is the deepest cave whose part holds more than half of the {total} miners.",
+            "focus": {
+              "layer": "op",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one cave for each question."
+        },
+        "view": [
+          {
+            "id": "op",
+            "layer": "array",
+            "label": "the numbers of this line",
+            "value": "op"
+          },
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "the best cave, question by question",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Weights are added on tree routes and on whole subtrees. How do you find the best meeting node, nearest the root on ties?",
+    "back": "It is the deepest node whose subtree has more than half of the weight. In walk order that subtree is a block and holds the middle unit, so find the middle, then climb heavy chains."
+  },
+  "related": [
+    "headworks-site-with-least-relining",
+    "three-sisters-least-travel-house",
+    "coal-thrown-off-the-trolley"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lamp room kis cave me banayein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n - 1` integers hain: har cave `2, 3, ..., n` ke liye wo cave jisse wo khodi gayi, hamesha chhota number. Agli `q` lines me se har ek `1 u v x`, `2 v x` ya `3` hai. Kam se kam ek line `3` hai.",
+      "output_format": "Har line `3` ke liye alag line me ek integer print karo: sabse achhi cave ka number.",
+      "constraints": "- `2 ≤ n ≤ 5·10^4`\n- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ u, v ≤ n`\n- `1 ≤ x ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line 3 hamesha hoti hai. Agar mine me abhi koi miner nahi, to saari caves barabar achhi hain, isliye answer 1 hai.",
+        "ties": "Barabar achhi caves me se wo lo jisse cave 1 tak sabse kam tunnels hain."
+      },
+      "hints": [
+        "Kisi cave me khade hokar usse khodi gayi ek cave dekho. Lamp room wahan le jaane se total walk kab kam hota hai?",
+        "`c` me neeche jaana tabhi faayda deta hai jab aadhe se zyada miners `c` ke neeche ke hisse me hon. To answer wo sabse gehri cave hai jiske hisse me aadhe se zyada hain.",
+        "Caves ko walk order me likho, taaki har hissa ek block bane. Is line ke beech wala miner aadhe se zyada wale har block ke andar hai. Uski cave dhoondho, phir heavy chains par upar chadho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cave ke miners rakho. Har line 3 ke liye har cave try karo aur saare miners ka wahan tak ka walk jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Heavy-first walk order me raaste aur hisse dono blocks hain, to ek Fenwick pair saari additions karta hai. Beech wala miner answer ke neeche hai; usse upar chadhkar pehli cave lo jiske hisse me aadhe se zyada hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle caves 4, 2 aur 5 me se har ek me 3 miners hain. Cave 2 me room ho to kul 3 + 3 = 6 tunnels lagte hain. Phir cave 3 me 9 miners aate hain. Ab cave 1 aur cave 2 dono ko 24 lagte hain, aur cave 1 muh ke paas hai. Phir har cave me 1 aur miner aata hai. Cave 2 ko 1 + 20 + 4 + 4 = 29 aur cave 1 ko 4 + 10 + 8 + 8 = 30 lagte hain."
+            },
+            {
+              "explanation": "Koi miner nahi ho to har cave barabar achhi hai, isliye cave 1. Phir akela miner cave 3 me kaam karta hai, aur lamp room wahin banta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lamp-room-nearest-to-all-miner-run",
+          "alt": "Pehla sample line by line. Teen additions aur teen sawaal; miners ka total badhta hai aur best cave 2 se 1 aur phir 2 hoti hai.",
+          "data": {
+            "steps": {
+              "route": {
+                "caption": "Cave {op[1]} se {op[2]} tak har cave me {op[3]} miners aate hain. Mine me ab {total} miners hain."
+              },
+              "part": {
+                "caption": "{op[1]} ke neeche ke hisse ki har cave me {op[2]} miners aate hain. Mine me ab {total} miners hain."
+              },
+              "ask": {
+                "caption": "Cave {answers[len(answers) - 1]} sabse gehri cave hai jiske hisse me {total} miners ke aadhe se zyada hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har sawaal ke liye ek cave."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree ke raaston aur poore subtrees par weights judte hain. Best meeting node (barabari me root ke paas wala) kaise dhoondhoge?",
+        "back": "Wo sabse gehra node hai jiske subtree me aadhe se zyada weight hai. Walk order me wo subtree ek block hai aur beech wali unit usme hai, to beech dhoondho, phir heavy chains par chadho."
+      }
+    }
+  }
+}
