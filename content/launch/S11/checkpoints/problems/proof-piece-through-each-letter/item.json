@@ -1,0 +1,746 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "proof-piece-through-each-letter",
+  "version": 1,
+  "title": "A proof through every letter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "strings"
+    ],
+    "patterns": [
+      "suffix-automaton",
+      "occurrence-counts",
+      "offline-sweep"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an undercover officer proving that a message is fresh, with our own numbers and tests; counting occurrences of substrings in a suffix automaton is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds the string `s`, the second the string `t`. Both use lower case English letters.",
+  "output_format": "Print `n` integers on one line, where `n` is the length of `s`: the answer for positions `1, 2, ..., n`.",
+  "constraints": "- `1 ≤ |s| ≤ 10^5`\n- `1 ≤ |t| ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "t",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Never empty: there are always n numbers, and some or all of them may be -1.",
+    "no_answer": "Print -1 for a position that no proof covers."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-stretching.py"
+      },
+      "expect": "WA",
+      "why": "Only uses the shortest proof ending at each position, and forgets to stretch a proof that starts after p back to p."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-old-letter.py"
+      },
+      "expect": "WA",
+      "why": "Counts occurrences in today's letter only, so a piece of yesterday's letter can pass as a proof."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-ended-proofs.py"
+      },
+      "expect": "WA",
+      "why": "Never removes a proof from the heap after p has passed its end, so a proof that does not cover p is still used."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-every-piece.py"
+      },
+      "expect": "TLE",
+      "why": "Searches both letters again for every piece of every length."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abaab\nbab\n",
+          "expected": "3 3 2 2 3\n",
+          "explanation": "`aa` is new and appears once in `s`, so positions 3 and 4 get 2. At position 5, `b` and `ab` appear twice in `s`, so it needs `aab`. Position 1 uses `aba`, and so does position 2."
+        },
+        {
+          "input": "abc\nxabcx\n",
+          "expected": "-1 -1 -1\n",
+          "explanation": "Every piece of `s` is also a piece of `t`, so there is no proof at all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\nb\n",
+          "note": "one letter, absent from t"
+        },
+        {
+          "input": "a\na\n",
+          "note": "one letter, present in t"
+        },
+        {
+          "input": "aa\na\n",
+          "note": "two equal letters, only the whole word is unique"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abab\nababab\n",
+          "note": "nothing of s is missing from t"
+        },
+        {
+          "input": "abcab\nz\n",
+          "note": "t shares no letter with s"
+        },
+        {
+          "input": "aaaab\naaaa\n",
+          "note": "one new letter at the very end"
+        },
+        {
+          "input": "baaaa\naaaa\n",
+          "note": "one new letter at the very start"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaa\na\n",
+          "note": "overlapping copies of a piece"
+        },
+        {
+          "input": "aaaaaa\naaaaa\n",
+          "note": "the whole letter is the only proof"
+        },
+        {
+          "input": "ccccccab\ncccccc\n",
+          "note": "a later proof must be stretched back"
+        },
+        {
+          "input": "abcde\nabcde\n",
+          "note": "the piece is unique in s but sits in t"
+        },
+        {
+          "input": "abaaba\naababaabaab\n",
+          "note": "the old letter is longer than the new one"
+        },
+        {
+          "input": "ab\nba\n",
+          "note": "joining the two letters must not create a piece"
+        },
+        {
+          "input": "xyab\nabxy\n",
+          "note": "a piece that only crosses the join of s and t"
+        },
+        {
+          "input": "abcabcxabcabc\nabc\n",
+          "note": "repeats with a unique middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefgh\nz\n",
+          "note": "every position has a proof of one letter"
+        },
+        {
+          "input": "zzz\nzzzz\n",
+          "note": "every position answers minus one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          4,
+          "two"
+        ],
+        [
+          2,
+          8,
+          3,
+          "two"
+        ],
+        [
+          3,
+          10,
+          10,
+          "two"
+        ],
+        [
+          4,
+          12,
+          6,
+          "three"
+        ],
+        [
+          5,
+          15,
+          8,
+          "three"
+        ],
+        [
+          6,
+          9,
+          9,
+          "many"
+        ],
+        [
+          7,
+          12,
+          5,
+          "aaa"
+        ],
+        [
+          8,
+          7,
+          12,
+          "aaa"
+        ],
+        [
+          9,
+          12,
+          4,
+          "spot"
+        ],
+        [
+          10,
+          16,
+          10,
+          "spot"
+        ],
+        [
+          11,
+          12,
+          12,
+          "same"
+        ],
+        [
+          12,
+          14,
+          9,
+          "same"
+        ],
+        [
+          13,
+          10,
+          14,
+          "inside"
+        ],
+        [
+          14,
+          14,
+          11,
+          "period"
+        ],
+        [
+          15,
+          18,
+          7,
+          "period"
+        ],
+        [
+          16,
+          16,
+          16,
+          "fib"
+        ],
+        [
+          17,
+          21,
+          8,
+          "fib"
+        ],
+        [
+          18,
+          18,
+          18,
+          "morse"
+        ],
+        [
+          19,
+          24,
+          10,
+          "morse"
+        ],
+        [
+          20,
+          14,
+          8,
+          "double"
+        ],
+        [
+          21,
+          20,
+          12,
+          "double"
+        ],
+        [
+          22,
+          20,
+          6,
+          "other"
+        ],
+        [
+          23,
+          25,
+          25,
+          "two"
+        ],
+        [
+          24,
+          30,
+          12,
+          "three"
+        ],
+        [
+          25,
+          22,
+          40,
+          "patch"
+        ],
+        [
+          26,
+          30,
+          30,
+          "patch"
+        ],
+        [
+          27,
+          17,
+          3,
+          "two"
+        ],
+        [
+          28,
+          26,
+          26,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          100000,
+          "two"
+        ],
+        [
+          42,
+          100000,
+          100000,
+          "three"
+        ],
+        [
+          43,
+          100000,
+          100000,
+          "many"
+        ],
+        [
+          44,
+          100000,
+          100000,
+          "patch"
+        ],
+        [
+          45,
+          100000,
+          1000,
+          "two"
+        ],
+        [
+          46,
+          60000,
+          100000,
+          "morse"
+        ],
+        [
+          47,
+          100000,
+          100000,
+          "double"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          100000,
+          "aaa"
+        ],
+        [
+          52,
+          100000,
+          99999,
+          "aaa"
+        ],
+        [
+          53,
+          100000,
+          100000,
+          "spot"
+        ],
+        [
+          54,
+          100000,
+          100000,
+          "period"
+        ],
+        [
+          55,
+          100000,
+          100000,
+          "fib"
+        ],
+        [
+          56,
+          100000,
+          100000,
+          "same"
+        ],
+        [
+          57,
+          100000,
+          100000,
+          "inside"
+        ],
+        [
+          58,
+          100000,
+          1,
+          "aaa"
+        ],
+        [
+          59,
+          100000,
+          100000,
+          "morse"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If a piece is a proof, every longer piece that contains it is a proof too. So which proofs ending at a given position matter?",
+    "For every end position find only the shortest proof ending there. A structure of all substrings of `s` and `t` together can count the occurrences.",
+    "In a suffix automaton of `s#t`, the state of a prefix that occurs once gives the shortest proof through its suffix link. Then one sweep over the positions combines the shortest proofs: those that cover `p`, and those that start after `p` and are stretched back to it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n³ · (n + m)) in the worst case",
+      "space": "O(n + m)",
+      "summary": "For each position try lengths from 1 up, and test every piece of that length that covers it by searching both letters."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) + n log n)",
+      "space": "O((n + m) · alphabet)",
+      "summary": "A suffix automaton of s#t gives the shortest proof ending at each position. Two sweeps, a heap for proofs covering p and a suffix minimum for later ones, give every answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "proof-piece-through-each-lette-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one position at a time. For each position the best of the two kinds of proof is chosen.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "p",
+          "best",
+          "heap",
+          "later"
+        ],
+        "steps": {
+          "stamp": {
+            "caption": "Position {p + 1}: proofs that cover it, or start later and are stretched back, give {best}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'best'"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "the answers found so far",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For each position p, the shortest substring through p that occurs once in s and never in t. How?",
+    "back": "SAM of s#t with occurrence counts. For each end whose prefix state has count 1, shortest once-occurring suffix = len(link)+1. Then per p: min length of those covering p (heap), or first end of those starting after p, stretched back."
+  },
+  "related": [
+    "bus-crews-driver-two-conductors",
+    "laddoo-for-children",
+    "village-name-one-smudged-letter",
+    "unique-jersey-increments"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har letter se guzarta saboot",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me string `s` hai, doosri me string `t`. Dono me lower case English letters hain.",
+      "output_format": "Ek line me `n` integers print karo, jahan `n`, `s` ki length hai: positions `1, 2, ..., n` ke jawab.",
+      "constraints": "- `1 ≤ |s| ≤ 10^5`\n- `1 ≤ |t| ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Kabhi khaali nahi: hamesha n numbers hote hain, aur unme se kuch ya saare -1 ho sakte hain.",
+        "no_answer": "Jis position ko koi saboot cover nahi karta, uske liye -1 print karo."
+      },
+      "hints": [
+        "Agar koi tukda saboot hai, to use rakhne wala har lamba tukda bhi saboot hai. To kisi position par khatam hone wale kaunse saboot kaam ke hain?",
+        "Har end position ke liye sirf wahan khatam hone wala sabse chhota saboot nikalo. `s` aur `t` ke saare substrings ka ek structure occurrences gin sakta hai.",
+        "`s#t` ke suffix automaton me ek baar aane wale prefix ka state apne suffix link se sabse chhota saboot deta hai. Phir positions par ek sweep sabse chhote saboot jodta hai: jo `p` ko cover karte hain, aur jo `p` ke baad shuru hote hain aur peeche wahan tak kheenche jaate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har position ke liye length 1 se badhao, aur use cover karne wale har tukde ko dono letters me dhoondh kar jaancho."
+        },
+        {
+          "name": "optimal",
+          "summary": "s#t ka suffix automaton har position par khatam hone wala sabse chhota saboot deta hai. Do sweeps, p ko cover karne walon ke liye heap aur baad walon ke liye suffix minimum, har jawab de dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`aa` naya hai aur `s` me ek baar aata hai, to positions 3 aur 4 ko 2 milta hai. Position 5 par `b` aur `ab`, `s` me do baar aate hain, to `aab` chahiye. Position 1 `aba` leti hai, aur position 2 bhi."
+            },
+            {
+              "explanation": "`s` ka har tukda `t` me bhi hai, to koi saboot hai hi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "proof-piece-through-each-lette-run",
+          "alt": "Pehla sample, ek ek position. Har position ke liye do tarah ke saboot me se best chuna jaata hai.",
+          "data": {
+            "steps": {
+              "stamp": {
+                "caption": "Position {p + 1}: ise cover karne wale, ya baad me shuru hokar peeche kheenche gaye saboot {best} dete hain."
+              }
+            },
+            "end": {
+              "caption": "Jawab hain {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har position p ke liye p se guzarta sabse chhota substring jo s me ek baar aur t me kabhi na aaye. Kaise?",
+        "back": "s#t ka SAM, occurrence counts ke saath. Jis end ke prefix state ka count 1 hai, wahan sabse chhota ek baar wala suffix = len(link)+1. Phir har p: cover karne walon ka min (heap), ya p ke baad shuru hone walon ka pehla end, peeche kheencha hua."
+      }
+    }
+  }
+}
