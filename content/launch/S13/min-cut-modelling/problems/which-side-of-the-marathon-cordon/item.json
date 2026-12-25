@@ -1,0 +1,809 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "which-side-of-the-marathon-cordon",
+  "version": 1,
+  "title": "Which side of the marathon cordon",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2320,
+  "tags": {
+    "topics": [
+      "graphs",
+      "max-flow",
+      "min-cut"
+    ],
+    "patterns": [
+      "all-minimum-cuts",
+      "residual-reachability",
+      "precompute-queries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a marathon cordon with our own numbers and tests; the set of all minimum cuts read from the leftover network is a classic idea, here asked for pairs of junctions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `q`. Each of the next `m` lines has three integers `u`, `v` and `c`: a one-way road from `u` to `v` and the cost of guarding it. Each of the next `q` lines has two integers `u` and `v`: one question.",
+  "output_format": "Print `q` lines: `ALWAYS`, `SOMETIMES` or `NEVER` for each question, in the order of the input.",
+  "constraints": "- `2 ≤ n ≤ 500`\n- `0 ≤ m ≤ 4000`\n- `1 ≤ q ≤ 20000`\n- `1 ≤ u, v ≤ n`; for a road `u ≠ v`\n- `1 ≤ c ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 500
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 4000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no roads every split costs 0 and is a cheapest split: 1 n is ALWAYS, and a question u v with different junctions is SOMETIMES, unless u is n or v is 1 (then it is NEVER).",
+    "no_answer": "Print NEVER when no cheapest split has u in the race zone and v in the open zone, also when u = v."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-looks-at-u-and-v-apart.cpp"
+      },
+      "expect": "WA",
+      "why": "Checks that u can be in the race zone and that v can be in the open zone, but not that both can happen in one split."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-follows-only-unused-road-room.java"
+      },
+      "expect": "WA",
+      "why": "Follows only the roads that still have room, and forgets the edges back over roads that carry flow."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-hospital.cpp"
+      },
+      "expect": "WA",
+      "why": "Does not check that u itself can be in the race zone: a junction that reaches the hospital in the leftover network never can."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-searches-again-for-every-question.py"
+      },
+      "expect": "TLE",
+      "why": "Runs three searches over the network for every question instead of storing who reaches whom."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-every-split.py"
+      },
+      "expect": "TLE",
+      "why": "Goes through all 2^(n-2) splits, which never ends for hundreds of junctions."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3 5\n1 2 3\n2 3 3\n3 4 5\n1 3\n2 3\n1 2\n3 4\n2 4\n",
+          "expected": "ALWAYS\nSOMETIMES\nSOMETIMES\nNEVER\nSOMETIMES\n",
+          "explanation": "The cheapest cost is 3, by guarding 1 -> 2 or 2 -> 3. So junction 3 is always in the open zone, and junction 2 may be in either zone."
+        },
+        {
+          "input": "4 4 4\n1 2 1\n1 3 2\n2 4 1\n3 4 2\n2 3\n3 2\n4 1\n1 4\n",
+          "expected": "SOMETIMES\nSOMETIMES\nNEVER\nALWAYS\n",
+          "explanation": "Every split costs 1 + 2 = 3, so all four splits are cheapest. Junctions 2 and 3 choose their zones freely."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 2\n1 2 5\n1 2\n2 1\n",
+          "note": "two junctions, one road"
+        },
+        {
+          "input": "2 0 4\n1 1\n1 2\n2 1\n2 2\n",
+          "note": "two junctions, no road"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 0 5\n1 4\n2 3\n3 2\n2 2\n1 3\n",
+          "note": "no roads at all: every split costs nothing"
+        },
+        {
+          "input": "3 2 4\n1 2 1\n2 3 2\n1 2\n2 3\n1 3\n2 2\n",
+          "note": "one junction between, first road cheaper"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4 6\n1 2 2\n2 3 2\n3 4 2\n3 2 5\n2 3\n3 2\n2 4\n1 3\n1 2\n3 4\n",
+          "note": "u and v may each be on their side, but not together"
+        },
+        {
+          "input": "4 4 4\n1 2 3\n2 4 3\n1 3 3\n3 4 3\n2 3\n3 2\n1 2\n2 4\n",
+          "note": "two equal paths, all four splits are cheapest"
+        },
+        {
+          "input": "5 4 5\n1 2 4\n2 3 4\n3 4 4\n4 5 4\n3 4\n2 4\n2 3\n4 2\n3 3\n",
+          "note": "a middle split that is neither the nearest nor the farthest"
+        },
+        {
+          "input": "4 2 5\n1 2 1\n2 4 2\n3 2\n1 3\n3 4\n2 3\n3 1\n",
+          "note": "a junction that no road touches is free"
+        },
+        {
+          "input": "4 3 4\n1 4 6\n4 3 2\n3 2 2\n2 4\n3 4\n1 2\n2 3\n",
+          "note": "a dead end that hangs on the hospital side"
+        },
+        {
+          "input": "4 3 5\n1 2 1\n2 4 9\n3 4 9\n3 4\n3 2\n1 3\n2 4\n1 2\n",
+          "note": "a junction with a free road to the hospital"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 3\n1 2 1\n2 3 1\n3 1\n2 1\n3 2\n",
+          "note": "every question is NEVER"
+        },
+        {
+          "input": "3 4 4\n1 2 1000000000\n1 2 1000000000\n2 3 1000000000\n2 3 1000000000\n1 2\n2 3\n1 3\n2 2\n",
+          "note": "the largest costs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          0,
+          2,
+          "random"
+        ],
+        [
+          2,
+          4,
+          5,
+          0,
+          2,
+          "random"
+        ],
+        [
+          3,
+          5,
+          7,
+          0,
+          3,
+          "random"
+        ],
+        [
+          4,
+          6,
+          9,
+          0,
+          2,
+          "random"
+        ],
+        [
+          5,
+          7,
+          12,
+          0,
+          3,
+          "random"
+        ],
+        [
+          6,
+          8,
+          14,
+          0,
+          2,
+          "random"
+        ],
+        [
+          7,
+          9,
+          18,
+          0,
+          1,
+          "random"
+        ],
+        [
+          8,
+          5,
+          0,
+          0,
+          3,
+          "chain"
+        ],
+        [
+          9,
+          7,
+          0,
+          0,
+          5,
+          "chain"
+        ],
+        [
+          10,
+          7,
+          9,
+          0,
+          4,
+          "chain"
+        ],
+        [
+          11,
+          9,
+          12,
+          0,
+          5,
+          "chain"
+        ],
+        [
+          12,
+          6,
+          6,
+          0,
+          2,
+          "chains"
+        ],
+        [
+          13,
+          8,
+          9,
+          0,
+          2,
+          "chains"
+        ],
+        [
+          14,
+          9,
+          12,
+          0,
+          3,
+          "chains"
+        ],
+        [
+          15,
+          10,
+          14,
+          0,
+          2,
+          "chains"
+        ],
+        [
+          16,
+          7,
+          12,
+          0,
+          1,
+          "layers"
+        ],
+        [
+          17,
+          9,
+          18,
+          0,
+          2,
+          "layers"
+        ],
+        [
+          18,
+          10,
+          16,
+          0,
+          1,
+          "layers"
+        ],
+        [
+          19,
+          6,
+          0,
+          0,
+          3,
+          "star"
+        ],
+        [
+          20,
+          8,
+          14,
+          0,
+          3,
+          "star"
+        ],
+        [
+          21,
+          9,
+          15,
+          0,
+          2,
+          "star"
+        ],
+        [
+          22,
+          10,
+          18,
+          0,
+          1,
+          "star"
+        ],
+        [
+          23,
+          8,
+          9,
+          0,
+          3,
+          "cutoff"
+        ],
+        [
+          24,
+          10,
+          14,
+          0,
+          3,
+          "cutoff"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          4000,
+          20000,
+          3,
+          "random"
+        ],
+        [
+          32,
+          500,
+          4000,
+          20000,
+          1,
+          "layers"
+        ],
+        [
+          33,
+          500,
+          4000,
+          20000,
+          1000000000,
+          "chains"
+        ],
+        [
+          34,
+          500,
+          4000,
+          20000,
+          1000000000,
+          "layers"
+        ],
+        [
+          35,
+          500,
+          1200,
+          20000,
+          5,
+          "star"
+        ],
+        [
+          36,
+          500,
+          1000,
+          20000,
+          1000,
+          "cutoff"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          500,
+          600,
+          20000,
+          1000000000,
+          "chain"
+        ],
+        [
+          42,
+          500,
+          0,
+          20000,
+          1000000000,
+          "star"
+        ],
+        [
+          43,
+          500,
+          700,
+          20000,
+          2,
+          "chains"
+        ],
+        [
+          44,
+          500,
+          560,
+          20000,
+          1,
+          "chains"
+        ],
+        [
+          45,
+          500,
+          1500,
+          20000,
+          1,
+          "layers"
+        ],
+        [
+          46,
+          500,
+          4000,
+          20000,
+          1,
+          "random"
+        ],
+        [
+          47,
+          500,
+          0,
+          20000,
+          7,
+          "chain"
+        ],
+        [
+          48,
+          500,
+          900,
+          20000,
+          1000000000,
+          "star"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Find one cheapest split with a maximum flow. Which edges of the leftover network can a cheapest split never have from its race side to its open side?",
+    "A split is cheapest exactly when no leftover edge goes from the race zone to the open zone. So if u is in the race zone, everything u can reach in the leftover network is there too.",
+    "u can be in the race zone while v is not, when neither u nor junction 1 reaches v or the hospital. It is forced when junction 1 reaches u and v reaches the hospital. Compute who reaches whom once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · (m + q))",
+      "space": "O(n + m + q)",
+      "summary": "Go through all splits, keep the cheapest ones, and count for every question in how many of them it holds."
+    },
+    {
+      "name": "optimal",
+      "time": "one maximum flow, O(n · (n + m)) for reachability, O(1) a question",
+      "space": "O(n^2 + m)",
+      "summary": "Run a maximum flow, then find for every junction what it reaches in the leftover network. The cheapest splits are exactly the sets closed under this, so each question is a few lookups."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "which-side-of-the-marathon-cor-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The roads 1 -> 2 and 2 -> 3 cost the same, so junction 2 can be in either zone, while junction 3 is always in the open zone.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "never",
+          "always",
+          "verdict"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "Question {u} {v}: {never} of the three forbidden paths are open in the leftover network, and the forced test gives {always}, so the answer is {verdict[len(verdict) - 1]}.",
+            "focus": {
+              "layer": "verdict",
+              "at": "len(verdict) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "All questions are answered from the stored table, with no new search."
+        },
+        "view": [
+          {
+            "id": "verdict",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "verdict"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "v",
+              "never",
+              "always"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "After a maximum flow, which vertex sets are the source side of some minimum cut?",
+    "back": "Exactly the sets that hold the source, not the sink, and are closed: no leftover edge leaves them. So u can be inside with v outside when neither u nor the source reaches v or the sink in the leftover network."
+  },
+  "related": [
+    "one-toll-on-every-route",
+    "best-plan-if-this-station-must-open",
+    "all-ferries-run-except-cancelled"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Marathon ke ghere ki kis taraf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `q` hain. Agli `m` lines me se har ek me teen integers `u`, `v` aur `c` hain: `u` se `v` tak ek one-way road aur uske pehre ka kharch. Agli `q` lines me se har ek me do integers `u` aur `v` hain: ek sawaal.",
+      "output_format": "`q` lines print karo: har sawaal ke liye `ALWAYS`, `SOMETIMES` ya `NEVER`, input ke kram me.",
+      "constraints": "- `2 ≤ n ≤ 500`\n- `0 ≤ m ≤ 4000`\n- `1 ≤ q ≤ 20000`\n- `1 ≤ u, v ≤ n`; road ke liye `u ≠ v`\n- `1 ≤ c ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Koi road na ho to har split ka kharch 0 hai aur har split sabse sasta hai: 1 n ALWAYS hai, aur alag junctions wala sawaal u v SOMETIMES hai, siwaay jab u, n ho ya v, 1 ho (tab NEVER).",
+        "no_answer": "Jab kisi sabse saste split me u race zone me aur v open zone me nahi hai, tab NEVER print karo, u = v par bhi."
+      },
+      "hints": [
+        "Maximum flow se ek sabse sasta split nikaalo. Bache hue network ki kaunsi edges kisi sabse saste split me race side se open side ko kabhi nahi ja sakti?",
+        "Split theek tab sabse sasta hai jab koi bachi hui edge race zone se open zone me nahi jaati. To agar u race zone me hai, to bache hue network me u jahan tak pahunchta hai wo sab bhi wahin hai.",
+        "u race zone me aur v bahar tab ho sakta hai jab na u aur na junction 1, v ya hospital tak pahunche. Ye pakka tab hai jab junction 1 u tak pahunche aur v hospital tak. Kaun kahan pahunchta hai, ek baar nikaal lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare splits dekho, sabse saste rakho, aur har sawaal ke liye gino ki wo unme se kitno me sach hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Maximum flow chalao, phir har junction ke liye nikaalo ki bache hue network me wo kahan pahunchta hai. Sabse saste splits theek wahi sets hain jo iske andar band hain, to har sawaal kuch lookups ka hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sabse kam kharch 3 hai, 1 -> 2 ya 2 -> 3 par pehre se. To junction 3 hamesha open zone me hai, aur junction 2 kisi bhi zone me ho sakta hai."
+            },
+            {
+              "explanation": "Har split ka kharch 1 + 2 = 3 hai, to chaaron splits sabse saste hain. Junctions 2 aur 3 apna zone azaadi se chunte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "which-side-of-the-marathon-cor-run",
+          "alt": "Pehla sample. Roads 1 -> 2 aur 2 -> 3 ka kharch barabar hai, to junction 2 kisi bhi zone me ho sakta hai, jabki junction 3 hamesha open zone me hai.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "Sawaal {u} {v}: bache hue network me teen mana raaston me se {never} khule hain, aur pakka hone ka test {always} deta hai, to jawab {verdict[len(verdict) - 1]} hai."
+              }
+            },
+            "end": {
+              "caption": "Saare sawaalon ke jawab stored table se mile, bina kisi nayi search ke."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Maximum flow ke baad kaunse vertex sets kisi minimum cut ki source side hain?",
+        "back": "Theek wahi sets jinme source hai, sink nahi, aur jo band hain: koi bachi hui edge unse bahar nahi jaati. To u andar aur v bahar tab ho sakta hai jab bache hue network me na u aur na source, v ya sink tak pahunche."
+      }
+    }
+  }
+}
