@@ -27,7 +27,7 @@ def cheapest_mats(floor, price):
                 if any(floor[i][j] == "#" for i in range(r, r + k) for j in range(c, c + k)):
                     break
                 if price[k - 1]:
-                    add = k - 1
+                    add = (k - 1) << (2 * c)
                     for j in range(c + 1, c + k):
                         add += k << (2 * j)
                     best = min(best, price[k - 1] + go(pos + 1, depth + add))  # viz: mat

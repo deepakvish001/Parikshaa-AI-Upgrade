@@ -33,7 +33,7 @@ static long long go(int pos, long long depth) {
                     if (g[i][j] == '#') pillar = 1;
             if (pillar) break;
             if (!p[k - 1]) continue;
-            long long add = k - 1;
+            long long add = (long long)(k - 1) << (2 * c);
             for (int j = c + 1; j <= e; j++) add += (long long)k << (2 * j);
             long long t = p[k - 1] + go(pos + 1, depth + add);
             if (t < best) best = t;

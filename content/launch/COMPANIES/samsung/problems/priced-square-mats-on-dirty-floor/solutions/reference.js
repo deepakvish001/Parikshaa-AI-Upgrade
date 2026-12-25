@@ -22,7 +22,7 @@ function cheapestMats(floor, price) {
           for (let j = c; j <= e; j++) if (floor[i][j] === "#") pillar = true;
         if (pillar) break;
         if (!price[k - 1]) continue;
-        let add = k - 1;
+        let add = (k - 1) << (2 * c);
         for (let j = c + 1; j <= e; j++) add += k << (2 * j);
         best = Math.min(best, price[k - 1] + go(pos + 1, depth + add));
       }

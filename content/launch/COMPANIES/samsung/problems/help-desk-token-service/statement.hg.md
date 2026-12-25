@@ -2,7 +2,7 @@ College ka help desk token deta hai. Har token ka number `id` hai, wo student `u
 
 - `ADD id u p`: naya waiting token. `OK` print karo, ya `DUPLICATE` agar `id` wala token abhi wait kar raha hai.
 - `CANCEL id`: waiting token hatao. `OK` print karo, ya `MISSING` agar `id` wala koi token wait nahi kar raha.
-- `BOOST id d`: uski priority me d jodo (`d` negative ya 0 ho sakta hai). Nayi priority print karo, ya `MISSING`. Boost hua token apni nayi priority me **sabse peeche** lagta hai.
+- `BOOST id d`: uski priority me `d` jodo (ye negative ya 0 ho sakta hai). Nayi priority print karo, ya `MISSING`. Boost hua token apni nayi priority me **sabse peeche** lagta hai.
 - `SERVE`: sabse badi priority wala token hatao; barabar priority me wo jo us priority par sabse lambe samay se khada hai. Uska `id` print karo, ya `EMPTY`.
 - `LEAVE u`: student `u` ghar chala gaya, to uske saare waiting tokens hat jaate hain. Kitne hate, print karo.
 

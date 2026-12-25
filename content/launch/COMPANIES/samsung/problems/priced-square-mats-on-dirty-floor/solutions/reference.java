@@ -28,7 +28,7 @@ public class Main {
                         if (g[i].charAt(j) == '#') pillar = true;
                 if (pillar) break;
                 if (p[k - 1] == 0) continue;
-                long add = k - 1;
+                long add = (long) (k - 1) << (2 * c);
                 for (int j = c + 1; j <= e; j++) add += (long) k << (2 * j);
                 best = Math.min(best, p[k - 1] + go(pos + 1, depth + add));  // viz: mat
             }

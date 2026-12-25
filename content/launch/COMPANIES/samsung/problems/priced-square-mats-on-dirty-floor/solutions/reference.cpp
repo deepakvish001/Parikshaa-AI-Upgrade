@@ -25,7 +25,7 @@ long long cheapestMats(const vector<string>& floor, const vector<long long>& pri
                         if (floor[i][j] == '#') pillar = true;
                 if (pillar) break;
                 if (!price[k - 1]) continue;
-                long long add = k - 1;
+                long long add = (long long)(k - 1) << (2 * c);
                 for (int j = c + 1; j <= e; j++) add += (long long)k << (2 * j);
                 best = min(best, price[k - 1] + go(pos + 1, depth + add));  // viz: mat
             }
