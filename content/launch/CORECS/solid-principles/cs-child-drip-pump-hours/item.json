@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-child-drip-pump-hours",
+  "version": 1,
+  "title": "The drip that ends three hours early",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-oop",
+  "topic": "solid-principles",
+  "tags": {
+    "topics": [
+      "solid-principles"
+    ],
+    "patterns": [
+      "liskov-substitution",
+      "output"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "The contract of `Pump.setRate` says: it changes the rate and leaves the volume as it was. Nurses' code relies on that. What does `hours(new ChildPump())` return, and what follows about the design?\n\n```java\nclass Pump {\n    protected int volume, rate;\n    void setVolume(int ml) { volume = ml; }\n    void setRate(int mlPerHour) { rate = mlPerHour; }\n    int hoursLeft() { return volume / rate; }\n}\nclass ChildPump extends Pump {\n    @Override void setRate(int r) { rate = r; volume = r * 2; }\n}\nstatic int hours(Pump p) {\n    p.setVolume(500);\n    p.setRate(100);\n    return p.hoursLeft();\n}\n```",
+  "options": [
+    "It returns 5, as a Pump variable makes Java run Pump's setRate",
+    "It returns 5, as a subclass cannot change the volume set earlier",
+    "It returns 2, which is sound, as overriding may change any effect",
+    "It returns 2, as ChildPump breaks the promise that volume is kept"
+  ],
+  "correct": 3,
+  "explanation": "Java picks an overridden method by the object, so `ChildPump.setRate` runs. It sets the rate to 100 and also resets the volume to 100 * 2 = 200. `hoursLeft()` then gives 200 / 100 = 2, while the nurse who set 500 ml expects 5.\n\nThis breaks Liskov substitution: code written correctly against `Pump` gives a wrong result with the subtype. The declared type `Pump` does not choose the body here, and a protected field can be written by the subclass at any time. Being allowed to override does not make any effect acceptable; the subtype must keep the promises of the base. A two-hour paediatric limit needs its own stated operation or type.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought the declared type picks the method, but overriding goes by the object"
+    },
+    {
+      "option": 1,
+      "mistake": "thought a protected field is fixed for the subclass once the base sets it"
+    },
+    {
+      "option": 2,
+      "mistake": "took a successful compile and override as proof of a valid subtype"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "A setter in a subclass also changes another value?",
+    "back": "It can break the base contract: callers get wrong results."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen ghante pehle khatam hoti drip",
+      "stem": "`Pump.setRate` ka contract hai: yeh rate badalta hai aur volume ko waisa hi chhodta hai. Nurses ka code isi par bharosa karta hai. `hours(new ChildPump())` kya return karta hai, aur design ke baare me kya pata chalta hai?\n\n```java\nclass Pump {\n    protected int volume, rate;\n    void setVolume(int ml) { volume = ml; }\n    void setRate(int mlPerHour) { rate = mlPerHour; }\n    int hoursLeft() { return volume / rate; }\n}\nclass ChildPump extends Pump {\n    @Override void setRate(int r) { rate = r; volume = r * 2; }\n}\nstatic int hours(Pump p) {\n    p.setVolume(500);\n    p.setRate(100);\n    return p.hoursLeft();\n}\n```",
+      "options": [
+        "5 return hota hai, kyunki Pump variable se Java Pump ka setRate chalata hai",
+        "5 return hota hai, kyunki subclass pehle set hua volume badal nahi sakti",
+        "2 return hota hai, aur yeh theek hai, override koi bhi asar badal sakta hai",
+        "2 return hota hai, kyunki ChildPump volume bachane ka vaada todta hai"
+      ],
+      "explanation": "Java overridden method ko object se chunta hai, isliye `ChildPump.setRate` chalta hai. Woh rate 100 karta hai aur volume ko bhi 100 * 2 = 200 kar deta hai. Phir `hoursLeft()` 200 / 100 = 2 deta hai, jabki 500 ml set karne wali nurse 5 ki ummeed karti hai.\n\nIsse Liskov substitution tootta hai: `Pump` ke hisaab se sahi likha code subtype ke saath galat nateeja deta hai. Yahan declared type `Pump` method body nahi chunta, aur protected field ko subclass kabhi bhi likh sakti hai. Override karne ki ijazat hone se har asar sahi nahi ho jaata; subtype ko base ke vaade nibhane hote hain. Bachchon ki do ghante ki limit ko apna alag operation ya type chahiye.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki declared type method chunta hai, par overriding object se tay hoti hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki base ke set karne ke baad protected field subclass ke liye pakka ho jaata hai"
+        },
+        {
+          "option": 2,
+          "mistake": "compile aur override ho jaane ko sahi subtype ka saboot maana"
+        }
+      ],
+      "revision_card": {
+        "front": "Subclass ka setter doosri value bhi badal de?",
+        "back": "Base contract toot sakta hai: callers ko galat result milta hai."
+      }
+    }
+  }
+}

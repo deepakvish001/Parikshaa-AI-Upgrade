@@ -1,0 +1,87 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-courier-tracking-page-refund",
+  "version": 1,
+  "title": "The tracking page that sees refunds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-oop",
+  "topic": "solid-principles",
+  "tags": {
+    "topics": [
+      "solid-principles"
+    ],
+    "patterns": [
+      "interface-segregation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A courier company wants `TrackingPage` to depend only on what it uses. The booking and refund code must keep working, and `ParcelServiceImpl` should stay one class.\n\n```java\ninterface ParcelService {\n  String book(Address a);\n  void cancel(String id);\n  String status(String id);\n  void refund(String id, int rupees);\n}\nclass ParcelServiceImpl implements ParcelService { /* all four */ }\nclass TrackingPage {\n  private final ParcelService service;\n  TrackingPage(ParcelService s) { service = s; }\n  String show(String id) { return service.status(id); }\n}\n```\n\nWhich change meets all three needs?",
+  "options": [
+    "Let `TrackingPage` take a `ParcelServiceImpl` in its constructor",
+    "Make `refund` and `cancel` default methods that do nothing",
+    "Give `TrackingPage` a subclass of the impl that throws on refunds",
+    "Have `ParcelService` extend a new `StatusSource`; the page takes that"
+  ],
+  "correct": 3,
+  "explanation": "A small role interface fits the need. `StatusSource` declares only `status`, and `ParcelService` extends it, so `ParcelServiceImpl` is a `StatusSource` without any change and booking and refund code is untouched. `TrackingPage` now names only `status`, cannot call `refund`, and is easy to test with a one-line lambda. Taking `ParcelServiceImpl` widens the dependency and adds a tie to a concrete class. Default methods that do nothing would let a real refund be lost without any error, and the page would still see all four methods. A throwing subclass keeps the wide type, so a mistake shows only when the code runs, and it also breaks the promise that a subtype can replace its base.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "swapped a wide interface for a concrete class"
+    },
+    {
+      "option": 1,
+      "mistake": "gave silent bodies, but the page still sees every method"
+    },
+    {
+      "option": 2,
+      "mistake": "blocked calls at run time instead of narrowing the type"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "One class serves many clients that need different parts. How to apply ISP?",
+    "back": "Give each client a narrow interface; the one class can implement all of them."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Refund dekhne wala tracking page",
+      "stem": "Ek courier company chahti hai ki `TrackingPage` sirf usi par depend kare jo woh use karta hai. Booking aur refund code chalta rahe, aur `ParcelServiceImpl` ek hi class rahe.\n\n```java\ninterface ParcelService {\n  String book(Address a);\n  void cancel(String id);\n  String status(String id);\n  void refund(String id, int rupees);\n}\nclass ParcelServiceImpl implements ParcelService { /* all four */ }\nclass TrackingPage {\n  private final ParcelService service;\n  TrackingPage(ParcelService s) { service = s; }\n  String show(String id) { return service.status(id); }\n}\n```\n\nKaunsa badlaav teeno zaroorat poori karta hai?",
+      "options": [
+        "`TrackingPage` ke constructor me `ParcelServiceImpl` lo",
+        "`refund` aur `cancel` ko kuch na karne wale default methods banao",
+        "`TrackingPage` ko impl ki aisi subclass do jo refund par throw kare",
+        "`ParcelService` naye `StatusSource` ko extend kare; page wahi le"
+      ],
+      "explanation": "Ek chhota role interface yahan sahi baithta hai. `StatusSource` me sirf `status` hai aur `ParcelService` use extend karta hai, isliye `ParcelServiceImpl` bina badlaav ke `StatusSource` hai aur booking aur refund code waisa hi rehta hai. `TrackingPage` ab sirf `status` jaanta hai, `refund` call nahi kar sakta, aur ek line ke lambda se test ho jaata hai. `ParcelServiceImpl` lene se dependency chaudi hoti hai aur concrete class se bandhan bhi. Kuch na karne wale default methods se asli refund bina error ke kho sakta hai, aur page ko chaaron methods phir bhi dikhte hain. Throw karne wali subclass me type chauda hi rehta hai, galti sirf run time par dikhti hai, aur subtype ka base ki jagah lene wala vaada bhi tootta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "chaude interface ki jagah concrete class le li"
+        },
+        {
+          "option": 1,
+          "mistake": "khaali body di, par page ko saare methods dikhte rahe"
+        },
+        {
+          "option": 2,
+          "mistake": "type chhota karne ke bajay run time par roka"
+        }
+      ],
+      "revision_card": {
+        "front": "Ek class ke alag clients ko alag hisse chahiye. ISP kaise lagayein?",
+        "back": "Har client ko chhota interface do; ek hi class sab implement kar sakti hai."
+      }
+    }
+  }
+}
