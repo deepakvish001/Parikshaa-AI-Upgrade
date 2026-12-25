@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-cpp-failed-jobs-requeue",
+  "version": 1,
+  "title": "Putting failed jobs back in line",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "lang-cpp",
+  "topic": "cpp-find-the-bug",
+  "tags": {
+    "topics": [
+      "cpp-find-the-bug"
+    ],
+    "patterns": [
+      "iterator-invalidation",
+      "push-back-while-iterating"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "`requeue` should add one retry at the back for every failed job, for any number of failures. A review says the loop is unsafe.\n\n```cpp\nstruct Job { int id; bool failed; };\n\nvoid requeue(std::vector<Job>& jobs) {\n    for (const Job& j : jobs) {\n        if (j.failed) jobs.push_back({j.id, false});\n    }\n}\n```\n\nWhich change makes it correct?",
+  "options": [
+    "Loop with `for (Job j : jobs)` so that each job is a copy",
+    "Call `jobs.reserve(jobs.size() + 1);` just before the loop",
+    "Save `auto last = jobs.end();` and loop with iterators up to `last`",
+    "Loop by index up to a size saved before the loop, reading `jobs[i]`"
+  ],
+  "correct": 3,
+  "explanation": "A range-for holds two iterators taken before the first turn. When `push_back` needs more room, the vector moves its elements to a new block, so those iterators and the reference `j` point into freed memory: undefined behaviour. An index stays meaningful after a move, because `jobs[i]` looks up the current block each time, and the saved size stops the loop at the original jobs. Copying into `Job j` protects the element just read, not the hidden iterators. `reserve` with one spare place covers one retry only. A saved `jobs.end()` is just another iterator into the old block.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "copied the element, but the loop's own iterators still die when the vector moves"
+    },
+    {
+      "option": 1,
+      "mistake": "made room for one retry only, so a second failure reallocates"
+    },
+    {
+      "option": 2,
+      "mistake": "thought a saved end stays valid, but growth moves all the elements"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "Is it safe to `push_back` into a vector inside its own range-for?",
+    "back": "No: growth invalidates the loop's iterators. Use an index up to the old size."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Fail hue jobs ko dobara line me lagana",
+      "stem": "`requeue` ko har fail hue job ke liye peechhe ek retry jodni hai, chahe kitne bhi fail hon. Review ke hisaab se loop unsafe hai.\n\n```cpp\nstruct Job { int id; bool failed; };\n\nvoid requeue(std::vector<Job>& jobs) {\n    for (const Job& j : jobs) {\n        if (j.failed) jobs.push_back({j.id, false});\n    }\n}\n```\n\nKaunsa badlaav ise sahi banata hai?",
+      "options": [
+        "`for (Job j : jobs)` likho taaki har job copy ho",
+        "Loop se theek pehle `jobs.reserve(jobs.size() + 1);` bulao",
+        "`auto last = jobs.end();` save karo aur `last` tak iterators se chalo",
+        "Loop se pehle save kiye size tak index se chalo, `jobs[i]` padho"
+      ],
+      "explanation": "Range-for pehle chakkar se pehle do iterators le leta hai. Jab `push_back` ko aur jagah chahiye, vector apne elements nayi memory me le jaata hai, isliye woh iterators aur reference `j` free ho chuki memory ko dekhte hain: undefined behaviour. Index shift ke baad bhi sahi rehta hai, kyunki `jobs[i]` har baar maujooda block me dekhta hai, aur saved size loop ko purane jobs par rok deta hai. `Job j` me copy sirf padhe gaye element ko bachati hai, chhupe iterators ko nahi. Ek extra jagah wala `reserve` bas ek retry sambhalta hai. Saved `jobs.end()` bhi purane block ka hi ek iterator hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "element copy kiya, par vector khisakte hi loop ke apne iterators phir bhi mar jaate hain"
+        },
+        {
+          "option": 1,
+          "mistake": "sirf ek retry ki jagah banayi, isliye doosre fail par reallocate hota hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha saved end valid rahega, par badhne par saare elements shift ho jaate hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Kya vector ke apne range-for me usi me `push_back` safe hai?",
+        "back": "Nahi: badhne par loop ke iterators invalid ho jaate hain. Purane size tak index use karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-cpp-stock-key-index",
+  "version": 1,
+  "title": "An index of item names that reads rubbish",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "lang-cpp",
+  "topic": "cpp-find-the-bug",
+  "tags": {
+    "topics": [
+      "cpp-find-the-bug"
+    ],
+    "patterns": [
+      "hidden-copy",
+      "dangling-pointer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "`names` should return pointers to the keys stored inside `stock`, which the caller keeps alive. It compiles, but reading through the pointers gives rubbish.\n\n```cpp\nstd::vector<const std::string*> names(\n        const std::map<std::string, int>& stock) {\n    std::vector<const std::string*> out;\n    for (const std::pair<std::string, int>& kv : stock) {\n        out.push_back(&kv.first);\n    }\n    return out;\n}\n```\n\nWhich change repairs it?",
+  "options": [
+    "Declare the loop variable as `auto kv`",
+    "Call `out.reserve(stock.size());` before the loop",
+    "Declare it as `const std::pair<std::string, int> kv`",
+    "Declare the loop variable as `const auto& kv`"
+  ],
+  "correct": 3,
+  "explanation": "The elements of this map are `std::pair<const std::string, int>`: the key is const. The loop asks for `std::pair<std::string, int>`, a different type, so every turn builds a temporary pair by copying the element, and the const reference binds to that temporary. `&kv.first` is the address of the copied key, which is destroyed at the end of the turn. `const auto& kv` deduces the real element type and binds to the node itself, so the pointer stays good while the map entry lives. `auto kv` and the by-value pair still copy. `reserve` only affects `out`, never what its pointers refer to.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "let the type be deduced but took a copy, which dies after each turn"
+    },
+    {
+      "option": 1,
+      "mistake": "blamed `out` for moving, but moving pointers does not change where they point"
+    },
+    {
+      "option": 2,
+      "mistake": "thought the reference was the problem, but this is an explicit copy"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "A range-for over a map declares `const pair<K, V>&`. What happens?",
+    "back": "Each element is copied into a temporary, as the map holds `pair<const K, V>`. Use `const auto&`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Item naamon ka index jo kachra padhta hai",
+      "stem": "`names` ko `stock` ke andar rakhi keys ke pointers lautane hain, aur caller map ko zinda rakhta hai. Code compile hota hai, par pointers se padhne par kachra milta hai.\n\n```cpp\nstd::vector<const std::string*> names(\n        const std::map<std::string, int>& stock) {\n    std::vector<const std::string*> out;\n    for (const std::pair<std::string, int>& kv : stock) {\n        out.push_back(&kv.first);\n    }\n    return out;\n}\n```\n\nKaunsa badlaav ise theek karta hai?",
+      "options": [
+        "Loop variable ko `auto kv` declare karo",
+        "Loop se pehle `out.reserve(stock.size());` bulao",
+        "Use `const std::pair<std::string, int> kv` declare karo",
+        "Loop variable ko `const auto& kv` declare karo"
+      ],
+      "explanation": "Is map ke elements `std::pair<const std::string, int>` hain: key const hai. Loop `std::pair<std::string, int>` maangta hai, jo alag type hai, isliye har chakkar me element copy karke ek temporary pair banta hai aur const reference usi se bandh jaata hai. `&kv.first` copy wali key ka address hai, jo chakkar ke ant me nasht ho jaati hai. `const auto& kv` asli element type leta hai aur seedha node se bandhta hai, isliye jab tak map entry hai, pointer sahi rehta hai. `auto kv` aur by value pair ab bhi copy karte hain. `reserve` ka asar sirf `out` par hai, uske pointers kise dekhte hain us par nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "type apne aap liya par copy li, jo har chakkar ke baad mar jaati hai"
+        },
+        {
+          "option": 1,
+          "mistake": "`out` ke khisakne ko dosh diya, par pointers khisakne se unka nishana nahi badalta"
+        },
+        {
+          "option": 2,
+          "mistake": "socha reference samasya hai, par yeh to seedhi copy hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Map par range-for me `const pair<K, V>&` likha hai. Kya hota hai?",
+        "back": "Har element temporary me copy hota hai, kyunki map me `pair<const K, V>` hota hai. `const auto&` likho."
+      }
+    }
+  }
+}
