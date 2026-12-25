@@ -1,0 +1,668 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "night-bus-two-waiting-lines",
+  "version": 1,
+  "title": "The night bus with two waiting lines",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "design",
+      "heap",
+      "fenwick-tree"
+    ],
+    "patterns": [
+      "order-statistics",
+      "fenwick-tree",
+      "min-heap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a night bus booking desk with our own seat and priority rules; keeping positions in a queue with removals by a Fenwick tree is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `N W q`. Then `q` commands follow, one a line.",
+  "output_format": "Print the answer of every command on its own line.",
+  "constraints": "- `1 ≤ N ≤ 10^9`, `0 ≤ W ≤ 10^5`, `1 ≤ q ≤ 5·10^4`\n- `name` has 1 to 8 lowercase letters; two people may have the same name.\n- `1 ≤ id, k ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints exactly one line. REPORT before any booking prints 0 0 0.",
+    "ties": "Seniors before others; inside a group the smaller id is ahead."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-freed-seat-first.py"
+      },
+      "expect": "WA",
+      "why": "Hands out the most recently freed seat instead of the smallest free seat."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cancelled-stay-in-line.py"
+      },
+      "expect": "WA",
+      "why": "Forgets to take a cancelled waiting ticket out of the counts, so later places are too large and dead tickets get seats."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-too-many-waiting.py"
+      },
+      "expect": "WA",
+      "why": "Lets one more person than W join the waiting list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-the-line.py"
+      },
+      "expect": "TLE",
+      "why": "Finds a place by walking over all waiting ids one by one, which is quadratic for long lines."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 2 7\nBOOK asha 0\nBOOK ravi 0\nBOOK om 1\nAT 1\nCANCEL 1\nSTATUS 2\nREPORT\n",
+          "expected": "CONFIRMED 1 1\nWAITING 2 1\nWAITING 3 1\n3 om\nCANCELLED 1 MOVED 3 1\nWAITING 1\n1 1 1\n",
+          "explanation": "Om is a senior, so he goes ahead of Ravi and takes place 1. When ticket 1 is cancelled, Om gets seat 1 and Ravi is first again."
+        },
+        {
+          "input": "1 0 5\nBOOK zoya 1\nBOOK om 1\nCANCEL 2\nCANCEL 1\nCANCEL 1\n",
+          "expected": "CONFIRMED 1 1\nSOLD OUT\nNOT FOUND\nCANCELLED 1\nALREADY CANCELLED\n",
+          "explanation": "With W = 0 nobody can wait, and the refused booking uses no id, so ticket 2 does not exist."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\nREPORT\n",
+          "note": "only a report"
+        },
+        {
+          "input": "1 0 1\nBOOK om 0\n",
+          "note": "one booking"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 5\nBOOK a 0\nBOOK b 0\nBOOK c 0\nBOOK d 1\nREPORT\n",
+          "note": "waiting list exactly full"
+        },
+        {
+          "input": "1000000000 100000 3\nCANCEL 1000000000\nSTATUS 1000000000\nAT 1000000000\n",
+          "note": "huge ids and places"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 0 7\nBOOK a 0\nBOOK b 0\nBOOK c 0\nCANCEL 1\nCANCEL 3\nBOOK d 0\nBOOK e 0\n",
+          "note": "the smallest freed seat comes back first"
+        },
+        {
+          "input": "3 0 6\nBOOK a 0\nBOOK b 0\nBOOK c 0\nCANCEL 3\nCANCEL 1\nBOOK d 0\n",
+          "note": "the last freed seat is the smaller one"
+        },
+        {
+          "input": "1 5 9\nBOOK a 0\nBOOK b 0\nBOOK c 0\nCANCEL 2\nSTATUS 3\nAT 1\nCANCEL 1\nSTATUS 2\nREPORT\n",
+          "note": "a cancelled waiter must not count or move"
+        },
+        {
+          "input": "1 5 9\nBOOK a 0\nBOOK b 0\nBOOK c 1\nBOOK d 1\nSTATUS 2\nAT 2\nAT 3\nCANCEL 1\nAT 1\n",
+          "note": "seniors keep their own order"
+        },
+        {
+          "input": "1 3 7\nBOOK a 0\nBOOK b 0\nBOOK c 0\nCANCEL 1\nCANCEL 2\nSTATUS 3\nREPORT\n",
+          "note": "a moved ticket is cancelled and passes the seat on"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 6\nBOOK a 0\nBOOK b 0\nAT 1\nSTATUS 2\nCANCEL 5\nSTATUS 1\n",
+          "note": "every kind of failure answer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "tiny",
+          8
+        ],
+        [
+          2,
+          "tiny",
+          12
+        ],
+        [
+          3,
+          "tiny",
+          20
+        ],
+        [
+          4,
+          "tiny",
+          30
+        ],
+        [
+          5,
+          "nowait",
+          10
+        ],
+        [
+          6,
+          "nowait",
+          20
+        ],
+        [
+          7,
+          "nowait",
+          30
+        ],
+        [
+          8,
+          "seats",
+          25
+        ],
+        [
+          9,
+          "seats",
+          40
+        ],
+        [
+          10,
+          "seats",
+          60
+        ],
+        [
+          11,
+          "queue",
+          15
+        ],
+        [
+          12,
+          "queue",
+          30
+        ],
+        [
+          13,
+          "queue",
+          60
+        ],
+        [
+          14,
+          "seniors",
+          15
+        ],
+        [
+          15,
+          "seniors",
+          30
+        ],
+        [
+          16,
+          "seniors",
+          60
+        ],
+        [
+          17,
+          "tiny",
+          40
+        ],
+        [
+          18,
+          "tiny",
+          60
+        ],
+        [
+          19,
+          "seats",
+          80
+        ],
+        [
+          20,
+          "queue",
+          80
+        ],
+        [
+          21,
+          "seniors",
+          80
+        ],
+        [
+          22,
+          "tiny",
+          100
+        ],
+        [
+          23,
+          "seats",
+          100
+        ],
+        [
+          24,
+          "queue",
+          100
+        ],
+        [
+          25,
+          "seniors",
+          100
+        ],
+        [
+          26,
+          "nowait",
+          50
+        ],
+        [
+          27,
+          "seats",
+          120
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "queue",
+          50000
+        ],
+        [
+          32,
+          "seniors",
+          50000
+        ],
+        [
+          33,
+          "mixed",
+          50000
+        ],
+        [
+          34,
+          "huge",
+          50000
+        ],
+        [
+          35,
+          "tiny",
+          50000
+        ],
+        [
+          36,
+          "nowait",
+          50000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "long",
+          50000
+        ],
+        [
+          42,
+          "long",
+          50000
+        ],
+        [
+          43,
+          "long",
+          49000
+        ],
+        [
+          44,
+          "long",
+          48000
+        ],
+        [
+          45,
+          "long",
+          45000
+        ],
+        [
+          46,
+          "long",
+          50000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`N` is huge. Which seats do you really need to remember?",
+    "Keep the next never used seat and a min-heap of freed seats. Ids grow with time, so the order inside a group is just the order of ids.",
+    "For each group keep a Fenwick tree with a 1 at every waiting id. The place of an id is a prefix count; the k-th waiting id is a walk down the tree."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep the waiting people in a list in the right order and scan the lists for every question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "A min-heap holds freed seats. Two Fenwick trees over ids, one for seniors and one for others, give the place of an id and the k-th waiting id in logarithmic time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "night-bus-two-waiting-lines-run",
+      "kind": "dry-run",
+      "alt": "The first sample. One seat is taken, two people wait, and the senior is ahead. Cancelling ticket 1 moves ticket 3 to the seat.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "self",
+          "i",
+          "seat",
+          "senior",
+          "before"
+        ],
+        "steps": {
+          "book": {
+            "caption": "A booking gets id {i} with seat {seat}; seat 0 means it waits.",
+            "focus": {
+              "layer": "vars",
+              "at": "'i'"
+            }
+          },
+          "cancel": {
+            "caption": "Ticket {i} is cancelled; it was in state {before}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'i'"
+            }
+          }
+        },
+        "end": {
+          "caption": "The senior passenger got the freed seat although booked after the other waiter."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "state of every id (C seat, W waiting, X cancelled)",
+            "value": "self.state[1:]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "seat"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find a place in a queue when people leave from the middle?",
+    "back": "If queue order equals id order, keep a Fenwick tree with 1 at every waiting id. Place = prefix count; k-th person = walk down the tree. O(log n)."
+  },
+  "related": [
+    "dish-counter-most-and-least",
+    "pharmacy-stock-register-with-trial-changes",
+    "ride-search-three-places",
+    "library-reading-points-bonus-for-all"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do waiting line wali night bus",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `N W q` hai. Phir `q` commands, har line me ek.",
+      "output_format": "Har command ka jawab apni line par print karo.",
+      "constraints": "- `1 ≤ N ≤ 10^9`, `0 ≤ W ≤ 10^5`, `1 ≤ q ≤ 5·10^4`\n- `name` has 1 to 8 lowercase letters; two people may have the same name.\n- `1 ≤ id, k ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Har command theek ek line print karta hai. Kisi booking se pehle REPORT 0 0 0 deta hai.",
+        "ties": "Senior pehle; group ke andar chhoti id aage."
+      },
+      "hints": [
+        "`N` bahut bada hai. Asal me kaunsi seats yaad rakhni padti hain?",
+        "Agli kabhi use na hui seat aur free hui seats ka min-heap rakho. Ids time ke saath badhti hain, to group ke andar order bas ids ka order hai.",
+        "Har group ke liye Fenwick tree rakho jisme har waiting id par 1 ho. Kisi id ki jagah ek prefix count hai; k-vi waiting id tree me neeche utarkar milti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Waiting logon ko sahi order me list me rakho aur har sawaal par lists scan karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Free hui seats min-heap me. Ids par do Fenwick trees, ek seniors ka aur ek baaki ka, kisi id ki jagah aur k-vi waiting id log time me dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Om senior hai, to Ravi se aage jaakar jagah 1 leta hai. Ticket 1 cancel hone par Om ko seat 1 milti hai aur Ravi phir pehla hai."
+            },
+            {
+              "explanation": "W = 0 par koi wait nahi kar sakta, aur mana hui booking koi id nahi leti, to ticket 2 hai hi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "night-bus-two-waiting-lines-run",
+          "alt": "Pehla sample. Ek seat bhari, do log wait me, aur senior aage hai. Ticket 1 cancel hote hi ticket 3 seat par aata hai.",
+          "data": {
+            "steps": {
+              "book": {
+                "caption": "Booking ko id {i} mili, seat {seat}; seat 0 ka matlab wait."
+              },
+              "cancel": {
+                "caption": "Ticket {i} cancel hua; uski state {before} thi."
+              }
+            },
+            "end": {
+              "caption": "Senior passenger ko free hui seat mili, chahe usne baad me book kiya tha."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Jab log queue ke beech se chale jaate hain to kisi ki jagah kaise nikaalein?",
+        "back": "Agar queue order id order hai, to har waiting id par 1 wala Fenwick tree rakho. Jagah = prefix count; k-va vyakti = tree me neeche utro. O(log n)."
+      }
+    }
+  }
+}

@@ -1,0 +1,612 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "one-way-ring-auto-booking",
+  "version": 1,
+  "title": "Autos on the one-way ring road",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "simulation",
+      "design",
+      "math"
+    ],
+    "patterns": [
+      "command-simulation",
+      "modular-distance"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of autos on a one-way ring road with our own booking, choice and fare rules; an event simulation that jumps between times is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `S K W q`. The second line has the `K` start stops. Then `q` commands follow, one a line.",
+  "output_format": "Print the answer of every command on its own line.",
+  "constraints": "- `2 ≤ S ≤ 10^6`, `1 ≤ K ≤ 100`, `0 ≤ W ≤ 10^6`, `1 ≤ q ≤ 2·10^4`\n- `0 ≤ t ≤ 10^9`, never smaller than the `t` of an earlier command\n- `0 ≤ from, to, a ≤ 10^7`, start stops are in `1..S`",
+  "constraints_structured": [
+    {
+      "name": "S",
+      "type": "int",
+      "min": 2,
+      "max": 1000000
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints exactly one line. An auto with no rides answers EARN with 0 0.",
+    "ties": "Shortest drive first, then smallest earnings, then smallest auto number."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-both-directions.py"
+      },
+      "expect": "WA",
+      "why": "Takes the drive as the shorter way round, as if autos could turn back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-busy-at-the-drop-minute.py"
+      },
+      "expect": "WA",
+      "why": "Thinks an auto is still busy in the minute it drops its rider."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-earnings.py"
+      },
+      "expect": "WA",
+      "why": "Breaks a tie in the drive by the auto number only and forgets the earnings."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clock-walks-every-minute.py"
+      },
+      "expect": "TLE",
+      "why": "Moves a clock one minute at a time up to 10^9 minutes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10 3 5 4\n1 4 8\nBOOK 0 3 9\nBOOK 1 6 2\nWHERE 2 1\nEARN 1\n",
+          "expected": "BOOKED 1 1 51 2\nBOOKED 2 2 51 3\nBUSY 9 8\n1 51\n",
+          "explanation": "For the first ride auto 1 drives 2 links and auto 3 is 5 links away, so auto 1 goes; auto 2 would need 9. The ride has 6 links: 30 + 3 * 7 = 51. For the second ride auto 1 is busy and auto 2 is 2 links behind stop 6. Its ride has 6 links too."
+        },
+        {
+          "input": "6 1 2 4\n2\nBOOK 0 5 6\nBOOK 0 3 3\nBOOK 0 3 5\nWHERE 7 1\n",
+          "expected": "NO AUTO\nSAME STOP\nBOOKED 1 1 30 1\nFREE 5\n",
+          "explanation": "Stop 5 is 3 links from the auto, more than 2. The ride from 3 to 3 is refused. The third booking takes 1 minute to reach and 2 to ride, so at minute 7 the auto is free at stop 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 0 1\n1\nBOOK 0 1 2\n",
+          "note": "one booking, auto already there"
+        },
+        {
+          "input": "2 1 0 1\n1\nEARN 1\n",
+          "note": "an auto with no rides"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1 2 3\n1\nBOOK 0 3 4\nBOOK 10 3 4\nWHERE 10 1\n",
+          "note": "W is exactly the drive needed, then one short"
+        },
+        {
+          "input": "9 2 9 3\n1 1\nBOOK 0 1 4\nBOOK 0 1 5\nEARN 2\n",
+          "note": "fare steps at 3 and 4 links"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1 5 3\n1\nBOOK 0 1 3\nWHERE 2 1\nBOOK 2 3 1\n",
+          "note": "free exactly at the drop minute"
+        },
+        {
+          "input": "6 2 6 5\n1 2\nBOOK 0 1 6\nBOOK 0 2 3\nBOOK 20 6 1\nBOOK 30 1 6\nBOOK 60 1 6\n",
+          "note": "equal drive, earnings decide"
+        },
+        {
+          "input": "4 1 4 3\n2\nBOOK 0 9 9\nBOOK 0 0 1\nBOOK 0 2 2\n",
+          "note": "bad stop beats same stop"
+        },
+        {
+          "input": "4 2 4 4\n1 2\nWHERE 0 0\nWHERE 0 3\nEARN 0\nEARN 9999999\n",
+          "note": "unknown autos"
+        },
+        {
+          "input": "8 2 8 2\n4 2\nBOOK 0 3 5\nWHERE 0 1\n",
+          "note": "one way ring: the auto just ahead is the farthest"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000 1 1000000 3\n1\nBOOK 100000 1000000 999999\nWHERE 100000 1\nEARN 1\n",
+          "note": "a huge fare"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "tiny",
+          6
+        ],
+        [
+          2,
+          "tiny",
+          10
+        ],
+        [
+          3,
+          "tiny",
+          15
+        ],
+        [
+          4,
+          "tiny",
+          20
+        ],
+        [
+          5,
+          "ties",
+          10
+        ],
+        [
+          6,
+          "ties",
+          20
+        ],
+        [
+          7,
+          "ties",
+          30
+        ],
+        [
+          8,
+          "errors",
+          12
+        ],
+        [
+          9,
+          "errors",
+          25
+        ],
+        [
+          10,
+          "errors",
+          40
+        ],
+        [
+          11,
+          "tiny",
+          25
+        ],
+        [
+          12,
+          "ties",
+          25
+        ],
+        [
+          13,
+          "tiny",
+          30
+        ],
+        [
+          14,
+          "errors",
+          30
+        ],
+        [
+          15,
+          "tiny",
+          40
+        ],
+        [
+          16,
+          "ties",
+          40
+        ],
+        [
+          17,
+          "tiny",
+          60
+        ],
+        [
+          18,
+          "ties",
+          60
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "random",
+          20000
+        ],
+        [
+          22,
+          "crowd",
+          20000
+        ],
+        [
+          23,
+          "tiny",
+          20000
+        ],
+        [
+          24,
+          "ties",
+          20000
+        ],
+        [
+          25,
+          "errors",
+          20000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "far",
+          20000
+        ],
+        [
+          32,
+          "big",
+          20000
+        ],
+        [
+          33,
+          "big",
+          19000
+        ],
+        [
+          34,
+          "far",
+          15000
+        ],
+        [
+          35,
+          "big",
+          18000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is the drive from stop `p` to stop `f` when autos cannot turn back?",
+    "The drive is `(f - p + S) % S`. For each auto keep the minute it becomes free and the stop where it will be then.",
+    "Never move time forward minute by minute. An auto is free at `t` when its free minute is at most `t`; try all `K` autos and compare the triple (drive, earnings, number)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T · K), T is the last time",
+      "space": "O(K)",
+      "summary": "Keep a clock and move it one minute at a time, counting down the busy minutes of every auto."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q · K)",
+      "space": "O(K)",
+      "summary": "Store for every auto the stop and minute where it becomes free, its earnings and rides. A booking checks all autos once; time simply jumps to `t`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "one-way-ring-auto-booking-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Three autos are checked for each of the two bookings, and the shortest one-way drive wins.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "stop",
+          "free",
+          "drive",
+          "best",
+          "t",
+          "start",
+          "i"
+        ],
+        "steps": {
+          "look": {
+            "caption": "Auto {i+1} at stop {stop[i]} needs {drive} minutes to reach stop {start}.",
+            "focus": {
+              "layer": "stop",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Both bookings are done; the second one found the first auto still busy."
+        },
+        "view": [
+          {
+            "id": "stop",
+            "layer": "array",
+            "label": "stop of each auto",
+            "value": "stop"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "t",
+              "start",
+              "drive",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "In a booking simulation with huge times, how do you know who is free?",
+    "back": "Store for each resource the time it becomes free and its place then. Compare with the command's time; never tick a clock."
+  },
+  "related": [
+    "pharmacy-stock-register-with-trial-changes",
+    "hospital-token-board-two-ends",
+    "library-reading-points-bonus-for-all",
+    "library-late-fine-book"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "One-way ring road ke auto",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `S K W q` hai. Doosri line me `K` start stops hain. Phir `q` commands, har line me ek.",
+      "output_format": "Har command ka jawab apni line par print karo.",
+      "constraints": "- `2 ≤ S ≤ 10^6`, `1 ≤ K ≤ 100`, `0 ≤ W ≤ 10^6`, `1 ≤ q ≤ 2·10^4`\n- `0 ≤ t ≤ 10^9`, never smaller than the `t` of an earlier command\n- `0 ≤ from, to, a ≤ 10^7`, start stops are in `1..S`",
+      "statement_rules": {
+        "output_when_empty": "Har command theek ek line print karta hai. Bina ride wala auto EARN par 0 0 deta hai.",
+        "ties": "Pehle sabse chhota drive, phir sabse kam kamai, phir sabse chhota auto number."
+      },
+      "hints": [
+        "Jab auto peeche mud nahi sakta, to stop `p` se stop `f` tak drive kitna hai?",
+        "Drive `(f - p + S) % S` hai. Har auto ka wo minute rakho jab wo free hoga aur wo stop jahan tab hoga.",
+        "Time ko minute-minute aage mat badhao. Auto `t` par free hai jab uska free minute `t` se zyada nahi; saare `K` autos dekho aur (drive, kamai, number) compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek clock rakho aur use ek-ek minute aage badhao, har auto ke busy minutes ghatate hue."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har auto ke liye wo stop aur minute rakho jahan wo free hoga, uski kamai aur rides. Booking saare autos ek baar dekhti hai; time seedha `t` par kood jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli ride ke liye auto 1 ko 2 link aur auto 3 ko 5 link jaana hai, to auto 1 jaata hai; auto 2 ko 9 lagte. Ride 6 link ki hai: 30 + 3 * 7 = 51. Doosri ride me auto 1 busy hai aur auto 2 stop 6 se 2 link peeche hai. Uski ride bhi 6 link ki hai."
+            },
+            {
+              "explanation": "Stop 5 auto se 3 link door hai, jo 2 se zyada hai. 3 se 3 wali ride mana hoti hai. Teesri booking me pahunchne me 1 aur ride me 2 minute lagte hain, to minute 7 par auto stop 5 par free hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "one-way-ring-auto-booking-run",
+          "alt": "Pehla sample. Dono bookings me teeno autos check hote hain, aur sabse chhota one-way drive jeetta hai.",
+          "data": {
+            "steps": {
+              "look": {
+                "caption": "Stop {stop[i]} wale auto {i+1} ko stop {start} tak {drive} minute lagenge."
+              }
+            },
+            "end": {
+              "caption": "Dono bookings ho gayi; doosri me pehla auto abhi busy tha."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bade times wali booking simulation me kaise pata chale kaun free hai?",
+        "back": "Har resource ka free hone ka time aur tab ki jagah rakho. Command ke time se compare karo; clock ko tick mat karo."
+      }
+    }
+  }
+}
