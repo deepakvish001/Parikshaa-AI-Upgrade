@@ -1,0 +1,467 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-post-office-mail-charge-slips",
+  "version": 1,
+  "title": "Charge slips at the post office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "classes",
+      "inheritance"
+    ],
+    "patterns": [
+      "abstract-base-class",
+      "abc"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an abstract base class that shares one method with its subclasses.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Classes",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of:\n- `L w r`: a letter of `w` grams; `r` is `1` if it is registered, else `0`.\n- `P w r`: a parcel.\n- `F c r`: a child written by the program, kind `Franked`, charge `c`.\n- `BASE`: the program tries to make a `Mailpiece`.\n- `NOKIND` or `NOCHARGE`: the program tries to make a child that misses that method.",
+  "output_format": "One line for each query: the slip, or for the last two query types `refused` if `TypeError` was raised and `made` if not.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ w ≤ 100000`\n- `0 ≤ c ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one query."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raises-inside-method.py"
+      },
+      "expect": "WA",
+      "why": "The parent raises NotImplementedError in its methods, so it can still be made."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-charge-required.py"
+      },
+      "expect": "WA",
+      "why": "Only charge is marked abstract, so a child without kind can still be made."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-too-many.py"
+      },
+      "expect": "WA",
+      "why": "Counts one extra step when the weight is an exact multiple of 20 grams."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nL 30 0\nP 700 1\nBASE\n",
+          "expected": "Letter 10\nParcel 67\nrefused\n",
+          "explanation": "30 grams start two blocks of 20, so 10. The parcel costs 40 + 10, and 17 for registering. The parent cannot be made."
+        },
+        {
+          "input": "4\nNOKIND\nF 25 1\nL 20 0\nNOCHARGE\n",
+          "expected": "refused\nFranked 42\nLetter 5\nrefused\n",
+          "explanation": "Both incomplete children are refused. The program's own child gets `slip` from the parent: 25 + 17."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nL 1 0\n",
+          "note": "one lightest letter"
+        },
+        {
+          "input": "1\nBASE\n",
+          "note": "only the parent"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nL 20 0\nL 21 0\nL 100000 1\nL 40 1\n",
+          "note": "block edges of letters"
+        },
+        {
+          "input": "5\nP 1 0\nP 500 0\nP 501 0\nP 1000 1\nP 100000 0\n",
+          "note": "block edges of parcels"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nNOCHARGE\nNOKIND\nBASE\n",
+          "note": "only the three attempts"
+        },
+        {
+          "input": "2\nF 0 0\nF 0 1\n",
+          "note": "zero charge franked"
+        },
+        {
+          "input": "2\nF 100000 1\nF 100000 0\n",
+          "note": "largest franked"
+        },
+        {
+          "input": "2\nL 60 1\nL 60 0\n",
+          "note": "same letter twice, registered and not"
+        },
+        {
+          "input": "5\nP 499 1\nNOKIND\nL 19 0\nBASE\nP 1001 0\n",
+          "note": "attempts between slips"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nBASE\nBASE\nBASE\n",
+          "note": "every line the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "edges"
+        ],
+        [
+          3,
+          8,
+          "big"
+        ],
+        [
+          4,
+          12,
+          "mix"
+        ],
+        [
+          5,
+          3,
+          "edges"
+        ],
+        [
+          6,
+          5,
+          "big"
+        ],
+        [
+          7,
+          8,
+          "mix"
+        ],
+        [
+          8,
+          12,
+          "edges"
+        ],
+        [
+          9,
+          3,
+          "big"
+        ],
+        [
+          10,
+          5,
+          "mix"
+        ],
+        [
+          11,
+          8,
+          "edges"
+        ],
+        [
+          12,
+          12,
+          "big"
+        ],
+        [
+          13,
+          3,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          "edges"
+        ],
+        [
+          15,
+          8,
+          "big"
+        ],
+        [
+          16,
+          12,
+          "mix"
+        ],
+        [
+          17,
+          3,
+          "edges"
+        ],
+        [
+          18,
+          5,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "edges"
+        ],
+        [
+          23,
+          2000,
+          "big"
+        ],
+        [
+          24,
+          2000,
+          "mix"
+        ],
+        [
+          25,
+          2000,
+          "edges"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "edges"
+        ],
+        [
+          32,
+          2000,
+          "big"
+        ],
+        [
+          33,
+          2000,
+          "mix"
+        ],
+        [
+          34,
+          2000,
+          "edges"
+        ],
+        [
+          35,
+          2000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Raising an error inside a method is too late: the object must not even be made.",
+    "The `abc` module has a base class and a decorator for methods a child must write.",
+    "Inherit from `ABC`, mark both `kind` and `charge` with `@abstractmethod`, and write `slip` normally in the parent."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Work out each line with if statements and print refused for the three attempts, without any class."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "An abstract base class holds the shared slip and refuses to be made while a required method is missing."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you stop a parent class, or a half-written child, from being made?",
+    "back": "Inherit from ABC and mark the required methods with @abstractmethod; TypeError comes when the object is made."
+  },
+  "related": [
+    "py-hospital-triage-colour-codes",
+    "py-post-office-sealed-parcel-records",
+    "py-hospital-bill-passes-down-counters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Post office ki charge slips",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek:\n- `L w r`: `w` gram ki chitthi; registered ho to `r` `1`, warna `0`.\n- `P w r`: ek parcel.\n- `F c r`: program ka likha child, kind `Franked`, charge `c`.\n- `BASE`: program `Mailpiece` banane ki koshish karta hai.\n- `NOKIND` ya `NOCHARGE`: program aisa child banane ki koshish karta hai jisme wo method nahi hai.",
+      "output_format": "Har query ke liye ek line: slip, ya aakhri do tarah ki queries mein `TypeError` aaye to `refused` aur na aaye to `made`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ w ≤ 100000`\n- `0 ≤ c ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek query hamesha hoti hai."
+      },
+      "hints": [
+        "Method ke andar error dena bahut late hai: object banna hi nahi chahiye.",
+        "`abc` module mein ek base class aur ek decorator hai, un methods ke liye jo child ko likhne hi padte hain.",
+        "`ABC` se inherit karo, `kind` aur `charge` dono par `@abstractmethod` lagao, aur `slip` parent mein normal likho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line ko if se nikalo aur teeno koshishon par refused print karo, bina kisi class ke."
+        },
+        {
+          "name": "optimal",
+          "summary": "Abstract base class shared slip rakhti hai aur jab tak zaroori method na ho, object banne nahi deti."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "30 gram mein 20 ke do block shuru hote hain, to 10. Parcel 40 + 10 aur registered ke 17. Parent ban nahi sakta."
+            },
+            {
+              "explanation": "Dono adhoore children refuse hote hain. Program ke apne child ko `slip` parent se milta hai: 25 + 17."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Parent class ya adhoore child ko banne se kaise roko?",
+        "back": "ABC se inherit karo aur zaroori methods par @abstractmethod lagao; object bante waqt TypeError aata hai."
+      }
+    }
+  }
+}

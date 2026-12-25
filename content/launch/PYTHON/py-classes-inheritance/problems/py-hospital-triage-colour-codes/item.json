@@ -1,0 +1,469 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-hospital-triage-colour-codes",
+  "version": 1,
+  "title": "Colour codes at the hospital gate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "classes",
+      "enum"
+    ],
+    "patterns": [
+      "enum",
+      "auto-values"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a fixed set of named values with lookup by name and by value.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Classes",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of:\n- `NAME s`: look a colour up by the word `s`.\n- `CODE v`: look a colour up by the number `v`.\n- `ADMIT s`: a patient arrives with the colour word `s`.\n- `UP s`: take the colour word `s` one step up.\n- `BOARD`: show the count of admitted patients for every colour.",
+  "output_format": "`NAME`, `CODE`, `UP` and `ADMIT` print the colour's main name and code, like `RED 1` (for `UP`, of the new colour). A word or number that is not a colour prints `unknown`. `BOARD` prints `RED=a YELLOW=b GREEN=c BLUE=d`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `s` is 1 to 12 letters\n- `-100 ≤ v ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one query.",
+    "case": "Colour words are case sensitive: `red` is unknown."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-critical-is-a-fifth-colour.py"
+      },
+      "expect": "WA",
+      "why": "CRITICAL gets its own value, so it is a fifth colour and not another name of RED."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-the-other-way.py"
+      },
+      "expect": "WA",
+      "why": "Moves to the next higher code, which is less urgent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-red-wraps-to-blue.py"
+      },
+      "expect": "WA",
+      "why": "Stepping up from RED wraps around to BLUE instead of staying."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nNAME GREEN\nCODE 2\nUP GREEN\nNAME red\n",
+          "expected": "GREEN 3\nYELLOW 2\nYELLOW 2\nunknown\n",
+          "explanation": "GREEN has code 3 and code 2 is YELLOW. One step up from GREEN is YELLOW. Small letters are not a colour."
+        },
+        {
+          "input": "5\nADMIT CRITICAL\nADMIT BLUE\nUP RED\nCODE 5\nBOARD\n",
+          "expected": "RED 1\nBLUE 4\nRED 1\nunknown\nRED=1 YELLOW=0 GREEN=0 BLUE=1\n",
+          "explanation": "CRITICAL is RED, so it is counted under RED. RED cannot go higher, and there is no code 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nBOARD\n",
+          "note": "only the board"
+        },
+        {
+          "input": "1\nCODE 1\n",
+          "note": "one lookup"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nCODE 0\nCODE 4\nCODE 5\nCODE -100\nCODE 100\nCODE -1\n",
+          "note": "codes around the range"
+        },
+        {
+          "input": "5\nUP RED\nUP YELLOW\nUP GREEN\nUP BLUE\nUP CRITICAL\n",
+          "note": "step up every colour"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nNAME Red\nNAME critical\nADMIT blue\nBOARD\n",
+          "note": "other casings"
+        },
+        {
+          "input": "4\nNAME stepup\nNAME value\nADMIT name\nUP mro\n",
+          "note": "method and attribute names are not colours"
+        },
+        {
+          "input": "4\nNAME CRITICAL\nADMIT CRITICAL\nADMIT RED\nBOARD\n",
+          "note": "the second name in every query"
+        },
+        {
+          "input": "4\nNAME BLUE\nUP BLUE\nCODE 3\nBOARD\n",
+          "note": "looking up does not admit"
+        },
+        {
+          "input": "5\nADMIT GREEN\nBOARD\nADMIT GREEN\nADMIT YELLOW\nBOARD\n",
+          "note": "board twice with arrivals between"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nNAME PINK\nCODE 9\nUP x\n",
+          "note": "nothing is known"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "good"
+        ],
+        [
+          3,
+          9,
+          "red"
+        ],
+        [
+          4,
+          14,
+          "mix"
+        ],
+        [
+          5,
+          4,
+          "good"
+        ],
+        [
+          6,
+          6,
+          "red"
+        ],
+        [
+          7,
+          9,
+          "mix"
+        ],
+        [
+          8,
+          14,
+          "good"
+        ],
+        [
+          9,
+          4,
+          "red"
+        ],
+        [
+          10,
+          6,
+          "mix"
+        ],
+        [
+          11,
+          9,
+          "good"
+        ],
+        [
+          12,
+          14,
+          "red"
+        ],
+        [
+          13,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          6,
+          "good"
+        ],
+        [
+          15,
+          9,
+          "red"
+        ],
+        [
+          16,
+          14,
+          "mix"
+        ],
+        [
+          17,
+          4,
+          "good"
+        ],
+        [
+          18,
+          6,
+          "red"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "good"
+        ],
+        [
+          23,
+          2000,
+          "red"
+        ],
+        [
+          24,
+          2000,
+          "mix"
+        ],
+        [
+          25,
+          2000,
+          "good"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "good"
+        ],
+        [
+          32,
+          2000,
+          "red"
+        ],
+        [
+          33,
+          2000,
+          "mix"
+        ],
+        [
+          34,
+          2000,
+          "good"
+        ],
+        [
+          35,
+          2000,
+          "red"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The `enum` module makes a fixed set of named values that can be looked up and looped over.",
+    "`auto()` numbers the members 1, 2, 3, 4. A name given an existing value becomes a second name.",
+    "Write `CRITICAL = RED` after the four colours, and in `step_up` return `Triage(max(1, self.value - 1))`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Keep the four names in a list and search it by position, with a special case for CRITICAL."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "An Enum gives lookup by name and by value, an order for looping and hashable members; an alias covers the second name."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do you get from Enum that a few constants do not give?",
+    "back": "Lookup by name E[s] and by value E(v), looping in order, hashable unique members, and aliases for repeated values."
+  },
+  "related": [
+    "py-post-office-mail-charge-slips",
+    "py-post-office-sealed-parcel-records",
+    "py-hospital-bill-passes-down-counters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hospital gate ke colour codes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek:\n- `NAME s`: word `s` se colour dhoondo.\n- `CODE v`: number `v` se colour dhoondo.\n- `ADMIT s`: ek patient colour word `s` ke saath aata hai.\n- `UP s`: colour word `s` ko ek step upar le jao.\n- `BOARD`: har colour ke admitted patients ki ginti dikhao.",
+      "output_format": "`NAME`, `CODE`, `UP` aur `ADMIT` colour ka main naam aur code print karte hain, jaise `RED 1` (`UP` mein naye colour ka). Jo word ya number colour nahi hai uske liye `unknown`. `BOARD` `RED=a YELLOW=b GREEN=c BLUE=d` print karta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `s` mein 1 se 12 letters\n- `-100 ≤ v ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek query hamesha hoti hai.",
+        "case": "Colour words case sensitive hain: `red` unknown hai."
+      },
+      "hints": [
+        "`enum` module naam wali values ka tay set banata hai, jise lookup aur loop kar sakte hain.",
+        "`auto()` members ko 1, 2, 3, 4 number deta hai. Pehle se maujood value wala naam doosra naam ban jaata hai.",
+        "Chaaron colours ke baad `CRITICAL = RED` likho, aur `step_up` mein `Triage(max(1, self.value - 1))` return karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chaar naam ek list mein rakho aur position se dhoondo, CRITICAL ke liye alag case ke saath."
+        },
+        {
+          "name": "optimal",
+          "summary": "Enum naam aur value se lookup, loop ka order aur hashable members deta hai; alias doosra naam sambhaalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "GREEN ka code 3 hai aur code 2 YELLOW hai. GREEN se ek step upar YELLOW hai. Chhote letters colour nahi hain."
+            },
+            {
+              "explanation": "CRITICAL hi RED hai, to RED mein gina jaata hai. RED aur upar nahi jaata, aur code 5 hota hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kuch constants ke mukable Enum kya deta hai?",
+        "back": "Naam se E[s] aur value se E(v) lookup, order mein loop, hashable unique members, aur repeated value ke liye alias."
+      }
+    }
+  }
+}

@@ -1,0 +1,528 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-film-set-camera-kits",
+  "version": 1,
+  "title": "Camera kits on the film set",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "classes"
+    ],
+    "patterns": [
+      "composition",
+      "delegation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of building an object out of parts that it owns.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Classes",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Each of the next `n` lines holds the card size and the drain of one camera. Then `q` lines follow, one command each: `shoot i m`, `charge i x`, `format i`, `swap i j` or `status i`.",
+  "output_format": "For every `shoot` print the word returned. For every `status` print the two numbers. The other commands print nothing. After the last command, print the status of every camera in order, one a line.",
+  "constraints": "- `1 ≤ n ≤ 500`\n- `1 ≤ q ≤ 3000`\n- `1 ≤ size ≤ 10000`\n- `1 ≤ drain ≤ 10`\n- `1 ≤ m ≤ 1000`, `1 ≤ x ≤ 100`\n- `1 ≤ i, j ≤ n` (`i` and `j` may be equal)",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "drain",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last n status lines are always printed.",
+    "ties": "When both the battery and the card are short, the answer is low battery."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-default-battery.py"
+      },
+      "expect": "WA",
+      "why": "The battery is a default argument, so it is built once and every camera holds the same one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-battery-before-card-check.py"
+      },
+      "expect": "WA",
+      "why": "The battery is used up even when the card turns out to be full."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-charge-without-cap.py"
+      },
+      "expect": "WA",
+      "why": "Charging can push the battery above 100."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-card-checked-first.py"
+      },
+      "expect": "WA",
+      "why": "When both are short it says card full instead of low battery."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 5\n10 5\n10 2\nshoot 1 8\nstatus 2\nswap 1 2\nshoot 2 10\nshoot 1 4\n",
+          "expected": "ok\n100 10\nok\ncard full\n100 2\n40 0\n",
+          "explanation": "Camera 1 spends 40 units, so its battery is at 60, and camera 2 is untouched. After the swap camera 2 holds that battery and needs 20 units for 10 minutes. Camera 1 has only 2 free minutes."
+        },
+        {
+          "input": "1 4\n100 10\nshoot 1 11\ncharge 1 100\nshoot 1 10\nshoot 1 1\n",
+          "expected": "low battery\nok\nlow battery\n0 90\n",
+          "explanation": "11 minutes need 110 units. Charging a full battery leaves it at 100, which is enough for exactly 10 minutes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 1\nstatus 1\n",
+          "note": "one camera, one status"
+        },
+        {
+          "input": "1 2\n1 1\nshoot 1 1\nshoot 1 1\n",
+          "note": "the smallest shot fits exactly"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\n10 10\nshoot 1 10\nshoot 1 1\ncharge 1 100\nshoot 1 1\nstatus 1\n",
+          "note": "battery reaches exactly zero, then card exactly full"
+        },
+        {
+          "input": "1 2\n2 10\nshoot 1 11\nstatus 1\n",
+          "note": "both short at once"
+        },
+        {
+          "input": "1 3\n3 1\nshoot 1 4\nshoot 1 3\nstatus 1\n",
+          "note": "card full with enough battery keeps the battery"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\n20 3\nshoot 1 5\nswap 1 1\nstatus 1\n",
+          "note": "swap a camera with itself"
+        },
+        {
+          "input": "2 6\n50 2\n50 2\nshoot 1 20\nswap 1 2\ncharge 2 5\ncharge 1 50\nstatus 1\nstatus 2\n",
+          "note": "charge after a swap goes to the battery now inside"
+        },
+        {
+          "input": "1 5\n5 4\nshoot 1 5\nformat 1\nshoot 1 5\nshoot 1 5\nstatus 1\n",
+          "note": "format frees the card but not the battery"
+        },
+        {
+          "input": "3 4\n100 5\n100 5\n100 5\nshoot 2 20\nstatus 1\nstatus 3\nshoot 1 20\n",
+          "note": "one drained camera must not drain the others"
+        },
+        {
+          "input": "1 3\n100 1\ncharge 1 100\nshoot 1 100\ncharge 1 1\n",
+          "note": "charge a full battery"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          10,
+          "swap"
+        ],
+        [
+          3,
+          3,
+          12,
+          "card"
+        ],
+        [
+          4,
+          2,
+          15,
+          "drain"
+        ],
+        [
+          5,
+          1,
+          20,
+          "charge"
+        ],
+        [
+          6,
+          4,
+          20,
+          "mix"
+        ],
+        [
+          7,
+          3,
+          25,
+          "swap"
+        ],
+        [
+          8,
+          2,
+          25,
+          "card"
+        ],
+        [
+          9,
+          5,
+          30,
+          "mix"
+        ],
+        [
+          10,
+          3,
+          30,
+          "drain"
+        ],
+        [
+          11,
+          2,
+          30,
+          "charge"
+        ],
+        [
+          12,
+          4,
+          35,
+          "swap"
+        ],
+        [
+          13,
+          1,
+          40,
+          "card"
+        ],
+        [
+          14,
+          2,
+          40,
+          "mix"
+        ],
+        [
+          15,
+          6,
+          40,
+          "mix"
+        ],
+        [
+          16,
+          3,
+          18,
+          "swap"
+        ],
+        [
+          17,
+          3,
+          22,
+          "drain"
+        ],
+        [
+          18,
+          2,
+          14,
+          "charge"
+        ],
+        [
+          19,
+          4,
+          28,
+          "card"
+        ],
+        [
+          20,
+          5,
+          36,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          3000,
+          "mix"
+        ],
+        [
+          32,
+          500,
+          3000,
+          "swap"
+        ],
+        [
+          33,
+          3,
+          3000,
+          "charge"
+        ],
+        [
+          34,
+          1,
+          3000,
+          "card"
+        ],
+        [
+          35,
+          40,
+          3000,
+          "drain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          500,
+          3000,
+          "big"
+        ],
+        [
+          42,
+          2,
+          3000,
+          "swap"
+        ],
+        [
+          43,
+          500,
+          3000,
+          "card"
+        ],
+        [
+          44,
+          2,
+          3000,
+          "drain"
+        ],
+        [
+          45,
+          1,
+          3000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A camera is not a battery and not a card. It holds one of each, as attributes.",
+    "Create both parts inside `__init__`, so that every camera gets new ones. Ask the part for its numbers each time.",
+    "Check the battery, then the card, and only then change both."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q + n)",
+      "space": "O(n)",
+      "summary": "Keep four plain lists for size, drain, battery level and used minutes, and swap two levels by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q + n)",
+      "space": "O(n)",
+      "summary": "Each camera owns a battery object and a card object and passes the work on to them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does composition mean, and where do you create the parts?",
+    "back": "An object holds other objects as attributes and passes work to them. Create them inside `__init__`, so every object gets its own."
+  },
+  "related": [
+    "py-festival-stall-price-rules",
+    "py-library-lending-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Film set ke camera kits",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Agli `n` lines mein har ek mein ek camera ka card size aur drain hai. Phir `q` lines hain, har ek mein ek command: `shoot i m`, `charge i x`, `format i`, `swap i j` ya `status i`.",
+      "output_format": "Har `shoot` par return hua shabd print karo. Har `status` par dono numbers print karo. Baaki commands kuch print nahi karte. Aakhri command ke baad har camera ka status order mein, ek ek line mein print karo.",
+      "constraints": "- `1 ≤ n ≤ 500`\n- `1 ≤ q ≤ 3000`\n- `1 ≤ size ≤ 10000`\n- `1 ≤ drain ≤ 10`\n- `1 ≤ m ≤ 1000`, `1 ≤ x ≤ 100`\n- `1 ≤ i, j ≤ n` (`i` and `j` may be equal)",
+      "statement_rules": {
+        "output_when_empty": "Aakhri n status lines hamesha print hoti hain.",
+        "ties": "Jab battery aur card dono kam hon, to jawab low battery hai."
+      },
+      "hints": [
+        "Camera na battery hai na card. Wo dono ko ek ek attribute ki tarah apne paas rakhta hai.",
+        "Dono parts `__init__` ke andar banao, taaki har camera ko naye milein. Numbers har baar part se poochho.",
+        "Pehle battery check karo, phir card, aur uske baad hi dono badlo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Size, drain, battery level aur used minutes ki chaar seedhi lists rakho, aur do levels haath se swap karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har camera ke paas apna battery object aur card object hai, aur wo kaam unhe de deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Camera 1 40 units kharch karta hai, to uski battery 60 par hai, aur camera 2 waisa hi hai. Swap ke baad wo battery camera 2 mein hai aur use 10 minute ke liye 20 units chahiye. Camera 1 ke paas sirf 2 free minutes hain."
+            },
+            {
+              "explanation": "11 minute ko 110 units chahiye. Full battery ko charge karne par wo 100 par hi rehti hai, jo theek 10 minute ke liye kaafi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Composition ka matlab kya hai, aur parts kahan banate ho?",
+        "back": "Ek object doosre objects ko attributes ki tarah rakhta hai aur kaam unhe deta hai. Unhe `__init__` ke andar banao, taaki har object ko apne milein."
+      }
+    }
+  }
+}
