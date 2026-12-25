@@ -1,0 +1,722 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "share-limit-ledger-replay",
+  "version": 1,
+  "title": "Replaying the share ledger with a holding limit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "segment-tree",
+      "range-queries"
+    ],
+    "patterns": [
+      "segment-tree-function-composition",
+      "clamp-composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a student investment club that replays its order book under a holding limit, with our own numbers and tests; composing clamp functions in a segment tree is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `q` and `L`. The second line has the `n` orders. Each of the next `q` lines is one request: `1 i v` or `2 l r x`.",
+  "output_format": "For every request of type 2, print the final holding on its own line.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 20000`\n- `1 ≤ L ≤ 10^9`\n- `-10^9 ≤ v ≤ 10^9`\n- `1 ≤ i ≤ n`, `1 ≤ l ≤ r ≤ n`\n- `0 ≤ x ≤ L`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no request of type 2, print nothing."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-limit-only-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the orders of the range and applies the limits once at the end, but every order is cut on its own."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-right-blocks-backwards.cpp"
+      },
+      "expect": "WA",
+      "why": "Applies the blocks of the right side in the order they were found, which is from right to left."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-upper-bound-forgets-lower.cpp"
+      },
+      "expect": "WA",
+      "why": "Joins the upper bound of two blocks without first raising it to the lower bound of the right block."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-parent-updated.cpp"
+      },
+      "expect": "WA",
+      "why": "After a correction it rebuilds only the parent of the changed order and not the blocks above it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replay-every-order.py"
+      },
+      "expect": "TLE",
+      "why": "Runs every order of the range for every replay, which is up to 600 million steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 4 10\n6 -9 7 8 -2\n2 1 5 0\n2 2 3 4\n1 2 -1\n2 1 3 0\n",
+          "expected": "8\n7\n10\n",
+          "explanation": "From 0 the holding becomes 6, 0, 7, 10, 8. From 4, orders 2 and 3 give 0 and then 7. After order 2 becomes -1, orders 1 to 3 give 6, 5, 10."
+        },
+        {
+          "input": "3 2 5\n-3 9 -1\n2 1 3 5\n2 1 1 1\n",
+          "expected": "4\n0\n",
+          "explanation": "From 5 the holding becomes 2, 5, 4. From 1, selling 3 leaves 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n0\n2 1 1 1\n",
+          "note": "one order, one replay"
+        },
+        {
+          "input": "1 1 1\n1000000000\n2 1 1 0\n",
+          "note": "one buy into the limit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 5\n1 2\n1 1 3\n",
+          "note": "no replay at all"
+        },
+        {
+          "input": "2 2 1000000000\n1000000000 -1000000000\n2 1 2 1000000000\n2 1 1 1000000000\n",
+          "note": "largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 10\n-5 -5 4\n2 1 3 0\n",
+          "note": "selling with nothing held"
+        },
+        {
+          "input": "6 2 10\n10 -10 10 -10 10 -3\n2 1 6 0\n2 2 6 10\n",
+          "note": "order of blocks matters"
+        },
+        {
+          "input": "8 3 20\n1 1 1 1 1 1 1 1\n2 1 8 0\n1 5 -100\n2 1 8 0\n",
+          "note": "correction of a middle order"
+        },
+        {
+          "input": "4 4 7\n3 3 3 3\n1 1 -3\n1 1 7\n2 1 4 0\n2 4 4 7\n",
+          "note": "correction then another correction of the same order"
+        },
+        {
+          "input": "4 2 9\n0 0 0 0\n2 1 4 9\n2 2 3 0\n",
+          "note": "zeros only"
+        },
+        {
+          "input": "7 3 100\n5 -2 8 -20 30 -1 2\n2 3 7 50\n2 7 7 100\n2 1 5 0\n",
+          "note": "odd length, right end"
+        },
+        {
+          "input": "5 2 1000\n400 400 -1000000000 7 7\n2 1 5 1000\n2 1 2 900\n",
+          "note": "a huge sale in the middle wipes the past"
+        },
+        {
+          "input": "8 2 1000000000\n1000000000 1000000000 1000000000 1000000000 1000000000 -5 0 0\n2 1 8 0\n2 1 4 3\n",
+          "note": "block sums pass 32 bits"
+        },
+        {
+          "input": "9 3 10\n2 2 2 2 2 2 2 2 -7\n2 1 9 0\n2 9 9 4\n2 2 8 0\n",
+          "note": "nine orders, one leaf past a power of two"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4 1000000000\n1000000000 0 0 0\n2 1 1 0\n2 1 2 0\n2 1 3 0\n2 1 4 0\n",
+          "note": "many answers equal to the limit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "tiny",
+          5
+        ],
+        [
+          2,
+          2,
+          "swing",
+          8
+        ],
+        [
+          3,
+          3,
+          "small",
+          10
+        ],
+        [
+          4,
+          4,
+          "wide",
+          12
+        ],
+        [
+          5,
+          5,
+          "overflow",
+          15
+        ],
+        [
+          6,
+          6,
+          "drain",
+          5
+        ],
+        [
+          7,
+          7,
+          "tiny",
+          8
+        ],
+        [
+          8,
+          8,
+          "swing",
+          10
+        ],
+        [
+          9,
+          9,
+          "small",
+          12
+        ],
+        [
+          10,
+          10,
+          "wide",
+          15
+        ],
+        [
+          11,
+          12,
+          "overflow",
+          5
+        ],
+        [
+          12,
+          16,
+          "drain",
+          8
+        ],
+        [
+          13,
+          17,
+          "tiny",
+          10
+        ],
+        [
+          14,
+          20,
+          "swing",
+          12
+        ],
+        [
+          15,
+          25,
+          "small",
+          15
+        ],
+        [
+          16,
+          31,
+          "wide",
+          5
+        ],
+        [
+          17,
+          33,
+          "overflow",
+          8
+        ],
+        [
+          18,
+          40,
+          "drain",
+          10
+        ],
+        [
+          19,
+          50,
+          "tiny",
+          12
+        ],
+        [
+          20,
+          64,
+          "swing",
+          15
+        ],
+        [
+          21,
+          65,
+          "small",
+          5
+        ],
+        [
+          22,
+          30,
+          "wide",
+          8
+        ],
+        [
+          23,
+          11,
+          "overflow",
+          10
+        ],
+        [
+          24,
+          13,
+          "drain",
+          12
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          "wide",
+          20000
+        ],
+        [
+          102,
+          30000,
+          "slow",
+          20000
+        ],
+        [
+          103,
+          30000,
+          "overflow",
+          20000
+        ],
+        [
+          104,
+          30000,
+          "small",
+          20000
+        ],
+        [
+          105,
+          30000,
+          "drain",
+          20000
+        ],
+        [
+          106,
+          30000,
+          "swing",
+          20000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          "slow",
+          20000
+        ],
+        [
+          202,
+          30000,
+          "slow",
+          20000
+        ],
+        [
+          203,
+          30000,
+          "overflow",
+          20000
+        ],
+        [
+          204,
+          29999,
+          "wide",
+          20000
+        ],
+        [
+          205,
+          16385,
+          "swing",
+          20000
+        ],
+        [
+          206,
+          30000,
+          "tiny",
+          20000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One order turns a holding `h` into `min(L, max(0, h + v))`. What do two orders in a row do to `h`?",
+    "Any run of orders acts as `h -> min(high, max(low, h + add))`, so three numbers describe a whole block.",
+    "Store these three numbers in a segment tree; join a left block and a right block by pushing the left `low` and `high` through the right block."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For every replay, run the orders from l to r one by one on the holding."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log n)",
+      "space": "O(n)",
+      "summary": "Every block of orders is a map h -> min(high, max(low, h + add)), and two such maps join into one, so a segment tree answers each replay with O(log n) blocks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "share-limit-ledger-replay-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The tree is built from the bottom: each block stores its total change and its result for an empty and for a full start.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "node",
+          "add",
+          "low",
+          "high"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Block {node} joins its two halves: add {add[node]}, low {low[node]}, high {high[node]}.",
+            "focus": {
+              "layer": "add",
+              "at": "node"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the replays use only a few stored blocks each."
+        },
+        "view": [
+          {
+            "id": "add",
+            "layer": "array",
+            "label": "total change of each block (tree node)",
+            "value": "add"
+          },
+          {
+            "id": "low",
+            "layer": "array",
+            "label": "result of the block for an empty start",
+            "value": "low"
+          },
+          {
+            "id": "high",
+            "layer": "array",
+            "label": "result of the block for a full start",
+            "value": "high"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "node"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Each order does h -> min(L, max(0, h+v)). How do you answer range replays with corrections?",
+    "back": "A block is h -> min(high, max(low, h+add)). Blocks compose: add sums, low and high pass through the right block. Segment tree, O(log n)."
+  },
+  "related": [
+    "circular-track-sums",
+    "ambulance-through-timed-gates",
+    "fair-removal-count",
+    "app-exact-taps-least-battery"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Holding limit wale share ledger ka replay",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `q` aur `L` hain. Doosri line me `n` orders hain. Agli `q` lines me har ek ek request hai: `1 i v` ya `2 l r x`.",
+      "output_format": "Har type 2 request ke liye final holding apni alag line me print karo.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 20000`\n- `1 ≤ L ≤ 10^9`\n- `-10^9 ≤ v ≤ 10^9`\n- `1 ≤ i ≤ n`, `1 ≤ l ≤ r ≤ n`\n- `0 ≤ x ≤ L`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi type 2 request nahi hai, to kuch print mat karo."
+      },
+      "hints": [
+        "Ek order holding `h` ko `min(L, max(0, h + v))` banata hai. Lagataar do orders `h` ke saath kya karte hain?",
+        "Orders ka koi bhi run `h -> min(high, max(low, h + add))` jaisa chalta hai, yaani teen numbers poora block bata dete hain.",
+        "Ye teen numbers segment tree me rakho; left aur right block ko jodne ke liye left ke `low` aur `high` ko right block me se guzaaro."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har replay me l se r tak ke orders ek ek karke holding par chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Orders ka har block ek map h -> min(high, max(low, h + add)) hai, aur aise do map jud kar ek bante hain, to segment tree har replay O(log n) blocks se de deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "0 se holding 6, 0, 7, 10, 8 hoti hai. 4 se orders 2 aur 3 pehle 0 aur phir 7 dete hain. Order 2 ke -1 banne ke baad orders 1 se 3 tak 6, 5, 10 dete hain."
+            },
+            {
+              "explanation": "5 se holding 2, 5, 4 hoti hai. 1 se 3 bechne par 0 bachta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "share-limit-ledger-replay-run",
+          "alt": "Pehla sample. Tree neeche se banta hai: har block apna total change aur khaali aur full start ka result rakhta hai.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Block {node} apne do halves jodta hai: add {add[node]}, low {low[node]}, high {high[node]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har replay sirf kuch stored blocks use karta hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har order h -> min(L, max(0, h+v)) karta hai. Corrections ke saath range replay kaise doge?",
+        "back": "Block hai h -> min(high, max(low, h+add)). Blocks judte hain: add judta hai, low aur high right block se guzarte hain. Segment tree, O(log n)."
+      }
+    }
+  }
+}
