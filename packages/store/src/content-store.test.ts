@@ -123,6 +123,24 @@ describe("uploads", () => {
     expect((await store.upload(A, id))?.finishedAt).not.toBeNull();
   });
 
+  it("closes an upload whose last two items were reported in the same moment, and only one with nothing left to check", async () => {
+    const id = await store.createUpload(A, upload([item("apt-one"), item("apt-two")]), at());
+    expect(await store.settleUpload(A, id, at())).toBe(false);
+    await store.claimNext(A, 300_000, at());
+    expect(await store.settleUpload(A, id, at())).toBe(false);
+    expect((await store.upload(A, id))?.state).toBe("checking");
+    // What two workers left behind when neither saw the other's item reported (one connection here cannot race itself).
+    await sql.query(`RESET ROLE`);
+    await sql.query(`UPDATE content_upload_items SET status = 'passed', item = NULL WHERE upload_id = $1`, [id]);
+    await sql.query(`SET ROLE parikshaa_app`);
+    expect((await store.upload(A, id))?.state).toBe("checking");
+    // Another organisation's staff close nothing of it.
+    expect(await store.settleUpload(B, id, at())).toBe(false);
+    expect(await store.settleUpload(A, id, at())).toBe(true);
+    expect(await store.upload(A, id)).toMatchObject({ state: "done", finishedAt: expect.any(String) });
+    expect(await store.settleUpload(A, id, at())).toBe(false);
+  });
+
   it("hands each item to one worker at a time, and takes back one whose worker went quiet", async () => {
     await store.createUpload(A, upload([item("apt-one"), item("apt-two")]), at());
     const first = await store.claimNext(A, 300_000, at());
