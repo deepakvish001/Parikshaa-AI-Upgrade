@@ -55,7 +55,10 @@ export function curriculumOrder(doc) {
 export function renderCurricula() {
   const curricula = {};
   for (const name of readdirSync(CURRICULUM_DIR).filter((f) => f.endsWith(".json")).sort()) {
-    const order = curriculumOrder(JSON.parse(readFileSync(join(CURRICULUM_DIR, name), "utf8")));
+    const doc = JSON.parse(readFileSync(join(CURRICULUM_DIR, name), "utf8"));
+    // checkpoints.json beside them is the stages' timed tests, not a curriculum.
+    if (doc.levels === undefined) continue;
+    const order = curriculumOrder(doc);
     curricula[order.id] = order;
   }
   return [

@@ -149,11 +149,13 @@ describe("a reserved problem outside an attempt", () => {
         ["PUT", "/reaction", { value: 1 }],
       ] as const)
         await refused(404, "not_found", method, `${S}/problems/${slug}${path}`, token["Asha"]!, body);
-    for (const url of [`${S}/problems`, `${S}/tracks`, `${S}/tracks/dsa-cp`, `${S}/potd`, `${S}/progress`, `${S}/search?q=kept+back`, `${S}/search?q=reserved`, `${S}/problems/loop-1`, `${S}/home`, `${S}/learn-catalog`, `/sitemap.xml`]) {
-      const res = await call("GET", url, url.startsWith("/sitemap") ? null : token["Asha"]!);
-      expect(res.statusCode, url).not.toBe(500);
+    for (const url of [`${S}/problems`, `${S}/tracks`, `${S}/tracks/dsa-cp`, `${S}/potd`, `${S}/progress`, `${S}/search?q=kept+back`, `${S}/search?q=reserved`, `${S}/problems/loop-1`, `${S}/home`, `${S}/catalog`, `${S}/companies`]) {
+      const res = await call("GET", url, token["Asha"]!);
+      expect(res.statusCode, url).toBe(200);
       for (const word of SECRET_WORDS) expect(res.payload, url).not.toContain(word);
     }
+    const sitemap = await lanes.public.sitemap((await practice.siteOf(org))!);
+    for (const word of SECRET_WORDS) expect(sitemap).not.toContain(word);
     expect((await ok("GET", `${S}/problems`, null)).problems).toHaveLength(6);
     expect((await ok("GET", `${S}/progress`, token["Asha"]!)).available.total).toBe(6);
     // Row-level security says the same of the row itself.

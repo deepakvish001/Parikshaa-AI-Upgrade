@@ -382,7 +382,10 @@ Learn's lock uses the site's Plus setting until P38).
   problem or MCQ slugs: `sets[0]` is the first try and each later set a retake, so a slug is in one set only. Every
   slug is a problem or MCQ of this bundle or one uploaded to the site already: the upload refuses the bundle
   otherwise; the offline validator, which cannot see the site, warns. A checkpoint's questions are `reserved: true`
-  (§4, §6). Kept with the manifest until checkpoints and timed attempts exist (P44, P45).
+  (§4, §6). Publishing writes each test to the site (`prep_checkpoints`) once its track and every problem of its sets
+  are live and reserved, over the one with its `id` (a second import changes only what changed); one that lacks any is
+  left out whole, with a warning in the publish answer and the import's report. A test dropped from a manifest stays on
+  the site. Learners take it as a stage test (§12).
 
 One bundle should hold one batch of one type (20–50 items): small enough to review in a sitting, large enough to be
 worth an upload. The DSA + CP curriculum is the exception: one bundle per stage, lessons and problems together
@@ -413,7 +416,7 @@ input/output harness in the starter). PROBLEM-STANDARD package v2 in JSON.
 | `visuals` | `dry-run` frames, arrays, grids | Each with `alt`; at least one `dry-run`, and the editorial shows one with `[[visual:<id>]]`. The traced dry run (`data.schema: "parikshaa.visual/trace@1"`, the references marked with `# viz:` / `// viz:`) is specified with its gate in P04 |
 | `revision_card`, `related` | Card text; 2+ of our own slugs | Never another site's link |
 | `expected_from` (v1.1) | `python` (default) or `cpp` | `cpp` for an L3/L4 problem whose Python reference cannot finish the large tests in time. The Python reference stays required. Accepted and kept, not used yet: until the time-limit slice (P35g) the Python reference makes every expected output, and the report says so |
-| `reserved` (v1.1) | `true` keeps the problem out of practice lists, for a checkpoint's sets (§3) | Publishing refuses a reserved item until the reserved pool exists (P44) |
+| `reserved` (v1.1) | `true` keeps the problem out of practice lists, for a checkpoint's sets (§3) | Published hidden (P44): learners meet it in a stage test alone. No `placement`; its `related` slugs send a learner who fails it back to their chapters |
 | `glossary` (v1.1) | `[{term, meaning}]`, at most 30 | Words a learner may not know yet, the meaning in the item's language (term 1–60 characters, meaning 3–400), each term once; for the statement's glossary toggle (P46); kept with the item until then |
 | `media`, `translations` (v1.1) | Pictures (§2i), the other language (§2h) | |
 | `check` (v1.2) | `{stem, options, correct, explanation}`: exactly 4 distinct options, `correct` 0–3 | "Now your turn": predict the output. Shown without its answer; the answer and explanation after the learner picks; never during a contest |
@@ -533,7 +536,7 @@ Aptitude (quant, logical, verbal), CS quizzes (CN, OS, DBMS, OOP, LLD), language
 | `time_target_sec` | What a prepared learner needs |
 | `images` | `{file \| media, alt}`, at most 4: the figures under the stem (§2i). Any `images` entry fails gate 2 until the upload stores pictures (P18) |
 | `media` (v1.1) | Pictures in the stem, the options or the explanation, named by `[[img:<key>]]` (§2i) |
-| `reserved` (v1.1) | `true` keeps the question out of practice lists, for a checkpoint's sets; publishing refuses it until P44 |
+| `reserved` (v1.1) | `true` keeps the question out of practice lists, for a checkpoint's sets: published hidden, for a stage test alone (P44) |
 | `glossary`, `translations` (v1.1) | As DSA (§4); the other language (§2h) |
 
 The explanation opens after a right answer or three wrong ones (Faisle, K2-8).
@@ -763,10 +766,14 @@ message; the rest of the selection publishes.
 
 | Code | When | Until |
 |---|---|---|
-| `needs_platform` | The item is `reserved: true` | P44 (the reserved pool) |
+| `needs_platform` | The item has a part Learn cannot show yet: none today (every switch of `V11_PUBLISH_READY` is on) | — |
 | `premium_unsupported` | A `tier: premium` DSA, SQL or MCQ item: "premium problems are not locked yet: publish it as public, or wait for the problem lock (P40)" | P40 |
 | `premium_unsupported` | A `tier: premium` lesson with quiz questions or hands-on tasks (every lesson has a quiz): they would be published as practice problems any learner can open | P40 |
 | `placement_tier` | A premium lesson inside its track's free modules, or a public lesson after them. **Off today** (`PLACEMENT_TIER_ENFORCED`): `free_modules` is per stage bundle, so nothing is refused for placement | P38 (one `free_modules` for the whole track) |
+
+**Reserved items publish hidden** (P44, migration 0116): the row is `reserved` and never `published`, which a check in the
+database holds, so it is in no list, search, count, sitemap, contest, track, quiz or problem of the day; staff see it
+marked "Reserved" and cannot show it (409 `reserved`). A new version without the flag is an ordinary problem again.
 
 Translations, dry runs and pictures **publish** (launch preview, owner 30 Nov 2026: `V11_PUBLISH_READY.translations` and
 `traceVisuals`; pictures since lane 3A, 8 Dec 2026: `media`). A dry run Learn can draw (a traced one whose built doc
@@ -795,7 +802,7 @@ an item whose picture was taken down (M2b) or left the library since its check, 
 | Glossary toggle | `glossary` | Kept with the item; the statement's "Shabdkosh" toggle comes with P46 |
 | Java starter fold | `// fold:start In` … `// fold:end` in a Java starter | Plain comments; the editor folds them from P46 |
 | Stages on Learn | manifest `tracks[].stages` | Kept with the upload's manifest; Learn takes its stages from the curriculum map until P38 |
-| Reserved pool, checkpoints, timed attempts | `reserved`, manifest `tracks[].checkpoints` | Checkpoints kept with the manifest; reserved items refused at publish until P44; timed attempts P45 |
+| Reserved pool, checkpoints, timed attempts | `reserved`, manifest `tracks[].checkpoints` | On the site since P44 and P45: `practice_problems.reserved`, `prep_checkpoints`; learners' attempts under `/practice/<site>/stage-tests`, on the server's clock (`learn-stage-tests.ts`; the switch Stage tests in Learn settings, on by default) |
 | Revision card text | `revision_card` | Keep; cards today come from wrong answers |
 | Related links | `related` | Resolve to links at publish; missing slugs are a warning |
 | Variants | `variants` | Materialise one copy per set; assign per learner (section 10) |

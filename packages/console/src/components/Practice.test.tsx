@@ -166,6 +166,18 @@ describe("the practice panel", () => {
     expect(await screen.findByText("Hidden")).toBeInTheDocument();
   });
 
+  it("marks a stage test's problem Reserved, and does not offer to show it", async () => {
+    const client = stub();
+    client.practiceProblems = vi.fn(async () => [problem("p1", "Stable sort"), problem("p9", "Kept back", { published: false, reserved: true })]);
+    show(client);
+    await userEvent.click(screen.getByRole("tab", { name: "Problems" }));
+    expect(await screen.findByText("Reserved")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Edit Kept back" }));
+    const shown = within(screen.getByRole("form", { name: "Edit Kept back" })).getByRole("checkbox");
+    expect(shown).toBeDisabled();
+    expect(shown).toHaveAccessibleDescription(/Reserved for a stage test/);
+  });
+
   it("gives a problem a first hint, which the tutor hands out free", async () => {
     const client = stub();
     show(client);
