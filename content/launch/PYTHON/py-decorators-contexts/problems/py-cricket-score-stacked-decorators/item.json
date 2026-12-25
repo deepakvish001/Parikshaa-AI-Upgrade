@@ -1,0 +1,497 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-cricket-score-stacked-decorators",
+  "version": 1,
+  "title": "Powerplay and penalty",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "decorators",
+      "closures"
+    ],
+    "patterns": [
+      "stacked-decorators",
+      "call-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of stacking decorators whose order changes the result.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds a word of the letters `P` and `F` and the runs of the over.",
+  "output_format": "For every over one line with the log entries joined by `, `. Then the line `total T`, the sum of the values returned.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- the word has `1` to `8` letters\n- `0 ≤ runs ≤ 36`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "runs",
+      "type": "int",
+      "min": 0,
+      "max": 36
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one over and every word has at least one letter."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-negative.py"
+      },
+      "expect": "WA",
+      "why": "The penalty is not stopped at zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-scores-kept.py"
+      },
+      "expect": "WA",
+      "why": "A score below five is left as it is instead of becoming zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-five-not-taken.py"
+      },
+      "expect": "WA",
+      "why": "A score of exactly five is not reduced, because the test is strictly greater."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-changes-the-input.py"
+      },
+      "expect": "WA",
+      "why": "The runs are changed before the call, so the rules apply in the opposite order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nPF 12\nFP 12\n",
+          "expected": "in P, in F, bat 12, out F 7, out P 14\nin F, in P, bat 12, out P 24, out F 19\ntotal 33\n",
+          "explanation": "With `P` on top the penalty acts first, `12 - 5 = 7`, then doubled to `14`. The other order gives `24 - 5 = 19`."
+        },
+        {
+          "input": "1\nP 9\n",
+          "expected": "in P, bat 9, out P 18\ntotal 18\n",
+          "explanation": "One decorator only: enter it, bat `9`, and leave with `18`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nF 0\n",
+          "note": "one penalty on zero"
+        },
+        {
+          "input": "1\nP 0\n",
+          "note": "one powerplay on zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nPPPPPPPP 36\nFFFFFFFF 36\n",
+          "note": "longest word, most runs"
+        },
+        {
+          "input": "4\nF 4\nF 5\nF 6\nF 1\n",
+          "note": "around five"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nPF 3\nFP 3\n",
+          "note": "clamp before doubling"
+        },
+        {
+          "input": "2\nPP 7\nFF 7\n",
+          "note": "same rule twice"
+        },
+        {
+          "input": "2\nFF 10\nFFF 10\n",
+          "note": "score reaches exactly zero"
+        },
+        {
+          "input": "2\nPFPFPFPF 6\nFPFPFPFP 6\n",
+          "note": "alternating rules"
+        },
+        {
+          "input": "2\nPFPF 0\nFPFP 0\n",
+          "note": "zero stays zero"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nF 1\nFF 9\nF 5\n",
+          "note": "total is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          4,
+          "small"
+        ],
+        [
+          3,
+          4,
+          3,
+          "five"
+        ],
+        [
+          4,
+          3,
+          5,
+          "allF"
+        ],
+        [
+          5,
+          3,
+          4,
+          "allP"
+        ],
+        [
+          6,
+          5,
+          4,
+          "zero"
+        ],
+        [
+          7,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          8,
+          6,
+          5,
+          "small"
+        ],
+        [
+          9,
+          6,
+          4,
+          "five"
+        ],
+        [
+          10,
+          4,
+          6,
+          "full"
+        ],
+        [
+          11,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          8,
+          4,
+          "allF"
+        ],
+        [
+          13,
+          7,
+          5,
+          "small"
+        ],
+        [
+          14,
+          5,
+          8,
+          "full"
+        ],
+        [
+          15,
+          10,
+          2,
+          "five"
+        ],
+        [
+          16,
+          1,
+          1,
+          "mix"
+        ],
+        [
+          17,
+          10,
+          6,
+          "mix"
+        ],
+        [
+          18,
+          12,
+          4,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          8,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          8,
+          "full"
+        ],
+        [
+          23,
+          2000,
+          6,
+          "small"
+        ],
+        [
+          24,
+          1500,
+          8,
+          "five"
+        ],
+        [
+          25,
+          2000,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          8,
+          "allP"
+        ],
+        [
+          32,
+          2000,
+          8,
+          "allF"
+        ],
+        [
+          33,
+          1000,
+          8,
+          "small"
+        ],
+        [
+          34,
+          1000,
+          8,
+          "five"
+        ],
+        [
+          35,
+          500,
+          8,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each decorator returns a wrapper that does something before and something after calling `fn`.",
+    "The top decorator is the outermost wrapper: it is entered first and left last.",
+    "Store the result of `fn(runs)`, change that stored value, log it and return it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * L)",
+      "space": "O(L)",
+      "summary": "Write the entry lines from left to right, then apply the changes by hand from right to left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * L)",
+      "space": "O(L)",
+      "summary": "Each wrapper logs, calls the inner function, changes its result and logs again; stacking does the rest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In what order do stacked decorators act?",
+    "back": "The top `@` wraps everything below it: it is entered first and finishes last, so its change to the result is applied last."
+  },
+  "related": [
+    "py-functions-arguments",
+    "py-recursion-and-functional"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Powerplay aur penalty",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein `P` aur `F` letters ka ek word aur over ke runs hain.",
+      "output_format": "Har over ke liye ek line jisme log entries `, ` se judi hain. Phir line `total T`, lautayi gayi values ka jod.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- the word has `1` to `8` letters\n- `0 ≤ runs ≤ 36`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek over hamesha hota hai aur har word mein kam se kam ek letter hai."
+      },
+      "hints": [
+        "Har decorator ek wrapper lautata hai jo `fn` call se pehle aur baad mein kuch karta hai.",
+        "Sabse upar wala decorator sabse bahar ka wrapper hai: usme pehle ghusa jaata hai aur aakhir mein nikla jaata hai.",
+        "`fn(runs)` ka result rakho, usi ko badlo, log karo aur return karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Entry lines left se right likho, phir badlav haath se right se left lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har wrapper log karta hai, andar wala function call karta hai, result badal kar phir log karta hai; baaki stacking karti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`P` upar ho to penalty pehle lagti hai, `12 - 5 = 7`, phir double `14`. Ulta order `24 - 5 = 19` deta hai."
+            },
+            {
+              "explanation": "Sirf ek decorator: andar jao, `9` bat karo, aur `18` lekar niklo."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Stack kiye decorators kis order mein chalte hain?",
+        "back": "Sabse upar wala `@` neeche sab ko wrap karta hai: pehle andar jaata hai, aakhir mein khatam hota hai, isliye result par uska badlav aakhir mein lagta hai."
+      }
+    }
+  }
+}

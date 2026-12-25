@@ -1,0 +1,495 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-railway-platform-context-manager",
+  "version": 1,
+  "title": "Hold the platform",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "context-managers",
+      "generators",
+      "exceptions"
+    ],
+    "patterns": [
+      "contextlib-contextmanager",
+      "try-finally"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a generator context manager that releases a resource.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds `n` words: the train on each platform in the morning, or `-` for a free one. Each of the next `q` lines is a request: `k`, then `k` pairs `p train`, then `ok` or `fail`. The blocks are entered in the order of the pairs.",
+  "output_format": "For every request one line: the log entries joined by `, `, then ` | ` and the `n` platforms after the request, `-` for a free one.",
+  "constraints": "- `1 ≤ n ≤ 8`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 8`\n- `1 ≤ p ≤ n`\n- a train name has `1` to `6` capital letters or digits",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every request logs at least its last word; a request refused at its first block logs only `refused`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-finally.py"
+      },
+      "expect": "WA",
+      "why": "The lines after yield are skipped when the block raises, so the platform stays taken."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-swallows-the-failure.py"
+      },
+      "expect": "WA",
+      "why": "The generator catches the exception and does not raise it again, so a failed request is logged as done."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refusal-frees-the-platform.py"
+      },
+      "expect": "WA",
+      "why": "The test sits inside the try, so refusing a train frees the platform of the train already there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2\n- -\n2 1 A1 2 B2 ok\n1 1 C3 fail\n",
+          "expected": "in 1 A1, busy 1, in 2 B2, busy 2, out 2 B2, out 1 A1, done | - -\nin 1 C3, busy 1, out 1 C3, failed | - -\n",
+          "explanation": "The inner block ends first. In the second request the work fails, yet the platform is freed before `failed`."
+        },
+        {
+          "input": "2 1\n- M7\n2 1 A1 2 B2 ok\n",
+          "expected": "in 1 A1, busy 2, out 1 A1, refused | - M7\n",
+          "explanation": "Platform `2` is taken since morning, so the second block is refused; the first is still closed properly and `M7` stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n-\n1 1 A ok\n",
+          "note": "one platform, one train"
+        },
+        {
+          "input": "1 1\nM1\n1 1 A fail\n",
+          "note": "one platform already taken"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 1\n- - - - - - - -\n8 1 A 2 B 3 C 4 D 5 E 6 F 7 G 8 H fail\n",
+          "note": "eight blocks deep on eight platforms"
+        },
+        {
+          "input": "8 1\n- - - - - - - -\n8 8 A 8 B 8 C 8 D 8 E 8 F 8 G 8 H ok\n",
+          "note": "same platform eight times"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\nM1 -\n1 1 A ok\n1 1 B fail\n2 2 C 1 D ok\n",
+          "note": "refused train must not free the other one"
+        },
+        {
+          "input": "1 3\n-\n1 1 A fail\n1 1 B ok\n1 1 C fail\n",
+          "note": "platform is reused after a failure"
+        },
+        {
+          "input": "2 2\n- -\n2 1 A 1 B ok\n2 1 C 2 D ok\n",
+          "note": "nested request on one platform"
+        },
+        {
+          "input": "3 2\n- - -\n3 3 A 2 B 1 C fail\n3 1 D 2 E 3 F ok\n",
+          "note": "failure deep inside"
+        },
+        {
+          "input": "4 2\nM1 - M3 -\n2 2 A 4 B ok\n1 2 C fail\n",
+          "note": "morning trains are counted as busy"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\nM1 M2 M3\n1 1 A ok\n1 2 B fail\n3 3 C 2 D 1 E ok\n",
+          "note": "every request refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "free"
+        ],
+        [
+          2,
+          2,
+          4,
+          "free"
+        ],
+        [
+          3,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          5,
+          3,
+          4,
+          "crowd"
+        ],
+        [
+          6,
+          2,
+          3,
+          "full"
+        ],
+        [
+          7,
+          3,
+          6,
+          "fail"
+        ],
+        [
+          8,
+          4,
+          6,
+          "fail"
+        ],
+        [
+          9,
+          4,
+          4,
+          "deep"
+        ],
+        [
+          10,
+          5,
+          5,
+          "deep"
+        ],
+        [
+          11,
+          1,
+          6,
+          "same"
+        ],
+        [
+          12,
+          3,
+          6,
+          "same"
+        ],
+        [
+          13,
+          6,
+          8,
+          "mix"
+        ],
+        [
+          14,
+          8,
+          8,
+          "free"
+        ],
+        [
+          15,
+          8,
+          6,
+          "crowd"
+        ],
+        [
+          16,
+          1,
+          1,
+          "mix"
+        ],
+        [
+          17,
+          5,
+          10,
+          "fail"
+        ],
+        [
+          18,
+          7,
+          8,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          8,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          8,
+          2000,
+          "free"
+        ],
+        [
+          23,
+          8,
+          2000,
+          "crowd"
+        ],
+        [
+          24,
+          3,
+          2000,
+          "fail"
+        ],
+        [
+          25,
+          8,
+          1500,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          8,
+          2000,
+          "fail"
+        ],
+        [
+          32,
+          8,
+          2000,
+          "same"
+        ],
+        [
+          33,
+          8,
+          1800,
+          "deep"
+        ],
+        [
+          34,
+          8,
+          2000,
+          "full"
+        ],
+        [
+          35,
+          2,
+          2000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Code before `yield` runs when the block starts, code after it when the block ends.",
+    "An exception in the block is raised again at the `yield` line, so later lines run only with `try` and `finally`.",
+    "Test whether the platform is free before the `try`, so that a refusal frees nothing."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n * k)",
+      "space": "O(n + k)",
+      "summary": "Keep a list of the platforms taken by this request and free them by hand when the request stops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n * k)",
+      "space": "O(n + k)",
+      "summary": "Refuse before changing anything, then yield inside try and release the platform in finally."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you write a context manager with a generator so cleanup always runs?",
+    "back": "Mark it `@contextmanager`, set up, then `try: yield value` and `finally:` clean up. Without `try`, an exception skips the cleanup."
+  },
+  "related": [
+    "py-iterators-generators",
+    "py-classes-basics"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Platform roke rakho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein `n` words hain: subah har platform par khadi train, ya khaali ke liye `-`. Agli `q` lines mein har ek request hai: `k`, phir `k` jode `p train`, phir `ok` ya `fail`. Blocks jodon ke order mein khulte hain.",
+      "output_format": "Har request ke liye ek line: log entries `, ` se judi, phir ` | ` aur request ke baad ke `n` platforms, khaali ke liye `-`.",
+      "constraints": "- `1 ≤ n ≤ 8`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 8`\n- `1 ≤ p ≤ n`\n- a train name has `1` to `6` capital letters or digits",
+      "statement_rules": {
+        "output_when_empty": "Har request kam se kam apna aakhri word log karti hai; pehle hi block par mana hui request sirf `refused` log karti hai."
+      },
+      "hints": [
+        "`yield` se pehle ka code block shuru hone par chalta hai, uske baad ka block khatam hone par.",
+        "Block ki exception `yield` wali line par phir uthti hai, isliye baad ki lines sirf `try` aur `finally` se chalti hain.",
+        "Platform khaali hai ya nahi ye `try` se pehle jaancho, taaki mana karne par kuch khaali na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Is request ne jo platforms liye unki list rakho aur request rukne par unhe haath se khaali karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kuch badalne se pehle mana karo, phir try ke andar yield karo aur finally mein platform chhodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Andar wala block pehle khatam hota hai. Doosri request mein kaam fail hota hai, phir bhi `failed` se pehle platform khaali ho jaata hai."
+            },
+            {
+              "explanation": "Platform `2` subah se bhara hai, isliye doosra block mana hota hai; pehla phir bhi sahi se band hota hai aur `M7` wahin rehti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Generator se aisa context manager kaise likhein ki cleanup hamesha chale?",
+        "back": "`@contextmanager` lagao, setup karo, phir `try: yield value` aur `finally:` mein cleanup. `try` ke bina exception cleanup chhod deti hai."
+      }
+    }
+  }
+}

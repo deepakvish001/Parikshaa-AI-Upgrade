@@ -1,0 +1,482 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-bus-fare-answers-remembered",
+  "version": 1,
+  "title": "The fare desk that remembers answers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "decorators",
+      "caching"
+    ],
+    "patterns": [
+      "memoization",
+      "closures"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a caching decorator, checked by counting how often the real function runs.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow: `W n` asks `ways(n)`, `F a b` asks `fare(a, b)`, and `B n` asks `bay(n)`.",
+  "output_format": "For every question print the answer (or `closed` if it raised), then the number of real runs so far of `ways`, `fare` and `bay`, all on one line.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ n ≤ 300`\n- `0 ≤ a, b ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question, so there is always output."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tests-the-stored-value.py"
+      },
+      "expect": "WA",
+      "why": "A stored `0` looks false, so the function runs again for it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-cache-for-all.py"
+      },
+      "expect": "WA",
+      "why": "All functions share one dictionary, so `bay(n)` can get the answer of `ways(n)`."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-argument-order.py"
+      },
+      "expect": "WA",
+      "why": "The key is sorted, so `fare(a, b)` and `fare(b, a)` are taken as the same question."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nW 3\nW 3\nF 2 5\n",
+          "expected": "3 4 0 0\n3 4 0 0\n23 4 1 0\n",
+          "explanation": "`ways(3)` needs `ways` for 3, 2, 1 and 0, which is four runs. Asking again adds none. `fare(2, 5)` is 7 * 3 + 2."
+        },
+        {
+          "input": "4\nB 3\nB 3\nF 5 2\nF 2 5\n",
+          "expected": "closed 0 0 1\nclosed 0 0 2\n26 0 1 2\n23 0 2 2\n",
+          "explanation": "A closed bay raises, so nothing is stored and it runs again. The two fares have different arguments and different answers."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nW 0\n",
+          "note": "smallest way"
+        },
+        {
+          "input": "1\nF 0 0\n",
+          "note": "same stop to same stop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nW 300\nW 150\nW 300\n",
+          "note": "largest n, then a smaller one"
+        },
+        {
+          "input": "3\nF 100 0\nF 0 100\nF 100 100\n",
+          "note": "largest stops, both ways"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nF 9 9\nF 9 9\nF 9 9\n",
+          "note": "a zero answer asked three times"
+        },
+        {
+          "input": "3\nB 0\nB 0\nB 5\n",
+          "note": "zero from bay"
+        },
+        {
+          "input": "4\nW 4\nB 4\nW 4\nB 4\n",
+          "note": "same number for ways and bay"
+        },
+        {
+          "input": "4\nB 10\nB 10\nB 4\nB 4\n",
+          "note": "closed bay again and again"
+        },
+        {
+          "input": "3\nW 14\nW 14\nW 13\n",
+          "note": "a zero from ways"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nW 1\nW 1\nW 1\n",
+          "note": "every line the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "small"
+        ],
+        [
+          2,
+          4,
+          "small"
+        ],
+        [
+          3,
+          5,
+          "swap"
+        ],
+        [
+          4,
+          6,
+          "swap"
+        ],
+        [
+          5,
+          5,
+          "zero"
+        ],
+        [
+          6,
+          6,
+          "zero"
+        ],
+        [
+          7,
+          4,
+          "closed"
+        ],
+        [
+          8,
+          5,
+          "closed"
+        ],
+        [
+          9,
+          6,
+          "ways"
+        ],
+        [
+          10,
+          6,
+          "fare"
+        ],
+        [
+          11,
+          8,
+          "small"
+        ],
+        [
+          12,
+          8,
+          "swap"
+        ],
+        [
+          13,
+          9,
+          "zero"
+        ],
+        [
+          14,
+          10,
+          "small"
+        ],
+        [
+          15,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          7,
+          "mix"
+        ],
+        [
+          17,
+          9,
+          "closed"
+        ],
+        [
+          18,
+          8,
+          "zero"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "ways"
+        ],
+        [
+          23,
+          2000,
+          "fare"
+        ],
+        [
+          24,
+          1999,
+          "small"
+        ],
+        [
+          25,
+          1998,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "zero"
+        ],
+        [
+          32,
+          2000,
+          "swap"
+        ],
+        [
+          33,
+          2000,
+          "closed"
+        ],
+        [
+          34,
+          2000,
+          "ways"
+        ],
+        [
+          35,
+          2000,
+          "small"
+        ],
+        [
+          36,
+          1999,
+          "zero"
+        ],
+        [
+          37,
+          1999,
+          "swap"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Remember answers in something made once for each decorated function.",
+    "A dictionary inside `memo`, with the whole `args` tuple as the key, does it.",
+    "Test `if args not in cache`, not the stored value; store only after `fn` has returned."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n + q)",
+      "summary": "Keep a set of the questions already answered for each function and work out the runs by hand, filling `ways` from small to large."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q + n)",
+      "space": "O(q + n)",
+      "summary": "Each wrapper keeps its own dictionary from the argument tuple to the value, and fills it only after a successful run."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must a caching decorator use as the key, and when does it store?",
+    "back": "The whole tuple of arguments, in a dictionary of its own; it stores only after the function returns, and checks `key in cache`, not the value."
+  },
+  "related": [
+    "py-mess-counter-counts-every-call",
+    "py-bus-log-keeps-function-name"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fare desk jo jawab yaad rakhti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain: `W n` `ways(n)` poochta hai, `F a b` `fare(a, b)`, aur `B n` `bay(n)`.",
+      "output_format": "Har sawaal ke liye jawab print karo (raise hua to `closed`), phir ab tak `ways`, `fare` aur `bay` ke asli runs ki ginti, sab ek line mein.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ n ≤ 300`\n- `0 ≤ a, b ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hamesha hota hai, isliye output hamesha hota hai."
+      },
+      "hints": [
+        "Jawab aisi jagah rakho jo har decorated function ke liye ek baar bane.",
+        "`memo` ke andar ek dictionary, jisme poora `args` tuple key ho, kaafi hai.",
+        "Stored value nahi, `if args not in cache` check karo; `fn` ke return karne ke baad hi store karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har function ke liye answer ho chuke sawaalon ka set rakho aur runs haath se gino, `ways` ko chhote se bade tak bharo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har wrapper apni dictionary rakhta hai, argument tuple se value tak, aur successful run ke baad hi bharta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`ways(3)` ko 3, 2, 1 aur 0 ke liye `ways` chahiye, yaani chaar runs. Dobara poochne par koi naya run nahi. `fare(2, 5)` 7 * 3 + 2 hai."
+            },
+            {
+              "explanation": "Band bay raise karta hai, to kuch store nahi hota aur wo phir chalta hai. Dono fare ke arguments alag hain aur jawab bhi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Caching decorator key kya rakhe, aur store kab kare?",
+        "back": "Arguments ka poora tuple, apni alag dictionary mein; function ke return karne ke baad hi store kare, aur value nahi, `key in cache` check kare."
+      }
+    }
+  }
+}
