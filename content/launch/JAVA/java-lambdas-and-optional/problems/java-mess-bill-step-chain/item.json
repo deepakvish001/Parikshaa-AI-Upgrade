@@ -1,0 +1,425 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-mess-bill-step-chain",
+  "version": 1,
+  "title": "The mess bill step chain",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "lambda-expressions",
+      "functional-interfaces"
+    ],
+    "patterns": [
+      "function-composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of composing functions in two different orders.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Lambdas and streams",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow, each one of: `push kind x`, `pop`, or `bill v`. `pop` on an empty list does nothing.",
+  "output_format": "For every `bill v` print two numbers on one line: the result of the first to last function, then of the last to first function. After all lines print `steps k`, the number of steps left.",
+  "constraints": "- `1 ≤ q ≤ 500`\n- `0 ≤ x ≤ 1000`\n- `0 ≤ v ≤ 100000`\n- at most `100` steps are in the list at any time",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no `bill` line only `steps k` is printed."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-same-order-twice.java"
+      },
+      "expect": "WA",
+      "why": "Builds the second chain with andThen too, so both columns run first to last."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-off-goes-negative.java"
+      },
+      "expect": "WA",
+      "why": "Forgets that the bill never drops below zero after a discount."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-empty-means-zero.java"
+      },
+      "expect": "WA",
+      "why": "Returns a function that gives zero when there are no steps, not the bill itself."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\npush add 10\npush add 5\nbill 100\n",
+          "expected": "115 115\nsteps 2\n",
+          "explanation": "Two additions give the same total in both orders: `100 + 10 + 5`."
+        },
+        {
+          "input": "4\npush add 50\npush half 0\nbill 100\nbill 7\n",
+          "expected": "75 100\n28 53\nsteps 2\n",
+          "explanation": "For `100`: first to last is `(100 + 50) / 2 = 75`; last to first is `100 / 2 + 50 = 100`. For `7` they give `28` and `53`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nbill 250\n",
+          "note": "a bill with no steps"
+        },
+        {
+          "input": "2\npop\nbill 0\n",
+          "note": "pop on an empty list"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\npush add 1000\npush cap 1000\nbill 100000\n",
+          "note": "largest bill and largest x"
+        },
+        {
+          "input": "4\npush off 1000\npush add 3\nbill 5\nbill 0\n",
+          "note": "discount larger than the bill"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\npush add 9\npop\nbill 9\npop\n",
+          "note": "push then pop back to nothing"
+        },
+        {
+          "input": "4\npush half 0\npush half 0\npush half 0\nbill 15\n",
+          "note": "halving an odd bill many times"
+        },
+        {
+          "input": "4\npush cap 50\npush add 20\nbill 80\nbill 10\n",
+          "note": "cap then add"
+        },
+        {
+          "input": "6\npush add 1\nbill 10\npush half 0\nbill 10\npop\nbill 10\n",
+          "note": "the chain changes between bills"
+        },
+        {
+          "input": "5\npush off 30\npush add 30\nbill 10\nbill 30\nbill 31\n",
+          "note": "off then add by turns"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\npush add 1\npush cap 2\npop\n",
+          "note": "no bill at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          9,
+          "low"
+        ],
+        [
+          3,
+          10,
+          "popping"
+        ],
+        [
+          4,
+          8,
+          "adds"
+        ],
+        [
+          5,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          12,
+          "low"
+        ],
+        [
+          7,
+          10,
+          "mix"
+        ],
+        [
+          8,
+          15,
+          "popping"
+        ],
+        [
+          9,
+          9,
+          "low"
+        ],
+        [
+          10,
+          14,
+          "mix"
+        ],
+        [
+          11,
+          7,
+          "popping"
+        ],
+        [
+          12,
+          11,
+          "adds"
+        ],
+        [
+          13,
+          16,
+          "mix"
+        ],
+        [
+          14,
+          13,
+          "low"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          "big"
+        ],
+        [
+          23,
+          500,
+          "popping"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          "deep"
+        ],
+        [
+          32,
+          500,
+          "low"
+        ],
+        [
+          33,
+          140,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `Function` can be glued to another one: `f.andThen(g)` runs `f` first, `f.compose(g)` runs `g` first.",
+    "Start from the function that changes nothing, `Function.identity()`, and glue the steps on one by one.",
+    "Loop over the list in its order; one result is built with `andThen`, the other with `compose`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * s)",
+      "space": "O(s)",
+      "summary": "Keep the steps as words and numbers and run a loop over them forwards and then backwards for every bill."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * s)",
+      "space": "O(s)",
+      "summary": "Each step is a function; folding them from identity with `andThen` or `compose` gives the two chains."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In which order do `f.andThen(g)` and `f.compose(g)` run?",
+    "back": "`andThen`: `f` then `g`. `compose`: `g` then `f`."
+  },
+  "related": [
+    "java-two-bus-fare-rules",
+    "java-mess-counter-rule-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess bill ki step chain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain, har ek in mein se: `push kind x`, `pop`, ya `bill v`. Khali list par `pop` kuch nahi karta.",
+      "output_format": "Har `bill v` par ek line mein do numbers print karo: pehle se aakhri wale function ka result, phir aakhri se pehle wale ka. Saari lines ke baad `steps k` print karo, bache hue steps ki sankhya.",
+      "constraints": "- `1 ≤ q ≤ 500`\n- `0 ≤ x ≤ 1000`\n- `0 ≤ v ≤ 100000`\n- list mein kisi bhi waqt zyaada se zyaada `100` steps hote hain",
+      "statement_rules": {
+        "output_when_empty": "Koi `bill` line na ho to sirf `steps k` print hota hai."
+      },
+      "hints": [
+        "Ek `Function` doosre se joda ja sakta hai: `f.andThen(g)` pehle `f` chalata hai, `f.compose(g)` pehle `g`.",
+        "Us function se shuru karo jo kuch nahi badalta, `Function.identity()`, aur steps ek ek karke jodo.",
+        "List par uske order mein loop chalao; ek result `andThen` se banta hai, doosra `compose` se."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Steps ko words aur numbers ki tarah rakho aur har bill ke liye unpar aage aur phir peeche loop chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har step ek function hai; identity se shuru karke `andThen` ya `compose` se jodne par do chains banti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do additions dono order mein ek hi total dete hain: `100 + 10 + 5`."
+            },
+            {
+              "explanation": "`100` ke liye: pehle se aakhri `(100 + 50) / 2 = 75`; aakhri se pehle `100 / 2 + 50 = 100`. `7` ke liye `28` aur `53`."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`f.andThen(g)` aur `f.compose(g)` kis order mein chalte hain?",
+        "back": "`andThen`: pehle `f` phir `g`. `compose`: pehle `g` phir `f`."
+      }
+    }
+  }
+}
