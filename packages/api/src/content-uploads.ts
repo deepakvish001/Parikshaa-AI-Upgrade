@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { EMPTY_PROBLEM_EXTRAS, isTextLanguage, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { EMPTY_PROBLEM_EXTRAS, isPlanTrack, isTextLanguage, type OrgId, type TextLanguage } from "@parikshaa/core";
 import { RunnerTimedOut, RunnerUnavailable, type RunRequest } from "@parikshaa/runner";
 import {
   ContentChanged,
@@ -23,6 +23,7 @@ import {
   type ModuleTextOverlay,
   type PracticeStore,
   type PrepStore,
+  type TrackDraft,
   type ProblemDraft,
   type ProblemTextOverlay,
   type TrackTextOverlay,
@@ -783,7 +784,9 @@ export class ContentUploads {
     const manifest = isObject(bundle.manifest) ? bundle.manifest : null;
     const problems: GateProblem[] = [...bundle.problems];
     if (manifest === null) problems.push({ gate: "manifest", message: "The bundle has no manifest: give bundle_id, version, title, author, created_on, licence and originality" });
-    if (bundle.items.length === 0) problems.push({ gate: "manifest", message: "The bundle has no items" });
+    // Study plans (core learn-plans.ts) hold no item of their own: their manifest reuses the site's.
+    const reuses = isObject(bundle.manifest) && Array.isArray(bundle.manifest.tracks) && (bundle.manifest.tracks as ManifestTrack[]).some((t) => (t?.reuse ?? []).length > 0);
+    if (bundle.items.length === 0 && !reuses) problems.push({ gate: "manifest", message: "The bundle has no items" });
     const languages = manifestLanguages(manifest);
     const tracks = new Set(Array.isArray(manifest?.tracks) ? manifest.tracks.flatMap((t) => (isObject(t) && typeof t.slug === "string" ? [t.slug] : [])) : []);
 
@@ -1593,6 +1596,44 @@ export class ContentUploads {
     const upload = await this.#store.upload(orgId, uploadId);
     if (upload === null) throw new PracticeError("not_found", "No such upload");
     return saveStageTests(this.#store.stageTests, orgId, upload.manifest, new Date(upload.createdAt));
+  }
+
+  /**
+   * A manifest's study plans and company mocks (core learn-plans.ts): tracks that place no item of their own, so nothing
+   * else puts them on the site. Each stands as its manifest says, its modules by name, before its tests and its `reuse`
+   * are written. A module it has already keeps its items. Any other track is left to its items.
+   */
+  async publishPlanTracks(orgId: OrgId, uploadId: string): Promise<void> {
+    const upload = await this.#store.upload(orgId, uploadId);
+    if (upload === null) throw new PracticeError("not_found", "No such upload");
+    const own = (isObject(upload.manifest) && Array.isArray(upload.manifest.tracks) ? (upload.manifest.tracks as ManifestTrack[]) : []).filter((t) => isPlanTrack(t.slug));
+    if (own.length === 0) return;
+    const language = isObject(upload.manifest) ? upload.manifest.text_language : undefined;
+    const textLanguage = isTextLanguage(language) ? language : "en";
+    const site = await this.#prep.tracks(practiceStaff(orgId), { withTranslations: true });
+    let last = Math.max(-1, ...site.map((t) => t.position));
+    for (const t of own) {
+      const now = site.find((x) => x.slug === t.slug);
+      const texts = Object.entries(t.translations ?? {}).filter(([lang]) => lang !== textLanguage);
+      const draft: TrackDraft = {
+        slug: t.slug,
+        title: t.title,
+        description: t.description,
+        position: now?.position ?? ++last,
+        published: now?.published ?? NEW_TRACK_PUBLISHED,
+        textLanguage,
+        translations: Object.fromEntries(texts.flatMap(([lang, x]) => (x?.title === undefined ? [] : [[lang, { title: x.title, description: x.description ?? "" }]]))),
+        modules: t.modules.map((title, i) => ({
+          title,
+          items: (now?.modules.find((m) => m.title === title)?.items ?? []).map((x) => (x.problemId !== null ? { problemId: x.problemId } : { lessonId: x.lessonId! })),
+          translations: Object.fromEntries(texts.flatMap(([lang, x]) => (x?.modules?.[i] === undefined ? [] : [[lang, { title: x.modules[i] }]]))),
+        })),
+      };
+      const same = (x: { title: string; description: string; translations?: object; modules: readonly { title: string; translations?: object }[] }) =>
+        JSON.stringify([x.title, x.description, x.translations ?? {}, x.modules.map((m) => [m.title, m.translations ?? {}])]);
+      if (now !== undefined && same(now) === same(draft)) continue;
+      await this.#prep.saveTrack(orgId, now?.id ?? null, draft);
+    }
   }
 
   /**

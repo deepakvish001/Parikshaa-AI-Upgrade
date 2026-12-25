@@ -64,6 +64,16 @@ const TRACK_COURSES = [
   ["learn-shell", "systems", null, "learn-shell", "Shell by solving", "Sawaal hal karke shell", "50 problems: commands, pipes, grep, sed, awk and scripts, in Bash.", "50 sawaal: commands, pipes, grep, sed, awk aur scripts, Bash me.", "pen", "dots", "Bash"],
 ];
 
+/** A sheet's levels. */
+const LEVELS = [
+  { tier: 1, label: "Warm-up", difficulties: ["easy"] },
+  { tier: 2, label: "Steady", difficulties: ["medium"] },
+  { tier: 3, label: "Stretch", difficulties: ["hard"] },
+];
+
+/** The study plans (docs/content/STUDY-PLANS.md, curriculum/study-plans.json): a sheet each, filled from the plan's own track. */
+const PLANS = JSON.parse(readFileSync(new URL("../docs/content/curriculum/study-plans.json", import.meta.url), "utf8")).plans;
+
 /** What Aaj and the bare /course follow while a device has opened no course (the catalog's default course). */
 const DEFAULT_COURSE = "track-cpp";
 
@@ -168,16 +178,27 @@ export function launchCatalog(curriculum) {
         default: false,
         pinnable: true,
         faq: [],
-        levels: [
-          { tier: 1, label: "Warm-up", difficulties: ["easy"] },
-          { tier: 2, label: "Steady", difficulties: ["medium"] },
-          { tier: 3, label: "Stretch", difficulties: ["hard"] },
-        ],
+        levels: LEVELS,
         opening: "list",
       },
       source: { type: "track", track: curriculum.id, from: null, to: null },
     }),
   );
+  PLANS.forEach((p, i) => {
+    nodes.push(
+      node({
+        id: `sheet-plan-${p.slug}`,
+        kind: "sheet",
+        slug: p.slug,
+        position: 1 + i,
+        title: p.title,
+        subtitle: p.line,
+        translations: { "hi-Latn": { title: p.title_hg, subtitle: p.line_hg } },
+        meta: { group: p.group, codeLang: p.codeLang, tone: p.tone, motif: p.motif, label: p.label, badge: null, stats: { minutes: null }, default: false, pinnable: true, faq: [], levels: LEVELS, opening: "list" },
+        source: { type: "track", track: `plan-${p.slug}`, from: null, to: null },
+      }),
+    );
+  });
   // The sheet's sections are the stages; their sub-sections, the track's modules placed in each (served, not stored).
   stages.forEach((stage, position) => {
     nodes.push(node({ id: `sheet-${curriculum.id}-${stage.id.toLowerCase()}`, kind: "section", parentId: `sheet-${curriculum.id}`, position, title: stage.en, translations: { "hi-Latn": { title: stage.hg } }, source: { stage: stage.id } }));
@@ -214,7 +235,7 @@ export const BUILT_IN_BY = ${json(BY)};
 /**
  * The launch catalog (${curriculum.id} v${curriculum.version}): hub \`learn\`, roadmap \`${curriculum.id}\` with ${STEPS.length} steps, ${COURSES.length} courses of it
  * (${COURSES.map((c) => c[0]).join(", ")}; default ${DEFAULT_COURSE}) with a section per stage, the sheet \`${curriculum.id}\` (a section per stage), and the courses of
- * tracks of their own: ${TRACK_COURSES.map((c) => c[0]).join(", ")}.
+ * tracks of their own: ${TRACK_COURSES.map((c) => c[0]).join(", ")}. Then the study plans, a sheet each (${PLANS.length}).
  */
 export const LAUNCH_CATALOG: BuiltInCatalog = {
   template: ${json(catalog.template)},

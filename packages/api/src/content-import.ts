@@ -257,6 +257,7 @@ async function publishStage(o: ImportOptions, d: UploadDetail): Promise<PublishR
   for (const [uploadId, keys] of drafts) add(await o.uploads.publish(o.actor, uploadId, keys));
   // Last, from this stage's own manifest: every problem of its tests is live by now, also those an earlier run kept, and
   // where nothing was left to publish.
+  await o.uploads.publishPlanTracks(o.actor.orgId, d.id);
   const stageTests = await o.uploads.publishStageTests(o.actor.orgId, d.id);
   const reuse = await o.uploads.publishReuse(o.actor.orgId, d.id);
   return { published, refused, ...(stageTests === null ? {} : { stageTests }), ...(reuse === null ? {} : { reuse }) };

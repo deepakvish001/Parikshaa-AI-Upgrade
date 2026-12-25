@@ -140,7 +140,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           "tracks": {
             "description": "Tracks (courses) the items' placement refers to. Modules in order.",
             "type": "array",
-            "maxItems": 20,
+            "maxItems": 60,
             "items": {
               "type": "object",
               "additionalProperties": false,

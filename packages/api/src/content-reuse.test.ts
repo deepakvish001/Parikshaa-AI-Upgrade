@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { orgId, type OrgId } from "@parikshaa/core";
+import { LAUNCH_CATALOG, orgId, type OrgId } from "@parikshaa/core";
 import { ContentStore, IdentityStore, pgliteExecutor, PracticeStore, practiceStaff, PrepStore } from "@parikshaa/store";
 import { manifestProblems } from "./content-bundle.js";
 import { formatReport, importStages, readFolder } from "./content-import.js";
@@ -102,6 +102,50 @@ describe("a manifest's reuse", () => {
     expect(manifestProblems(doc(REUSE))).toEqual([]);
     expect(manifestProblems(doc([{ module: "Nowhere", problems: ["a-b"] }]))[0]?.message).toContain('the module "Nowhere" is not one of');
     expect(manifestProblems(doc([...REUSE, { module: "Classes", problems: ["sum-loop"] }]))[0]?.message).toContain("sum-loop is in the track twice");
+  });
+});
+
+describe("study plans and company mocks", () => {
+  const plan = (modules: readonly string[], reuse: readonly object[]) => ({
+    slug: "plan-first-steps",
+    title: "First steps",
+    description: "Three problems to begin with.",
+    modules,
+    reuse,
+    translations: { "hi-Latn": { title: "Pehle kadam", description: "Shuru karne ke teen sawaal.", modules: modules.map((m) => `${m} hg`) } },
+  });
+  const course = () => run(folder("s1", [DSA], [problem("sum-loop", "dsa-cp", "Loops", 1), problem("max-loop", "dsa-cp", "Loops", 2), problem("swap-all", "dsa-cp", "Arrays", 1)]));
+
+  it("puts a plan on the site from a folder with no item, again when its modules change, and offers it nowhere as a course", async () => {
+    await course();
+    const first = await run(folder("plans", [plan(["Begin", "Go on"], [{ module: "Begin", problems: ["sum-loop"] }, { module: "Go on", problems: ["swap-all", "max-loop"] }])], []));
+    expect(first).toMatchObject({ ok: true, stages: [{ published: 0, reuse: { placed: 3, warnings: [] } }] });
+    expect(await modules("plan-first-steps")).toEqual({ Begin: ["sum-loop"], "Go on": ["swap-all", "max-loop"] });
+    const again = await run(folder("plans", [plan(["Go on", "The end"], [{ module: "Go on", problems: ["max-loop"] }, { module: "The end", problems: ["sum-loop", "swap-all"] }])], []));
+    expect(again).toMatchObject({ ok: true, stages: [{ reuse: { placed: 3, warnings: [] } }] });
+    expect(await modules("plan-first-steps")).toEqual({ "Go on": ["max-loop"], "The end": ["sum-loop", "swap-all"] });
+    expect(await modules("dsa-cp")).toEqual({ Loops: ["sum-loop", "max-loop"], Arrays: ["swap-all"] });
+  });
+
+  it("puts the mocks' track up for its contests, with nothing in its modules", async () => {
+    await course();
+    const mocks = {
+      slug: "company-mocks",
+      title: "Company-style mocks",
+      description: "Timed practice in the shape of a round.",
+      modules: ["Anaar Labs"],
+      checkpoints: [{ id: "mock-anaar-1", title: "Anaar-style mock 1", after_module: "Anaar Labs", kind: "contest", minutes: 60, pass_percent: 60, sets: [["cpp-first-class"]] }],
+    };
+    const { placement: _, ...kept } = problem("cpp-first-class", "company-mocks", "Anaar Labs", 1) as unknown as { slug: string; placement: unknown };
+    const report = await run(folder("companies", [mocks], [{ ...kept, reserved: true } as unknown as { slug: string }]));
+    expect(report).toMatchObject({ ok: true, stages: [{ published: 1, stageTests: { saved: ["mock-anaar-1"], warnings: [] } }] });
+    expect(await modules("company-mocks")).toEqual({ "Anaar Labs": [] });
+  });
+
+  it("names only problems of content/launch that are open, once in a plan, and as the script writes them", () => {
+    const doc = JSON.parse(readFileSync(join(LAUNCH, "PLANS", "manifest.json"), "utf8")) as { manifest: { tracks: { slug: string }[] } };
+    expect(manifestProblems(doc)).toEqual([]);
+    expect(LAUNCH_CATALOG.nodes.filter((n) => n.kind === "sheet" && n.id.startsWith("sheet-plan-")).map((n) => (n.source as { track: string }).track)).toEqual(doc.manifest.tracks.map((t) => t.slug));
   });
 });
 
