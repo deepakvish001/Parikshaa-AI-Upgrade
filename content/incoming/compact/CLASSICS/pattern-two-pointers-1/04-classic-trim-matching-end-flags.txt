@@ -1,0 +1,404 @@
+=== meta
+n: 4
+slug: classic-trim-matching-end-flags
+title: Taking down the hostel flags
+title_hg: Hostel ke jhande utaarna
+level: L2
+rating: 1500
+topics: strings, two-pointers
+patterns: two-pointers, peel-both-ends
+fn: shortestRow
+related: classic-mirror-banner-one-card, classic-count-craft-stick-triangles
+origin: Our own story of flags on a hostel rope, with our own tests; repeatedly removing same-letter prefix and suffix is a classic idea.
+=== statement.en
+After the hostel fest, a long rope still has flags on it. The row of colours is the string `s`, one letter for each flag. The warden allows one kind of move, as many times as you like:
+
+Choose a letter. Take off a group of flags from the **left end** and a group from the **right end**. Each group must have at least one flag, the two groups must not share a flag, and **every flag in both groups has the chosen letter**.
+
+**Find the smallest number of flags that can be left on the rope.**
+
+Write the function `shortestRow(s)` (in Python and C: `shortest_row`) that returns this number.
+=== statement.hg
+Hostel fest ke baad ek lambi rassi par abhi bhi jhande lage hain. Rangon ki line string `s` hai, har jhande ke liye ek letter. Warden ek hi tarah ki chaal chalne deta hai, jitni baar chaho:
+
+Ek letter chuno. **Left sire** se jhandon ka ek group utaaro aur **right sire** se ek group. Har group me kam se kam ek jhanda ho, dono groups me koi jhanda common na ho, aur **dono groups ke har jhande par chuna hua letter ho**.
+
+**Batao rassi par kam se kam kitne jhande bach sakte hain.**
+
+Function `shortestRow(s)` likho (Python aur C me: `shortest_row`) jo ye ginti lautaye.
+=== input.en
+One line with the string `s` of lowercase English letters.
+=== input.hg
+Ek line me lowercase English letters ki string `s`.
+=== output.en
+Print one integer: the smallest number of flags that can be left.
+=== output.hg
+Ek integer print karo: kam se kam bachne wale jhande.
+=== constraints
+- `1 ≤ |s| ≤ 10^5`
+- `s` has only the letters `a` to `z`
+=== vars
+s string 1 1e5
+=== rules.en
+output_when_empty: If every flag can be taken off, print 0.
+ties: You may stop at any time, and making no move is allowed.
+=== rules.hg
+output_when_empty: Saare jhande utar sakein to 0 print karo.
+ties: Kabhi bhi ruk sakte ho, aur koi chaal na chalna bhi allowed hai.
+=== hints.en
+- A move is possible only when the two ends have the same letter. What if they differ?
+- When the ends match, is there ever a reason to leave some flags of that letter at either end?
+- Move a left pointer past the whole run of that letter and a right pointer back past its run. Stop when the pointers meet or the end letters differ. Think about one flag that is left alone.
+=== hints.hg
+- Chaal tabhi chalti hai jab dono sire ke letter same hon. Alag hon to?
+- Sire mil jaayen, to kya kisi sire par us letter ke kuch jhande chhodne ki koi wajah hai?
+- Left pointer ko us letter ke poore run ke aage le jao aur right pointer ko uske run ke peeche. Pointers mil jaayen ya sire ke letters alag hon, to ruko. Akele bache ek jhande ke baare me socho.
+=== brute
+time: O(n⁴)
+space: O(n²)
+en: Try every possible move from every row that can be reached, and keep the shortest row seen.
+hg: Har pahunchne layak line se har chaal try karo, aur sabse chhoti line yaad rakho.
+code:
+def main():
+    s = sys.stdin.readline().strip()
+    n = len(s)
+    best = n
+    seen = {(0, n)}
+    todo = [(0, n)]
+    while todo:
+        lo, hi = todo.pop()
+        best = min(best, hi - lo)
+        c = s[lo] if hi > lo else ""
+        a = 1
+        while a < hi - lo and s[lo + a - 1] == c:
+            b = 1
+            while a + b <= hi - lo and s[hi - b] == c:
+                state = (lo + a, hi - b)
+                if state not in seen:
+                    seen.add(state)
+                    todo.append(state)
+                b += 1
+            a += 1
+    print(best)
+
+
+main()
+=== optimal
+time: O(n)
+space: O(1)
+en: While both ends show one letter, drop every flag of it from both sides, using two pointers. An interviewer may next ask for the shortest result when any one block may be removed, which needs DP.
+hg: Jab tak dono sire par ek hi letter hai, dono taraf se uske saare jhande hatao, do pointers se. Interviewer aage beech ka koi block hatane wala sawaal pooch sakta hai, jisme DP lagti hai.
+=== py
+def shortest_row(s):
+    #> # TODO: your code here ~ return len(s)
+    i, j = 0, len(s) - 1
+    while i < j and s[i] == s[j]:
+        c = s[i]
+        while i <= j and s[i] == c:
+            i += 1  # viz: left
+        while j >= i and s[j] == c:
+            j -= 1  # viz: right
+    return j - i + 1
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    print(shortest_row(sys.stdin.readline().strip()))
+    #<
+
+
+main()
+=== cpp
+int shortestRow(const string& s) {
+    //> // TODO: your code here ~ return (int)s.size();
+    int i = 0, j = (int)s.size() - 1;
+    while (i < j && s[i] == s[j]) {
+        char c = s[i];
+        while (i <= j && s[i] == c) {
+            i++;  // viz: left
+        }
+        while (j >= i && s[j] == c) {
+            j--;  // viz: right
+        }
+    }
+    return j - i + 1;
+    //<
+}
+
+int main() {
+    //> // read the input, solve, print
+    string s;
+    cin >> s;
+    cout << shortestRow(s) << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    static int shortestRow(String s) {
+        //> // TODO: your code here ~ return s.length();
+        int i = 0, j = s.length() - 1;
+        while (i < j && s.charAt(i) == s.charAt(j)) {
+            char c = s.charAt(i);
+            while (i <= j && s.charAt(i) == c) {
+                i++;  // viz: left
+            }
+            while (j >= i && s.charAt(j) == c) {
+                j--;  // viz: right
+            }
+        }
+        return j - i + 1;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        System.out.println(shortestRow(in.next()));
+        //<
+    }
+}
+=== c
+int shortest_row(const char* s) {
+    //> /* TODO: your code here */ ~ return (int)strlen(s);
+    int i = 0, j = (int)strlen(s) - 1;
+    while (i < j && s[i] == s[j]) {
+        char c = s[i];
+        while (i <= j && s[i] == c) i++;
+        while (j >= i && s[j] == c) j--;
+    }
+    return j - i + 1;
+    //<
+}
+
+static char text[100005];
+
+int main(void) {
+    //> /* read the input, solve, print */
+    if (scanf("%100000s", text) != 1) return 0;
+    printf("%d\n", shortest_row(text));
+    //<
+    return 0;
+}
+=== js
+const s = require("fs").readFileSync(0, "utf8").trim();
+
+function shortestRow(s) {
+  //> // TODO: your code here ~ return s.length;
+  let i = 0, j = s.length - 1;
+  while (i < j && s[i] === s[j]) {
+    const c = s[i];
+    while (i <= j && s[i] === c) i++;
+    while (j >= i && s[j] === c) j--;
+  }
+  return j - i + 1;
+  //<
+}
+
+//> // read the input, solve, print
+console.log(shortestRow(s));
+//<
+=== wrong one-flag-each-side cpp WA
+why: Takes only one flag from each end per move, so it gets stuck when the two runs have different lengths.
+<<<
+        while (i <= j && s[i] == c) {
+            i++;  // viz: left
+        }
+        while (j >= i && s[j] == c) {
+            j--;  // viz: right
+        }
+---
+        i++;
+        j--;
+>>>
+<<<
+    return j - i + 1;
+---
+    return max(j - i + 1, 0);
+>>>
+=== wrong removes-a-lone-flag py WA
+why: Lets the loop run with one flag left and removes it, though one flag cannot be both groups.
+<<<
+    while i < j and s[i] == s[j]:
+---
+    while i <= j and s[i] == s[j]:
+>>>
+=== wrong rescan-every-round py TLE
+why: Rebuilds the row and looks at all of it on every round, which is quadratic when there are many short runs.
+<<<
+    i, j = 0, len(s) - 1
+    while i < j and s[i] == s[j]:
+---
+    t = s
+    while len(t) > 1 and t[0] == t[-1]:
+        if len(set(t)) == 1:
+            return 0
+        t = t.strip(t[0])
+    return len(t)
+    i, j = 0, len(s) - 1
+    while i < j and s[i] == s[j]:
+>>>
+=== gen
+kind, n = A[1], A[2]
+
+
+def fold(k, letters, runs):
+    left, right = [], []
+    size = 0
+    while size < k:
+        c = rng.choice([x for x in letters if not left or x != left[-1][0]])
+        a = rng.randint(1, runs)
+        b = rng.randint(1, runs)
+        left.append(c * a)
+        right.append(c * b)
+        size += a + b
+    return "".join(left), "".join(reversed(right))
+
+
+if kind == "rand":
+    s = "".join(rng.choice("ab") for _ in range(n))
+elif kind == "three":
+    s = "".join(rng.choice("abc") for _ in range(n))
+elif kind == "same":
+    s = "a" * n
+elif kind == "fold":
+    l, r = fold(n, "abc", 3)
+    s = (l + rng.choice(["", "a", "z", "zy", "zz"]) + r)[:100000]
+elif kind == "long":
+    l, r = fold(n, "ab", max(n // 4, 1))
+    s = (l + r)[:100000]
+elif kind == "peel":
+    h = ("ab" * n)[:n // 2]
+    s = h + h[::-1]
+elif kind == "peelmid":
+    h = ("abc" * n)[:(n - 2) // 2]
+    s = h + "xy" + h[::-1]
+elif kind == "core":
+    s = "a" * (n // 3) + "b" + "a" * (n - n // 3 - 1)
+else:
+    s = "".join(rng.choice("abcdefghijklmnopqrstuvwxyz") for _ in range(n))
+print(s)
+=== valid
+s = line()
+need(1 <= len(s) <= 10**5, "the length is out of range")
+need(all("a" <= c <= "z" for c in s), "only lowercase letters")
+=== dry
+watch: s, i, j
+vars: i, j
+array: list(s) | the flags
+step: left | list(s) @ i - 1 | The left end shows '{s[i - 1]}', so take it off: i is now {i}. | Left sire par '{s[i - 1]}' hai, to use utaaro: ab i {i} hai.
+step: right | list(s) @ j + 1 | The right end shows '{s[j + 1]}' too, so take it off: j is now {j}. | Right sire par bhi '{s[j + 1]}' hai, to use utaaro: ab j {j} hai.
+end_en: Printed {join($out)}: the ends now differ, so two flags stay.
+end_hg: Print hua {join($out)}: ab sire alag hain, to do jhande bachte hain.
+alt_en: The first sample. Runs of c, then a, then b are taken from both ends until z and d face each other.
+alt_hg: Pehla sample. Dono siron se c, phir a, phir b ke run utarte hain, jab tak z aur d aamne-saamne na aa jaayen.
+=== sample
+caabzdbaac
+->
+2
+en: Take off the c flags, then the a flags, then the b flags. The row zd is left, and its ends differ.
+hg: Pehle c ke jhande utaaro, phir a ke, phir b ke. zd bachta hai, jiske sire alag hain.
+=== sample
+abca
+->
+2
+en: Both a flags come off. In bc the ends differ, so 2 flags stay.
+hg: Dono a wale jhande utar jaate hain. bc ke sire alag hain, to 2 jhande bachte hain.
+=== tests minimal
+# one flag
+a
+---
+# two equal flags
+bb
+=== tests boundary
+# two different flags
+ab
+---
+# three equal flags
+ccc
+=== tests edge
+# a lone flag stays in the middle
+aba
+---
+# uneven runs on the two sides
+aaaabca
+---
+# the runs swallow everything
+aabbaa
+---
+# the last move is one-sided in length
+abbbbbbbbba
+---
+# ends already differ
+abbbbbbbbbb
+=== tests output_edge
+# nothing can be removed from a long row
+abcdefgh
+=== args random_small
+1 rand 2
+2 rand 4
+3 rand 6
+4 rand 7
+5 rand 8
+6 rand 9
+7 rand 10
+8 rand 11
+9 three 6
+10 three 9
+11 three 12
+12 same 7
+13 fold 6
+14 fold 9
+15 fold 12
+16 long 8
+17 long 12
+18 peel 10
+19 peelmid 11
+20 core 9
+=== args random_large nobrute
+21 rand 100000
+22 fold 99990
+23 long 99000
+24 any 100000
+25 same 100000
+=== args anti nobrute
+31 peel 100000
+32 peel 99998
+33 peelmid 100000
+34 peelmid 99999
+35 core 100000
+=== card.en
+front: You may cut same-letter prefix and suffix again and again. How short can the string get?
+back: While i < j and s[i] == s[j], skip the whole run of that letter from both sides. Answer j - i + 1. A lone letter stays. O(n).
+=== card.hg
+front: Same letter wale prefix aur suffix baar-baar kaat sakte ho. String kitni chhoti ho sakti hai?
+back: Jab tak i < j aur s[i] == s[j], us letter ka poora run dono taraf se chhodo. Jawab j - i + 1. Akela letter bachta hai. O(n).
+=== editorial.en
+task: Find the fewest flags that can stay after peeling same-colour groups from both ends.
+sample: The ends are c and c, so both go. Then a a at the left and a a at the right go, and then b from each side. z and d are left with different letters, so the answer is 2.
+points: - Both groups are non-empty and use one common letter.
+- The two groups cannot share a flag, so one single flag can never be removed.
+- The two groups may have different sizes.
+note: Removing more of a letter only helps, because the new ends can never be worse for later moves.
+example: uneven runs
+walk: Take `aaabca`. The ends are both a. Remove all three a on the left and the one a on the right. The row bc is left, and its ends differ. The answer is 2.
+why: The two sides have runs of different length. Removing one flag per side would stop too early.
+brute: Try every left size and right size at every step and remember the rows seen. It is far too slow for 100000 flags.
+optimal: Keep `i` at the left end and `j` at the right end. While `i < j` and both show the same letter `c`, move `i` forward past all `c`, then move `j` back past all `c`. The number left is `j - i + 1`. If one run covers everything, the pointers cross and the answer is 0. Each pointer only moves one way, so it is linear.
+mistake: letting the loop run when `i` equals `j`. That removes a lone flag, which no move allows.
+last: When both ends agree, take the whole run from both, but never from a single flag.
+=== editorial.hg
+task: Dono siron se ek rang ke group utaarne ke baad kam se kam kitne jhande bach sakte hain.
+sample: Sire c aur c hain, to dono jaate hain. Phir left ke a a aur right ke a a jaate hain, aur phir dono taraf se b. z aur d alag letters ke saath bachte hain, to jawab 2 hai.
+points: - Dono groups khaali nahi hote aur unka letter ek hi hota hai.
+- Dono groups me koi jhanda common nahi, to akela ek jhanda kabhi nahi utarta.
+- Dono groups ka size alag ho sakta hai.
+note: Kisi letter ke zyada jhande hatana hamesha theek hai, kyunki naye sire aage ki chaalon ke liye kabhi bure nahi hote.
+example: alag lambai ke runs
+walk: `aaabca` lo. Dono sire a hain. Left ke teeno a aur right ka ek a hatao. bc bachta hai, jiske sire alag hain. Jawab 2 hai.
+why: Dono taraf ke runs ki lambai alag hai. Har taraf se ek-ek jhanda hatane wala jaldi ruk jayega.
+brute: Har step par har left size aur right size try karo aur dekhi hui lines yaad rakho. 100000 jhandon ke liye ye bahut slow hai.
+optimal: `i` ko left sire par aur `j` ko right sire par rakho. Jab tak `i < j` aur dono par same letter `c` hai, `i` ko saare `c` ke aage le jao, phir `j` ko saare `c` ke peeche. Bache jhande `j - i + 1` hain. Ek hi run sab kuch dhak le to pointers cross ho jaate hain aur jawab 0 hai. Har pointer ek hi taraf chalta hai, to time linear hai.
+mistake: `i` aur `j` barabar hone par bhi loop chalana. Isse akela jhanda utar jaata hai, jo kisi chaal me allowed nahi.
+last: Dono sire mil jaayen to poora run dono taraf se lo, par akele jhande ko kabhi nahi.

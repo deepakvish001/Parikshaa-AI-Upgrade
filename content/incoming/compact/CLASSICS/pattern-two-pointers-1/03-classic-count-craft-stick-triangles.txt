@@ -1,0 +1,405 @@
+=== meta
+n: 3
+slug: classic-count-craft-stick-triangles
+title: Triangles from the craft sticks
+title_hg: Craft sticks se triangles
+level: L2
+rating: 1450
+topics: arrays, two-pointers, sorting
+patterns: sorting, two-pointers, fix-largest
+fn: countTriangles
+related: classic-mirror-banner-one-card, classic-trim-matching-end-flags
+origin: Our own story of a school craft class, with our own numbers and tests; counting triples that can form a triangle is a classic idea.
+=== statement.en
+In the craft class, Sir puts `n` sticks on the table. Stick `i` has length `len[i]`. A student picks **three different sticks** and joins them end to end as a triangle. The triangle counts only if its area is more than zero.
+
+**Count the ways to pick three sticks that make such a triangle.** Three lengths make one only if each two of them together are strictly longer than the third. Sticks with the same length are still different sticks, so they are counted separately.
+
+Write the function `countTriangles(len)` (in Python and C: `count_triangles`) that returns the count.
+=== statement.hg
+Craft class me Sir table par `n` sticks rakhte hain. Stick `i` ki lambai `len[i]` hai. Student **teen alag sticks** uthakar unke sire jodta hai aur triangle banata hai. Triangle tabhi gina jaata hai jab uska area zero se zyada ho.
+
+**Gino ki teen sticks uthane ke kitne tareeke aisa triangle banate hain.** Teen lambaiyan tabhi aisa triangle banati hain jab unme se har do ka jod teesri se strictly bada ho. Same lambai wali sticks bhi alag sticks hain, isliye alag gini jaati hain.
+
+Function `countTriangles(len)` likho (Python aur C me: `count_triangles`) jo ginti lautaye.
+=== input.en
+The first line has one integer `n`, the number of sticks. The second line has `n` integers, the lengths.
+=== input.hg
+Pehli line me ek integer `n` hai, sticks ki ginti. Doosri line me `n` integers hain, unki lambaiyan.
+=== output.en
+Print one integer: the number of ways. It can be larger than 32 bits.
+=== output.hg
+Ek integer print karo: tareekon ki ginti. Ye 32 bits se badi ho sakti hai.
+=== constraints
+- `1 ≤ n ≤ 3000`
+- `1 ≤ len[i] ≤ 10^9`
+=== vars
+n int 1 3000
+len int 1 1e9
+=== rules.en
+output_when_empty: With fewer than three sticks, or no good triple, print 0.
+ties: Sticks of equal length are different sticks. A triple where two lengths add up to exactly the third does not count.
+=== rules.hg
+output_when_empty: Teen se kam sticks hon, ya koi sahi triple na ho, to 0 print karo.
+ties: Barabar lambai wali sticks alag sticks hain. Jis triple me do lambaiyon ka jod theek teesri ke barabar ho, wo nahi gina jaata.
+=== hints.en
+- If the longest of the three sticks is known, which single condition is left to check?
+- Sort the lengths and fix the longest stick. You need pairs of shorter sticks whose sum is larger than it.
+- Keep one pointer at the smallest stick and one just before the longest. If their sum is large enough, every stick from the left pointer up to the right one works with that right stick.
+=== hints.hg
+- Agar teeno me sabse lambi stick pata ho, to check karne ko kaun si ek shart bachti hai?
+- Lambaiyan sort karo aur sabse lambi stick fix karo. Tumhe chhoti sticks ki aisi jodiyan chahiye jinka jod usse bada ho.
+- Ek pointer sabse chhoti stick par aur ek lambi stick se theek pehle rakho. Jod kaafi bada ho, to left pointer se right tak ki har stick us right stick ke saath chalti hai.
+=== brute
+time: O(n³)
+space: O(1)
+en: Look at every set of three sticks and check all three sums.
+hg: Har teen sticks ka set dekho aur teeno jod check karo.
+code:
+import itertools
+
+
+def main():
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    a = [int(x) for x in data[1:n + 1]]
+    total = 0
+    for x, y, z in itertools.combinations(a, 3):
+        if x + y > z and y + z > x and x + z > y:
+            total += 1
+    print(total)
+
+
+main()
+=== optimal
+time: O(n²)
+space: O(n)
+en: Sort, fix the longest stick, and close two pointers over the shorter ones, adding a whole block of pairs at once. An interviewer may next ask for the largest perimeter, which needs only neighbours after sorting.
+hg: Sort karo, sabse lambi stick fix karo, aur chhoti sticks par do pointers chalao, ek baar me poora block jodkar. Interviewer aage sabse bada perimeter pooch sakta hai, jisme sort ke baad bas padosi kaafi hain.
+=== py
+def count_triangles(lengths):
+    #> # TODO: your code here ~ return 0
+    a = sorted(lengths)
+    total = 0
+    for k in range(len(a) - 1, 1, -1):
+        i, j = 0, k - 1
+        longest = a[k]
+        while i < j:
+            if a[i] + a[j] > longest:
+                total += j - i  # viz: add
+                j -= 1
+            else:
+                i += 1  # viz: up
+    return total
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    print(count_triangles([int(x) for x in data[1:n + 1]]))
+    #<
+
+
+main()
+=== cpp
+long long countTriangles(vector<int> a) {
+    //> // TODO: your code here ~ return 0;
+    sort(a.begin(), a.end());
+    long long total = 0;
+    for (int k = (int)a.size() - 1; k >= 2; k--) {
+        int i = 0, j = k - 1;
+        while (i < j) {
+            if (a[i] + a[j] > a[k]) {
+                total += j - i;  // viz: add
+                j--;
+            } else {
+                i++;  // viz: up
+            }
+        }
+    }
+    return total;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    for (int& x : a) cin >> x;
+    cout << countTriangles(a) << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    static long countTriangles(int[] a) {
+        //> // TODO: your code here ~ return 0;
+        Arrays.sort(a);
+        long total = 0;
+        for (int k = a.length - 1; k >= 2; k--) {
+            int i = 0, j = k - 1;
+            while (i < j) {
+                if (a[i] + a[j] > a[k]) {
+                    total += j - i;  // viz: add
+                    j--;
+                } else {
+                    i++;  // viz: up
+                }
+            }
+        }
+        return total;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int n = in.nextInt();
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextInt();
+        System.out.println(countTriangles(a));
+        //<
+    }
+}
+=== c
+//> 
+static int compare_length(const void* x, const void* y) {
+    int a = *(const int*)x, b = *(const int*)y;
+    return (a > b) - (a < b);
+}
+//<
+
+long long count_triangles(int* a, int n) {
+    //> /* TODO: your code here */ ~ return 0;
+    qsort(a, n, sizeof(int), compare_length);
+    long long total = 0;
+    for (int k = n - 1; k >= 2; k--) {
+        int i = 0, j = k - 1;
+        while (i < j) {
+            if (a[i] + a[j] > a[k]) {
+                total += j - i;
+                j--;
+            } else {
+                i++;
+            }
+        }
+    }
+    return total;
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    int n;
+    if (scanf("%d", &n) != 1) return 0;
+    int* a = (int*)malloc(n * sizeof(int));
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    printf("%lld\n", count_triangles(a, n));
+    free(a);
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+function countTriangles(lengths) {
+  //> // TODO: your code here ~ return 0;
+  const a = Int32Array.from(lengths).sort();
+  let total = 0;
+  for (let k = a.length - 1; k >= 2; k--) {
+    let i = 0, j = k - 1;
+    while (i < j) {
+      if (a[i] + a[j] > a[k]) {
+        total += j - i;
+        j--;
+      } else {
+        i++;
+      }
+    }
+  }
+  return total;
+  //<
+}
+
+//> // read the input, solve, print
+console.log(String(countTriangles(data.slice(1, data[0] + 1))));
+//<
+=== wrong flat-triangles-counted cpp WA
+why: Uses >= in the sum test, so a flat triangle with zero area is counted.
+<<<
+if (a[i] + a[j] > a[k]) {
+---
+if (a[i] + a[j] >= a[k]) {
+>>>
+=== wrong small-counter cpp WA
+why: Keeps the answer in a 32-bit int, which overflows for large n.
+<<<
+    long long total = 0;
+---
+    int total = 0;
+>>>
+=== wrong every-triple py TLE
+why: Tries all triples, which is billions of them at 3000 sticks.
+from: brute
+=== gen
+kind, n = A[1], A[2]
+if kind == "small":
+    a = arr(n, 1, 6)
+elif kind == "mid":
+    a = arr(n, 1, 30)
+elif kind == "wide":
+    a = arr(n, 1, 10**9)
+elif kind == "same":
+    a = [rng.randint(1, 10**9)] * n
+elif kind == "max":
+    a = [10**9] * n
+elif kind == "high":
+    a = arr(n, 10**9 - 5, 10**9)
+elif kind == "double":
+    a = [rng.choice([1, 2, 4, 8]) for _ in range(n)]
+elif kind == "flat":
+    a = [rng.choice([3, 5, 8, 13]) * 1000 for _ in range(n)]
+else:
+    a = [2 ** (i % 30) for i in range(n)]
+    rng.shuffle(a)
+print(n)
+print(*a)
+=== valid
+n = ints(1, 1, 3000)[0]
+ints(n, 1, 10**9)
+=== dry
+watch: a, i, j, k, total
+vars: i, j, total
+array: a | sorted lengths
+step: add | a @ j | {a[i]} + {a[j]} beats {a[k]}, so all {j - i} sticks from position {i} work with {a[j]}. Total {total}. | {a[i]} + {a[j]}, {a[k]} se bada hai, to position {i} se saari {j - i} sticks {a[j]} ke saath chalti hain. Total {total}.
+step: up | a @ i - 1 | {a[i - 1]} was too short with {a[j]} to beat {a[k]}, so drop it. | {a[i - 1]}, {a[j]} ke saath bhi {a[k]} se bada nahi bana, to use chhodo.
+end_en: Printed {join($out)}: five triples make a real triangle.
+end_hg: Print hua {join($out)}: paanch triples asli triangle banate hain.
+alt_en: The first sample. The lengths are sorted to 3 5 7 9 13, and each longest stick adds its pairs: 2, then 2, then 1.
+alt_hg: Pehla sample. Lambaiyan sort hokar 3 5 7 9 13 ban jaati hain, aur har lambi stick apni jodiyan jodti hai: 2, phir 2, phir 1.
+=== sample
+5
+13 3 7 5 9
+->
+5
+en: The five good triples are (3,5,7), (3,7,9), (5,7,9), (5,9,13) and (7,9,13).
+hg: Paanch sahi triples (3,5,7), (3,7,9), (5,7,9), (5,9,13) aur (7,9,13) hain.
+=== sample
+4
+4 4 4 4
+->
+4
+en: Any three of the four equal sticks work, and there are 4 ways to leave one out.
+hg: Chaar barabar sticks me se koi bhi teen chalti hain, aur ek chhodne ke 4 tareeke hain.
+=== tests minimal
+# one stick
+1
+5
+---
+# two sticks
+2
+7 7
+=== tests boundary
+# exactly three, a flat one
+3
+1 2 3
+---
+# exactly three, just above flat
+3
+2 3 4
+=== tests edge
+# several flat triples
+6
+1 1 2 2 4 4
+---
+# doubling lengths, none works
+6
+1 2 4 8 16 32
+---
+# one very long stick
+5
+2 3 4 4 1000000000
+---
+# largest lengths, sums near 2 billion
+4
+1000000000 1000000000 999999999 1
+---
+# input in descending order
+7
+12 10 8 6 5 3 1
+=== tests output_edge
+# no triple works
+5
+1 1 10 100 1000
+=== args random_small
+1 small 3
+2 small 6
+3 small 10
+4 small 15
+5 small 30
+6 mid 8
+7 mid 20
+8 mid 40
+9 wide 10
+10 wide 25
+11 same 12
+12 max 9
+13 high 15
+14 double 14
+15 double 30
+16 flat 12
+17 flat 25
+18 small 50
+19 mid 60
+20 high 40
+=== args random_large nobrute
+21 small 3000
+22 mid 3000
+23 wide 3000
+24 high 3000
+25 flat 3000
+=== args anti nobrute
+31 max 3000
+32 same 3000
+33 high 2999
+34 double 3000
+35 pow 3000
+=== card.en
+front: How do you count triples that form a triangle faster than O(n^3)?
+back: Sort and fix the largest side c. Two pointers i, j below it: if a[i] + a[j] > c, add j - i and lower j, else raise i. O(n^2). Store the count in 64 bits.
+=== card.hg
+front: Triangle banane wale triples O(n^3) se tez kaise ginoge?
+back: Sort karo aur sabse badi side c fix karo. Neeche do pointers i, j: a[i] + a[j] > c ho to j - i jodo aur j ghatao, warna i badhao. O(n^2). Ginti 64 bits me rakho.
+=== editorial.en
+task: Count the sets of three sticks that form a triangle with some area.
+sample: Sorted, the lengths are 3 5 7 9 13. With 13 as longest, (5,9) and (7,9) work. With 9, (3,7) and (5,7) work. With 7, only (3,5) works. That gives 5.
+points: - Each stick is used at most once in a triple.
+- Two equal sticks are still two choices.
+- Three lengths where two add up to the third give a flat shape, which does not count.
+note: After sorting, only one of the three conditions can fail: the two shorter sticks against the longest.
+example: one longest stick, several partners
+walk: Take 2 4 5 6 and fix 6. The pair 2 and 5 sums to 7, more than 6. So 4 with 5 works too: two pairs at once. Move the right pointer to 4: 2 plus 4 is 6, not more, so drop 2.
+why: It shows both moves: adding a block of pairs, and discarding the smallest stick when it cannot help.
+brute: Try all triples. With 3000 sticks there are about 4.5 billion of them, too slow.
+optimal: Sort the lengths. For each `k` as the longest, set `i = 0` and `j = k - 1`. If `a[i] + a[j] > a[k]`, then every stick from `i` to `j - 1` also works with `j`, so add `j - i` and lower `j`. If not, `a[i]` is too short even with the biggest partner left, so raise `i`. Each `k` costs one pass.
+mistake: using `>=` in the test, which counts flat triangles, or keeping the total in 32 bits.
+last: Fix the biggest side, then count whole blocks of pairs.
+=== editorial.hg
+task: Teen sticks ke wo sets gino jo kuch area wala triangle banate hain.
+sample: Sort karne par lambaiyan 3 5 7 9 13 hain. Sabse lambi 13 ho to (5,9) aur (7,9) chalte hain. 9 ho to (3,7) aur (5,7). 7 ho to sirf (3,5). Kul 5.
+points: - Ek triple me har stick zyada se zyada ek baar aati hai.
+- Do barabar sticks bhi do alag choices hain.
+- Jin teen lambaiyon me do ka jod teesri ke barabar ho, unse flat shape banta hai, jo nahi gina jaata.
+note: Sort ke baad teen me se sirf ek shart fail ho sakti hai: dono chhoti sticks banaam sabse lambi.
+example: ek lambi stick, kai saathi
+walk: 2 4 5 6 lo aur 6 fix karo. 2 aur 5 ka jod 7 hai, jo 6 se bada hai. To 4 bhi 5 ke saath chalega: ek baar me do jodiyan. Right pointer 4 par lao: 2 aur 4 ka jod 6 hai, bada nahi, to 2 chhod do.
+why: Isme dono chaal dikhti hain: jodiyon ka block jodna, aur kaam na aa sakne wali sabse chhoti stick chhodna.
+brute: Saare triples try karo. 3000 sticks me ye karib 4.5 billion hain, bahut slow.
+optimal: Lambaiyan sort karo. Har `k` ko sabse lambi maano, `i = 0` aur `j = k - 1` rakho. Agar `a[i] + a[j] > a[k]`, to `i` se `j - 1` tak ki har stick bhi `j` ke saath chalti hai, to `j - i` jodo aur `j` ghatao. Warna `a[i]` sabse bade bache saathi ke saath bhi chhoti hai, to `i` badhao. Har `k` par ek hi pass lagta hai.
+mistake: test me `>=` lagana, jisse flat triangles gine jaate hain, ya total ko 32 bits me rakhna.
+last: Sabse badi side fix karo, phir jodiyon ke poore blocks gino.
