@@ -3,7 +3,7 @@ import { Empty, Meter } from "@parikshaa/brand/kit";
 import { greeting, greetingLine, istDay, longDay } from "./Aaj.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { C, Before, isDone, kindWord, LEVEL_WORD, SignedOutLine, Standing, useCourse, whereOf } from "./course-parts.tsx";
-import { courseById, courseOf, DEFAULT_COURSE, isCodeProblem, itemPath, liveCourses, pickCourse, rememberedCourse, type CourseDef, type CourseModule, type CourseNext } from "./courses.ts";
+import { chapterPath, courseById, courseOf, DEFAULT_COURSE, isCodeProblem, itemPath, lastStage, liveCourses, pickCourse, rememberedCourse, type CourseDef, type CourseModule, type CourseNext } from "./courses.ts";
 import { Offline, useLearnData, useMe, useOnline } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { useShownConfig } from "./dash.ts";
@@ -64,9 +64,9 @@ function CourseDay({ course, laid }: { readonly course: CourseDef; readonly laid
   const me = useMe();
   const online = useOnline();
   const next = laid.next;
-  // The stage and module at hand: the next thing's, else the last stage with anything in it.
-  const stage = next?.stage ?? [...laid.stages].reverse().find((s) => s.state !== "soon") ?? null;
-  const module = next?.module ?? stage?.modules.at(-1) ?? null;
+  // The stage and module at hand: the next thing's, else the last with anything published.
+  const stage = next?.stage ?? lastStage(laid);
+  const module = next?.module ?? stage?.modules.filter((m) => m.total > 0).at(-1) ?? null;
   const name = me.data?.name.split(" ")[0] ?? null;
   const today = istDay(new Date().toISOString());
   const hour = new Date().getHours();
@@ -184,14 +184,15 @@ function ChaptersCard({ module, next, at, track }: { readonly module: CourseModu
       </div>
       <ol className="lc-today-chapters">
         {module.chapters.map((chapter, i) => {
-          const first = chapter.lesson ?? chapter.problems[0]!;
+          const first = chapter.lesson ?? chapter.toCome ?? chapter.problems[0]!;
           const problems = chapter.problems.filter(isCodeProblem);
           return (
             <li key={`${i}-${first.slug}`} className={`lc-row${chapter.total > 0 && chapter.done === chapter.total ? " lc-is-done" : ""}${next?.chapter === chapter ? " lc-here" : ""}`}>
-              <Standing item={chapter.lesson ?? { status: chapter.problems.every(isDone) ? "done" : chapter.problems.some(isDone) ? "attempted" : null, locked: false }} />
-              <ScreenLink to={itemPath(first, at, track)} className="lc-link ln-grow">
+              <Standing item={chapter.lesson ?? { status: chapter.problems.length > 0 && chapter.problems.every(isDone) ? "done" : chapter.problems.some(isDone) ? "attempted" : null, locked: false }} />
+              <ScreenLink to={chapter.lesson === null && chapter.toCome !== null ? chapterPath(first.slug, at, track) : itemPath(chapter.lesson ?? chapter.problems[0]!, at, track)} className="lc-link ln-grow">
                 {first.title}
               </ScreenLink>
+              {chapter.lesson === null && chapter.toCome !== null ? <span className="lc-tag-soon">{t(C.lessonSoon)}</span> : null}
               {problems.length === 0 ? null : <span className="lc-num ln-faint">{fill(t(C.chapterProblems), { done: problems.filter(isDone).length, n: problems.length })}</span>}
             </li>
           );

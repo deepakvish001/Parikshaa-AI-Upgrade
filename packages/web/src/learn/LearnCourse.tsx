@@ -5,8 +5,8 @@ import type { CatalogFaq, CourseCard, CourseDetail } from "@parikshaa/core/brows
 import type { TrackView } from "../practice/client.ts";
 import { useCatalogIndex, useCourseRead } from "./catalog.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Before, C, CatalogCard, ChevronRight, CountsLine, followedCard, isDone, ItemRow, NextCard, SignedOutLine, type Read } from "./course-parts.tsx";
-import { courseOf, isCodeProblem, rememberCourse, rememberedCourse, type Chapter, type CourseDef, type CourseModule, type CourseNext, type CourseStage } from "./courses.ts";
+import { Before, C, CatalogCard, ChevronRight, CountsLine, followedCard, isDone, ItemRow, NextCard, SignedOutLine, ToComeRow, type Read } from "./course-parts.tsx";
+import { courseOf, isCodeProblem, lastStage, rememberCourse, rememberedCourse, type Chapter, type CourseDef, type CourseModule, type CourseNext, type CourseStage } from "./courses.ts";
 import { isNotFound, Offline, useCounts, useLearnData, useOnline, useSettings, useSite, useTrack, waitingForNetwork } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { optional } from "./optional.ts";
@@ -61,17 +61,17 @@ const COURSES_SCREEN = screenById("courses")!;
 
 /* ---------------- a course's parts ---------------- */
 
-/** A chapter: its lesson, and its problems behind a toggle (open to begin with where the next thing to do is). */
+/** A chapter: its lesson (or that it is on its way), and its problems behind a toggle (open to begin with where the next thing to do is). */
 function ChapterRow({ chapter, open: startOpen, at, track }: { readonly chapter: Chapter; readonly open: boolean; readonly at: string; readonly track: string }) {
   const { t } = useLearn();
   const id = useId();
   const [open, setOpen] = useState(startOpen);
   const problems = chapter.problems.filter(isCodeProblem);
-  const name = chapter.lesson?.title ?? chapter.problems[0]?.title ?? "";
+  const name = chapter.lesson?.title ?? chapter.toCome?.title ?? chapter.problems[0]?.title ?? "";
   return (
     <li className={`lc-ch${chapter.total > 0 && chapter.done === chapter.total ? " lc-is-done" : ""}`}>
       <div className="lc-row">
-        {chapter.lesson === null ? <span className="lc-kind lc-k-problem lc-only">{t(C.practice)}</span> : <ItemRow item={chapter.lesson} at={at} track={track} />}
+        {chapter.lesson !== null ? <ItemRow item={chapter.lesson} at={at} track={track} /> : chapter.toCome !== null ? <ToComeRow chapter={chapter.toCome} at={at} track={track} /> : <span className="lc-kind lc-k-problem lc-only">{t(C.practice)}</span>}
         {chapter.problems.length === 0 ? null : (
           <button type="button" className="ln-btn ln-btn-sm ln-btn-ghost lc-ch-btn" aria-expanded={open} aria-controls={`${id}-p`} onClick={() => setOpen((was) => !was)}>
             <ChevronRight aria-hidden="true" className="lc-chev" />
@@ -102,7 +102,7 @@ function ChapterRow({ chapter, open: startOpen, at, track }: { readonly chapter:
 }
 
 /** A module's key: its first chapter, which stays put when its title turns to the other reading language (tracker row 142q). */
-const moduleKey = (module: CourseModule, i: number): string => `${i}-${module.chapters[0]?.lesson?.slug ?? module.chapters[0]?.problems[0]?.slug ?? ""}`;
+const moduleKey = (module: CourseModule, i: number): string => `${i}-${module.chapters[0]?.lesson?.slug ?? module.chapters[0]?.toCome?.slug ?? module.chapters[0]?.problems[0]?.slug ?? ""}`;
 
 function ModuleBlock({ module, next, at, track }: { readonly module: CourseModule; readonly next: CourseNext | null; readonly at: string; readonly track: string }) {
   const { t } = useLearn();
@@ -126,7 +126,7 @@ function ModuleBlock({ module, next, at, track }: { readonly module: CourseModul
       )}
       <ol className="lc-chapters">
         {module.chapters.map((chapter, i) => (
-          <ChapterRow key={chapter.lesson?.slug ?? `p${i}`} chapter={chapter} open={next?.chapter === chapter} at={at} track={track} />
+          <ChapterRow key={chapter.lesson?.slug ?? chapter.toCome?.slug ?? `p${i}`} chapter={chapter} open={next?.chapter === chapter} at={at} track={track} />
         ))}
       </ol>
     </section>
@@ -136,7 +136,7 @@ function ModuleBlock({ module, next, at, track }: { readonly module: CourseModul
 /** The stage's timed tests, after its last module (P44): their own chunk, asked for only while the site has them on. */
 const StageTestRows = optional(() => import("./stage-test-parts.tsx").then((m) => ({ default: m.StageTestRows })));
 
-/** A stage: its heading with progress, and (open) its modules and tests; a stage with nothing yet says it is coming. */
+/** A stage: its heading with progress, and (open) its modules and tests; a stage with nothing at all yet (no lesson, no problem, no outline) says it is coming. */
 function StageBlock({ stage, next, open: startOpen, at, track, lang }: { readonly stage: CourseStage; readonly next: CourseNext | null; readonly open: boolean; readonly at: string; readonly track: string; readonly lang: string }) {
   const { t } = useLearn();
   const id = useId();
@@ -144,6 +144,7 @@ function StageBlock({ stage, next, open: startOpen, at, track, lang }: { readonl
   const tests = useSettings().features.stageTests;
   const title = t(stage.stage.title);
   const soon = stage.state === "soon";
+  const toCome = stage.modules.reduce((n, m) => n + m.chapters.filter((c) => c.toCome !== null).length, 0);
   const complete = stage.state === "full" && stage.total > 0 && stage.done === stage.total;
   // Spaces between the parts, so a screen reader (and axe) reads "S0 Getting started… 4 / 8", not one run-on word.
   const head = (
@@ -153,7 +154,9 @@ function StageBlock({ stage, next, open: startOpen, at, track, lang }: { readonl
         {title}
       </span>{" "}
       {soon ? <span className="ln-badge">{t(C.soon)}</span> : complete ? <span className="ln-badge ln-tone-tick">{t(C.done)}</span> : null}
-      {soon || stage.total === 0 ? null : (
+      {soon ? null : stage.total === 0 ? (
+        toCome === 0 ? null : <span className="lc-num ln-faint">{fill(t(C.chapterN), { n: toCome })}</span>
+      ) : (
         <>
           {" "}
           <span className="lc-num ln-faint">
@@ -163,6 +166,8 @@ function StageBlock({ stage, next, open: startOpen, at, track, lang }: { readonl
       )}
     </>
   );
+  // No lesson of the stage yet, but what its chapters will teach (and perhaps their problems).
+  const outlined = stage.chapters === 0 && toCome > 0;
   return (
     <li className={`lc-stage${open && !soon ? " lc-open" : ""}${soon ? " lc-soon" : ""}`}>
       <h2 className="lc-stage-h" id={`${id}-h`}>
@@ -180,7 +185,7 @@ function StageBlock({ stage, next, open: startOpen, at, track, lang }: { readonl
       )}
       {open && !soon ? (
         <div className="lc-stage-body" id={`${id}-b`}>
-          {stage.state === "partial" ? <p className="lc-stage-note ln-faint">{fill(t(C.partial), { n: stage.chapters, m: stage.planned })}</p> : null}
+          {stage.state === "partial" ? <p className="lc-stage-note ln-faint">{outlined ? t(stage.total === 0 ? C.outlined : C.outlinedPractice) : fill(t(C.partial), { n: stage.chapters, m: stage.planned })}</p> : null}
           {stage.modules.map((module, i) => (
             <ModuleBlock key={moduleKey(module, i)} module={module} next={next} at={at} track={track} />
           ))}
@@ -408,8 +413,8 @@ function CoursePage({ view, course, detail }: { readonly view: TrackView | null;
   const online = useOnline();
   const laid = courseOf(view, course);
   const lang = langOf(detail.textLanguage);
-  // The stage at hand is open to begin with: the next thing's, else the last with anything in it.
-  const current = laid.next?.stage ?? [...laid.stages].reverse().find((s) => s.state !== "soon") ?? null;
+  // The stage at hand is open to begin with: the next thing's, else the last with anything published.
+  const current = laid.next?.stage ?? lastStage(laid);
   return (
     <div className="ln-stack lc-page">
       {online ? null : <Offline />}
@@ -436,7 +441,7 @@ function CoursePage({ view, course, detail }: { readonly view: TrackView | null;
       {signedIn ? null : <SignedOutLine next={`course/${course.id}`} />}
 
       {laid.total === 0 ? (
-        <Empty icon={<COURSE_SCREEN.icon />} title={t(C.emptyTitle)} body={t(C.emptyBody)} headingLevel={2} />
+        <Empty icon={<COURSE_SCREEN.icon />} title={t(C.emptyTitle)} body={t(detail.outlined === true ? C.outlinedBody : C.emptyBody)} headingLevel={2} />
       ) : laid.next === null ? (
         <p className="ln-notice ln-notice-ok">{t(C.allDone)}</p>
       ) : (

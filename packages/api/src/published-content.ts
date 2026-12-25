@@ -1,6 +1,7 @@
 import { tagSlug, type OrgId } from "@parikshaa/core";
 import { practiceLearner, type CourseOrder, type LessonBrief, type PracticeStore, type PrepStore, type ProblemBrief, type TextTitles, type Track } from "@parikshaa/store";
-import { COURSE_CHAPTERS, COURSE_TRACK } from "./course-problems.js";
+import { COURSE_CHAPTERS, COURSE_MODULES, COURSE_TRACK } from "./course-problems.js";
+import { curriculumPlaces, type ModulePlace } from "./curriculum-places.js";
 import { patternsOf } from "./patterns.js";
 
 /**
@@ -83,7 +84,7 @@ export function publishedProblems(store: PracticeStore, now?: () => number): Sta
     stamp: (orgId) => store.problemListStamp(practiceLearner(orgId, null)),
     read: async (orgId) => {
       const scope = practiceLearner(orgId, null);
-      const [briefs, titles, course] = await Promise.all([store.problemBriefs(scope), store.problemTitles(scope), store.courseOrder(scope, COURSE_TRACK, COURSE_CHAPTERS)]);
+      const [briefs, titles, course] = await Promise.all([store.problemBriefs(scope), store.problemTitles(scope), store.courseOrder(scope, COURSE_TRACK, COURSE_CHAPTERS, COURSE_MODULES)]);
       return {
         briefs,
         titles,
@@ -109,6 +110,8 @@ export interface PublishedTracks {
   readonly lessonTitles: ReadonlyMap<string, TextTitles>;
   /** Each lesson's quiz questions, by lesson id. */
   readonly quizzes: ReadonlyMap<string, number>;
+  /** Where each module of a curriculum's track stands in it, by the module's id. */
+  readonly places: ReadonlyMap<string, ModulePlace>;
 }
 
 /** The published tracks of each site, with the problems, lessons and quizzes in them. */
@@ -126,14 +129,16 @@ export function publishedTracks(practice: PracticeStore, prep: PrepStore, now?: 
         prep.lessonQuizCounts(scope),
       ]);
       const named = new Set(tracks.flatMap((t) => t.modules.flatMap((m) => m.items.flatMap((i) => (i.problemId === null ? [] : [i.problemId])))));
+      const written = new Map(lessons.map((l) => [l.id, l]));
       return {
         tracks,
         problems: new Map(briefs.flatMap((p) => (named.has(p.id) ? [[p.id, p] as const] : []))),
         briefs,
-        lessons: new Map(lessons.map((l) => [l.id, l])),
+        lessons: written,
         problemTitles,
         lessonTitles,
         quizzes,
+        places: new Map(tracks.flatMap((t) => [...curriculumPlaces(t, written)])),
       };
     },
     ...(now === undefined ? {} : { now }),

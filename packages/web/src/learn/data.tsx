@@ -6,6 +6,7 @@ import {
   normalizeLearnConfig,
   type CatalogCodeLang,
   type CatalogIndex,
+  type ChapterView,
   type CourseDetail,
   type HubView,
   type LearnConfig,
@@ -440,7 +441,17 @@ export const useTrack = (slug: string | null): UseQueryResult<TrackView> =>
  * (K2-4). Read with its `[[visual:]]` and `[[img:]]` markers kept (`embeds=1`, P25a): Learn draws them (visuals.tsx).
  * Open to anyone.
  */
-export const useLesson = (slug: string): UseQueryResult<Lesson> => useReading(["lesson", slug], (client, reading) => client.lesson(slug, { ...reading, embeds: true }), { session: false });
+export const useLesson = (slug: string): UseQueryResult<Lesson | null> =>
+  useReading<Lesson | null>(
+    ["lesson", slug],
+    (client, reading) =>
+      client.lesson(slug, { ...reading, embeds: true }).catch((error: unknown) => {
+        // "None here" is an answer, not a failure: the page it gives (a chapter still to come) stays through a later check.
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+      }),
+    { session: false },
+  );
 
 /** The site's problems, each with the learner's standing (K2-4), titled in the reading language. The API gives them all at once. Open to anyone. */
 export const useProblems = (enabled = true): UseQueryResult<readonly ProblemSummary[]> => useReading(["problems"], (client, reading) => client.problems(reading), { session: false, enabled });
@@ -540,6 +551,10 @@ export const useHub = (slug: string | null, roadmap?: string, lang?: CatalogCode
 /** A course's card, About, FAQ and sections (its items: `useTrack`); nothing is read without a course. Open. */
 export const useCourseDetail = (slug: string | null): UseQueryResult<CourseDetail> =>
   useReading(["catalog-course", slug], (client, reading) => client.courseDetail(slug ?? "", reading), { session: false, enabled: slug !== null });
+
+/** A chapter whose lesson is not published yet (LearnChapter.tsx), in a course or in none; signed in, with the learner's standing on its problems. Open. */
+export const useChapter = (slug: string, course: string | null): UseQueryResult<ChapterView> =>
+  useReading(["catalog-chapter", slug, course], (client, reading) => client.chapter(slug, { ...reading, ...(course === null ? {} : { course }) }), { session: false });
 
 /**
  * A sheet's sections, sub-sections and items by level, with the learner's next; nothing is read without a sheet. Open.

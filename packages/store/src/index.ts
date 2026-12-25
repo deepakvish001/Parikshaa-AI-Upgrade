@@ -15,7 +15,7 @@ export * from "./blobs.js";
 export * from "./proctor-store.js";
 export * from "./question-media.js";
 export * from "./practice-store.js";
-export type { CourseChapter, CourseOrder } from "./course-order.js";
+export type { CourseChapter, CourseModule, CourseOrder } from "./course-order.js";
 export * from "./candidate-store.js";
 export * from "./hire-store.js";
 export * from "./hire-application-store.js";

@@ -11,6 +11,7 @@ import { ArrowRight, BookOpen, CodeXml, icon, Lightbulb, ListChecks, Lock, Spark
 import { goTo, scan, Toc, TOC, type TocEntry } from "./toc.tsx";
 import { codeLangOf, trackOf, useCourseDef } from "./catalog.ts";
 import { courseFromAddress } from "./launch.ts";
+import { chapterPath, chaptersOf } from "./courses.ts";
 import { editorialPath, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { useOwnCodeLang } from "./own-code-lang.tsx";
@@ -65,6 +66,8 @@ export const LE = {
   practise: ["Practise the pattern"],
   remember: ["Remember"],
   lesson: ["Lesson:"],
+  lessonSoon: ["Lesson coming soon"],
+  seeChapter: ["See the chapter"],
   read: ["Read"],
   more: ["Read more around this problem"],
   ask: ["Ask about this editorial"],
@@ -531,22 +534,27 @@ const lessonPath = (slug: string, track: string, query: string) => `lessons/${en
 
 /**
  * The rail's way on, from the course's track (catalog.ts `trackOf`; the launch track, `GET /tracks/dsa-cp`, which the course pages read too): the problems of
- * the module this one is in, the ones not yet done first, and that module's lesson (the last one before this problem,
- * else its first). Nothing when the problem is not in the track, or the track does not load.
+ * the module this one is in, the ones not yet done first, and its chapter's lesson, as the course's page groups them
+ * (else, before any lesson, the module's first); while that lesson is not published, its chapter's page instead,
+ * said to be coming soon. Nothing when the problem is not in the track, or the track does not load.
  */
 function Around({ problem, query }: { readonly problem: Problem; readonly query: string }) {
   const { t } = useLearn();
   const { textLang } = useTextLang();
   const { course } = useCourse();
-  const trackSlug = trackOf(useCourseDef(course));
+  const courseDef = useCourseDef(course);
+  const trackSlug = trackOf(courseDef);
   const track = useTrack(trackSlug);
   const module = track.data?.modules.find((m) => m.items.some((i) => i.kind === "problem" && i.slug === problem.slug));
   if (module === undefined) return null;
   const at = module.items.findIndex((i) => i.kind === "problem" && i.slug === problem.slug);
   const problems = [...module.items.slice(at + 1), ...module.items.slice(0, at)].filter((i) => i.kind === "problem" && !i.locked);
   const practise = [...problems.filter((i) => i.status !== "done"), ...problems.filter((i) => i.status === "done")].slice(0, 3);
-  const lessons = module.items.filter((i) => i.kind === "lesson");
-  const lesson: TrackItem | undefined = module.items.slice(0, at).filter((i) => i.kind === "lesson").pop() ?? lessons[0];
+  const chapter = chaptersOf(module.items).find((c) => c.problems.some((i) => i.slug === problem.slug));
+  const toCome = chapter?.lesson === null ? chapter.problems.find((i) => i.chapter !== undefined)?.chapter : undefined;
+  const lesson = toCome !== undefined ? undefined : (chapter?.lesson ?? module.items.find((i) => i.kind === "lesson"));
+  // Its title is the course's to say; out of a course the page it opens says it.
+  const soonTitle = courseDef?.stages.flatMap((s) => s.toCome ?? []).flatMap((m) => m.chapters).find((c) => c.slug === toCome)?.title;
   const la = (item: TrackItem) => langOf(servedIn(textLang, item.textLanguages));
   return (
     <>
@@ -566,6 +574,25 @@ function Around({ problem, query }: { readonly problem: Problem; readonly query:
               </li>
             ))}
           </ul>
+        </section>
+      )}
+      {toCome === undefined ? null : (
+        <section className="ln-card le-card le-lesson">
+          <BookOpen aria-hidden="true" />
+          <h2 className="ln-grow le-lesson-h">
+            {t(LE.lessonSoon)}
+            {soonTitle === undefined ? null : (
+              <>
+                {": "}
+                <span data-content lang="en">
+                  {soonTitle}
+                </span>
+              </>
+            )}
+          </h2>
+          <ScreenLink to={chapterPath(toCome, course, trackSlug)} className="ln-btn ln-btn-sm" label={soonTitle === undefined ? t(LE.seeChapter) : `${t(LE.seeChapter)}: ${soonTitle}`}>
+            {t(LE.seeChapter)}
+          </ScreenLink>
         </section>
       )}
       {lesson === undefined ? null : (

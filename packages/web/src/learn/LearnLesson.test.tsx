@@ -683,6 +683,9 @@ describe("the lesson as the mock lays it out (STAGING-FINISH 2E)", () => {
     expect(ideaProblems(items, "a").map((x) => x.slug)).toEqual(["p1", "p2"]);
     expect(ideaProblems(items, "b").map((x) => x.slug)).toEqual(["p3"]);
     expect(ideaProblems(items, "gone")).toEqual([]);
+    // A module with only its first chapter's lesson published: the other chapters' problems are not this lesson's.
+    const some = [item("lesson", "trees"), item("problem", "own"), { ...item("problem", "heap"), chapter: "heap-internals" }, { ...item("problem", "lca"), chapter: "lca" }];
+    expect(ideaProblems(some, "trees").map((x) => x.slug)).toEqual(["own"]);
 
     // The route names right options by their words, joined by ", "; an option may hold ", " itself.
     const q = mcq("Pick", ["A", "B, too", "C"], true);

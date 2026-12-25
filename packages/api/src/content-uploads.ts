@@ -1929,8 +1929,8 @@ class SiteWriter {
     }
   }
 
-  /** Each touched track's modules and items in order (see the class), from where every published item says it goes. */
-  async #order() {
+  /** Each touched track's modules and items in order (see the class), from where every published item says it goes; and each item's place. */
+  async #order(): Promise<(track: string, module: string, entry: Entry) => number | undefined> {
     const placed = await this.#content.placements(this.#orgId);
     // An entry's position in each module it is placed in: "track\0module" to key.
     const keys = new Map<string, Map<string, number>>();
@@ -1980,10 +1980,12 @@ class SiteWriter {
       }
       t.modules = orderByKeys(t.modules, (m) => before.get(m.title) ?? rankOf(m));
     }
+    return (track, module, entry) => keys.get(entryKey(entry))?.get(`${track}\u0000${module}`);
   }
 
   async saveTracks() {
-    if (this.#touched.size > 0) await this.#order();
+    if (this.#touched.size === 0) return;
+    const placeOf = await this.#order();
     for (const slug of this.#touched) {
       const t = this.#tracks!.get(slug)!;
       // Its and its modules' texts in other languages from this publish's manifests, over what the site has (plan H3):
@@ -1996,7 +1998,11 @@ class SiteWriter {
       const translations = Object.keys(texts.translations).length === 0 ? undefined : { ...t.translations, ...texts.translations };
       const modules = t.modules.map((m) => {
         const own = texts.modules.get(m.title);
-        return own === undefined ? { title: m.title, items: m.items } : { title: m.title, items: m.items, translations: { ...m.translations, ...own } };
+        const items = m.items.map((e) => {
+          const place = placeOf(t.slug, m.title, e);
+          return place === undefined ? e : { ...e, place };
+        });
+        return own === undefined ? { title: m.title, items } : { title: m.title, items, translations: { ...m.translations, ...own } };
       });
       try {
         await this.#prep.saveTrack(this.#orgId, t.id, {

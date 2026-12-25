@@ -143,14 +143,14 @@ describe("the built-in launch catalog (learn-catalog-default.ts)", () => {
 
   it("has the eight launch courses with today's ids as slugs, their code, their stage ranges and one default", () => {
     expect(courses.map((c) => [c.slug, (c.meta as { group: string }).group, (c.meta as { codeLang: string }).codeLang, (c.source as { from: string }).from, (c.source as { to: string }).to])).toEqual([
-      ["track-cpp", "track", "cpp", "S0", "S12"],
-      ["track-java", "track", "java", "S0", "S12"],
+      ["track-cpp", "track", "cpp", "S0", "S13"],
+      ["track-java", "track", "java", "S0", "S13"],
       ["cpp", "lang", "cpp", "S0", "S3"],
       ["java", "lang", "java", "S0", "S3"],
       ["dsa-cpp", "dsa", "cpp", "S4", "S8"],
       ["dsa-java", "dsa", "java", "S4", "S8"],
-      ["cp-cpp", "cp", "cpp", "S9", "S12"],
-      ["cp-java", "cp", "java", "S9", "S12"],
+      ["cp-cpp", "cp", "cpp", "S9", "S13"],
+      ["cp-java", "cp", "java", "S9", "S13"],
     ]);
     expect(courses.filter((c) => (c.meta as { default: boolean }).default).map((c) => c.slug)).toEqual(["track-cpp"]);
     for (const c of courses) expect((c.source as { track: string }).track).toBe("dsa-cp");
@@ -164,7 +164,7 @@ describe("the built-in launch catalog (learn-catalog-default.ts)", () => {
       expect(sections.map((s) => (s.source as { stage: string }).stage), c.slug!).toEqual(stages.slice(stages.indexOf(source.from), stages.indexOf(source.to) + 1));
       for (const s of sections) expect(s.translations["hi-Latn"]?.title).toBe(curriculum.levels.find((l) => l.id === (s.source as { stage: string }).stage)!.title);
     }
-    expect(nodes.filter((n) => n.kind === "section")).toHaveLength(13 + 13 + 4 + 4 + 5 + 5 + 4 + 4 + 13);
+    expect(nodes.filter((n) => n.kind === "section")).toHaveLength(14 + 14 + 4 + 4 + 5 + 5 + 5 + 5 + 14);
     const sheet = nodes.find((n) => n.kind === "sheet")!;
     expect(nodes.filter((n) => n.parentId === sheet.id).map((s) => (s.source as { stage: string }).stage)).toEqual(stages);
   });

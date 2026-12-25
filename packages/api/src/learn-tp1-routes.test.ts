@@ -121,11 +121,11 @@ describe("GET /practice/:site/catalog (the built-in launch catalog)", () => {
       tone: "pen",
       track: "dsa-cp",
       from: "S0",
-      to: "S12",
+      to: "S13",
       default: true,
       live: true,
       // Its two problems are MCQs: quizzes (with the lesson's one), never problems (owner, 17 Dec 2026).
-      stats: { sections: 13, modules: 2, lessons: 2, problems: 0, quizzes: 3, minutes: 15 + 20 + 15 + 40 },
+      stats: { sections: 14, modules: 2, lessons: 2, problems: 0, quizzes: 3, minutes: 15 + 20 + 15 + 40 },
       textLanguage: "en",
       textLanguages: ["en", "hi-Latn"],
     });

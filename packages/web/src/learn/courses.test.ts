@@ -17,6 +17,8 @@ import {
   forLanguage,
   inLanguage,
   itemPath,
+  itemsIn,
+  lastStage,
   liveCourses,
   pickCourse,
   rememberCourse,
@@ -101,7 +103,7 @@ describe("a course from the catalog", () => {
     expect(cpp.stages.map((s) => s.id)).toEqual(["S0", "S1", "S2", "S3"]);
     expect(cpp.stages[0]!.title).toEqual(["Getting started: from zero to your first program"]);
     expect(cpp.stages[0]!.chapters).toEqual(STAGES[0]!.chapters);
-    expect(def("track-java").stages).toHaveLength(13);
+    expect(def("track-java").stages).toHaveLength(14);
     const s8 = STAGES.find((s) => s.id === "S8")!;
     expect(def("dsa-cpp").stages[4]!.chapters).not.toContain("java-interview-deep-dive");
     expect(def("dsa-cpp").stages[4]!.chapters).toHaveLength(s8.chapters.length - 2);
@@ -109,7 +111,7 @@ describe("a course from the catalog", () => {
     expect(def("cpp").langOnly).toEqual({ "cpp-interview-deep-dive": "cpp", "java-interview-deep-dive": "java", "java-for-cpp-learners": "java", "cpp-for-java-learners": "cpp" });
     // A section of no stage (a course filled by hand) is numbered.
     const manual = courseFromDetail({ ...courseDetail("cpp"), sections: [{ id: "a", stage: null, title: "Warm-up", plannedChapters: [], modules: [] }] }, true);
-    expect(manual.stages).toEqual([{ id: "1", title: ["Warm-up"], chapters: [] }]);
+    expect(manual.stages).toEqual([{ id: "1", title: ["Warm-up"], chapters: [], modules: [], toCome: [] }]);
     expect(chapterPlaces(cpp.stages).get("what-is-a-program")).toEqual({ stage: 0, at: 1 });
   });
 
@@ -191,9 +193,41 @@ describe("a course, from the track", () => {
     expect(courseOf(TRACK, def("track-java")).other.map((m) => m.title)).toEqual(["Warm-up"]);
     for (const id of ["cpp", "java", "dsa-cpp", "dsa-java", "cp-cpp", "cp-java"]) expect(courseOf(TRACK, def(id)).other, id).toEqual([]);
     const track = courseOf(TRACK, def("track-cpp"));
-    expect(track.stages).toHaveLength(13);
+    expect(track.stages).toHaveLength(14);
     expect(track.stages[8]!.state).toBe("soon");
     expect(track.total).toBe(13);
+  });
+
+  it("lists the chapters still to come in their modules, in order, and counts only what is published", () => {
+    // S6 as published before its lessons are written, its first two chapters' problems out; then one lesson of it.
+    const s6 = STAGES[6]!;
+    const [first, second, third] = s6.chapters as [string, string, string];
+    const toCome = [
+      { slug: "s6-binary-trees", title: "Binary trees", chapters: [first, second, third].map((slug) => ({ slug, title: `About ${slug}` })) },
+      { slug: "s6-graph-basics", title: "Graph basics", chapters: [{ slug: "graph-representation", title: "Graphs" }] },
+    ];
+    const at = (slug: string, chapter: string | undefined, status: TrackItem["status"] = null): TrackItem => ({ ...problem(slug, slug, FIVE, status), ...(chapter === undefined ? {} : { chapter }) });
+    const course = (come = toCome): CourseDef => ({ ...def("dsa-cpp"), stages: def("dsa-cpp").stages.map((s) => (s.id === "S6" ? { ...s, toCome: come } : s)) });
+    const trees = { title: "Trees, as staff call it", slug: "s6-binary-trees", done: 1, items: [at("mirror", first, "done"), at("leaves", first), at("heap", second)] };
+    const view: TrackView = { ...TRACK, modules: [trees] };
+    const laid = courseOf(view, course());
+    const stage = laid.stages[2]!;
+    expect(stage.modules.map((m) => [m.title, m.done, m.total])).toEqual([["Trees, as staff call it", 1, 3], ["Graph basics", 0, 0]]);
+    expect(stage.modules[0]!.chapters.map((c) => [c.toCome?.slug, c.lesson, c.problems.map((p) => p.slug), c.done, c.total])).toEqual([[first, null, ["mirror", "leaves"], 1, 2], [second, null, ["heap"], 0, 1], [third, null, [], 0, 0]]);
+    expect([stage.state, stage.chapters, stage.done, stage.total]).toEqual(["partial", 0, 1, 3]);
+    expect([laid.lessons, laid.problems, laid.done, laid.total, laid.next?.item.slug]).toEqual([0, 3, 1, 3, "leaves"]);
+    // A stage with neither lessons, problems nor outlines is still coming soon.
+    expect(laid.stages[0]!.state).toBe("soon");
+    expect(lastStage(laid)).toBe(stage);
+    // The second chapter's lesson comes: its problems follow it, the others stay around it.
+    const after = courseOf({ ...view, modules: [{ ...trees, items: [at("mirror", first), lesson(second, "The heap"), at("heap", undefined)] }] }, course([{ ...toCome[0]!, chapters: [toCome[0]!.chapters[0]!, toCome[0]!.chapters[2]!] }]));
+    expect(after.stages[2]!.modules[0]!.chapters.map((c) => [c.lesson?.slug ?? c.toCome?.slug, c.problems.map((p) => p.slug)])).toEqual([[first, ["mirror"]], [second, ["heap"]], [third, []]]);
+    // With nothing published at all, the outlines alone; a course that has no S6 shows none of it.
+    expect(courseOf(null, course()).stages[2]!.modules.map((m) => m.chapters.length)).toEqual([3, 1]);
+    expect(lastStage(courseOf(null, course()))!.stage.id).toBe("S6");
+    expect(courseOf(view, def("cpp")).total).toBe(0);
+    // A chapter written for another language: neither it nor its problems.
+    expect(itemsIn([at("a", "java-interview-deep-dive"), at("b", first)], "cpp", def("cpp").langOnly).map((i) => i.slug)).toEqual(["b"]);
   });
 
   it("with no course is the whole track in every language, every module after no stage", () => {

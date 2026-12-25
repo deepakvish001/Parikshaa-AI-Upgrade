@@ -2,6 +2,7 @@ import type {
   CandidateQuestion,
   CatalogCodeLang,
   CatalogIndex,
+  ChapterView,
   CourseDetail,
   HubView,
   LiveAnnouncement,
@@ -767,6 +768,11 @@ export class PracticeClient {
     return this.#request(`/catalog/courses/${encodeURIComponent(slug)}${query({ textLang: options.textLang })}`);
   }
 
+  /** A chapter whose lesson is not published yet: what it will teach, its problems and the chapters around it, in a course (`course`) or the whole curriculum. Open; 404 once the lesson is there. */
+  chapter(slug: string, options: ReadingOptions & { readonly course?: string | undefined } = {}): Promise<ChapterView> {
+    return this.#request(`/catalog/chapters/${encodeURIComponent(slug)}${query({ course: options.course, textLang: options.textLang })}`);
+  }
+
   /**
    * A sheet: sections, sub-sections and items, by level, with the learner's next item. Open. In one code language
    * (`lang`, else the sheet's own, else the default course's; the answer's `codeLang` names it).
@@ -1199,6 +1205,8 @@ export interface TrackItem {
   readonly languages?: readonly string[];
   /** A lesson's quiz questions (0 for none); absent on a problem and from a server before TP1. */
   readonly quiz?: number;
+  /** A problem's chapter, only while that chapter's lesson is not published (GET catalog/chapters/<chapter> says what it will teach). */
+  readonly chapter?: string;
   /** Asked with a reading language only: the reading languages the item has (its title is in the one asked for where it has it). */
   readonly textLanguages?: readonly TextLanguage[];
 }
@@ -1210,7 +1218,8 @@ export interface TrackView {
   readonly items: number;
   readonly done: number;
   readonly progress?: ItemProgress;
-  readonly modules: readonly { readonly title: string; readonly done: number; readonly progress?: ItemProgress; readonly items: readonly TrackItem[] }[];
+  /** `slug`: the curriculum module it is, where the track has a curriculum. */
+  readonly modules: readonly { readonly title: string; readonly slug?: string; readonly done: number; readonly progress?: ItemProgress; readonly items: readonly TrackItem[] }[];
   /** Asked with a reading language only: the one the track's title and description were served in (module and item titles each in it where they have one). */
   readonly textLanguage?: TextLanguage;
   /** Asked with a reading language only: the reading languages the track has. */

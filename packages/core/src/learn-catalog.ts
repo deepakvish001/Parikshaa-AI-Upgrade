@@ -229,6 +229,8 @@ export interface CourseCard extends CardBase {
   readonly to: string | null;
   readonly default: boolean;
   readonly pinnable: boolean;
+  /** Has chapters whose lesson is still to come with what each will teach (`CourseSection.toCome`): its page opens though nothing in it is published. Absent from a server before Dec 2026. */
+  readonly outlined?: boolean;
 }
 
 export interface SheetCard extends CardBase {
@@ -293,7 +295,41 @@ export interface CourseSection {
   readonly plannedChapters: readonly string[];
   /** The curriculum's module slugs in it. */
   readonly modules: readonly string[];
+  /** Its chapters whose lesson is not published yet and that have an outline, in English, under their modules, in order. Absent from a server before Dec 2026. */
+  readonly toCome?: readonly { readonly slug: string; readonly title: string; readonly chapters: readonly { readonly slug: string; readonly title: string }[] }[];
 }
+
+/** A chapter to go to from another: its lesson, or its outline while it has none (`written` false); the address is the same. */
+export interface ChapterStep {
+  readonly slug: string;
+  readonly title: string;
+  readonly written: boolean;
+}
+
+/**
+ * GET /practice/:site/catalog/chapters/:chapter: a chapter whose lesson is not published yet: what it will teach (in
+ * English, inline Markdown) and its published problems. Not a lesson: nothing counts it, and nothing marks it done.
+ */
+export interface ChapterView {
+  readonly slug: string;
+  readonly title: string;
+  readonly track: string;
+  /** The course it is read in, when that course has it. */
+  readonly course: string | null;
+  readonly stage: string;
+  readonly module: string;
+  readonly about: string;
+  readonly outcomes: readonly string[];
+  readonly sections: readonly { readonly title: string; readonly detail: string; readonly points: readonly string[] }[];
+  readonly examples: readonly { readonly title: string; readonly idea: string }[];
+  readonly mistakes: readonly string[];
+  readonly problems: readonly ChapterProblem[];
+  readonly progress: { readonly done: number; readonly total: number };
+  readonly prev: ChapterStep | null;
+  readonly next: ChapterStep | null;
+}
+
+export type ChapterProblem = Pick<SheetItem, "kind" | "slug" | "title" | "difficulty" | "estMinutes" | "status" | "locked" | "languages">;
 
 /** GET /practice/:site/catalog/courses/:slug. Items and standing still come from GET /tracks/:track. */
 export interface CourseDetail extends CourseCard {

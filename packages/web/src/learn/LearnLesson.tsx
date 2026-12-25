@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
-import { tried } from "../lazy-chunk.ts";
+import { lazy as lazyChunk, tried } from "../lazy-chunk.ts";
 import { Drawer } from "@parikshaa/brand/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty } from "@parikshaa/brand/kit";
@@ -8,8 +8,8 @@ import { ApiError } from "../api.ts";
 import type { Lesson, QuizResult, TrackItem, TrackView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { trackOf, useCatalogIndex, useCourseDef, type CourseDef } from "./catalog.ts";
-import { courseTrack, followedCard, inLanguageQuiz, rememberedCourse, type CodeLang } from "./courses.ts";
-import { Failed, Loading, Offline, SoonTag, useLearnConfig, useLearnData, useLearnQuery, useLesson, useOnline, usePlan, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
+import { chaptersOf, courseTrack, followedCard, inLanguageQuiz, rememberedCourse, type CodeLang } from "./courses.ts";
+import { Failed, Loading, Offline, SoonTag, useChapter, useLearnConfig, useLearnData, useLearnQuery, useLesson, useOnline, usePlan, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Bookmark, BookOpen, icon, Lightbulb, Lock, Sparkles, Target } from "./icons.tsx";
 import { deviceStore } from "./flag.ts";
 import { courseFromAddress, LAUNCH_HOME } from "./launch.ts";
@@ -181,17 +181,11 @@ export function placeOf(view: TrackView, slug: string) {
   return { module: here.module, title: mod.title, index: here.index, of: mod.items.length, items: mod.items, prev: all[at - 1]?.item ?? null, next: all[at + 1]?.item ?? null };
 }
 
-/** The problems that use a lesson's idea: those after it in its module, up to the next lesson (its chapter's). */
-export function ideaProblems(items: readonly TrackItem[], slug: string): readonly TrackItem[] {
-  const at = items.findIndex((x) => x.kind === "lesson" && x.slug === slug);
-  const out: TrackItem[] = [];
-  if (at < 0) return out;
-  for (const item of items.slice(at + 1)) {
-    if (item.kind === "lesson") break;
-    out.push(item);
-  }
-  return out;
-}
+/**
+ * The problems that use a lesson's idea: its chapter's, as the course's page groups them (those after it in its module,
+ * up to the next lesson, less those of a chapter whose lesson is still to come).
+ */
+export const ideaProblems = (items: readonly TrackItem[], slug: string): readonly TrackItem[] => chaptersOf(items).find((c) => c.lesson?.slug === slug)?.problems ?? [];
 
 /** The longest lead the rail's "Interview angle" shows; a longer one is cut at a word. */
 const LEAD_MAX = 280;
@@ -291,10 +285,13 @@ function Frame({ children }: { readonly children: ReactNode }) {
 }
 
 export function LessonReader({ slug }: { readonly slug: string }) {
-  const { t, launch = false } = useLearn();
   // learn-config `reading.hinglish` off: the lesson asks for English, and no switch shows.
   useReadingGate();
   const lesson = useLesson(slug);
+  // What is held stays on show while it is asked for again, and when that fails.
+  // No such lesson: the chapter's, still to come, or none at all.
+  if (lesson.data === null) return <ToCome slug={slug} />;
+  if (lesson.data !== undefined) return <Reader lesson={lesson.data} refetch={lesson.refetch} />;
   if (waitingForNetwork(lesson)) {
     return (
       <Frame>
@@ -309,30 +306,54 @@ export function LessonReader({ slug }: { readonly slug: string }) {
       </Frame>
     );
   }
-  if (lesson.isError) {
-    if (lesson.error instanceof ApiError && lesson.error.status === 404) {
-      return (
-        <Frame>
-          <Empty
-            icon={<BookOpen />}
-            title={t(LL.notFoundTitle)}
-            body={t(LL.notFoundBody)}
-            action={
-              <ScreenLink to={launch ? LAUNCH_HOME : "sheet"} className="ln-btn ln-btn-pri">
-                {t(launch ? LL.toCourses : LL.toSheet)}
-              </ScreenLink>
-            }
-          />
-        </Frame>
-      );
-    }
+  return (
+    <Frame>
+      <Failed error={lesson.error} onRetry={() => void lesson.refetch()} retrying={lesson.isFetching} />
+    </Frame>
+  );
+}
+
+/** A chapter whose lesson is not published yet (LearnChapter.tsx), in a chunk of its own: most lessons are there. */
+const ChapterPage = lazyChunk(() => import("./LearnChapter.tsx").then((m) => ({ default: m.ChapterPage })));
+
+/** The address of a lesson the site does not have: what the chapter will teach while its lesson is on its way, else that there is none here. */
+function ToCome({ slug }: { readonly slug: string }) {
+  const { t, launch = false } = useLearn();
+  const [course] = useState(courseFromAddress);
+  const chapter = useChapter(slug, course);
+  const waiting = (
+    <Frame>
+      <Loading shape="doc" />
+    </Frame>
+  );
+  if (chapter.data !== undefined) {
     return (
-      <Frame>
-        <Failed error={lesson.error} onRetry={() => void lesson.refetch()} retrying={lesson.isFetching} />
-      </Frame>
+      <Suspense fallback={waiting}>
+        <ChapterPage chapter={chapter.data} />
+      </Suspense>
     );
   }
-  return <Reader lesson={lesson.data} refetch={lesson.refetch} />;
+  if (chapter.isPending && !waitingForNetwork(chapter)) return waiting;
+  return (
+    <Frame>
+      {waitingForNetwork(chapter) ? (
+        <Offline waiting />
+      ) : chapter.error instanceof ApiError && chapter.error.status === 404 ? (
+        <Empty
+          icon={<BookOpen />}
+          title={t(LL.notFoundTitle)}
+          body={t(LL.notFoundBody)}
+          action={
+            <ScreenLink to={launch ? LAUNCH_HOME : "sheet"} className="ln-btn ln-btn-pri">
+              {t(launch ? LL.toCourses : LL.toSheet)}
+            </ScreenLink>
+          }
+        />
+      ) : (
+        <Failed error={chapter.error} onRetry={() => void chapter.refetch()} retrying={chapter.isFetching} />
+      )}
+    </Frame>
+  );
 }
 
 /** The track this lesson is read in: the sheet's from the address, else (in launch mode) its course's (the launch track without one), else the plan's, else the site's only one. */

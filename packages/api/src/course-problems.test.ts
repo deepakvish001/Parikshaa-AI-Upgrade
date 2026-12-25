@@ -82,6 +82,19 @@ describe("the course's order", () => {
     expect((await list("?textLang=hi-Latn")).course!.modules[0]).toEqual({ title: "First program", stage: "Shuruaat: zero se pehla program", lang: "en" });
   });
 
+  it("puts a module whose lessons are not written yet where the curriculum has its title", async () => {
+    await ok("POST", owner, "/practice-admin/tracks", track([module("Contest craft", "d"), module("Binary trees", "c"), module("Extra", "extra-reading", "elsewhere"), module("Loops", "for-loop", "b")]));
+    const all = await list();
+    expect(numbers(all)).toEqual({ b: 1, c: 2, d: 3, elsewhere: 4 });
+    // "Contest craft" is S9's module; S12's is called so in Hinglish only.
+    expect(all.course!.modules.map((m) => [m.title, m.stage])).toEqual([
+      ["Loops", "Foundations 1: variables, input, decisions and loops"],
+      ["Binary trees", "DSA 3: trees, BST, trie and graphs"],
+      ["Contest craft", "CP 1: Pupil to Specialist (CF 1300-1600)"],
+      ["Extra", null],
+    ]);
+  });
+
   it("takes a new module in at its place at once, and gives no number to a hidden problem", async () => {
     const made = await ok("POST", owner, "/practice-admin/tracks", track([module("Loops", "for-loop", "c", "b")]));
     expect(numbers(await list())).toEqual({ c: 1, b: 2 });
