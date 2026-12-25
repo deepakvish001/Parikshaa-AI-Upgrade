@@ -17,6 +17,8 @@
 #              n >= 4, so the best block is neither 1 row nor the full height
 #   plantbig - like planted with values about 10^8, so the answer passes 2^31 - 1
 #   rowtrap  - 1 row holds a strong run, but 2 rows that are both good in another place give more
+#   corner   - background in -9..-1, and the best block is in the bottom right corner, up to the last
+#              row and the last column (catches loops that stop 1 short)
 import random
 import sys
 
@@ -76,6 +78,11 @@ elif vmode == "rowtrap":
     i = rng.choice(rows)
     for j in range(min(m, 3)):
         g[i][j] = 9
+elif vmode == "corner":
+    g = [[rng.randint(-9, -1) for _ in range(m)] for _ in range(n)]
+    for i in range(n // 2, n):
+        for j in range(m // 2, m):
+            g[i][j] = rng.randint(1, 9)
 else:
     raise SystemExit("unknown vmode " + vmode)
 

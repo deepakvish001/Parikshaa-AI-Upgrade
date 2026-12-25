@@ -15,6 +15,10 @@
 #   mostneg - random in -9..2: long losing runs with a few gains
 #   middle  - losses in the first and last tenth, gains in the middle: the best block does not wrap
 #   negzero - random in -9..0 with many zeros: the best is 0
+#   cutmin  - long losses of -8..-1, and one run of gains with a single -9 (the smallest value) inside
+#             it: cutting the ring at the smallest shop and running plain Kadane splits the best block
+#   onebig  - random losses in -10^9..-1 and one gain of 10^9 in the middle: a best prefix plus a
+#             best suffix that may overlap counts the gain twice
 import random
 import sys
 
@@ -54,6 +58,15 @@ elif vmode == "middle":
     v = [rng.randint(-9, 3) if (i < edge or i >= n - edge) else rng.randint(-3, 9) for i in range(n)]
 elif vmode == "negzero":
     v = [rng.choice([0, 0, rng.randint(-9, -1)]) for _ in range(n)]
+elif vmode == "cutmin":
+    v = [rng.randint(-8, -1) for _ in range(n)]
+    lo, hi = n // 4, n // 2
+    for i in range(lo, hi):
+        v[i] = rng.randint(1, 9)
+    v[(lo + hi) // 2] = -9
+elif vmode == "onebig":
+    v = [rng.randint(-V, -1) for _ in range(n)]
+    v[n // 2] = V
 else:
     raise SystemExit("unknown vmode " + vmode)
 
