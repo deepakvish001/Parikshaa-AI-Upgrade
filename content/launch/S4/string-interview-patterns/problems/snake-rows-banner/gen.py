@@ -10,6 +10,7 @@
 #   over  - k random in L + 1..10^6: more rows than characters
 #   max   - k = 10^6
 #   half  - k = L // 2 + 1 (many rows and long texts: the slow "scan the text for every row" idea)
+#   nm1   - k = max(1, L - 1): the snake turns back only for the last character
 #   sqrt  - k about the square root of L
 # chars (the characters of the texts; never a space):
 #   upper - capital letters
@@ -47,6 +48,8 @@ def rows(L):
         return 2
     if kmode == "small":
         return rng.randint(2, 5)
+    if kmode == "nm1":
+        return max(1, L - 1)
     if kmode == "n":
         return L
     if kmode == "over":
