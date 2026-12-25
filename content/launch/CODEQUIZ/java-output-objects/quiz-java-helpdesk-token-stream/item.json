@@ -1,0 +1,87 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-java-helpdesk-token-stream",
+  "version": 1,
+  "title": "Reading the helpdesk tokens twice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "lang-java",
+  "topic": "java-output-objects",
+  "tags": {
+    "topics": [
+      "java-output-objects"
+    ],
+    "patterns": [
+      "stream-reuse"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A helpdesk prepares a stream over its token list, adds one more token, and then reads the stream twice. On OpenJDK 17, what does this program print?\n\n```java\nimport java.util.*;\nimport java.util.stream.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> tokens = new ArrayList<>(List.of(\"A1\", \"B2\"));\n        Stream<String> open = tokens.stream().filter(t -> t.startsWith(\"A\"));\n        tokens.add(\"A3\");\n        try {\n            open.forEach(t -> System.out.print(t + \" \"));\n            open.forEach(t -> System.out.print(t + \" \"));\n        } catch (IllegalStateException e) {\n            System.out.println(\"used\");\n        }\n    }\n}\n```",
+  "options": [
+    "`A1 used`",
+    "`A1 A3 A1 A3`",
+    "`A1 A1`",
+    "`A1 A3 used`"
+  ],
+  "correct": 3,
+  "explanation": "Two rules meet here.\n\nFirst, `ArrayList` streams are late-binding: the source is read when the terminal operation starts, not when `stream()` is called. Adding `A3` before the terminal operation is therefore allowed, and the stream sees it. It is changing the list during the traversal that would be interference.\n\n1. The first `forEach` reads `A1`, `B2`, `A3` and prints `A1 A3 `.\n\nSecond, a stream can be consumed only once.\n\n2. The second `forEach` on the same object throws `IllegalStateException`. The `Stream` docs only say a reused stream may throw it; OpenJDK does.\n3. The catch block prints `used`.\n\nThe output is `A1 A3 used`. To traverse again, call `tokens.stream()` again to get a new stream.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought the stream copied the list when it was created"
+    },
+    {
+      "option": 1,
+      "mistake": "thought a stream can be read again like a list"
+    },
+    {
+      "option": 2,
+      "mistake": "thought the stream is a stored copy that can be reused"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "Can a Java stream be consumed twice?",
+    "back": "No, the second terminal operation throws IllegalStateException."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Helpdesk tokens do baar padhna",
+      "stem": "Helpdesk apni token list par ek stream banata hai, ek token aur jodta hai, aur phir stream do baar padhta hai. OpenJDK 17 par ye program kya print karega?\n\n```java\nimport java.util.*;\nimport java.util.stream.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> tokens = new ArrayList<>(List.of(\"A1\", \"B2\"));\n        Stream<String> open = tokens.stream().filter(t -> t.startsWith(\"A\"));\n        tokens.add(\"A3\");\n        try {\n            open.forEach(t -> System.out.print(t + \" \"));\n            open.forEach(t -> System.out.print(t + \" \"));\n        } catch (IllegalStateException e) {\n            System.out.println(\"used\");\n        }\n    }\n}\n```",
+      "options": [
+        "`A1 used`",
+        "`A1 A3 A1 A3`",
+        "`A1 A1`",
+        "`A1 A3 used`"
+      ],
+      "explanation": "Yahan do rules milte hain.\n\nPehla, `ArrayList` ki stream late-binding hai: source terminal operation shuru hone par padha jaata hai, `stream()` call par nahi. Isliye terminal operation se pehle `A3` jodna allowed hai aur stream use dekhti hai. Traversal ke dauraan list badalna interference hota.\n\n1. Pehla `forEach` `A1`, `B2`, `A3` padhta hai aur `A1 A3 ` print karta hai.\n\nDoosra, stream sirf ek baar consume ho sakti hai.\n\n2. Usi object par doosra `forEach` `IllegalStateException` deta hai. `Stream` docs sirf itna kehte hain ki reuse par ye aa sakta hai; OpenJDK deta hai.\n3. Catch block `used` print karta hai.\n\nOutput `A1 A3 used` hai. Dobara padhne ke liye `tokens.stream()` se nayi stream banao.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki stream bante hi list ki copy le leti hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki stream ko list ki tarah dobara padh sakte hain"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki stream ek rakhi hui copy hai jo dobara chalti hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Java stream do baar consume ho sakti hai?",
+        "back": "Nahi, doosra terminal operation IllegalStateException deta hai."
+      }
+    }
+  }
+}
