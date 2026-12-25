@@ -1,0 +1,743 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "courier-wall-changing-rows",
+  "version": 1,
+  "title": "The sorting wall that keeps changing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "segment-tree",
+      "matrix"
+    ],
+    "patterns": [
+      "segment-tree",
+      "function-composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a courier sorting wall whose rows are replaced while test parcels are traced; the classic idea of composing functions in a segment tree is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `h`, `w` and `q`. The next `h` lines are the rows of the wall from top to bottom, each a string of length `w`. Then `q` lines follow, each is `1 i s` or `2 l r c`.",
+  "output_format": "For every event of type 2 print one line with two integers.",
+  "constraints": "- `1 ≤ h, q ≤ 30000`\n- `1 ≤ w ≤ 8`\n- `1 ≤ i ≤ h`, `1 ≤ l ≤ r ≤ h`, `1 ≤ c ≤ w`\n- there is at least one event of type 2",
+  "constraints_structured": [
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one event of type 2, so the output is never empty.",
+    "no_answer": "A parcel that never got stuck is reported with row 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-jam-forgotten-when-joining.py"
+      },
+      "expect": "WA",
+      "why": "When two blocks join, it sends the parcel through the lower block even if the upper block already jammed it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lower-blocks-out-of-order.py"
+      },
+      "expect": "WA",
+      "why": "Applies the blocks collected from the right end in the order they were found, which is bottom before top."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bounce-off-the-side.py"
+      },
+      "expect": "WA",
+      "why": "Makes a parcel bounce back into the wall when a move would leave it, instead of going straight down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-every-row.py"
+      },
+      "expect": "TLE",
+      "why": "Walks each parcel row by row, which is 9 * 10^8 steps in the worst case."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3 4\nRDL\nDXD\nLDD\n2 1 3 1\n1 2 DDD\n2 1 3 1\n2 2 3 3\n",
+          "expected": "2 2\n0 2\n0 3\n",
+          "explanation": "The first parcel moves right to column 2 and jams in row 2. After row 2 changes, the same test ends in column 2. The last parcel drops straight down in column 3."
+        },
+        {
+          "input": "2 2 2\nLD\nRR\n2 1 2 1\n2 2 2 2\n",
+          "expected": "0 2\n0 2\n",
+          "explanation": "`L` in column 1 goes straight down, then `R` moves right. In the second test `R` in column 2 also goes straight down."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\nX\n2 1 1 1\n",
+          "note": "one jammed box"
+        },
+        {
+          "input": "1 1 1\nL\n2 1 1 1\n",
+          "note": "one free box"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 8 3\nLDDDDDDR\n2 1 1 1\n2 1 1 8\n2 1 1 4\n",
+          "note": "eight columns, one row, both sides"
+        },
+        {
+          "input": "4 1 3\nD\nL\nR\nX\n2 1 4 1\n2 1 3 1\n2 4 4 1\n",
+          "note": "one column, jam in the last row"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3 2\nXRD\nDDD\nRRR\nRRR\n2 1 4 1\n2 1 4 2\n",
+          "note": "a jam in the upper half and movement below it"
+        },
+        {
+          "input": "8 4 3\nRDDD\nDRDD\nDDRD\nDDDD\nDDDL\nDDLD\nDLDD\nDDDD\n2 1 7 1\n2 1 7 4\n2 2 7 2\n",
+          "note": "the range ends with several blocks on the right"
+        },
+        {
+          "input": "6 2 3\nDD\nDD\nXD\nDD\nXD\nDD\n2 1 6 1\n2 4 6 1\n2 6 6 1\n",
+          "note": "two jams, the first one counts"
+        },
+        {
+          "input": "3 2 5\nDD\nXX\nDD\n2 1 3 1\n1 2 RL\n2 1 3 1\n1 3 XX\n2 1 3 2\n",
+          "note": "a jam is cleared and another appears"
+        },
+        {
+          "input": "5 3 3\nLLL\nLLL\nRRR\nRRR\nRRR\n2 1 5 1\n2 1 2 3\n2 3 5 1\n",
+          "note": "pushed against the side many times"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4 4\nXXXX\nXXXX\nXXXX\n2 1 3 1\n2 2 3 2\n2 3 3 3\n2 1 1 4\n",
+          "note": "every parcel jams at once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          3,
+          10,
+          "random"
+        ],
+        [
+          2,
+          9,
+          4,
+          12,
+          "random"
+        ],
+        [
+          3,
+          16,
+          3,
+          15,
+          "random"
+        ],
+        [
+          4,
+          17,
+          5,
+          20,
+          "random"
+        ],
+        [
+          5,
+          6,
+          2,
+          10,
+          "many"
+        ],
+        [
+          6,
+          12,
+          4,
+          15,
+          "many"
+        ],
+        [
+          7,
+          25,
+          3,
+          20,
+          "clean"
+        ],
+        [
+          8,
+          30,
+          5,
+          20,
+          "clean"
+        ],
+        [
+          9,
+          31,
+          8,
+          25,
+          "clean"
+        ],
+        [
+          10,
+          32,
+          4,
+          25,
+          "sides"
+        ],
+        [
+          11,
+          20,
+          2,
+          20,
+          "sides"
+        ],
+        [
+          12,
+          13,
+          3,
+          20,
+          "random"
+        ],
+        [
+          13,
+          10,
+          1,
+          12,
+          "random"
+        ],
+        [
+          14,
+          1,
+          4,
+          10,
+          "many"
+        ],
+        [
+          15,
+          2,
+          8,
+          12,
+          "random"
+        ],
+        [
+          16,
+          40,
+          6,
+          30,
+          "random"
+        ],
+        [
+          17,
+          24,
+          5,
+          30,
+          "updates"
+        ],
+        [
+          18,
+          15,
+          3,
+          30,
+          "updates"
+        ],
+        [
+          19,
+          40,
+          8,
+          30,
+          "jams"
+        ],
+        [
+          20,
+          33,
+          4,
+          30,
+          "long"
+        ],
+        [
+          21,
+          21,
+          7,
+          30,
+          "long"
+        ],
+        [
+          22,
+          64,
+          6,
+          30,
+          "clean"
+        ],
+        [
+          23,
+          50,
+          8,
+          30,
+          "sides"
+        ],
+        [
+          24,
+          45,
+          8,
+          30,
+          "updates"
+        ],
+        [
+          25,
+          7,
+          3,
+          20,
+          "many"
+        ],
+        [
+          26,
+          10,
+          6,
+          25,
+          "jams"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          8,
+          30000,
+          "big"
+        ],
+        [
+          42,
+          30000,
+          8,
+          30000,
+          "updates"
+        ],
+        [
+          43,
+          30000,
+          5,
+          30000,
+          "jams"
+        ],
+        [
+          44,
+          20000,
+          8,
+          25000,
+          "big"
+        ],
+        [
+          45,
+          30000,
+          2,
+          30000,
+          "updates"
+        ],
+        [
+          46,
+          16385,
+          8,
+          30000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          8,
+          30000,
+          "long"
+        ],
+        [
+          52,
+          30000,
+          7,
+          30000,
+          "long"
+        ],
+        [
+          53,
+          30000,
+          6,
+          30000,
+          "long"
+        ],
+        [
+          54,
+          30000,
+          5,
+          30000,
+          "long"
+        ],
+        [
+          55,
+          30000,
+          4,
+          30000,
+          "long"
+        ],
+        [
+          56,
+          30000,
+          1,
+          30000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One row turns every entry column into one exit column, or stops the parcel. What do two rows together do?",
+    "A block of rows is again such a table of `w` entries, and two tables join into one. Keep these tables in a tree over the rows.",
+    "For each node store, per entry column, the exit column and the row of the jam (0 if none). A query walks the covering nodes from top to bottom."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · h)",
+      "space": "O(h · w)",
+      "summary": "Replace the row when it changes and walk every parcel down row by row."
+    },
+    {
+      "name": "optimal",
+      "time": "O((h + q · w) · log h)",
+      "space": "O(h · w)",
+      "summary": "A segment tree over the rows keeps, for every entry column, where a parcel leaves the block or where it jams. Two blocks join in O(w)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "courier-wall-changing-rows-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The first parcel jams in row 2. Row 2 is replaced, and two more parcels pass.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "event",
+          "node",
+          "c",
+          "stuck",
+          "i"
+        ],
+        "steps": {
+          "hop": {
+            "caption": "The parcel passes the block of node {node} and is in column {c+1}, jam row {stuck}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'c'"
+            }
+          },
+          "change": {
+            "caption": "Row {i+1} gets new boxes, so its node and the nodes above it are rebuilt.",
+            "focus": {
+              "layer": "vars",
+              "at": "'c'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed three reports: stuck in row 2, then two parcels that came through."
+        },
+        "view": [
+          {
+            "id": "jam",
+            "layer": "grid",
+            "label": "jam row of each node for every entry column (0 = passes)",
+            "value": "jam"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "c",
+              "stuck"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Each row of a grid maps an entry column to an exit column, rows change, and you ask about a range of rows. What do you store?",
+    "back": "A segment tree whose node is the function of its block: exit column and first jam per entry column. Join top then bottom in O(w)."
+  },
+  "related": [
+    "count-sorted-grid-at-most",
+    "dish-counter-most-and-least",
+    "diagonal-sort-matrix",
+    "ride-search-three-places"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badalti rehne wali sorting deewar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `h`, `w` aur `q` hain. Agli `h` lines upar se neeche deewar ki rows hain, har ek `w` lambai ki string. Phir `q` lines aati hain, har ek `1 i s` ya `2 l r c`.",
+      "output_format": "Har type 2 event ke liye do integers wali ek line print karo.",
+      "constraints": "- `1 ≤ h, q ≤ 30000`\n- `1 ≤ w ≤ 8`\n- `1 ≤ i ≤ h`, `1 ≤ l ≤ r ≤ h`, `1 ≤ c ≤ w`\n- there is at least one event of type 2",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek type 2 event hamesha hota hai, isliye output kabhi khaali nahi.",
+        "no_answer": "Jo parcel kahin nahi atka uski row 0 batayi jaati hai."
+      },
+      "hints": [
+        "Ek row har entry column ko ek exit column deti hai, ya parcel rok deti hai. Do rows milkar kya karti hain?",
+        "Rows ka block bhi `w` entries wali aisi hi table hai, aur do tables jud kar ek ban jaati hain. Ye tables rows ke upar ek tree me rakho.",
+        "Har node me har entry column ke liye exit column aur jam ki row (na ho to 0) rakho. Query cover karne wale nodes upar se neeche chalti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Row badle to use badal do aur har parcel ko row dar row neeche chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rows par segment tree har entry column ke liye rakhti hai ki parcel block se kahan nikalta hai ya kahan atakta hai. Do blocks O(w) me judte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla parcel right hokar column 2 me jaata hai aur row 2 me atak jaata hai. Row 2 badalne ke baad wahi test column 2 me khatam hota hai. Aakhri parcel column 3 me seedha girta hai."
+            },
+            {
+              "explanation": "Column 1 me `L` seedha neeche jaata hai, phir `R` right le jaata hai. Doosre test me column 2 ka `R` bhi seedha neeche jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "courier-wall-changing-rows-run",
+          "alt": "Pehla sample. Pehla parcel row 2 me atakta hai. Row 2 badalti hai, aur do parcels nikal jaate hain.",
+          "data": {
+            "steps": {
+              "hop": {
+                "caption": "Parcel node {node} wala block paar karke column {c+1} me hai, jam row {stuck}."
+              },
+              "change": {
+                "caption": "Row {i+1} ke dabbe badle, isliye uska node aur upar wale nodes dobara bante hain."
+              }
+            },
+            "end": {
+              "caption": "Teen reports print hui: pehla parcel row 2 me atka, baaki do nikal gaye."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Grid ki har row entry column ko exit column banati hai, rows badalti hain, aur rows ki range ka sawaal hai. Kya store karoge?",
+        "back": "Segment tree jiska node apne block ka function hai: har entry column ke liye exit column aur pehla jam. Upar phir neeche, O(w) me jodo."
+      }
+    }
+  }
+}
