@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-over-on-its-own-thread",
+  "version": 1,
+  "title": "One over, one thread",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "threads"
+    ],
+    "patterns": [
+      "runnable",
+      "thread-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic first exercise of starting a thread with a Runnable and waiting for it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Threads",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of overs. Each of the next `q` lines holds `m` and then `m` numbers, the balls of one over.",
+  "output_format": "For every over one line: the thread's name, the total runs and the total wickets so far.",
+  "constraints": "- `1 ≤ q ≤ 200`\n- `1 ≤ m ≤ 10`\n- `-1 ≤ ball ≤ 6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "ball",
+      "type": "int",
+      "min": -1,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one over."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-calls-run.java"
+      },
+      "expect": "WA",
+      "why": "run() is called directly, so the main thread does the work and no new thread starts."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-join.java"
+      },
+      "expect": "WA",
+      "why": "The method returns while the new thread is still working, so the board is read too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-wicket-as-runs.java"
+      },
+      "expect": "WA",
+      "why": "The value -1 is added to the runs instead of being counted as a wicket."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n6 1 4 0 -1 2 6\n3 -1 -1 3\n",
+          "expected": "over-1 13 1\nover-2 16 3\n",
+          "explanation": "The first over gives 13 runs and one wicket. The second adds 3 runs and two wickets."
+        },
+        {
+          "input": "1\n4 6 6 6 6\n",
+          "expected": "over-1 24 0\n",
+          "explanation": "One over of four sixes, done by the thread `over-1`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4\n",
+          "note": "one ball"
+        },
+        {
+          "input": "1\n1 -1\n",
+          "note": "one wicket ball"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n10 6 6 6 6 6 6 6 6 6 6\n",
+          "note": "ten sixes"
+        },
+        {
+          "input": "1\n10 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1\n",
+          "note": "ten wickets"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 0 0 0\n2 0 0\n",
+          "note": "only dots"
+        },
+        {
+          "input": "2\n2 -1 6\n2 6 -1\n",
+          "note": "wicket then runs"
+        },
+        {
+          "input": "4\n1 1\n1 2\n1 3\n1 4\n",
+          "note": "many one-ball overs"
+        },
+        {
+          "input": "3\n2 5 5\n1 0\n1 0\n",
+          "note": "runs only in the first over"
+        },
+        {
+          "input": "3\n1 0\n1 0\n2 6 1\n",
+          "note": "runs only in the last over"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 0\n1 0\n1 0\n",
+          "note": "nothing ever changes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          3,
+          "wickets"
+        ],
+        [
+          7,
+          3,
+          "sixes"
+        ],
+        [
+          8,
+          3,
+          "dots"
+        ],
+        [
+          9,
+          6,
+          "mix"
+        ],
+        [
+          10,
+          7,
+          "mix"
+        ],
+        [
+          11,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          4,
+          "full"
+        ],
+        [
+          13,
+          2,
+          "wickets"
+        ],
+        [
+          14,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          "full"
+        ],
+        [
+          23,
+          199,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          "sixes"
+        ],
+        [
+          32,
+          200,
+          "wickets"
+        ],
+        [
+          33,
+          150,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `Thread` can be built from a `Runnable` and a name.",
+    "Calling `run()` yourself stays on the current thread; only `start()` makes the new one work.",
+    "After `start()`, the caller must wait with `join()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total balls)",
+      "space": "O(1)",
+      "summary": "Run every job directly on the main thread; the numbers come out right, but no new thread does the work, which the task forbids."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total balls)",
+      "space": "O(1)",
+      "summary": "Build a Thread with the job and the name, start it, then join it before returning."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you run a Runnable on a new thread and wait for it?",
+    "back": "`Thread t = new Thread(job, name); t.start(); t.join();` Calling `run()` yourself starts no thread."
+  },
+  "related": [
+    "java-depot-fare-boxes-in-parts",
+    "java-scoresheets-through-a-pool"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek over, ek thread",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, overs ki ginti. Agli `q` lines mein se har ek mein `m` aur phir `m` numbers hain, ek over ki balls.",
+      "output_format": "Har over ke liye ek line: thread ka naam, ab tak ke total runs aur total wickets.",
+      "constraints": "- `1 ≤ q ≤ 200`\n- `1 ≤ m ≤ 10`\n- `-1 ≤ ball ≤ 6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek over hamesha hota hai."
+      },
+      "hints": [
+        "`Thread` ko ek `Runnable` aur ek naam se banaya ja sakta hai.",
+        "Khud `run()` call karoge to kaam current thread par hi hoga; naya thread sirf `start()` se chalta hai.",
+        "`start()` ke baad caller ko `join()` se wait karna hoga."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har job seedha main thread par chalao; numbers sahi aate hain, par koi naya thread kaam nahi karta, jo task mana karta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Job aur naam se Thread banao, use start karo, phir return se pehle join karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle over mein 13 runs aur ek wicket. Doosra 3 runs aur do wickets jodta hai."
+            },
+            {
+              "explanation": "Chaar chhakkon ka ek over, jo thread `over-1` ne kiya."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Runnable ko naye thread par chala kar wait kaise karte ho?",
+        "back": "`Thread t = new Thread(job, name); t.start(); t.join();` Khud `run()` call karne se koi thread start nahi hota."
+      }
+    }
+  }
+}

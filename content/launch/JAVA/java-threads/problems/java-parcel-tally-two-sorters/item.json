@@ -1,0 +1,487 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-parcel-tally-two-sorters",
+  "version": 1,
+  "title": "Two sorters, one tally",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "threads",
+      "concurrency"
+    ],
+    "patterns": [
+      "concurrent-hash-map",
+      "merge"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic lost update on a shared map, shown with a post office tally.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Threads",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of pairs. Each of the next `q` lines holds `city1 weight1 city2 weight2`.",
+  "output_format": "After every pair print the totals of `city1` and of `city2`. At the end print one line `city total` for every city, in alphabetical order.",
+  "constraints": "- `1 ≤ q ≤ 600`\n- `1 ≤ weight ≤ 1000`\n- A city is 1 to 8 lowercase letters.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 600
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pair."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-get-then-put.java"
+      },
+      "expect": "WA",
+      "why": "Both sorters read the same old total, and one of the two writes is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-check-new-city-first.java"
+      },
+      "expect": "WA",
+      "why": "Both sorters find the city missing, and the second put wipes out the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-keeps-latest.java"
+      },
+      "expect": "WA",
+      "why": "The combining function returns the new weight instead of the sum."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nagra 5 pune 7\npune 1 agra 2\n",
+          "expected": "5 7\n8 7\nagra 7\npune 8\n",
+          "explanation": "The first pair creates both cities. The second adds `1` to pune and `2` to agra, so the line shows pune `8` and agra `7`."
+        },
+        {
+          "input": "1\ngoa 4 goa 6\n",
+          "expected": "10 10\ngoa 10\n",
+          "explanation": "Both sorters book goa together. Both parcels must be counted: `4 + 6 = 10`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na 1 b 1\n",
+          "note": "one pair, two cities"
+        },
+        {
+          "input": "1\na 1 a 1\n",
+          "note": "one pair, one city"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ngoa 1000 goa 1000\ngoa 1000 goa 1000\n",
+          "note": "largest weights into one city"
+        },
+        {
+          "input": "1\nabcdefgh 1000 abcdefgi 1\n",
+          "note": "longest names"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nx 3 x 4\ny 5 y 6\nz 7 z 8\n",
+          "note": "a new city booked twice at once"
+        },
+        {
+          "input": "2\nx 1 y 1\nx 2 x 3\n",
+          "note": "old city booked twice at once"
+        },
+        {
+          "input": "2\npu 1 pune 2\npune 3 pu 4\n",
+          "note": "one city is a prefix of another"
+        },
+        {
+          "input": "3\na 5 a 5\na 5 a 5\na 5 a 5\n",
+          "note": "same weights"
+        },
+        {
+          "input": "3\na 1 b 2\nc 3 a 4\na 5 d 6\n",
+          "note": "new city beside an old one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nz 1 y 2\nb 3 a 4\n",
+          "note": "alphabetical order differs from arrival order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          3,
+          "same"
+        ],
+        [
+          4,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          5,
+          6,
+          1,
+          "mix"
+        ],
+        [
+          6,
+          3,
+          4,
+          "new"
+        ],
+        [
+          7,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          8,
+          10,
+          4,
+          "same"
+        ],
+        [
+          9,
+          4,
+          8,
+          "long"
+        ],
+        [
+          10,
+          7,
+          3,
+          "heavy"
+        ],
+        [
+          11,
+          9,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          2,
+          "same"
+        ],
+        [
+          13,
+          6,
+          6,
+          "long"
+        ],
+        [
+          14,
+          8,
+          8,
+          "new"
+        ],
+        [
+          15,
+          12,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          5,
+          5,
+          "new"
+        ],
+        [
+          17,
+          12,
+          4,
+          "mix"
+        ],
+        [
+          18,
+          2,
+          1,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          600,
+          20,
+          "mix"
+        ],
+        [
+          22,
+          600,
+          600,
+          "long"
+        ],
+        [
+          23,
+          500,
+          5,
+          "same"
+        ],
+        [
+          24,
+          600,
+          3,
+          "mix"
+        ],
+        [
+          25,
+          400,
+          50,
+          "heavy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          600,
+          1,
+          "same"
+        ],
+        [
+          32,
+          600,
+          1,
+          "new"
+        ],
+        [
+          33,
+          600,
+          1,
+          "heavy"
+        ],
+        [
+          34,
+          300,
+          2,
+          "same"
+        ],
+        [
+          35,
+          600,
+          300,
+          "new"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What can go wrong between reading the old total and writing the new one?",
+    "The reading and the writing must happen as one step that no other thread can split.",
+    "`ConcurrentHashMap` has a method that takes a key, a value and a way to combine the old value with it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "Lock the whole map around a read and a write; it is right, but every city waits for every other city."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "`merge` puts the value if the key is new and adds to it otherwise, as one atomic step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two threads add to the same key of a `ConcurrentHashMap`. Why is `get` then `put` wrong?",
+    "back": "Each call is safe alone, but another thread can run between them. `merge(key, value, Integer::sum)` does both as one step."
+  },
+  "related": [
+    "java-tatkal-seats-two-windows",
+    "java-sack-trolley-wait-notify"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do sorter, ek hisaab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, yaani jodiyon ki ginti. Agli har `q` lines mein `city1 weight1 city2 weight2` hai.",
+      "output_format": "Har jodi ke baad `city1` aur `city2` ke totals print karo. Aakhir mein har city ke liye ek line `city total`, alphabetical order mein.",
+      "constraints": "- `1 ≤ q ≤ 600`\n- `1 ≤ weight ≤ 1000`\n- City 1 se 8 lowercase letters ki hoti hai.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek jodi hamesha hoti hai."
+      },
+      "hints": [
+        "Purana total padhne aur naya likhne ke beech kya gadbad ho sakti hai?",
+        "Padhna aur likhna ek hi step mein hona chahiye jise doosra thread beech se kaat na sake.",
+        "`ConcurrentHashMap` mein ek method hai jo key, value aur purani value se jodne ka tareeka leta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Read aur write ke charon taraf poore map par lock lagao; sahi hai, par har city doosri city ka intezaar karti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "`merge` nayi key par value rakhta hai, warna usme jodta hai, aur ye sab ek atomic step mein hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli jodi dono cities banati hai. Doosri pune mein `1` aur agra mein `2` jodti hai, isliye line mein pune `8` aur agra `7` dikhta hai."
+            },
+            {
+              "explanation": "Dono sorters goa ek saath book karte hain. Dono parcels ginne chahiye: `4 + 6 = 10`."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do threads `ConcurrentHashMap` ki ek hi key mein jodte hain. `get` phir `put` galat kyun hai?",
+        "back": "Har call akele safe hai, par unke beech doosra thread chal sakta hai. `merge(key, value, Integer::sum)` dono ek step mein karta hai."
+      }
+    }
+  }
+}

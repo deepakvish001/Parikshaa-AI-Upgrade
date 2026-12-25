@@ -1,0 +1,474 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-speed-guns-one-board",
+  "version": 1,
+  "title": "Many speed guns, one board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "threads",
+      "atomics"
+    ],
+    "patterns": [
+      "atomic-integer",
+      "compare-and-set",
+      "race-condition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of keeping a maximum with an atomic compare-and-set loop.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Threads",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of: `1 s` (one gun reports `s`), `2 m s1 ... sm` (`m` guns report at the same moment), or `3` (reset).",
+  "output_format": "After every line, print the value on the board.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ speed ≤ 1000000`\n- `2 ≤ m ≤ 4`, at most `100` lines of kind `2`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "speed",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 2,
+      "max": 4
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-get-then-set.java"
+      },
+      "expect": "WA",
+      "why": "get and set are two separate steps, so a slower gun can write over a faster one."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-tries-only-once.java"
+      },
+      "expect": "WA",
+      "why": "When compareAndSet fails the speed is thrown away, even if it is still the largest."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-keeps-all-speeds.java"
+      },
+      "expect": "TLE",
+      "why": "Keeps every speed and searches the whole list each time, which grows too slow."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1 120\n2 3 135 150 128\n3\n2 2 99 98\n",
+          "expected": "120\n150\n0\n99\n",
+          "explanation": "The board shows 120, then the largest of the three guns, 150. The reset clears it, and the last rush leaves 99."
+        },
+        {
+          "input": "3\n1 140\n1 130\n2 2 100 101\n",
+          "expected": "140\n140\n140\n",
+          "explanation": "No later report is larger than 140, so the board does not change."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "one report"
+        },
+        {
+          "input": "1\n3\n",
+          "note": "only a reset"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 4 1000000 999999 2 1\n1 1000000\n",
+          "note": "the largest speed"
+        },
+        {
+          "input": "2\n2 4 50 50 50 50\n2 2 50 50\n",
+          "note": "equal speeds at once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 2 200 100\n2 2 400 300\n",
+          "note": "larger gun listed first"
+        },
+        {
+          "input": "2\n2 2 100 200\n2 2 300 400\n",
+          "note": "larger gun listed last"
+        },
+        {
+          "input": "3\n1 500\n2 3 100 200 300\n2 2 400 450\n",
+          "note": "rush below the board"
+        },
+        {
+          "input": "5\n2 2 10 20\n3\n2 2 5 6\n3\n2 2 1 2\n",
+          "note": "reset between rushes"
+        },
+        {
+          "input": "3\n1 1\n1 2\n1 3\n",
+          "note": "rising single reports"
+        },
+        {
+          "input": "3\n2 4 40 30 20 10\n3\n2 4 40 30 20 10\n",
+          "note": "falling rushes"
+        },
+        {
+          "input": "2\n1 100\n2 3 50 150 120\n",
+          "note": "one side below the board"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n3\n3\n3\n",
+          "note": "the board stays empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "small"
+        ],
+        [
+          2,
+          4,
+          "small"
+        ],
+        [
+          3,
+          5,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          7,
+          "small"
+        ],
+        [
+          6,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          4,
+          "rush"
+        ],
+        [
+          8,
+          6,
+          "rush"
+        ],
+        [
+          9,
+          5,
+          "calm"
+        ],
+        [
+          10,
+          8,
+          "small"
+        ],
+        [
+          11,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          "small"
+        ],
+        [
+          13,
+          7,
+          "mix"
+        ],
+        [
+          14,
+          3,
+          "rush"
+        ],
+        [
+          15,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          9,
+          "small"
+        ],
+        [
+          17,
+          2,
+          "rush"
+        ],
+        [
+          18,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60000,
+          "calm"
+        ],
+        [
+          22,
+          40000,
+          "mix"
+        ],
+        [
+          23,
+          100,
+          "rush"
+        ],
+        [
+          24,
+          5000,
+          "mix"
+        ],
+        [
+          25,
+          30000,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "calm"
+        ],
+        [
+          32,
+          59000,
+          "calm"
+        ],
+        [
+          33,
+          58000,
+          "calm"
+        ],
+        [
+          34,
+          100,
+          "rush"
+        ],
+        [
+          35,
+          99,
+          "rush"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Reading the value and writing it later is two steps; another gun can write in between.",
+    "`compareAndSet(old, speed)` writes only if the board still holds `old`.",
+    "When it fails, read again and repeat, as long as your speed is still larger."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep every speed in a synchronized list and search the whole list for the largest each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "A loop reads the board, and compareAndSet writes the new speed only if nothing changed in between, else it tries again."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you keep a maximum with `AtomicInteger`?",
+    "back": "Loop: read `old`; if the new value is not larger, stop; else `compareAndSet(old, value)` and retry if it fails."
+  },
+  "related": [
+    "java-last-seats-on-the-night-bus",
+    "java-scoresheets-through-a-pool"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai speed guns, ek board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek hai: `1 s` (ek gun `s` report karti hai), `2 m s1 ... sm` (`m` guns ek hi pal mein), ya `3` (reset).",
+      "output_format": "Har line ke baad board ki value print karo.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ speed ≤ 1000000`\n- `2 ≤ m ≤ 4`, at most `100` lines of kind `2`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai."
+      },
+      "hints": [
+        "Value padhna aur baad mein likhna do steps hain; beech mein doosri gun likh sakti hai.",
+        "`compareAndSet(old, speed)` tabhi likhta hai jab board par abhi bhi `old` ho.",
+        "Fail ho to dobara padho aur repeat karo, jab tak tumhari speed badi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har speed ek synchronized list mein rakho aur har baar poori list mein sabse badi dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Loop board padhta hai, aur compareAndSet nayi speed tabhi likhta hai jab beech mein kuch na badla ho, warna dobara try karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Board 120 dikhata hai, phir teeno guns mein sabse badi 150. Reset use khali karta hai, aur aakhri rush 99 chhodta hai."
+            },
+            {
+              "explanation": "Baad ki koi report 140 se badi nahi, to board nahi badalta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`AtomicInteger` se maximum kaise rakhte ho?",
+        "back": "Loop: `old` padho; nayi value badi na ho to ruko; warna `compareAndSet(old, value)` karo aur fail ho to dobara."
+      }
+    }
+  }
+}

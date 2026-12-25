@@ -1,0 +1,499 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-sack-trolley-wait-notify",
+  "version": 1,
+  "title": "The sack trolley with limited room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "threads",
+      "concurrency"
+    ],
+    "patterns": [
+      "bounded-buffer",
+      "wait-notify"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic bounded buffer, run in batches of porters and loaders.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Threads",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `c` and `q`. Each of the next `q` lines is `P m w` (`m` porters arrive, each with a sack of weight `w`) or `T m` (`m` loaders arrive). `P` comes only when no porter is still waiting, and `T` only when no loader is still waiting.",
+  "output_format": "After every turn one line: `put a took b waiting d`, where `a` porters finished in this turn, `b` loaders finished in this turn, and `d` threads are asleep now. If `b > 0`, add ` :` and the weights taken in this turn, smallest first.",
+  "constraints": "- `1 ≤ c ≤ 5`\n- `1 ≤ q ≤ 60`\n- `1 ≤ m ≤ 8`\n- `1 ≤ w ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one turn."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-if-not-while.java"
+      },
+      "expect": "WA",
+      "why": "A woken thread does not test the trolley again and goes on although it must still wait."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-take-never-signals.java"
+      },
+      "expect": "WA",
+      "why": "Porters waiting for room are never told that room has appeared."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-too-many.java"
+      },
+      "expect": "WA",
+      "why": "The porter waits only above the capacity, so one extra sack gets on."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\nP 2 5\nP 1 9\nT 2\n",
+          "expected": "put 2 took 0 waiting 0\nput 1 took 0 waiting 0\nput 0 took 2 waiting 0 : 5 5\n",
+          "explanation": "All three sacks fit. The two loaders take the two oldest, both of weight `5`."
+        },
+        {
+          "input": "2 3\nP 3 4\nT 3\nP 1 6\n",
+          "expected": "put 2 took 0 waiting 1\nput 1 took 3 waiting 0 : 4 4 4\nput 1 took 0 waiting 0\n",
+          "explanation": "Only two sacks fit, so one porter sleeps. When loaders make room he puts his sack, and the third loader takes it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nT 1\n",
+          "note": "one loader, no sack"
+        },
+        {
+          "input": "1 1\nP 1 1\n",
+          "note": "one porter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\nP 8 100\nT 8\n",
+          "note": "smallest room, many porters"
+        },
+        {
+          "input": "5 2\nP 8 100\nT 8\n",
+          "note": "largest room"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\nT 4\nP 1 9\n",
+          "note": "loaders sleep first"
+        },
+        {
+          "input": "2 4\nT 5\nP 1 3\nP 2 4\nP 2 5\n",
+          "note": "several loaders woken by one sack"
+        },
+        {
+          "input": "1 5\nP 4 2\nT 1\nT 1\nT 1\nT 1\n",
+          "note": "porters released one by one"
+        },
+        {
+          "input": "5 5\nP 1 9\nP 1 2\nP 1 7\nT 1\nT 2\n",
+          "note": "order of weights"
+        },
+        {
+          "input": "4 3\nP 4 6\nT 4\nT 2\n",
+          "note": "fill exactly"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\nT 3\nP 1 1\nP 1 1\n",
+          "note": "nothing ever moves"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          4,
+          "one"
+        ],
+        [
+          3,
+          3,
+          5,
+          "puts"
+        ],
+        [
+          4,
+          2,
+          5,
+          "takes"
+        ],
+        [
+          5,
+          1,
+          6,
+          "single"
+        ],
+        [
+          6,
+          2,
+          6,
+          "crowd"
+        ],
+        [
+          7,
+          4,
+          6,
+          "same"
+        ],
+        [
+          8,
+          5,
+          7,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          10,
+          1,
+          8,
+          "puts"
+        ],
+        [
+          11,
+          2,
+          8,
+          "takes"
+        ],
+        [
+          12,
+          5,
+          8,
+          "crowd"
+        ],
+        [
+          13,
+          4,
+          9,
+          "single"
+        ],
+        [
+          14,
+          2,
+          9,
+          "same"
+        ],
+        [
+          15,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          1,
+          10,
+          "one"
+        ],
+        [
+          17,
+          5,
+          10,
+          "puts"
+        ],
+        [
+          18,
+          3,
+          7,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5,
+          60,
+          "mix"
+        ],
+        [
+          22,
+          3,
+          60,
+          "puts"
+        ],
+        [
+          23,
+          3,
+          60,
+          "takes"
+        ],
+        [
+          24,
+          4,
+          60,
+          "same"
+        ],
+        [
+          25,
+          2,
+          60,
+          "single"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          60,
+          "one"
+        ],
+        [
+          32,
+          1,
+          60,
+          "crowd"
+        ],
+        [
+          33,
+          5,
+          60,
+          "crowd"
+        ],
+        [
+          34,
+          1,
+          60,
+          "takes"
+        ],
+        [
+          35,
+          2,
+          60,
+          "puts"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep the sacks in a queue; both methods are about its size.",
+    "Each method waits in a `while` loop for its own condition: not full, or not empty.",
+    "After adding or removing a sack, call `notifyAll()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * m)",
+      "space": "O(c)",
+      "summary": "Let every thread look at the queue again and again with short sleeps; right but wasteful."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * m * m)",
+      "space": "O(c)",
+      "summary": "A queue guarded by the object's lock, a `while` around each `wait`, and `notifyAll` after each change."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What are the two waiting conditions of a bounded buffer?",
+    "back": "`put` waits while the buffer is full, `take` waits while it is empty; both in a `while`, and both call `notifyAll` after changing it."
+  },
+  "related": [
+    "java-shelf-handoff-wait-notify",
+    "java-train-waits-for-coach-checks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Seemit jagah wali sack trolley",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `c` aur `q` hain. Agli har `q` lines mein `P m w` (`m` porters aate hain, har ek ke paas `w` weight ka sack) ya `T m` (`m` loaders aate hain) hai. `P` tabhi aata hai jab koi porter intezaar mein na ho, aur `T` tabhi jab koi loader intezaar mein na ho.",
+      "output_format": "Har turn ke baad ek line: `put a took b waiting d`, jahan is turn mein `a` porters aur `b` loaders khatam hue, aur ab `d` threads so rahe hain. `b > 0` ho to ` :` aur is turn mein uthaye gaye weights, chhote se bade, jodo.",
+      "constraints": "- `1 ≤ c ≤ 5`\n- `1 ≤ q ≤ 60`\n- `1 ≤ m ≤ 8`\n- `1 ≤ w ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek turn hamesha hota hai."
+      },
+      "hints": [
+        "Sacks ko queue mein rakho; dono methods uske size ke baare mein hain.",
+        "Har method apni condition ke liye `while` loop mein wait karta hai: bhara nahi, ya khali nahi.",
+        "Sack rakhne ya utarne ke baad `notifyAll()` call karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har thread chhoti neend ke saath queue baar baar dekhe; sahi hai par barbaadi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Object ke lock se bachayi queue, har `wait` ke charon taraf `while`, aur har badlav ke baad `notifyAll`."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teeno sacks aa jaate hain. Do loaders sabse purane do sacks uthate hain, dono `5` ke."
+            },
+            {
+              "explanation": "Sirf do sacks aate hain, to ek porter so jaata hai. Loaders jagah banate hain to wo apna sack rakhta hai, aur teesra loader use utha leta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bounded buffer ke do intezaar wali conditions kaun si hain?",
+        "back": "`put` tab tak rukta hai jab tak buffer bhara hai, `take` jab tak khali; dono `while` mein, aur badalne ke baad dono `notifyAll` call karte hain."
+      }
+    }
+  }
+}
