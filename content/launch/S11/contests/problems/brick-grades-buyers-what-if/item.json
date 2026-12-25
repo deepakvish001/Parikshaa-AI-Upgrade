@@ -1,0 +1,810 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "brick-grades-buyers-what-if",
+  "version": 1,
+  "title": "What if the stock of one grade changes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "bitmasks",
+      "dynamic-programming",
+      "flows"
+    ],
+    "patterns": [
+      "sos-dp",
+      "halls-theorem",
+      "min-cut-over-subsets",
+      "offline-what-if"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a kiln selling graded bricks, with our own numbers and tests; Hall's condition over subsets of types with a subset sum transform is a classic idea, here with what-if questions on one supply.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `k`, `n` and `q`. The second line has `k` integers `stock[0], ..., stock[k-1]`. Each of the next `n` lines has two integers `mask` and `need`, one buyer. Each of the last `q` lines has two integers `g` and `v`.",
+  "output_format": "Print `q` lines, the answer to each question in order.",
+  "constraints": "- `1 ≤ k ≤ 18`\n- `1 ≤ n, q ≤ 20000`\n- `0 ≤ stock[g], v ≤ 10^9`\n- `1 ≤ mask < 2^k`, `1 ≤ need ≤ 10^9`\n- `0 ≤ g < k`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 18
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "stock",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "mask",
+      "type": "int",
+      "min": 1,
+      "max": 262143,
+      "note": "below 2^k"
+    },
+    {
+      "name": "need",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 17,
+      "note": "below k"
+    },
+    {
+      "name": "v",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If nothing can be sold in a question, print 0 on its line."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-totals-only.py"
+      },
+      "expect": "WA",
+      "why": "Answers with the smaller of total stock and total need, and ignores which grades each buyer accepts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-picky-buyers-first.py"
+      },
+      "expect": "WA",
+      "why": "Serves buyers with fewer accepted grades first and takes the grades in number order, which can use up a grade a later buyer needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-old-cut.py"
+      },
+      "expect": "WA",
+      "why": "Finds the tight set of grades once for the given stock and assumes the same set stays tight after the change."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-recompute-each-question.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at all 2^k sets again for every question, which is about 5 billion steps at the limits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2 3\n5 4\n1 3\n3 10\n0 5\n0 0\n1 100\n",
+          "expected": "9\n4\n13\n",
+          "explanation": "With the given stock all 9 bricks sell: 3 to the first buyer and 6 to the second. With no grade 0, the first buyer gets nothing and the second takes 4. With 100 of grade 1, both buyers are filled: 13."
+        },
+        {
+          "input": "3 2 2\n2 2 2\n4 5\n4 5\n0 50\n2 7\n",
+          "expected": "2\n7\n",
+          "explanation": "Both buyers accept only grade 2. Changing grade 0 does not help, so 2 bricks sell. With 7 bricks of grade 2 they buy 7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n0\n1 5\n0 0\n",
+          "note": "one grade, one buyer, nothing in stock"
+        },
+        {
+          "input": "1 1 2\n3\n1 5\n0 4\n0 9\n",
+          "note": "one grade, stock raised past the need"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 3\n10\n1 4\n1 4\n0 7\n0 8\n0 9\n",
+          "note": "two buyers share one grade"
+        },
+        {
+          "input": "3 1 3\n5 5 5\n2 20\n0 100\n1 0\n2 100\n",
+          "note": "a grade nobody accepts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 2\n4 4\n3 4\n1 4\n0 4\n1 4\n",
+          "note": "the flexible buyer must leave grade 0 for the picky one"
+        },
+        {
+          "input": "3 3 4\n6 6 6\n1 5\n2 5\n6 8\n0 0\n1 0\n2 0\n2 1000\n",
+          "note": "the tight set changes when a stock drops"
+        },
+        {
+          "input": "2 2 3\n1 9\n1 8\n3 3\n0 8\n0 100\n1 0\n",
+          "note": "the tight set changes when a stock grows"
+        },
+        {
+          "input": "3 4 3\n7 0 2\n5 3\n5 3\n5 3\n5 3\n0 1\n1 50\n2 30\n",
+          "note": "many buyers with the same mask"
+        },
+        {
+          "input": "3 2 2\n100 1 1\n6 50\n1 3\n0 2\n1 100\n",
+          "note": "totals allow more than the grades do"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3 2\n1000000000 1000000000\n1 1000000000\n2 1000000000\n3 1000000000\n0 1000000000\n1 0\n",
+          "note": "the largest possible total"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          4,
+          "random"
+        ],
+        [
+          2,
+          2,
+          3,
+          5,
+          "random"
+        ],
+        [
+          3,
+          3,
+          4,
+          5,
+          "random"
+        ],
+        [
+          4,
+          4,
+          5,
+          6,
+          "random"
+        ],
+        [
+          5,
+          3,
+          6,
+          5,
+          "tight"
+        ],
+        [
+          6,
+          4,
+          6,
+          6,
+          "tight"
+        ],
+        [
+          7,
+          4,
+          5,
+          6,
+          "single"
+        ],
+        [
+          8,
+          3,
+          4,
+          4,
+          "full"
+        ],
+        [
+          9,
+          4,
+          6,
+          6,
+          "chain"
+        ],
+        [
+          10,
+          5,
+          6,
+          6,
+          "sparse"
+        ],
+        [
+          11,
+          5,
+          8,
+          6,
+          "random"
+        ],
+        [
+          12,
+          2,
+          7,
+          5,
+          "tight"
+        ],
+        [
+          13,
+          5,
+          5,
+          5,
+          "chain"
+        ],
+        [
+          14,
+          6,
+          8,
+          6,
+          "sparse"
+        ],
+        [
+          15,
+          4,
+          8,
+          6,
+          "random"
+        ],
+        [
+          16,
+          3,
+          8,
+          6,
+          "sparse"
+        ],
+        [
+          17,
+          5,
+          7,
+          5,
+          "tight"
+        ],
+        [
+          18,
+          6,
+          6,
+          4,
+          "chain"
+        ],
+        [
+          19,
+          4,
+          4,
+          6,
+          "big"
+        ],
+        [
+          20,
+          3,
+          3,
+          5,
+          "ones"
+        ],
+        [
+          21,
+          5,
+          6,
+          5,
+          "random"
+        ],
+        [
+          22,
+          6,
+          7,
+          5,
+          "random"
+        ],
+        [
+          23,
+          2,
+          2,
+          6,
+          "random"
+        ],
+        [
+          24,
+          6,
+          9,
+          5,
+          "tight"
+        ],
+        [
+          25,
+          5,
+          9,
+          5,
+          "sparse"
+        ],
+        [
+          26,
+          4,
+          9,
+          4,
+          "single"
+        ],
+        [
+          27,
+          3,
+          5,
+          6,
+          "chain"
+        ],
+        [
+          28,
+          6,
+          6,
+          5,
+          "big"
+        ],
+        [
+          29,
+          5,
+          4,
+          6,
+          "ones"
+        ],
+        [
+          30,
+          4,
+          7,
+          6,
+          "sparse"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          18,
+          20000,
+          20000,
+          "random"
+        ],
+        [
+          42,
+          18,
+          20000,
+          20000,
+          "sparse"
+        ],
+        [
+          43,
+          17,
+          20000,
+          20000,
+          "ones"
+        ],
+        [
+          44,
+          16,
+          20000,
+          20000,
+          "tight"
+        ],
+        [
+          45,
+          18,
+          200,
+          20000,
+          "sparse"
+        ],
+        [
+          46,
+          12,
+          20000,
+          20000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          18,
+          20000,
+          20000,
+          "chain"
+        ],
+        [
+          52,
+          18,
+          20000,
+          20000,
+          "big"
+        ],
+        [
+          53,
+          18,
+          20000,
+          20000,
+          "single"
+        ],
+        [
+          54,
+          18,
+          20000,
+          20000,
+          "full"
+        ],
+        [
+          55,
+          18,
+          18,
+          20000,
+          "chain"
+        ],
+        [
+          56,
+          18,
+          30,
+          20000,
+          "sparse"
+        ],
+        [
+          57,
+          18,
+          20000,
+          20000,
+          "ones"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What stops more bricks from being sold? Think of a set of grades that runs out, together with the buyers who can only be blocked by it.",
+    "The best total is the smallest, over all sets C of grades, of the stock in C plus the need of every buyer who accepts some grade outside C.",
+    "Get the need inside every set with a sum over subsets. For each grade, keep the best set that contains it (without its stock) and the best set that does not."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · flow)",
+      "space": "O(k · n)",
+      "summary": "For every question, build the flow network from grades to buyers and push augmenting paths until none is left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + k · 2^k + q)",
+      "space": "O(2^k)",
+      "summary": "The answer is the minimum over grade sets C of stock(C) plus the need not contained in C. Precompute, for every grade, the minimum over sets without it and over sets with it minus its stock; each question is then one comparison."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "brick-grades-buyers-what-if-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Two numbers are stored for each grade, and then every question is answered from them.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "g",
+          "without",
+          "with_it",
+          "stock",
+          "questions"
+        ],
+        "steps": {
+          "split": {
+            "caption": "Grade {g}: the smallest total over sets without it is {without[g]}.",
+            "focus": {
+              "layer": "without",
+              "at": "g"
+            }
+          },
+          "ask": {
+            "caption": "Each question takes the smaller of the two numbers for its grade, adding v to the second.",
+            "focus": {
+              "layer": "with_it",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one comparison for each question."
+        },
+        "view": [
+          {
+            "id": "without",
+            "layer": "array",
+            "label": "best set without each grade",
+            "value": "without"
+          },
+          {
+            "id": "with_it",
+            "layer": "array",
+            "label": "best set with each grade, its stock removed",
+            "value": "with_it"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "g"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "k ≤ 18 supply types, buyers accept subsets. Maximum sale, and what if one supply changes?",
+    "back": "Min cut: min over sets C of supply(C) + demand not inside C. Sum over subsets, then keep per type the best set with and without it."
+  },
+  "related": [
+    "wedding-cards-two-cousins",
+    "close-one-lane-to-end-every-loop",
+    "all-ferries-run-except-cancelled",
+    "exam-days-hall-rent-longest"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agar ek grade ka stock badal jaaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `k`, `n` aur `q` hain. Doosri line me `k` integers `stock[0], ..., stock[k-1]` hain. Agli har `n` lines me do integers `mask` aur `need` hain, ek kharidaar. Aakhri har `q` lines me do integers `g` aur `v` hain.",
+      "output_format": "`q` lines print karo, har sawaal ka jawab usi kram me.",
+      "constraints": "- `1 ≤ k ≤ 18`\n- `1 ≤ n, q ≤ 20000`\n- `0 ≤ stock[g], v ≤ 10^9`\n- `1 ≤ mask < 2^k`, `1 ≤ need ≤ 10^9`\n- `0 ≤ g < k`",
+      "statement_rules": {
+        "output_when_empty": "Kisi sawaal me kuch bik hi na sake to uski line me 0 print karo."
+      },
+      "hints": [
+        "Zyada eentein bikne se kya rokta hai? Aise grades ke set ke baare me socho jo khatm ho jaata hai, aur un kharidaaron ke baare me jinhe sirf wahi set rok sakta hai.",
+        "Best total, grades ke saare sets C par, is jod ka sabse chhota maan hai: C ka stock plus har us kharidaar ki zaroorat jo C ke bahar ka koi grade leta hai.",
+        "Har set ke andar ki zaroorat sum over subsets se nikaalo. Har grade ke liye us set ka best rakho jisme wo hai (uska stock hatakar) aur uska jisme wo nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye grades se kharidaaron wala flow network banao aur tab tak augmenting paths bhejo jab tak koi bache."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jawab grade sets C par stock(C) plus C ke andar na aane wali zaroorat ka minimum hai. Har grade ke liye bina us grade wale sets ka aur us grade wale sets (stock hatakar) ka minimum pehle nikaalo; har sawaal bas ek comparison hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Diye hue stock se saari 9 eentein bikti hain: 3 pehle kharidaar ko aur 6 doosre ko. Grade 0 na ho to pehle ko kuch nahi milta aur doosra 4 leta hai. Grade 1 ki 100 hon to dono poore ho jaate hain: 13."
+            },
+            {
+              "explanation": "Dono kharidaar sirf grade 2 lete hain. Grade 0 badalne se fayda nahi, isliye 2 eentein bikti hain. Grade 2 ki 7 eentein hon to wo 7 kharidte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "brick-grades-buyers-what-if-run",
+          "alt": "Pehla sample. Har grade ke do numbers rakhe jaate hain, phir har sawaal unhi se jawab paata hai.",
+          "data": {
+            "steps": {
+              "split": {
+                "caption": "Grade {g}: uske bina wale sets ka sabse chhota jod {without[g]} hai."
+              },
+              "ask": {
+                "caption": "Har sawaal apne grade ke dono numbers me chhota leta hai, doosre me v jodkar."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har sawaal par ek comparison."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "k ≤ 18 supply types, kharidaar kuch types lete hain. Maximum bikri, aur ek supply badle to?",
+        "back": "Min cut: sets C par supply(C) + C ke bahar wali demand ka minimum. Sum over subsets, phir har type ke liye uske saath aur bina wala best rakho."
+      }
+    }
+  }
+}
