@@ -12,7 +12,7 @@ def guard_cost(n, parent, cost, need):
         relies = far if need[v] else none[v]
         here[p] += min(here[v], below[v], none[v])
         below[p] = min(below[p] + min(here[v], below[v], relies), none[p] + here[v])  # viz: merge
-        none[p] += min(below[v], relies)
+        none[p] = min(far, none[p] + min(below[v], relies))
     if need[1]:
         return min(here[1], below[1])
     return min(here[1], below[1], none[1])
