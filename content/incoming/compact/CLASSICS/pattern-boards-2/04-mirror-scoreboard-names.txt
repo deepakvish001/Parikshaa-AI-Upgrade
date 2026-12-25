@@ -1,0 +1,520 @@
+=== meta
+n: 4
+slug: classic-mirror-scoreboard-names
+title: Banners that read both ways
+title_hg: Dono taraf se padhne wale banner
+level: L2
+rating: 1600
+topics: backtracking, strings
+patterns: palindrome-permutations, permute-half
+fn: listPalindromes
+related: classic-bus-never-falling-picks, classic-smallest-order-from-marks
+checker: unordered
+origin: Our own story of letter cards for a cricket banner, with our own strings and tests; listing the palindromic permutations of a string is a classic idea.
+=== statement.en
+Fans of a cricket club have a bag of letter cards, given as a string `s`. They want a banner that uses **every card exactly once** and reads the same from the left and from the right.
+
+**List every different banner they can make.** Equal letters look the same, so banners with the same text count once.
+
+Write the function `listPalindromes(s)` (in Python and C: `list_palindromes`). In C++, Java, Python and JavaScript it returns the list of banners. In C it prints each banner on its own line and returns how many it printed. The lines may come in any order.
+=== statement.hg
+Ek cricket club ke fans ke paas letter cards ka thaila hai, string `s` ke roop me. Unhe aisa banner chahiye jo **har card theek ek baar** use kare aur left se aur right se same padha jaaye.
+
+**Har alag banner list karo jo ban sakta hai.** Barabar letters ek jaise dikhte hain, isliye same text wale banner ek hi baar ginte hain.
+
+Function `listPalindromes(s)` likho (Python aur C me: `list_palindromes`). C++, Java, Python aur JavaScript me wo banners ki list lautata hai. C me wo har banner ek alag line par print karta hai aur lautata hai ki kitne print kiye. Lines kisi bhi kram me aa sakti hain.
+=== input.en
+One line with the string `s` of lowercase English letters.
+=== input.hg
+Ek line me lowercase English letters ki string `s`.
+=== output.en
+Print each different banner on its own line, in any order. If no banner can be made, print `none`.
+=== output.hg
+Har alag banner ek alag line par print karo, kisi bhi kram me. Agar koi banner nahi ban sakta, to `none` print karo.
+=== constraints
+- `1 ≤ |s| ≤ 17`
+- `s` has only lowercase English letters
+=== vars
+s string 1 17 # lowercase letters
+=== rules.en
+output_when_empty: If no banner is possible, print none.
+multiple_answers: The lines may be printed in any order.
+=== rules.hg
+output_when_empty: Agar koi banner possible nahi, to none print karo.
+multiple_answers: Lines kisi bhi kram me print ho sakti hain.
+=== hints.en
+- Count the letters. How many letters may have an odd count in a banner that reads both ways?
+- The right half is the mirror of the left half, so only the left half has to be chosen.
+- Keep half of each count, backtrack over different letters for the left half, then add the middle letter and the reversed half.
+=== hints.hg
+- Letters gino. Dono taraf se same padhne wale banner me kitne letters ki ginti odd ho sakti hai?
+- Right half left half ka mirror hai, isliye sirf left half chunna hai.
+- Har ginti ka aadha rakho, left half ke liye alag letters par backtrack karo, phir beech ka letter aur ulta half jodo.
+=== brute
+time: O(n! · n)
+space: O(n! · n)
+en: Make all permutations of the cards, keep those that read both ways, and remove repeats with a set.
+hg: Cards ki saari permutations banao, jo dono taraf same padhi jaayein unhe rakho, aur set se repeats hatao.
+code:
+import itertools
+
+
+def main():
+    s = sys.stdin.read().strip()
+    found = set()
+    for p in itertools.permutations(s):
+        if p == p[::-1]:
+            found.add("".join(p))
+    if not found:
+        print("none")
+    for word in sorted(found):
+        print(word)
+
+
+main()
+=== optimal
+time: O((n/2)! · n)
+space: O(n) besides the output
+en: Check that at most one letter count is odd, then list the different arrangements of half the letters and mirror each one. An interviewer may next ask only for how many there are, a multinomial.
+hg: Check karo ki zyada se zyada ek letter ki ginti odd ho, phir aadhe letters ki alag arrangements banao aur har ek ko mirror karo. Interviewer aage sirf ginti poochh sakta hai, jo multinomial hai.
+=== py
+def list_palindromes(s):
+    # Return every different palindrome that uses all letters of s.
+    #> # TODO: your code here ~ return []
+    count = {}
+    for ch in s:
+        count[ch] = count.get(ch, 0) + 1
+    odd = [ch for ch in count if count[ch] % 2]
+    if len(odd) > 1:
+        return []
+    middle = odd[0] if odd else ""
+    left = {ch: count[ch] // 2 for ch in sorted(count)}
+    size = len(s) // 2
+    half = []
+    found = []
+
+    def fill():
+        if len(half) == size:
+            word = "".join(half)
+            found.append(word + middle + word[::-1])
+            return
+        for ch in left:
+            if left[ch]:
+                left[ch] -= 1
+                half.append(ch)  # viz: put
+                fill()
+                half.pop()
+                left[ch] += 1
+
+    fill()
+    return found
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    s = sys.stdin.read().strip()
+    found = list_palindromes(s)
+    print("\n".join(found) if found else "none")
+    #<
+
+
+main()
+=== cpp
+//> // put your helper functions here
+void fill(string& half, size_t size, int* left, const string& middle, vector<string>& found) {
+    if (half.size() == size) {
+        string back(half.rbegin(), half.rend());
+        found.push_back(half + middle + back);
+        return;
+    }
+    for (int c = 0; c < 26; c++) {
+        if (!left[c]) continue;
+        left[c]--;
+        half.push_back('a' + c);  // viz: put
+        fill(half, size, left, middle, found);
+        half.pop_back();
+        left[c]++;
+    }
+}
+//<
+
+// Return every different palindrome that uses all letters of s.
+vector<string> listPalindromes(const string& s) {
+    //> // TODO: your code here ~ return {};
+    int left[26] = {0};
+    for (char ch : s) left[ch - 'a']++;
+    string middle;
+    int odd = 0;
+    for (int c = 0; c < 26; c++) {
+        if (left[c] % 2) {
+            odd++;
+            middle = string(1, 'a' + c);
+        }
+        left[c] /= 2;
+    }
+    vector<string> found;
+    if (odd > 1) return found;
+    string half;
+    fill(half, s.size() / 2, left, middle, found);
+    return found;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    string s;
+    cin >> s;
+    vector<string> found = listPalindromes(s);
+    if (found.empty()) cout << "none\n";
+    for (const string& word : found) cout << word << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    //> // put your helper methods here
+    static void fill(StringBuilder half, int size, int[] left, String middle, List<String> found) {
+        if (half.length() == size) {
+            String word = half.toString();
+            found.add(word + middle + new StringBuilder(word).reverse());
+            return;
+        }
+        for (int c = 0; c < 26; c++) {
+            if (left[c] == 0) continue;
+            left[c]--;
+            half.append((char) ('a' + c));  // viz: put
+            fill(half, size, left, middle, found);
+            half.setLength(half.length() - 1);
+            left[c]++;
+        }
+    }
+    //<
+
+    // Return every different palindrome that uses all letters of s.
+    static List<String> listPalindromes(String s) {
+        //> // TODO: your code here ~ return new ArrayList<>();
+        int[] left = new int[26];
+        for (char ch : s.toCharArray()) left[ch - 'a']++;
+        String middle = "";
+        int odd = 0;
+        for (int c = 0; c < 26; c++) {
+            if (left[c] % 2 == 1) {
+                odd++;
+                middle = String.valueOf((char) ('a' + c));
+            }
+            left[c] /= 2;
+        }
+        List<String> found = new ArrayList<>();
+        if (odd > 1) return found;
+        fill(new StringBuilder(), s.length() / 2, left, middle, found);
+        return found;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        List<String> found = listPalindromes(in.next());
+        StringBuilder out = new StringBuilder();
+        if (found.isEmpty()) out.append("none\n");
+        for (String word : found) out.append(word).append('\n');
+        System.out.print(out);
+        //<
+    }
+}
+=== c
+//> /* put your helper functions here */
+static int left_count[26];
+static char half[20];
+static int total = 0;
+
+static void fill(int depth, int size, char middle) {
+    if (depth == size) {
+        for (int i = 0; i < size; i++) putchar(half[i]);
+        if (middle) putchar(middle);
+        for (int i = size - 1; i >= 0; i--) putchar(half[i]);
+        putchar('\n');
+        total++;
+        return;
+    }
+    for (int c = 0; c < 26; c++) {
+        if (!left_count[c]) continue;
+        left_count[c]--;
+        half[depth] = (char)('a' + c);
+        fill(depth + 1, size, middle);
+        left_count[c]++;
+    }
+}
+//<
+
+/* Print every different palindrome that uses all letters of s. Return how many. */
+int list_palindromes(const char* s) {
+    //> /* TODO: your code here */ ~ return 0;
+    int n = (int)strlen(s), odd = 0;
+    char middle = 0;
+    for (int i = 0; i < n; i++) left_count[s[i] - 'a']++;
+    for (int c = 0; c < 26; c++) {
+        if (left_count[c] % 2) {
+            odd++;
+            middle = (char)('a' + c);
+        }
+        left_count[c] /= 2;
+    }
+    if (odd > 1) return 0;
+    fill(0, n / 2, middle);
+    return total;
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    char s[20];
+    if (scanf("%19s", s) != 1) return 0;
+    if (list_palindromes(s) == 0) printf("none\n");
+    //<
+    return 0;
+}
+=== js
+const s = require("fs").readFileSync(0, "utf8").trim();
+
+// Return every different palindrome that uses all letters of s.
+function listPalindromes(s) {
+  //> // TODO: your code here ~ return [];
+  const left = new Array(26).fill(0);
+  for (const ch of s) left[ch.charCodeAt(0) - 97]++;
+  let middle = "";
+  let odd = 0;
+  for (let c = 0; c < 26; c++) {
+    if (left[c] % 2) {
+      odd++;
+      middle = String.fromCharCode(97 + c);
+    }
+    left[c] >>= 1;
+  }
+  const found = [];
+  if (odd > 1) return found;
+  const size = s.length >> 1;
+  const half = [];
+  const fill = () => {
+    if (half.length === size) {
+      found.push(half.join("") + middle + half.slice().reverse().join(""));
+      return;
+    }
+    for (let c = 0; c < 26; c++) {
+      if (!left[c]) continue;
+      left[c]--;
+      half.push(String.fromCharCode(97 + c));
+      fill();
+      half.pop();
+      left[c]++;
+    }
+  };
+  fill();
+  return found;
+  //<
+}
+
+//> // read the input, solve, print
+const found = listPalindromes(s);
+console.log(found.length ? found.join("\n") : "none");
+//<
+=== wrong middle-only-if-single py WA
+why: Treats only a letter that appears exactly once as the middle one, so an odd count of 3 or more loses a card.
+<<<
+    odd = [ch for ch in count if count[ch] % 2]
+---
+    odd = [ch for ch in count if count[ch] == 1]
+>>>
+=== wrong repeats-equal-cards py WA
+why: Treats each card of the half as different, so the same banner is printed many times.
+<<<
+    fill()
+    return found
+---
+    import itertools
+    cards = "".join(ch * left[ch] for ch in left)
+    for p in itertools.permutations(cards):
+        word = "".join(p)
+        found.append(word + middle + word[::-1])
+    return found
+>>>
+=== wrong permute-all-cards py TLE
+why: Builds every different arrangement of all the letters and tests each one, which is billions of arrangements.
+def main():
+    s = sys.stdin.read().strip()
+    count = {}
+    for ch in sorted(s):
+        count[ch] = count.get(ch, 0) + 1
+    word = []
+    found = []
+
+    def fill():
+        if len(word) == len(s):
+            if word == word[::-1]:
+                found.append("".join(word))
+            return
+        for ch in count:
+            if count[ch]:
+                count[ch] -= 1
+                word.append(ch)
+                fill()
+                word.pop()
+                count[ch] += 1
+
+    fill()
+    print("\n".join(found) if found else "none")
+
+
+main()
+=== gen
+n, kind = A[1], A[2]
+letters = "abcdefghijklmnopqrstuvwxyz"
+if kind == "random":
+    cards = [rng.choice("abc") for _ in range(n)]
+elif kind == "pairs":
+    cards = [rng.choice(letters) for _ in range(n // 2)] * 2
+    if n % 2:
+        cards.append(rng.choice(letters))
+elif kind == "distinct":
+    cards = rng.sample(letters, n // 2) * 2
+    if n % 2:
+        cards.append(rng.choice(letters))
+elif kind == "same":
+    cards = [rng.choice(letters)] * n
+elif kind == "broken":
+    cards = rng.sample(letters, n // 2) * 2
+    cards[0] = rng.choice([c for c in letters if c not in cards])
+    if n % 2:
+        cards.append(rng.choice(letters))
+elif kind == "two":
+    k = rng.randrange(0, n // 2 + 1)
+    cards = ["a", "a"] * k + ["b", "b"] * (n // 2 - k) + ["c"] * (n % 2)
+else:
+    cards = [rng.choice(letters) for _ in range(n)]
+rng.shuffle(cards)
+print("".join(cards))
+=== valid
+s = line()
+need(1 <= len(s) <= 17 and all("a" <= c <= "z" for c in s), "1 to 17 lowercase letters")
+=== dry
+watch: ch, half, left, found
+vars: ch
+stack: half | the left half built so far
+step: put | half @ len(half) - 1 | Letter {ch} is put in the left half, which is now {join(half)}. | Letter {ch} left half me rakha, ab half {join(half)} hai.
+end_en: Each full half was mirrored, giving abba and baab.
+end_hg: Har poora half mirror hua, jisse abba aur baab bane.
+alt_en: The first sample. Half of the cards is one a and one b. The search builds ab and then ba.
+alt_hg: Pehla sample. Aadhe cards ek a aur ek b hain. Search pehle ab aur phir ba banati hai.
+=== sample
+aabb
+->
+abba
+baab
+en: The left half uses one a and one b, so it is ab or ba. Mirroring gives abba and baab.
+hg: Left half me ek a aur ek b hai, to wo ab ya ba hai. Mirror karne par abba aur baab milte hain.
+=== sample
+abc
+->
+none
+en: All three letters appear once, so no banner can read the same from both sides.
+hg: Teeno letters ek ek baar hain, isliye koi banner dono taraf same nahi padha ja sakta.
+=== tests minimal
+# one card
+z
+---
+# two different cards
+ab
+=== tests boundary
+# two equal cards
+qq
+---
+# three cards with one odd letter
+aba
+=== tests edge
+# nine cards all equal
+aaaaaaaaa
+---
+# two odd letters
+aaabbb
+---
+# middle letter appears three times
+cccaa
+---
+# even length with two odd letters
+aaab
+---
+# odd length, many pairs, one single
+xyzzyxk
+=== tests output_edge
+# five pairs give the most banners at this size
+aabbccddee
+=== args random_small
+1 2 pairs
+2 3 pairs
+3 3 random
+4 4 pairs
+5 4 broken
+6 5 pairs
+7 5 random
+8 6 distinct
+9 6 two
+10 6 broken
+11 7 pairs
+12 7 random
+13 7 same
+14 8 distinct
+15 8 pairs
+16 8 two
+17 8 random
+18 7 distinct
+19 6 pairs
+20 8 broken
+=== args random_large nobrute
+21 17 random
+22 16 two
+23 17 pairs
+24 17 any
+25 17 broken
+=== args anti nobrute
+31 16 distinct
+32 17 distinct
+33 17 distinct
+34 16 distinct
+35 17 two
+=== card.en
+front: List all different palindromes made from all letters of a string.
+back: At most one letter may have an odd count. Permute only half of the counts, then add the middle and the reverse. O((n/2)!).
+=== card.hg
+front: String ke saare letters se banne wale alag palindromes kaise list karoge?
+back: Zyada se zyada ek letter ki ginti odd ho. Sirf aadhi ginti permute karo, phir beech aur ulta half jodo. O((n/2)!).
+=== editorial.en
+task: List every different palindrome that uses all letters of the string.
+sample: The letters are two a and two b. A palindrome puts one of each on the left, so the only choices are ab and ba.
+points: - Every card is used exactly once.
+- Equal letters cannot be told apart.
+- A banner of odd length has one letter alone in the middle.
+note: Two letters with an odd count would both need the middle place, so then the answer is `none`.
+example: one odd letter
+walk: Take aaabb. The counts are a = 3 and b = 2, so only a is odd and goes to the middle. Half the cards are one a and one b. The halves ab and ba give ababa and baaab.
+why: It shows both the middle letter and that half of an odd count is rounded down.
+brute: Make every permutation of all n cards, keep the palindromes and remove repeats. For 16 cards there are trillions of permutations.
+optimal: First count the letters and stop if two or more are odd. Then the first half fixes the whole banner. Give each letter half its count and backtrack: at each place try each different letter that still has a card. When the half is full, write half, middle and the reversed half. Trying letters, not cards, means no repeats ever appear.
+mistake: permuting the cards as if each one were different, which prints the same banner again and again.
+last: A palindrome is decided by its first half.
+=== editorial.hg
+task: String ke saare letters use karne wale har alag palindrome ko list karo.
+sample: Letters do a aur do b hain. Palindrome left me ek ek rakhta hai, to sirf ab aur ba choices hain.
+points: - Har card theek ek baar use hota hai.
+- Barabar letters me farak nahi kiya ja sakta.
+- Odd length ke banner me beech me ek letter akela hota hai.
+note: Do letters ki ginti odd ho to dono ko beech ki jagah chahiye, isliye jawab `none` hai.
+example: ek odd letter
+walk: aaabb lo. Ginti a = 3 aur b = 2 hai, to sirf a odd hai aur beech me jaata hai. Aadhe cards ek a aur ek b hain. Half ab aur ba se ababa aur baaab bante hain.
+why: Isse beech ka letter bhi dikhta hai aur ye bhi ki odd ginti ka aadha neeche round hota hai.
+brute: Saare n cards ki har permutation banao, palindromes rakho aur repeats hatao. 16 cards ke liye kharabon permutations hain.
+optimal: Pehle letters gino aur do ya zyada odd hon to ruk jao. Phir pehla half poora banner tay kar deta hai. Har letter ko uski ginti ka aadha do aur backtrack karo: har jagah par wo har alag letter try karo jiska card bacha hai. Half bharte hi half, beech aur ulta half likho. Cards nahi, letters try karne se repeat kabhi nahi aata.
+mistake: har card ko alag maan kar permute karna, jisse ek hi banner baar baar print hota hai.
+last: Palindrome uske pehle half se tay ho jaata hai.

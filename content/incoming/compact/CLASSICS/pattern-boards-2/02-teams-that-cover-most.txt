@@ -1,0 +1,388 @@
+=== meta
+n: 2
+slug: classic-teams-that-cover-most
+title: Squads with every shot
+title_hg: Har shot wali squads
+level: L2
+rating: 1450
+topics: bit-manipulation, backtracking, dynamic-programming
+patterns: maximum-or-subsets, subset-dp
+fn: maxOrCount
+related: classic-bus-never-falling-picks, classic-smallest-order-from-marks
+origin: Our own story of picking cricket players by the shots they can play, with our own numbers and tests; counting the subsets with the largest bitwise OR is a classic idea.
+=== statement.en
+A cricket coach has `n` players. There are 17 kinds of shots, and each player is given as one number: bit `b` of the number is 1 if the player can play shot `b`. A **squad** is any non-empty group of players, and it covers a shot if at least one member can play it. So the shots a squad covers are the bitwise OR of its numbers.
+
+**Find the largest OR that any squad can reach, and the number of squads that reach it.** Players are different people, so two squads with different players are different even if their numbers are equal.
+
+Write the function `maxOrCount(n, a)` (in Python and C: `max_or_count`) that returns both values.
+=== statement.hg
+Ek cricket coach ke paas `n` players hain. Shots ki 17 kism hain, aur har player ek number se diya hai: agar player shot `b` khel sakta hai to number ka bit `b` 1 hota hai. **Squad** players ka koi bhi non-empty group hai, aur wo shot cover karta hai agar kam se kam ek member use khel sake. Yaani squad ke covered shots uske numbers ka bitwise OR hain.
+
+**Sabse bada OR batao jo koi squad pa sakti hai, aur kitni squads use paati hain.** Players alag log hain, isliye alag players wali do squads alag hain, chahe numbers barabar hon.
+
+Function `maxOrCount(n, a)` likho (Python aur C me: `max_or_count`) jo dono values lautaye.
+=== input.en
+The first line has one integer `n`. The second line has `n` integers, the numbers of the players.
+=== input.hg
+Pehli line me ek integer `n` hai. Doosri line me `n` integers hain, players ke numbers.
+=== output.en
+Print two integers: the largest OR and the number of squads that reach it.
+=== output.hg
+Do integers print karo: sabse bada OR aur use paane wali squads ki ginti.
+=== constraints
+- `1 ≤ n ≤ 22`
+- `0 ≤ a[i] ≤ 100000`
+=== vars
+n int 1 22
+a int 0 100000
+=== rules.en
+output_when_empty: There is always at least one player. If every number is 0, the largest OR is 0 and every non-empty squad reaches it.
+ties: Squads are counted by their members, not by their numbers.
+=== rules.hg
+output_when_empty: Kam se kam ek player hamesha hota hai. Agar har number 0 hai, to sabse bada OR 0 hai aur har non-empty squad use paati hai.
+ties: Squads unke members se gini jaati hain, numbers se nahi.
+=== hints.en
+- Which squad surely has the largest OR? Adding a player never removes a shot.
+- Many squads have the same OR. Keep, for each OR value, how many squads give it.
+- Take players one at a time: each old squad either skips the new player or takes him, which moves its count to `v | a`.
+=== hints.hg
+- Kaunsi squad ka OR pakka sabse bada hota hai? Player jodne se koi shot nahi hatta.
+- Bahut si squads ka OR same hota hai. Har OR value ke liye rakho ki kitni squads wo deti hain.
+- Players ek ek karke lo: har purani squad naye player ko chhodti hai ya leti hai, jisse uski ginti `v | a` par jaati hai.
+=== brute
+time: O(n · 2^n)
+space: O(n)
+en: Go through every non-empty mask of players, OR their numbers from scratch, and count the best.
+hg: Players ke har non-empty mask par jao, unke numbers ka OR shuru se nikaalo, aur best ko gino.
+code:
+def main():
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    a = [int(x) for x in data[1:]]
+    best, count = -1, 0
+    for mask in range(1, 1 << n):
+        value = 0
+        for i in range(n):
+            if mask >> i & 1:
+                value |= a[i]
+        if value > best:
+            best, count = value, 1
+        elif value == best:
+            count += 1
+    print(best, count)
+
+
+main()
+=== optimal
+time: O(n · min(2^n, 2^17))
+space: O(min(2^n, 2^17))
+en: Count squads by their OR, adding players one at a time; the answer is the count at the OR of all numbers. Backtracking over the squads in O(2^n) also passes; an interviewer may then ask for this grouping.
+hg: Players ek ek karke jodte hue squads ko unke OR se gino; jawab sabhi numbers ke OR wali ginti hai. O(2^n) backtracking bhi chalta hai; interviewer aage ye grouping poochh sakta hai.
+=== py
+def max_or_count(n, a):
+    # Return (largest OR, number of non-empty squads that reach it).
+    #> # TODO: your code here ~ return 0, 0
+    ways = {0: 1}
+    top = 0
+    for x in a:
+        top |= x
+        for value, count in list(ways.items()):
+            joined = value | x
+            ways[joined] = ways.get(joined, 0) + count  # viz: add
+    total = ways[top]
+    if top == 0:
+        total -= 1
+    return top, total
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    a = [int(x) for x in data[1:]]
+    print(*max_or_count(n, a))
+    #<
+
+
+main()
+=== cpp
+// Return {largest OR, number of non-empty squads that reach it}.
+pair<int, int> maxOrCount(int n, const vector<int>& a) {
+    //> // TODO: your code here ~ return {0, 0};
+    vector<int> ways(1 << 17, 0);
+    ways[0] = 1;
+    int top = 0;
+    for (int x : a) {
+        top |= x;
+        for (int v = (1 << 17) - 1; v >= 0; v--)
+            if (ways[v]) ways[v | x] += ways[v];  // viz: add
+    }
+    return {top, ways[top] - (top == 0 ? 1 : 0)};
+    //<
+}
+
+int main() {
+    //> // read the input, solve, print
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    for (int& x : a) cin >> x;
+    auto [top, total] = maxOrCount(n, a);
+    cout << top << ' ' << total << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    // Return {largest OR, number of non-empty squads that reach it}.
+    static int[] maxOrCount(int n, int[] a) {
+        //> // TODO: your code here ~ return new int[] {0, 0};
+        int[] ways = new int[1 << 17];
+        ways[0] = 1;
+        int top = 0;
+        for (int x : a) {
+            top |= x;
+            for (int v = (1 << 17) - 1; v >= 0; v--)
+                if (ways[v] != 0) ways[v | x] += ways[v];  // viz: add
+        }
+        return new int[] {top, ways[top] - (top == 0 ? 1 : 0)};
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int n = in.nextInt();
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextInt();
+        int[] answer = maxOrCount(n, a);
+        System.out.println(answer[0] + " " + answer[1]);
+        //<
+    }
+}
+=== c
+//> /* put your helper data here */
+static int ways[1 << 17];
+//<
+
+/* Returns the largest OR and writes the number of non-empty squads that reach it. */
+int max_or_count(int n, const int* a, int* total) {
+    //> /* TODO: your code here */ ~ *total = 0; ~ return 0;
+    ways[0] = 1;
+    int top = 0;
+    for (int i = 0; i < n; i++) {
+        top |= a[i];
+        for (int v = (1 << 17) - 1; v >= 0; v--)
+            if (ways[v]) ways[v | a[i]] += ways[v];
+    }
+    *total = ways[top] - (top == 0 ? 1 : 0);
+    return top;
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    int n, a[22], total;
+    if (scanf("%d", &n) != 1) return 0;
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    int top = max_or_count(n, a, &total);
+    printf("%d %d\n", top, total);
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+// Return [largest OR, number of non-empty squads that reach it].
+function maxOrCount(n, a) {
+  //> // TODO: your code here ~ return [0, 0];
+  const ways = new Int32Array(1 << 17);
+  ways[0] = 1;
+  let top = 0;
+  for (const x of a) {
+    top |= x;
+    for (let v = (1 << 17) - 1; v >= 0; v--) if (ways[v]) ways[v | x] += ways[v];
+  }
+  return [top, ways[top] - (top === 0 ? 1 : 0)];
+  //<
+}
+
+//> // read the input, solve, print
+console.log(maxOrCount(data[0], data.slice(1)).join(" "));
+//<
+=== wrong counts-the-empty-squad py WA
+why: Forgets to remove the empty squad when the largest OR is 0.
+<<<
+    if top == 0:
+        total -= 1
+---
+    if top < 0:
+        total -= 1
+>>>
+=== wrong equal-numbers-once py WA
+why: Removes equal numbers first, so squads that differ only in which equal player they use are counted once.
+<<<
+    for x in a:
+---
+    for x in set(a):
+>>>
+=== wrong or-of-every-squad-again py TLE
+why: Rebuilds the OR of each of the 4 million squads bit by bit, about 90 million steps.
+from: brute
+=== gen
+n, kind = A[1], A[2]
+if kind == "random":
+    a = arr(n, 0, 100000)
+elif kind == "small":
+    a = arr(n, 0, 7)
+elif kind == "zeros":
+    a = [0] * n
+elif kind == "same":
+    a = [rng.randint(1, 100000)] * n
+elif kind == "bits":
+    a = [1 << rng.randint(0, 3) for _ in range(n)]
+elif kind == "covered":
+    a = [65535] + arr(n - 1, 0, 65535)
+    rng.shuffle(a)
+elif kind == "distinctbits":
+    a = [1 << (i % 16) for i in range(n)]
+    rng.shuffle(a)
+else:
+    a = arr(n, 0, 3)
+print(n)
+print(*a)
+=== valid
+n = ints(1, 1, 22)[0]
+ints(n, 0, 100000)
+=== dry
+watch: x, value, count, joined, ways, top
+vars: x, top
+map: ways | squads seen, grouped by their OR
+step: add | ways @ joined | Squads with OR {value} ({count} of them) may also take {x}, so they add to OR {joined}. | OR {value} wali squads ({count}) {x} ko bhi le sakti hain, to wo OR {joined} me judti hain.
+end_en: The OR of all numbers is 3, and the map holds 5 squads there.
+end_hg: Sabhi numbers ka OR 3 hai, aur map me wahan 5 squads hain.
+alt_en: The first sample. The players 3, 1 and 2 join one by one and the counts of each OR grow until OR 3 holds 5 squads.
+alt_hg: Pehla sample. Players 3, 1 aur 2 ek ek karke judte hain aur har OR ki ginti badhti hai, jab tak OR 3 me 5 squads na ho jaayein.
+=== sample
+3
+3 1 2
+->
+3 5
+en: The largest OR is 3. Every squad with the player of number 3 gives 3, which is 4 squads. The squad of the numbers 1 and 2 also gives 3. Total 5.
+hg: Sabse bada OR 3 hai. Number 3 wale player ki har squad 3 deti hai, aisi 4 squads hain. Numbers 1 aur 2 ki squad bhi 3 deti hai. Kul 5.
+=== sample
+2
+0 0
+->
+0 3
+en: The largest OR is 0. All three non-empty squads reach it.
+hg: Sabse bada OR 0 hai. Teeno non-empty squads use paati hain.
+=== tests minimal
+# one player with no shots
+1
+0
+---
+# one player
+1
+5
+=== tests boundary
+# two players with the largest number
+2
+100000 100000
+---
+# two players with disjoint shots
+2
+1 2
+=== tests edge
+# all zero
+5
+0 0 0 0 0
+---
+# equal numbers are different players
+4
+6 6 6 6
+---
+# one player covers everything
+4
+15 1 2 4
+---
+# every player is needed
+5
+1 2 4 8 16
+---
+# zeros mixed with one value
+6
+0 9 0 9 0 0
+=== tests output_edge
+# the largest count among small squads
+18
+100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000
+=== args random_small
+1 1 random
+2 2 small
+3 3 small
+4 4 bits
+5 5 small
+6 6 few
+7 7 random
+8 8 covered
+9 8 bits
+10 9 small
+11 10 few
+12 10 random
+13 4 zeros
+14 6 same
+15 9 distinctbits
+16 11 covered
+17 11 small
+18 12 bits
+19 12 random
+20 7 few
+=== args random_large nobrute
+21 20 random
+22 20 small
+23 21 covered
+24 21 bits
+25 22 few
+=== args anti nobrute
+31 22 random
+32 22 distinctbits
+33 22 zeros
+34 22 covered
+35 22 same
+=== card.en
+front: Count the non-empty subsets whose bitwise OR is the largest possible.
+back: The target is the OR of all numbers. Count subsets by OR, one element at a time (or backtrack in O(2^n)). Remove the empty set if the target is 0.
+=== card.hg
+front: Kitne non-empty subsets ka bitwise OR sabse bada possible hai?
+back: Target sabhi numbers ka OR hai. Ek ek element karke subsets ko OR se gino (ya O(2^n) backtracking). Target 0 ho to empty set hatao.
+=== editorial.en
+task: Find the largest OR of a non-empty group of numbers, and count the groups that reach it.
+sample: The OR of 3, 1 and 2 is 3. Any group with the first player gives 3, which is four groups, and the group of 1 and 2 gives 3 too.
+points: - Bit `b` stands for one shot, so OR means the union of shots.
+- The largest OR is the OR of all numbers, because adding never removes a bit.
+- Groups are chosen by players, so equal numbers still count separately.
+note: With all zeros the empty group also has OR 0, but it is not allowed.
+example: two players with the same shots
+walk: Take 4, 4 and 1. The OR of all is 5. A group needs the player with value 1 and at least one of the two 4s. That gives three groups: each 4 with 1, and both 4s with 1.
+why: It shows that the two equal numbers give different groups, and that one value alone is never enough.
+brute: Take each of the 2^n groups and OR its numbers again from the start. With 22 players this is about 90 million small steps, too slow in Python.
+optimal: Keep a count for every OR value, starting with one empty group at 0. For each new number x, every old value v gives a new group with value `v | x`, so add the count of v to it. At the end read the count at the OR of all numbers, and subtract 1 if that OR is 0.
+mistake: building a set of the numbers first. That throws away equal players and makes the count too small.
+last: When many subsets share a value, count values, not subsets.
+=== editorial.hg
+task: Non-empty group ke numbers ka sabse bada OR batao, aur use paane wale groups gino.
+sample: 3, 1 aur 2 ka OR 3 hai. Pehle player wala har group 3 deta hai, aise chaar groups hain, aur 1 aur 2 ka group bhi 3 deta hai.
+points: - Bit `b` ek shot hai, isliye OR matlab shots ka union.
+- Sabse bada OR sabhi numbers ka OR hai, kyunki jodne se koi bit nahi hatta.
+- Groups players se bante hain, isliye barabar numbers bhi alag gine jaate hain.
+note: Sab zero hon to empty group ka OR bhi 0 hai, par wo allowed nahi.
+example: same shots wale do players
+walk: 4, 4 aur 1 lo. Sab ka OR 5 hai. Group me value 1 wala player aur dono 4 me se kam se kam ek chahiye. Isse teen groups bante hain: har 4 ke saath 1, aur dono 4 ke saath 1.
+why: Isse dikhta hai ki do barabar numbers alag groups dete hain, aur ek value akeli kabhi kaafi nahi.
+brute: 2^n me se har group lo aur uske numbers ka OR shuru se nikaalo. 22 players par ye karib 90 million chhote steps hain, Python me bahut slow.
+optimal: Har OR value ki ginti rakho, shuru me 0 par ek empty group. Har naye number x ke liye har purani value v se `v | x` wala naya group banta hai, to v ki ginti usme jodo. Ant me sabhi numbers ke OR wali ginti padho, aur wo OR 0 ho to 1 ghatao.
+mistake: pehle numbers ka set bana lena. Isse barabar players gayab ho jaate hain aur ginti chhoti aati hai.
+last: Jab bahut se subsets ki value same ho, to values gino, subsets nahi.
