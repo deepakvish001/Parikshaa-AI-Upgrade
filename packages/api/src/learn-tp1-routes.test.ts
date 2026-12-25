@@ -103,9 +103,9 @@ describe("GET /practice/:site/catalog (the built-in launch catalog)", () => {
   it("lists the hub, the courses and the sheet, none live before anything is published", async () => {
     const index = await ok("GET", null, `${S}/catalog`);
     expect(index.hubs).toEqual([{ slug: "learn", title: "Courses", subtitle: expect.any(String), roadmaps: [{ slug: "dsa-cp", title: "DSA and CP" }] }]);
-    expect(index.courses.map((c: { slug: string }) => c.slug)).toEqual(["track-cpp", "track-java", "cpp", "java", "dsa-cpp", "dsa-java", "cp-cpp", "cp-java", "learn-c", "learn-cpp", "learn-java", "learn-python", "learn-javascript", "sql", "maths-for-cp", "learn-numpy", "learn-pandas", "concurrency", "learn-shell"]);
+    expect(index.courses.map((c: { slug: string }) => c.slug)).toEqual(["track-cpp", "track-java", "cpp", "java", "dsa-cpp", "dsa-java", "cp-cpp", "cp-java", "learn-c", "learn-cpp", "learn-java", "learn-python", "learn-javascript", "interview-classics", "sql", "maths-for-cp", "learn-numpy", "learn-pandas", "concurrency", "learn-shell"]);
     expect(index.courses.every((c: { live: boolean; progress: unknown }) => !c.live && c.progress === null)).toBe(true);
-    expect(index.sheets.map((s: { slug: string }) => s.slug)).toEqual(["dsa-cp"]);
+    expect(index.sheets.filter((s: { group: string }) => !s.group.startsWith("plan-")).map((s: { slug: string }) => s.slug)).toEqual(["dsa-cp"]);
     expect(index.default).toBe("track-cpp");
   });
 

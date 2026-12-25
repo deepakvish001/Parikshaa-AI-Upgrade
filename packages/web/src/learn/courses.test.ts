@@ -116,7 +116,7 @@ describe("a course from the catalog", () => {
   });
 
   it("spans its track when every other course of the track starts and ends on one of its stages: only the tracks, and a course of a track of its own", () => {
-    expect(COURSE_SLUGS.filter((slug) => def(slug).everyStage)).toEqual(["track-cpp", "track-java", "learn-c", "learn-cpp", "learn-java", "learn-python", "learn-javascript", "sql", "maths-for-cp", "learn-numpy", "learn-pandas", "concurrency", "learn-shell"]);
+    expect(COURSE_SLUGS.filter((slug) => def(slug).everyStage)).toEqual(["track-cpp", "track-java", "learn-c", "learn-cpp", "learn-java", "learn-python", "learn-javascript", "interview-classics", "sql", "maths-for-cp", "learn-numpy", "learn-pandas", "concurrency", "learn-shell"]);
     // With the track's only course, or one filled by hand, it is its own whole.
     expect(spansTrack(DETAILS[2]!, [DETAILS[2]!])).toBe(true);
     expect(spansTrack({ ...DETAILS[2]!, from: null, to: null }, DETAILS)).toBe(true);

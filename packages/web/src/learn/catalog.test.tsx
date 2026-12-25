@@ -83,7 +83,7 @@ describe("the catalog facade", () => {
       return { body: CATALOG };
     };
     const { result } = renderHook(() => useCatalogIndex(), { wrapper: wrapper() });
-    expect(result.current.index?.courses).toHaveLength(19);
+    expect(result.current.index?.courses).toHaveLength(20);
     expect(result.current.kept).toBe(true);
     release();
     await waitFor(() => expect(result.current.kept).toBe(false));

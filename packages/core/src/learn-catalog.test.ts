@@ -157,6 +157,7 @@ describe("the built-in launch catalog (learn-catalog-default.ts)", () => {
       ["learn-java", "lang", "java", null, null],
       ["learn-python", "lang", "python", null, null],
       ["learn-javascript", "lang", "javascript", null, null],
+      ["interview-classics", "dsa", null, null, null],
       ["sql", "sql", null, null, null],
       ["maths-for-cp", "maths", null, null, null],
       ["learn-numpy", "data", "python", null, null],
