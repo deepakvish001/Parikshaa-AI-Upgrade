@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-print-room-priority-no-preempt",
+  "version": 1,
+  "title": "Finishing order without preemption",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "cpu-scheduling",
+  "tags": {
+    "topics": [
+      "cpu-scheduling"
+    ],
+    "patterns": [
+      "non-preemptive-priority",
+      "gantt-chart"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A print room's controller uses **non-preemptive** priority scheduling. A **smaller** number means a higher priority. Switching costs nothing.\n\n| Job | Arrival (ms) | CPU burst (ms) | Priority |\n| --- | --- | --- | --- |\n| J1 | 0 | 6 | 3 |\n| J2 | 1 | 4 | 1 |\n| J3 | 2 | 5 | 4 |\n| J4 | 3 | 2 | 2 |\n| J5 | 4 | 3 | 5 |\n\nIn which order do the jobs finish?",
+  "options": [
+    "J2, J4, J1, J3, J5",
+    "J1, J5, J3, J4, J2",
+    "J1, J2, J3, J4, J5",
+    "J1, J2, J4, J3, J5"
+  ],
+  "correct": 3,
+  "explanation": "Without preemption, the scheduler chooses only when the CPU becomes free.\n\n1. At time 0 only J1 is ready, so it runs to 6, although J2 arrives at 1 with a higher priority.\n2. At 6 all the others are waiting. J2 (priority 1) runs from 6 to 10.\n3. J4 (priority 2) runs from 10 to 12.\n4. J3 (priority 4) runs from 12 to 17.\n5. J5 (priority 5) runs from 17 to 20.\n\nOrder: **J1, J2, J4, J3, J5**. \"J2, J4, J1, J3, J5\" is the preemptive schedule, where J2 and J4 push J1 aside. \"J1, J5, J3, J4, J2\" reads the priority numbers the wrong way round. \"J1, J2, J3, J4, J5\" is plain FCFS.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "let higher-priority arrivals preempt the running job"
+    },
+    {
+      "option": 1,
+      "mistake": "treated a larger number as the higher priority"
+    },
+    {
+      "option": 2,
+      "mistake": "served the jobs in arrival order and ignored priority"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import json\ndef priority(jobs, preemptive, smaller_first=True):\n    left = {j[0]: j[2] for j in jobs}\n    done, t, cur = {}, 0, None\n    while len(done) < len(jobs):\n        ready = [j for j in jobs if j[1] <= t and j[0] not in done]\n        if not ready:\n            t += 1; continue\n        if preemptive or cur is None:\n            cur = min(ready, key=lambda j: (j[3] if smaller_first else -j[3], j[1]))[0]\n        t += 1\n        left[cur] -= 1\n        if left[cur] == 0:\n            done[cur] = t; cur = None\n    return done\njobs = [(\"J1\", 0, 6, 3), (\"J2\", 1, 4, 1), (\"J3\", 2, 5, 4), (\"J4\", 3, 2, 2), (\"J5\", 4, 3, 5)]\ndef order(d):\n    return \", \".join(sorted(d, key=d.get))\na = order(priority(jobs, False))\nassert a not in (order(priority(jobs, True)), order(priority(jobs, False, False)), \"J1, J2, J3, J4, J5\")\nprint(json.dumps({\"answer\": a}))\n",
+  "revision_card": {
+    "front": "When does non-preemptive priority scheduling pick a new process?",
+    "back": "Only when the running one finishes or blocks."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina preemption ke finishing order",
+      "stem": "Ek print room ka controller **non-preemptive** priority scheduling use karta hai. **Chhota** number matlab unchi priority. Switching ka kharch zero hai.\n\n| Job | Arrival (ms) | CPU burst (ms) | Priority |\n| --- | --- | --- | --- |\n| J1 | 0 | 6 | 3 |\n| J2 | 1 | 4 | 1 |\n| J3 | 2 | 5 | 4 |\n| J4 | 3 | 2 | 2 |\n| J5 | 4 | 3 | 5 |\n\nJobs kis order me khatam hote hain?",
+      "options": [
+        "J2, J4, J1, J3, J5",
+        "J1, J5, J3, J4, J2",
+        "J1, J2, J3, J4, J5",
+        "J1, J2, J4, J3, J5"
+      ],
+      "explanation": "Preemption na ho to scheduler sirf tab chunta hai jab CPU free hota hai.\n\n1. Time 0 par sirf J1 ready hai, isliye woh 6 tak chalta hai, chahe J2 time 1 par unchi priority ke saath aa jaaye.\n2. Time 6 par baaki sab wait kar rahe hain. J2 (priority 1) 6 se 10 tak.\n3. J4 (priority 2) 10 se 12 tak.\n4. J3 (priority 4) 12 se 17 tak.\n5. J5 (priority 5) 17 se 20 tak.\n\nOrder: **J1, J2, J4, J3, J5**. \"J2, J4, J1, J3, J5\" preemptive schedule hai, jisme J2 aur J4 J1 ko hata dete hain. \"J1, J5, J3, J4, J2\" priority numbers ko ulta padhta hai. \"J1, J2, J3, J4, J5\" seedha FCFS hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "unchi priority wale naye job se chalte job ko preempt karwa diya"
+        },
+        {
+          "option": 1,
+          "mistake": "bade number ko unchi priority maan liya"
+        },
+        {
+          "option": 2,
+          "mistake": "priority chhodkar jobs ko arrival order me chala diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Non-preemptive priority scheduling naya process kab chunta hai?",
+        "back": "Sirf jab chalta process khatam ho ya block ho."
+      }
+    }
+  }
+}

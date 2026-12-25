@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-help-desk-pick-quantum",
+  "version": 1,
+  "title": "Choosing a quantum for twenty users",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "cpu-scheduling",
+  "tags": {
+    "topics": [
+      "cpu-scheduling"
+    ],
+    "patterns": [
+      "quantum-choice",
+      "context-switch-overhead"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A help-desk server runs round robin over **20** processes that are always ready and always use their full quantum. Each switch from one process to the next takes **1 ms**. Two rules must hold:\n\n- switching takes at most **10%** of all CPU time;\n- from the end of a process's slice to the start of its next slice is at most **200 ms**.\n\nWhich quantum satisfies both rules?",
+  "options": [
+    "4 ms",
+    "10 ms",
+    "20 ms",
+    "9 ms"
+  ],
+  "correct": 3,
+  "explanation": "**Overhead.** Each quantum q costs one 1 ms switch, so switching takes 1 ÷ (q + 1) of the time. For this to be at most 10%, q + 1 ≥ 10, so **q ≥ 9**.\n\n**Gap.** Between two slices of one process, the other 19 processes run and there are 20 switches: 19q + 20 ≤ 200, so q ≤ 9.47.\n\nSo 9 ms passes: overhead is exactly 10% and the gap is 191 ms. \"4 ms\" keeps the gap short but loses 20% to switching. \"10 ms\" has low overhead, but the gap is 19 × 10 + 20 = 210 ms; 190 comes from forgetting the switches. \"20 ms\" makes the gap 400 ms. A small quantum buys response time with overhead; a large one does the reverse.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "checked only the waiting rule and ignored switching overhead"
+    },
+    {
+      "option": 1,
+      "mistake": "left the switch times out of the gap between two slices"
+    },
+    {
+      "option": 2,
+      "mistake": "checked only the overhead rule and ignored the long gap"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nfrom fractions import Fraction as F\ndef ok(q, n=20, cs=1):\n    t, spans, switching = 0, [], 0\n    for turn in range(3 * n):\n        p = turn % n\n        spans.append((p, t, t + q))\n        t += q + cs\n        switching += cs\n    mine = [(a, b) for p, a, b in spans if p == 0]\n    return F(switching, t) <= F(1, 10) and mine[1][0] - mine[0][1] <= 200\ngood = [q for q in (4, 9, 10, 20) if ok(q)]\nassert len(good) == 1\nprint(json.dumps({\"answer\": f\"{good[0]} ms\"}))\n",
+  "revision_card": {
+    "front": "What goes wrong with a very small or very large round robin quantum?",
+    "back": "Small: too much switching overhead. Large: slow response, close to FCFS."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bees users ke liye quantum chunna",
+      "stem": "Ek help-desk server **20** processes par round robin chalata hai. Sab hamesha ready rehte hain aur apna poora quantum use karte hain. Ek process se agle par switch karne me **1 ms** lagta hai. Do rules poore hone chahiye:\n\n- switching me kul CPU time ka zyada se zyada **10%** jaaye;\n- kisi process ke slice ke khatam hone se uske agle slice ke shuru hone tak zyada se zyada **200 ms** lagein.\n\nKaunsa quantum dono rules poore karta hai?",
+      "options": [
+        "4 ms",
+        "10 ms",
+        "20 ms",
+        "9 ms"
+      ],
+      "explanation": "**Overhead.** Har quantum q ke saath 1 ms ka ek switch hai, to switching me time ka 1 ÷ (q + 1) hissa jaata hai. Ise 10% tak rakhne ke liye q + 1 ≥ 10, yaani **q ≥ 9**.\n\n**Gap.** Ek process ke do slices ke beech baaki 19 processes chalte hain aur 20 switches hote hain: 19q + 20 ≤ 200, yaani q ≤ 9.47.\n\nTo 9 ms pass hota hai: overhead theek 10% hai aur gap 191 ms. \"4 ms\" gap chhota rakhta hai par 20% time switching me jaata hai. \"10 ms\" me overhead kam hai, par gap 19 × 10 + 20 = 210 ms hai; 190 tab aata hai jab switches bhool jao. \"20 ms\" me gap 400 ms ho jaata hai. Chhota quantum overhead dekar response time kharidta hai, bada quantum iska ulta karta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "sirf wait wala rule dekha, switching overhead chhod diya"
+        },
+        {
+          "option": 1,
+          "mistake": "do slices ke beech ke gap me switch ka time joda hi nahi"
+        },
+        {
+          "option": 2,
+          "mistake": "sirf overhead wala rule dekha, lamba gap chhod diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Round robin quantum bahut chhota ya bahut bada ho to?",
+        "back": "Chhota: switching overhead bahut. Bada: response dheema, FCFS jaisa."
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-lab-server-sjf-finish-order",
+  "version": 1,
+  "title": "Finishing order on a lab server",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "cs-os",
+  "topic": "cpu-scheduling",
+  "tags": {
+    "topics": [
+      "cpu-scheduling"
+    ],
+    "patterns": [
+      "sjf",
+      "completion-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A lab server with one CPU uses non-preemptive Shortest Job First. Equal bursts go to the process that arrived earlier, and context switches take no time. In what order do the processes finish?\n\n| Process | Arrives at (ms) | CPU burst (ms) |\n|---|---|---|\n| P | 0 | 7 |\n| Q | 2 | 4 |\n| R | 4 | 1 |\n| S | 5 | 4 |",
+  "options": [
+    "R, Q, S, P",
+    "P, Q, R, S",
+    "P, R, S, Q",
+    "P, R, Q, S"
+  ],
+  "correct": 3,
+  "explanation": "SJF can choose only among processes that have already arrived, and without preemption it chooses again only when the CPU becomes free.\n\n1. At 0 only P is present, so it runs 0 to 7.\n2. At 7, Q (4), R (1) and S (4) are waiting. R is shortest: 7 to 8.\n3. Q and S tie at 4. Q arrived earlier: 8 to 12, then S 12 to 16.\n\nSo the order is **P, R, Q, S**.\n\n\"R, Q, S, P\" runs processes before they exist; P had no rival at time 0. \"P, Q, R, S\" ignores burst lengths. \"P, R, S, Q\" goes against the tie rule stated in the question.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "sorted all bursts as if every process had arrived at 0 ms"
+    },
+    {
+      "option": 1,
+      "mistake": "ran them in arrival order, which is FCFS"
+    },
+    {
+      "option": 2,
+      "mistake": "broke the tie in favour of the later arrival"
+    }
+  ],
+  "time_target_sec": 60,
+  "solver": "import json\njobs = {\"P\": (0, 7), \"Q\": (2, 4), \"R\": (4, 1), \"S\": (5, 4)}\nt, order = 0, []\nwhile len(order) < len(jobs):\n    ready = [n for n, (a, _) in jobs.items() if a <= t and n not in order]\n    if not ready:\n        t += 1\n        continue\n    n = min(ready, key=lambda x: (jobs[x][1], jobs[x][0]))\n    t += jobs[n][1]\n    order.append(n)\nprint(json.dumps({\"answer\": \", \".join(order)}))\n",
+  "revision_card": {
+    "front": "Non-preemptive SJF: when and among whom does it choose?",
+    "back": "Only when the CPU is free, and only among processes that have already arrived."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Lab server par khatam hone ka order",
+      "stem": "Ek CPU wala lab server non-preemptive Shortest Job First use karta hai. Burst barabar hon to pehle aaya process chalta hai, aur context switch me koi time nahi lagta. Processes kis order me khatam hote hain?\n\n| Process | Aane ka time (ms) | CPU burst (ms) |\n|---|---|---|\n| P | 0 | 7 |\n| Q | 2 | 4 |\n| R | 4 | 1 |\n| S | 5 | 4 |",
+      "options": [
+        "R, Q, S, P",
+        "P, Q, R, S",
+        "P, R, S, Q",
+        "P, R, Q, S"
+      ],
+      "explanation": "SJF sirf un processes me se chunta hai jo aa chuke hain, aur preemption ke bina tabhi dobara chunta hai jab CPU khaali hota hai.\n\n1. 0 par sirf P hai, isliye wo 0 se 7 tak chalta hai.\n2. 7 par Q (4), R (1) aur S (4) intezaar me hain. R sabse chhota hai: 7 se 8.\n3. Q aur S dono 4 par barabar hain. Q pehle aaya tha: 8 se 12, phir S 12 se 16.\n\nIsliye order **P, R, Q, S** hai.\n\n\"R, Q, S, P\" processes ko unke aane se pehle chala deta hai; time 0 par P akela tha. \"P, Q, R, S\" burst ki lambai nahi dekhta. \"P, R, S, Q\" question me diye tie rule ke khilaaf hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "saare processes ko 0 ms par aaya maankar bursts sort kar diye"
+        },
+        {
+          "option": 1,
+          "mistake": "aane ke order me chalaya, jo FCFS hai"
+        },
+        {
+          "option": 2,
+          "mistake": "tie me baad me aaye process ko chun liya"
+        }
+      ],
+      "revision_card": {
+        "front": "Non-preemptive SJF kab aur kinme se chunta hai?",
+        "back": "Sirf CPU khaali hone par, aur sirf aa chuke processes me se."
+      }
+    }
+  }
+}

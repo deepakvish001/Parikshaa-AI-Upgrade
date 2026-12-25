@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-convoy-backup-and-two-loggers",
+  "version": 1,
+  "title": "A backup job ahead of two loggers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "cpu-scheduling",
+  "tags": {
+    "topics": [
+      "cpu-scheduling"
+    ],
+    "patterns": [
+      "fcfs",
+      "convoy-effect",
+      "cpu-io-overlap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "One CPU uses FCFS. At time 0 the ready queue holds a backup job, then logger L1, then logger L2. The backup needs one CPU burst of 20 ms. Each logger needs 2 ms of CPU, then 10 ms of I/O on its own device, then 2 ms of CPU. A process returning from I/O joins the back of the ready queue. Context switches take no time. When does the last process finish?",
+  "options": [
+    "At 36 ms",
+    "At 28 ms",
+    "At 48 ms",
+    "At 44 ms"
+  ],
+  "correct": 0,
+  "explanation": "1. The backup holds the CPU from 0 to 20; both loggers wait.\n2. L1 runs 20 to 22 and starts I/O, ending at 32. L2 runs 22 to 24 and starts I/O, ending at 34.\n3. Nothing is ready from 24 to 32, so the CPU is idle for 8 ms.\n4. L1 runs 32 to 34, L2 runs 34 to 36. The last one finishes **At 36 ms**.\n\nThis is the convoy effect: the loggers' I/O could have overlapped the backup. Had they been first in the queue, everything would end \"At 28 ms\", which is not the order given. \"At 48 ms\" forgets that another process may use the CPU during I/O. \"At 44 ms\" ignores that each logger has its own device.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "queued the two loggers ahead of the backup job"
+    },
+    {
+      "option": 2,
+      "mistake": "kept the CPU idle for each logger's I/O before starting the next"
+    },
+    {
+      "option": 3,
+      "mistake": "made the two loggers take turns on one I/O device"
+    }
+  ],
+  "time_target_sec": 180,
+  "solver": "import json\nplan = [[20], [2, 10, 2], [2, 10, 2]]\nqueue, io, t, finished = [0, 1, 2], {}, 0, 0\nwhile finished < len(plan):\n    for p in [p for p, end in io.items() if end == t]:\n        queue.append(p)\n        del io[p]\n    if not queue:\n        t += 1\n        continue\n    p = queue[0]\n    plan[p][0] -= 1\n    t += 1\n    if plan[p][0] == 0:\n        queue.pop(0)\n        plan[p].pop(0)\n        if plan[p]:\n            io[p] = t + plan[p].pop(0)\n        else:\n            finished += 1\nprint(json.dumps({\"answer\": f\"At {t} ms\"}))\n",
+  "revision_card": {
+    "front": "Why does the convoy effect lengthen total time?",
+    "back": "Short CPU bursts wait behind a long one, so their I/O cannot overlap it and the CPU later idles."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do loggers se aage ek backup job",
+      "stem": "Ek CPU FCFS use karta hai. Time 0 par ready queue me pehle ek backup job hai, phir logger L1, phir logger L2. Backup ko 20 ms ka ek CPU burst chahiye. Har logger ko 2 ms CPU, phir apne alag device par 10 ms I/O, phir 2 ms CPU chahiye. I/O se lautne wala process ready queue ke peeche lagta hai. Context switch me koi time nahi lagta. Aakhri process kab khatam hota hai?",
+      "options": [
+        "36 ms par",
+        "28 ms par",
+        "48 ms par",
+        "44 ms par"
+      ],
+      "explanation": "1. Backup 0 se 20 tak CPU rakhta hai; dono loggers rukte hain.\n2. L1 20 se 22 tak chalkar I/O shuru karta hai, jo 32 par khatam hota hai. L2 22 se 24 tak chalta hai, uska I/O 34 par khatam hota hai.\n3. 24 se 32 tak koi ready nahi, isliye CPU 8 ms khaali rehta hai.\n4. L1 32 se 34, L2 34 se 36. Aakhri process **36 ms par** khatam hota hai.\n\nYahi convoy effect hai: loggers ka I/O backup ke saath-saath chal sakta tha. Wo queue me aage hote to sab \"28 ms par\" khatam ho jaata, par diya gaya order wo nahi hai. \"48 ms par\" bhool jaata hai ki I/O ke dauran doosra process CPU use kar sakta hai. \"44 ms par\" is baat ko chhodta hai ki har logger ka apna device hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "dono loggers ko backup job se aage laga diya"
+        },
+        {
+          "option": 2,
+          "mistake": "har logger ke I/O ke dauran agla shuru kiye bina CPU khaali rakha"
+        },
+        {
+          "option": 3,
+          "mistake": "dono loggers ko ek hi I/O device par baari-baari chalaya"
+        }
+      ],
+      "revision_card": {
+        "front": "Convoy effect total time kyun badhata hai?",
+        "back": "Chhote CPU bursts lambe ke peeche rukte hain, unka I/O uske saath overlap nahi hota aur baad me CPU khaali rehta hai."
+      }
+    }
+  }
+}

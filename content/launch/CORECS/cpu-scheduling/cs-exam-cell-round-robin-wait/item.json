@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-exam-cell-round-robin-wait",
+  "version": 1,
+  "title": "Round robin waits at the exam cell",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "cpu-scheduling",
+  "tags": {
+    "topics": [
+      "cpu-scheduling"
+    ],
+    "patterns": [
+      "round-robin",
+      "average-waiting-time"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "An exam cell's computer runs four jobs with round robin, time quantum **3 ms**. Switching costs nothing and no job does I/O. A process that arrives at the very instant a quantum ends joins the ready queue **before** the preempted process.\n\n| Process | Arrival (ms) | CPU burst (ms) |\n| --- | --- | --- |\n| P1 | 0 | 7 |\n| P2 | 1 | 4 |\n| P3 | 3 | 2 |\n| P4 | 6 | 3 |\n\nWhat is the average waiting time?",
+  "options": [
+    "7.00 ms",
+    "10.75 ms",
+    "6.75 ms",
+    "5.25 ms"
+  ],
+  "correct": 2,
+  "explanation": "At time 3 the quantum of P1 ends just as P3 arrives, so the queue is P2, P3, P1.\n\n| Slot | 0-3 | 3-6 | 6-8 | 8-11 | 11-14 | 14-15 | 15-16 |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| Runs | P1 | P2 | P3 | P1 | P4 | P2 | P1 |\n\nP4 arrives at 6, as P2's quantum ends, and goes ahead of P2.\n\nWaiting = finish − arrival − burst: P1 = 16 − 0 − 7 = 9, P2 = 15 − 1 − 4 = 10, P3 = 8 − 3 − 2 = 3, P4 = 14 − 6 − 3 = 5. Average 27 ÷ 4 = **6.75 ms**.\n\n\"7.00 ms\" puts the preempted process first at ties. \"10.75 ms\" is average turnaround. \"5.25 ms\" is FCFS.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "queued the preempted process ahead of the one arriving at that instant"
+    },
+    {
+      "option": 1,
+      "mistake": "averaged turnaround time instead of waiting time"
+    },
+    {
+      "option": 3,
+      "mistake": "ran the jobs to completion in arrival order, as in FCFS"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\ndef rr(jobs, q, cs=0, arrivals_first=True):\n    left = {n: b for n, a, b in jobs}\n    due = sorted(jobs, key=lambda j: j[1])\n    queue, done, t, last = [], {}, 0, None\n    def tick():\n        nonlocal t\n        t += 1\n    def admit():\n        while due and due[0][1] <= t:\n            queue.append(due.pop(0)[0])\n    admit()\n    while len(done) < len(jobs):\n        if not queue:\n            tick(); admit(); continue\n        n = queue.pop(0)\n        if last not in (None, n):\n            for _ in range(cs):\n                tick(); admit()\n        run = min(q, left[n])\n        for i in range(run):\n            tick()\n            if i < run - 1:\n                admit()\n        left[n] -= run\n        last = n\n        if left[n] == 0:\n            done[n] = t; admit()\n        elif arrivals_first:\n            admit(); queue.append(n)\n        else:\n            queue.append(n); admit()\n    return done\njobs = [(\"P1\", 0, 7), (\"P2\", 1, 4), (\"P3\", 3, 2), (\"P4\", 6, 3)]\ndef wait(d):\n    return sum(d[n] - a - b for n, a, b in jobs) / len(jobs)\nw = wait(rr(jobs, 3))\nassert wait(rr(jobs, 3, 0, False)) == 7.0 and wait(rr(jobs, 100)) == 5.25\nprint(json.dumps({\"answer\": f\"{w:.2f} ms\"}))\n",
+  "revision_card": {
+    "front": "Waiting time of a process in a CPU schedule?",
+    "back": "Completion time minus arrival time minus CPU burst."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Exam cell me round robin ka wait",
+      "stem": "Exam cell ka computer chaar jobs ko round robin se chalata hai, time quantum **3 ms**. Switching ka kharch zero hai aur koi job I/O nahi karta. Jo process theek usi pal aaye jab quantum khatam ho, woh ready queue me preempted process se **pehle** lagta hai.\n\n| Process | Arrival (ms) | CPU burst (ms) |\n| --- | --- | --- |\n| P1 | 0 | 7 |\n| P2 | 1 | 4 |\n| P3 | 3 | 2 |\n| P4 | 6 | 3 |\n\nAverage waiting time kitna hai?",
+      "options": [
+        "7.00 ms",
+        "10.75 ms",
+        "6.75 ms",
+        "5.25 ms"
+      ],
+      "explanation": "Time 3 par P1 ka quantum khatam hota hai aur usi pal P3 aata hai, isliye queue P2, P3, P1 banti hai.\n\n| Slot | 0-3 | 3-6 | 6-8 | 8-11 | 11-14 | 14-15 | 15-16 |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| Chalta hai | P1 | P2 | P3 | P1 | P4 | P2 | P1 |\n\nP4 time 6 par aata hai, jab P2 ka quantum khatam hota hai, aur P2 se aage lagta hai.\n\nWaiting = finish − arrival − burst: P1 = 16 − 0 − 7 = 9, P2 = 15 − 1 − 4 = 10, P3 = 8 − 3 − 2 = 3, P4 = 14 − 6 − 3 = 5. Average 27 ÷ 4 = **6.75 ms**.\n\n\"7.00 ms\" tie par preempted process ko pehle rakhne se aata hai. \"10.75 ms\" average turnaround hai. \"5.25 ms\" FCFS hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "usi pal aaye process se pehle preempted process ko queue me laga diya"
+        },
+        {
+          "option": 1,
+          "mistake": "waiting time ki jagah turnaround time ka average le liya"
+        },
+        {
+          "option": 3,
+          "mistake": "jobs ko FCFS ki tarah arrival order me poora chala diya"
+        }
+      ],
+      "revision_card": {
+        "front": "CPU schedule me process ka waiting time?",
+        "back": "Completion time minus arrival time minus CPU burst."
+      }
+    }
+  }
+}
