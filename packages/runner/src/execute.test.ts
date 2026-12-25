@@ -649,7 +649,7 @@ describe("hostile code", () => {
     delete process.env["RUNNER_TOKEN"];
     if (!result.compiled) throw new Error("expected to run");
     expect(result.tests[0]!.stdout).not.toMatch(/RUNNER_TOKEN|secret-token/);
-    expect(result.tests[0]!.stdout.trim()).toBe("['HOME', 'LANG', 'PATH', 'TMPDIR']");
+    expect(result.tests[0]!.stdout.trim()).toBe("['HOME', 'LANG', 'OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'PATH', 'TMPDIR']");
   });
 
   it.skipIf(!isRoot)("runs as an unprivileged uid, not as root", async () => {
