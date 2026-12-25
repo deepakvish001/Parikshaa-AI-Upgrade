@@ -1,0 +1,828 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "one-lost-key-cut-off-rooms",
+  "version": 1,
+  "title": "One lost key, rooms cut off",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "dsu",
+      "graphs",
+      "divide-and-conquer"
+    ],
+    "patterns": [
+      "rollback-dsu",
+      "union-by-size",
+      "segment-tree-over-time",
+      "leave-one-out"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of keys and stairway rooms in a town record building, with our own numbers and tests; the classic idea of leaving out one colour at a time with an undoable union find is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 603
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has four integers `n m k e`. The second line has `e` different integers: the rooms with a stairway. Each of the next `m` lines has three integers `u v c`.",
+  "output_format": "Print `k` integers on one line, for keys `1, 2, ..., k`.",
+  "constraints": "- `1 ≤ n, k ≤ 30000`\n- `0 ≤ m ≤ 35000`\n- `1 ≤ e ≤ n`\n- `1 ≤ u, v ≤ n`\n- `0 ≤ c ≤ k`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 35000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "k is at least 1, so there is always a number to print. A key that opens no door still gets its own number.",
+    "ties": "Two doors may join the same two rooms, and a door may lead from a room back to itself."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-safe-flag.cpp"
+      },
+      "expect": "WA",
+      "why": "Undo restores sizes and parents but leaves a group marked as having a stairway."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-counter.cpp"
+      },
+      "expect": "WA",
+      "why": "Undo does not put back the number of rooms that reach a stairway."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-earlier-keys.cpp"
+      },
+      "expect": "WA",
+      "why": "While solving the left half it does not join the doors of the right half."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-union-by-size.cpp"
+      },
+      "expect": "TLE",
+      "why": "Hangs one root under the other without looking at sizes, so without path compression a chain becomes tens of thousands of links long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-for-every-key.py"
+      },
+      "expect": "TLE",
+      "why": "Searches the whole building again for every key, about 2 billion steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3 2 1\n1\n1 2 1\n2 3 2\n3 4 0\n",
+          "expected": "3 2\n",
+          "explanation": "Only room 1 has a stairway. Without key 1, rooms 2, 3 and 4 are stranded. Without key 2, rooms 3 and 4 are stranded."
+        },
+        {
+          "input": "3 2 3 2\n1 3\n1 2 1\n3 2 2\n",
+          "expected": "0 0 0\n",
+          "explanation": "Room 2 has two ways out with different keys, so losing one key strands nobody. Key 3 opens no door."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1 1\n1\n",
+          "note": "one room with a stairway"
+        },
+        {
+          "input": "2 0 2 1\n2\n",
+          "note": "two rooms, no door"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 1 1\n1\n1 2 1\n",
+          "note": "one locked door"
+        },
+        {
+          "input": "2 1 1 1\n1\n2 1 0\n",
+          "note": "one free door"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 2 3\n1 2 3\n1 2 1\n2 3 2\n",
+          "note": "every room has a stairway"
+        },
+        {
+          "input": "3 3 3 1\n1\n1 2 2\n1 2 2\n2 3 3\n",
+          "note": "both doors to a room use one key"
+        },
+        {
+          "input": "2 2 2 1\n1\n1 2 1\n2 1 2\n",
+          "note": "same rooms, different keys"
+        },
+        {
+          "input": "4 4 2 1\n1\n1 2 1\n1 3 0\n3 2 0\n3 4 2\n",
+          "note": "a free way around a locked door"
+        },
+        {
+          "input": "3 4 2 1\n2\n1 1 1\n3 3 2\n2 1 2\n2 3 1\n",
+          "note": "doors from a room to itself"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 5 1 1\n1\n1 2 1\n2 3 1\n3 4 1\n4 5 1\n5 6 1\n",
+          "note": "every other room is stranded by the single key"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          4,
+          2,
+          1,
+          "any"
+        ],
+        [
+          2,
+          5,
+          6,
+          3,
+          1,
+          "any"
+        ],
+        [
+          3,
+          6,
+          7,
+          3,
+          2,
+          "free"
+        ],
+        [
+          4,
+          6,
+          9,
+          4,
+          1,
+          "free"
+        ],
+        [
+          5,
+          7,
+          6,
+          6,
+          1,
+          "path"
+        ],
+        [
+          6,
+          8,
+          7,
+          4,
+          2,
+          "path"
+        ],
+        [
+          7,
+          8,
+          7,
+          3,
+          1,
+          "star"
+        ],
+        [
+          8,
+          9,
+          16,
+          5,
+          1,
+          "twoways"
+        ],
+        [
+          9,
+          9,
+          8,
+          1,
+          1,
+          "onekey"
+        ],
+        [
+          10,
+          10,
+          12,
+          4,
+          3,
+          "any"
+        ],
+        [
+          11,
+          10,
+          14,
+          8,
+          1,
+          "twoways"
+        ],
+        [
+          12,
+          11,
+          12,
+          5,
+          1,
+          "chain"
+        ],
+        [
+          13,
+          12,
+          30,
+          6,
+          2,
+          "any"
+        ],
+        [
+          14,
+          12,
+          11,
+          11,
+          2,
+          "path"
+        ],
+        [
+          15,
+          2,
+          4,
+          3,
+          1,
+          "any"
+        ],
+        [
+          16,
+          13,
+          20,
+          7,
+          1,
+          "free"
+        ],
+        [
+          17,
+          14,
+          24,
+          3,
+          2,
+          "twoways"
+        ],
+        [
+          18,
+          15,
+          14,
+          20,
+          1,
+          "star"
+        ],
+        [
+          19,
+          16,
+          20,
+          9,
+          1,
+          "chain"
+        ],
+        [
+          20,
+          20,
+          30,
+          11,
+          3,
+          "free"
+        ],
+        [
+          21,
+          25,
+          40,
+          12,
+          2,
+          "twoways"
+        ],
+        [
+          22,
+          30,
+          35,
+          30,
+          4,
+          "any"
+        ],
+        [
+          23,
+          3,
+          8,
+          5,
+          3,
+          "any"
+        ],
+        [
+          24,
+          9,
+          12,
+          3,
+          2,
+          "twoways"
+        ],
+        [
+          25,
+          7,
+          12,
+          7,
+          1,
+          "free"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          35000,
+          30000,
+          100,
+          "free"
+        ],
+        [
+          32,
+          20000,
+          35000,
+          30000,
+          1,
+          "twoways"
+        ],
+        [
+          33,
+          30000,
+          29999,
+          29999,
+          2,
+          "path"
+        ],
+        [
+          34,
+          30000,
+          29999,
+          100,
+          1,
+          "star"
+        ],
+        [
+          35,
+          30000,
+          35000,
+          30000,
+          1,
+          "any"
+        ],
+        [
+          36,
+          15000,
+          29998,
+          30000,
+          3,
+          "twoways"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          29999,
+          29999,
+          1,
+          "path"
+        ],
+        [
+          42,
+          30000,
+          29999,
+          30000,
+          2,
+          "path"
+        ],
+        [
+          43,
+          20000,
+          35000,
+          30000,
+          1,
+          "chain"
+        ],
+        [
+          44,
+          30000,
+          35000,
+          30000,
+          1,
+          "chain"
+        ],
+        [
+          45,
+          17000,
+          34000,
+          30000,
+          1,
+          "twoways"
+        ],
+        [
+          46,
+          30000,
+          29999,
+          30000,
+          1,
+          "star"
+        ],
+        [
+          47,
+          30000,
+          35000,
+          2,
+          1,
+          "free"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The questions for two different keys use almost the same doors. Which work can they share?",
+    "Split the keys into two halves. While you solve the left half, every door of the right half is usable: join it once for all of them.",
+    "Recurse on the halves with a union find that can undo: union by size, no path compression, and a counter of rooms that reach a stairway."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · (n + m))",
+      "space": "O(n + m)",
+      "summary": "For each key, start a search from all stairway rooms through the doors of other keys and count the rooms it misses."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m log k) log n)",
+      "space": "O(n + m)",
+      "summary": "Divide the range of keys in half, join the doors of the other half, recurse, and undo. At a single key every other door is joined."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "one-lost-key-cut-off-rooms-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The free door joins rooms 3 and 4. For key 1 only the doors of key 2 are added, and for key 2 only those of key 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "parent",
+          "size",
+          "safe",
+          "good",
+          "low",
+          "stranded",
+          "u",
+          "v"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Root {v} goes under root {u}; this join is undone when the search leaves this half.",
+            "focus": {
+              "layer": "parent",
+              "at": "v"
+            }
+          },
+          "gain": {
+            "caption": "A group with a stairway takes in one without: now {good} rooms reach a stairway.",
+            "focus": {
+              "layer": "safe",
+              "at": "u"
+            }
+          },
+          "key": {
+            "caption": "Only key {low} is left out here, so {stranded[low-1]} rooms are stranded.",
+            "focus": {
+              "layer": "stranded",
+              "at": "low - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "stranded",
+            "layer": "array",
+            "label": "stranded rooms for each lost key",
+            "value": "stranded"
+          },
+          {
+            "id": "parent",
+            "layer": "array",
+            "label": "parent of each room (index 0 unused)",
+            "value": "parent"
+          },
+          {
+            "id": "safe",
+            "layer": "array",
+            "label": "does this root's group have a stairway",
+            "value": "safe"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "good",
+              "low"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For every colour, you need the answer with all edges of that colour removed. How?",
+    "back": "Divide and conquer on colours: join the edges of the other half, recurse, undo. Union by size, no path compression. O(m log k log n)."
+  },
+  "related": [
+    "when-towers-lose-control-room",
+    "students-switching-project-groups"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek chaabi kho gayi to kaun se room band",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me chaar integers `n m k e` hain. Doosri line me `e` alag-alag integers hain: seedhi wale rooms. Agli `m` lines me har ek me teen integers `u v c` hain.",
+      "output_format": "Ek line me `k` integers print karo, keys `1, 2, ..., k` ke liye.",
+      "constraints": "- `1 ≤ n, k ≤ 30000`\n- `0 ≤ m ≤ 35000`\n- `1 ≤ e ≤ n`\n- `1 ≤ u, v ≤ n`\n- `0 ≤ c ≤ k`",
+      "statement_rules": {
+        "output_when_empty": "k kam se kam 1 hai, to print karne ko hamesha ek number hota hai. Jo key koi door nahi kholti uska bhi apna number aata hai.",
+        "ties": "Do doors ek hi do rooms ko jod sakte hain, aur koi door room se usi room me bhi khul sakta hai."
+      },
+      "hints": [
+        "Do alag keys ke sawaal lagbhag wahi doors use karte hain. Kaunsa kaam wo baant sakte hain?",
+        "Keys ko do halves me baanto. Jab tak left half solve kar rahe ho, right half ka har door chalta hai: use un sab ke liye ek hi baar jodo.",
+        "Halves par recursion karo aise union find ke saath jo undo kar sake: union by size, path compression nahi, aur seedhi tak pahunchne wale rooms ka counter."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har key ke liye saare seedhi wale rooms se baaki keys ke doors se search chalao aur jo rooms chhoot gaye unhe gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Keys ki range aadhi karo, doosre half ke doors jodo, recursion karo aur undo karo. Ek key par pahunchte hi baaki sab doors jude hote hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Seedhi sirf room 1 me hai. Key 1 ke bina rooms 2, 3 aur 4 stranded hain. Key 2 ke bina rooms 3 aur 4 stranded hain."
+            },
+            {
+              "explanation": "Room 2 ke paas alag-alag keys wale do raaste hain, to ek key khone se koi stranded nahi hota. Key 3 koi door nahi kholti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "one-lost-key-cut-off-rooms-run",
+          "alt": "Pehla sample. Bina taale wala door rooms 3 aur 4 ko jodta hai. Key 1 ke liye sirf key 2 ke doors judte hain, aur key 2 ke liye sirf key 1 ke.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Root {v}, root {u} ke neeche jaata hai; is half se nikalte waqt ye jod undo hoga."
+              },
+              "gain": {
+                "caption": "Seedhi wale group me bina seedhi wala group judta hai: ab {good} rooms seedhi tak pahunchte hain."
+              },
+              "key": {
+                "caption": "Yahan sirf key {low} bahar hai, to {stranded[low-1]} rooms stranded hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har colour ke liye us colour ke saare edges hata kar jawab chahiye. Kaise?",
+        "back": "Colours par divide and conquer: doosre half ke edges jodo, recursion, undo. Union by size, path compression nahi. O(m log k log n)."
+      }
+    }
+  }
+}

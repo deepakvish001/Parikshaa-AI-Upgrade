@@ -1,0 +1,724 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fewest-subjects-to-fill-display-quota",
+  "version": 1,
+  "title": "Fewest subjects for each branch's display",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "trees",
+      "binary-indexed-tree"
+    ],
+    "patterns": [
+      "dsu-on-tree",
+      "frequency-of-frequency",
+      "fenwick-descent"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of book displays in a library branch hierarchy, with our own numbers and tests; keeping the heavy child's counts in subtree queries is a classic idea, joined with a search over frequencies.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 707
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. If `n > 1`, the second line has `parent[2], ..., parent[n]`. The next line has `n` subjects, and the last line has `n` quotas.",
+  "output_format": "Print `n` integers on one line: the answer for branches `1` to `n`.",
+  "constraints": "- `1 ≤ n ≤ 45000`\n- `1 ≤ parent[i] < i`\n- `1 ≤ subject[i] ≤ n`\n- `1 ≤ quota[i] ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 45000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 44999,
+      "note": "smaller than the branch"
+    },
+    {
+      "name": "subject",
+      "type": "int",
+      "min": 1,
+      "max": 45000,
+      "note": "at most n"
+    },
+    {
+      "name": "quota",
+      "type": "int",
+      "min": 1,
+      "max": 45000,
+      "note": "at most n"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always one number for each branch, -1 when the area is too small.",
+    "no_answer": "-1 when the branch's area holds fewer books than its quota."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-rounds-the-last-subject-down.cpp"
+      },
+      "expect": "WA",
+      "why": "Divides the books still needed by the frequency and rounds down, so a subject that is needed only in part is not counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-takes-the-whole-frequency-class.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts every subject that has the last needed frequency, although only some of them are needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-subjects-by-number.py"
+      },
+      "expect": "WA",
+      "why": "Picks subjects in the order of their numbers instead of the largest first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-and-sorts-every-area.py"
+      },
+      "expect": "TLE",
+      "why": "Collects and sorts every area from scratch, about 10^9 steps when the branches form a long line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 1 2 2\n1 2 1 2 2\n5 3 1 1 2\n",
+          "expected": "2 1 1 1 -1\n",
+          "explanation": "Branch 1 needs all 5 books: subject 2 gives 3 and subject 1 gives 2. Branch 2 has 3 books of subject 2. Branch 5 has only one book, so a quota of 2 is impossible."
+        },
+        {
+          "input": "4\n1 2 3\n1 1 2 3\n4 3 2 1\n",
+          "expected": "3 3 2 1\n",
+          "explanation": "The branches form a line. Branch 1 needs all four books, which are of three subjects. Branch 2 has three books of three different subjects."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1\n",
+          "note": "one branch, quota met"
+        },
+        {
+          "input": "2\n1\n1 1\n2 2\n",
+          "note": "two branches, the leaf is too small"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 1 1\n1 1 2 3\n4 1 1 1\n",
+          "note": "quota equal to the area size everywhere"
+        },
+        {
+          "input": "3\n1 2\n2 2 2\n3 3 2\n",
+          "note": "quota one more than the area size"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1 1 1 1 1 1\n1 1 2 2 3 3 4\n3 1 1 1 1 1 1\n",
+          "note": "several subjects with the same largest count"
+        },
+        {
+          "input": "6\n1 2 3 4 5\n4 4 4 5 5 5\n4 4 3 2 1 1\n",
+          "note": "only part of the last subject is needed"
+        },
+        {
+          "input": "7\n1 1 2 2 3 1\n1 2 2 2 1 1 1\n5 2 2 1 1 1 1\n",
+          "note": "the big child loses its lead after the small ones are added"
+        },
+        {
+          "input": "7\n1 1 2 2 3 3\n1 1 1 1 1 1 1\n1 3 3 1 1 1 1\n",
+          "note": "light children must be cleared before the next chain"
+        },
+        {
+          "input": "5\n1 1 2 2\n5 4 3 2 1\n4 3 1 1 1\n",
+          "note": "all subjects different"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 1 1\n1 2 3 4\n4 2 2 2\n",
+          "note": "every answer is -1 except the head office"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "random"
+        ],
+        [
+          2,
+          6,
+          "random",
+          "few"
+        ],
+        [
+          3,
+          7,
+          "path"
+        ],
+        [
+          4,
+          8,
+          "star"
+        ],
+        [
+          5,
+          8,
+          "binary"
+        ],
+        [
+          6,
+          9,
+          "broom"
+        ],
+        [
+          7,
+          10,
+          "comb"
+        ],
+        [
+          8,
+          11,
+          "deep"
+        ],
+        [
+          9,
+          12,
+          "random",
+          "many"
+        ],
+        [
+          10,
+          9,
+          "random",
+          "one"
+        ],
+        [
+          11,
+          9,
+          "random",
+          "distinct"
+        ],
+        [
+          12,
+          12,
+          "random",
+          "skew"
+        ],
+        [
+          13,
+          14,
+          "binary",
+          "few"
+        ],
+        [
+          14,
+          15,
+          "deep",
+          "few"
+        ],
+        [
+          15,
+          16,
+          "comb",
+          "skew"
+        ],
+        [
+          16,
+          18,
+          "random",
+          "few"
+        ],
+        [
+          17,
+          20,
+          "broom",
+          "few"
+        ],
+        [
+          18,
+          22,
+          "star",
+          "many"
+        ],
+        [
+          19,
+          25,
+          "path",
+          "few"
+        ],
+        [
+          20,
+          30,
+          "random",
+          "skew"
+        ],
+        [
+          21,
+          30,
+          "binary",
+          "skew"
+        ],
+        [
+          22,
+          40,
+          "deep",
+          "skew"
+        ],
+        [
+          23,
+          2,
+          "path",
+          "one"
+        ],
+        [
+          24,
+          3,
+          "star",
+          "few"
+        ],
+        [
+          25,
+          13,
+          "path",
+          "skew"
+        ],
+        [
+          26,
+          17,
+          "comb",
+          "few"
+        ],
+        [
+          27,
+          35,
+          "random",
+          "few"
+        ],
+        [
+          28,
+          40,
+          "random",
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          45000,
+          "random",
+          "few"
+        ],
+        [
+          42,
+          45000,
+          "random",
+          "skew"
+        ],
+        [
+          43,
+          45000,
+          "deep",
+          "many"
+        ],
+        [
+          44,
+          45000,
+          "binary",
+          "skew"
+        ],
+        [
+          45,
+          45000,
+          "star",
+          "skew"
+        ],
+        [
+          46,
+          45000,
+          "comb",
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          45000,
+          "path",
+          "distinct"
+        ],
+        [
+          52,
+          45000,
+          "broom",
+          "distinct"
+        ],
+        [
+          53,
+          45000,
+          "binary",
+          "distinct"
+        ],
+        [
+          54,
+          45000,
+          "comb",
+          "skew"
+        ],
+        [
+          55,
+          45000,
+          "path",
+          "few"
+        ],
+        [
+          56,
+          45000,
+          "broom",
+          "skew"
+        ],
+        [
+          57,
+          45000,
+          "path2"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one branch, which subjects would you pick first?",
+    "The biggest subjects first. Counts of a subject only grow by one as you add books, and you can keep the big child's counts and add only the smaller children again.",
+    "Keep a Fenwick tree indexed by frequency, holding how many subjects and how many books have that frequency, and walk down it from the largest frequency."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² log n)",
+      "space": "O(n)",
+      "summary": "For every branch, collect its area, count each subject, sort the counts from large to small and add them until the quota is met."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n)",
+      "space": "O(n)",
+      "summary": "Keep the counts of the heaviest child and add the other areas again; a Fenwick tree over frequencies then gives the fewest subjects in one walk down."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "fewest-subjects-to-fill-displa-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Small branches are answered and cleared first, then the long chain from branch 1 is built bottom-up.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "order",
+          "count",
+          "quota",
+          "size",
+          "answer"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "The counts now hold exactly the area of branch {v}: {size[v]} books. For quota {quota[v]} it needs {answer[v]} subjects.",
+            "focus": {
+              "layer": "answer",
+              "at": "v"
+            }
+          },
+          "clear": {
+            "caption": "This chain is finished, so its counts are removed before the next one.",
+            "focus": {
+              "layer": "answer",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one answer for each branch."
+        },
+        "view": [
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "fewest subjects for branches 1..n (index 0 is not used)",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For every subtree: the fewest colours that together hold at least m nodes. How?",
+    "back": "DSU on tree for the counts. A Fenwick tree over frequencies keeps the number of colours and of nodes; descend from the largest frequency, then round up."
+  },
+  "related": [
+    "headworks-site-with-least-relining",
+    "longest-test-route-one-old-cable",
+    "catalogue-sections-number-range-labels"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har branch ke display ke liye sabse kam subjects",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Agar `n > 1` hai, to doosri line me `parent[2], ..., parent[n]` hain. Agli line me `n` subjects hain, aur aakhri line me `n` quotas.",
+      "output_format": "Ek line me `n` integers print karo: branches `1` se `n` tak ke jawab.",
+      "constraints": "- `1 ≤ n ≤ 45000`\n- `1 ≤ parent[i] < i`\n- `1 ≤ subject[i] ≤ n`\n- `1 ≤ quota[i] ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Har branch ke liye hamesha ek number hota hai, area chhota ho to -1.",
+        "no_answer": "-1 jab branch ke area me quota se kam kitaabein hon."
+      },
+      "hints": [
+        "Ek branch ke liye tum pehle kaunse subjects chunoge?",
+        "Sabse bade subjects pehle. Kitaab jodne par subject ka count sirf ek badhta hai, aur bade child ke counts rakh kar sirf chhote children dobara jode ja sakte hain.",
+        "Frequency par indexed Fenwick tree rakho jisme us frequency wale subjects aur unki kitaabein gini hon, aur sabse badi frequency se neeche utro."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har branch ke liye area ikattha karo, har subject gino, counts bade se chhote sort karo aur quota poora hone tak jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse bhaari child ke counts rakho aur baaki areas dobara jodo; frequencies par Fenwick tree ek hi descent me sabse kam subjects de deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Branch 1 ko saari 5 kitaabein chahiye: subject 2 se 3 aur subject 1 se 2. Branch 2 ke paas subject 2 ki 3 kitaabein hain. Branch 5 ke paas ek hi kitaab hai, to quota 2 namumkin hai."
+            },
+            {
+              "explanation": "Branches ek line me hain. Branch 1 ko chaaron kitaabein chahiye, jo teen subjects ki hain. Branch 2 ke paas teen alag subjects ki teen kitaabein hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fewest-subjects-to-fill-displa-run",
+          "alt": "Pehla sample. Chhoti branches pehle solve hokar clear hoti hain, phir branch 1 wali lambi chain neeche se upar banti hai.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "Counts me ab theek branch {v} ka area hai: {size[v]} kitaabein. Quota {quota[v]} ke liye {answer[v]} subjects chahiye."
+              },
+              "clear": {
+                "caption": "Ye chain poori ho gayi, isliye agli se pehle iske counts hata dete hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har branch ka ek jawab."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har subtree: kam se kam kitne colours milkar kam se kam m nodes banate hain?",
+        "back": "Counts ke liye DSU on tree. Frequencies par Fenwick tree me colours aur nodes ki ginti rakho; sabse badi frequency se descend karo, phir upar round karo."
+      }
+    }
+  }
+}

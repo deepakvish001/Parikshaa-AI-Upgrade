@@ -1,0 +1,733 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "archive-box-pairs-walk-covers-date-gap",
+  "version": 1,
+  "title": "Box pairs far enough apart for their years",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "trees",
+      "binary-indexed-tree"
+    ],
+    "patterns": [
+      "dsu-on-tree",
+      "pair-counting",
+      "count-the-complement"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an archive's shelving tree and a rule about where dated boxes may sit, with our own numbers and tests; counting pairs through a common ancestor while keeping the heavy child's data is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 710
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. If `n > 1`, the second line has `parent[2], ..., parent[n]`. The last line has `year[1], ..., year[n]`.",
+  "output_format": "Print `n` integers on one line: the count for racks `1` to `n`.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ parent[i] < i`\n- `1 ≤ year[i] ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 49999,
+      "note": "smaller than the rack"
+    },
+    {
+      "name": "year",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A bay with one box, or with no well placed pair, gets 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-one-side-is-bad.cpp"
+      },
+      "expect": "WA",
+      "why": "Removes only the pairs where the kept box has the larger year and forgets those where the new box has the larger year."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-equal-gap-counted-as-bad.cpp"
+      },
+      "expect": "WA",
+      "why": "Treats a difference equal to the walk as too large, though such a pair is well placed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rack-v-left-out-of-pairs.py"
+      },
+      "expect": "WA",
+      "why": "Adds the box of rack v without first counting its pairs with the heavy child's branch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-pairs-turning-here.py"
+      },
+      "expect": "WA",
+      "why": "Prints for each rack only the pairs whose path turns there, not all pairs of its bay."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-every-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Climbs the tree for every pair of racks, more than 10^9 pairs at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 1 2 2\n3 2 9 3 4\n",
+          "expected": "5 2 0 0 0\n",
+          "explanation": "In the whole tree the pairs (1,2), (1,4), (1,5), (2,4) and (4,5) are well placed. Rack 3 has year 9, too far from all. In the bay of rack 2, the pairs (2,4) and (4,5) count."
+        },
+        {
+          "input": "3\n1 2\n5 1 5\n",
+          "expected": "1 0 0\n",
+          "explanation": "Racks 1 and 3 are two links apart with the same year, so they count. The other pairs differ by 4 with a walk of 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n100000\n",
+          "note": "one rack"
+        },
+        {
+          "input": "2\n1\n7 8\n",
+          "note": "two racks, difference equal to the walk"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1\n1 100000 1\n",
+          "note": "years at both ends of the range"
+        },
+        {
+          "input": "5\n1 2 3 4\n10 11 12 13 14\n",
+          "note": "the difference equals the walk for every pair of a line"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 2 3 4\n14 13 12 11 10\n",
+          "note": "the same in the falling order"
+        },
+        {
+          "input": "6\n1 1 1 1 1\n5 1 3 5 7 8\n",
+          "note": "siblings need a gap of at most two"
+        },
+        {
+          "input": "7\n1 1 2 2 3 3\n4 4 4 4 4 4 4\n",
+          "note": "all years equal: every pair counts"
+        },
+        {
+          "input": "7\n1 2 2 3 4 4\n1 50 10 90 11 92 30\n",
+          "note": "the only good pairs turn at a middle rack"
+        },
+        {
+          "input": "7\n1 1 3 4 5 5\n3 1 4 1 5 9 2\n",
+          "note": "the heavy branch listed after the light one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 2 3\n1 10 20 30\n",
+          "note": "no pair is well placed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "random",
+          "tiny"
+        ],
+        [
+          2,
+          6,
+          "random",
+          "small"
+        ],
+        [
+          3,
+          7,
+          "path",
+          "tiny"
+        ],
+        [
+          4,
+          7,
+          "path",
+          "depth"
+        ],
+        [
+          5,
+          8,
+          "star",
+          "small"
+        ],
+        [
+          6,
+          9,
+          "binary",
+          "tiny"
+        ],
+        [
+          7,
+          10,
+          "broom",
+          "small"
+        ],
+        [
+          8,
+          11,
+          "comb",
+          "small"
+        ],
+        [
+          9,
+          12,
+          "deep",
+          "depth"
+        ],
+        [
+          10,
+          9,
+          "random",
+          "same"
+        ],
+        [
+          11,
+          9,
+          "random",
+          "wide"
+        ],
+        [
+          12,
+          9,
+          "random",
+          "ends"
+        ],
+        [
+          13,
+          13,
+          "random",
+          "near"
+        ],
+        [
+          14,
+          14,
+          "binary",
+          "depth"
+        ],
+        [
+          15,
+          15,
+          "path",
+          "rdepth"
+        ],
+        [
+          16,
+          16,
+          "comb",
+          "tiny"
+        ],
+        [
+          17,
+          18,
+          "random",
+          "small"
+        ],
+        [
+          18,
+          20,
+          "deep",
+          "near"
+        ],
+        [
+          19,
+          22,
+          "star",
+          "tiny"
+        ],
+        [
+          20,
+          25,
+          "path",
+          "small"
+        ],
+        [
+          21,
+          30,
+          "random",
+          "tiny"
+        ],
+        [
+          22,
+          30,
+          "binary",
+          "small"
+        ],
+        [
+          23,
+          40,
+          "deep",
+          "small"
+        ],
+        [
+          24,
+          2,
+          "path",
+          "tiny"
+        ],
+        [
+          25,
+          3,
+          "star",
+          "small"
+        ],
+        [
+          26,
+          21,
+          "comb",
+          "rdepth"
+        ],
+        [
+          27,
+          35,
+          "random",
+          "fit"
+        ],
+        [
+          28,
+          50,
+          "random",
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "random",
+          "small"
+        ],
+        [
+          42,
+          50000,
+          "random",
+          "fit"
+        ],
+        [
+          43,
+          50000,
+          "deep",
+          "near"
+        ],
+        [
+          44,
+          50000,
+          "binary",
+          "small"
+        ],
+        [
+          45,
+          50000,
+          "comb",
+          "fit"
+        ],
+        [
+          46,
+          50000,
+          "random",
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          "path",
+          "depth"
+        ],
+        [
+          52,
+          50000,
+          "path",
+          "same"
+        ],
+        [
+          53,
+          50000,
+          "binary",
+          "same"
+        ],
+        [
+          54,
+          50000,
+          "broom",
+          "near"
+        ],
+        [
+          55,
+          50000,
+          "star",
+          "tiny"
+        ],
+        [
+          56,
+          50000,
+          "comb",
+          "rdepth"
+        ],
+        [
+          57,
+          50000,
+          "path",
+          "fit"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at pairs whose paths turn at rack `v`. How long is their walk, using depths?",
+    "It is easier to count the bad pairs. A pair is bad in only one of two ways: `a` has too large a year, or `b` has. The two can never happen together.",
+    "For a box `a` already kept, store `year - depth` and `year + depth`. For a new box `b`, each way of being bad is one range question on one of these."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · h), h is the height of the tree",
+      "space": "O(n)",
+      "summary": "For every pair of racks, climb to their meeting rack to find the walk, then count the pair for that rack and all above it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n)",
+      "space": "O(n)",
+      "summary": "Keep the heavy child's boxes in two Fenwick trees, and for every other box count the bad partners with two range questions before adding its branch."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "archive-box-pairs-walk-covers-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Short branches are cleared first. In the long chain, each light branch is checked against the kept boxes before it is added.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "b",
+          "turn",
+          "held",
+          "answer",
+          "year",
+          "depth"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "Box {b} of a light branch meets the {held} kept boxes at rack {v}. Count at rack {v} is now {answer[v]}.",
+            "focus": {
+              "layer": "answer",
+              "at": "v"
+            }
+          },
+          "clear": {
+            "caption": "This chain is done, so its boxes are taken out of both Fenwick trees.",
+            "focus": {
+              "layer": "answer",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: after adding the children's counts upwards."
+        },
+        "view": [
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "well placed pairs counted at each rack (index 0 is not used)",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "held"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs in a subtree with dist(a,b) >= |x_a - x_b|. How?",
+    "back": "DSU on tree, pairs at their LCA of depth D. Count the bad ones: x_a - d_a > x_b + d_b - 2D, or x_a + d_a < x_b - d_b + 2D. They cannot both hold. Two Fenwick trees."
+  },
+  "related": [
+    "whistle-relay-from-many-towers",
+    "shared-trench-from-any-substation",
+    "fewest-subjects-to-fill-display-quota"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saal ke fark jitne door rakhe box pairs",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Agar `n > 1` hai, to doosri line me `parent[2], ..., parent[n]` hain. Aakhri line me `year[1], ..., year[n]` hain.",
+      "output_format": "Ek line me `n` integers print karo: racks `1` se `n` tak ke counts.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ parent[i] < i`\n- `1 ≤ year[i] ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Ek box wale bay ko, ya jisme koi well placed pair nahi, 0 milta hai."
+      },
+      "hints": [
+        "Un pairs ko dekho jinka path rack `v` par mudta hai. Depths se unka walk kitna lamba hai?",
+        "Bad pairs ginna aasaan hai. Pair do me se ek hi tarah bad hota hai: `a` ka year bahut bada ho, ya `b` ka. Dono ek saath kabhi nahi.",
+        "Rakhe hue box `a` ke liye `year - depth` aur `year + depth` store karo. Naye box `b` ke liye har bad case in me se ek par ek range sawaal hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har racks ke pair ke liye milne wale rack tak chadh kar walk nikalo, phir pair ko us rack aur uske upar wale sab me gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Heavy child ke boxes do Fenwick trees me rakho, aur baaki har box ke liye branch jodne se pehle do range sawaalon se bad partners gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Poore tree me pairs (1,2), (1,4), (1,5), (2,4) aur (4,5) well placed hain. Rack 3 ka year 9 sabse bahut door hai. Rack 2 ke bay me pairs (2,4) aur (4,5) ginte hain."
+            },
+            {
+              "explanation": "Racks 1 aur 3 do links door hain aur year same hai, to wo ginte hain. Baaki pairs ka fark 4 hai aur walk 1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "archive-box-pairs-walk-covers-run",
+          "alt": "Pehla sample. Chhoti branches pehle clear hoti hain. Lambi chain me har light branch jodne se pehle rakhe boxes se check hoti hai.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "Light branch ka box {b}, rack {v} par rakhe {held} boxes se milta hai. Rack {v} ka count ab {answer[v]}."
+              },
+              "clear": {
+                "caption": "Ye chain ho gayi, isliye iske boxes dono Fenwick trees se nikaalte hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: children ke counts upar jodne ke baad."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Subtree me dist(a,b) >= |x_a - x_b| wale pairs kaise ginoge?",
+        "back": "DSU on tree, pair apne LCA (depth D) par. Bad gino: x_a - d_a > x_b + d_b - 2D, ya x_a + d_a < x_b - d_b + 2D. Dono saath nahi ho sakte. Do Fenwick trees."
+      }
+    }
+  }
+}

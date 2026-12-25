@@ -1,0 +1,722 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "curator-date-notes-that-clash",
+  "version": 1,
+  "title": "The curator's date notes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "dsu",
+      "graphs",
+      "data-structures"
+    ],
+    "patterns": [
+      "rollback-dsu",
+      "potential-dsu",
+      "segment-tree-over-time",
+      "offline-dynamic-connectivity"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a museum curator pinning and removing notes about the ages of exhibits, with our own numbers and tests; the classic ideas of a weighted union find with undo and a segment tree over time are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 604
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n q`. Each of the next `q` lines is `+ u v d`, `- j` or `? u v`.",
+  "output_format": "Print one line for every `?` line, in order: `unknown`, `clash`, or one integer.",
+  "constraints": "- `1 ≤ n ≤ 35000`\n- `1 ≤ q ≤ 35000`\n- `1 ≤ u, v ≤ n`\n- `-10^9 ≤ d ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 35000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 35000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every input has at least one question. With no note on the board, two different exhibits give unknown, and the same exhibit gives 0.",
+    "ties": "The same note may be pinned twice; each copy has its own number. A note may name one exhibit twice, and it clashes when its d is not 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-clash-for-all.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps one clash counter for the whole board, so a clash in another bundle spoils the answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-clash-never-removed.cpp"
+      },
+      "expect": "WA",
+      "why": "Undo does not take back the clash count, so a removed note still spoils its bundle."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sign-not-flipped.cpp"
+      },
+      "expect": "WA",
+      "why": "Swaps the two roots by size but keeps the year difference pointing the old way."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-years-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Stores year differences in 32 bits, but a chain of notes can add up to more than 10 to the power 13."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-the-bundle.py"
+      },
+      "expect": "TLE",
+      "why": "Searches the whole bundle for every question, hundreds of millions of note visits on a large board."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 8\n+ 1 2 10\n+ 2 3 5\n? 1 3\n+ 1 3 20\n? 3 1\n? 4 1\n- 3\n? 3 1\n",
+          "expected": "15\nclash\nunknown\n-15\n",
+          "explanation": "Notes 1 and 2 put exhibit 3 at 15 years after exhibit 1. Note 3 says 20, so the bundle clashes. Exhibit 4 has no note. After note 3 is taken down, exhibit 1 is 15 years before exhibit 3."
+        },
+        {
+          "input": "3 4\n+ 2 2 1\n? 2 2\n? 1 3\n? 3 3\n",
+          "expected": "clash\nunknown\n0\n",
+          "explanation": "A note that says exhibit 2 is 1 year after itself cannot be true. Exhibits 1 and 3 have no notes, and exhibit 3 is 0 years from itself."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n? 1 1\n",
+          "note": "one exhibit, one question"
+        },
+        {
+          "input": "2 1\n? 1 2\n",
+          "note": "two exhibits and no note"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n+ 1 2 -1000000000\n? 1 2\n",
+          "note": "the largest difference backwards"
+        },
+        {
+          "input": "2 3\n+ 1 2 0\n- 1\n? 2 1\n",
+          "note": "a note is pinned and taken down at once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 6\n+ 1 2 4\n+ 1 2 4\n? 2 1\n- 1\n? 1 2\n? 1 1\n",
+          "note": "two equal notes, one removed"
+        },
+        {
+          "input": "2 6\n+ 1 2 4\n+ 2 1 4\n? 1 2\n- 1\n? 1 2\n? 2 1\n",
+          "note": "two different notes on one pair"
+        },
+        {
+          "input": "4 5\n+ 1 2 1\n+ 3 4 1\n+ 4 3 1\n? 1 2\n? 3 3\n",
+          "note": "the clash stays in its own bundle"
+        },
+        {
+          "input": "4 8\n+ 1 1 5\n+ 2 3 2\n? 2 3\n+ 3 1 1\n? 2 3\n- 3\n? 2 3\n? 1 4\n",
+          "note": "a clashing bundle joins a clean one"
+        },
+        {
+          "input": "3 6\n+ 1 2 3\n+ 2 2 -7\n? 1 2\n- 2\n? 1 2\n? 2 1\n",
+          "note": "a clash with itself that goes away"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 6\n+ 1 2 1000000000\n+ 2 3 1000000000\n+ 3 4 1000000000\n+ 4 5 1000000000\n? 1 5\n? 5 1\n",
+          "note": "a sum far beyond 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          8,
+          "any"
+        ],
+        [
+          2,
+          4,
+          10,
+          "any"
+        ],
+        [
+          3,
+          4,
+          12,
+          "true"
+        ],
+        [
+          4,
+          5,
+          12,
+          "lies"
+        ],
+        [
+          5,
+          6,
+          14,
+          "parts"
+        ],
+        [
+          6,
+          6,
+          15,
+          "churn"
+        ],
+        [
+          7,
+          5,
+          20,
+          "any"
+        ],
+        [
+          8,
+          8,
+          20,
+          "true"
+        ],
+        [
+          9,
+          2,
+          10,
+          "lies"
+        ],
+        [
+          10,
+          8,
+          25,
+          "parts"
+        ],
+        [
+          11,
+          6,
+          15,
+          "chain"
+        ],
+        [
+          12,
+          7,
+          16,
+          "flip"
+        ],
+        [
+          13,
+          5,
+          12,
+          "bigyears"
+        ],
+        [
+          14,
+          8,
+          16,
+          "star"
+        ],
+        [
+          15,
+          10,
+          30,
+          "any"
+        ],
+        [
+          16,
+          10,
+          40,
+          "churn"
+        ],
+        [
+          17,
+          12,
+          40,
+          "lies"
+        ],
+        [
+          18,
+          14,
+          50,
+          "parts"
+        ],
+        [
+          19,
+          20,
+          60,
+          "true"
+        ],
+        [
+          20,
+          3,
+          30,
+          "any"
+        ],
+        [
+          21,
+          16,
+          30,
+          "chain"
+        ],
+        [
+          22,
+          15,
+          40,
+          "flip"
+        ],
+        [
+          23,
+          25,
+          60,
+          "churn"
+        ],
+        [
+          24,
+          9,
+          25,
+          "star"
+        ],
+        [
+          25,
+          30,
+          80,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          35000,
+          35000,
+          "any"
+        ],
+        [
+          32,
+          1000,
+          35000,
+          "churn"
+        ],
+        [
+          33,
+          35000,
+          35000,
+          "true"
+        ],
+        [
+          34,
+          20000,
+          35000,
+          "parts"
+        ],
+        [
+          35,
+          30000,
+          35000,
+          "lies"
+        ],
+        [
+          36,
+          300,
+          35000,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          35000,
+          35000,
+          "chain"
+        ],
+        [
+          42,
+          35000,
+          35000,
+          "bigyears"
+        ],
+        [
+          43,
+          35000,
+          34000,
+          "flip"
+        ],
+        [
+          44,
+          35000,
+          35000,
+          "star"
+        ],
+        [
+          45,
+          17000,
+          35000,
+          "bigyears"
+        ],
+        [
+          46,
+          18000,
+          35000,
+          "chain"
+        ],
+        [
+          47,
+          50,
+          35000,
+          "churn"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "With notes only being added, you could keep each exhibit's year relative to one exhibit of its bundle. What structure does that?",
+    "Notes are also removed, but all lines are known. Give each note the stretch of lines for which it is up, and place it on a segment tree over the lines.",
+    "Use a union find that stores the year difference to the parent and can undo. A broken note cannot be stored as a link: count it on the root instead, and undo the count too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²)",
+      "space": "O(q)",
+      "summary": "For every question, search the bundle of u over the notes on the board, give each exhibit a year and check every note met."
+    },
+    {
+      "name": "optimal",
+      "time": "O((q log q) log n)",
+      "space": "O(n + q log q)",
+      "summary": "Put each note on the segment tree of lines it covers, walk the tree with an undoable union find that keeps year differences and a clash count per root."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "curator-date-notes-that-clash-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The notes are joined for the lines they cover. The second question meets a clash, and after note 3 is down the answer is a number again.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "parent",
+          "step",
+          "bad",
+          "out",
+          "a",
+          "b"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Root {b} goes under root {a}; its year is {step[b]} years from its parent's.",
+            "focus": {
+              "layer": "step",
+              "at": "b"
+            }
+          },
+          "ask": {
+            "caption": "This question is answered with {out[len(out)-1]}.",
+            "focus": {
+              "layer": "bad",
+              "at": "a"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "step",
+            "layer": "array",
+            "label": "year of each exhibit minus the year of its parent (index 0 unused)",
+            "value": "step"
+          },
+          {
+            "id": "bad",
+            "layer": "array",
+            "label": "clashing notes counted at each root",
+            "value": "bad"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Notes say year[v] = year[u] + d, and notes are added and removed. How do you answer differences?",
+    "back": "Segment tree over time, union find with a difference to the parent and undo (no path compression). Count bad notes on the root, not in the links. O(q log q log n)."
+  },
+  "related": [
+    "fest-teams-from-rumours",
+    "when-towers-lose-control-room"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Curator ke taareekh wale notes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n q` hain. Agli `q` lines me har ek `+ u v d`, `- j` ya `? u v` hai.",
+      "output_format": "Har `?` line ke liye kram me ek line print karo: `unknown`, `clash`, ya ek integer.",
+      "constraints": "- `1 ≤ n ≤ 35000`\n- `1 ≤ q ≤ 35000`\n- `1 ≤ u, v ≤ n`\n- `-10^9 ≤ d ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Har input me kam se kam ek sawaal hota hai. Board khaali ho to do alag exhibits ke liye unknown aata hai, aur ek hi exhibit ke liye 0.",
+        "ties": "Ek hi note do baar lag sakta hai; har copy ka apna number hota hai. Note me ek exhibit do baar ho sakta hai, aur d 0 na ho to wo clash karta hai."
+      },
+      "hints": [
+        "Agar notes sirf lagte, to har exhibit ka saal uske bundle ke ek exhibit ke hisaab se rakh sakte the. Ye kaunsa structure karta hai?",
+        "Notes utarte bhi hain, par saari lines pehle se pata hain. Har note ko wo lines do jinme wo laga hai, aur use lines par bane segment tree par rakho.",
+        "Aisa union find lo jo parent se saal ka fark rakhe aur undo kar sake. Toota hua note link ban kar store nahi ho sakta: use root par gino, aur wo ginti bhi undo karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal par board ke notes se u ke bundle me search karo, har exhibit ko saal do aur mile har note ko check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har note ko uski lines wale segment tree nodes par rakho, aur tree par undo wale union find ke saath chalo jo saal ka fark aur har root par clash ginti rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Note 1 aur 2 ke hisaab se exhibit 3, exhibit 1 ke 15 saal baad hai. Note 3 kehta hai 20, to bundle clash karta hai. Exhibit 4 ka koi note nahi. Note 3 utarne ke baad exhibit 1, exhibit 3 se 15 saal pehle hai."
+            },
+            {
+              "explanation": "Ye note ki exhibit 2 khud se 1 saal baad hai, sach nahi ho sakta. Exhibits 1 aur 3 ka koi note nahi, aur exhibit 3 khud se 0 saal door hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "curator-date-notes-that-clash-run",
+          "alt": "Pehla sample. Notes apni lines ke liye jodte hain. Doosre sawaal par clash milta hai, aur note 3 utarne ke baad jawab phir ek number hai.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Root {b}, root {a} ke neeche jaata hai; uska saal parent se {step[b]} saal door hai."
+              },
+              "ask": {
+                "caption": "Is sawaal ka jawab {out[len(out)-1]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Notes kehte hain year[v] = year[u] + d, aur notes lagte-utarte hain. Fark kaise bataoge?",
+        "back": "Time par segment tree, parent se fark wala union find undo ke saath (path compression nahi). Galat notes root par gino, links me nahi. O(q log q log n)."
+      }
+    }
+  }
+}

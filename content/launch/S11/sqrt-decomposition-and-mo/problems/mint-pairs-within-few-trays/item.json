@@ -1,0 +1,711 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mint-pairs-within-few-trays",
+  "version": 1,
+  "title": "Two mints side by side",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "sqrt-decomposition",
+      "arrays",
+      "two-pointers"
+    ],
+    "patterns": [
+      "heavy-light-split",
+      "sqrt-threshold",
+      "position-lists"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of coins of different mints in a museum row, with our own numbers and tests; splitting groups into heavy and light ones is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 302
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n q D`. The second line has `n` integers, the mints of trays `1` to `n`. Each of the next `q` lines has two integers `a b`.",
+  "output_format": "Print `q` lines, the count for each question.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `1 ≤ q ≤ 4 · 10^4`\n- `1 ≤ D ≤ n`\n- `1 ≤ mint[i], a, b ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "mint",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one question, and each gets its own line, also when the count is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-merge-the-two-lists-every-time.py"
+      },
+      "expect": "TLE",
+      "why": "Walks both tray lists again for every question, which is too slow when one mint owns half of the row."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-the-coin-with-itself.cpp"
+      },
+      "expect": "WA",
+      "why": "In the heavy pass it adds the current coin to the window before reading it, so a coin pairs with itself when a equals b."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-heavy-second-mint-backwards.cpp"
+      },
+      "expect": "WA",
+      "why": "For a heavy second mint it runs the same left-to-right pass, so it counts pairs where mint b comes first."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-partner-per-coin.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts the coins of mint a that have some partner within D, not the number of pairs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 4 2\n1 1 2 1 2 2 3\n1 2\n2 1\n2 3\n3 1\n",
+          "expected": "4\n1\n2\n0\n",
+          "explanation": "For (1, 2) the pairs of trays are (1,3), (2,3), (4,5) and (4,6). For (2, 1) only trays 3 and 4 fit. For (2, 3) trays 5 and 6 are near tray 7. For (3, 1) no coin of mint 1 comes after tray 7."
+        },
+        {
+          "input": "4 3 1\n4 4 1 2\n4 4\n1 4\n3 3\n",
+          "expected": "1\n0\n0\n",
+          "explanation": "Trays 1 and 2 are one pair of mint 4 with mint 4. No coin of mint 4 comes after mint 1, and there is no coin of mint 3 at all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n1\n1 1\n",
+          "note": "one tray, same mint twice"
+        },
+        {
+          "input": "2 2 1\n1 2\n1 2\n2 1\n",
+          "note": "two trays, both orders"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2 3\n1 3 3 3 2\n1 2\n3 2\n",
+          "note": "D just too small and just right"
+        },
+        {
+          "input": "6 1 6\n2 2 2 2 2 2\n2 2\n",
+          "note": "D equals n, all one mint"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 2 2\n5 5 5 5 5 5 1 5 5\n5 5\n5 1\n",
+          "note": "a heavy mint paired with itself"
+        },
+        {
+          "input": "9 2 4\n2 7 7 7 2 7 7 7 7\n2 7\n7 2\n",
+          "note": "light first, heavy second"
+        },
+        {
+          "input": "4 3 2\n1 1 1 1\n2 1\n1 2\n3 4\n",
+          "note": "absent mints on both sides"
+        },
+        {
+          "input": "8 3 3\n1 2 1 2 1 2 1 2\n1 2\n1 2\n2 1\n",
+          "note": "the same question repeated"
+        },
+        {
+          "input": "8 3 1\n1 1 2 2 1 1 2 2\n1 1\n1 2\n2 1\n",
+          "note": "D is 1"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3 1\n1 2 3 4 5\n2 1\n1 3\n5 5\n",
+          "note": "every count is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "rand",
+          8,
+          8
+        ],
+        [
+          2,
+          "rand",
+          12,
+          12
+        ],
+        [
+          3,
+          "rand",
+          20,
+          15
+        ],
+        [
+          4,
+          "rand",
+          30,
+          20
+        ],
+        [
+          5,
+          "two",
+          9,
+          8
+        ],
+        [
+          6,
+          "two",
+          25,
+          12
+        ],
+        [
+          7,
+          "one",
+          7,
+          3
+        ],
+        [
+          8,
+          "one",
+          16,
+          4
+        ],
+        [
+          9,
+          "star",
+          12,
+          15
+        ],
+        [
+          10,
+          "star",
+          25,
+          20
+        ],
+        [
+          11,
+          "thr",
+          20,
+          20
+        ],
+        [
+          12,
+          "thr",
+          35,
+          25
+        ],
+        [
+          13,
+          "many",
+          16,
+          20
+        ],
+        [
+          14,
+          "many",
+          36,
+          30
+        ],
+        [
+          15,
+          "tight",
+          10,
+          12
+        ],
+        [
+          16,
+          "tight",
+          30,
+          20
+        ],
+        [
+          17,
+          "runs",
+          15,
+          15
+        ],
+        [
+          18,
+          "runs",
+          40,
+          25
+        ],
+        [
+          19,
+          "distinct",
+          10,
+          10
+        ],
+        [
+          20,
+          "rand",
+          40,
+          40
+        ],
+        [
+          21,
+          "runs",
+          24,
+          20
+        ],
+        [
+          22,
+          "star",
+          40,
+          30
+        ],
+        [
+          23,
+          "two",
+          40,
+          16
+        ],
+        [
+          24,
+          "tight",
+          40,
+          40
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "rand",
+          40000,
+          40000
+        ],
+        [
+          32,
+          "thr",
+          40000,
+          40000
+        ],
+        [
+          33,
+          "many",
+          40000,
+          40000
+        ],
+        [
+          34,
+          "runs",
+          40000,
+          40000
+        ],
+        [
+          35,
+          "distinct",
+          40000,
+          40000
+        ],
+        [
+          36,
+          "tight",
+          40000,
+          40000
+        ],
+        [
+          37,
+          "star",
+          5000,
+          40000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "star",
+          40000,
+          40000
+        ],
+        [
+          42,
+          "two",
+          40000,
+          40000
+        ],
+        [
+          43,
+          "one",
+          40000,
+          40000
+        ],
+        [
+          44,
+          "thr",
+          39999,
+          40000
+        ],
+        [
+          45,
+          "many",
+          39999,
+          40000
+        ],
+        [
+          46,
+          "star",
+          39999,
+          40000
+        ],
+        [
+          47,
+          "two",
+          39998,
+          40000
+        ],
+        [
+          48,
+          "star",
+          30000,
+          40000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep the list of trays of every mint. When both lists are short, you can simply walk through them together.",
+    "A mint with more than about √n coins is heavy, and there are only about √n such mints. For one heavy mint you can afford a full pass over the row.",
+    "For a heavy a, one pass with a sliding count of a gives the answers for every b at once. Do the same from the other end for a heavy b."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n · D)",
+      "space": "O(n)",
+      "summary": "For every question, take every tray with mint a and look at the next D trays for mint b."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) · √n)",
+      "space": "O(n · √n)",
+      "summary": "Light with light: walk the two short lists together. For a heavy mint, one pass over the row answers all partners, and that table is kept."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "mint-pairs-within-few-trays-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The four questions give 4, 1, 2 and 0 pairs, and the order of the two mints changes the answer.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "mint",
+          "x",
+          "y",
+          "total"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "Mint {x} first and mint {y} after it, at most D trays away: {total} pairs.",
+            "focus": {
+              "layer": "array2",
+              "at": "2"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "mint",
+            "layer": "array",
+            "label": "mint of each tray",
+            "value": "mint"
+          },
+          {
+            "id": "array2",
+            "layer": "array",
+            "label": "this question: mint a, mint b, pairs",
+            "value": "[x, y, total]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "y",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "You must count pairs between two groups for many pairs of groups. How do you split the work?",
+    "back": "Groups larger than about √n are heavy: one pass over the array answers every partner. Two light groups are merged directly. Total about O((n+q)√n)."
+  },
+  "related": [
+    "subarray-sum-count",
+    "two-pair-sum-exists"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do mint, paas-paas ke trays",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n q D` hai. Doosri line me `n` integers hain, tray `1` se `n` tak ke mints. Agli `q` lines me har line me do integers `a b` hain.",
+      "output_format": "`q` lines print karo, har sawaal ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `1 ≤ q ≤ 4 · 10^4`\n- `1 ≤ D ≤ n`\n- `1 ≤ mint[i], a, b ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hai, aur har sawaal ki apni line hai, ginti 0 ho tab bhi."
+      },
+      "hints": [
+        "Har mint ke trays ki list rakho. Jab dono lists chhoti hon to unhe saath-saath chalkar gin sakte ho.",
+        "Lagbhag √n se zyada coins wala mint heavy hai, aur aise mint sirf lagbhag √n hi ho sakte hain. Ek heavy mint ke liye poori line par ek pass chal sakta hai.",
+        "Heavy a ke liye a ki sliding ginti ke saath ek pass har b ka jawab ek saath de deta hai. Heavy b ke liye doosre sire se yahi karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal par mint a wali har tray lo aur uske agle D trays me mint b dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Light ke saath light: dono chhoti lists saath chalo. Heavy mint ke liye line par ek pass har partner ka jawab deta hai, aur wo table rakh lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "(1, 2) ke liye trays ke jode (1,3), (2,3), (4,5) aur (4,6) hain. (2, 1) ke liye sirf trays 3 aur 4 baithte hain. (2, 3) ke liye trays 5 aur 6, tray 7 ke paas hain. (3, 1) ke liye tray 7 ke baad mint 1 ka koi coin nahi."
+            },
+            {
+              "explanation": "Trays 1 aur 2 mint 4 aur mint 4 ka ek pair hain. Mint 1 ke baad mint 4 ka koi coin nahi, aur mint 3 ka koi coin hai hi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mint-pairs-within-few-trays-run",
+          "alt": "Pehla sample. Chaar sawaal 4, 1, 2 aur 0 pairs dete hain, aur do mints ka kram jawab badal deta hai.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "Pehle mint {x}, uske baad mint {y}, zyada se zyada D trays door: {total} pairs."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut saare sawaalon me do groups ke beech ke pairs ginne hain. Kaam kaise baantoge?",
+        "back": "√n se bade groups heavy hain: array par ek pass har partner ka jawab deta hai. Do light groups ko seedha merge karo. Kul lagbhag O((n+q)√n)."
+      }
+    }
+  }
+}

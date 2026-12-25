@@ -1,0 +1,703 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "first-day-enough-pairs-can-talk",
+  "version": 1,
+  "title": "Enough room pairs from each start day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "dsu",
+      "divide-and-conquer",
+      "graphs"
+    ],
+    "patterns": [
+      "rollback-dsu",
+      "union-by-size",
+      "divide-and-conquer-on-answer",
+      "offline-dynamic-connectivity",
+      "pair-counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of message tubes fitted one per day in a museum annexe, with our own numbers and tests; the classic ideas of divide and conquer over a monotone answer and an undoable union find are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 606
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n m P`. Each of the next `m` lines has two integers `u v`: the tube of day `1`, `2`, ..., `m`.",
+  "output_format": "Print `m` integers on one line, for start days `1, 2, ..., m`.",
+  "constraints": "- `1 ≤ n ≤ 66001`\n- `1 ≤ m ≤ 66000`\n- `1 ≤ P ≤ 2500000000`\n- `1 ≤ u, v ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 66001
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 66000
+    },
+    {
+      "name": "P",
+      "type": "int64",
+      "min": 1,
+      "max": 2500000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one day, so m numbers are always printed. A start day with no success prints -1.",
+    "ties": "A tube may join rooms that can already talk, or a room to itself. It then adds no pair."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-pairs-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the number of pairs in 32 bits, but it can pass 2.1 billion."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-more-than-needed.cpp"
+      },
+      "expect": "WA",
+      "why": "Waits for more than P pairs, although exactly P is already enough."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-union-by-size.cpp"
+      },
+      "expect": "TLE",
+      "why": "Hangs one root under the other without looking at sizes, so without path compression a chain becomes tens of thousands of links long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-restart-every-day.py"
+      },
+      "expect": "TLE",
+      "why": "Starts again from nothing for every start day, about a billion tube joins at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 4 2\n1 2\n2 3\n1 2\n2 4\n",
+          "expected": "2 3 4 -1\n",
+          "explanation": "From day 1, rooms 1, 2, 3 are joined on day 2, giving 3 pairs. From day 2 the same happens on day 3, and from day 3 on day 4. From day 4 there is one tube and only 1 pair."
+        },
+        {
+          "input": "3 3 2\n1 1\n1 2\n2 3\n",
+          "expected": "3 3 -1\n",
+          "explanation": "The first tube joins nothing. Starting on day 1 or 2, there are 3 pairs after day 3. Starting on day 3 there is only 1 pair."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n1 1\n",
+          "note": "one room"
+        },
+        {
+          "input": "2 1 1\n1 2\n",
+          "note": "two rooms, one tube"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 2500000000\n2 1\n",
+          "note": "the largest P with two rooms"
+        },
+        {
+          "input": "2 2 1\n1 1\n2 2\n",
+          "note": "a room joined to itself only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3 3\n1 2\n2 3\n3 4\n",
+          "note": "exactly P pairs is enough"
+        },
+        {
+          "input": "3 4 1\n1 2\n1 2\n1 2\n1 2\n",
+          "note": "the same tube every day"
+        },
+        {
+          "input": "6 5 4\n1 2\n3 4\n5 6\n1 2\n3 4\n",
+          "note": "two groups add up"
+        },
+        {
+          "input": "4 3 7\n1 2\n2 3\n3 4\n",
+          "note": "one pair more than a path can give"
+        },
+        {
+          "input": "5 7 6\n1 2\n1 2\n2 1\n3 3\n2 3\n3 4\n4 5\n",
+          "note": "useless tubes push the answers late"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 5 6\n1 2\n2 1\n1 2\n3 3\n4 4\n",
+          "note": "every start day fails"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          4,
+          "any"
+        ],
+        [
+          2,
+          4,
+          6,
+          "any"
+        ],
+        [
+          3,
+          4,
+          7,
+          "one"
+        ],
+        [
+          4,
+          5,
+          8,
+          "all"
+        ],
+        [
+          5,
+          5,
+          7,
+          "over"
+        ],
+        [
+          6,
+          6,
+          9,
+          "half"
+        ],
+        [
+          7,
+          6,
+          10,
+          "any"
+        ],
+        [
+          8,
+          7,
+          8,
+          "path"
+        ],
+        [
+          9,
+          7,
+          9,
+          "pathfull"
+        ],
+        [
+          10,
+          8,
+          10,
+          "star"
+        ],
+        [
+          11,
+          8,
+          12,
+          "deep"
+        ],
+        [
+          12,
+          9,
+          12,
+          "early"
+        ],
+        [
+          13,
+          2,
+          6,
+          "any"
+        ],
+        [
+          14,
+          10,
+          20,
+          "pairs2"
+        ],
+        [
+          15,
+          10,
+          14,
+          "any"
+        ],
+        [
+          16,
+          12,
+          18,
+          "half"
+        ],
+        [
+          17,
+          12,
+          24,
+          "all"
+        ],
+        [
+          18,
+          15,
+          20,
+          "path"
+        ],
+        [
+          19,
+          16,
+          30,
+          "star"
+        ],
+        [
+          20,
+          20,
+          30,
+          "any"
+        ],
+        [
+          21,
+          6,
+          20,
+          "pairs2"
+        ],
+        [
+          22,
+          25,
+          40,
+          "half"
+        ],
+        [
+          23,
+          30,
+          60,
+          "any"
+        ],
+        [
+          24,
+          9,
+          15,
+          "deep"
+        ],
+        [
+          25,
+          40,
+          40,
+          "pathfull"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          66001,
+          66000,
+          "any"
+        ],
+        [
+          32,
+          2000,
+          66000,
+          "half"
+        ],
+        [
+          33,
+          300,
+          66000,
+          "all"
+        ],
+        [
+          34,
+          66001,
+          66000,
+          "early"
+        ],
+        [
+          35,
+          40000,
+          66000,
+          "path"
+        ],
+        [
+          36,
+          66001,
+          66000,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          66001,
+          66000,
+          "path"
+        ],
+        [
+          42,
+          66001,
+          66000,
+          "pathfull"
+        ],
+        [
+          43,
+          66001,
+          66000,
+          "star"
+        ],
+        [
+          44,
+          33001,
+          66000,
+          "deep"
+        ],
+        [
+          45,
+          66001,
+          66000,
+          "deep"
+        ],
+        [
+          46,
+          50000,
+          66000,
+          "over"
+        ],
+        [
+          47,
+          66001,
+          66000,
+          "early"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 3000,
+      "cpp": 3000,
+      "java": 6000,
+      "python": 9000,
+      "javascript": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Compare start days `s` and `s + 1`. Can the later start reach `P` pairs earlier?",
+    "The answers never go down as `s` grows. But a tube must leave when `s` moves on, and a union find can only undo the latest join.",
+    "Solve the middle start day first; it splits both the range of starts and the range of answers. Keep the tubes common to a half joined, and undo afterwards."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · (m + n))",
+      "space": "O(n + m)",
+      "summary": "For every start day, begin with no tube and add the tubes one by one until there are P pairs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m log n)",
+      "space": "O(n + m)",
+      "summary": "Divide and conquer over start days: the answer of the middle start bounds both halves, and an undoable union find holds the tubes each half shares."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "first-day-enough-pairs-can-tal-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Start day 2 is solved first. Its answer is the upper limit for day 1 and the lower limit for days 3 and 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "tubes",
+          "low",
+          "high",
+          "mid",
+          "first",
+          "last",
+          "found",
+          "pairs",
+          "answer"
+        ],
+        "steps": {
+          "start": {
+            "caption": "Start day {mid}: searching from day {first} to {last}, the answer is {answer[mid-1]}.",
+            "focus": {
+              "layer": "answer",
+              "at": "mid - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: each answer limited the search for its neighbours."
+        },
+        "view": [
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "answer for each start day",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "mid",
+              "first",
+              "last",
+              "pairs"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For each left end you need the first right end where a connectivity condition holds, and edges cannot be removed freely. What do you do?",
+    "back": "The answers are monotone. Divide and conquer: solve the middle left end, recurse with a narrower answer range, keep the common edges in a rollback union find. O(m log m log n)."
+  },
+  "related": [
+    "when-towers-lose-control-room",
+    "students-switching-project-groups"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har start day se kaafi pairs kab judenge",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n m P` hain. Agli `m` lines me har ek me do integers `u v` hain: day `1`, `2`, ..., `m` ki tube.",
+      "output_format": "Ek line me `m` integers print karo, start days `1, 2, ..., m` ke liye.",
+      "constraints": "- `1 ≤ n ≤ 66001`\n- `1 ≤ m ≤ 66000`\n- `1 ≤ P ≤ 2500000000`\n- `1 ≤ u, v ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din hota hai, to m numbers hamesha print hote hain. Jis start day par kabhi safalta nahi milti uske liye -1 print hota hai.",
+        "ties": "Tube aise rooms ko jod sakti hai jo pehle se baat kar sakte hain, ya room ko khud se. Tab koi naya pair nahi banta."
+      },
+      "hints": [
+        "Start days `s` aur `s + 1` ko compare karo. Kya baad wali shuruaat `P` pairs tak pehle pahunch sakti hai?",
+        "`s` badhne par jawab kabhi ghat-te nahi. Par `s` aage badhe to ek tube hatani padti hai, aur union find sirf sabse aakhri jod undo kar sakta hai.",
+        "Beech wale start day ko pehle solve karo; wo starts aur jawab dono ki range ko baant deta hai. Kisi half ki common tubes judi rakho aur baad me undo karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start day ke liye bina tube ke shuru karo aur P pairs banne tak tubes ek-ek jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Start days par divide and conquer: beech wale start ka jawab dono halves ko baandhta hai, aur undo wala union find har half ki common tubes rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Day 1 se shuru karo to day 2 par rooms 1, 2, 3 jud jaate hain, 3 pairs. Day 2 se yahi day 3 par hota hai, aur day 3 se day 4 par. Day 4 se ek hi tube hai aur sirf 1 pair."
+            },
+            {
+              "explanation": "Pehli tube kuch nahi jodti. Day 1 ya 2 se shuru karo to day 3 ke baad 3 pairs hain. Day 3 se shuru karo to sirf 1 pair."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "first-day-enough-pairs-can-tal-run",
+          "alt": "Pehla sample. Start day 2 pehle solve hota hai. Uska jawab day 1 ki upper limit aur days 3 aur 4 ki lower limit hai.",
+          "data": {
+            "steps": {
+              "start": {
+                "caption": "Start day {mid}: day {first} se {last} tak dhoondne par jawab {answer[mid-1]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har jawab ne padosiyon ki search ko baandha."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har left end ke liye wo pehla right end chahiye jahan connectivity ki shart poori ho, aur edges aaram se hata nahi sakte. Kya karoge?",
+        "back": "Jawab monotone hain. Divide and conquer: beech wala left end solve karo, chhoti answer range ke saath recursion, common edges rollback union find me. O(m log m log n)."
+      }
+    }
+  }
+}
