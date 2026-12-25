@@ -33,7 +33,7 @@ def ints(count=None, lo=None, hi=None):
 
 
 n, k = ints(2, 0, 10**15)
-need(1 <= n <= 10**5, "n out of range")
+need(1 <= n <= 2 * 10**5, "n out of range")
 ints(n, 1, 10**9)
 ints(n, 0, 1)
 

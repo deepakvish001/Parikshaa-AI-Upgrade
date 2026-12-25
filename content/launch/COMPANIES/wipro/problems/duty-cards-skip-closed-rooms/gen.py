@@ -32,8 +32,8 @@ if kind in ('random', 'shut', 'open', 'one', 'turns', 'zero'):
         k = 0
     show(n, k, cards, closed)
 else:
-    n = 10**5
-    cards = arr(n, 1, 99999)
+    n = 2 * 10**5 if kind == 'allopen' else 10**5
+    cards = arr(n, 1, 9 if kind == 'allopen' else 99999)
     for i in rng.sample(range(n), 2000):
         cards[i] = 10**9 - rng.randint(0, 5)
     k = rng.randint(10**14, 10**15)

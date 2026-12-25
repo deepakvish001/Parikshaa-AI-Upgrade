@@ -33,7 +33,7 @@ def ints(count=None, lo=None, hi=None):
 
 
 n, L, h = ints(3, 0, 10**6)
-need(1 <= n <= 60000 and L >= 1, "n or L is out of range")
+need(1 <= n <= 75000 and L >= 1, "n or L is out of range")
 for _ in range(n):
     s, e = ints(2, 0, 10**6)
     need(s < e, "s must be smaller than e")

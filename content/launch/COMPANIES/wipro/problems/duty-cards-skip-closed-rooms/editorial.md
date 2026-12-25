@@ -29,7 +29,7 @@ Take cards `7 8 9 5`, with only room 3 closed, and `k = 7`. The open rooms hold 
 
 ### Brute force
 
-Move all cards once for every Sunday. With `k` near `10^15` this never finishes.
+Move all cards once for every Sunday. With `k` near `10^15` this never finishes. Cutting `k` down to `k % m` first still means up to `m` moves of `m` cards each, about `4 · 10^10` steps.
 
 ### Optimal
 

@@ -60,6 +60,10 @@ elif kind == "chain":
     for i in range(n):
         men.append((16 * i, 16 * i + 16 + h))
     L = 16 * n
+elif kind == "tight":
+    h = 3
+    men = [(i, i + 4) for i in range(n)]
+    L = n
 elif kind == "broken":
     h = 3
     for i in range(n):
