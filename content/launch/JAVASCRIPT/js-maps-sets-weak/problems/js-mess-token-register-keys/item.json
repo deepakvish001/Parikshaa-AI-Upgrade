@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-mess-token-register-keys",
+  "version": 1,
+  "title": "The mess token register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "map",
+      "object-keys"
+    ],
+    "patterns": [
+      "map-vs-object"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of counting with a Map instead of a plain object.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `add t k`, `ask t k` or `size`. `t` is `n` (the key `k` is a number) or `s` (the key `k` is a text without spaces).",
+  "output_format": "One number on a line for every operation.",
+  "constraints": "- `1 ≤ q ≤ 20000`\n- a number key is from `0` to `1000000000`\n- a text key has 1 to 12 letters, digits or `_`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one operation."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-plain-object.js"
+      },
+      "expect": "WA",
+      "why": "A plain object already has names like constructor, ignores __proto__ and makes the number 7 and the text 7 one key."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-string-keys.js"
+      },
+      "expect": "WA",
+      "why": "Turns every key into a string before using the Map, so the number 7 and the text 7 become one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-bare-object.js"
+      },
+      "expect": "WA",
+      "why": "Object.create(null) removes the built-in names but still turns a number key into a string."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nadd s ravi\nadd s ravi\nask n 5\nsize\n",
+          "expected": "1\n2\n0\n1\n",
+          "explanation": "`ravi` gets two plates. The number `5` was never added. There is one key."
+        },
+        {
+          "input": "5\nadd n 7\nadd s 7\nask s constructor\nadd s __proto__\nsize\n",
+          "expected": "1\n1\n0\n1\n3\n",
+          "explanation": "The number `7` and the text `7` are apart, `constructor` was never added, and `__proto__` is an ordinary key."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nsize\n",
+          "note": "only size"
+        },
+        {
+          "input": "1\nask n 0\n",
+          "note": "one ask"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nadd n 1000000000\nadd s abcdefghij_1\nsize\n",
+          "note": "largest number and longest text"
+        },
+        {
+          "input": "3\nadd n 0\nadd s 0\nsize\n",
+          "note": "zero as number and text"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nask s constructor\nask s toString\nask s __proto__\n",
+          "note": "built-in names asked before adding"
+        },
+        {
+          "input": "4\nadd s __proto__\nadd s __proto__\nask s __proto__\nsize\n",
+          "note": "__proto__ added again and again"
+        },
+        {
+          "input": "3\nadd s constructor\nask s constructor\nsize\n",
+          "note": "constructor added"
+        },
+        {
+          "input": "4\nadd n 12\nadd s 12\nadd s 12\nask n 12\n",
+          "note": "same digits twice"
+        },
+        {
+          "input": "3\nask s meena\nask n 4\nsize\n",
+          "note": "ask does not add"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nsize\nask n 1\nsize\n",
+          "note": "every answer is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          15,
+          "odd"
+        ],
+        [
+          3,
+          20,
+          "nums"
+        ],
+        [
+          4,
+          30,
+          "mix"
+        ],
+        [
+          5,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          15,
+          "odd"
+        ],
+        [
+          7,
+          20,
+          "nums"
+        ],
+        [
+          8,
+          30,
+          "mix"
+        ],
+        [
+          9,
+          12,
+          "mix"
+        ],
+        [
+          10,
+          15,
+          "odd"
+        ],
+        [
+          11,
+          20,
+          "nums"
+        ],
+        [
+          12,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          12,
+          "mix"
+        ],
+        [
+          14,
+          15,
+          "odd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "many"
+        ],
+        [
+          22,
+          20000,
+          "mix"
+        ],
+        [
+          23,
+          19999,
+          "odd"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "nums"
+        ],
+        [
+          32,
+          20000,
+          "odd"
+        ],
+        [
+          33,
+          20000,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A plain object turns every key into a string, and it already has some names before you write any.",
+    "JavaScript has a collection that keeps a key exactly as you give it.",
+    "Use a `Map`: `get(key)`, `set(key, value)` and `size`, with `?? 0` for a missing key."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep a list of pairs and look through it for a key that is strictly equal."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(n)",
+      "summary": "A Map keeps the number 7 and the text \"7\" apart and has no names of its own."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why count with a `Map` and not with a plain object?",
+    "back": "An object turns keys into strings and has names such as `constructor` already; a `Map` keeps any key as it is and starts empty."
+  },
+  "related": [
+    "js-freezer-log-minus-zero",
+    "js-fair-stall-coupon-box"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ka token register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein `add t k`, `ask t k` ya `size` hota hai. `t` `n` ho to key `k` number hai, `s` ho to `k` bina space wala text hai.",
+      "output_format": "Har operation ke liye ek line mein ek number.",
+      "constraints": "- `1 ≤ q ≤ 20000`\n- number key `0` se `1000000000` tak hai\n- text key mein 1 se 12 letters, digits ya `_` hote hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek operation hamesha hota hai."
+      },
+      "hints": [
+        "Plain object har key ko string bana deta hai, aur usmein kuch naam pehle se hote hain.",
+        "JavaScript mein ek collection hai jo key ko waise hi rakhta hai jaisi aap do.",
+        "`Map` use karo: `get(key)`, `set(key, value)` aur `size`, aur na milne par `?? 0`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pairs ki list rakho aur usmein strictly equal key dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Map number 7 aur text \"7\" ko alag rakhta hai aur uske apne koi naam nahi hote."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`ravi` ko do plates milti hain. Number `5` kabhi add nahi hua. Key ek hi hai."
+            },
+            {
+              "explanation": "Number `7` aur text `7` alag hain, `constructor` kabhi add nahi hua, aur `__proto__` ek aam key hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Plain object ke bajay `Map` se kyon ginte hain?",
+        "back": "Object keys ko string bana deta hai aur usmein `constructor` jaise naam pehle se hote hain; `Map` key ko waise hi rakhta hai aur khaali shuru hota hai."
+      }
+    }
+  }
+}

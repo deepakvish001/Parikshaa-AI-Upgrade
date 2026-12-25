@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-canteen-menu-board-order",
+  "version": 1,
+  "title": "The canteen menu board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "map",
+      "insertion-order"
+    ],
+    "patterns": [
+      "map-insertion-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea that a Map keeps the order in which keys were first added.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `put code price`, `remove code`, `top` or `show`.",
+  "output_format": "For `remove` print `yes` or `no`. For `top` print the code or `-`. For `show` print the lines with spaces between them, or `-` for an empty board. `put` prints nothing. At the end always print `end`.",
+  "constraints": "- `1 ≤ q ≤ 5000`\n- `1 ≤ price ≤ 1000`\n- a code has 1 to 8 small letters or digits\n- at most `100` different codes and at most `200` `show` lines",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The line `end` is always printed."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-plain-object.js"
+      },
+      "expect": "WA",
+      "why": "A plain object lists digit codes first in number order, not in the order they were written."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-update-moves-down.js"
+      },
+      "expect": "WA",
+      "why": "Deletes before every set, so a price change sends the dish to the bottom."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-remembers-old-line.js"
+      },
+      "expect": "WA",
+      "why": "Keeps removed dishes as hidden entries, so a dish put again comes back in its old line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nput idli 30\nput dosa 50\nput idli 35\nshow\n",
+          "expected": "idli:35 dosa:50\nend\n",
+          "explanation": "`idli` gets a new price and stays on top."
+        },
+        {
+          "input": "7\nput 12 20\nput 3 15\ntop\nremove 12\nput 12 25\nshow\nremove 99\n",
+          "expected": "12\nyes\n3:15 12:25\nno\nend\n",
+          "explanation": "`12` was written first. After it is rubbed out and put again it is below `3`. There is no dish `99`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nshow\n",
+          "note": "empty board shown"
+        },
+        {
+          "input": "1\ntop\n",
+          "note": "top of an empty board"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nput abcd1234 1000\nshow\n",
+          "note": "largest price, longest code"
+        },
+        {
+          "input": "3\nput 0 1\ntop\nshow\n",
+          "note": "smallest price on code zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nput tea 10\nremove tea\ntop\nshow\nremove tea\n",
+          "note": "remove all then look"
+        },
+        {
+          "input": "5\nput 100 5\nput 20 6\nput 3 7\ntop\nshow\n",
+          "note": "digit codes written from large to small"
+        },
+        {
+          "input": "6\nput a 1\nput b 2\nput c 3\nremove a\nput a 4\nshow\n",
+          "note": "removed and put again goes down"
+        },
+        {
+          "input": "5\nput a 1\nput b 2\nput a 9\ntop\nshow\n",
+          "note": "price change on the top dish"
+        },
+        {
+          "input": "4\nput 7 1\nput 007 2\nput 7 3\nshow\n",
+          "note": "codes that differ only by a zero"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nput a 1\nput b 2\nput a 3\n",
+          "note": "only puts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          14,
+          "words"
+        ],
+        [
+          2,
+          16,
+          "digits"
+        ],
+        [
+          3,
+          20,
+          "mix"
+        ],
+        [
+          4,
+          30,
+          "mix"
+        ],
+        [
+          5,
+          14,
+          "words"
+        ],
+        [
+          6,
+          16,
+          "digits"
+        ],
+        [
+          7,
+          20,
+          "mix"
+        ],
+        [
+          8,
+          30,
+          "mix"
+        ],
+        [
+          9,
+          14,
+          "words"
+        ],
+        [
+          10,
+          16,
+          "digits"
+        ],
+        [
+          11,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          14,
+          "words"
+        ],
+        [
+          14,
+          16,
+          "digits"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5000,
+          "many"
+        ],
+        [
+          22,
+          5000,
+          "mix"
+        ],
+        [
+          23,
+          4999,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5000,
+          "digits"
+        ],
+        [
+          32,
+          5000,
+          "words"
+        ],
+        [
+          33,
+          5000,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A plain object lists keys made of digits first, in number order.",
+    "A `Map` keeps keys in the order they were first added.",
+    "`set` on an existing key keeps its place; `delete` then `set` puts it at the end. The first key is `map.keys().next().value`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * d)",
+      "space": "O(d)",
+      "summary": "Keep an array of pairs; change a price in place, splice on remove and push new dishes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q + s * d)",
+      "space": "O(d)",
+      "summary": "A Map already behaves like the board: an old key keeps its place and a deleted key comes back at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In what order does a `Map` give its keys?",
+    "back": "The order they were first added. A new value keeps the place; `delete` and then `set` moves the key to the end."
+  },
+  "related": [
+    "js-mess-token-register-keys",
+    "js-festival-volunteer-list-maths"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen ka menu board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein `put code price`, `remove code`, `top` ya `show` hota hai.",
+      "output_format": "`remove` ke liye `yes` ya `no` print hota hai. `top` ke liye code ya `-`. `show` ke liye lines spaces ke saath, khaali board par `-`. `put` kuch print nahi karta. Ant mein hamesha `end`.",
+      "constraints": "- `1 ≤ q ≤ 5000`\n- `1 ≤ price ≤ 1000`\n- code mein 1 se 8 chhote letters ya digits hote hain\n- zyada se zyada `100` alag codes aur `200` `show` lines",
+      "statement_rules": {
+        "output_when_empty": "`end` wali line hamesha print hoti hai."
+      },
+      "hints": [
+        "Plain object digit wali keys ko pehle, number order mein dikhata hai.",
+        "`Map` keys ko pehli baar add hone ke order mein rakhta hai.",
+        "Purani key par `set` uski jagah rakhta hai; `delete` phir `set` use ant mein daalta hai. Pehli key `map.keys().next().value` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pairs ka array rakho; price usi jagah badlo, remove par splice karo aur nayi dish push karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Map pehle se board jaisa chalta hai: purani key apni jagah rehti hai aur delete hui key ant mein lautti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`idli` ka price badalta hai aur wo upar hi rehti hai."
+            },
+            {
+              "explanation": "`12` pehle likhi gayi thi. Mita kar dobara likhne par wo `3` ke neeche hai. `99` naam ki dish nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`Map` apni keys kis order mein deta hai?",
+        "back": "Jis order mein pehli baar add hui. Nayi value jagah rakhti hai; `delete` phir `set` key ko ant mein le jaata hai."
+      }
+    }
+  }
+}

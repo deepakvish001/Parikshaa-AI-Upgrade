@@ -1,0 +1,523 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-ward-locked-notes-vault",
+  "version": 1,
+  "title": "Notes that never touch the patient",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "weakmap",
+      "classes"
+    ],
+    "patterns": [
+      "weakmap",
+      "private-data",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hospital story and tests; the classic idea of keeping private data about objects in a WeakMap.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` lines follow, each a name and a bed number: patients `1` to `n`. Then `q` commands, one a line. `v` is the vault, `0` or `1`:\n\n`admit v i pin`, `write v i pin word`, `read v i pin`, `pin v i old new`, `drop v i pin`, `move v i pin` (to the other vault), and `copy i`: the program makes a new object with the same name and bed as patient `i`; it gets the next patient number.",
+  "output_format": "One line for every command except `copy`: what the method returned. The last line is `open k`, where `k` is the number of own properties of the two vaults together.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 20000`\n- `0 ≤ pin ≤ 9999`\n- names and notes are 1 to 10 small letters, `1 ≤ bed ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "pin",
+      "type": "int",
+      "min": 0,
+      "max": 9999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The line `open k` is always printed."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-keyed-by-name-and-bed.js"
+      },
+      "expect": "WA",
+      "why": "Uses the text of name and bed as the key, so two patients who look alike share one record."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-one-map-for-both-vaults.js"
+      },
+      "expect": "WA",
+      "why": "Both vaults share one WeakMap of records, so a patient admitted in one hospital is known in the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-move-keeps-a-copy.js"
+      },
+      "expect": "WA",
+      "why": "The move gives the record to the other vault but does not remove it from this one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-records-on-the-object.js"
+      },
+      "expect": "WA",
+      "why": "Keeps the WeakMap as a property of the vault, where anyone can see it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 7\nravi 4\nadmit 0 1 12\nwrite 0 1 12 fever\nread 0 1 12\nread 0 1 13\nread 1 1 12\ncopy 1\nread 0 2 12\n",
+          "expected": "OK\nOK\n1 fever\nDENIED\nUNKNOWN\nUNKNOWN\nopen 0\n",
+          "explanation": "Pin 13 is wrong. Vault 1 never admitted the patient. Patient 2 looks like patient 1 but is another object, so it has no record."
+        },
+        {
+          "input": "1 5\nasha 2\nadmit 0 1 5\nmove 0 1 5\nread 0 1 5\nread 1 1 5\ndrop 1 1 5\n",
+          "expected": "OK\nOK\nUNKNOWN\nEMPTY\n0\nopen 0\n",
+          "explanation": "After the move only vault 1 has the record. It has no notes, so dropping it gives 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na 1\nread 0 1 0\n",
+          "note": "read before admit"
+        },
+        {
+          "input": "1 1\nz 100\nadmit 1 1 9999\n",
+          "note": "admit only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\na 1\nadmit 0 1 0\npin 0 1 0 9999\nread 0 1 0\nread 0 1 9999\n",
+          "note": "pin zero and 9999"
+        },
+        {
+          "input": "1 5\na 1\nadmit 0 1 1\nwrite 0 1 1 x\nwrite 0 1 1 y\ndrop 0 1 1\ndrop 0 1 1\n",
+          "note": "drop with notes then again"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\na 1\nadmit 0 1 1\nwrite 0 1 1 old\ndrop 0 1 1\nadmit 0 1 2\nread 0 1 2\n",
+          "note": "readmit starts empty"
+        },
+        {
+          "input": "1 6\na 1\nadmit 0 1 1\nadmit 1 1 2\nwrite 0 1 1 mine\nmove 0 1 1\nread 0 1 1\nread 1 1 2\n",
+          "note": "move onto an existing record"
+        },
+        {
+          "input": "2 5\nravi 7\nravi 7\nadmit 0 1 3\nadmit 0 2 4\nwrite 0 1 3 one\nread 0 2 4\nread 0 1 3\n",
+          "note": "twins with the same name and bed"
+        },
+        {
+          "input": "1 4\na 1\nadmit 0 1 1\nwrite 0 1 1 keep\nadmit 0 1 2\nread 0 1 1\n",
+          "note": "admit twice keeps the record"
+        },
+        {
+          "input": "1 6\na 1\nadmit 0 1 5\nwrite 0 1 6 bad\ndrop 0 1 6\nmove 0 1 6\npin 0 1 6 1\nread 0 1 5\n",
+          "note": "wrong pin changes nothing"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\na 1\ncopy 1\ncopy 2\n",
+          "note": "only copies, so only the last line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          15,
+          "twins"
+        ],
+        [
+          4,
+          1,
+          15,
+          "moves"
+        ],
+        [
+          5,
+          2,
+          15,
+          "moves"
+        ],
+        [
+          6,
+          1,
+          15,
+          "drops"
+        ],
+        [
+          7,
+          3,
+          20,
+          "drops"
+        ],
+        [
+          8,
+          2,
+          20,
+          "copies"
+        ],
+        [
+          9,
+          4,
+          25,
+          "mix"
+        ],
+        [
+          10,
+          5,
+          30,
+          "mix"
+        ],
+        [
+          11,
+          2,
+          30,
+          "twins"
+        ],
+        [
+          12,
+          1,
+          20,
+          "one"
+        ],
+        [
+          13,
+          3,
+          30,
+          "copies"
+        ],
+        [
+          14,
+          6,
+          40,
+          "mix"
+        ],
+        [
+          15,
+          3,
+          40,
+          "moves"
+        ],
+        [
+          16,
+          4,
+          40,
+          "drops"
+        ],
+        [
+          17,
+          2,
+          25,
+          "mix"
+        ],
+        [
+          18,
+          5,
+          25,
+          "twins"
+        ],
+        [
+          19,
+          8,
+          50,
+          "mix"
+        ],
+        [
+          20,
+          1,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          20000,
+          "copies"
+        ],
+        [
+          23,
+          1000,
+          20000,
+          "moves"
+        ],
+        [
+          24,
+          1000,
+          20000,
+          "drops"
+        ],
+        [
+          25,
+          1000,
+          20000,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          "one"
+        ],
+        [
+          32,
+          2,
+          20000,
+          "twins"
+        ],
+        [
+          33,
+          2,
+          20000,
+          "mix"
+        ],
+        [
+          34,
+          1,
+          20000,
+          "moves"
+        ],
+        [
+          35,
+          1,
+          20000,
+          "copies"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You may not change the patient, and the vault may not have properties. Where else can data about an object live?",
+    "A `WeakMap` can use an object as its key. Make one outside the class that maps a vault to its records.",
+    "Each vault's records are again a `WeakMap` from the patient object to `{ pin, notes }`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * r)",
+      "space": "O(n + q)",
+      "summary": "Keep all records in one list and search it for the vault and patient number every time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) a command",
+      "space": "O(n + q)",
+      "summary": "A WeakMap from the vault to its own WeakMap of records keeps both outside every object."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How can a class keep data about an object without adding a property to anything?",
+    "back": "Keep a WeakMap outside the class with the object as the key. It works with frozen objects, nobody else can reach it, and it does not keep dead objects alive."
+  },
+  "related": [
+    "js-classes",
+    "js-closures"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Notes jo patient ko chhute tak nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` lines, har ek mein naam aur bed number: patients `1` se `n`. Phir `q` commands, ek line mein ek. `v` vault hai, `0` ya `1`:\n\n`admit v i pin`, `write v i pin word`, `read v i pin`, `pin v i old new`, `drop v i pin`, `move v i pin` (doosre vault mein), aur `copy i`: program patient `i` jaise naam aur bed wala naya object banata hai; use agla patient number milta hai.",
+      "output_format": "`copy` chhod kar har command ke liye ek line: method ne jo return kiya. Aakhri line `open k` hai, jahan `k` dono vaults ki apni properties ki kul ginti hai.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 20000`\n- `0 ≤ pin ≤ 9999`\n- names and notes are 1 to 10 small letters, `1 ≤ bed ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "`open k` wali line hamesha print hoti hai."
+      },
+      "hints": [
+        "Patient ko badal nahi sakte, aur vault ki property nahi ho sakti. Object ke baare mein data aur kahan reh sakta hai?",
+        "`WeakMap` object ko key bana sakta hai. Class ke bahar ek banao jo vault se uske records tak le jaaye.",
+        "Har vault ke records phir ek `WeakMap` hain, patient object se `{ pin, notes }` tak."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare records ek list mein rakho aur har baar vault aur patient number dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Vault se uske apne records ke WeakMap tak ek WeakMap, to data kisi object ke andar nahi rehta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pin 13 galat hai. Vault 1 ne patient ko kabhi admit nahi kiya. Patient 2 patient 1 jaisa dikhta hai par alag object hai, isliye uska record nahi."
+            },
+            {
+              "explanation": "Move ke baad record sirf vault 1 ke paas hai. Usme koi note nahi, isliye drop karne par 0 milta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi cheez par property jode bina class object ka data kaise rakhe?",
+        "back": "Class ke bahar WeakMap rakho jisme object key ho. Frozen objects par bhi chalta hai, bahar se koi pahunch nahi sakta, aur mare hue objects ko zinda nahi rakhta."
+      }
+    }
+  }
+}

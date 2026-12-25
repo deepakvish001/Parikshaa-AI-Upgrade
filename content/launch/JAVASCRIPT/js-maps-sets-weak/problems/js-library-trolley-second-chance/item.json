@@ -1,0 +1,537 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-library-trolley-second-chance",
+  "version": 1,
+  "title": "The returns trolley",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "maps",
+      "design"
+    ],
+    "patterns": [
+      "lru-cache",
+      "map-insertion-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own library story and tests; the classic least recently used cache, changed to sizes in width and a one-time second chance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `limit` and `q`. Then `q` commands, one a line: `put code width`, `read code` or `star code`.",
+  "output_format": "One line for every command. For `put` the codes thrown off, or `none`. For `read` the number. For `star` `yes` or `no`. The last line holds the codes left, front to end, or `none`.",
+  "constraints": "- `1 ≤ limit ≤ 1000000`\n- `1 ≤ q ≤ 30000`\n- `1 ≤ code ≤ 1000000`\n- `1 ≤ width ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "code",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `none` when no book fell or none is left."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-read-does-not-move.js"
+      },
+      "expect": "WA",
+      "why": "Reading a book leaves it in its old place in the line."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-put-keeps-old-place.js"
+      },
+      "expect": "WA",
+      "why": "Puts a book that is already there with set only, so it keeps its old place and is counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-star-jumps-over.js"
+      },
+      "expect": "WA",
+      "why": "Throws the first book without a star and leaves starred books where they are, with their stars."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-star.js"
+      },
+      "expect": "WA",
+      "why": "A book that is put again loses its star."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-lifts-before-checking.js"
+      },
+      "expect": "WA",
+      "why": "Lifts the old copy off before it refuses a book that is too wide."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 7\nput 1 2\nput 2 2\nstar 1\nput 3 2\nread 2\nread 3\nput 4 5\n",
+          "expected": "none\nnone\nyes\n2\n-1\n2\n1 3\n4\n",
+          "explanation": "Book 3 needs room. Book 1 is in front with a star, so it loses the star and goes to the end, and book 2 falls. Book 4 is 5 wide, so books 1 and 3 both fall."
+        },
+        {
+          "input": "4 5\nput 7 3\nput 8 5\nread 7\nput 9 1\nput 7 4\n",
+          "expected": "none\nnone\n3\nnone\n9\n7\n",
+          "explanation": "Book 8 is wider than the trolley, so nothing changes. Book 7 is put again 4 wide: it is lifted off first, and then book 9 has to fall."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nread 1\n",
+          "note": "read on an empty trolley"
+        },
+        {
+          "input": "1 1\nput 1000000 1\n",
+          "note": "one put"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000 2\nput 1 1000000\nput 2 1000000\n",
+          "note": "exactly full"
+        },
+        {
+          "input": "10 2\nput 1 10\nput 2 11\n",
+          "note": "one too wide"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 7\nput 1 1\nput 2 1\nput 3 1\nstar 3\nstar 2\nstar 1\nput 4 1\n",
+          "note": "every book starred"
+        },
+        {
+          "input": "2 6\nput 1 1\nstar 1\nput 1 1\nput 2 1\nput 3 1\nstar 3\n",
+          "note": "star survives a second put"
+        },
+        {
+          "input": "4 4\nput 1 2\nput 2 2\nput 1 5\nput 3 2\n",
+          "note": "too wide copy of a book already there"
+        },
+        {
+          "input": "2 7\nput 1 1\nput 2 1\nstar 1\nstar 1\nput 3 1\nput 4 1\nput 5 1\n",
+          "note": "double star is one star"
+        },
+        {
+          "input": "2 4\nput 1 1\nput 2 1\nread 1\nput 3 1\n",
+          "note": "read saves a book"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\nput 1 2\nput 2 3\nstar 1\n",
+          "note": "nothing ever fits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "ones"
+        ],
+        [
+          2,
+          3,
+          12,
+          "ones"
+        ],
+        [
+          3,
+          4,
+          15,
+          "starry"
+        ],
+        [
+          4,
+          5,
+          20,
+          "mix"
+        ],
+        [
+          5,
+          6,
+          25,
+          "over"
+        ],
+        [
+          6,
+          7,
+          30,
+          "reads"
+        ],
+        [
+          7,
+          3,
+          30,
+          "starry"
+        ],
+        [
+          8,
+          10,
+          30,
+          "mix"
+        ],
+        [
+          9,
+          9,
+          25,
+          "over"
+        ],
+        [
+          10,
+          12,
+          40,
+          "starry"
+        ],
+        [
+          11,
+          2,
+          20,
+          "starry"
+        ],
+        [
+          12,
+          5,
+          40,
+          "reads"
+        ],
+        [
+          13,
+          15,
+          40,
+          "mix"
+        ],
+        [
+          14,
+          4,
+          40,
+          "over"
+        ],
+        [
+          15,
+          8,
+          50,
+          "wide"
+        ],
+        [
+          16,
+          20,
+          50,
+          "mix"
+        ],
+        [
+          17,
+          3,
+          15,
+          "ones"
+        ],
+        [
+          18,
+          6,
+          45,
+          "starry"
+        ],
+        [
+          19,
+          10,
+          45,
+          "wide"
+        ],
+        [
+          20,
+          30,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000000,
+          30000,
+          "big"
+        ],
+        [
+          22,
+          2000,
+          30000,
+          "mix"
+        ],
+        [
+          23,
+          500,
+          30000,
+          "starry"
+        ],
+        [
+          24,
+          1000000,
+          30000,
+          "wide"
+        ],
+        [
+          25,
+          100,
+          30000,
+          "over"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10000,
+          30000,
+          "many"
+        ],
+        [
+          32,
+          10000,
+          30000,
+          "stars"
+        ],
+        [
+          33,
+          10000,
+          30000,
+          "reads"
+        ],
+        [
+          34,
+          1,
+          30000,
+          "ones"
+        ],
+        [
+          35,
+          3,
+          10,
+          "stars"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `Map` walks its keys oldest first. What must you do to make an old key the newest?",
+    "`set` on a key that is already there keeps its place: `delete` it first. The front key is `map.keys().next().value`.",
+    "Keep a running total of width. In the loop, a starred front book is deleted and set again without its star."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep the books in an array, front first, and add up the widths again whenever needed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q) on average",
+      "space": "O(n)",
+      "summary": "A Map keeps the line; delete and set moves a book to the end, and each star is used up only once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a `Map` help to throw out the item used longest ago?",
+    "back": "A Map walks keys in insertion order. Delete and set a key on every use; then the first key is the oldest. A plain set on an existing key keeps the old place."
+  },
+  "related": [
+    "js-arrays-basics",
+    "js-classes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Returns wali trolley",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `limit` aur `q` hain. Phir `q` commands, ek line mein ek: `put code width`, `read code` ya `star code`.",
+      "output_format": "Har command ke liye ek line. `put` ke liye giri hui books ke codes, ya `none`. `read` ke liye number. `star` ke liye `yes` ya `no`. Aakhri line mein bache codes, aage se end tak, ya `none`.",
+      "constraints": "- `1 ≤ limit ≤ 1000000`\n- `1 ≤ q ≤ 30000`\n- `1 ≤ code ≤ 1000000`\n- `1 ≤ width ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Koi book na giri ho ya na bachi ho to `none` print karo."
+      },
+      "hints": [
+        "`Map` apni keys purani pehle chalata hai. Purani key ko sabse nayi banane ke liye kya karoge?",
+        "Maujood key par `set` uski jagah rakhta hai: pehle `delete` karo. Aage wali key `map.keys().next().value` hai.",
+        "Width ka running total rakho. Loop mein star wali aage ki book delete hokar bina star ke dobara set hoti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Books ko array mein rakho, aage wali pehle, aur zarurat par widths dobara jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Map line ko sambhalta hai; delete aur set book ko end mein le jaata hai, aur har star ek hi baar kharch hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Book 3 ko jagah chahiye. Book 1 star ke saath aage hai, to uska star hatta hai aur wo end mein jaati hai, aur book 2 girti hai. Book 4 ki width 5 hai, to books 1 aur 3 dono girti hain."
+            },
+            {
+              "explanation": "Book 8 trolley se chaudi hai, to kuch nahi badalta. Book 7 dobara 4 width se rakhi jaati hai: pehle wo utha li jaati hai, aur phir book 9 ko girna padta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse purana use hua item nikalne mein `Map` kaise kaam aata hai?",
+        "back": "Map keys ko insertion order mein chalata hai. Har use par key delete karke set karo; tab pehli key sabse purani hai. Maujood key par sirf set purani jagah rakhta hai."
+      }
+    }
+  }
+}
