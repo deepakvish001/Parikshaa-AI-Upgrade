@@ -12,6 +12,8 @@
 #   odd    - only odd digits, some negative: the answer is 0
 #   even   - only even digits, some negative: the answer is 0
 #   blocks - runs of odd readings then runs of even readings, lengths 1..20
+#   wave   - runs of negative odd then even readings, lengths 1..3000: the balance goes far above and
+#            below 0 (catches a key of |balance| and a too small array offset)
 import random
 import sys
 
@@ -44,6 +46,13 @@ elif vmode == "blocks":
     odd = True
     while len(a) < n:
         a += [rng.choice(ODD) if odd else rng.choice(EVEN) for _ in range(rng.randint(1, 20))]
+        odd = not odd
+    a = a[:n]
+elif vmode == "wave":
+    a = []
+    odd = True
+    while len(a) < n:
+        a += [rng.choice((-1, -3, -5, -7, -9)) if odd else rng.choice(EVEN) for _ in range(rng.randint(1, 3000))]
         odd = not odd
     a = a[:n]
 else:

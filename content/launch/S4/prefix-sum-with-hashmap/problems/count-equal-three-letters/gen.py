@@ -11,6 +11,8 @@
 #   skew   - mostly 'a', with a rare 'b' or 'c': few or no tied stretches
 #   two    - only 'a' and 'b': no tied stretch at all, the answer is 0
 #   one    - only 1 letter: the answer is 0
+#   mirror - blocks a^k b^k c^k in random letter order, k in 1..50: the differences take both signs
+#            (catches keys that fold them together: abs values, sorted counts, d1 ^ d2, d1 + d2)
 import random
 import sys
 
@@ -46,6 +48,13 @@ elif mode == "two":
     s = [rng.choice("ab") for _ in range(n)]
 elif mode == "one":
     s = [rng.choice("abc")] * n
+elif mode == "mirror":
+    s = []
+    while len(s) < n:
+        k = rng.randint(1, 50)
+        for ch in rng.sample("abc", 3):
+            s.extend(ch * k)
+    s = s[:n]
 else:
     raise SystemExit("unknown mode " + mode)
 
