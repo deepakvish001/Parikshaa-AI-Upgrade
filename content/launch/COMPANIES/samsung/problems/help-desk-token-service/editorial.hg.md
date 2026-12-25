@@ -13,7 +13,7 @@ SERVE       EMPTY
 SERVE
 ```
 
-Token 7 aur token 9 dono priority 5 par aate hain. 7 ko wo pehle mili, to pehle 7 serve hota hai, phir 9, phir kuch nahi bachta.
+Token 7 aur token 9 dono priority 5 par aate hain. 7 ko wo pehle mili, to pehle wahi serve hota hai, phir 9, phir kuch nahi bachta.
 
 ## Samasya samjho
 
@@ -33,7 +33,7 @@ Token 3 ko priority 1 aur token 4 ko priority 6 ke saath add karo. Token 3 ko 7 
 
 ### Brute force
 
-Ek list rakho aur har command par scan karo. 50000 commands aur hazaaron waiting tokens par ye billions of steps hai.
+Ek list rakho aur har command par scan karo. 100000 commands aur hazaaron waiting tokens par ye billions of steps hai.
 
 ### Optimal
 

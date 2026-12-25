@@ -27,7 +27,7 @@ n = 29, s = 100, k = 10, c = 500, m = 2 aur f = 10 lo. Bina carton 2900. Ek cart
 
 ### Brute force
 
-0 se shuru karke carton ki har ginti try karo aur baaki akele helmet se bharo. `k = 1` aur badi values par ye ek billion tries hain, zaroorat se bahut slow.
+0 se shuru karke carton ki har ginti try karo aur baaki akele helmet se bharo. `k = 1` aur badi values par ye billions of tries hain, zaroorat se bahut slow.
 
 ### Optimal
 

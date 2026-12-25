@@ -27,7 +27,7 @@ Take n = 29, s = 100, k = 10, c = 500, m = 2 and f = 10. No carton costs 2900. O
 
 ### Brute force
 
-Try each number of cartons from 0 upwards and fill the rest with singles. With `k = 1` and large values this is a billion tries, far slower than needed.
+Try each number of cartons from 0 upwards and fill the rest with singles. With `k = 1` and large values this is billions of tries, far slower than needed.
 
 ### Optimal
 

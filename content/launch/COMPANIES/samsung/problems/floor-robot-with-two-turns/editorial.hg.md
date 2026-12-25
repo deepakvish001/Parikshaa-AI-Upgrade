@@ -29,7 +29,7 @@ Ek khaali cell lo jiske chaaron taraf wall hai aur `t = 5`. Robot right ghoom ka
 
 ### Brute force
 
-Har second chalao aur gino. Ye sahi hai, par `t` 10^18 seconds tak jata hai, aur 10^9 seconds bhi bahut slow honge.
+Pehla idea har second chalana hai, par `t` 10^18 tak jata hai, to ye kabhi khatam nahi hoga. Ek slow par sahi tareeka jump doubling hai: har state ke liye likho ki 1 second baad wo kahan hai aur kitne turns hue. Aise do jumps jodkar 2 second, phir 4, 8 aur aage banao, aur `t` ke bits wale jumps lagao. Isme O(R · C · log t) time lagta hai.
 
 ### Optimal
 

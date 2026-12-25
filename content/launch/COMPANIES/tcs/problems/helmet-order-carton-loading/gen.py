@@ -5,7 +5,10 @@ A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().spli
 rng = random.Random(A[0])
 
 kind = A[1]
-if kind == 'big':
+if kind == 'loop':
+    n = rng.randint(49 * 10**8, 5 * 10**9)
+    print(n, 10**6, 1, rng.randint(999000, 999999), 5 * 10**9, rng.randint(0, 9))
+elif kind == 'big':
     print(rng.randint(9*10**8, 10**9), rng.randint(9*10**5, 10**6), rng.randint(1, 50), rng.randint(5*10**8, 10**9), rng.randint(0, 10**9), rng.randint(0, 10**9))
 elif kind == 'huge':
     k = rng.randint(1, 1000)
