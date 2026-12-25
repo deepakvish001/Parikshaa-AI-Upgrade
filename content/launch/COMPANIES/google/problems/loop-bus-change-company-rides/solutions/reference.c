@@ -60,7 +60,7 @@ int main(void) {
     if (scanf("%d %d", &n, &m) != 2) return 0;
     int* company = (int*)malloc((m + 1) * sizeof(int));
     int* from = (int*)malloc((m + 1) * sizeof(int));
-    int* stops = (int*)malloc(60001 * sizeof(int));
+    int* stops = (int*)malloc(120001 * sizeof(int));
     from[0] = 0;
     for (int i = 0; i < m; i++) {
         int size;

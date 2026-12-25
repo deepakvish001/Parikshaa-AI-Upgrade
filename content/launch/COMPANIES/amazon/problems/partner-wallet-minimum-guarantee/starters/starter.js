@@ -46,8 +46,9 @@ class WalletBook {
 const book = new WalletBook();
 const errors = { "-1": "UNKNOWN", "-2": "EXISTS", "-3": "LOW" };
 const out = [];
-let p = 1;
-for (let i = 0; i < Number(data[0]); i++) {
+let p = 2;
+for (let id = 1; id <= Number(data[0]); id++) book.open(id, Number(data[p++])); // already open
+for (let i = 0; i < Number(data[1]); i++) {
   const op = data[p++];
   if (op === "TOTAL") {
     out.push(String(book.total()));

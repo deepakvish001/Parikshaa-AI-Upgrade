@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-int who_[30001], on_[30001], cost_[30001], prev_[30001], link_[30001];
+int who_[120001], on_[120001], cost_[120001], prev_[120001], link_[120001];
 int top_[10001], done_[10001], undone_[10001];
 int used = 0;
 

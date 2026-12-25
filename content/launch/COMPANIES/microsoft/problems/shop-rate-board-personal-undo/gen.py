@@ -39,9 +39,11 @@ elif kind == "deep":
     lines += ["UNDO 1"] * half
     lines += ["REDO 1"] * (size - 2 * half)
 elif kind == "scan":
-    lines = ["SET 1 1 500"]
-    lines += ["SET %d %d %d" % (2 + k % 9999, 2 + k % 9999, rng.randint(1, 1000000)) for k in range(size // 2)]
+    # clerk 1's change and the change that blocks it lie at the bottom of a long list of active changes,
+    # so a search from the end walks the whole list, twice for each UNDO 1
+    lines = ["SET 1 1 500", "SET 3 1 600"]
+    lines += ["SET %d %d %d" % (2 + k % 8, 2 + k % 8, rng.randint(1, 9)) for k in range(size * 3 // 8)]
     while len(lines) < size:
-        lines.append(rng.choice(["PRICE 1", "WHO 1"]))
+        lines.append(rng.choice(["UNDO 1"] * 8 + ["WHO 1", "PRICE 1"]))
 print(len(lines))
 print("\n".join(lines))

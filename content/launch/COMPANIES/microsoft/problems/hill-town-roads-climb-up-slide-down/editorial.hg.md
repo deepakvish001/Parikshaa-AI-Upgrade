@@ -24,17 +24,17 @@ Seedha level 10 tak chadhkar ek sadak lena 11 ka hai. Junction 2 wala raasta 12 
 
 ### Example 1: neeche wali sadak ke baad upar wali
 
-Junction 2 par time 2 me level 1 par, ya time 8 me level 8 par pahunch sakte hain. Agli sadak level 8 par hai aur 1 minute leti hai. Pehle se cost `2 + 7 + 1 = 10`, doosre se `8 + 0 + 1 = 9`. Baad me pahunchna jeetta hai.
+Junction 2 par time 4 me level 1 par (1 chadhai, 3 safar), ya time 9 me level 8 par (8 chadhai, 1 safar) pahunch sakte hain. Agli sadak level 8 par hai aur 1 minute leti hai. Pehle se cost `4 + 7 + 1 = 12`, doosre se `9 + 0 + 1 = 10`. Baad me pahunchna jeetta hai.
 
 **Kyun ye example?** Isse dikhta hai ki level state ka hissa hona chahiye.
 
 ### Brute force
 
-Har (junction, level) jodi ka best time rakho aur saari sadkon ko relax karte raho. 25000 sadkon ke liye ye bahut zyada steps hain.
+Har (junction, level) jodi ka best time rakho aur saari sadkon ko relax karte raho. 50000 sadkon ke liye ye bahut zyada steps hain.
 
 ### Optimal
 
-Har junction aur wahan ki sadak ke level ki jodi ka node banao. Junction ke levels sort karke padosiyon ko jodo: upar ki cost difference, neeche muft. Lambi chadhai chhoti chadhaiyon ka jod hai, isliye aur edges nahi chahiye. Karib 50000 nodes se zyada nahi bante. Junction 1, level 0 se Dijkstra chalao.
+Har junction aur wahan ki sadak ke level ki jodi ka node banao. Junction ke levels sort karke padosiyon ko jodo: upar ki cost difference, neeche muft. Lambi chadhai chhoti chadhaiyon ka jod hai, isliye aur edges nahi chahiye. Karib 100000 nodes se zyada nahi bante. Junction 1, level 0 se Dijkstra chalao.
 
 ## Code likho
 

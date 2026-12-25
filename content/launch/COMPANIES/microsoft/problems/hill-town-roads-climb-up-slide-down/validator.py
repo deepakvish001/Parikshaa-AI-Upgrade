@@ -32,7 +32,7 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n, m = ints(2, 0, 25000)
+n, m = ints(2, 0, 50000)
 need(n >= 1, "n")
 for _ in range(m):
     u, v, f, w = ints(4, 1, 1000000000)

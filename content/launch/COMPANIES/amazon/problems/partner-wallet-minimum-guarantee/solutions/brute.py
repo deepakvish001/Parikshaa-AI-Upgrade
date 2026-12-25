@@ -3,9 +3,10 @@ import sys
 
 def main():
     data = sys.stdin.read().split()
-    wallets = {}
-    at = 1
-    for _ in range(int(data[0])):
+    n = int(data[0])
+    wallets = {key: int(data[key + 1]) for key in range(1, n + 1)}
+    at = n + 2
+    for _ in range(int(data[1])):
         op = data[at]
         at += 1
         if op == "TOTAL":

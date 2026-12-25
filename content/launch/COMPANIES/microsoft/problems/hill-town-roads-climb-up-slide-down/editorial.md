@@ -24,17 +24,17 @@ Climbing straight to level 10 and riding once costs 11. The route through juncti
 
 ### Example 1: a high road after a low one
 
-Junction 2 can be reached at time 2 on level 1, or at time 8 on level 8. The next road is at level 8 and takes 1 minute. From the first arrival it costs `2 + 7 + 1 = 10`, from the second `8 + 0 + 1 = 9`. The later arrival wins.
+Junction 2 can be reached at time 4 on level 1 (climb 1, ride 3), or at time 9 on level 8 (climb 8, ride 1). The next road is at level 8 and takes 1 minute. From the first arrival it costs `4 + 7 + 1 = 12`, from the second `9 + 0 + 1 = 10`. The later arrival wins.
 
 **Why this example?** It shows that the level must be part of the state.
 
 ### Brute force
 
-Keep the best time of each (junction, level) pair and relax all roads until nothing changes. This needs far too many steps for 25000 roads.
+Keep the best time of each (junction, level) pair and relax all roads until nothing changes. This needs far too many steps for 50000 roads.
 
 ### Optimal
 
-Make a node for each pair of a junction and a level of a road there. Sort the levels of a junction and join each pair of neighbours: up costs the difference, down costs nothing. A long climb is the sum of small ones, so no other edges are needed. This gives at most about 50000 nodes. Run Dijkstra from junction 1, level 0.
+Make a node for each pair of a junction and a level of a road there. Sort the levels of a junction and join each pair of neighbours: up costs the difference, down costs nothing. A long climb is the sum of small ones, so no other edges are needed. This gives at most about 100000 nodes. Run Dijkstra from junction 1, level 0.
 
 ## Writing The Solution
 

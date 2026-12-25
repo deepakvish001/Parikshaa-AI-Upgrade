@@ -50,6 +50,12 @@ if n > 1:
             road(1, 2, k + 1, rng.randint(1, 3))
         for k in range(m - half):
             road(2, n, k + 1, big - rng.randint(0, 5))
+    elif kind in ("tower", "towertop"):
+        # one road per level between 1 and 2: about 2*m states, each facing m - 1 roads
+        base = 0 if kind == "tower" else big - m
+        for k in range(1, m):
+            road(1, 2, base + k, rng.randint(1, 3))
+        road(2, n, base + 1, big)
     elif kind == "cut":
         for _ in range(m):
             u = rng.randint(1, n - 1)

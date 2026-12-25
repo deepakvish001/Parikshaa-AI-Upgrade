@@ -97,8 +97,11 @@ def main():
     book = WalletBook()
     errors = {-1: "UNKNOWN", -2: "EXISTS", -3: "LOW"}
     out = []
-    at = 1
-    for _ in range(int(data[0])):
+    at = 2
+    for key in range(1, int(data[0]) + 1):  # the wallets that are already open
+        book.open(key, int(data[at]))
+        at += 1
+    for _ in range(int(data[1])):
         op = data[at]
         at += 1
         if op == "TOTAL":

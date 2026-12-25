@@ -52,8 +52,13 @@ static void show(long long r) {
 }
 
 int main(void) {
-    int q;
-    if (scanf("%d", &q) != 1) return 0;
+    int n, q;
+    if (scanf("%d %d", &n, &q) != 2) return 0;
+    for (int id = 1; id <= n; id++) { /* the wallets that are already open */
+        long long x;
+        if (scanf("%lld", &x) != 1) return 0;
+        wallet_open(id, x);
+    }
     while (q--) {
         char op[8];
         long long a, x;

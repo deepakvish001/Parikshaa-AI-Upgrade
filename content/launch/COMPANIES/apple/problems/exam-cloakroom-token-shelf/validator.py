@@ -32,7 +32,7 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-size, q = ints(2, 1, 25000)
+size, q = ints(2, 1, 60000)
 need(size <= 20000, "too many shelves")
 last = 0
 for _ in range(q):

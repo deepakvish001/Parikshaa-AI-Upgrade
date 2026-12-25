@@ -2,7 +2,7 @@ A wholesale shop keeps one rate board for all its clerks. Each **item** has a nu
 
 The changes that are not undone are **active**. The board shows, for each item, the result of its latest active change. Undoing a change brings the item back to what it showed just before that change.
 
-**Write the class `PriceBoard` and answer the commands one by one.**
+**Write the class `PriceBoard` and answer the commands one by one.** Every command must be fast, also when a very large number of changes are active.
 
 - `SET c i p`: clerk `c` sets the price of item `i` to `p`. Print `OK`.
 - `REMOVE c i`: clerk `c` removes item `i`. If the item shows no price now, print `NO_ITEM` and nothing changes. Else print `OK`.

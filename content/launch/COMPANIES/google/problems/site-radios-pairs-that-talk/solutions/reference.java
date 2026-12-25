@@ -14,15 +14,15 @@ public class Main {
 
     static long countPairs(int n, int d, int[] x, int[] r) {
         long[] keys = new long[n];
-        for (int i = 0; i < n; i++) keys[i] = (long) x[i] * 100000 + i;
+        for (int i = 0; i < n; i++) keys[i] = (long) x[i] * 1000000 + i;
         java.util.Arrays.sort(keys);
         int[] order = new int[n], pos = new int[n], tree = new int[n + 1];
         long[] ends = new long[n];
         int size = 0;
         for (int k = 0; k < n; k++) {
-            order[k] = (int) (keys[k] % 100000);
+            order[k] = (int) (keys[k] % 1000000);
             pos[k] = x[order[k]];
-            if (r[order[k]] >= d) ends[size++] = (long) (pos[k] + r[order[k]]) * 100000 + k;
+            if (r[order[k]] >= d) ends[size++] = (long) (pos[k] + r[order[k]]) * 1000000 + k;
         }
         java.util.Arrays.sort(ends, 0, size);
         long total = 0;
@@ -33,8 +33,8 @@ public class Main {
                 if (r[order[added]] >= d) change(tree, added + 1, 1);  // viz: on
                 added++;
             }
-            while (gone < size && ends[gone] / 100000 < here) {
-                change(tree, (int) (ends[gone] % 100000) + 1, -1);  // viz: off
+            while (gone < size && ends[gone] / 1000000 < here) {
+                change(tree, (int) (ends[gone] % 1000000) + 1, -1);  // viz: off
                 gone++;
             }
             int lo = 0, hi = n;

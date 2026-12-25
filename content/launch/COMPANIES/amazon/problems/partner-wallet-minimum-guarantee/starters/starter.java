@@ -54,8 +54,9 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         In in = new In();
-        int q = in.nextInt();
+        int n = in.nextInt(), q = in.nextInt();
         WalletBook book = new WalletBook();
+        for (int id = 1; id <= n; id++) book.open(id, in.nextLong()); // already open
         StringBuilder out = new StringBuilder();
         while (q-- > 0) {
             String op = in.next();

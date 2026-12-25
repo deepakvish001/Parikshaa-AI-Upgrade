@@ -4,9 +4,9 @@
 
 // wallet_open, wallet_pay, wallet_close and wallet_bal return the balance to print, or a negative code:
 // -1 UNKNOWN, -2 EXISTS, -3 LOW. wallet_open returns 0 when it works.
-static int where[100005]; /* group + 1, or 0 when the wallet is closed */
-static int up[200005], heap[200005], low[200005];
-static long long value[200005], size_of[200005];
+static int where[200005]; /* group + 1, or 0 when the wallet is closed */
+static int up[250005], heap[250005], low[250005];
+static long long value[250005], size_of[250005];
 static int groups = 0, heaped = 0;
 static long long extra = 0, money = 0, opened = 0;
 
@@ -120,8 +120,13 @@ static void show(long long r) {
 }
 
 int main(void) {
-    int q;
-    if (scanf("%d", &q) != 1) return 0;
+    int n, q;
+    if (scanf("%d %d", &n, &q) != 2) return 0;
+    for (int id = 1; id <= n; id++) { /* the wallets that are already open */
+        long long x;
+        if (scanf("%lld", &x) != 1) return 0;
+        wallet_open(id, x);
+    }
     while (q--) {
         char op[8];
         long long a, x;

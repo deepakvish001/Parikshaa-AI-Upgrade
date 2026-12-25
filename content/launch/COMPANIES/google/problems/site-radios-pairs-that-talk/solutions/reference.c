@@ -13,13 +13,13 @@ long long count_pairs(int n, int d, const int* x, const int* r) {
     int* order = malloc(sizeof(int) * n);
     int* pos = malloc(sizeof(int) * n);
     int* tree = calloc(n + 1, sizeof(int));
-    for (int i = 0; i < n; i++) keys[i] = (long long)x[i] * 100000 + i;
+    for (int i = 0; i < n; i++) keys[i] = (long long)x[i] * 1000000 + i;
     qsort(keys, n, sizeof(long long), by_value);
     int size = 0;
     for (int k = 0; k < n; k++) {
-        order[k] = (int)(keys[k] % 100000);
+        order[k] = (int)(keys[k] % 1000000);
         pos[k] = x[order[k]];
-        if (r[order[k]] >= d) ends[size++] = (long long)(pos[k] + r[order[k]]) * 100000 + k;
+        if (r[order[k]] >= d) ends[size++] = (long long)(pos[k] + r[order[k]]) * 1000000 + k;
     }
     qsort(ends, size, sizeof(long long), by_value);
     long long total = 0;
@@ -31,8 +31,8 @@ long long count_pairs(int n, int d, const int* x, const int* r) {
                 for (int k = added + 1; k <= n; k += k & -k) tree[k]++;
             added++;
         }
-        while (gone < size && ends[gone] / 100000 < here) {
-            for (int k = (int)(ends[gone] % 100000) + 1; k <= n; k += k & -k) tree[k]--;
+        while (gone < size && ends[gone] / 1000000 < here) {
+            for (int k = (int)(ends[gone] % 1000000) + 1; k <= n; k += k & -k) tree[k]--;
             gone++;
         }
         int lo = 0, hi = n;

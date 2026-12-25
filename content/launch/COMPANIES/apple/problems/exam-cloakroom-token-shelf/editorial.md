@@ -33,7 +33,7 @@ With 2 shelves, put token 4 and then token 9 at time 0, both for 6 seconds. A GE
 
 ### Brute force
 
-Keep a dictionary and look at every bag for each command. With 20000 shelves and 25000 commands this is hundreds of millions of steps.
+Keep a dictionary and look at every bag for each command. With 20000 shelves and up to 60000 commands this is hundreds of millions of steps. Scanning only at COUNT and at a PUT into a full room is still too slow when almost every PUT finds the room full.
 
 ### Optimal
 

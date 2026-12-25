@@ -4,7 +4,7 @@ A bag stored at time `t` for `d` seconds has **end time** `t + d`. It is there a
 
 - `PUT t token bag d`: store the bag number `bag` under `token` for `d` seconds.
   - If the token is there now, replace its bag and give it the new `d`. Print `OK`.
-  - Otherwise, if all `C` shelves are taken, first throw out the bag with the **earliest end time**. If several have that end time, throw out the one that was **used longest ago**. Store the new bag and print `OUT x`, where `x` is the token thrown out.
+  - Otherwise, if all `C` shelves are taken, first throw out the bag with the **earliest end time**. If several have that end time, throw out the one that was **used longest ago**. The time `t` can repeat: of two bags last used at the same time, the one whose command came earlier was used longer ago. Store the new bag and print `OUT x`, where `x` is the token thrown out.
   - Otherwise store the bag and print `OK`.
 - `GET t token`: if the token is there, print its bag number. This look also **restarts its time**: its end time becomes `t + d`, with its own `d`. If it is not there, print `NONE`.
 - `TAKE t token`: if the token is there, remove it and print its bag number. Otherwise print `NONE`.
