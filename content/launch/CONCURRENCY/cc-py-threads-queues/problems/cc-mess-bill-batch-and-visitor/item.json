@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-mess-bill-batch-and-visitor",
+  "version": 1,
+  "title": "The month-end mess bill",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "threading"
+    ],
+    "patterns": [
+      "reentrant-lock",
+      "atomicity"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic case of a locked method that calls another locked method.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Python",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is either `1 x`, a single charge, or `2 y k a1 ... ak`: a batch of `k` amounts, with a visitor's charge `y` arriving during it.",
+  "output_format": "Every balance written into the passbook, one on each line, in order. Then a last line with the final balance.",
+  "constraints": "- `1 ≤ q ≤ 100`\n- `1 ≤ k ≤ 20`\n- `-1000 ≤ x, y, a ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line in the passbook."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-lock.py"
+      },
+      "expect": "WA",
+      "why": "A plain Lock cannot be taken twice by one thread, so charge_all waits for itself for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-batch-without-lock.py"
+      },
+      "expect": "WA",
+      "why": "Only single charges are locked, so another charge slips in between two items of a batch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-different-locks.py"
+      },
+      "expect": "WA",
+      "why": "The batch holds its own lock, which the single charge never asks for."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 50\n2 30 3 10 20 5\n",
+          "expected": "50\n60\n80\n85\n115\n115\n",
+          "explanation": "First `50`. The batch writes `60`, `80` and `85`; the visitor's `30` comes after the whole batch and gives `115`."
+        },
+        {
+          "input": "2\n2 7 1 -20\n1 5\n",
+          "expected": "-20\n-13\n-8\n-8\n",
+          "explanation": "A refund of `20`, then the visitor's `7`, then a single charge of `5`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\n",
+          "note": "one single charge"
+        },
+        {
+          "input": "1\n2 1 1 1\n",
+          "note": "one batch of one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1000 2 1000 1000\n1 -1000\n",
+          "note": "largest amounts"
+        },
+        {
+          "input": "1\n2 -1 20 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "longest batch"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 100 2 1 2\n",
+          "note": "visitor must come after two items"
+        },
+        {
+          "input": "3\n1 4\n1 -4\n1 9\n",
+          "note": "only single charges"
+        },
+        {
+          "input": "2\n2 5 2 1 1\n2 7 3 2 2 2\n",
+          "note": "two batches in a row"
+        },
+        {
+          "input": "6\n2 9 2 1 2\n2 9 2 1 2\n2 9 2 1 2\n2 9 2 1 2\n2 9 2 1 2\n2 9 2 1 2\n",
+          "note": "more batches than one race"
+        },
+        {
+          "input": "2\n2 0 3 0 0 0\n1 0\n",
+          "note": "zero amounts"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 -3 2 1 2\n1 0\n",
+          "note": "the balance returns to zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          4,
+          "allbatch"
+        ],
+        [
+          5,
+          3,
+          2,
+          "allbatch"
+        ],
+        [
+          6,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          7,
+          4,
+          1,
+          "mix"
+        ],
+        [
+          8,
+          6,
+          3,
+          "zero"
+        ],
+        [
+          9,
+          7,
+          4,
+          "mix"
+        ],
+        [
+          10,
+          5,
+          6,
+          "allbatch"
+        ],
+        [
+          11,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          5,
+          "single"
+        ],
+        [
+          13,
+          9,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          2,
+          6,
+          "allbatch"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          20,
+          "big"
+        ],
+        [
+          22,
+          100,
+          20,
+          "allbatch"
+        ],
+        [
+          23,
+          90,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          20,
+          "allbatch"
+        ],
+        [
+          32,
+          100,
+          2,
+          "allbatch"
+        ],
+        [
+          33,
+          100,
+          1,
+          "single"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`charge` needs a lock, and `charge_all` must keep others out for the whole loop. Which lock protects what?",
+    "Both methods must use the same lock, and `charge_all` calls `charge` while already holding it.",
+    "A `threading.RLock` lets the thread that holds it take it again; a plain `Lock` does not."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total amounts)",
+      "space": "O(total amounts)",
+      "summary": "With no threads, apply each batch and then the visitor's charge, writing every balance into a list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total amounts)",
+      "space": "O(1)",
+      "summary": "One reentrant lock guards both methods, so the batch holds it and each inner charge takes it again."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When do you need `RLock` and not `Lock`?",
+    "back": "When a method that holds the lock calls another method that takes the same lock."
+  },
+  "related": [
+    "cc-mess-rotis-check-and-take",
+    "cc-mess-thali-counter-waiting"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mahine ke aakhir ka mess bill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek ya to `1 x` hai (ek akela charge), ya `2 y k a1 ... ak`: `k` amounts ka batch, jiske dauraan visitor ka charge `y` aata hai.",
+      "output_format": "Passbook mein likha har balance, ek line mein ek, order mein. Phir aakhri line mein final balance.",
+      "constraints": "- `1 ≤ q ≤ 100`\n- `1 ≤ k ≤ 20`\n- `-1000 ≤ x, y, a ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Passbook mein kam se kam ek line hamesha hoti hai."
+      },
+      "hints": [
+        "`charge` ko lock chahiye, aur `charge_all` ko poore loop tak doosron ko bahar rakhna hai. Kaunsa lock kya bachata hai?",
+        "Dono methods ko wahi ek lock use karna hai, aur `charge_all` use pakde hue `charge` call karta hai.",
+        "`threading.RLock` ko pakadne wala thread use dobara le sakta hai; saada `Lock` nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina threads ke pehle poora batch aur phir visitor ka charge lagao, har balance list mein likhte hue."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek reentrant lock dono methods ko bachata hai; batch use pakadta hai aur andar ka har charge use dobara le leta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle `50`. Batch `60`, `80` aur `85` likhta hai; visitor ke `30` poore batch ke baad aate hain aur `115` banta hai."
+            },
+            {
+              "explanation": "`20` ka refund, phir visitor ke `7`, phir `5` ka akela charge."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`Lock` ke bajaye `RLock` kab chahiye?",
+        "back": "Jab lock pakde hua method doosra method call kare jo wahi lock leta hai."
+      }
+    }
+  }
+}

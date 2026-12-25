@@ -1,0 +1,494 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-stadium-gate-one-time-opening",
+  "version": 1,
+  "title": "The gate at the cricket ground",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "threading"
+    ],
+    "patterns": [
+      "event",
+      "signalling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of threads waiting on an event flag.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Python",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `g` and `q`. Then `q` lines follow, each with a letter and a gate number: `a` a fan arrives, `o` open, `c` close, `l` let the waiting fans in.",
+  "output_format": "After every line, two numbers: how many fans walked in at this gate during this step, and how many are still waiting at it.",
+  "constraints": "- `1 ≤ g ≤ 5`\n- `1 ≤ q ≤ 600`\n- `1 ≤ gate ≤ g`",
+  "constraints_structured": [
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 600
+    },
+    {
+      "name": "gate",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gate-stays-open.py"
+      },
+      "expect": "WA",
+      "why": "The one-time entry sets the event and never clears it, so later fans walk in too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-the-flag-again.py"
+      },
+      "expect": "WA",
+      "why": "A woken fan looks at the flag again and goes back to waiting when it was cleared at once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shuts-an-open-gate.py"
+      },
+      "expect": "WA",
+      "why": "The one-time entry clears the event even when the gate was open, so the gate gets shut."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 4\na 1\na 1\no 1\na 1\n",
+          "expected": "0 1\n0 2\n2 0\n1 0\n",
+          "explanation": "Two fans wait at the shut gate. Opening lets both in, and the third walks straight in."
+        },
+        {
+          "input": "1 4\na 1\nl 1\na 1\nl 1\n",
+          "expected": "0 1\n1 0\n0 1\n1 0\n",
+          "explanation": "Each `l` takes only the fan waiting at that moment; the next fan finds the gate shut again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na 1\n",
+          "note": "one fan, shut gate"
+        },
+        {
+          "input": "1 1\no 1\n",
+          "note": "open with nobody waiting"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\na 5\na 5\no 5\n",
+          "note": "the last gate"
+        },
+        {
+          "input": "1 3\nl 1\na 1\na 1\n",
+          "note": "one-time entry with nobody waiting, then a fan"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\no 1\nl 1\na 1\na 1\n",
+          "note": "one-time entry on an open gate"
+        },
+        {
+          "input": "1 5\no 1\nc 1\na 1\nl 1\na 1\n",
+          "note": "open then close again"
+        },
+        {
+          "input": "1 4\na 1\nc 1\na 1\no 1\n",
+          "note": "close a shut gate with fans waiting"
+        },
+        {
+          "input": "2 6\na 1\na 2\no 1\na 2\nl 2\na 1\n",
+          "note": "two gates do not touch each other"
+        },
+        {
+          "input": "1 6\na 1\na 1\na 1\nl 1\na 1\no 1\n",
+          "note": "one-time entry for a group, then open"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\nc 1\nc 2\nc 3\nl 1\n",
+          "note": "every step prints the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          8,
+          "onetime"
+        ],
+        [
+          3,
+          2,
+          8,
+          "flip"
+        ],
+        [
+          4,
+          1,
+          10,
+          "crowd"
+        ],
+        [
+          5,
+          2,
+          10,
+          "shut"
+        ],
+        [
+          6,
+          1,
+          9,
+          "open"
+        ],
+        [
+          7,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          8,
+          1,
+          12,
+          "onetime"
+        ],
+        [
+          9,
+          2,
+          12,
+          "flip"
+        ],
+        [
+          10,
+          1,
+          7,
+          "mix"
+        ],
+        [
+          11,
+          2,
+          9,
+          "onetime"
+        ],
+        [
+          12,
+          3,
+          10,
+          "flip"
+        ],
+        [
+          13,
+          1,
+          11,
+          "open"
+        ],
+        [
+          14,
+          2,
+          11,
+          "mix"
+        ],
+        [
+          15,
+          1,
+          12,
+          "shut"
+        ],
+        [
+          16,
+          2,
+          12,
+          "onetime"
+        ],
+        [
+          17,
+          1,
+          12,
+          "flip"
+        ],
+        [
+          18,
+          3,
+          12,
+          "open"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5,
+          600,
+          "mix"
+        ],
+        [
+          22,
+          5,
+          600,
+          "crowd"
+        ],
+        [
+          23,
+          3,
+          600,
+          "onetime"
+        ],
+        [
+          24,
+          5,
+          600,
+          "flip"
+        ],
+        [
+          25,
+          1,
+          600,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          600,
+          "shut"
+        ],
+        [
+          32,
+          1,
+          600,
+          "onetime"
+        ],
+        [
+          33,
+          2,
+          600,
+          "open"
+        ],
+        [
+          34,
+          1,
+          600,
+          "flip"
+        ],
+        [
+          35,
+          1,
+          600,
+          "crowd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An `Event` is a flag that threads can wait for. It stays up until someone takes it down.",
+    "`set()` wakes everyone who is already waiting, even if `clear()` is called right after it.",
+    "For the one-time entry, call `set()` and then `clear()`, but only when the flag is down; in `pass_gate` call `wait()` once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(g)",
+      "summary": "Without threads, keep for each gate an open flag and a count of waiting fans, and update the two numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(g + q)",
+      "summary": "One event per gate: `wait` in `pass_gate`, `set` to open, `clear` to shut, and `set` then `clear` to release only the present crowd."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens to threads waiting on an `Event` when you call `set()` and then `clear()` at once?",
+    "back": "They all wake up, because `set()` notifies the threads already waiting; threads that call `wait()` later block again."
+  },
+  "related": [
+    "cc-coach-inspection-report-in-order",
+    "cc-team-huddle-own-barrier"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cricket ground ka gate",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `g` aur `q` hain. Phir `q` lines, har ek mein ek letter aur gate number: `a` ek fan aata hai, `o` open, `c` close, `l` waiting fans ko andar lo.",
+      "output_format": "Har line ke baad do numbers: is step mein is gate se kitne fans andar gaye, aur kitne abhi wait kar rahe hain.",
+      "constraints": "- `1 ≤ g ≤ 5`\n- `1 ≤ q ≤ 600`\n- `1 ≤ gate ≤ g`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai."
+      },
+      "hints": [
+        "`Event` ek flag hai jiska threads wait kar sakte hain. Jab tak koi utaare nahi, wo upar rehta hai.",
+        "`set()` un sabko jagata hai jo pehle se wait kar rahe hain, chahe uske turant baad `clear()` ho.",
+        "Ek baar wali entry ke liye `set()` phir `clear()` karo, par sirf jab flag neeche ho; `pass_gate` mein `wait()` ek hi baar call karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Threads ke bina har gate ke liye ek open flag aur waiting fans ki ginti rakho, aur dono numbers update karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har gate par ek event: `pass_gate` mein `wait`, kholne ke liye `set`, band karne ke liye `clear`, aur sirf maujood bheed ke liye `set` phir `clear`."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do fans band gate par wait karte hain. Kholte hi dono andar, aur teesra seedha andar."
+            },
+            {
+              "explanation": "Har `l` sirf us waqt ke waiting fan ko leta hai; agla fan gate phir band paata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`Event` par wait kar rahe threads ka kya hota hai jab `set()` ke turant baad `clear()` ho?",
+        "back": "Sab jaag jaate hain, kyunki `set()` pehle se waiting threads ko notify karta hai; baad mein `wait()` karne wale phir block hote hain."
+      }
+    }
+  }
+}

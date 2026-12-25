@@ -1,0 +1,576 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-team-huddle-own-barrier",
+  "version": 1,
+  "title": "The team huddle",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "threading"
+    ],
+    "patterns": [
+      "barrier",
+      "condition-variable",
+      "generation-counter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic reusable barrier, built by hand with abort and reset.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Python",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `h` and `q`. The second holds `h` sizes. Then `q` lines follow: `a i m` means `m` players arrive together at huddle `i`, `b i` aborts it, `r i` resets it. Players are numbered 1, 2, … in order of arrival.",
+  "output_format": "After every line: the number of `on_full` calls in this step, the number of players still waiting at that huddle, and then `player:place` for every player whose `arrive` returned in this step, by player number.",
+  "constraints": "- `1 ≤ h ≤ 3`\n- `1 ≤ size ≤ 8`\n- `1 ≤ q ≤ 150`\n- `1 ≤ i ≤ h`\n- `1 ≤ m ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-for-zero.py"
+      },
+      "expect": "WA",
+      "why": "A sleeper waits for the count to be zero, but new arrivals have raised it again before it wakes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-broken-flag.py"
+      },
+      "expect": "WA",
+      "why": "After waking it reads the broken flag, which reset has already cleared, so it reports a normal place."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reset-keeps-sleepers.py"
+      },
+      "expect": "WA",
+      "why": "Reset only clears the broken flag, so the players of the half-filled round are never released."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-abort-not-sticky.py"
+      },
+      "expect": "WA",
+      "why": "Abort releases the sleepers but does not remember that the huddle is broken."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 3\n3\na 1 2\na 1 1\na 1 1\n",
+          "expected": "0 2\n1 0 1:0 2:1 3:2\n0 1\n",
+          "explanation": "Two players wait. The third fills the round, `on_full` runs and all three leave with places 0, 1, 2. The fourth starts a new round."
+        },
+        {
+          "input": "1 4\n2\na 1 1\nb 1\na 1 1\nr 1\n",
+          "expected": "0 1\n0 0 1:-1\n0 0 2:-1\n0 0\n",
+          "explanation": "Abort sends the waiting player away, and the next one is turned back at once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\na 1 1\n",
+          "note": "size one never waits"
+        },
+        {
+          "input": "1 2\n2\nb 1\na 1 2\n",
+          "note": "abort an empty huddle"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n8\na 1 8\na 1 8\n",
+          "note": "the biggest size, filled in one go"
+        },
+        {
+          "input": "3 4\n2 2 2\na 1 1\na 3 1\na 2 2\na 1 1\n",
+          "note": "three huddles"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n3\na 1 7\na 1 2\n",
+          "note": "more players than one round at once"
+        },
+        {
+          "input": "1 3\n3\na 1 2\nr 1\na 1 3\n",
+          "note": "reset with players waiting"
+        },
+        {
+          "input": "1 5\n2\na 1 1\nb 1\na 1 2\nr 1\na 1 2\n",
+          "note": "abort, reset, play again"
+        },
+        {
+          "input": "1 2\n2\na 1 3\na 1 1\n",
+          "note": "next round starts before the first wakes"
+        },
+        {
+          "input": "1 3\n2\na 1 3\nb 1\na 1 1\n",
+          "note": "abort just after a full round"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n2 3\nr 1\nr 2\nr 1\nr 2\n",
+          "note": "only resets"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          8,
+          "burst"
+        ],
+        [
+          3,
+          1,
+          8,
+          "resets"
+        ],
+        [
+          4,
+          1,
+          10,
+          "aborts"
+        ],
+        [
+          5,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          1,
+          10,
+          "calm"
+        ],
+        [
+          7,
+          2,
+          12,
+          "burst"
+        ],
+        [
+          8,
+          1,
+          12,
+          "single"
+        ],
+        [
+          9,
+          2,
+          12,
+          "resets"
+        ],
+        [
+          10,
+          3,
+          12,
+          "aborts"
+        ],
+        [
+          11,
+          1,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          9,
+          "burst"
+        ],
+        [
+          13,
+          1,
+          11,
+          "one"
+        ],
+        [
+          14,
+          2,
+          11,
+          "big"
+        ],
+        [
+          15,
+          1,
+          12,
+          "resets"
+        ],
+        [
+          16,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          17,
+          1,
+          9,
+          "burst"
+        ],
+        [
+          18,
+          2,
+          10,
+          "aborts"
+        ],
+        [
+          19,
+          1,
+          12,
+          "mix"
+        ],
+        [
+          20,
+          3,
+          12,
+          "calm"
+        ],
+        [
+          21,
+          2,
+          8,
+          "single"
+        ],
+        [
+          22,
+          1,
+          12,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          3,
+          150,
+          "mix"
+        ],
+        [
+          42,
+          3,
+          150,
+          "calm"
+        ],
+        [
+          43,
+          1,
+          150,
+          "burst"
+        ],
+        [
+          44,
+          3,
+          150,
+          "burst"
+        ],
+        [
+          45,
+          3,
+          150,
+          "big"
+        ],
+        [
+          46,
+          2,
+          150,
+          "single"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          1,
+          150,
+          "burst"
+        ],
+        [
+          52,
+          3,
+          150,
+          "resets"
+        ],
+        [
+          53,
+          3,
+          150,
+          "aborts"
+        ],
+        [
+          54,
+          1,
+          150,
+          "resets"
+        ],
+        [
+          55,
+          1,
+          150,
+          "aborts"
+        ],
+        [
+          56,
+          2,
+          150,
+          "burst"
+        ],
+        [
+          57,
+          3,
+          150,
+          "one"
+        ],
+        [
+          58,
+          1,
+          150,
+          "mix"
+        ],
+        [
+          59,
+          2,
+          150,
+          "resets"
+        ],
+        [
+          60,
+          2,
+          150,
+          "aborts"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Count the arrivals under the condition; the last one wakes the others and starts the count again.",
+    "A sleeper cannot trust the count when it wakes: new players may already be counted. It must know which round was its own.",
+    "Keep one small object per round with `done` and `ok`; a sleeper waits on its own object, and every way of ending a round replaces it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * size)",
+      "space": "O(h * size)",
+      "summary": "Without threads, keep the waiting players of each huddle in a list and empty the list when it is full, aborted or reset."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * size)",
+      "space": "O(h * size)",
+      "summary": "Every round is its own object; a sleeper waits until its round is done, so later rounds, aborts and resets cannot confuse it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a reusable barrier, why must a sleeper not wait for the arrival count to reach a value?",
+    "back": "By the time it wakes, new arrivals may have changed the count; it must wait for its own round (a generation) to be marked done."
+  },
+  "related": [
+    "cc-platforms-for-long-trains",
+    "cc-stadium-gate-one-time-opening"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Team ka huddle",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `h` aur `q` hain. Doosri mein `h` sizes. Phir `q` lines: `a i m` matlab `m` players ek saath huddle `i` par aate hain, `b i` abort, `r i` reset. Players ko aane ke order mein 1, 2, … number milta hai.",
+      "output_format": "Har line ke baad: is step mein `on_full` kitni baar call hua, us huddle par kitne players abhi wait kar rahe hain, aur phir is step mein jinka `arrive` return hua unke liye `player:place`, player number ke order mein.",
+      "constraints": "- `1 ≤ h ≤ 3`\n- `1 ≤ size ≤ 8`\n- `1 ≤ q ≤ 150`\n- `1 ≤ i ≤ h`\n- `1 ≤ m ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai."
+      },
+      "hints": [
+        "Arrivals ko condition ke andar gino; aakhri wala baakiyon ko jagata hai aur ginti dobara shuru karta hai.",
+        "Jaagne par sone wala ginti par bharosa nahi kar sakta: naye players gine ja chuke ho sakte hain. Use pata hona chahiye ki uska round kaunsa tha.",
+        "Har round ka ek chhota object rakho jisme `done` aur `ok` ho; sone wala apne object ka wait kare, aur round khatam hone ka har raasta naya object banaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Threads ke bina har huddle ke waiting players ek list mein rakho aur full, abort ya reset par list khaali karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har round apna object hai; sone wala apne round ke khatam hone ka wait karta hai, isliye baad ke rounds, abort aur reset use confuse nahi karte."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do players wait karte hain. Teesra round bharta hai, `on_full` chalta hai aur teeno jagah 0, 1, 2 ke saath nikalte hain. Chautha naya round shuru karta hai."
+            },
+            {
+              "explanation": "Abort waiting player ko bhej deta hai, aur agla turant lauta diya jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Reusable barrier mein sone wala arrival count ki kisi value ka wait kyun na kare?",
+        "back": "Jaagne tak naye arrivals count badal chuke ho sakte hain; use apne round (generation) ke done hone ka wait karna chahiye."
+      }
+    }
+  }
+}
