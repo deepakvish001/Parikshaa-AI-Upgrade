@@ -1,0 +1,192 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-bedside-pending-tests",
+  "version": 1,
+  "title": "ICU round sheet: who is still waiting for a result?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "joins",
+      "filtering"
+    ],
+    "patterns": [
+      "on-vs-where"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "originality": "Written for Parikshaa: our own hospital story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 104
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Before the morning round, the ICU nurse wants a sheet of the patients who are in the ICU **now**, with the lab tests still waiting for a result.\n\n**Tables**\n\n`inpatients`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `patient_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Names can repeat |\n| `ward` | TEXT, not null | `'ICU'`, `'General'`, ... |\n| `bed_no` | INTEGER, not null | No two patients who are now in the same ward share a bed number |\n| `discharged_on` | TEXT | ISO date; **NULL while the patient is still admitted** |\n\n`lab_tests`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `test_id` | INTEGER, primary key | Not in ordering order |\n| `patient_id` | INTEGER, not null | The patient |\n| `test_name` | TEXT, not null | |\n| `ordered_on` | TEXT, not null | ISO date |\n| `result_on` | TEXT | ISO date; **NULL while the result is pending** |\n\n**Task:** take patients with `ward = 'ICU'` who are still admitted. Return `bed_no`, `name` and `pending_test`, one row per pending test of each such patient. A patient with no pending test (no tests at all, or all results in) gets exactly one row with `pending_test` = `'none'`. Sort by `bed_no`, then the test's `ordered_on`, then `test_id`, all ascending. With no such patient, return no rows.",
+  "schema_sql": "CREATE TABLE inpatients (\n  patient_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  ward TEXT NOT NULL,\n  bed_no INTEGER NOT NULL,\n  discharged_on TEXT\n);\nCREATE TABLE lab_tests (\n  test_id INTEGER PRIMARY KEY,\n  patient_id INTEGER NOT NULL REFERENCES inpatients(patient_id),\n  test_name TEXT NOT NULL,\n  ordered_on TEXT NOT NULL,\n  result_on TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO inpatients VALUES (1, 'Ravi', 'ICU', 3, NULL), (2, 'Sana', 'ICU', 1, NULL), (3, 'Tarun', 'ICU', 2, NULL), (4, 'Uma', 'General', 1, NULL);\nINSERT INTO lab_tests VALUES (1, 1, 'CBC', '2026-12-22', NULL), (2, 1, 'ECG', '2026-12-23', NULL), (3, 1, 'Sugar', '2026-12-21', '2026-12-22'), (4, 3, 'Urine', '2026-12-24', NULL), (5, 4, 'X-ray', '2026-12-24', NULL);",
+      "expected": "1\tSana\tnone\n2\tTarun\tUrine\n3\tRavi\tCBC\n3\tRavi\tECG\n",
+      "explanation": "Sana in bed 1 has no tests, so she shows `none`. Ravi's Sugar result is in, so only CBC and ECG are listed. Uma is in the General ward and is left out."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO inpatients VALUES (10, 'Meena', 'ICU', 6, NULL), (11, 'Nitin', 'ICU', 2, NULL);\nINSERT INTO lab_tests VALUES (7, 10, 'Sodium', '2026-12-24', NULL), (8, 11, 'CBC', '2026-12-23', NULL);",
+      "expected": "2\tNitin\tCBC\n6\tMeena\tSodium\n",
+      "explanation": "Each patient has one pending test. Bed 2 comes before bed 6."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "all-results-in",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO inpatients VALUES (1, 'Vikas', 'ICU', 4, NULL), (2, 'Wahida', 'ICU', 5, NULL);\nINSERT INTO lab_tests VALUES (1, 1, 'CBC', '2026-12-20', '2026-12-21'), (2, 1, 'ECG', '2026-12-20', '2026-12-20'), (3, 2, 'CBC', '2026-12-22', NULL), (4, 2, 'ECG', '2026-12-21', '2026-12-23');"
+    },
+    {
+      "id": "same-day-orders",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO inpatients VALUES (1, 'Yash', 'ICU', 7, NULL), (2, 'Zoya', 'ICU', 2, NULL);\nINSERT INTO lab_tests VALUES (30, 1, 'Sodium', '2026-12-24', NULL), (12, 1, 'CBC', '2026-12-24', NULL), (21, 1, 'ECG', '2026-12-22', NULL), (5, 1, 'Sugar', '2026-12-25', NULL), (9, 2, 'CBC', '2026-12-23', NULL);"
+    },
+    {
+      "id": "repeat-names-and-tests",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO inpatients VALUES (1, 'Ravi', 'ICU', 1, NULL), (2, 'Ravi', 'ICU', 2, NULL);\nINSERT INTO lab_tests VALUES (1, 1, 'CBC', '2026-12-23', NULL), (2, 1, 'CBC', '2026-12-23', NULL), (3, 2, 'CBC', '2026-12-23', NULL);"
+    },
+    {
+      "id": "one-patient",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO inpatients VALUES (8, 'Anil', 'ICU', 9, NULL);\nINSERT INTO lab_tests VALUES (1, 8, 'ECG', '2026-12-24', '2026-12-24');"
+    },
+    {
+      "id": "discharged-and-moved",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO inpatients VALUES (1, 'Bela', 'ICU', 1, '2026-12-20'), (2, 'Charu', 'ICU', 1, NULL), (3, 'Deep', 'General', 2, NULL), (4, 'Esha', 'ICU', 3, '2026-12-25'), (5, 'Firoz', 'ICU', 4, NULL);\nINSERT INTO lab_tests VALUES (1, 1, 'CBC', '2026-12-19', NULL), (2, 3, 'ECG', '2026-12-24', NULL), (3, 4, 'CBC', '2026-12-24', NULL), (4, 5, 'Sugar', '2026-12-24', '2026-12-24');"
+    },
+    {
+      "id": "big-icu",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 150 500"
+      }
+    },
+    {
+      "id": "bigger-icu",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 400 1500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-cte.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-pending-in-where.sql"
+      },
+      "why": "The pending test is in WHERE. A patient whose tests all have results has rows, none pass, and the patient disappears instead of showing none."
+    },
+    {
+      "src": {
+        "$file": "wrong-discharge-in-on.sql"
+      },
+      "why": "A test on the left table placed in ON removes no patient. Discharged ICU patients stay on the sheet as none."
+    },
+    {
+      "src": {
+        "$file": "wrong-order-by-id.sql"
+      },
+      "why": "Test ids are not in ordering order, so sorting by test_id alone puts a later test first."
+    }
+  ],
+  "starter": "-- bed_no, name, pending_test for patients now in the ICU.\n-- Sorted by bed_no, then ordered_on, then test_id.\nSELECT bed_no, name, 'none' AS pending_test\nFROM inpatients\nORDER BY bed_no;",
+  "hints": [
+    "There are two kinds of condition: one says which patients belong on the sheet, the other says which tests to attach to them.",
+    "A condition about the patient goes in `WHERE`. A condition about the optional test goes in `ON`.",
+    "LEFT JOIN `lab_tests` with `result_on IS NULL` in `ON`, filter `ward` and `discharged_on` in `WHERE`, then `COALESCE(test_name, 'none')`."
+  ],
+  "approaches": [
+    {
+      "name": "ON for tests, WHERE for patients",
+      "summary": "Filter patients in WHERE and keep the pending test inside ON, so a patient with nothing pending survives."
+    },
+    {
+      "name": "Filter both sides first",
+      "summary": "Make one CTE of current ICU patients and one of pending tests, then LEFT JOIN them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "ICU round sheet: kiska result abhi baaki hai?",
+      "stem": "Subah ke round se pehle ICU nurse ko un patients ki sheet chahiye jo **abhi** ICU mein hain, unke un lab tests ke saath jinka result abhi aana baaki hai.\n\n**Tables**\n\n`inpatients`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `patient_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Naam repeat ho sakte hain |\n| `ward` | TEXT, not null | `'ICU'`, `'General'`, ... |\n| `bed_no` | INTEGER, not null | Ek hi ward ke abhi admitted do patients ka bed number same nahi hota |\n| `discharged_on` | TEXT | ISO date; **NULL jab tak patient admitted hai** |\n\n`lab_tests`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `test_id` | INTEGER, primary key | Order karne ke kram mein nahi hai |\n| `patient_id` | INTEGER, not null | Patient |\n| `test_name` | TEXT, not null | |\n| `ordered_on` | TEXT, not null | ISO date |\n| `result_on` | TEXT | ISO date; **NULL jab tak result pending hai** |\n\n**Kaam:** wo patients lo jinka `ward = 'ICU'` hai aur jo abhi admitted hain. `bed_no`, `name` aur `pending_test` return karo, aise har patient ke har pending test ki ek row. Jis patient ka koi pending test nahi (koi test hi nahi, ya saare results aa gaye), uski theek ek row aaye jisme `pending_test` = `'none'` ho. Pehle `bed_no`, phir test ki `ordered_on`, phir `test_id` ke hisaab se ascending sort karo. Agar aisa koi patient nahi to koi row mat do.",
+      "hints": [
+        "Do tarah ki conditions hain: ek batati hai ki sheet par kaunse patients aayenge, doosri ki unke saath kaunse tests jodne hain.",
+        "Patient wali condition `WHERE` mein jaati hai. Optional test wali condition `ON` mein jaati hai.",
+        "`lab_tests` ko `ON` mein `result_on IS NULL` ke saath LEFT JOIN karo, `ward` aur `discharged_on` ko `WHERE` mein filter karo, phir `COALESCE(test_name, 'none')`."
+      ],
+      "approaches": [
+        {
+          "name": "ON for tests, WHERE for patients",
+          "summary": "Patients ko WHERE mein filter karo aur pending test ON mein rakho, taaki kuch pending na ho to bhi patient bache."
+        },
+        {
+          "name": "Filter both sides first",
+          "summary": "Ek CTE mein abhi ke ICU patients, doosre mein pending tests banao, phir LEFT JOIN karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

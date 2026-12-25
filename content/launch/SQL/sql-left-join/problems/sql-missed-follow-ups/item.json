@@ -1,0 +1,193 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-missed-follow-ups",
+  "version": 1,
+  "title": "Who missed the 14 day follow-up?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "joins",
+      "dates"
+    ],
+    "patterns": [
+      "anti-join",
+      "range-join"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "originality": "Written for Parikshaa: our own hospital story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 105
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Every patient who leaves the hospital is asked to come back for a follow-up within 14 days. The care desk wants to phone those who did not.\n\n**Tables**\n\n`discharges`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `discharge_id` | INTEGER, primary key | One row per stay that ended |\n| `patient_name` | TEXT, not null | Names can repeat |\n| `discharged_on` | TEXT, not null | ISO date |\n\n`follow_ups`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `visit_id` | INTEGER, primary key | |\n| `discharge_id` | INTEGER, not null | The stay this visit follows |\n| `visit_date` | TEXT, not null | ISO date |\n| `attended` | INTEGER | 1 came, 0 did not come, **NULL not marked yet** |\n\n**Task:** a discharge is **done** if it has at least one visit with `attended = 1` whose `visit_date` is after `discharged_on` (not the same day) and no later than 14 days after it (day 14 counts). Return every discharge that is **not** done: `discharge_id`, `patient_name` and `due_by` (`discharged_on` plus 14 days, ISO date). A NULL `attended` does not count as attended. Sort by `due_by`, then `discharge_id`, both ascending. With nothing to report, return no rows.",
+  "schema_sql": "CREATE TABLE discharges (\n  discharge_id INTEGER PRIMARY KEY,\n  patient_name TEXT NOT NULL,\n  discharged_on TEXT NOT NULL\n);\nCREATE TABLE follow_ups (\n  visit_id INTEGER PRIMARY KEY,\n  discharge_id INTEGER NOT NULL REFERENCES discharges(discharge_id),\n  visit_date TEXT NOT NULL,\n  attended INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO discharges VALUES (1, 'Gopal', '2026-11-02'), (2, 'Hina', '2026-11-03'), (3, 'Imran', '2026-11-05'), (4, 'Juhi', '2026-11-01');\nINSERT INTO follow_ups VALUES (1, 1, '2026-11-09', 1), (2, 3, '2026-11-30', 1), (3, 4, '2026-11-21', 0);",
+      "expected": "4\tJuhi\t2026-11-15\n2\tHina\t2026-11-17\n3\tImran\t2026-11-19\n",
+      "explanation": "Gopal came on day 7, so he is done. Hina never booked a visit, Imran came only on day 25, and Juhi did not turn up. They are listed by due date."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO discharges VALUES (21, 'Karan', '2026-07-10'), (22, 'Lata', '2026-07-04');\nINSERT INTO follow_ups VALUES (5, 21, '2026-07-17', 1);",
+      "expected": "22\tLata\t2026-07-18\n",
+      "explanation": "Karan came on day 7 and is done. Lata has no visit, and her due date is 14 days after 4 July, which is 2026-07-18."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unmarked",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO discharges VALUES (1, 'Karan', '2026-12-01'), (2, 'Lata', '2026-12-01');\nINSERT INTO follow_ups VALUES (1, 1, '2026-12-05', NULL), (2, 2, '2026-12-05', NULL), (3, 2, '2026-12-08', 1);"
+    },
+    {
+      "id": "same-due-date",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO discharges VALUES (9, 'Manav', '2026-10-10'), (3, 'Nisha', '2026-10-10'), (5, 'Gopal', '2026-10-10'), (1, 'Hina', '2026-10-12');\nINSERT INTO follow_ups VALUES (1, 5, '2026-10-11', 1);"
+    },
+    {
+      "id": "two-visits",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO discharges VALUES (1, 'Imran', '2026-09-01'), (2, 'Imran', '2026-09-01'), (3, 'Juhi', '2026-09-02');\nINSERT INTO follow_ups VALUES (1, 1, '2026-09-05', 1), (2, 1, '2026-09-25', 1), (3, 1, '2026-09-05', 1), (4, 2, '2026-09-20', 0), (5, 2, '2026-09-30', 1), (6, 3, '2026-09-03', 0), (7, 3, '2026-09-04', 1);"
+    },
+    {
+      "id": "single-discharge",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO discharges VALUES (4, 'Karan', '2026-08-15');"
+    },
+    {
+      "id": "leap-year-and-limits",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO discharges VALUES (1, 'Lata', '2028-02-15'), (2, 'Manav', '2028-02-16'), (3, 'Nisha', '2027-02-15'), (4, 'Gopal', '2026-12-20'), (5, 'Hina', '2026-12-31'), (6, 'Imran', '2026-06-30');\nINSERT INTO follow_ups VALUES (1, 1, '2028-02-29', 1), (2, 2, '2028-03-02', 1), (3, 3, '2027-03-01', 1), (4, 4, '2027-01-03', 1), (5, 5, '2026-12-31', 1), (6, 6, '2026-06-28', 1);"
+    },
+    {
+      "id": "big-ward",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 200 300"
+      }
+    },
+    {
+      "id": "bigger-ward",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 700 1200"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-not-exists.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-ignores-attended.sql"
+      },
+      "why": "A booked visit that the patient missed, or that is not marked, is treated as a follow-up."
+    },
+    {
+      "src": {
+        "$file": "wrong-filter-after-join.sql"
+      },
+      "why": "It keeps a discharge when any one visit is bad, although another visit of the same discharge was good. An anti join must test all visits."
+    },
+    {
+      "src": {
+        "$file": "wrong-same-day-counts.sql"
+      },
+      "why": "A visit on the discharge day is counted as a follow-up."
+    }
+  ],
+  "starter": "-- discharge_id, patient_name, due_by for every discharge without a follow-up.\n-- Sorted by due_by, then discharge_id.\nSELECT discharge_id, patient_name, discharged_on AS due_by\nFROM discharges\nORDER BY discharged_on;",
+  "hints": [
+    "You want the discharges with no matching visit. First decide what exactly makes a visit a match.",
+    "Put every part of a good visit inside `ON` of a LEFT JOIN, then keep the rows where the join found nothing.",
+    "`ON` has the discharge id, `attended = 1`, `visit_date > discharged_on` and `visit_date <= date(discharged_on, '+14 days')`. Then `WHERE f.visit_id IS NULL`."
+  ],
+  "approaches": [
+    {
+      "name": "LEFT JOIN anti join",
+      "summary": "Join only the visits that would count and keep the discharges with a NULL visit id."
+    },
+    {
+      "name": "NOT EXISTS",
+      "summary": "Ask for each discharge whether no good visit exists."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "14 din wala follow-up kisne miss kiya?",
+      "stem": "Hospital se jaane wale har patient ko 14 din ke andar follow-up ke liye wapas aane ko kaha jaata hai. Care desk un logon ko phone karna chahta hai jo nahi aaye.\n\n**Tables**\n\n`discharges`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `discharge_id` | INTEGER, primary key | Khatam hue har stay ki ek row |\n| `patient_name` | TEXT, not null | Naam repeat ho sakte hain |\n| `discharged_on` | TEXT, not null | ISO date |\n\n`follow_ups`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `visit_id` | INTEGER, primary key | |\n| `discharge_id` | INTEGER, not null | Kis stay ke baad ki visit hai |\n| `visit_date` | TEXT, not null | ISO date |\n| `attended` | INTEGER | 1 aaya, 0 nahi aaya, **NULL abhi mark nahi hua** |\n\n**Kaam:** discharge **done** hai agar uski kam se kam ek visit ho jisme `attended = 1` ho, aur `visit_date` `discharged_on` ke baad ho (usi din nahi) aur usse 14 din se zyada baad na ho (din 14 ginta hai). Har wo discharge return karo jo **done nahi** hai: `discharge_id`, `patient_name` aur `due_by` (`discharged_on` mein 14 din jodo, ISO date). NULL `attended` ko attended nahi maante. Pehle `due_by`, phir `discharge_id`, dono ascending sort karo. Kuch report karne ko na ho to koi row mat do.",
+      "hints": [
+        "Tumhe wo discharges chahiye jinki koi matching visit nahi. Pehle tay karo ki visit match kab maani jaayegi.",
+        "Achhi visit ki har shart LEFT JOIN ke `ON` mein rakho, phir wo rows rakho jahan join ko kuch nahi mila.",
+        "`ON` mein discharge id, `attended = 1`, `visit_date > discharged_on` aur `visit_date <= date(discharged_on, '+14 days')` rakho. Phir `WHERE f.visit_id IS NULL`."
+      ],
+      "approaches": [
+        {
+          "name": "LEFT JOIN anti join",
+          "summary": "Sirf ginne layak visits join karo aur NULL visit id wale discharges rakho."
+        },
+        {
+          "name": "NOT EXISTS",
+          "summary": "Har discharge ke liye pucho ki koi achhi visit hai hi nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
