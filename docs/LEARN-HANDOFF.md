@@ -204,7 +204,11 @@ aur TUF se behtar features. Pehle text-only launch; video phase 2 me DRM ke saat
 
 ## 5. Abhi chal raha / agla kadam
 
-- **25 Dec 08:05 UTC (session 15): ABHI YAHAN, SABSE NAYA. Hafte ki limit 07:36 par 93% thi, kabhi bhi kat sakta hai; reset 29 Dec 01:00 UTC.** 30 sessions ek saath chal rahe. Naya session yahin se uthaye:
+- **25 Dec 09:00 UTC (session 15): ABHI YAHAN, SABSE NAYA.** Likhna lagbhag khatam: patterns 224, classics 74, aptitude + core CS 1,320, code quiz 300, subject tracks 580, sab [#176](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/176) me (`137f8a982`, `claude/cp-join`). Baaki:
+  1. #176 CI hara → merge → deploy (S0–S8 import 51722711053 ke baad) → imports: `S9 S10 S11`; `S12 S13 SQL`; `C CPP JAVA PYTHON JAVASCRIPT MATHS`; `NUMPY PANDAS CONCURRENCY SHELL CLASSICS COMPANIES`; `S3 S4 S5 S6 S7 S8`; `APTITUDE CORECS CODEQUIZ`; aakhir me `PLANS` → Staging acceptance.
+  2. Wipro ke 6 mock (`claude/quiz-1`) aur Samsung/Capgemini/TCS/Infosys + Uber/PhonePe/Cognizant/Accenture ki sudhaar (`claude/quiz-5`): jodo, `node scripts/company-mocks.mjs`, chhota PR.
+  3. Staging par dekho: Study plans, patterns course, Aptitude, Core CS; `GET /problems` ka size (8,000+ items) aur page ki raftaar.
+- **25 Dec 08:05 UTC (session 15): isse pehle. Hafte ki limit 07:36 par 93% thi, kabhi bhi kat sakta hai; reset 29 Dec 01:00 UTC.** 30 sessions ek saath chal rahe. Naya session yahin se uthaye:
   1. **PR 176** (`claude/cp-join`, `3f9cfc2ba`): CI hara → merge (faisla 9) → deploy (S0–S8 import 51722711053 khatam hone tak khud rukta hai) → imports, kram: `S9 S10 S11`; `S12 S13 SQL`; `C CPP JAVA PYTHON JAVASCRIPT MATHS`; `NUMPY PANDAS CONCURRENCY SHELL CLASSICS COMPANIES`; `S3 S4 S5 S6 S7 S8`; `APTITUDE CORECS CODEQUIZ`; aakhir me `PLANS`.
   2. **Jodna** (sab branches GitHub par): `claude/mock-20` (Wipro 6), `claude/classic-5` … `-8` (37 sawaal), `claude/mcq-1` … `-20` (1,320; `node scripts/content-mcq.mjs status`), `claude/quiz-1` … `-5` (300), `claude/pattern-1` … `-29` (224; har branch taiyar hai, sessions 1–3 bane par limit se ruke; baaki banane hain, do-do chapter ek session me). Har jod ke baad: `content-validate.mjs --no-run`, `content-visuals-cli.js --folder`, `content-launch-dupes.mjs`.
   3. **Mocks ki doosri nazar** (113 padhe): 38 kamiyan, 2 blocker theek; 20 important baaki, zyada-tar "C++ me dheema hal bhi pass" (n bada karo, C++ ka TLE wrong solution jodo). List: is session ka workflow `wf_e5f5ca87-0a1`; naya session chahe to review dobara chala le.
