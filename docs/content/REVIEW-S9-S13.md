@@ -26,3 +26,9 @@ the idea new enough. Best read by someone rated 2200 or more on Codeforces, S13 
 - S10: `untie-mandi-tarps`, `inspector-notes-each-new-hottest`, `houses-within-fault-van-reach`, hashing 12, prefix function 12. S9: constructive 3, 4, 7, 8, greedy 13, 14, 17.
 
 **Two that look alike**: the S7 test `post-van-trips-quarrelling-parcels` and S8 `parcel-trips-quarrelling-boxes`.
+
+**SQL**: `sql-wallet-expiring-credit-statement` is the hardest of the course (a recursive read of JSON): check that L4 is honest. In
+`sql-hard-logic` (problems 106 to 109) and in the ten-percent-share problem, some wrong queries already fail the second visible sample, so
+the hidden data is not what catches them. Ties and boundaries were chosen by the writers: read that the statement says each one.
+
+**Times measured on a busy machine, to measure again**: S11 geometry III 11 and 12 (Python 2.3 to 2.7 s of 3 s), linear algebra 7, the hull chapter.
