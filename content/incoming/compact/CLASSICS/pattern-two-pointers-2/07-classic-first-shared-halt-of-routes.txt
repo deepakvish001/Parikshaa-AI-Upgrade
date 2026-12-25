@@ -1,0 +1,764 @@
+=== meta
+n: 7
+slug: classic-first-shared-halt-of-routes
+title: Where two bus routes join
+title_hg: Do bus routes kahan milte hain
+level: L3
+rating: 1800
+topics: linked-lists, two-pointers
+patterns: fast-slow-pointers, cycle-entry, list-intersection
+fn: firstShared
+related: classic-signal-halts-one-way-loop, classic-two-kinds-of-trolleys-shift
+origin: Our own story of village bus routes that may run in a circle, with our own names and tests; finding where two linked lists with possible cycles meet is a classic idea.
+=== statement.en
+There are `n` halts, numbered `1` to `n`. Every halt has a signboard that names the single halt a bus drives to next, or `0` if the road ends there. A bus route starts at some halt and follows the signboards. It may end, or it may go round in a circle for ever.
+
+Route A starts at halt `a` and route B starts at halt `b`. A halt is **shared** if both routes visit it. **Find the first shared halt on route A, in the order route A visits them.** Print `0` if the routes share no halt.
+
+Write the function `firstShared(nxt, a, b)` (in Python and C: `first_shared`), where `nxt[h]` is the halt after `h` and `nxt[0]` is unused. It returns the halt number. Try to use only a constant amount of extra memory.
+=== statement.hg
+`n` halts hain, `1` se `n` tak number kiye hue. Har halt par ek board hai jo batata hai ki bus aage kis ek halt par jaati hai, ya `0` agar sadak wahin khatam hoti hai. Bus route kisi halt se shuru hota hai aur boards follow karta hai. Wo khatam ho sakta hai, ya hamesha ke liye gol chakkar laga sakta hai.
+
+Route A halt `a` se aur route B halt `b` se shuru hota hai. Koi halt **shared** hai agar dono routes us par aate hain. **Route A par, jis order me A halts visit karta hai, pehla shared halt batao.** Agar routes me koi halt shared nahi to `0` print karo.
+
+Function `firstShared(nxt, a, b)` likho (Python aur C me: `first_shared`), jahan `nxt[h]` halt `h` ke baad wala halt hai aur `nxt[0]` use nahi hota. Wo halt number lautaye. Koshish karo ki sirf constant extra memory lage.
+=== input.en
+The first line has one integer `t`, the number of cases. Each case has two lines: three integers `n a b`, then `n` integers, the next halt of halts `1` to `n` (`0` means the road ends).
+=== input.hg
+Pehli line me ek integer `t` hai, cases ki ginti. Har case me do lines hain: teen integers `n a b`, phir `n` integers, halts `1` se `n` ka agla halt (`0` matlab sadak khatam).
+=== output.en
+For each case print the halt number, or `0`, on its own line.
+=== output.hg
+Har case ke liye alag line par halt number ya `0` print karo.
+=== constraints
+- `1 ≤ t ≤ 10^4`
+- `1 ≤ n`, and the sum of `n` over all cases is at most `10^5`
+- `1 ≤ a, b ≤ n`
+- `0 ≤ next halt ≤ n`
+=== vars
+t int 1 10000
+n int 1 100000 # halts in one case
+a int 1 100000 # start of route A
+b int 1 100000 # start of route B
+nxt int 0 100000 # 0 means the road ends
+=== rules.en
+output_when_empty: If the two routes visit no common halt, print 0.
+ties: If both routes start at the same halt, the answer is that halt.
+=== rules.hg
+output_when_empty: Agar dono routes me koi common halt nahi, to 0 print karo.
+ties: Agar dono routes ek hi halt se shuru hon, to jawab wahi halt hai.
+=== hints.en
+- A route is a path that either ends or finishes in a circle. Think of the three cases: none, one or both routes have a circle.
+- Slow and fast pointers find where a route enters its circle. Different entries can still be on one circle.
+- With equal entries, measure both walks up to the entry, move the longer one ahead by the difference, then step both until they meet.
+=== hints.hg
+- Route ek path hai jo ya to khatam hota hai ya circle me ghumta hai. Teen cases socho: kisi me, ek me ya dono me circle.
+- Slow aur fast pointer batate hain ki route circle me kahan ghusta hai. Alag entry wale bhi ek hi circle par ho sakte hain.
+- Entry same ho to dono ki entry tak lambai naapo, lambe wale ko difference jitna aage karo, phir dono ko saath chalao jab tak mil na jaayen.
+=== brute
+time: O(n)
+space: O(n)
+en: Note every halt of route B in a set, then walk route A and take the first halt that is in the set.
+hg: Route B ke saare halts ek set me likho, phir route A par chalo aur set wala pehla halt lo.
+code:
+def main():
+    data = sys.stdin.read().split()
+    pos = 1
+    for _ in range(int(data[0])):
+        n, a, b = int(data[pos]), int(data[pos + 1]), int(data[pos + 2])
+        nxt = [0] + [int(x) for x in data[pos + 3 : pos + 3 + n]]
+        pos += 3 + n
+        on_b = set()
+        at = b
+        while at and at not in on_b:
+            on_b.add(at)
+            at = nxt[at]
+        on_a = set()
+        at = a
+        while at and at not in on_a and at not in on_b:
+            on_a.add(at)
+            at = nxt[at]
+        print(at if at in on_b else 0)
+
+
+main()
+=== optimal
+time: O(n)
+space: O(1)
+en: Find where each route enters its circle with slow and fast pointers, then compare entries or align lengths. An interviewer may ask next for the length of the shared part.
+hg: Slow aur fast pointer se har route ki circle entry nikaalo, phir entries compare karo ya lambai barabar karo. Interviewer aage shared hisse ki lambai pooch sakta hai.
+=== py
+def first_shared(nxt, a, b):
+    # nxt[h] is the halt after h, 0 if the road ends. nxt[0] is unused.
+    #> # TODO: your code here ~ return 0
+    def entry(head):
+        slow = fast = head
+        while True:
+            if fast == 0 or nxt[fast] == 0:
+                return 0
+            slow, fast = nxt[slow], nxt[nxt[fast]]  # viz: race
+            if fast != 0 and slow == fast:
+                break
+        slow = head
+        while slow != fast:
+            slow, fast = nxt[slow], nxt[fast]
+        return slow
+
+    def length(head, stop):
+        count = 0
+        while head != stop:
+            head = nxt[head]
+            count += 1
+        return count
+
+    in_a, in_b = entry(a), entry(b)
+    if (in_a == 0) != (in_b == 0):
+        return 0
+    if in_a != in_b:
+        at = nxt[in_a]
+        while at != in_a and at != in_b:
+            at = nxt[at]
+        return in_a if at == in_b else 0
+    extra = length(a, in_a) - length(b, in_b)
+    x, y = a, b
+    while extra > 0:
+        x, extra = nxt[x], extra - 1  # viz: skip
+    while extra < 0:
+        y, extra = nxt[y], extra + 1
+    while x != y:
+        x, y = nxt[x], nxt[y]  # viz: pair
+    return x
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    pos = 1
+    for _ in range(int(data[0])):
+        n, a, b = int(data[pos]), int(data[pos + 1]), int(data[pos + 2])
+        nxt = [0] + [int(x) for x in data[pos + 3 : pos + 3 + n]]
+        pos += 3 + n
+        print(first_shared(nxt, a, b))
+    #<
+
+
+main()
+=== cpp
+//>
+// Halt where the walk from head enters its circle, or 0 if the road ends.
+static int entryHalt(const vector<int>& nxt, int head) {
+    int slow = head, fast = head;
+    while (true) {
+        if (fast == 0 || nxt[fast] == 0) return 0;
+        slow = nxt[slow], fast = nxt[nxt[fast]];  // viz: race
+        if (fast != 0 && slow == fast) break;
+    }
+    slow = head;
+    while (slow != fast) slow = nxt[slow], fast = nxt[fast];
+    return slow;
+}
+
+static int stepsTo(const vector<int>& nxt, int head, int stop) {
+    int steps = 0;
+    while (head != stop) head = nxt[head], steps++;
+    return steps;
+}
+//<
+// nxt[h] is the halt after h, 0 if the road ends. nxt[0] is unused.
+int firstShared(const vector<int>& nxt, int a, int b) {
+    //> // TODO: your code here ~ return 0;
+    int inA = entryHalt(nxt, a), inB = entryHalt(nxt, b);
+    if ((inA == 0) != (inB == 0)) return 0;
+    if (inA != inB) {
+        int at = nxt[inA];
+        while (at != inA && at != inB) at = nxt[at];
+        return at == inB ? inA : 0;
+    }
+    int extra = stepsTo(nxt, a, inA) - stepsTo(nxt, b, inB);
+    int x = a, y = b;
+    while (extra > 0) x = nxt[x], extra--;  // viz: skip
+    while (extra < 0) y = nxt[y], extra++;
+    while (x != y) x = nxt[x], y = nxt[y];  // viz: pair
+    return x;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int t;
+    cin >> t;
+    while (t--) {
+        int n, a, b;
+        cin >> n >> a >> b;
+        vector<int> nxt(n + 1, 0);
+        for (int i = 1; i <= n; i++) cin >> nxt[i];
+        cout << firstShared(nxt, a, b) << '\n';
+    }
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    //>
+    // Halt where the walk from head enters its circle, or 0 if the road ends.
+    static int entryHalt(int[] nxt, int head) {
+        int slow = head, fast = head;
+        while (true) {
+            if (fast == 0 || nxt[fast] == 0) return 0;
+            slow = nxt[slow]; fast = nxt[nxt[fast]];  // viz: race
+            if (fast != 0 && slow == fast) break;
+        }
+        slow = head;
+        while (slow != fast) {
+            slow = nxt[slow];
+            fast = nxt[fast];
+        }
+        return slow;
+    }
+
+    static int stepsTo(int[] nxt, int head, int stop) {
+        int steps = 0;
+        while (head != stop) {
+            head = nxt[head];
+            steps++;
+        }
+        return steps;
+    }
+    //<
+    // nxt[h] is the halt after h, 0 if the road ends. nxt[0] is unused.
+    static int firstShared(int[] nxt, int a, int b) {
+        //> // TODO: your code here ~ return 0;
+        int inA = entryHalt(nxt, a), inB = entryHalt(nxt, b);
+        if ((inA == 0) != (inB == 0)) return 0;
+        if (inA != inB) {
+            int at = nxt[inA];
+            while (at != inA && at != inB) at = nxt[at];
+            return at == inB ? inA : 0;
+        }
+        int extra = stepsTo(nxt, a, inA) - stepsTo(nxt, b, inB);
+        int x = a, y = b;
+        while (extra > 0) { x = nxt[x]; extra--; }  // viz: skip
+        while (extra < 0) { y = nxt[y]; extra++; }
+        while (x != y) { x = nxt[x]; y = nxt[y]; }  // viz: pair
+        return x;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int t = in.nextInt();
+        StringBuilder out = new StringBuilder();
+        while (t-- > 0) {
+            int n = in.nextInt(), a = in.nextInt(), b = in.nextInt();
+            int[] nxt = new int[n + 1];
+            for (int i = 1; i <= n; i++) nxt[i] = in.nextInt();
+            out.append(firstShared(nxt, a, b)).append('\n');
+        }
+        System.out.print(out);
+        //<
+    }
+}
+=== c
+//>
+/* Halt where the walk from head enters its circle, or 0 if the road ends. */
+static int entry_halt(const int* nxt, int head) {
+    int slow = head, fast = head;
+    while (1) {
+        if (fast == 0 || nxt[fast] == 0) return 0;
+        slow = nxt[slow];
+        fast = nxt[nxt[fast]];
+        if (fast != 0 && slow == fast) break;
+    }
+    slow = head;
+    while (slow != fast) {
+        slow = nxt[slow];
+        fast = nxt[fast];
+    }
+    return slow;
+}
+
+static int steps_to(const int* nxt, int head, int stop) {
+    int steps = 0;
+    while (head != stop) {
+        head = nxt[head];
+        steps++;
+    }
+    return steps;
+}
+//<
+/* nxt[h] is the halt after h, 0 if the road ends. nxt[0] is unused. */
+int first_shared(const int* nxt, int a, int b) {
+    //> /* TODO: your code here */ ~ return 0;
+    int in_a = entry_halt(nxt, a), in_b = entry_halt(nxt, b);
+    if ((in_a == 0) != (in_b == 0)) return 0;
+    if (in_a != in_b) {
+        int at = nxt[in_a];
+        while (at != in_a && at != in_b) at = nxt[at];
+        return at == in_b ? in_a : 0;
+    }
+    int extra = steps_to(nxt, a, in_a) - steps_to(nxt, b, in_b);
+    int x = a, y = b;
+    while (extra > 0) {
+        x = nxt[x];
+        extra--;
+    }
+    while (extra < 0) {
+        y = nxt[y];
+        extra++;
+    }
+    while (x != y) {
+        x = nxt[x];
+        y = nxt[y];
+    }
+    return x;
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    static int nxt[100005];
+    int t;
+    if (scanf("%d", &t) != 1) return 0;
+    while (t--) {
+        int n, a, b;
+        if (scanf("%d %d %d", &n, &a, &b) != 3) return 0;
+        nxt[0] = 0;
+        for (int i = 1; i <= n; i++) scanf("%d", &nxt[i]);
+        printf("%d\n", first_shared(nxt, a, b));
+    }
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+//>
+// Halt where the walk from head enters its circle, or 0 if the road ends.
+function entryHalt(nxt, head) {
+  let slow = head;
+  let fast = head;
+  while (true) {
+    if (fast === 0 || nxt[fast] === 0) return 0;
+    slow = nxt[slow];
+    fast = nxt[nxt[fast]];
+    if (fast !== 0 && slow === fast) break;
+  }
+  slow = head;
+  while (slow !== fast) {
+    slow = nxt[slow];
+    fast = nxt[fast];
+  }
+  return slow;
+}
+
+function stepsTo(nxt, head, stop) {
+  let steps = 0;
+  while (head !== stop) {
+    head = nxt[head];
+    steps++;
+  }
+  return steps;
+}
+//<
+// nxt[h] is the halt after h, 0 if the road ends. nxt[0] is unused.
+function firstShared(nxt, a, b) {
+  //> // TODO: your code here ~ return 0;
+  const inA = entryHalt(nxt, a);
+  const inB = entryHalt(nxt, b);
+  if ((inA === 0) !== (inB === 0)) return 0;
+  if (inA !== inB) {
+    let at = nxt[inA];
+    while (at !== inA && at !== inB) at = nxt[at];
+    return at === inB ? inA : 0;
+  }
+  let extra = stepsTo(nxt, a, inA) - stepsTo(nxt, b, inB);
+  let x = a;
+  let y = b;
+  while (extra > 0) {
+    x = nxt[x];
+    extra--;
+  }
+  while (extra < 0) {
+    y = nxt[y];
+    extra++;
+  }
+  while (x !== y) {
+    x = nxt[x];
+    y = nxt[y];
+  }
+  return x;
+  //<
+}
+
+//> // read the input, solve, print
+let pos = 1;
+const out = [];
+for (let c = 0; c < data[0]; c++) {
+  const n = data[pos];
+  const nxt = [0, ...data.slice(pos + 3, pos + 3 + n)];
+  out.push(firstShared(nxt, data[pos + 1], data[pos + 2]));
+  pos += 3 + n;
+}
+console.log(out.join("\n"));
+//<
+=== wrong different-entry-means-apart py WA
+why: Says the routes share nothing when they enter the circle at different halts, although they ride the same circle.
+<<<
+        return in_a if at == in_b else 0
+---
+        return 0
+>>>
+=== wrong answers-with-entry-of-b py WA
+why: When the routes join the circle at different halts, it reports the halt where route B joins and not the first one on route A.
+<<<
+        return in_a if at == in_b else 0
+---
+        return in_b if at == in_b else 0
+>>>
+=== wrong stops-at-circle-entry cpp WA
+why: When both routes enter the circle at the same halt, it returns that halt and misses that they joined before it.
+<<<
+    int extra = stepsTo
+---
+    if (inA != 0) return inA;
+    int extra = stepsTo
+>>>
+=== wrong walk-b-for-each-halt py TLE
+why: For every halt of route A it walks route B again from the start, which is billions of steps on long routes.
+def main():
+    data = sys.stdin.read().split()
+    pos = 1
+    for _ in range(int(data[0])):
+        n, a, b = int(data[pos]), int(data[pos + 1]), int(data[pos + 2])
+        nxt = [0] + [int(x) for x in data[pos + 3 : pos + 3 + n]]
+        pos += 3 + n
+        seen = bytearray(n + 1)
+        answer = 0
+        at = a
+        while at and not seen[at]:
+            seen[at] = 1
+            other = b
+            steps = 0
+            while other and other != at and steps <= n:
+                other = nxt[other]
+                steps += 1
+            if other == at:
+                answer = at
+                break
+            at = nxt[at]
+        print(answer)
+
+
+main()
+=== gen
+t, n, kind = A[1], A[2], A[3]
+
+
+def one(n):
+    if kind == "random":
+        return n, rng.randint(1, n), rng.randint(1, n), [rng.randint(0, n) for _ in range(n)]
+    if kind == "forest":
+        nxt = [rng.choice([0] + [rng.randint(i + 1, n)] * 4) if i < n else 0 for i in range(1, n + 1)]
+        return relabel(n, 1 + rng.randrange(max(1, n // 2)), 1 + rng.randrange(max(1, n // 2)), nxt)
+    ids = list(range(1, n + 1))
+    nxt = [0] * n
+
+    def take(k):
+        part = ids[: max(0, k)]
+        del ids[: max(0, k)]
+        return part
+
+    def chain(part, end):
+        for x, y in zip(part, part[1:] + [end]):
+            nxt[x - 1] = y
+
+    def cut(total, parts):
+        marks = sorted(rng.randint(0, total) for _ in range(parts - 1))
+        return [y - x for x, y in zip([0] + marks, marks + [total])]
+
+    if n < 4:
+        return n, 1, rng.randint(1, n), [rng.randint(0, n) for _ in range(n)]
+    if kind in ("vee", "lolly", "entry", "ring", "mixed", "apart", "inside"):
+        head_a, head_b = take(1), take(1)
+        ta, tb, s, c = cut(n - 2, 4)
+        if kind == "entry":
+            s, c = 0, c + s
+        if kind == "ring":
+            c, ta, tb, s = c + s + ta // 2, ta - ta // 2, tb, 0
+        part_a = head_a + take(ta)
+        part_b = head_b + take(tb)
+        shared = take(s)
+        loop = take(c)
+        if kind == "vee":
+            shared += loop
+            chain(shared, 0)
+            join = shared[0] if shared else 0
+            chain(part_a, join)
+            chain(part_b, join)
+        elif kind in ("lolly", "entry", "ring"):
+            if not loop:
+                loop = [shared.pop()] if shared else [part_b.pop()] if len(part_b) > 1 else []
+            if not loop:
+                loop = [part_a.pop()]
+            chain(loop, loop[0])
+            if shared:
+                chain(shared, loop[0])
+            join_a = shared[0] if shared else loop[0]
+            join_b = join_a
+            if kind == "ring":
+                join_a, join_b = rng.choice(loop), rng.choice(loop)
+            chain(part_a, join_a)
+            chain(part_b, join_b)
+        elif kind == "mixed":
+            chain(part_a + shared, 0)
+            loop = loop + part_b
+            chain(loop, loop[0])
+            part_b = loop
+        elif kind == "apart":
+            first = part_a + shared
+            second = part_b + loop
+            chain(first, rng.choice([0, first[rng.randrange(len(first))]]))
+            chain(second, rng.choice([0, second[rng.randrange(len(second))]]))
+        else:
+            whole = part_a + shared + loop + part_b
+            chain(whole, rng.choice([0, whole[rng.randrange(len(whole))]]))
+            part_b = [whole[rng.randrange(len(whole))]]
+        a, b = part_a[0], part_b[0]
+        if kind == "ring" or rng.random() < 0.5:
+            a, b = b, a
+        return relabel(n, a, b, nxt)
+    half = n // 2
+    if kind == "twoline":
+        first, second = take(half), take(n - half)
+        chain(first, 0)
+        chain(second, 0)
+        return relabel(n, first[0], second[0], nxt)
+    if kind == "longlolly":
+        first = take(half)
+        second = take(n - half - n // 4)
+        loop = take(n // 4)
+        chain(loop, loop[0])
+        chain(first, loop[0])
+        chain(second, first[half // 2])
+        return relabel(n, first[0], second[0], nxt)
+    if kind == "longring":
+        first = take(n // 4)
+        second = take(n // 4)
+        loop = take(n - 2 * (n // 4))
+        chain(loop, loop[0])
+        chain(first, loop[0])
+        chain(second, loop[len(loop) // 2])
+        return relabel(n, first[0], second[0], nxt)
+    if kind == "tworings":
+        first, second = take(half), take(n - half)
+        chain(first, first[len(first) // 2])
+        chain(second, second[len(second) // 2])
+        return relabel(n, first[0], second[0], nxt)
+    if kind == "lastone":
+        first = take(half)
+        second = take(n - half - 1)
+        last = take(1)
+        chain(last, 0)
+        chain(first, last[0])
+        chain(second, last[0])
+        return relabel(n, first[0], second[0], nxt)
+    raise ValueError(kind)
+
+
+def relabel(n, a, b, nxt):
+    if rng.random() < 0.15:
+        return n, a, b, nxt
+    name = [0] + rng.sample(range(1, n + 1), n)
+    out = [0] * n
+    for i in range(1, n + 1):
+        out[name[i] - 1] = name[nxt[i - 1]]
+    return n, name[a], name[b], out
+
+
+print(t)
+for _ in range(t):
+    m, a, b, nxt = one(n)
+    print(m, a, b)
+    print(*nxt)
+=== valid
+t = ints(1, 1, 10**4)[0]
+total = 0
+for _ in range(t):
+    n, a, b = ints(3, 1, 10**5)
+    need(a <= n and b <= n, "a start halt is past n")
+    nxt = ints(n, 0, n)
+    total += n
+need(total <= 10**5, "sum of n too large")
+=== dry
+watch: nxt, a, b, head, slow, fast, x, y, extra
+vars: a, b
+array: nxt | next halt of each halt (index 0 is not used)
+step: race | nxt @ fast | From halt {head}: slow is at {slow} and fast at {fast}. | Halt {head} se: slow {slow} par aur fast {fast} par hai.
+step: skip | nxt @ x | The walk of route A is longer before the circle, so it goes ahead alone to halt {x}. | Circle se pehle route A ki walk lambi hai, to wo akele halt {x} par aage jaata hai.
+step: pair | nxt @ x | Both walkers step once, to halts {x} and {y}. | Dono ek step chalte hain, halts {x} aur {y} par.
+end_en: Printed {join($out)}: the two walkers meet at the first shared halt.
+end_hg: Print hua {join($out)}: dono walkers pehle shared halt par milte hain.
+alt_en: The first sample. Both routes are checked for a circle and both enter it at halt 4. Route A goes one step ahead, then both move together and meet at halt 3.
+alt_hg: Pehla sample. Dono routes me circle check hota hai aur dono halt 4 se usme ghuste hain. Route A ek step aage jaata hai, phir dono saath chalte hain aur halt 3 par milte hain.
+=== sample
+1
+7 1 7
+2 3 4 5 6 4 3
+->
+3
+en: Route A goes 1, 2, 3, 4, 5, 6 and back to 4. Route B goes 7, 3, 4 and on round. The first halt of route A that B also visits is 3.
+hg: Route A 1, 2, 3, 4, 5, 6 aur phir 4 par lautta hai. Route B 7, 3, 4 aur aage ghumta hai. Route A ka pehla halt jis par B bhi aata hai, 3 hai.
+=== sample
+3
+4 1 3
+2 0 4 0
+5 4 5
+2 3 1 3 1
+3 2 2
+3 1 0
+->
+0
+3
+2
+en: In the first case the roads end apart. In the second, A goes 4, 3, 1, 2 and B goes 5, 1, 2, 3, so A first meets B at halt 3. In the third both start at halt 2.
+hg: Pehle case me dono sadkein alag khatam hoti hain. Doosre me A 4, 3, 1, 2 aur B 5, 1, 2, 3 chalta hai, to A par pehla shared halt 3 hai. Teesre me dono halt 2 se shuru hote hain.
+=== tests minimal
+# one halt, road ends
+1
+1 1 1
+0
+---
+# one halt that loops to itself
+1
+1 1 1
+1
+=== tests boundary
+# two separate halts
+1
+2 1 2
+0 0
+---
+# two halts in one circle, different starts
+1
+2 1 2
+2 1
+=== tests edge
+# one route loops and one ends
+1
+5 1 4
+2 3 2 5 0
+---
+# two separate circles
+1
+6 1 4
+2 3 1 5 6 4
+---
+# same circle entered at different halts
+1
+8 1 7
+2 3 4 5 6 3 8 5
+---
+# join before the circle entry
+2
+7 6 1
+2 3 4 5 3 2 0
+7 1 6
+2 3 4 5 3 2 0
+---
+# B starts on A after the start
+2
+5 1 3
+2 3 4 5 0
+5 3 1
+2 3 4 5 0
+=== tests output_edge
+# a long answer list with many zeros and many meets
+4
+3 1 2
+0 0 0
+3 1 2
+3 3 0
+4 4 1
+2 3 4 2
+4 2 4
+2 1 4 3
+=== args random_small
+1 3 5 random
+2 3 6 random
+3 4 7 vee
+4 3 8 vee
+5 3 6 lolly
+6 3 9 lolly
+7 3 6 entry
+8 3 9 entry
+9 3 6 ring
+10 3 9 ring
+11 3 8 mixed
+12 3 8 apart
+13 3 8 apart
+14 3 8 inside
+15 3 9 inside
+16 4 6 forest
+17 2 12 random
+18 6 3 random
+19 4 10 ring
+20 4 10 lolly
+21 3 12 twoline
+22 3 12 longlolly
+23 3 12 longring
+24 3 12 tworings
+=== args random_large nobrute
+31 1 100000 lolly
+32 1 100000 ring
+33 100 1000 vee
+34 10000 10 random
+35 2000 50 inside
+36 1 100000 random
+37 1 100000 forest
+=== args anti nobrute
+41 1 100000 twoline
+42 1 100000 lastone
+43 1 100000 longlolly
+44 1 100000 longring
+45 1 100000 tworings
+46 1 99999 twoline
+47 1 100000 entry
+48 1 100000 mixed
+=== card.en
+front: Two linked lists may each end in a loop. How do you find the first shared node with O(1) memory?
+back: Find each loop entry with slow and fast. One loop only: none. Same entry: align lengths up to it. Different entries: walk one loop; if it meets the other entry, answer is A's entry.
+=== card.hg
+front: Do linked lists me loop ho sakta hai. O(1) memory me pehla shared node kaise nikaaloge?
+back: Slow aur fast se har loop entry nikaalo. Sirf ek me loop: kuch shared nahi. Same entry: wahan tak lambai barabar karo. Alag entry: ek loop chalo; doosri entry mile to jawab A ki entry hai.
+=== editorial.en
+task: Find the first halt of route A that route B also visits, or 0.
+sample: Route A is 1, 2, 3, 4, 5, 6 and then 4 again, so it enters its circle at halt 4. Route B is 7, 3, 4, which also enters at halt 4. Before the circle A needs three steps and B needs two, so A moves one step first. Then they meet at halt 3.
+points: - `nxt[h]` is the only next halt of `h`, and `0` ends the road.
+- Once two routes meet, they stay together for ever.
+- The answer is the first shared halt in the order of route A, which matters when the routes enter a circle at different halts.
+note: Both walks end either at `0` or in one circle, and never anything else.
+example: two routes on one circle
+walk: Take halts 1 to 6 where 1 goes to 3, 2 goes to 4, and 3, 4, 5, 6 form a circle 3, 4, 5, 6, 3. Route A starts at 1 and enters at 3. Route B starts at 2 and enters at 4. The circles are the same, so they share halts, and the first one for A is 3.
+why: The entries differ, yet the routes share the whole circle. A solution that only compares entries fails here.
+brute: Write every halt of route B into a set, then walk route A until you find one. It is fast, but it needs memory for up to n halts. Walking route B again for every halt of A instead is about n times n steps.
+optimal: First find where each route enters its circle with slow and fast pointers. If only one route has a circle, they share nothing. If the entries are the same, or both are 0, count the steps of each route up to the entry, move the longer route ahead by the difference, and walk both until they are equal. If the entries differ, walk the circle from A's entry. If you meet B's entry, the answer is A's entry, else 0.
+mistake: returning the entry when the routes joined earlier. Another one is returning 0 when the two entries differ.
+last: Loops split the question into three cases, and each needs only pointers.
+=== editorial.hg
+task: Route A ka wo pehla halt batao jis par route B bhi aata hai, ya 0.
+sample: Route A 1, 2, 3, 4, 5, 6 aur phir 4 hai, to wo halt 4 se circle me ghusta hai. Route B 7, 3, 4 hai, wo bhi halt 4 se ghusta hai. Circle se pehle A ko teen step aur B ko do step lagte hain, to A pehle ek step chalta hai. Phir dono halt 3 par milte hain.
+points: - `nxt[h]` halt `h` ka ek hi agla halt hai, aur `0` sadak khatam karta hai.
+- Jab do routes mil jaate hain, to hamesha saath rehte hain.
+- Jawab route A ke order me pehla shared halt hai, ye tab matter karta hai jab routes alag halts se circle me ghusen.
+note: Dono walks ya to `0` par khatam hoti hain ya ek circle me, aur kuch nahi.
+example: ek hi circle par do routes
+walk: Halts 1 se 6 lo jahan 1 se 3 aur 2 se 4 jaate hain, aur 3, 4, 5, 6 ka circle 3, 4, 5, 6, 3 hai. Route A 1 se shuru hokar 3 se ghusta hai. Route B 2 se shuru hokar 4 se ghusta hai. Circle same hai, to halts shared hain, aur A ke liye pehla 3 hai.
+why: Entries alag hain, phir bhi routes poora circle share karte hain. Jo solution sirf entries compare karta hai wo yahan fail hota hai.
+brute: Route B ke saare halts ek set me likho, phir route A par chalo jab tak ek mil na jaaye. Ye tez hai, par n halts tak ki memory chahiye. Har halt ke liye route B dobara chalne par karib n guna n steps lagte hain.
+optimal: Pehle slow aur fast pointer se har route ki circle entry nikaalo. Sirf ek route me circle ho to kuch shared nahi. Entries same hon, ya dono 0 hon, to har route ke entry tak ke steps gino, lambe route ko difference jitna aage karo, aur dono ko barabar hone tak chalao. Entries alag hon to A ki entry se circle chalo. B ki entry mile to jawab A ki entry hai, warna 0.
+mistake: jab routes pehle hi mil chuke hon tab entry lautana. Doosri galti, do entries alag hon to 0 lautana.
+last: Loop se sawaal teen cases me batt jaata hai, aur har case me sirf pointers lagte hain.
