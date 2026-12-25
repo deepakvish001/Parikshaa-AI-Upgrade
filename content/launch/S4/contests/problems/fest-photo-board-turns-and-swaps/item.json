@@ -1,0 +1,689 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fest-photo-board-turns-and-swaps",
+  "version": 1,
+  "title": "The photo board that keeps turning",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "matrix",
+      "implementation"
+    ],
+    "patterns": [
+      "lazy-index-maps",
+      "transpose-flag"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own fest photo board story with our own tests; keeping where each row and column came from, without moving the cells, is a classic implementation idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `R`, `C` and `q`. The next `R` lines are the rows of the board, each with `C` lowercase letters. The next `q` lines are the changes: `T`, or `R x y`, or `C x y`.",
+  "output_format": "Print the rows of the final board, one row on each line.",
+  "constraints": "- `1 ≤ R, C`\n- `R · C ≤ 10^5`\n- `1 ≤ q ≤ 5·10^4`\n- `x` and `y` are valid row (or column) numbers of the board at that moment",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "rows at the start"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "columns at the start, r * c is at most 100000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Never empty: the board always has at least one photo."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-changes-the-real-grid.py"
+      },
+      "expect": "TLE",
+      "why": "Moves the letters at every change, so a turn costs the whole board and 50000 changes cost 5*10^9 steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reverses-the-list-on-every-turn.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps the two lists but builds a reversed copy at each turn, which is 100000 steps a turn on a long thin board."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-backwards-when-swapping.py"
+      },
+      "expect": "WA",
+      "why": "Swaps entry x and y of the stored list even when that list is being read backwards."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3 4\nabc\ndef\nR 1 2\nT\nC 1 2\nR 1 3\n",
+          "expected": "fc\neb\nda\n",
+          "explanation": "After `R 1 2` the rows are `def`, `abc`. The turn gives `ad`, `be`, `cf`. `C 1 2` gives `da`, `eb`, `fc`. `R 1 3` swaps the first and last rows."
+        },
+        {
+          "input": "2 2 2\nab\ncd\nT\nR 1 2\n",
+          "expected": "db\nca\n",
+          "explanation": "The turn gives `ca`, `db`. Swapping the two rows gives `db`, `ca`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\na\nT\n",
+          "note": "one photo, one turn"
+        },
+        {
+          "input": "1 1 1\nz\nR 1 1\n",
+          "note": "one photo, a swap of a row with itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5 1\nabcde\nT\n",
+          "note": "one row becomes one column"
+        },
+        {
+          "input": "4 1 2\na\nb\nc\nd\nT\nC 1 4\n",
+          "note": "one column, turned then swapped"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3 4\nabc\ndef\nT\nT\nT\nT\n",
+          "note": "four turns bring the board back"
+        },
+        {
+          "input": "2 3 3\nabc\ndef\nT\nT\nC 1 2\n",
+          "note": "two turns then a swap of the first column"
+        },
+        {
+          "input": "3 2 4\nab\ncd\nef\nT\nT\nT\nR 1 2\n",
+          "note": "three turns then a swap of rows"
+        },
+        {
+          "input": "3 3 3\nabc\ndef\nghi\nT\nC 1 3\nC 3 1\n",
+          "note": "the same swap twice undoes itself"
+        },
+        {
+          "input": "3 4 4\nabcd\nefgh\nijkl\nR 1 3\nC 2 4\nR 3 2\nC 1 1\n",
+          "note": "swaps only"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 8 3\nabcdefgh\nT\nR 1 8\nR 2 3\n",
+          "note": "a long row becomes a tall column and stays tall"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          5,
+          4,
+          2,
+          12,
+          "turns"
+        ],
+        [
+          6,
+          3,
+          5,
+          15,
+          "swaps"
+        ],
+        [
+          7,
+          5,
+          5,
+          20,
+          "alternate"
+        ],
+        [
+          8,
+          1,
+          6,
+          9,
+          "mix"
+        ],
+        [
+          9,
+          6,
+          1,
+          9,
+          "mix"
+        ],
+        [
+          10,
+          4,
+          4,
+          12,
+          "ends"
+        ],
+        [
+          11,
+          3,
+          4,
+          14,
+          "turn_first"
+        ],
+        [
+          12,
+          4,
+          3,
+          25,
+          "few_letters"
+        ],
+        [
+          13,
+          5,
+          3,
+          30,
+          "mix"
+        ],
+        [
+          14,
+          3,
+          3,
+          7,
+          "turns"
+        ],
+        [
+          15,
+          2,
+          7,
+          16,
+          "alternate"
+        ],
+        [
+          16,
+          7,
+          2,
+          16,
+          "ends"
+        ],
+        [
+          17,
+          6,
+          6,
+          40,
+          "mix"
+        ],
+        [
+          18,
+          4,
+          5,
+          11,
+          "turn_first"
+        ],
+        [
+          19,
+          5,
+          4,
+          6,
+          "swaps"
+        ],
+        [
+          20,
+          8,
+          8,
+          50,
+          "mix"
+        ],
+        [
+          21,
+          2,
+          2,
+          9,
+          "alternate"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          300,
+          300,
+          50000,
+          "mix"
+        ],
+        [
+          32,
+          100,
+          900,
+          40000,
+          "swaps"
+        ],
+        [
+          33,
+          900,
+          100,
+          40000,
+          "ends"
+        ],
+        [
+          34,
+          316,
+          316,
+          50000,
+          "turns"
+        ],
+        [
+          35,
+          2,
+          45000,
+          30000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1,
+          90000,
+          50000,
+          "alternate"
+        ],
+        [
+          42,
+          90000,
+          1,
+          50000,
+          "alternate"
+        ],
+        [
+          43,
+          1,
+          100000,
+          50000,
+          "turns"
+        ],
+        [
+          44,
+          300,
+          300,
+          50000,
+          "alternate"
+        ],
+        [
+          45,
+          250,
+          400,
+          50000,
+          "turn_first"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A swap or a turn does not change any photo. It only changes where a photo is shown. Do you need to move the photos at every change?",
+    "Keep two lists: which stored line is shown as row 1, row 2, ... and which as column 1, column 2, .... A swap changes two entries of one list.",
+    "A turn makes the old column list the new row list, and the old row list, read backwards, the new column list. Do not reverse it: keep a \"read backwards\" flag, and one flag that says rows and columns of the stored board have changed places."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · R · C)",
+      "space": "O(R · C)",
+      "summary": "Do every change on the real grid: swap letters, or build the turned grid."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q + R · C)",
+      "space": "O(R · C)",
+      "summary": "Never move a photo. Keep the order of rows and columns as two lists with backwards flags, plus one flag for a swapped view, and read the board once at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "fest-photo-board-turns-and-swa-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Four changes only edit the two lists and three flags. The board is built once at the end.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "kind",
+          "k",
+          "rows",
+          "cols",
+          "rows_back",
+          "cols_back",
+          "swapped"
+        ],
+        "steps": {
+          "turn": {
+            "caption": "A turn: the row list is now {rows} and the column list {cols}. Backwards flags {rows_back} and {cols_back}, view swapped: {swapped}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'k'"
+            }
+          },
+          "swap": {
+            "caption": "A swap: two entries of one list change places. Rows {rows}, columns {cols}. No letter moved.",
+            "focus": {
+              "layer": "vars",
+              "at": "'k'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Only now are the letters read, once, through the two lists."
+        },
+        "view": [
+          {
+            "id": "rows",
+            "layer": "array",
+            "label": "stored line shown as each row",
+            "value": "rows"
+          },
+          {
+            "id": "cols",
+            "layer": "array",
+            "label": "stored line shown as each column",
+            "value": "cols"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "rows_back",
+              "cols_back",
+              "swapped"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many row swaps, column swaps and quarter turns on a grid. How do you avoid touching the cells each time?",
+    "back": "Keep the row order and column order as index lists, with \"read backwards\" flags and a transpose flag. Each change is O(1); read the grid once at the end."
+  },
+  "related": [
+    "count-sorted-grid-at-most",
+    "count-values-in-place",
+    "diagonal-sort-matrix",
+    "duplicate-by-cycle-walk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ghoomta hua photo board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `R`, `C` aur `q` hain. Agli `R` lines board ki rows hain, har ek me `C` lowercase letters. Agli `q` lines changes hain: `T`, ya `R x y`, ya `C x y`.",
+      "output_format": "Final board ki rows print karo, har row ek line par.",
+      "constraints": "- `1 ≤ R, C`\n- `R · C ≤ 10^5`\n- `1 ≤ q ≤ 5·10^4`\n- `x` aur `y` us waqt ke board ke valid row (ya column) numbers hain",
+      "statement_rules": {
+        "output_when_empty": "Kabhi khaali nahi: board par hamesha kam se kam ek photo hai."
+      },
+      "hints": [
+        "Swap ya turn se koi photo nahi badalti. Sirf ye badalta hai ki photo kahan dikhti hai. Kya har change par photos hilana zaroori hai?",
+        "Do lists rakho: row 1, row 2, ... ke roop me kaunsi stored line dikhti hai, aur column 1, column 2, ... ke roop me kaunsi. Swap ek list ki do entries badalta hai.",
+        "Turn me purani column list nayi row list banti hai, aur purani row list ulti padhi jaaye to nayi column list. Use reverse mat karo: ek \"ulta padho\" flag rakho, aur ek flag jo bataye ki stored board ki rows aur columns ne jagah badli hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har change asli grid par karo: letters swap karo, ya ghooma hua grid banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Koi photo mat hilao. Rows aur columns ka order do lists me \"ulta\" flags ke saath rakho, aur swapped view ka ek flag, aur board sirf aakhir me ek baar padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`R 1 2` ke baad rows `def`, `abc` hain. Turn se `ad`, `be`, `cf` banta hai. `C 1 2` se `da`, `eb`, `fc`. `R 1 3` pehli aur aakhri row swap karta hai."
+            },
+            {
+              "explanation": "Turn se `ca`, `db` banta hai. Dono rows swap karne par `db`, `ca`."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fest-photo-board-turns-and-swa-run",
+          "alt": "Pehla sample. Chaaron changes sirf do lists aur teen flags badalte hain. Board aakhir me ek baar banta hai.",
+          "data": {
+            "steps": {
+              "turn": {
+                "caption": "Turn: ab row list {rows} aur column list {cols} hai. Ulta flags {rows_back} aur {cols_back}, view swapped: {swapped}."
+              },
+              "swap": {
+                "caption": "Swap: ek list ki do entries jagah badalti hain. Rows {rows}, columns {cols}. Koi letter nahi hila."
+              }
+            },
+            "end": {
+              "caption": "Letters sirf ab, ek baar, dono lists ke through padhe jaate hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Grid par bahut saare row swaps, column swaps aur quarter turns. Har baar cells ko chhue bina kaise?",
+        "back": "Row order aur column order ko index lists me rakho, \"ulta padho\" flags aur transpose flag ke saath. Har change O(1); grid aakhir me ek baar padho."
+      }
+    }
+  }
+}
