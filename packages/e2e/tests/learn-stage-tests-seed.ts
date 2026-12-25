@@ -55,7 +55,7 @@ export async function seedStageTest(request: APIRequestContext, site: string): P
       sets.push(ids);
     }
     await new LearnStageTestsStore(sql).saveTests(org, [
-      { id: TEST.id, trackId: track["id"] as string, afterModule: "Getting started", stage: "S0", position: 0, title: TEST.title, textLanguage: "en", titles: {}, minutes: 45, passPercent: 60, sets },
+      { id: TEST.id, kind: "test", trackId: track["id"] as string, afterModule: "Getting started", stage: "S0", position: 0, title: TEST.title, textLanguage: "en", titles: {}, minutes: 45, passPercent: 60, sets },
     ]);
   } finally {
     await sql.end();

@@ -3,6 +3,7 @@ import {
   stageTestNeed,
   type CodeAnswer,
   type StageTestAttemptView,
+  type StageTestKind,
   type StageTestList,
   type StageTestOutcome,
   type StageTestProblem,
@@ -35,11 +36,14 @@ import { istDay, PracticeError, type JudgedAnswer, type ProblemView, type Readin
  * problems reserved for them. Built once in learn-lanes.ts, its routes in learn-stage-tests-routes.ts, its rows in store
  * learn-stage-tests-store.ts (migration 0116). Off with the site's switch `stageTests` (the routes).
  *
+ * Practice contests (0119; DSA-CP.md §10) are the same thing with `kind` "contest": listed apart, by the stage they are
+ * for, and no part of what makes a stage the learner's. No place, no rating.
+ *
  * - **The clock is the server's.** A submission counts by when it came in, not by when the judge was done with it.
  *   It is kept as it comes in, so one the judge had no room for is judged on the next try, or as the attempt is read.
  * - **A reserved problem is met only here:** while my attempt with it runs (no editorial, hints, tags or anything like
  *   it), and on that attempt's own pages once it is over, with its editorial. Never the test's other sets.
- * - **A retake** gives the next set, round and round. No page waits for a pass: a test locks nothing.
+ * - **A retake** gives the next set, round and round; the same one where there is only one. No page waits for a pass: a test locks nothing.
  * - **What an attempt pays:** nothing but the day's streak, for code accepted in it. No coins, no solved problem.
  */
 export class LearnStageTests implements LaneService {
@@ -65,25 +69,27 @@ export class LearnStageTests implements LaneService {
 
   // --- the list ----------------------------------------------------------------------------------------------------------
 
-  /** Every test by stage, in the course's order, with the learner's standing in each and their attempt under way. */
+  /** Every test by stage and, apart, every practice contest, in the course's order, with the learner's standing in each and their attempt under way. */
   async list(site: PracticeSite, learner: Learner | null, want?: TextLanguage): Promise<StageTestList> {
     const [tests, attempts, course] = await Promise.all([
       this.store.tests(site.orgId),
       learner === null ? [] : this.store.attempts(site.orgId, learner.id, this.#at()),
       this.base.practice.course(site.orgId),
     ]);
-    const stages: { stage: string | null; title: string | null; track: string; stageTests: StageTestRow[] }[] = [];
+    const lists: Record<StageTestKind, { stage: string | null; title: string | null; track: string; stageTests: StageTestRow[] }[]> = { test: [], contest: [] };
     for (const test of tests) {
       const row = this.#row(test, attempts.filter((a) => a.testId === test.id), want);
+      const stages = lists[test.kind];
       const last = stages.at(-1);
       if (last !== undefined && last.stage === test.stage && last.track === test.track) last.stageTests.push(row);
       else stages.push({ stage: test.stage, title: test.stage === null || test.track !== COURSE_TRACK ? null : stageTitle(test.stage, course, want), track: test.track, stageTests: [row] });
     }
+    const both = { stages: lists.test, contests: lists.contest };
     const running = attempts.find((a) => a.finishedAt === null);
-    if (running === undefined) return { stages, running: null };
+    if (running === undefined) return { ...both, running: null };
     // One that was taken down while the learner is at it still has its name.
     const test = tests.find((t) => t.id === running.testId) ?? (await this.store.test(site.orgId, running.testId));
-    return { stages, running: { attemptId: running.id, testId: running.testId, title: test === null ? "" : this.#title(test, want).title, startedAt: running.startedAt, endsAt: running.endsAt, now: this.#now() } };
+    return { ...both, running: { attemptId: running.id, testId: running.testId, kind: test?.kind ?? "test", title: test === null ? "" : this.#title(test, want).title, startedAt: running.startedAt, endsAt: running.endsAt, now: this.#now() } };
   }
 
   #row(test: StageTest, attempts: readonly StageTestAttempt[], want: TextLanguage | undefined): StageTestRow {
@@ -93,6 +99,7 @@ export class LearnStageTests implements LaneService {
     const next = test.sets[attempts.length === 0 ? 0 : (attempts[0]!.setIndex + 1) % test.sets.length]!;
     return {
       id: test.id,
+      kind: test.kind,
       ...this.#title(test, want),
       afterModule: moduleTitle(test, want),
       minutes: test.minutes,
@@ -208,6 +215,7 @@ export class LearnStageTests implements LaneService {
     return {
       id: attempt.id,
       testId: test.id,
+      kind: test.kind,
       ...this.#title(test, want),
       stage: test.stage,
       track: test.track,
@@ -219,6 +227,7 @@ export class LearnStageTests implements LaneService {
       passPercent: attempt.passPercent,
       need: stageTestNeed(attempt.total, attempt.passPercent),
       set: attempt.setIndex + 1,
+      sets: test.sets.length,
       problems: problems.map(({ id: _, ...p }) => p),
       result:
         over === null
@@ -230,13 +239,14 @@ export class LearnStageTests implements LaneService {
               finishedAt: over,
               endedBy: over === attempt.endsAt ? "clock" : "learner",
               usedSeconds: Math.round((Date.parse(over) - started) / 1000),
-              repair: passed ? [] : await this.#repair(site, learner, test, problems.filter((p) => p.status !== "solved").map((p) => p.id), want),
+              repair: passed && test.kind === "test" ? [] : await this.#repair(site, learner, test, problems.filter((p) => p.status !== "solved").map((p) => p.id), want),
             },
     };
   }
 
   /** The chapters that the wrong problems' authored `related` practice problems stand in, with what the learner has left there. */
   async #repair(site: PracticeSite, learner: Learner, test: StageTest, wrong: readonly string[], want: TextLanguage | undefined): Promise<readonly StageTestRepairChapter[]> {
+    if (wrong.length === 0) return [];
     const [related, reader] = await Promise.all([this.store.related(site.orgId, wrong), this.base.prep.trackReader(site, learner, { textLang: want })]);
     const track = reader.track(test.track);
     if (track === null) return [];

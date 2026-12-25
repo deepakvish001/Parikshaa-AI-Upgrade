@@ -101,6 +101,16 @@ describe("a stage's timed tests through the import", () => {
     expect(test!.sets.map((set) => set.map((id) => slugs.get(id)))).toEqual(SETS);
   });
 
+  it("keeps what kind each is, a practice contest with its one set among them, and takes a change of kind", async () => {
+    const contest = { ...TEST, id: "contest-s0-1", title: "Practice contest S0, round 1", kind: "contest", sets: [SETS[1]] };
+    const report = await run(folder("S0", [placed, ...pool], [{ ...TEST, sets: [SETS[0]] }, contest]));
+    expect(report.stages[0]!.stageTests).toEqual({ saved: ["checkpoint-s0", "contest-s0-1"], warnings: [] });
+    const kinds = async () => (await content.stageTests.tests(ORG)).map((t) => [t.id, t.kind, t.sets.length]);
+    expect(await kinds()).toEqual([["checkpoint-s0", "test", 1], ["contest-s0-1", "contest", 1]]);
+    await run(folder("S0", [placed, ...pool], [{ ...TEST, sets: [SETS[0]] }, { ...contest, kind: "test" }]));
+    expect(await kinds()).toEqual([["checkpoint-s0", "test", 1], ["contest-s0-1", "test", 1]]);
+  });
+
   it("changes nothing on a second run where every item is unchanged, takes a test's change with it, and keeps the flag when texts are written again", async () => {
     await run(folder("S0", [placed, ...pool], [TEST]));
     const before = await asOwner(stamp);

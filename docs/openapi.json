@@ -161392,11 +161392,11 @@
     },
     "/practice/{site}/stage-tests": {
       "get": {
-        "summary": "The timed tests at the end of each stage",
+        "summary": "The timed tests at the end of each stage, and the practice contests",
         "tags": [
           "Practice"
         ],
-        "description": "By stage, in the course's order. Signed in: my best and last attempt at each, and my attempt under way. 404 `off` while the site has them off, as every route below.",
+        "description": "Each by stage, in the course's order; the contests in a list of their own (`contests`). Signed in: my best and last attempt at each, and my attempt under way. 404 `off` while the site has them off, as every route below.",
         "parameters": [
           {
             "schema": {
@@ -161433,6 +161433,7 @@
                   "properties": {
                     "stages": {
                       "readOnly": true,
+                      "description": "The stage tests.",
                       "type": "array",
                       "items": {
                         "type": "object",
@@ -161461,6 +161462,14 @@
                               "properties": {
                                 "id": {
                                   "type": "string"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "test",
+                                    "contest"
+                                  ],
+                                  "description": "`contest`: a practice contest, open at any time and no part of a stage's own tests."
                                 },
                                 "title": {
                                   "type": "string"
@@ -161500,7 +161509,8 @@
                                 "sets": {
                                   "type": "integer",
                                   "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
+                                  "maximum": 9007199254740991,
+                                  "description": "With one, every try has the same problems."
                                 },
                                 "attempts": {
                                   "type": "integer",
@@ -161593,6 +161603,206 @@
                               },
                               "required": [
                                 "id",
+                                "kind",
+                                "title",
+                                "textLanguage",
+                                "afterModule",
+                                "minutes",
+                                "problems",
+                                "passPercent",
+                                "need",
+                                "sets",
+                                "attempts",
+                                "passed",
+                                "best",
+                                "last"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "stage",
+                          "title",
+                          "track",
+                          "stageTests"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "contests": {
+                      "readOnly": true,
+                      "description": "The practice contests, by the stage they are for.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "stage": {
+                            "description": "The curriculum's stage (S0); null for a course without stages.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "title": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "track": {
+                            "type": "string"
+                          },
+                          "stageTests": {
+                            "readOnly": true,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "test",
+                                    "contest"
+                                  ],
+                                  "description": "`contest`: a practice contest, open at any time and no part of a stage's own tests."
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "textLanguage": {
+                                  "type": "string",
+                                  "enum": [
+                                    "en",
+                                    "hi-Latn"
+                                  ]
+                                },
+                                "afterModule": {
+                                  "type": "string"
+                                },
+                                "minutes": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "problems": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991,
+                                  "description": "Problems in the set the next start gives."
+                                },
+                                "passPercent": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "need": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991,
+                                  "description": "Problems to solve of those to pass."
+                                },
+                                "sets": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991,
+                                  "description": "With one, every try has the same problems."
+                                },
+                                "attempts": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991,
+                                  "description": "Attempts of mine that are over."
+                                },
+                                "passed": {
+                                  "type": "boolean",
+                                  "description": "Passed in any of them."
+                                },
+                                "best": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "attemptId": {
+                                          "type": "string"
+                                        },
+                                        "solved": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "total": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "passed": {
+                                          "type": "boolean"
+                                        },
+                                        "finishedAt": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "attemptId",
+                                        "solved",
+                                        "total",
+                                        "passed",
+                                        "finishedAt"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "last": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "attemptId": {
+                                          "type": "string"
+                                        },
+                                        "solved": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "total": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "passed": {
+                                          "type": "boolean"
+                                        },
+                                        "finishedAt": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "attemptId",
+                                        "solved",
+                                        "total",
+                                        "passed",
+                                        "finishedAt"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "kind",
                                 "title",
                                 "textLanguage",
                                 "afterModule",
@@ -161630,6 +161840,14 @@
                             "testId": {
                               "type": "string"
                             },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "test",
+                                "contest"
+                              ],
+                              "description": "`contest`: a practice contest, open at any time and no part of a stage's own tests."
+                            },
                             "title": {
                               "type": "string"
                             },
@@ -161647,6 +161865,7 @@
                           "required": [
                             "attemptId",
                             "testId",
+                            "kind",
                             "title",
                             "startedAt",
                             "endsAt",
@@ -161663,6 +161882,7 @@
                   },
                   "required": [
                     "stages",
+                    "contests",
                     "running"
                   ],
                   "additionalProperties": false
@@ -161859,11 +162079,11 @@
     },
     "/practice/{site}/stage-tests/{id}/start": {
       "post": {
-        "summary": "Start a stage test",
+        "summary": "Start a stage test or a practice contest",
         "tags": [
           "Practice"
         ],
-        "description": "The clock starts here, on the server. The first try's problems, then with each new start the next set's, round and round. One attempt at a time: started again, or from two tabs at once, it answers the one under way (200, of whichever test it is), else 201.",
+        "description": "The clock starts here, on the server. The first try's problems, then with each new start the next set's, round and round (one with a single set gives the same again). One attempt at a time: started again, or from two tabs at once, it answers the one under way (200, of whichever test it is), else 201.",
         "parameters": [
           {
             "schema": {
@@ -161918,6 +162138,14 @@
                     "testId": {
                       "type": "string"
                     },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "test",
+                        "contest"
+                      ],
+                      "description": "`contest`: a practice contest, open at any time and no part of a stage's own tests."
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -161974,6 +162202,12 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991,
                       "description": "Which of the test's sets it is, from 1: 1 is the first try's."
+                    },
+                    "sets": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "How many it has now: with one, a new try has these same problems."
                     },
                     "problems": {
                       "readOnly": true,
@@ -162097,7 +162331,7 @@
                             },
                             "repair": {
                               "readOnly": true,
-                              "description": "At most three chapters to go over again, from what the wrong problems are related to; empty after a pass.",
+                              "description": "At most three chapters to go over again, from what the wrong problems are related to; empty after a test's pass. A contest names them for whatever was not solved.",
                               "type": "array",
                               "items": {
                                 "type": "object",
@@ -162203,6 +162437,7 @@
                   "required": [
                     "id",
                     "testId",
+                    "kind",
                     "title",
                     "textLanguage",
                     "stage",
@@ -162215,6 +162450,7 @@
                     "passPercent",
                     "need",
                     "set",
+                    "sets",
                     "problems",
                     "result"
                   ],
@@ -162236,6 +162472,14 @@
                     "testId": {
                       "type": "string"
                     },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "test",
+                        "contest"
+                      ],
+                      "description": "`contest`: a practice contest, open at any time and no part of a stage's own tests."
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -162292,6 +162536,12 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991,
                       "description": "Which of the test's sets it is, from 1: 1 is the first try's."
+                    },
+                    "sets": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "How many it has now: with one, a new try has these same problems."
                     },
                     "problems": {
                       "readOnly": true,
@@ -162415,7 +162665,7 @@
                             },
                             "repair": {
                               "readOnly": true,
-                              "description": "At most three chapters to go over again, from what the wrong problems are related to; empty after a pass.",
+                              "description": "At most three chapters to go over again, from what the wrong problems are related to; empty after a test's pass. A contest names them for whatever was not solved.",
                               "type": "array",
                               "items": {
                                 "type": "object",
@@ -162521,6 +162771,7 @@
                   "required": [
                     "id",
                     "testId",
+                    "kind",
                     "title",
                     "textLanguage",
                     "stage",
@@ -162533,6 +162784,7 @@
                     "passPercent",
                     "need",
                     "set",
+                    "sets",
                     "problems",
                     "result"
                   ],
@@ -162789,6 +163041,14 @@
                     "testId": {
                       "type": "string"
                     },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "test",
+                        "contest"
+                      ],
+                      "description": "`contest`: a practice contest, open at any time and no part of a stage's own tests."
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -162845,6 +163105,12 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991,
                       "description": "Which of the test's sets it is, from 1: 1 is the first try's."
+                    },
+                    "sets": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "How many it has now: with one, a new try has these same problems."
                     },
                     "problems": {
                       "readOnly": true,
@@ -162968,7 +163234,7 @@
                             },
                             "repair": {
                               "readOnly": true,
-                              "description": "At most three chapters to go over again, from what the wrong problems are related to; empty after a pass.",
+                              "description": "At most three chapters to go over again, from what the wrong problems are related to; empty after a test's pass. A contest names them for whatever was not solved.",
                               "type": "array",
                               "items": {
                                 "type": "object",
@@ -163074,6 +163340,7 @@
                   "required": [
                     "id",
                     "testId",
+                    "kind",
                     "title",
                     "textLanguage",
                     "stage",
@@ -163086,6 +163353,7 @@
                     "passPercent",
                     "need",
                     "set",
+                    "sets",
                     "problems",
                     "result"
                   ],
@@ -163342,6 +163610,14 @@
                     "testId": {
                       "type": "string"
                     },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "test",
+                        "contest"
+                      ],
+                      "description": "`contest`: a practice contest, open at any time and no part of a stage's own tests."
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -163398,6 +163674,12 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991,
                       "description": "Which of the test's sets it is, from 1: 1 is the first try's."
+                    },
+                    "sets": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "How many it has now: with one, a new try has these same problems."
                     },
                     "problems": {
                       "readOnly": true,
@@ -163521,7 +163803,7 @@
                             },
                             "repair": {
                               "readOnly": true,
-                              "description": "At most three chapters to go over again, from what the wrong problems are related to; empty after a pass.",
+                              "description": "At most three chapters to go over again, from what the wrong problems are related to; empty after a test's pass. A contest names them for whatever was not solved.",
                               "type": "array",
                               "items": {
                                 "type": "object",
@@ -163627,6 +163909,7 @@
                   "required": [
                     "id",
                     "testId",
+                    "kind",
                     "title",
                     "textLanguage",
                     "stage",
@@ -163639,6 +163922,7 @@
                     "passPercent",
                     "need",
                     "set",
+                    "sets",
                     "problems",
                     "result"
                   ],

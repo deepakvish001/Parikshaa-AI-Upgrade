@@ -11,43 +11,48 @@ import { LoginThrottle } from "./staff-auth.js";
 
 /** The answers' shapes: core learn-stage-tests.ts, which the web takes them from. */
 const lang = z.enum(TEXT_LANGUAGES);
+const kind = z.enum(["test", "contest"]).describe("`contest`: a practice contest, open at any time and no part of a stage's own tests.");
 const difficulty = z.enum(["easy", "medium", "hard"]);
 const outcome = z.object({ attemptId: z.string(), solved: z.number().int(), total: z.number().int(), passed: z.boolean(), finishedAt: z.string() });
-const running = z.object({ attemptId: z.string(), testId: z.string(), title: z.string(), startedAt: z.string(), endsAt: z.string(), now: z.string().describe("The server's clock when it answered: count by it.") });
+const running = z.object({ attemptId: z.string(), testId: z.string(), kind, title: z.string(), startedAt: z.string(), endsAt: z.string(), now: z.string().describe("The server's clock when it answered: count by it.") });
+const byStage = z
+  .array(
+    z.object({
+      stage: z.string().nullable().describe("The curriculum's stage (S0); null for a course without stages."),
+      title: z.string().nullable(),
+      track: z.string(),
+      stageTests: z
+        .array(
+          z.object({
+            id: z.string(),
+            kind,
+            title: z.string(),
+            textLanguage: lang,
+            afterModule: z.string(),
+            minutes: z.number().int(),
+            problems: z.number().int().describe("Problems in the set the next start gives."),
+            passPercent: z.number().int(),
+            need: z.number().int().describe("Problems to solve of those to pass."),
+            sets: z.number().int().describe("With one, every try has the same problems."),
+            attempts: z.number().int().describe("Attempts of mine that are over."),
+            passed: z.boolean().describe("Passed in any of them."),
+            best: outcome.nullable(),
+            last: outcome.nullable(),
+          }),
+        )
+        .readonly(),
+    }),
+  )
+  .readonly();
 const list = z.object({
-  stages: z
-    .array(
-      z.object({
-        stage: z.string().nullable().describe("The curriculum's stage (S0); null for a course without stages."),
-        title: z.string().nullable(),
-        track: z.string(),
-        stageTests: z
-          .array(
-            z.object({
-              id: z.string(),
-              title: z.string(),
-              textLanguage: lang,
-              afterModule: z.string(),
-              minutes: z.number().int(),
-              problems: z.number().int().describe("Problems in the set the next start gives."),
-              passPercent: z.number().int(),
-              need: z.number().int().describe("Problems to solve of those to pass."),
-              sets: z.number().int(),
-              attempts: z.number().int().describe("Attempts of mine that are over."),
-              passed: z.boolean().describe("Passed in any of them."),
-              best: outcome.nullable(),
-              last: outcome.nullable(),
-            }),
-          )
-          .readonly(),
-      }),
-    )
-    .readonly(),
+  stages: byStage.describe("The stage tests."),
+  contests: byStage.describe("The practice contests, by the stage they are for."),
   running: running.nullable().describe("My attempt under way, of any test."),
 });
 const attempt = z.object({
   id: z.string(),
   testId: z.string(),
+  kind,
   title: z.string(),
   textLanguage: lang,
   stage: z.string().nullable(),
@@ -60,6 +65,7 @@ const attempt = z.object({
   passPercent: z.number().int(),
   need: z.number().int(),
   set: z.number().int().describe("Which of the test's sets it is, from 1: 1 is the first try's."),
+  sets: z.number().int().describe("How many it has now: with one, a new try has these same problems."),
   problems: z
     .array(
       z.object({
@@ -92,7 +98,7 @@ const attempt = z.object({
           }),
         )
         .readonly()
-        .describe("At most three chapters to go over again, from what the wrong problems are related to; empty after a pass."),
+        .describe("At most three chapters to go over again, from what the wrong problems are related to; empty after a test's pass. A contest names them for whatever was not solved."),
     })
     .nullable()
     .describe("Null while it runs."),
@@ -140,8 +146,8 @@ export function registerLearnStageTestsRoutes(routes: LaneRoutes, deps: LaneRout
     {
       schema: {
         tags: LANE_PRACTICE,
-        summary: "The timed tests at the end of each stage",
-        description: "By stage, in the course's order. Signed in: my best and last attempt at each, and my attempt under way. 404 `off` while the site has them off, as every route below.",
+        summary: "The timed tests at the end of each stage, and the practice contests",
+        description: "Each by stage, in the course's order; the contests in a list of their own (`contests`). Signed in: my best and last attempt at each, and my attempt under way. 404 `off` while the site has them off, as every route below.",
         security: LANE_OPEN,
         params: laneSite,
         querystring: reading,
@@ -160,9 +166,9 @@ export function registerLearnStageTestsRoutes(routes: LaneRoutes, deps: LaneRout
     {
       schema: {
         tags: LANE_PRACTICE,
-        summary: "Start a stage test",
+        summary: "Start a stage test or a practice contest",
         description:
-          "The clock starts here, on the server. The first try's problems, then with each new start the next set's, round and round. One attempt at a time: started again, or from two tabs at once, it answers the one under way (200, of whichever test it is), else 201.",
+          "The clock starts here, on the server. The first try's problems, then with each new start the next set's, round and round (one with a single set gives the same again). One attempt at a time: started again, or from two tabs at once, it answers the one under way (200, of whichever test it is), else 201.",
         security: LANE_LEARNER,
         params: laneSite.extend({ id: z.string().min(1).max(80) }),
         querystring: reading,
