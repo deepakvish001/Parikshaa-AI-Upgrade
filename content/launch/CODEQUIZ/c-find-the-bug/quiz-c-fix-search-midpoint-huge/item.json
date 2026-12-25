@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-c-fix-search-midpoint-huge",
+  "version": 1,
+  "title": "The midpoint in a very large search",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "lang-c",
+  "topic": "c-find-the-bug",
+  "tags": {
+    "topics": [
+      "c-find-the-bug"
+    ],
+    "patterns": [
+      "integer-overflow",
+      "binary-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A binary search needs the middle index, rounded down, for any `0 <= lo <= hi`, up to `INT32_MAX`.\n\n```c\nint32_t midpoint(int32_t lo, int32_t hi) {\n    int32_t mid = (lo + hi) / 2;\n    return mid;\n}\n```\n\nWhich replacement for the right side of `mid` is correct for every such pair?",
+  "options": [
+    "`lo / 2 + hi / 2`",
+    "`(int64_t)(lo + hi) / 2`",
+    "`(lo + hi) >> 1`",
+    "`lo + (hi - lo) / 2`"
+  ],
+  "correct": 3,
+  "explanation": "With `lo = 2000000000` and `hi = 2100000000` the sum is 4100000000, above `INT32_MAX` (2147483647), so `lo + hi` overflows a signed 32-bit `int`, which is undefined. `lo + (hi - lo) / 2` never builds the big sum: `hi - lo` is 100000000, half is 50000000, and the result is 2050000000. Since `0 <= lo <= hi`, the difference always fits and the answer stays between the two.\n\n`lo / 2 + hi / 2` cannot overflow but for 3 and 5 gives 1 + 2 = 3, not 4. `(int64_t)(lo + hi) / 2` widens only the finished, already broken sum; the cast would have to be on `lo`. `(lo + hi) >> 1` adds in 32 bits first, so the shift comes too late.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "halving first loses 1 when both numbers are odd"
+    },
+    {
+      "option": 1,
+      "mistake": "the cast comes after the 32-bit addition has already overflowed"
+    },
+    {
+      "option": 2,
+      "mistake": "thought a shift instead of `/ 2` avoids the overflow in the sum"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "Overflow-safe midpoint for `0 <= lo <= hi`?",
+    "back": "`lo + (hi - lo) / 2`: never add the two large numbers."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bahut badi search me beech ka index",
+      "stem": "Binary search ko kisi bhi `0 <= lo <= hi` ke liye, `INT32_MAX` tak, beech ka index (neeche round) chahiye.\n\n```c\nint32_t midpoint(int32_t lo, int32_t hi) {\n    int32_t mid = (lo + hi) / 2;\n    return mid;\n}\n```\n\n`mid` ke right side ko kisse badlein ki har aise pair par sahi ho?",
+      "options": [
+        "`lo / 2 + hi / 2`",
+        "`(int64_t)(lo + hi) / 2`",
+        "`(lo + hi) >> 1`",
+        "`lo + (hi - lo) / 2`"
+      ],
+      "explanation": "`lo = 2000000000` aur `hi = 2100000000` par sum 4100000000 hota hai, `INT32_MAX` (2147483647) se bada, to `lo + hi` signed 32-bit `int` me overflow karta hai, jo undefined hai. `lo + (hi - lo) / 2` bada sum banata hi nahi: `hi - lo` 100000000, aadha 50000000, result 2050000000. `0 <= lo <= hi` hai, to antar hamesha fit hota hai aur jawab dono ke beech rehta hai.\n\n`lo / 2 + hi / 2` overflow nahi karta par 3 aur 5 par 1 + 2 = 3 deta hai, 4 nahi. `(int64_t)(lo + hi) / 2` sirf bana hua, pehle se bigda sum chauda karta hai; cast `lo` par hona chahiye tha. `(lo + hi) >> 1` pehle 32 bits me jodta hai, to shift der se aata hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "pehle aadha karne par dono numbers odd hon to 1 kho jaata hai"
+        },
+        {
+          "option": 1,
+          "mistake": "cast tab lagta hai jab 32-bit addition pehle hi overflow kar chuka hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki `/ 2` ki jagah shift lagane se sum ka overflow bach jaata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "`0 <= lo <= hi` ke liye overflow-safe midpoint?",
+        "back": "`lo + (hi - lo) / 2`: do bade numbers ko kabhi mat jodo."
+      }
+    }
+  }
+}

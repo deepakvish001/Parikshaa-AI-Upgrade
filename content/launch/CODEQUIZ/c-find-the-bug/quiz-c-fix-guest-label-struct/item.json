@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-c-fix-guest-label-struct",
+  "version": 1,
+  "title": "The user label that fades after return",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "lang-c",
+  "topic": "c-find-the-bug",
+  "tags": {
+    "topics": [
+      "c-find-the-bug"
+    ],
+    "patterns": [
+      "dangling-pointer",
+      "struct-return"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A reviewer says that for a positive `id` the caller gets garbage in `label`.\n\n```c\nstruct user { int id; const char *label; };\nstatic const char guest[] = \"guest\";         /* line 1 */\nstruct user load_user(int id) {              /* line 2 */\n    struct user u = { id, guest };           /* line 3 */\n    char buf[24];                            /* line 4 */\n    if (id > 0) {                            /* line 5 */\n        snprintf(buf, sizeof buf,            /* line 6 */\n                 \"user-%d\", id);             /* line 7 */\n        u.label = buf;                       /* line 8 */\n    }\n    return u;                                /* line 9 */\n}\n```\n\nThe header is included. Which line stores the pointer that stops being valid when the function ends?",
+  "options": [
+    "Line 3",
+    "Line 9",
+    "Line 6",
+    "Line 8"
+  ],
+  "correct": 3,
+  "explanation": "Line 8 makes `u.label` point at `buf`, a local array. `return u` copies the struct, so the caller receives `id` and the pointer value, but not the 24 characters behind it. When the function ends, `buf` is gone and `label` dangles. A repair is to keep the array inside the struct (`char label[24];`) and write into it, so the characters are copied with the struct.\n\n\"Line 3\" is safe: `guest` is `static` and lives as long as the program, so `id` 0 or less gets a good label. \"Line 9\" is safe too: returning a struct by value gives the caller its own copy; the problem is what one member points to. \"Line 6\" writes into `buf` while it is alive, and `snprintf` stays within 24 bytes.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought a `static` array dies with the function too"
+    },
+    {
+      "option": 1,
+      "mistake": "thought a local struct cannot be returned by value"
+    },
+    {
+      "option": 2,
+      "mistake": "thought `snprintf` writes into memory that was never allocated"
+    }
+  ],
+  "time_target_sec": 75,
+  "revision_card": {
+    "front": "A struct returned by value has a pointer member: is it safe?",
+    "back": "Only if what it points to outlives the function; the pointed data is not copied."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Return ke baad gayab hota user label",
+      "stem": "Reviewer kehta hai ki positive `id` par caller ko `label` me kachra milta hai.\n\n```c\nstruct user { int id; const char *label; };\nstatic const char guest[] = \"guest\";         /* line 1 */\nstruct user load_user(int id) {              /* line 2 */\n    struct user u = { id, guest };           /* line 3 */\n    char buf[24];                            /* line 4 */\n    if (id > 0) {                            /* line 5 */\n        snprintf(buf, sizeof buf,            /* line 6 */\n                 \"user-%d\", id);             /* line 7 */\n        u.label = buf;                       /* line 8 */\n    }\n    return u;                                /* line 9 */\n}\n```\n\nHeader include hai. Kis line me woh pointer store hota hai jo function khatam hote hi bekaar ho jaata hai?",
+      "options": [
+        "Line 3",
+        "Line 9",
+        "Line 6",
+        "Line 8"
+      ],
+      "explanation": "Line 8 `u.label` ko local array `buf` par point karwati hai. `return u` struct copy karta hai, to caller ko `id` aur pointer ki value milti hai, uske peeche ke 24 characters nahi. Function khatam hote hi `buf` gaya aur `label` dangling. Fix: array ko struct ke andar rakho (`char label[24];`) aur usi me likho, taaki characters struct ke saath copy hon.\n\n\"Line 3\" surakshit hai: `guest` `static` hai aur program bhar zinda rehta hai, to `id` 0 ya kam par label sahi milta hai. \"Line 9\" bhi theek hai: struct ko value se return karne par caller ko apni copy milti hai; dikkat yeh hai ki ek member kis par point karta hai. \"Line 6\" `buf` ke zinda rehte usme likhti hai, aur `snprintf` 24 bytes ke andar rehta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki `static` array bhi function ke saath khatam ho jaata hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki local struct value se return nahi ho sakta"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki `snprintf` aisi memory me likhta hai jo kabhi mili hi nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "Value se lautaye struct me pointer member ho to safe hai?",
+        "back": "Tabhi jab jis par point kare woh function ke baad bhi rahe; woh data copy nahi hota."
+      }
+    }
+  }
+}
