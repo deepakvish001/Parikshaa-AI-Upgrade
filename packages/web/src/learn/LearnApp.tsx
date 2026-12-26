@@ -15,7 +15,7 @@ import { ForcedConfig, LearnDataProvider, learnKey, Loading, SignedOut, SoonTag,
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
 import { Placeholder } from "./placeholder.tsx";
-import { Name, showTabIcon } from "./logo.tsx";
+import { Name } from "./logo.tsx";
 import { FORGOT, isRecoverPath, RESET } from "./reset-link.ts";
 import { screenOn } from "./screen-on.ts";
 import { useSignOut } from "./sign-out.tsx";
@@ -145,7 +145,7 @@ const NARROW_QUERY = "(max-width: 1180px)";
 
 /**
  * Learn is dark unless the learner chose paper (DESIGN-SYSTEM §3); the brand's tokens follow `data-theme`, and Learn's
- * own look and tab icon are on the page only while Learn is (`data-look`, learn-look.css).
+ * own look is on the page only while Learn is (`data-look`, learn-look.css).
  */
 function useLearnTheme(): ["dark" | "light", (theme: "dark" | "light") => void] {
   const [theme, setThemeState] = useState<"dark" | "light">(() => {
@@ -163,11 +163,7 @@ function useLearnTheme(): ["dark" | "light", (theme: "dark" | "light") => void] 
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-look", "v6");
-    const icon = showTabIcon();
-    return () => {
-      root.removeAttribute("data-look");
-      icon();
-    };
+    return () => root.removeAttribute("data-look");
   }, []);
   const setTheme = useCallback((next: "dark" | "light") => {
     setThemeState(next);

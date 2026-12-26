@@ -1,17 +1,17 @@
 /**
- * The Parikshaa mark, logo A "Pass" (docs/learn/DESIGN-SYSTEM.md §2): a white
- * P on a pen-blue tile, whose stem runs into the long stroke of a gold tick:
- * preparation, then a pass. Its colours are the logo's own and do not change
- * with the theme. Decorative wherever it appears beside the name, so it is
+ * The Parikshaa mark on its tile (docs/learn/DESIGN-SYSTEM.md §0): a white P
+ * that is a terminal's prompt, its shoulder turned like `>` and a green cursor
+ * at its foot, on blue. Its colours are the logo's own and do not change with
+ * the theme. Decorative wherever it appears beside the name, so it is
  * hidden from screen readers; the name is the text next to it.
  */
 export function LogoMark({ size = 28, className }: { readonly size?: number; readonly className?: string }) {
   return (
-    <svg className={className} width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
-      <rect width="40" height="40" rx="11" fill="#2349E6" />
-      <g strokeLinecap="round" strokeLinejoin="round" strokeWidth="3.4">
-        <path d="M16 30.5V9.5h6.2a6.1 6.1 0 0 1 0 12.2H16" stroke="#FFFFFF" />
-        <path d="M10.2 25.2 16 30.5" stroke="#FFD84D" />
+    <svg className={className} width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <rect width="100" height="100" rx="24" fill="#1F57F5" />
+      <g transform="translate(17.45 19) scale(.62)">
+        <path fill="#FFFFFF" d="M10 2H61L95 38 61 74H38L71 38 55 21H31V98H10Z" />
+        <path fill="#4BE3A0" d="M39 82H73V98H39Z" />
       </g>
     </svg>
   );

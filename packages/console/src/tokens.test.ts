@@ -174,8 +174,13 @@ describe("design tokens", () => {
     });
   }
 
+  it("meet WCAG AA on the night-blue foot, the same in both themes", () => {
+    const failing = ["--on-night", "--on-night-2", "--on-night-3", "--on-night-gold"].flatMap((fg) => ["--night", "--night-2", "--night-3"].map((bg) => [fg, bg, contrast(lookLight.get(fg)!, lookLight.get(bg)!)] as const)).filter(([, , r]) => r < 4.5);
+    expect(failing).toEqual([]);
+  });
+
   it("re-value in dark every colour Learn's look sets outright", () => {
-    const literal = [...lookLight].filter(([name, value]) => /^#/.test(value) && !name.startsWith("--tone-"));
+    const literal = [...lookLight].filter(([name, value]) => /^#/.test(value) && !/^--(tone|(on-)?night)/.test(name)); // the same in both themes on purpose
     expect(literal.filter(([name]) => !lookDark.has(name)).map(([name]) => name)).toEqual([]);
   });
 

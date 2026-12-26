@@ -141,7 +141,7 @@ describe("the landing page", () => {
     expect(page.statusCode).toBe(200);
     expect(page.headers["content-type"]).toBe("text/html; charset=utf-8");
     expect(page.headers["cache-control"]).toBe("public, max-age=0, s-maxage=60");
-    expect(page.payload).toContain("<h1>Learn to code from zero, in C++ or Java</h1>");
+    expect(page.payload).toContain("<h1>Get Accepted.</h1>");
     expect(page.payload.match(/<h1/g)).toHaveLength(1);
     expect(page.payload).not.toContain('<script>alert("x")');
     expect(page.payload).toContain('<link rel="canonical" href="https://exam.test/">');
@@ -154,9 +154,9 @@ describe("the landing page", () => {
     expect((await call("GET", null, "/", undefined, { "if-none-match": page.headers["etag"] as string })).statusCode).toBe(304);
     // Hinglish has no address of its own: on a page the query changes nothing, and at the root it is not the page's.
     expect((await html(`/site/${SITE}?lang=hg`)).payload).toBe((await html(`/site/${SITE}`)).payload);
-    expect((await html("/?lang=hg")).payload).not.toContain("<h1>Learn to code");
+    expect((await html("/?lang=hg")).payload).not.toContain("<h1>Get Accepted.");
     // A link to an exam is the exam app's, whatever is on.
-    expect((await html("/?invite=a.b.c")).payload).not.toContain("<h1>Learn to code");
+    expect((await html("/?invite=a.b.c")).payload).not.toContain("<h1>Get Accepted.");
     expect(["/", "/?utm_source=x"].map(landsHere)).toEqual([true, true]);
     expect(["/?invite=1", "/?demo", "/?lang=hg"].map(landsHere)).toEqual([false, false, false]);
     // The same page from Vercel's root; and the other site cannot take the address.
@@ -219,7 +219,7 @@ describe("the landing page", () => {
       expect(res.rawPayload.subarray(0, 4).toString()).toBe("wOF2");
       expect(Number(res.headers["content-length"])).toBe(res.rawPayload.length);
     }
-    expect((await call("GET", null, "/site/-/fonts/plex-sans.000000000000.woff2")).statusCode).toBe(404);
+    expect((await call("GET", null, "/site/-/fonts/jakarta-sans.000000000000.woff2")).statusCode).toBe(404);
   });
 
   it("previews a draft without saving it", async () => {

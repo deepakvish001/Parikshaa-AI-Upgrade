@@ -25,11 +25,11 @@ compiler + Sahayak aur Code editor ka layout waisa hi rahega.
 
 **Kahan lagta hai:** sirf Learn me. `packages/brand/src/learn-look.css` tokens.css aur learn.css ke hi naamon ko nayi value deta
 hai, jab `<html data-look="v6">` ho; `LearnApp.tsx` use lagata aur hatata hai. Isliye exam app, contest aur console ka roop
-nahi badla. Naya rang ya naap yahin jodo; component me sirf token ka naam.
+nahi badla, sirf logo. Naya rang ya naap yahin jodo; component me sirf token ka naam.
 
 | Cheez | v6 | Code |
 |---|---|---|
-| Logo | **P jo terminal hai**: kandha `>`, pair me hara cursor `_`. Naam ka pehla akshar yahi. 100 ka grid, seedhe kone, do flat rang (`--mark-p`, `--mark-cursor`) | `MarkP` (`brand/src/react.tsx`), `Name` aur tab icon (`web/src/learn/logo.tsx`) |
+| Logo | **P jo terminal hai**: kandha `>`, pair me hara cursor `_`. Naam ka pehla akshar yahi. 100 ka grid, seedhe kone, do flat rang (`--mark-p`, `--mark-cursor`) | Learn me `MarkP` (`brand/src/react.tsx`) aur `Name` (`web/src/learn/logo.tsx`). **Baaki sab jagah** (exam app, console, tab icon, app icon; owner ki haan 26 Dec) neeli tile par safed P: `LogoMark`, `index.html`, `web/public/icons/`. Bahar ke pages: `mark` aur `brandOf` (`api/src/public-html.ts`) |
 | Page | Dark `#000000`, light `#f4f7fd`; card `#0c0e13` / `#ffffff`; side bar aur top bar page ke hi rang ke, bina dhaar | `--bg`, `--surface`, `--page` |
 | Neela | `--pen` `#2f66ff` / `#1f57f5`, safed text; mukhya button `--pen-fill` (upar se halka) | `.ln-btn-pri` |
 | Section ka rang | Har screen ka ek tone (`screens.ts` `tone`): blue, violet, teal, green, orange, pink, red, gold, slate. `.ln-tone.ln-t-*` se `--tb` (tile), `--tb2` (gehri tile), `--tx` (us par text), `--ts` (thos). Chuna hua item apne rang ka | `learn-look.css` |
@@ -40,9 +40,15 @@ nahi badla. Naya rang ya naap yahin jodo; component me sirf token ka naam.
 Jaanch: `packages/console/src/tokens.test.ts` v6 ke har text-jode aur nau tone ki tiles ko dono theme me 4.5:1 par naapta hai;
 `unslop.test.ts` `--tracking-display` ko sirf in do files me chhodta hai.
 
-**Tukde:** (1) neev + shell + My Prep ka pehla page ✅, (2) home (hero me ICPC 3D, "Get Accepted.", FAANG/MAANG, footer), (3) Problems,
-(4) Study Plans aur courses, (5) My Prep ka board, (6) baaki screens, (7) khaali/galti haalatein aur 3D icons. Abhi bacha: exam app,
-console aur PWA ke icon par purana logo hai (owner se poochna hai).
+**Tukde:** (1) neev + shell + My Prep ka pehla page ✅, (2) home ✅ (neeche), (3) Problems,
+(4) Study Plans aur courses, (5) My Prep ka board, (6) baaki screens, (7) khaali/galti haalatein aur 3D icons. 
+
+**Home aur bahar ke pages (26 Dec):** server ke HTML (`api/src/public-html.ts`, `public-style.ts`), bina script; rang browser ki theme
+se. Upar ICPC ka 3D (`web/public/art/icpc-*.webp`, sirf yahi tasveer), dry run ab "What you get in Learn" ke saath, har card apne section
+ke rang ka, neeche raat-neela hissa (`--night*`). Site ka naam "Parikshaa" se shuru ho to P hi pehla akshar banta hai aur foot par 3D naam
+(`name-3d.webp`); doosre naam wali site par sirf nishaan. **Shabd staff ke hain** (console → Landing and blog); naye shuruaati shabd
+`learn-public-defaults.ts` me, jo live site par `landing-on` command se aate hain. FAANG style rounds wala card tabhi dikhta hai jab Study
+plans screen khuli ho.
 
 ## 1. Reference kahan hai
 
