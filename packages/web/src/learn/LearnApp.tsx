@@ -2,18 +2,17 @@ import { Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useR
 import { lazy } from "../lazy-chunk.ts";
 import { optional } from "./optional.ts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Ellipsis, House, LayoutGrid, Library, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Undo2, UserRound, X } from "lucide-react";
+import { CalendarRange, Ellipsis, Focus, House, Layers, LayoutGrid, Library, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Trophy, Undo2, X } from "lucide-react";
 import { EDGE_FADE, moreEdges } from "@parikshaa/brand/edges";
-import { MarkP } from "@parikshaa/brand/react";
 import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { Broken } from "../Broken.tsx";
 import { isPracticeContestPage } from "../practice/contest-path.ts";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
 import { DEFAULT_LEARN_CONFIG, LEARN_FEATURE_IDS, type LearnConfig, type LearnFeatureId } from "@parikshaa/core/browser";
-import { ForcedConfig, LearnDataProvider, learnKey, Loading, SignedOut, SoonTag, useAiSoon, useLearnConfig, useLearnData, useMe, useReadingGate, useSettings, useSignInOptions } from "./data.tsx";
+import { ForcedConfig, LearnDataProvider, learnKey, Loading, SignedOut, SoonTag, useLearnConfig, useLearnData, useMe, useReadingGate, useSettings, useSignInOptions } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
-import { Search, Sparkles, Target } from "./icons.tsx";
+import { CodeXml, Search, Sparkles } from "./icons.tsx";
 import { Placeholder } from "./placeholder.tsx";
 import { Name } from "./logo.tsx";
 import { FORGOT, isRecoverPath, RESET } from "./reset-link.ts";
@@ -142,6 +141,7 @@ const LAZY: Readonly<Record<string, () => ReactNode>> = {
 
 const THEME_KEY = "parikshaa.learn.theme";
 const NARROW_QUERY = "(max-width: 1180px)";
+const FOCUS_KEY = "parikshaa.learn.focus";
 
 /**
  * Learn is dark unless the learner chose paper (DESIGN-SYSTEM §3); the brand's tokens follow `data-theme`, and Learn's
@@ -291,6 +291,13 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
   const phone = useMedia(PHONE_QUERY);
   const narrow = useMedia(NARROW_QUERY);
   const [chosenMini, setChosenMini] = useState(false);
+  const [quiet, setQuiet] = useState(() => {
+    try {
+      return deviceStore()?.getItem(FOCUS_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
   const mini = !phone && (narrow || chosenMini);
   const [aiAsked, setAi] = useState(false);
   // While a set's paper is open there is no Sahayak anywhere in the shell: it is closed, and its ways in go.
@@ -404,6 +411,14 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
         </Suspense>
       </Broken>
     ) : null;
+  // A page under another (a course, a lesson, an address below a screen) says where it is.
+  const below = screen !== undefined && (screen.under !== undefined || (route !== null && route !== screen.id));
+  // Focus: the menus go, and the learner's plan (else their day) is what is left; the device remembers.
+  const focusOn = (on: boolean) => {
+    setQuiet(on);
+    deviceStore()?.setItem(FOCUS_KEY, on ? "1" : "0");
+    if (on && place !== "plan" && place !== "aaj") go(launchShows("plan", config) ? "plan" : homeOf(config));
+  };
   const toggle = held ? {} : { toggleAi: () => setAi((open) => !open) };
   const noticeLine = <NoticeLine notice={notice} onDismiss={() => setNotice(null)} />;
 
@@ -490,7 +505,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
 
   return (
     <LearnProvider value={state}>
-      <div className={`ln-app${mini ? " ln-is-mini" : ""}${phone ? " ln-is-phone" : ""}${ai ? " ln-ai-open" : ""}`} lang="en">
+      <div className={`ln-app${quiet ? " ln-is-quiet" : ""}${mini ? " ln-is-mini" : ""}${phone ? " ln-is-phone" : ""}${ai ? " ln-ai-open" : ""}`} lang="en">
         <a
           className="ln-skip"
           href="#ln-main"
@@ -501,12 +516,13 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
         >
           {t(T.skip)}
         </a>
-        {phone ? null : <SideNav route={place} launch={launch} nav={nav} mini={mini} narrow={narrow} setMini={setChosenMini} ai={ai} {...toggle} openSearch={() => setSearch(true)} />}
+        <TopBar phone={phone} quiet={quiet} setQuiet={focusOn} ai={ai} {...toggle} openMore={() => setMore(true)} openSearch={() => setSearch(true)} />
+        {phone || quiet ? null : <SideNav route={place} nav={nav} mini={mini} narrow={narrow} setMini={setChosenMini} />}
         <div className="ln-col">
-          <TopBar screen={screen} title={title} phone={phone} ai={ai} {...toggle} openMore={() => setMore(true)} openSearch={() => setSearch(true)} />
           <main id="ln-main" ref={main} tabIndex={-1} className={`ln-main${rail === null ? "" : " ln-has-rail"}`}>
             <div className="ln-page" key={pageOf(route)}>
               {noticeLine}
+              {below ? <Crumbs screen={screen} title={title} /> : null}
               <VerifyBanner />
               <ShellSlot />
               <Suspense fallback={null}>
@@ -522,8 +538,8 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
           </main>
         </div>
         {ai ? <SahayakPane phone={phone} about={about ?? here} onClose={() => setAi(false)} /> : null}
-        {phone ? <BottomTabs route={place} launch={launch} nav={nav} ai={ai} {...toggle} more={more} openMore={() => setMore(true)} /> : null}
-        {more ? <MoreSheet route={place} nav={nav} onClose={() => setMore(false)} /> : null}
+        {phone && !quiet ? <BottomTabs route={place} launch={launch} nav={nav} ai={ai} {...toggle} more={more} openMore={() => setMore(true)} /> : null}
+        {more ? <MoreSheet route={place} nav={nav} {...toggle} onClose={() => setMore(false)} /> : null}
         {searchDialog}
       </div>
     </LearnProvider>
@@ -541,7 +557,8 @@ const FOLD_KEY = "parikshaa.learn.folded";
 function useFolded(): readonly [readonly string[], (id: string) => void] {
   const [folded, setFolded] = useState<readonly string[]>(() => {
     try {
-      return (localStorage.getItem(FOLD_KEY) ?? "").split(",").filter((id) => id !== "");
+      // "More" is shut until the learner opens it, as in the mock.
+      return (localStorage.getItem(FOLD_KEY) ?? "more").split(",").filter((id) => id !== "");
     } catch {
       return [];
     }
@@ -560,29 +577,20 @@ function useFolded(): readonly [readonly string[], (id: string) => void] {
 
 function SideNav({
   route,
-  launch,
   nav,
   mini,
   narrow,
   setMini,
-  ai,
-  toggleAi,
-  openSearch,
 }: {
   readonly route: string | null;
-  readonly launch: boolean;
   /** The screens to offer (navScreens). */
   readonly nav: readonly LearnScreen[];
   readonly mini: boolean;
   readonly narrow: boolean;
   readonly setMini: (mini: boolean) => void;
-  readonly ai: boolean;
-  readonly toggleAi?: () => void;
-  readonly openSearch: () => void;
 }) {
   const { t } = useLearn();
   const id = useId();
-  const soon = useAiSoon() === true;
   const [folded, fold] = useFolded();
   const news = useNews();
   const list = useRef<HTMLDivElement>(null);
@@ -598,153 +606,73 @@ function SideNav({
   }, [route, nav, mini]);
   // In the narrow side bar each name is hidden from the eye, not from a screen reader, and shown as a tooltip.
   const name = (text: string) => <span className={mini ? "ln-sr" : "ln-grow"}>{text}</span>;
+  const part = (group: (typeof LEARN_GROUPS)[number]) => {
+    const labelId = `${id}-${group.id}`;
+    const screens = nav.filter((screen) => screen.group === group.id);
+    if (screens.length === 0) return null;
+    // Folded away by the learner; the screen on show is never hidden by it.
+    const folds = group.folds === true && !mini;
+    const shut = folds && folded.includes(group.id) && !screens.some((screen) => screen.id === route);
+    return (
+      <div className={`ln-side-group ln-side-${group.id}`} key={group.id}>
+        {group.folds !== true ? null : mini ? (
+          <>
+            <div className="ln-side-rule" aria-hidden="true" />
+            <span className="ln-sr" id={labelId}>
+              {t(group.name)}
+            </span>
+          </>
+        ) : (
+          <button type="button" className="ln-side-label ln-side-fold" id={labelId} aria-expanded={!shut} onClick={() => fold(group.id)}>
+            {t(group.name)}
+            {shut ? <NewCount n={screens.reduce((n, screen) => n + news(screen.id), 0)} /> : null}
+          </button>
+        )}
+        <ul hidden={shut} {...(group.folds === true ? { "aria-labelledby": labelId } : { "aria-label": t(group.name) })}>
+          {screens.map((screen) => (
+            <li key={screen.id}>
+              <ScreenLink to={screen.id} className={`ln-side-item ${toneOf(screen)}`} current={route === screen.id} {...(mini ? { title: t(screen.title) } : {})}>
+                <screen.icon aria-hidden="true" />
+                {name(t(screen.title))}
+                {screen.soon === true ? (
+                  <>
+                    {" "}
+                    <span className={mini ? "ln-sr" : "ln-soon"}>{t(AI.soon)}</span>
+                  </>
+                ) : null}
+                <NewCount n={news(screen.id)} corner={mini} />
+              </ScreenLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  };
   return (
     <nav className={`ln-side${mini ? " ln-mini" : ""}`} aria-label={t(T.nav)}>
-      <div className="ln-side-top">
-        <ScreenLink to="aaj" className="ln-side-logo" label={t(T.home)} {...(mini ? { title: t(T.home) } : {})}>
-          {mini ? <MarkP size={28} /> : <Name />}
-        </ScreenLink>
-        {mini || narrow ? null : (
-          <button type="button" className="ln-icon-btn ln-sm" onClick={() => setMini(true)} aria-label={t(T.collapse)} title={t(T.collapse)} aria-keyshortcuts="Control+\">
-            <PanelLeftClose aria-hidden="true" />
-          </button>
-        )}
-      </div>
-      {mini && !narrow ? (
-        <button type="button" className="ln-side-item" onClick={() => setMini(false)} aria-label={t(T.expand)} title={t(T.expand)} aria-keyshortcuts="Control+\">
-          <PanelLeftOpen aria-hidden="true" />
-        </button>
-      ) : null}
-      <button type="button" className="ln-side-search" onClick={openSearch} aria-keyshortcuts="Control+K" {...(mini ? { title: t(T.search) } : {})}>
-        <Search aria-hidden="true" />
-        {name(t(T.search))}
-        {mini ? null : (
-          <kbd className="ln-kbd" aria-hidden="true">
-            Ctrl K
-          </kbd>
-        )}
-      </button>
       <div className="ln-side-nav" ref={list}>
-        {LEARN_GROUPS.map((group) => {
-          const labelId = `${id}-${group.id}`;
-          const screens = nav.filter((screen) => screen.group === group.id);
-          if (screens.length === 0) return null;
-          // Folded away by the learner; the screen on show is never hidden by it.
-          const folds = group.folds === true && !mini;
-          const shut = folds && folded.includes(group.id) && !screens.some((screen) => screen.id === route);
-          return (
-            <div className="ln-side-group" key={group.id}>
-              {group.id === "today" ? null : mini ? (
-                <>
-                  <div className="ln-side-rule" aria-hidden="true" />
-                  <span className="ln-sr" id={labelId}>
-                    {t(group.name)}
-                  </span>
-                </>
-              ) : folds ? (
-                <button type="button" className="ln-side-label ln-side-fold" id={labelId} aria-expanded={!shut} onClick={() => fold(group.id)}>
-                  {t(group.name)}
-                  {shut ? <NewCount n={screens.reduce((n, screen) => n + news(screen.id), 0)} /> : null}
-                </button>
-              ) : (
-                <div className="ln-side-label" id={labelId}>
-                  {t(group.name)}
-                </div>
-              )}
-              <ul hidden={shut} {...(group.id === "today" ? { "aria-label": t(group.name) } : { "aria-labelledby": labelId })}>
-                {screens.map((screen) => (
-                  <li key={screen.id}>
-                    <ScreenLink to={screen.id} className={`ln-side-item ${toneOf(screen)}`} current={route === screen.id} {...(mini ? { title: t(screen.title) } : {})}>
-                      <screen.icon aria-hidden="true" />
-                      {name(t(screen.title))}
-                      {screen.soon === true ? (
-                        <>
-                          {" "}
-                          <span className={mini ? "ln-sr" : "ln-soon"}>{t(AI.soon)}</span>
-                        </>
-                      ) : null}
-                      <NewCount n={news(screen.id)} corner={mini} />
-                    </ScreenLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })}
+        {LEARN_GROUPS.filter((group) => group.id !== "low").map(part)}
       </div>
-      <div className="ln-side-foot">
-        {toggleAi === undefined ? null : (
-          <button type="button" className={`ln-side-ai${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai} aria-keyshortcuts="Control+J" {...(mini ? { title: soon ? `${t(T.askSahayak)} · ${t(AI.soon)}` : t(T.askSahayak) } : {})}>
-            <Sparkles aria-hidden="true" />
-            {/* Its name keeps its width, so "Soon" follows it at the button's gap. */}
-            <span className={mini ? "ln-sr" : undefined}>{t(T.askSahayak)}</span>
-            <SoonTag quiet={mini} />
-            {/* The bar has no room for both the tag and the key cap: while AI is coming soon (Ctrl+J opens only that card) the
-                tag takes the cap's place, and the shortcut stays in aria-keyshortcuts. */}
-            {mini || soon ? null : (
-              <kbd className="ln-kbd" aria-hidden="true">
-                Ctrl J
-              </kbd>
-            )}
-          </button>
-        )}
-        <Account mini={mini} launch={launch} />
-      </div>
+      {LEARN_GROUPS.filter((group) => group.id === "low").map(part)}
+      {narrow ? null : (
+        <button type="button" className="ln-side-item ln-side-fit" onClick={() => setMini(!mini)} aria-label={t(mini ? T.expand : T.collapse)} title={t(mini ? T.expand : T.collapse)} aria-keyshortcuts="Control+\">
+          {mini ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
+          {mini ? null : <span className="ln-grow">{t(T.collapse)}</span>}
+        </button>
+      )}
     </nav>
-  );
-}
-
-/** The signed-in learner, a link to their profile (in launch mode, to it or the account area while one is on, else only their name); signed out, the way to sign in (Learn's own, K2-2). */
-function Account({ mini, launch }: { readonly mini: boolean; readonly launch: boolean }) {
-  const { t } = useLearn();
-  const { signedIn } = useLearnData();
-  const me = useMe();
-  const config = useSettings();
-  const inner = (title: string, sub: string) => (
-    <>
-      <span className="ln-avatar" aria-hidden="true">
-        <UserRound />
-      </span>
-      <span className={mini ? "ln-sr" : "ln-grow ln-user-text"}>
-        <b>{title}</b>
-        <span className="ln-faint">{sub}</span>
-      </span>
-    </>
-  );
-  if (!signedIn) {
-    return (
-      <ScreenLink to="signin" className="ln-side-user" {...(mini ? { title: t(D.signIn) } : {})}>
-        {inner(t(D.signIn), t(A.signInSub))}
-      </ScreenLink>
-    );
-  }
-  const name = me.data?.name ?? t(T.account);
-  // Where the card leads: the profile, else the account area, whichever is on; the full app always has a profile.
-  const to = !launch || screenOn(config, "profile") ? "profile" : screenOn(config, "account") ? "account" : null;
-  if (to === null) {
-    return (
-      <div className="ln-side-user" {...(mini ? { title: name } : {})}>
-        {inner(name, t(T.signedIn))}
-      </div>
-    );
-  }
-  return (
-    <ScreenLink to={to} className="ln-side-user" {...(mini ? { title: name } : {})}>
-      {inner(name, to === "profile" ? t(A.profile) : t(screenById(to)!.title))}
-    </ScreenLink>
   );
 }
 
 /* ---------------- top bar ---------------- */
 
+/** The way back up, above a page that is under another; a screen of the side bar has its own heading and needs none. */
 function Crumbs({ screen, title }: { readonly screen: LearnScreen | undefined; readonly title: string }) {
   const { t } = useLearn();
-  const group = LEARN_GROUPS.find((g) => g.id === screen?.group);
   const parent = screen?.under === undefined ? undefined : screenById(screen.under);
   return (
     <nav className="ln-crumbs" aria-label={t(T.breadcrumb)}>
       <ol>
-        {group === undefined || group.id === "today" ? null : <li className="ln-faint">{t(group.name)}</li>}
         {parent === undefined ? null : (
           <li>
             <ScreenLink to={parent.id}>{t(parent.title)}</ScreenLink>
@@ -756,50 +684,66 @@ function Crumbs({ screen, title }: { readonly screen: LearnScreen | undefined; r
   );
 }
 
+/** The whole width of the window, as in the mock: the name, search, Focus, the theme, the streak and the learner's own menu. */
 function TopBar({
-  screen,
-  title,
   phone,
+  quiet,
+  setQuiet,
   ai,
   toggleAi,
   openMore,
   openSearch,
 }: {
-  readonly screen: LearnScreen | undefined;
-  /** The page's name: its own (`setTitle`), else its screen's. */
-  readonly title: string;
   readonly phone: boolean;
+  /** Focus is on: the menus are away. */
+  readonly quiet: boolean;
+  readonly setQuiet: (quiet: boolean) => void;
   readonly ai: boolean;
   readonly toggleAi?: () => void;
   readonly openMore: () => void;
   readonly openSearch: () => void;
 }) {
-  const { t } = useLearn();
+  const { t, theme, setTheme } = useLearn();
+  const { signedIn } = useLearnData();
   const news = useNews();
+  const other = theme === "dark" ? T.toLight : T.toDark;
   return (
     <header className="ln-top">
-      {phone ? (
-        <>
-          <button type="button" className="ln-icon-btn" onClick={openMore} title={t(T.menu)} aria-haspopup="dialog">
-            <MenuIcon aria-hidden="true" />
-            <span className="ln-sr">{t(T.menu)}</span>
-            <NewCount n={news("reports") + news("posts")} corner />
-          </button>
-          <ScreenLink to="aaj" className="ln-top-logo" label={t(T.home)}>
-            <Name />
-          </ScreenLink>
-        </>
-      ) : (
-        <Crumbs screen={screen} title={title} />
+      {phone && !quiet ? (
+        <button type="button" className="ln-icon-btn" onClick={openMore} title={t(T.menu)} aria-haspopup="dialog">
+          <MenuIcon aria-hidden="true" />
+          <span className="ln-sr">{t(T.menu)}</span>
+          <NewCount n={news("reports") + news("posts")} corner />
+        </button>
+      ) : null}
+      <ScreenLink to="aaj" className="ln-top-logo" label={t(T.home)}>
+        <Name />
+      </ScreenLink>
+      {phone || quiet ? null : (
+        <button type="button" className="ln-top-search" onClick={openSearch} aria-label={t(T.search)} aria-haspopup="dialog" aria-keyshortcuts="Control+K">
+          <Search aria-hidden="true" />
+          <span className="ln-grow">{t(T.searchFor)}</span>
+          <kbd className="ln-kbd" aria-hidden="true">
+            Ctrl K
+          </kbd>
+        </button>
       )}
       <span className="ln-grow" />
-      {phone ? (
+      <button type="button" role="switch" aria-checked={quiet} className="ln-top-focus" onClick={() => setQuiet(!quiet)} aria-label={t(T.focus)} title={t(T.focusWhy)}>
+        <Focus aria-hidden="true" />
+        <span className="ln-top-focus-w">{t(T.focus)}</span>
+        <i aria-hidden="true" />
+      </button>
+      {phone && !quiet ? (
         <button type="button" className="ln-icon-btn" onClick={openSearch} aria-label={t(T.search)} title={t(T.search)} aria-haspopup="dialog">
           <Search aria-hidden="true" />
         </button>
       ) : null}
-      <TopStreak />
-      <MoreMenu />
+      {phone ? null : (
+        <button type="button" className="ln-icon-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={t(other)} title={t(other)}>
+          {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+        </button>
+      )}
       {phone || toggleAi === undefined ? null : (
         <button type="button" className={`ln-btn ln-btn-ai${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai} aria-keyshortcuts="Control+J">
           <Sparkles aria-hidden="true" />
@@ -807,18 +751,43 @@ function TopBar({
           <SoonTag />
         </button>
       )}
+      <TopStreak />
+      {signedIn ? null : (
+        <>
+          <ScreenLink to="signin" className="ln-btn ln-top-in">
+            {t(D.signIn)}
+          </ScreenLink>
+          {phone ? null : (
+            <ScreenLink to="signup" className="ln-btn ln-btn-pri">
+              {t(A.join)}
+            </ScreenLink>
+          )}
+        </>
+      )}
+      <MoreMenu me />
     </header>
   );
 }
 
-/** One ⋯ menu for what is not needed every minute: the theme, the way back to the current site, and signing out. */
-function MoreMenu() {
+/** The learner's initials, for the menu's button. */
+const initials = (name: string) => {
+  const words = name.trim().split(/\s+/);
+  return ((words[0]?.[0] ?? "") + (words.length > 1 ? (words.at(-1)![0] ?? "") : (words[0]?.[1] ?? ""))).toUpperCase();
+};
+
+/**
+ * One menu for what is not needed every minute: the profile, settings and help, the theme, the way back to the current
+ * site, and signing out. In the top bar (`me`) its button is the learner's initials; anywhere else, and signed out, ⋯.
+ */
+function MoreMenu({ me: own = false }: { readonly me?: boolean }) {
   const { t, theme, setTheme, site, go } = useLearn();
   const { signedIn } = useLearnData();
+  const me = useMe();
+  const face = own && signedIn && me.data ? initials(me.data.name) : null;
   const { leave, dialog } = useSignOut(() => go("signin"));
   const config = useSettings();
   // The account area (a learner's) and help, while they are on in Learn's settings.
-  const links = (["account", "help"] as const).filter((to) => screenOn(config, to) && (to === "help" || signedIn)).map((to) => screenById(to)!);
+  const links = (["profile", "account", "help"] as const).filter((to) => screenOn(config, to) && (to === "help" || signedIn)).map((to) => screenById(to)!);
   const [open, setOpen] = useState(false);
   const id = useId();
   const wrap = useRef<HTMLDivElement>(null);
@@ -868,9 +837,9 @@ function MoreMenu() {
       <button
         ref={button}
         type="button"
-        className="ln-icon-btn"
+        className={face === null ? "ln-icon-btn" : "ln-face"}
         aria-label={t(T.options)}
-        title={t(T.options)}
+        title={face === null ? t(T.options) : me.data!.name}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -886,7 +855,7 @@ function MoreMenu() {
           }
         }}
       >
-        <Ellipsis aria-hidden="true" />
+        {face === null ? <Ellipsis aria-hidden="true" /> : <span aria-hidden="true">{face}</span>}
       </button>
       {open ? (
         <div ref={list} id={id} role="menu" aria-label={t(T.options)} className="ln-menu-list" onKeyDown={onListKey}>
@@ -1117,41 +1086,47 @@ function BottomTabs({
   const { t } = useLearn();
   const news = useNews();
   const tab = route === null ? null : tabOf(route);
-  // Launch mode: Aaj, Courses and Sahayak (the top bar's menu still opens the "Aur" sheet); else Learn and Practice
-  // too, each opening its group's first screen on when its own screen is off, and "Aur".
-  const tabs: readonly (readonly [string, "aaj" | "learn" | "practice", ReactNode, Tri])[] = launch
+  // The mock's five: the plan, the problems, the plans to follow, the mocks and the contests, each while it is on and the
+  // first four that are; then "More". Launch mode: Aaj, Courses and Sahayak (the top bar's menu still opens the sheet).
+  const tabs: readonly (readonly [string, ReactNode, Tri])[] = launch
     ? [
-        ["aaj", "aaj", <House aria-hidden="true" />, T.tabToday],
-        ["courses", "learn", <Library aria-hidden="true" />, T.tabCourses],
+        ["aaj", <House aria-hidden="true" />, T.tabToday],
+        ["courses", <Library aria-hidden="true" />, T.tabCourses],
       ]
     : [
-        ["aaj", "aaj", <House aria-hidden="true" />, T.tabToday],
-        ["courses", "learn", <Library aria-hidden="true" />, T.tabLearn],
-        ["practice", "practice", <Target aria-hidden="true" />, T.tabPractice],
+        ["aaj", <House aria-hidden="true" />, T.tabToday],
+        ["plan", <CalendarRange aria-hidden="true" />, T.tabPlan],
+        ["practice", <CodeXml aria-hidden="true" />, T.tabPractice],
+        ["study-plans", <Layers aria-hidden="true" />, T.tabPlans],
+        ["courses", <Library aria-hidden="true" />, T.tabCourses],
+        ["contests", <Trophy aria-hidden="true" />, T.tabContests],
       ];
-  const items = tabs.flatMap(([id, of, icon, label]) => {
-    const screen = nav.find((s) => s.id === id) ?? (launch || of === "aaj" ? undefined : nav.find((s) => s.group === of));
-    if (screen === undefined) return [];
-    return [
-      <ScreenLink key={of} to={screen.id} className={`ln-tab${tab === of ? " ln-on" : ""}`} current={route === screen.id}>
+  const items = tabs
+    .flatMap(([id, icon, label]) => {
+      const screen = nav.find((s) => s.id === id);
+      return screen === undefined ? [] : [{ id, icon, label, soon: screen.soon === true }];
+    })
+    .slice(0, 4)
+    .map(({ id, icon, label, soon }) => (
+      <ScreenLink key={id} to={id} className={`ln-tab${tab === id ? " ln-on" : ""}`} current={route === id}>
         {icon}
-        <span className={screen.soon === true ? "ln-soon-pair" : undefined}>
+        <span className={soon ? "ln-soon-pair" : undefined}>
           {t(label)}
-          {screen.soon === true ? (
+          {soon ? (
             <>
               {" "}
               <span className="ln-soon">{t(AI.soon)}</span>
             </>
           ) : null}
         </span>
-      </ScreenLink>,
-    ];
-  });
-  const count = items.length + (toggleAi === undefined ? 0 : 1) + (launch ? 0 : 1);
+      </ScreenLink>
+    ));
+  // Sahayak has a tab in launch mode; in the full app it is in the "More" sheet, so that the tabs are the mock's.
+  const count = items.length + (toggleAi === undefined || !launch ? 0 : 1) + (launch ? 0 : 1);
   return (
     <nav className={`ln-tabs${launch ? " ln-tabs-3" : ""}`} aria-label={t(T.phoneNav)} style={{ gridTemplateColumns: `repeat(${count}, minmax(min-content, 1fr))` }}>
       {items}
-      {toggleAi === undefined ? null : (
+      {toggleAi === undefined || !launch ? null : (
         <button type="button" className={`ln-tab${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai}>
           <Sparkles aria-hidden="true" />
           <span className="ln-soon-pair">
@@ -1172,7 +1147,7 @@ function BottomTabs({
 }
 
 /** "Aur" on a phone: every screen Learn's settings offer (navScreens), by group. */
-function MoreSheet({ route, nav, onClose }: { readonly route: string | null; readonly nav: readonly LearnScreen[]; readonly onClose: () => void }) {
+function MoreSheet({ route, nav, toggleAi, onClose }: { readonly route: string | null; readonly nav: readonly LearnScreen[]; readonly toggleAi?: () => void; readonly onClose: () => void }) {
   const { t } = useLearn();
   const id = useId();
   const news = useNews();
@@ -1186,6 +1161,20 @@ function MoreSheet({ route, nav, onClose }: { readonly route: string | null; rea
           <X aria-hidden="true" />
         </button>
       </div>
+      {toggleAi === undefined ? null : (
+        <button
+          type="button"
+          className="ln-side-ai"
+          onClick={() => {
+            onClose();
+            toggleAi();
+          }}
+        >
+          <Sparkles aria-hidden="true" />
+          <span>{t(T.askSahayak)}</span>
+          <SoonTag />
+        </button>
+      )}
       {LEARN_GROUPS.map((group) => {
         const screens = nav.filter((screen) => screen.group === group.id);
         if (screens.length === 0) return null;
