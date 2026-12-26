@@ -142,7 +142,7 @@ describe("the aptitude hub", () => {
     renderLearn();
     expect(await screen.findByText(en(AP.signedOut))).toBeInTheDocument();
     expect(screen.queryByText(/still wrong/)).toBeNull();
-    expect(screen.getByRole("link", { name: en(AP.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=aptitude`);
+    expect(within(screen.getByRole("main")).getByRole("link", { name: en(AP.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=aptitude`);
   });
 
   it("with no choice questions: says so, and points to Abhyas", async () => {

@@ -7,11 +7,11 @@ import { COMPANY_MOCKS_TRACK, PLAN_GROUPS, type SheetCard } from "@parikshaa/cor
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { ATTEMPT, CONTEST_ROW } from "./fixtures-stage-tests.ts";
 import { CATALOG, SHEET_CARD } from "./fixtures-tp1.ts";
-import { begun, companiesOf, sizeWords, SP } from "./LearnStudyPlans.tsx";
+import { begun, companiesOf, sizeWords, SP, wayTo } from "./LearnStudyPlans.tsx";
 
 /**
  * Study plans (LearnStudyPlans.tsx) against the fake API's catalog and stage tests: the plans by section, live ones only,
- * with the learner's progress and what to go on with; the companies' mocks, each company opening in place, with the note;
+ * with the learner's progress and what to go on with; the way to go, only through what is published; the courses by part; the companies' mocks, each company opening in place, with the note;
  * signed out, empty, loading, failed, offline, the switch off; axe finding nothing.
  */
 
@@ -59,6 +59,7 @@ const serve = (sheets: readonly SheetCard[], contests: readonly object[] = [], r
   api.routes[`GET ${S}/stage-tests`] = () => ({ body: { stages: [], contests, running } });
 };
 const open = () => renderLearn(SITE, { features: ["stageTests"] });
+const sections = () => within(screen.getByRole("main")).getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
 const plansOf = (name: string) => within(screen.getByRole("region", { name })).getAllByRole("link").map((a) => a.getAttribute("href")!.replace(`${S}/sheet/`, ""));
 
 beforeEach(() => {
@@ -94,9 +95,10 @@ describe("study plans", () => {
     serve([...PLANS, ...CATALOG.sheets]);
     open();
     await screen.findByRole("region", { name: SP.goOn });
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Study plans");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Study Plans");
     const main = screen.getByRole("main");
-    expect(within(main).getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([SP.goOn, "Interview lists", "Introduction to", "One topic, in depth", "SQL and data"]);
+    // The catalog's one live course is there too, under its part.
+    expect(sections()).toEqual([SP.way, SP.goOn, "From zero, with lessons", "Interview lists", "Introduction to", "One topic, in depth", "SQL and data"]);
     expect(within(main).getByText(PLAN_GROUPS[0].about)).toBeInTheDocument();
     expect(plansOf(SP.goOn)).toEqual(["first-fifty", "sql-30"]);
     expect(plansOf("Interview lists")).toEqual(["first-fifty", "top-hundred"]);
@@ -105,14 +107,42 @@ describe("study plans", () => {
     expect(within(main).queryByText(SHEET_CARD.title)).toBeNull();
     const interview = within(screen.getByRole("region", { name: "Interview lists" }));
     const [fifty, hundred] = interview.getAllByRole("link");
-    expect(fifty).toHaveAccessibleName("First fifty First fifty, in short. 10 problems 5 of 10 done");
-    expect(hundred).toHaveTextContent("100 problems 0 of 100 done");
-    expect(within(screen.getByRole("region", { name: "Introduction to" })).getByRole("link")).toHaveTextContent("1 problem 0 of 1 done");
+    expect(fifty).toHaveAccessibleName("First fifty First fifty, in short. 2 lessons · 10 problems 50%");
+    expect(hundred).toHaveTextContent(/100 problems$/);
+    expect(within(screen.getByRole("region", { name: "Introduction to" })).getByRole("link")).toHaveTextContent(/1 problem$/);
     expect(within(screen.getByRole("region", { name: "One topic, in depth" })).getByRole("link")).toHaveTextContent(/10 problems Done$/);
-    // In the side bar, right after Practice.
+    // In the side bar, right after Problems.
     const side = [...document.querySelectorAll(".ln-side a")].map((a) => a.getAttribute("href"));
     expect(side[side.indexOf(`${S}/practice`) + 1]).toBe(`${S}/study-plans`);
     expect(await violations(main)).toEqual([]);
+  });
+
+  it("says which way to go from where one is to what one wants, only through what is published", async () => {
+    const course = (slug: string, group: string) => ({ ...CATALOG.courses[0]!, slug, group, title: slug, live: true });
+    const courses = [course("rust", "lang"), course("dsa-cpp", "dsa")];
+    const plans = [plan("interview-75", "Interview 75", "plan-interview", 0, 75), plan("interview-150", "Interview 150", "plan-interview", 0, 150), plan("ladder", "First ladder", "plan-contest", 0, 50)];
+    const way = (today: number, want: "job" | "cp" | "both") => wayTo(today, want, courses, plans).map((c) => c.slug);
+    expect(way(0, "job")).toEqual(["rust", "dsa-cpp", "interview-75"]);
+    expect(way(1, "job")).toEqual(["dsa-cpp", "interview-75"]);
+    expect(way(2, "job")).toEqual(["interview-75", "interview-150"]);
+    // No contest course is published: the ladder alone stands for it.
+    expect(way(0, "cp")).toEqual(["rust", "dsa-cpp", "ladder"]);
+    expect(way(2, "both")).toEqual(["interview-75", "ladder"]);
+    expect(wayTo(0, "both", [], [])).toEqual([]);
+
+    serve(plans);
+    const catalog = { ...CATALOG, courses, sheets: plans };
+    api.routes[`GET ${S}/catalog`] = () => ({ body: catalog });
+    open();
+    const box = within(await screen.findByRole("region", { name: SP.way }));
+    const steps = () => box.getAllByRole("link").map((a) => a.textContent);
+    expect(steps()).toEqual(["Step 1 rust 6 problems", "Step 2 dsa-cpp 6 problems", "Step 3 Interview 75 75 problems"]);
+    expect(box.getAllByRole("link")[2]).toHaveAttribute("href", `${S}/sheet/interview-75`);
+    await userEvent.click(within(box.getByRole("group", { name: SP.today })).getByRole("button", { name: "I know DSA" }));
+    await userEvent.click(within(box.getByRole("group", { name: SP.want })).getByRole("button", { name: "Contests" }));
+    expect(steps()).toEqual(["Step 1 First ladder 50 problems"]);
+    expect(box.getByRole("button", { name: "Contests" })).toHaveAttribute("aria-pressed", "true");
+    expect(box.getByRole("button", { name: "A job" })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("signed out, shows them without progress, and the way to sign in", async () => {
@@ -121,7 +151,7 @@ describe("study plans", () => {
     open();
     expect(await screen.findByRole("region", { name: "Interview lists" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: SP.goOn })).toBeNull();
-    expect(within(screen.getByRole("main")).queryByText(/ done$/)).toBeNull();
+    expect(within(screen.getByRole("region", { name: "Interview lists" })).queryByText(/%$/)).toBeNull();
     expect(within(screen.getByText(SP.signedOut).closest("p")!).getByRole("link")).toHaveAttribute("href", `${S}/signin?next=study-plans`);
     expect(await screen.findByRole("button", { name: "Acme 3 mocks, 60 to 90 min" })).toBeInTheDocument();
   });
@@ -131,7 +161,7 @@ describe("study plans", () => {
     serve(CATALOG.sheets);
     api.routes[`GET ${S}/stage-tests`] = () => new Promise((resolve) => (answer = () => resolve({ body: { stages: [], contests: [STAGE], running: null } })));
     const first = open();
-    expect(await screen.findByRole("heading", { level: 1, name: "Study plans" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Study Plans" })).toBeInTheDocument();
     await waitFor(() => expect(api.calls.some((c) => c.path === `${S}/stage-tests`)).toBe(true));
     expect(screen.queryByText(SP.noneTitle)).toBeNull();
     act(() => answer(null));
@@ -158,7 +188,7 @@ describe("study plans", () => {
     localStorage.clear();
     act(() => onlineManager.setOnline(false));
     open();
-    expect(await screen.findByRole("heading", { level: 1, name: "Study plans" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Study Plans" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Interview lists" })).toBeNull();
   });
 });

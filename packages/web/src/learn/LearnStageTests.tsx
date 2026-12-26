@@ -10,6 +10,7 @@ import { Failed, learnKey, Loading, Offline, useLearnConfig, useLearnData, useOn
 import { useDifficultyHidden } from "./hidden-tags.ts";
 import { ArrowRight, BookOpen, icon, Lock, Timer } from "./icons.tsx";
 import { clockOf, useLeft, useSaid } from "./run-clock.tsx";
+import { PageHead } from "./page-head.tsx";
 import { CHUNKS, fromChunk } from "./screen-chunks.tsx";
 import { STAGE_TESTS_SCREEN } from "./screens.ts";
 import { TestRow } from "./stage-test-parts.tsx";
@@ -113,7 +114,7 @@ export function StageTests({ sub }: { readonly sub: string | null }) {
 function Page({ title, children }: { readonly title: string; readonly children: ReactNode }) {
   return (
     <div className="ln-stack lst-page">
-      <h1 className="ln-page-h1">{title}</h1>
+      <PageHead title={title} tone="orange" picture="clock" />
       {children}
     </div>
   );
@@ -219,10 +220,12 @@ function TestsPage() {
   return (
     <div className="ln-stack lst-page">
       {online ? null : <Offline />}
-      <header className="lst-head">
-        <h1 className="ln-page-h1">{TITLE}</h1>
-        <p className="lst-lede">At the end of a stage, solve a few new problems against the clock. Pass all of a stage's tests and the stage is yours; a miss shows what to go over again. Only you see your results, and no chapter is ever locked behind a test.</p>
-      </header>
+      <PageHead
+        title={TITLE}
+        sub="At the end of a stage, solve a few new problems against the clock. Pass all of a stage's tests and the stage is yours; a miss shows what to go over again. Only you see your results, and no chapter is ever locked behind a test."
+        tone="orange"
+        picture="clock"
+      />
       {signedIn ? null : (
         <p className="ln-notice ln-notice-info">
           <span className="ln-grow">Sign in to take a test and keep your results.</span>
@@ -323,14 +326,17 @@ function StartPage({ id }: { readonly id: string }) {
   return (
     <div className="ln-stack lst-page lst-start">
       {online ? null : <Offline />}
-      <header className="lst-head">
-        <p className="ln-eyebrow">{kicker(it, stage.stage)}</p>
-        <h1 className="ln-page-h1" data-content lang={langOf(row.textLanguage)}>
-          {row.title}
-        </h1>
-        {contest && TEAM.test(id) ? <p className="lst-lede">Made for a team of three on one computer. You can also take it alone.</p> : null}
+      <PageHead
+        title={row.title}
+        content
+        lang={langOf(row.textLanguage)}
+        eyebrow={kicker(it, stage.stage)}
+        sub={contest && TEAM.test(id) ? "Made for a team of three on one computer. You can also take it alone." : null}
+        tone={contest ? "pink" : "orange"}
+        picture={contest ? "cp" : "clock"}
+      >
         {row.last === null ? null : <SoFar row={row} />}
-      </header>
+      </PageHead>
       <dl className="lst-facts">
         <Fact name="on one clock" value={minutesWords(row.minutes)} />
         <Fact name={`${met ? "" : "new "}${row.problems === 1 ? "problem" : "problems"}`} value={String(row.problems)} />
@@ -674,7 +680,7 @@ function Result({ attempt, result, top }: { readonly attempt: Attempt; readonly 
   return (
     <div className="ln-stack lst-page">
       {online ? null : <Offline />}
-      <section className={`ln-card lst-score ${result.passed ? "lst-is-pass" : "lst-is-miss"}`} aria-labelledby="lst-result-h">
+      <section className={`lst-score ln-tone ${result.passed ? "ln-t-green" : "ln-t-orange"}`} aria-labelledby="lst-result-h">
         <Ring label="Problems solved" value={result.solved} max={Math.max(1, result.total)} valueText={`${result.solved} of ${result.total}`} size={104} stroke={9} tone={result.passed ? "tick" : "pen"}>
           <span className="lst-ring">
             <b>{result.solved}</b>
