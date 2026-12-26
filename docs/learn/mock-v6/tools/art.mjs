@@ -8,5 +8,5 @@ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader',
 p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()=='error'&&console.log(m.text()));
 await p.goto('http://127.0.0.1:'+srv.address().port+'/art.html');await p.waitForFunction('window.ready',{timeout:30000});
 const names=only.length?only:await p.evaluate("[...names,...scenes.map(n=>'scene-'+n)]");console.time('t');
-for(const n of names){const d=await p.evaluate(n=>n.startsWith('scene-')?drawScene(n.slice(6),1500,1300):draw(n),n);fs.writeFileSync('png/'+n+'.png',Buffer.from(d.split(',')[1],'base64'))}
+for(const n of names){const d=await p.evaluate(n=>n.startsWith('scene-')?drawScene(n.slice(6),n=='scene-word'?3000:1700,n=='scene-word'?1080:1500):draw(n),n);fs.writeFileSync('png/'+n+'.png',Buffer.from(d.split(',')[1],'base64'))}
 console.timeEnd('t');console.log(names.length);await b.close();srv.close();

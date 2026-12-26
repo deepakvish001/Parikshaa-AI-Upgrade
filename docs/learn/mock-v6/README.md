@@ -6,7 +6,7 @@ Status: **chalta namoona taiyaar, owner ki haan ka intezaar.** Sirf mock; produc
 Chalana: `cd docs/learn/mock-v6 && npx serve -l 8123` (problems.json fetch hota hai, isliye `file://` se nahi). Screens: [screens/](screens/).
 
 ## Final mix (owner, 26 Dec 2026, teesri maang)
-Owner: "neele ka rang, hare ka design, dono ka mix, dark me kaala background, aur unique logo." **Ab yahi canonical hai: `final.html`** (`style.css` → `work.css` → `blue.css` → `mix.css` → `final.css` → `next.css`; `home.js`, `sig.js`, `account.js`, `logos.js`, `icons2.js`). Hara aur neela sirf itihaas ke liye.
+Owner: "neele ka rang, hare ka design, dono ka mix, dark me kaala background, aur unique logo." **Ab yahi canonical hai: `final.html`** (`style.css` → `work.css` → `blue.css` → `mix.css` → `final.css` → `next.css` → `fine.css`; `home.js`, `sig.js`, `account.js`, `fine.js`, `logos.js`, `icons2.js`). Hara aur neela sirf itihaas ke liye.
 
 - **Dhaancha:** side bar, patli top bar, gol button, chat aur hafte ka board (hara). **Rang aur font:** royal blue, sunehra ishara, Plus Jakarta Sans (neela). **Dark (default):** page `#000`, card `#0c0e13`. Light bhi.
 - **Logo (paanchvi koshish, 26 Dec): mor pankh.** Neela **P**; pet me mor pankh ki aankh (teal, sunehra, gehra neela); danda kalam (quill) jaisa kata. `logos.js`, favicon `logo-pankh.svg`. Rangeen zameen par `LOGO.light`, ek rang me `LOGO.one`, app icon `LOGO.app`. `#brand` par do aur finalist (Ribbon, Udaan) ek click me poore mock me lagte hain. Pehle ke chaar (P + tick, panchhi, प + P, P + code ka `>`) owner ne mana kiye.
@@ -15,11 +15,18 @@ Owner: "neele ka rang, hare ka design, dono ka mix, dark me kaala background, au
 - **Home (`home.js`):** hero me 3D scene (placement / ICPC ka switch), phir chalte hue khaane (goal likho, aaj ka sawaal, live contest, dry run …), "How long do you have?", teen kit, "Good places to start" (kaun ho), 14 stage.
 - **Problem + compiler + Sahayak:** dhaancha aaj ke product jaisa hi, ab rang, font aur gol kone final roop ke.
 - **Har page ki khaas cheez** (`sig.js`): My Prep likhte hi samajhta hai · board par metro line, har din ek station · Focus me ghadi ka ghera · Problems par 14 stage ki patti · Study Plans par "Which way should I go?" · chapter aur sheet me har sawaal ek dabba · mocks me minute ki patti · Contests me teen hafte ki line · Articles me chalta hua lekh · POTD calendar ka panna · Roadmap pahaad · Leaderboard manch · Revision bhoolne ki line · Projects naksha · Help baat-cheet · lesson par padhne ki patti.
-- **Naye page (`account.js`; fields product ke `LearnAccount/LearnProfile/LearnMyAccount/LearnAchievements` se):** `login`, `signup` (likhte hi admit card bharta hai), `forgot`, `profile` (saal = mor pankh: 52 hafte, 7 din; badges, rating, topics), `achievements`, `settings` + `-preferences` (theme, editor ka chalta namoona), `-devices`, `-privacy`, `-credits`, `legal`. "Preparing for" signup par sirf frontend hai: My Prep me goal bhar deta hai. Namoona learner "Dev Sharma" page par likha hai; sign out se bina login wala roop.
-- **Footer:** home par bada (mor pankh khulta hua, poora naam), baaki page par ek patli line. Workspace, login aur Focus me nahi.
-- **Icons:** Phosphor (MIT), teen roop: line, bhara (rangeen tile me), do-tone (`tools/build-phosphor.mjs`). **3D set 68 + 3 scene**, tone mapping Neutral, rang ab dhule nahi.
+- **Naye page (`account.js`; fields product ke `LearnAccount/LearnProfile/LearnMyAccount/LearnAchievements` se):** `login`, `signup` (likhte hi admit card bharta hai), `forgot`, `profile` (3D desk wala cover, chaar number, saal ka calendar, badges ki shelf, haal ke sawaal, rating, topics), `achievements`, `settings` + `-preferences` (theme, editor ka chalta namoona), `-devices`, `-privacy`, `-credits`, `legal`. "Preparing for" signup par sirf frontend hai: My Prep me goal bhar deta hai. Namoona learner "Dev Sharma" page par likha hai; sign out se bina login wala roop.
+- **Footer:** home par bada, neeche khada 3D "Parikshaa" (`art/scene-word.webp`, akshar `tools/word-path.py` se), baaki page par ek patli line. Pankh ka aadha gola owner ke kehne par har jagah se hataya. Workspace, login aur Focus me nahi.
+- **Icons:** Phosphor (MIT), teen roop: line, bhara (rangeen tile me), do-tone (`tools/build-phosphor.mjs`). **3D set 68 + 5 scene**, tone mapping Neutral, rang ab dhule nahi.
 - **Upar ki patti:** app ke andar bada search (Ctrl K), streak, profile ka menu; Roadmap aur Leaderboard side bar me (pehle do jagah the).
-- Jaanch: `tools/test.mjs` 83/83; 36 page, 360 se 1440 tak, light aur dark: error aur side scroll nahi; likhai ka contrast 4.5:1 (badi likhai 3:1) 24 page par napa, workspace aur footer ke bina.
+- **Chautha daur (`fine.js`, `fine.css`; owner, 26 Dec):**
+  - Home hero: goal wahin likho, teen scene (placement, ICPC, zero se), neeche asli hafte ka plan.
+  - My Prep: likhte hi daayin taraf plan ka khaaka (din, ghante, calendar, topics). Board ke upar "Next up today".
+  - Problem page: dhaancha wahi. Badi likhai, constraint aur example ke khaane, chapter ki patti (pichhla/agla), Accepted ka roop. Pichhla/agla `problems.json` ke chapter se hai; product me chapter ka kram API se lena hoga.
+  - Projects: chhe chalte namoone (path finder, HashMap, judge, LRU, SQL, notebook), har ek ka apna page `project-<k>`. Guide abhi likhe nahi hain, page par likha hai.
+  - Roadmap: ek sadak, 14 padaav, "You are here"; dabao to us stage ka khaana khulta hai. Phone par seedhi sadak.
+  - Leaderboard (aapki jagah), Revision (aaj / is hafte / baad me), Help (khoj), Contests (aapke pichhle round), company cards.
+- Jaanch: `tools/test.mjs` 98/98; 42 page, 360 se 1440 tak, light aur dark: error aur side scroll nahi; likhai ka contrast 4.5:1 (badi likhai 3:1) 35 page par napa, opacity ke saath; footer, code editor aur "ho chuka" kaam is naap me nahi.
 
 **Logo ki kanooni baat:** drawing yahin bani, kisi se li nahi. Par "kabhi issue nahi aayega" koi design apne aap nahi de sakta; launch se pehle IP India me milte-julte logo (Vienna code) ki khoj aur trademark filing owner ko karani hai.
 
@@ -48,7 +55,7 @@ Page, data aur kaam dono me ek: `app.js`, `content.js`, `planner.js`. Neela: `bl
 ## Pages (hash)
 `home` · `my-prep` (chat → plan → board → Focus) · `problems` (6,453 asli problems, search aur filter) · `study-plans` · `cpp`, `java` … (bhasha) ·
 `dsa-cpp` … · `cp` · `plan-<slug>` · `ch-<slug>` · `p-<slug>` (workspace; ~785 ka poora statement) · `interview`, `mock-<slug>` · `contests` ·
-`articles`, `lesson-two-pointers` · `daily` · `roadmap` · `leaderboard` · `revision` · `projects` (soon) · `editor` · `help` · `brand`.
+`articles`, `lesson-two-pointers` · `daily` · `roadmap` · `leaderboard` · `revision` · `projects` (soon) · `editor` · `help` · `brand` · `project-<k>` · account wale (upar).
 
 **Focus:** top bar ka switch. On: side bar, menus aur baaki pages band; sirf aaj ka kaam, timer aur us prep ka problem. Kabhi bhi off.
 

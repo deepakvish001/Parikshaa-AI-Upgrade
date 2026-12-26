@@ -6,7 +6,7 @@ src,out=sys.argv[1:3]
 def one(f):
     im=Image.open(f).convert('RGBA'); im=im.crop(im.getbbox()); n=os.path.basename(f)[:-4]
     if n.startswith('scene-'):
-        im.thumbnail((1100,1100),Image.LANCZOS); im.save(f"{out}/{n}.webp",quality=84,method=4); return
+        k=2300 if n=='scene-word' else 1200; im.thumbnail((k,k),Image.LANCZOS); im.save(f"{out}/{n}.webp",quality=84,method=4); return
     im.thumbnail((330,330),Image.LANCZOS)
     c=Image.new('RGBA',(380,380),(0,0,0,0)); x,y=(380-im.width)//2,(372-im.height)//2
     a=Image.new('L',(380,380),0); a.paste(im.getchannel('A'),(x+4,y+14)); a=a.filter(ImageFilter.GaussianBlur(11)).point(lambda v:int(v*.42))
