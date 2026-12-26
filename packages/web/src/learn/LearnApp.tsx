@@ -413,7 +413,8 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
       </Broken>
     ) : null;
   // A page under another (a course, a lesson, an address below a screen) says where it is.
-  const below = screen !== undefined && (screen.under !== undefined || (route !== null && route !== screen.id));
+  // Settings' and Achievements' parts are side by side under one heading: their own list leads between them.
+  const below = screen !== undefined && !TABBED.has(screen.id) && (screen.under !== undefined || (route !== null && route !== screen.id));
   // Focus: the menus go, and the learner's plan (else their day) is what is left; the device remembers.
   const focusOn = (on: boolean) => {
     setQuiet(on);
@@ -562,6 +563,8 @@ function ScreenIcon({ id }: { readonly id: string }) {
     </svg>
   );
 }
+
+const TABBED: ReadonlySet<string> = new Set(["account", "achievements"]);
 
 const FOLD_KEY = "parikshaa.learn.folded";
 

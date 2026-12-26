@@ -32,16 +32,30 @@ nahi badla, sirf logo. Naya rang ya naap yahin jodo; component me sirf token ka 
 | Logo | **P jo terminal hai**: kandha `>`, pair me hara cursor `_`. Naam ka pehla akshar yahi. 100 ka grid, seedhe kone, do flat rang (`--mark-p`, `--mark-cursor`) | Learn me `MarkP` (`brand/src/react.tsx`) aur `Name` (`web/src/learn/logo.tsx`). **Baaki sab jagah** (exam app, console, tab icon, app icon; owner ki haan 26 Dec) neeli tile par safed P: `LogoMark`, `index.html`, `web/public/icons/`. Bahar ke pages: `mark` aur `brandOf` (`api/src/public-html.ts`) |
 | Page | Dark `#000000`, light `#f4f7fd`; card `#0c0e13` / `#ffffff`; side bar aur top bar page ke hi rang ke, bina dhaar | `--bg`, `--surface`, `--page` |
 | Neela | `--pen` `#2f66ff` / `#1f57f5`, safed text; mukhya button `--pen-fill` (upar se halka) | `.ln-btn-pri` |
-| Section ka rang | Har screen ka ek tone (`screens.ts` `tone`): blue, violet, teal, green, orange, pink, red, gold, slate. `.ln-tone.ln-t-*` se `--tb` (tile), `--tb2` (gehri tile), `--tx` (us par text), `--ts` (thos). Chuna hua item apne rang ka | `learn-look.css` |
+| Section ka rang | Har screen ka ek tone (`screens.ts` `tone`): blue, violet, teal, green, orange, pink, red, gold, slate, navy, sky. `.ln-tone.ln-t-*` se `--tb` (tile), `--tb2` (gehri tile), `--tx` (us par text), `--ts` (thos). Chuna hua item apne rang ka | `learn-look.css` |
 | Type | Plus Jakarta Sans (200–800); bade sheershak 800 aur `--tracking-display` (−0.035em), sirf Learn ke h1/h2 aur naam par. Code JetBrains Mono | `--font-sans` |
 | Naap | Sheershak 32 (`--text-2xl`), lesson 40 (`--text-3xl`), ek sawaal wala page 52 (`--text-hero`) | |
 | Kone | 8 / 12 / 18 / 20 / 26 (`--r-xs` se `--r-xl`); button 38, chhota 32, bada 48 | |
 
-Jaanch: `packages/console/src/tokens.test.ts` v6 ke har text-jode aur nau tone ki tiles ko dono theme me 4.5:1 par naapta hai;
+Jaanch: `packages/console/src/tokens.test.ts` v6 ke har text-jode aur har tone ki tiles ko dono theme me 4.5:1 par naapta hai;
 `unslop.test.ts` `--tracking-display` ko sirf in do files me chhodta hai.
 
-**Tukde:** (1) neev + shell + My Prep ka pehla page ✅, (2) home ✅ (neeche), (3) Problems,
-(4) Study Plans aur courses, (5) My Prep ka board, (6) baaki screens, (7) khaali/galti haalatein aur 3D icons. 
+**Tukde:** (1) neev + shell + My Prep ka pehla page ✅, (2) home ✅ (neeche), (3) shell aur har page mock jaisa ✅ (owner 26 Dec: "same exact clone").
+
+**Page ka dhaancha (har naye page ke liye yahi):**
+
+| Cheez | Kaise | Code |
+|---|---|---|
+| Shell | Upar poori chaudi bar: naam, search, Focus, theme, Sahayak, streak, naam ke akshar. Side bar mock ke kram me; "More" band; Code editor, Settings, Help neeche. Phone par pehli chaar screens ke tab + More | `LearnApp.tsx`, `screens.ts` |
+| Screen ka icon | Phosphor (MIT) ke bhare icon, tile section ke rang ki; ek file me sab. Nayi screen: `scripts/learn-screen-icons.mjs` me naam jodo | `web/public/art/screens.svg` |
+| Page ka sar | `PageHead`: naam, ek line, section ka rang, `</>` ka pattern, 3D tasveer (`/art/<naam>.webp`). Ek page par ek hi h1, yahi | `page-head.tsx` |
+| Aage ka raasta | `Way`: rangeen tile, naam, teer | `page-head.tsx` |
+| Kisi screen ke neeche ka page | Upar sirf "← <screen>" | `Crumbs`, `LearnApp.tsx` |
+| Card | `.ln-card` bina dhaar, `--lift`; rangeen card `ln-tone ln-t-*` par `--tb` | `learn-look.css` |
+| Button | Goli (`--radius-full`) | `learn-look.css` |
+| Page ka foot | Naam, "Get Accepted.", kanooni pages, Help; pehli screen ke neeche se shuru | `PageFoot`, `LearnApp.tsx` |
+
+Mock ka data namoona hai: ginti, naam, rating sirf asli data se; jo API me nahi, wo cheez page par nahi.
 
 **Home aur bahar ke pages (26 Dec):** server ke HTML (`api/src/public-html.ts`, `public-style.ts`), bina script; rang browser ki theme
 se. Upar ICPC ka 3D (`web/public/art/icpc-*.webp`, sirf yahi tasveer), dry run ab "What you get in Learn" ke saath, har card apne section
