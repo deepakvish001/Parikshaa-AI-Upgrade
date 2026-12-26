@@ -82,7 +82,7 @@ for (const [name, viewport] of [
     await expect(page.getByRole("heading", { level: 1, name: "Campus placement" })).toBeVisible();
     await expect(page.getByRole("progressbar", { name: "Plan done" })).toHaveAttribute("aria-valuenow", "0");
     await sound(page, "dashboard");
-    await page.getByRole("link", { name: /^Go on with your plan/ }).click();
+    await page.getByRole("link", { name: /^Start: / }).click();
     await expect(page).toHaveURL(new RegExp(`/lessons/sorting-the-idea$`));
     const bar = page.getByRole("region", { name: "Your plan's task" });
     await expect(bar.getByRole("timer")).toHaveText(/0:0[2-9]/, { timeout: 15_000 });

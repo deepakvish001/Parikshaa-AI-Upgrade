@@ -70,7 +70,7 @@ for (const [width, height, theme] of [
 
     await expect(page.getByText("Campus placement in 2 months, 1 hour a day")).toBeVisible();
     await page.getByRole("button", { name: "Create my plan" }).click();
-    await expect(page.getByRole("heading", { level: 2, name: "Overall progress" })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Plan done" })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/plan$`));
 
     await page.getByRole("button", { name: "Plan options" }).click();

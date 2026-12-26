@@ -1,19 +1,22 @@
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { CalendarRange, Check, ShieldCheck } from "lucide-react";
+import { MarkP } from "@parikshaa/brand/react";
 import { ApiError } from "../api.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { isNotFound, keepNext, safeNext, useLearnData, useSignInOptions } from "./data.tsx";
-import { ArrowRight, BookOpen } from "./icons.tsx";
+import { isNotFound, keepNext, safeNext, useLearnData, useSettings, useSignInOptions } from "./data.tsx";
+import { ArrowRight, icon, type LearnIcon } from "./icons.tsx";
 import { LegalLinks } from "./legal-links.tsx";
+import { art } from "./page-head.tsx";
+import { PasswordField } from "./password-field.tsx";
 import { FORGOT, resetOffer } from "./reset-link.ts";
+import { screenOn } from "./screen-on.ts";
 import type { Tri } from "./screens.ts";
 import { fill } from "./text.ts";
 import "./learn-account.css";
 
 /**
- * Learn's own sign-in and sign-up (tracker row 140, K2-2; the mock's
- * `LoginBody`, docs/learn/mock-v3/app/src/screens/entry.tsx), on the practice
+ * Learn's own sign-in and sign-up (tracker row 140, K2-2), drawn as the
+ * approved mock's `login` and `signup` (docs/learn/mock-v6/account.js), on the practice
  * site's own routes and session: email and password
  * (`POST /practice/<site>/signin`, `/signup`), and Google where the site
  * offers it (`/auth/google`, which comes back with `#session=`; data.tsx keeps
@@ -29,13 +32,14 @@ export const W = {
   inTitle: ["Your plan is waiting."],
   inSub: ["Sign in to pick up where you left off."],
   upTitle: ["Make your account."],
-  upSub: ["Under a minute, then six questions and your plan."],
+  // The launch is free (owner, 3 Dec 2026; tracker row 142t); the tutor comes with the paid plan.
+  upSub: ["Under a minute, then six questions and your plan. Every lesson, problem and editorial is free."],
   google: ["Continue with Google"],
   or: ["or with your email"],
   name: ["Your name"],
   email: ["Email"],
   password: ["Password"],
-  passwordHint: ["12 characters or more. A short sentence is easy to remember."],
+  emailLike: ["you@college.edu"],
   signIn: ["Sign in"],
   signUp: ["Make my account"],
   forgot: ["Forgot password?"],
@@ -50,13 +54,15 @@ export const W = {
   siteMissing: ["This practice site is closed or does not exist, so there is no signing in or up here. Check the address with your college or company."],
   failed: ["That did not go through. Nothing is lost; try again."],
   checkEmail: ["Account made. We sent a link to {email}: open it to confirm your address."],
-  sample: ["Sample"],
-  sampleToday: ["Today · 5 things, 2h 10m"],
-  sampleTasks: ["Stack: the LIFO idea|Pair with target sum|Valid brackets|6 revision cards"],
-  pointPlan: ["A plan for every evening"],
-  pointJudge: ["A judge that shows why"],
-  // The launch is free (owner, 3 Dec 2026; tracker row 142t); the tutor comes with the paid plan.
-  pointFree: ["Free: every lesson, problem and editorial"],
+  // The panel beside the form.
+  tag: ["Get Accepted."],
+  tagSub: ["Code that passes every test."],
+  cardSub: ["Your admit card fills in as you type."],
+  card: ["Admit card"],
+  candidate: ["Candidate"],
+  noName: ["Your name"],
+  noEmail: ["Your email"],
+  help: ["Help"],
 } as const satisfies Record<string, Tri>;
 
 function GoogleG() {
@@ -67,6 +73,80 @@ function GoogleG() {
       <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
       <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.6l6.2 5.2C37 38.2 44 33 44 24c0-1.3-.1-2.4-.4-3.5z" />
     </svg>
+  );
+}
+
+const Person: LearnIcon = icon(
+  "user-round",
+  <>
+    <circle cx="12" cy="8" r="5" />
+    <path d="M20 21a8 8 0 0 0-16 0" />
+  </>,
+);
+
+const firsts = (name: string): string => name.trim().split(/\s+/).slice(0, 2).map((word) => [...word][0] ?? "").join("").toUpperCase();
+/** The bars at the card's foot are a pattern, not a code: nothing reads them. */
+const BARS = Array.from({ length: 38 }, (_, i) => `la-b${1 + ((i * 7 + (i % 5) * 3) % 3)}`);
+
+/** The learner's admit card, filled as they type: a picture of the form beside it, so it is not read out twice. */
+function AdmitCard({ name, email }: { readonly name: string; readonly email: string }) {
+  const { t } = useLearn();
+  const initials = firsts(name);
+  return (
+    <div className="la-admit" aria-hidden="true">
+      <div className="la-admit-top">
+        <MarkP />
+        <span>
+          <b>Parikshaa</b>
+          {t(W.card)}
+        </span>
+        <b className="la-year">{new Date().getFullYear()}</b>
+      </div>
+      <div className="la-admit-body">
+        <span className="la-face">{initials === "" ? <Person /> : initials}</span>
+        <dl>
+          <dt>{t(W.candidate)}</dt>
+          <dd className={name.trim() === "" ? "la-blank" : undefined}>{name.trim() || t(W.noName)}</dd>
+          <dt>{t(W.email)}</dt>
+          <dd className={email.trim() === "" ? "la-blank" : undefined}>{email.trim() || t(W.noEmail)}</dd>
+        </dl>
+      </div>
+      <div className="la-admit-foot">
+        <span className="la-code">
+          {BARS.map((width, i) => (
+            <i key={i} className={width} />
+          ))}
+        </span>
+        <b>{t(W.tag)}</b>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A page outside the app's frame: the blue panel with a drawing and a line (on a phone, the drawing alone, on top), the
+ * form beside it, and the site's own pages under it. The bar above (LearnApp's) lies over the panel (learn-account.css).
+ */
+export function AuthPage({ picture, tag, line, card, children }: { readonly picture?: string; readonly tag: string; readonly line: string; readonly card?: ReactNode; readonly children: ReactNode }) {
+  const { t } = useLearn();
+  const settings = useSettings();
+  return (
+    <div className={`la-auth${card === undefined ? "" : " la-up"}`}>
+      <div className="la-side">
+        {card ?? (picture === undefined ? null : <img className={picture.startsWith("scene-") ? "la-pic la-scene" : "la-pic"} src={art(picture)} alt="" width="540" height="540" />)}
+        <div className="la-words">
+          <p className="la-tag">{tag}</p>
+          <p>{line}</p>
+        </div>
+      </div>
+      <div className="la-form">
+        <div className="la-in">{children}</div>
+        <div className="la-foot">
+          <LegalLinks className="la-legal" />
+          {screenOn(settings, "help") ? <ScreenLink to="help">{t(W.help)}</ScreenLink> : null}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -89,7 +169,6 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
   const { t, go, site, notify } = useLearn();
   const { client, signedIn, signIn } = useLearnData();
   const options = useSignInOptions();
-  const id = useId();
   const next = nextOf();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -121,123 +200,74 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
   const other = mode === "signup" ? "signin" : "signup";
   // Only while this server sends mail; else the site's help address, when it has one.
   const forgot = mode === "signin" ? resetOffer(options.data) : null;
-  const tasks = t(W.sampleTasks).split("|");
   if (already) return null;
   return (
-    <div className="la-auth">
-      <div className="la-form">
-        <div className="la-in">
-          <h1 className="la-h">{t(mode === "signup" ? W.upTitle : W.inTitle)}</h1>
-          <p className="la-sub">{t(mode === "signup" ? W.upSub : W.inSub)}</p>
-          {options.data?.google === true ? (
-            <>
-              <a className="ln-btn ln-btn-lg la-google" href={client.googleUrl} onClick={() => keepNext(site, next)}>
-                <GoogleG />
-                {t(W.google)}
-              </a>
-              <p className="la-or">
-                <span>{t(W.or)}</span>
-              </p>
-            </>
-          ) : null}
-          {isNotFound(options.error) ? (
-            <p className="la-error" role="alert">
-              {t(W.siteMissing)}
-            </p>
-          ) : null}
-          <form className="la-fields" onSubmit={submit} aria-label={t(mode === "signup" ? W.signUp : W.signIn)}>
-            {mode === "signup" ? (
-              <label className="ln-field">
-                <span>{t(W.name)}</span>
-                <input className="ln-input" autoComplete="name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
-              </label>
-            ) : null}
-            <label className="ln-field">
-              <span>{t(W.email)}</span>
-              <input className="ln-input" type="email" autoComplete="email" required maxLength={200} value={email} onChange={(e) => setEmail(e.target.value)} />
-            </label>
-            <label className="ln-field">
-              <span>{t(W.password)}</span>
-              <input
-                className="ln-input"
-                type="password"
-                autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                required
-                minLength={mode === "signup" ? 12 : 1}
-                maxLength={200}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                {...(mode === "signup" ? { "aria-describedby": `${id}-hint` } : {})}
-              />
-            </label>
-            {mode === "signup" ? (
-              <span className="ln-faint la-hint" id={`${id}-hint`}>
-                {t(W.passwordHint)}
-              </span>
-            ) : null}
-            {send.isError && !(isNotFound(send.error) && isNotFound(options.error)) ? (
-              <p className="la-error" role="alert">
-                {t(refusal(send.error))}
-              </p>
-            ) : null}
-            <button type="submit" className="ln-btn ln-btn-pri ln-btn-lg" disabled={send.isPending}>
-              {t(mode === "signup" ? W.signUp : W.signIn)}
-              <ArrowRight aria-hidden="true" />
-            </button>
-          </form>
-          {forgot === null ? null : (
-            <p className="la-switch">
-              {forgot === "page" ? (
-                <ScreenLink to={FORGOT}>{t(W.forgot)}</ScreenLink>
-              ) : (
-                <>
-                  {t(W.forgotHelp)}{" "}
-                  <a className="la-mail" href={`mailto:${forgot.email}`}>
-                    {forgot.email}
-                  </a>
-                </>
-              )}
-            </p>
-          )}
-          <p className="la-switch">
-            {t(mode === "signup" ? W.haveOne : W.newHere)}{" "}
-            <ScreenLink to={next === null ? other : `${other}?next=${encodeURIComponent(next)}`}>{t(mode === "signup" ? W.signIn : W.makeOne)}</ScreenLink>
+    <AuthPage
+      picture="scene-first"
+      tag={t(W.tag)}
+      line={t(mode === "signup" ? W.cardSub : W.tagSub)}
+      {...(mode === "signup" ? { card: <AdmitCard name={name} email={email} /> } : {})}
+    >
+      <h1 className="la-h">{t(mode === "signup" ? W.upTitle : W.inTitle)}</h1>
+      <p className="la-sub">{t(mode === "signup" ? W.upSub : W.inSub)}</p>
+      {options.data?.google === true ? (
+        <>
+          <a className="ln-btn ln-btn-lg la-google" href={client.googleUrl} onClick={() => keepNext(site, next)}>
+            <GoogleG />
+            {t(W.google)}
+          </a>
+          <p className="la-or">
+            <span>{t(W.or)}</span>
           </p>
-          <LegalLinks className="la-legal" />
-        </div>
+        </>
+      ) : null}
+      {isNotFound(options.error) ? (
+        <p className="la-error" role="alert">
+          {t(W.siteMissing)}
+        </p>
+      ) : null}
+      <form className="la-fields" onSubmit={submit} aria-label={t(mode === "signup" ? W.signUp : W.signIn)}>
+        {mode === "signup" ? (
+          <label className="ln-field">
+            <span>{t(W.name)}</span>
+            <input className="ln-input" autoComplete="name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+          </label>
+        ) : null}
+        <label className="ln-field">
+          <span>{t(W.email)}</span>
+          <input className="ln-input" type="email" autoComplete="email" placeholder={t(W.emailLike)} required maxLength={200} value={email} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        <PasswordField label={W.password} value={password} onChange={setPassword} fresh={mode === "signup"} />
+        {send.isError && !(isNotFound(send.error) && isNotFound(options.error)) ? (
+          <p className="la-error" role="alert">
+            {t(refusal(send.error))}
+          </p>
+        ) : null}
+        <button type="submit" className="ln-btn ln-btn-pri ln-btn-lg" disabled={send.isPending}>
+          {t(mode === "signup" ? W.signUp : W.signIn)}
+          <ArrowRight aria-hidden="true" />
+        </button>
+      </form>
+      <div className="la-links">
+        {forgot === null ? null : (
+          <p className="la-switch">
+            {forgot === "page" ? (
+              <ScreenLink to={FORGOT}>{t(W.forgot)}</ScreenLink>
+            ) : (
+              <>
+                {t(W.forgotHelp)}{" "}
+                <a className="la-mail" href={`mailto:${forgot.email}`}>
+                  {forgot.email}
+                </a>
+              </>
+            )}
+          </p>
+        )}
+        <p className="la-switch">
+          {t(mode === "signup" ? W.haveOne : W.newHere)}{" "}
+          <ScreenLink to={next === null ? other : `${other}?next=${encodeURIComponent(next)}`}>{t(mode === "signup" ? W.signIn : W.makeOne)}</ScreenLink>
+        </p>
       </div>
-      <div className="la-art" aria-hidden="true">
-        <div className="la-art-in">
-          <div className="la-card">
-            <div className="la-card-top">
-              <span className="ln-eyebrow">{t(W.sampleToday)}</span>
-              <span className="la-sample">{t(W.sample)}</span>
-            </div>
-            <ul>
-              {tasks.map((task, i) => (
-                <li key={task} className={i === 0 ? "la-done" : undefined}>
-                  <span className="la-box">{i === 0 ? <Check /> : null}</span>
-                  {task}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <ul className="la-points">
-            <li>
-              <CalendarRange />
-              {t(W.pointPlan)}
-            </li>
-            <li>
-              <ShieldCheck />
-              {t(W.pointJudge)}
-            </li>
-            <li>
-              <BookOpen />
-              {t(W.pointFree)}
-            </li>
-          </ul>
-        </div>
-      </div>
-    </div>
+    </AuthPage>
   );
 }

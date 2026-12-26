@@ -141,7 +141,7 @@ test("lists, a company, a write-up and the profile on a laptop", async ({ page, 
   await clean(visitor);
   await page.getByRole("button", { name: "Sharing" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Close to others" }).click();
-  await expect(page.getByText("Only you can see this page.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Only you can see this page", { exact: false })).toBeVisible();
   await visitor.reload();
   await expect(visitor.getByRole("heading", { name: "No such profile" })).toBeVisible();
   await visitor.context().close();
