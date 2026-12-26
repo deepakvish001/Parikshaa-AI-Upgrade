@@ -1287,6 +1287,7 @@ Naya sabse upar.
 
 | Tareekh | PR | Kya bana |
 |---|---|---|
+| 26 Dec 2026 | [#186](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/186) | **Design v6 ka chalta namoona** (row 166): My Prep chat se board tak, Focus mode, Problems, Study Plans, courses, mocks, contests, articles; naya logo, 3D icons ([mock-v6](learn/mock-v6/README.md)). Sirf mock, owner ki haan baaki |
 | 25 Dec 2026 | [#182](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/182), [#183](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/183) | **Staging par kya live hai, bina SQL ke** (`scripts/staging-live.sh`); sale wale browser test me coins 500 se 700 (main ka CI fail: ek learner 5 round jeet kar bina coins ke reh gaya tha; product sahi tha) |
 | 25 Dec 2026 | [#181](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/181) | **Import ab SQL aur har track ka naam maanta hai** (row 163), test har content folder ke naam se |
 | 25 Dec 2026 | [#180](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/180) | **Starter code ki safai** (row 164): 39 starters jo chalte hi error dete the ab chalte hain, 758 Python starters se hal ka ishaara dene wale import hate; upload ka niyam (`content-starters.ts`); #179 ki safai ke tests |
