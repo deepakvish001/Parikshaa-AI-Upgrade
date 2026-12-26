@@ -102,6 +102,10 @@ describe("the box", () => {
     await userEvent.click(screen.getByRole("checkbox", { name: "Sunday" }));
     await userEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(screen.getByRole("button", { name: "Days of the week: Mon, Tue, Wed, Thu, Fri, Sat" })).toBeInTheDocument();
+    // What that comes to, beside the box: 60 days, the Sundays out, at an hour and a half each.
+    const shape = screen.getByRole("region", { name: "Your prep" });
+    expect(within(shape).getByRole("heading", { level: 2, name: "Campus placement" })).toBeInTheDocument();
+    expect(shape).toHaveTextContent(/days left60study days52hours78/);
     await userEvent.click(screen.getByRole("button", { name: "Send" }));
     await screen.findByRole("heading", { level: 1, name: "Here is what I understood" });
     expect(sent("POST", "/planner/ask")).toEqual([{ text: "", picks: { template: "campus", deadline: "2026-12-26", dailyMinutes: 90, offDays: [0] }, ai: false }]);
@@ -162,7 +166,7 @@ describe("what was understood", () => {
     api.routes[`POST ${S}/planner`] = () => ((made = true), { status: 201, body: { plan: DASHBOARD } });
     api.routes[`GET ${S}/planner`] = () => ({ body: made ? { mode: "sprints", plan: DASHBOARD } : { mode: null, plan: null } });
     await userEvent.click(screen.getByRole("button", { name: "Create my plan" }));
-    expect(await screen.findByRole("heading", { level: 2, name: "Overall progress" })).toBeInTheDocument();
+    expect(await screen.findByRole("progressbar", { name: "Plan done" })).toBeInTheDocument();
     expect(sent("PUT", "/planner/draft")).toEqual([{ step: "review", draft: { ...DRAFT, offDays: [0] } }]);
     expect(sent("POST", "/planner")).toEqual([{ draft: "d1" }]);
     expect(sent("PUT", "/companies/infosys/target")).toEqual([{ on: true }]);

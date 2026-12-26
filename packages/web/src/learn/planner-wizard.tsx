@@ -6,6 +6,7 @@ import { PlannerApi, usePlanner, usePlannerDraft, usePlannerSetup, type DraftSta
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, isSecurityCheck, learnKey, Loading, Offline, reloadPage, SignedOut, useDebounced, useLearnData, useOnline, useSettings } from "./data.tsx";
 import { ArrowRight, Sparkles } from "./icons.tsx";
+import { art, PageHead } from "./page-head.tsx";
 import { DaysOff, MinutesPick } from "./planner-fields.tsx";
 import { askedAt, Check, ChevronDown, ChevronLeft, ChevronRight, Close, daysFrom, duration, fullDay, MAKING, plural, plusDays, saidBy, today, Undo, useRefresh } from "./planner-parts.tsx";
 import { screenOn } from "./screen-on.ts";
@@ -67,10 +68,14 @@ function fitting(draft: PlanDraft, setup: PlannerSetup): PlanDraft {
   return { ...draft, answers, subjects: offered, codeLang: draft.codeLang !== null && setup.codeLangs.includes(draft.codeLang) ? draft.codeLang : firstDraft(setup).codeLang };
 }
 
+/** Each step's drawing (page-head.tsx), and the goals' colours in their order. */
+const PICTURES: Record<PlanStep, string> = { about: "idcard", goal: "target", subjects: "books", hours: "clock", known: "bulb", review: "cal30", ready: "rocket" };
+const GOAL_TONES = ["orange", "blue", "green", "violet", "teal", "pink"] as const;
+
 /** No plan can be made: why, under the page's own heading. */
 const none = (why: ReactNode) => (
   <div className="ln-stack">
-    <h1 className="ln-page-h1">Make a plan</h1>
+    <PageHead title="Make a plan" picture="cal30" />
     {why}
   </div>
 );
@@ -212,20 +217,14 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
   const steps = STEPS.length - 1;
   return (
     <div className="lc-wiz">
-      <header className="lc-head">
-        <div className="lc-head-main">
-          <h1 className="ln-page-h1">
-            {here.title}
-          </h1>
-          <p className="lc-sub">{here.line}</p>
-        </div>
+      <PageHead title={here.title} sub={here.line} picture={PICTURES[here.id]}>
         <button type="button" className="ln-btn" disabled={discard.isPending} onClick={() => discard.mutate()}>
           Delete this draft
         </button>
         <ScreenLink to="plan" className="ln-btn">
           Close
         </ScreenLink>
-      </header>
+      </PageHead>
       {online ? null : <Offline />}
 
       {here.id === "about" ? <About setup={setup} draft={draft} change={change} /> : null}
@@ -351,8 +350,8 @@ function Goal({ setup, draft, best, now, change }: { readonly setup: PlannerSetu
       {setup.templates.length === 0 ? null : (
         <fieldset className="lc-goals">
           <legend className="ln-h3">Start from a goal</legend>
-          {setup.templates.map((t) => (
-            <label key={t.id} className="ln-card lc-goal">
+          {setup.templates.map((t, i) => (
+            <label key={t.id} className={`ln-card lc-goal ln-tone ln-t-${GOAL_TONES[i % GOAL_TONES.length]}`}>
               <input
                 type="radio"
                 name={`${id}-goal`}
@@ -370,7 +369,7 @@ function Goal({ setup, draft, best, now, change }: { readonly setup: PlannerSetu
               </span>
             </label>
           ))}
-          <label className="ln-card lc-goal">
+          <label className="ln-card lc-goal ln-tone ln-t-slate">
             <input type="radio" name={`${id}-goal`} checked={draft.template === null} onChange={() => change({ template: null })} />
             <span className="lc-goal-main">
               <span className="lc-goal-name">My own goal</span>
@@ -827,9 +826,7 @@ function Making({ id, plan, onMade, onPlan }: { readonly id: string | null; read
   }
   return (
     <section className="ln-card lc-making" aria-labelledby="lc-ready-h">
-      <span className="lc-ready-icon" aria-hidden="true">
-        <Check />
-      </span>
+      <img src={art("rocket")} alt="" width="150" height="150" />
       <h1 className="ln-page-h1" id="lc-ready-h" ref={head} tabIndex={-1}>
         Your plan is made
       </h1>
