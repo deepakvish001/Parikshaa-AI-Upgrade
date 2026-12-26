@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { Empty, Meter } from "@parikshaa/brand/kit";
-import { LogoMark } from "@parikshaa/brand/react";
+import { MarkP } from "@parikshaa/brand/react";
 import type { CatalogStats, CourseCard, CoverMotif, CoverTone, SheetCard } from "@parikshaa/core/browser";
 import type { Difficulty, TrackItem } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
@@ -358,7 +358,7 @@ export function Cover({ title, tone, motif, label, lang }: { readonly title: str
       <span className="lc-cover-spine" />
       <span className="lc-cover-label">
         <span className="lc-cl-brand">
-          <LogoMark size={12} />
+          <MarkP size={12} />
           parikshaa
         </span>
         <b data-content lang={lang}>

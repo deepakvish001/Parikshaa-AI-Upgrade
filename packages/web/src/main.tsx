@@ -21,7 +21,7 @@ if (practiceSite !== null) {
   const head = (tag: string, attributes: Record<string, string>) => document.head.append(Object.assign(document.createElement(tag), attributes));
   head("link", { rel: "manifest", href: `/api/practice/${practiceSite}/manifest.webmanifest` });
   head("link", { rel: "apple-touch-icon", href: "/icons/icon-192.png" });
-  head("meta", { name: "theme-color", content: "#4338ca" });
+  head("meta", { name: "theme-color", content: "#1f57f5" });
   if (import.meta.env.PROD && "serviceWorker" in navigator) {
     void navigator.serviceWorker.register("/sw.js", { scope: `/practice/${practiceSite}/` }).catch(() => undefined);
   }

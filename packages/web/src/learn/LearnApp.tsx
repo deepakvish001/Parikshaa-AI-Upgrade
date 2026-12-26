@@ -1,10 +1,10 @@
-import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { lazy } from "../lazy-chunk.ts";
 import { optional } from "./optional.ts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Ellipsis, House, LayoutGrid, Library, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Undo2, UserRound, X } from "lucide-react";
 import { EDGE_FADE, moreEdges } from "@parikshaa/brand/edges";
-import { LogoMark } from "@parikshaa/brand/react";
+import { MarkP } from "@parikshaa/brand/react";
 import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { Broken } from "../Broken.tsx";
@@ -15,6 +15,7 @@ import { ForcedConfig, LearnDataProvider, learnKey, Loading, SignedOut, SoonTag,
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
 import { Placeholder } from "./placeholder.tsx";
+import { Name } from "./logo.tsx";
 import { FORGOT, isRecoverPath, RESET } from "./reset-link.ts";
 import { screenOn } from "./screen-on.ts";
 import { useSignOut } from "./sign-out.tsx";
@@ -142,7 +143,10 @@ const LAZY: Readonly<Record<string, () => ReactNode>> = {
 const THEME_KEY = "parikshaa.learn.theme";
 const NARROW_QUERY = "(max-width: 1180px)";
 
-/** Learn is dark unless the learner chose paper (DESIGN-SYSTEM §3); the brand's tokens follow `data-theme`. */
+/**
+ * Learn is dark unless the learner chose paper (DESIGN-SYSTEM §3); the brand's tokens follow `data-theme`, and Learn's
+ * own look is on the page only while Learn is (`data-look`, learn-look.css).
+ */
 function useLearnTheme(): ["dark" | "light", (theme: "dark" | "light") => void] {
   const [theme, setThemeState] = useState<"dark" | "light">(() => {
     try {
@@ -156,6 +160,11 @@ function useLearnTheme(): ["dark" | "light", (theme: "dark" | "light") => void] 
     root.setAttribute("data-theme", theme);
     return () => root.removeAttribute("data-theme");
   }, [theme]);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute("data-look", "v6");
+    return () => root.removeAttribute("data-look");
+  }, []);
   const setTheme = useCallback((next: "dark" | "light") => {
     setThemeState(next);
     try {
@@ -463,10 +472,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
           </a>
           <header className="ln-bare-top">
             <ScreenLink to="aaj" className="ln-top-logo" label={t(T.home)}>
-              <LogoMark size={28} />
-              <span className="ln-word" aria-hidden="true">
-                Parikshaa
-              </span>
+              <Name />
             </ScreenLink>
             <span className="ln-grow" />
             <MoreMenu />
@@ -525,6 +531,9 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
 }
 
 /* ---------------- side bar ---------------- */
+
+/** The classes that give a screen's tile its colour (learn-look.css). */
+const toneOf = (screen: LearnScreen) => `ln-tone ln-t-${screen.tone ?? "blue"}`;
 
 const FOLD_KEY = "parikshaa.learn.folded";
 
@@ -593,8 +602,7 @@ function SideNav({
     <nav className={`ln-side${mini ? " ln-mini" : ""}`} aria-label={t(T.nav)}>
       <div className="ln-side-top">
         <ScreenLink to="aaj" className="ln-side-logo" label={t(T.home)} {...(mini ? { title: t(T.home) } : {})}>
-          <LogoMark size={28} />
-          {mini ? null : <span className="ln-word">Parikshaa</span>}
+          {mini ? <MarkP size={28} /> : <Name />}
         </ScreenLink>
         {mini || narrow ? null : (
           <button type="button" className="ln-icon-btn ln-sm" onClick={() => setMini(true)} aria-label={t(T.collapse)} title={t(T.collapse)} aria-keyshortcuts="Control+\">
@@ -646,7 +654,7 @@ function SideNav({
               <ul hidden={shut} {...(group.id === "today" ? { "aria-label": t(group.name) } : { "aria-labelledby": labelId })}>
                 {screens.map((screen) => (
                   <li key={screen.id}>
-                    <ScreenLink to={screen.id} className="ln-side-item" current={route === screen.id} {...(mini ? { title: t(screen.title) } : {})}>
+                    <ScreenLink to={screen.id} className={`ln-side-item ${toneOf(screen)}`} current={route === screen.id} {...(mini ? { title: t(screen.title) } : {})}>
                       <screen.icon aria-hidden="true" />
                       {name(t(screen.title))}
                       {screen.soon === true ? (
@@ -778,7 +786,7 @@ function TopBar({
             <NewCount n={news("reports") + news("posts")} corner />
           </button>
           <ScreenLink to="aaj" className="ln-top-logo" label={t(T.home)}>
-            <LogoMark size={26} />
+            <Name />
           </ScreenLink>
         </>
       ) : (
@@ -1171,8 +1179,9 @@ function MoreSheet({ route, nav, onClose }: { readonly route: string | null; rea
   return (
     <Dialog label={t(T.more)} onClose={onClose} variant="side" className="ln-sheet">
       <div className="ln-sheet-head">
-        <LogoMark size={24} />
-        <span className="ln-word ln-grow">Parikshaa</span>
+        <span className="ln-grow">
+          <Name />
+        </span>
         <button type="button" className="ln-icon-btn" onClick={onClose} aria-label={t(T.close)} title={t(T.close)}>
           <X aria-hidden="true" />
         </button>
@@ -1188,7 +1197,7 @@ function MoreSheet({ route, nav, onClose }: { readonly route: string | null; rea
             <ul className="ln-sheet-grid">
               {screens.map((screen) => (
                 <li key={screen.id}>
-                  <ScreenLink to={screen.id} className="ln-sheet-item" current={route === screen.id} onFollow={onClose}>
+                  <ScreenLink to={screen.id} className={`ln-sheet-item ${toneOf(screen)}`} current={route === screen.id} onFollow={onClose}>
                     <screen.icon aria-hidden="true" />
                     <span>{t(screen.title)}</span>
                     {screen.soon === true ? <span className="ln-soon">{t(AI.soon)}</span> : null}

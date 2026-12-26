@@ -7,7 +7,7 @@ import { expect, test, type APIRequestContext, type Browser, type Page } from "@
 import { hashPassword } from "@parikshaa/api/passwords";
 import { appUrl, seedPrepOrganisation } from "../src/database.js";
 import { hallStories } from "../src/hall-stories.js";
-import { consoleSignIn, inPlex, turnOnTwoStep, visitAgain } from "./support.js";
+import { consoleSignIn, inJakarta, turnOnTwoStep, visitAgain } from "./support.js";
 
 /**
  * Lane H end to end on a real Postgres: with every switch off nothing opens; an owner writes and publishes the landing
@@ -237,7 +237,7 @@ test("the operator's command puts the starter landing up and takes it off, and l
   // All parts of Learn on, so every word of the starter is drawn.
   const read = (await (await request.get("/api/practice-admin/learn-config", { headers: site.headers })).json()) as { config: { screens: { id: string; state: string }[]; features: Record<string, boolean> }; version: number };
   expect(read.config.features["landing"]).toBe(true);
-  const parts = ["courses", "practice", "sheet", "roadmap", "revision", "contests", "plan"];
+  const parts = ["courses", "practice", "study-plans", "sheet", "roadmap", "revision", "contests", "plan"];
   const config = { ...read.config, screens: read.config.screens.map((s) => (parts.includes(s.id) ? { ...s, state: "on" } : s)) };
   expect((await request.put("/api/practice-admin/learn-config", { headers: site.headers, data: { config, version: read.version } })).status()).toBe(200);
   await expect.poll(async () => (await (await request.get(at)).text()).includes("Planner"), { timeout: 45_000 }).toBe(true);
@@ -245,7 +245,7 @@ test("the operator's command puts the starter landing up and takes it off, and l
     const context = await browser.newContext({ colorScheme, baseURL: test.info().project.use.baseURL! });
     const page = await context.newPage();
     await page.goto(at);
-    await expect(page.getByRole("heading", { level: 1, name: "Learn to code from zero, in C++ or Java" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Get Accepted." })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Why we built this" })).toBeVisible();
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -290,13 +290,13 @@ async function standIns(browser: Browser, at: string): Promise<void> {
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walk.nextNode()) {
       const { fontFamily, fontWeight } = getComputedStyle(walk.currentNode.parentElement!);
-      if (fontFamily.startsWith('"IBM Plex Sans"')) out[fontWeight] = `${out[fontWeight] ?? ""} ${walk.currentNode.textContent!.trim()}`;
+      if (fontFamily.startsWith('"Plus Jakarta Sans"')) out[fontWeight] = `${out[fontWeight] ?? ""} ${walk.currentNode.textContent!.trim()}`;
     }
     return out;
   });
   const bench = await context.newPage();
   await bench.setContent(
-    `<style>@font-face{font-family:Ours;font-weight:100 700;src:${inPage("@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2")}}
+    `<style>@font-face{font-family:Ours;font-weight:200 800;src:${inPage("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2")}}
     @font-face{font-family:Phone;font-weight:400;src:${inPage(ROBOTO[400])}}@font-face{font-family:Phone;font-weight:700;src:${inPage(ROBOTO[700])}}
     @font-face{font-family:Desk;font-weight:400;src:local("Arial"),local("Liberation Sans")}@font-face{font-family:Desk;font-weight:700;src:local("Arial Bold"),local("Liberation Sans Bold")}span{font-size:20px;white-space:nowrap}</style>`,
   );
@@ -328,7 +328,7 @@ async function standIns(browser: Browser, at: string): Promise<void> {
   await phone.route((url) => url.pathname === at, async (route) => {
     const answer = await route.fetch();
     const body = (await answer.text())
-      .replaceAll('"Plex near Arial",', "")
+      .replaceAll('"Jakarta near Arial",', "")
       .replace(/local\("Roboto"\)[^;]*/, 'url("/site/-/fonts/stand-in-400.woff2")')
       .replace(/local\("Roboto Bold"\)[^;]*/, 'url("/site/-/fonts/stand-in-700.woff2")');
     await route.fulfill({ response: answer, body });
@@ -336,7 +336,7 @@ async function standIns(browser: Browser, at: string): Promise<void> {
   await phone.goto(at);
   const tall = (on: Page) => on.evaluate(() => ["header.top", "h1", ".hero .lead", ".hero .btns"].map((q) => [q, Math.round(document.querySelector(q)!.getBoundingClientRect().height)]));
   for (const p of [page, phone]) await p.evaluate(() => document.fonts.ready.then(() => undefined));
-  expect(await phone.evaluate(() => [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replaceAll('"', "")))).toContain("Plex near Roboto");
+  expect(await phone.evaluate(() => [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replaceAll('"', "")))).toContain("Jakarta near Roboto");
   for (const width of [360, 375, 384, 393, 412, 430, 768, 1280, 1440]) {
     for (const p of [page, phone]) await p.setViewportSize({ width, height: 900 });
     expect(await tall(phone), `${width}: with Roboto until ours is there`).toEqual(await tall(page));
@@ -347,14 +347,16 @@ async function standIns(browser: Browser, at: string): Promise<void> {
 /** The starter landing page's finish: Learn's own fonts, nothing that moves when they are late, and room for wider ones. */
 async function finish(browser: Browser, at: string): Promise<void> {
   const baseURL = test.info().project.use.baseURL!;
-  // The fonts take a second and a half: the words are there first, in the stand-in, and stay in it, so no line breaks anew.
+  // The fonts and the scene take a second and a half: the words are there first, in the stand-in, and stay in it, so no
+  // line breaks anew, and the scene comes into the room kept for it.
   for (const width of [320, 356, 368, 390, 446, 768, 900, 1440]) {
     const context = await browser.newContext({ baseURL, viewport: { width, height: 900 } });
     const page = await context.newPage();
-    await page.route("**/site/-/fonts/**", async (route) => {
-      await new Promise((r) => setTimeout(r, 1500));
-      await route.continue();
-    });
+    for (const late of ["**/site/-/fonts/**", "**/art/**"])
+      await page.route(late, async (route) => {
+        await new Promise((r) => setTimeout(r, 1500));
+        await route.continue();
+      });
     await page.addInitScript(() => {
       const seen = window as unknown as { shift: number; largest: number };
       seen.shift = 0;
@@ -362,14 +364,14 @@ async function finish(browser: Browser, at: string): Promise<void> {
         for (const entry of list.getEntries()) seen.shift += (entry as unknown as { value: number }).value;
       }).observe({ type: "layout-shift", buffered: true });
       new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) seen.largest = entry.startTime;
+        for (const entry of list.getEntries()) if ((entry as unknown as { url: string }).url === "") seen.largest = entry.startTime; // the words: the scene is a picture
       }).observe({ type: "largest-contentful-paint", buffered: true });
     });
     await page.goto(at);
     // Both files are here now, and too late for this view.
-    await expect.poll(() => page.evaluate(() => ["plex-sans.", "jetbrains-mono."].every((f) => performance.getEntriesByType("resource").some((r) => r.name.includes(f) && (r as PerformanceResourceTiming).responseEnd > 0)))).toBe(true);
+    await expect.poll(() => page.evaluate(() => ["jakarta-sans.", "jetbrains-mono."].every((f) => performance.getEntriesByType("resource").some((r) => r.name.includes(f) && (r as PerformanceResourceTiming).responseEnd > 0)))).toBe(true);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    expect(await inPlex(page), `${width}: the stand-in stays`).toBe(false);
+    expect(await inJakarta(page), `${width}: the stand-in stays`).toBe(false);
     // The dry run plays once and rests on its last step, with its result.
     await expect(page.getByText("Sample passed")).toBeVisible();
     await expect(page.getByText("Prints 48", { exact: true })).toBeVisible();

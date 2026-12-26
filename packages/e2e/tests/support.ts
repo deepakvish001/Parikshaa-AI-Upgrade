@@ -244,11 +244,11 @@ export async function submitAttempt(page: Page): Promise<void> {
 export const ownAddress = (): Record<string, string> => ({ "x-forwarded-for": `198.${18 + randomInt(2)}.${randomInt(256)}.${1 + randomInt(254)}` });
 
 /**
- * Whether an outside page is drawn in IBM Plex Sans. Its face is `font-display: optional`: when the file comes too late
+ * Whether an outside page is drawn in Plus Jakarta Sans. Its face is `font-display: optional`: when the file comes too late
  * the page keeps the stand-in for that whole view, although the file is loaded by then, so `document.fonts` cannot tell.
  * Words asked for in that face alone are as wide as the bare fallback exactly when it is not in use.
  */
-export const inPlex = (page: Page): Promise<boolean> =>
+export const inJakarta = (page: Page): Promise<boolean> =>
   page.evaluate(() => {
     const wide = (fontFamily: string) => {
       const span = document.createElement("span");
@@ -260,16 +260,16 @@ export const inPlex = (page: Page): Promise<boolean> =>
       span.remove();
       return width;
     };
-    return Math.abs(wide('"IBM Plex Sans", monospace') - wide("monospace")) > 1;
+    return Math.abs(wide('"Plus Jakarta Sans", monospace') - wide("monospace")) > 1;
   });
 
-/** Open an outside page as a second visit draws it: its fonts are in the browser's cache, so it is in IBM Plex Sans. */
+/** Open an outside page as a second visit draws it: its fonts are in the browser's cache, so it is in Plus Jakarta Sans. */
 export async function visitAgain(page: Page, at: string): Promise<void> {
   await page.goto(at);
   // A busy machine may read even its cache too late for one view: then the next one, for a few seconds.
   await expect(async () => {
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     await page.goto(at);
-    expect(await inPlex(page), `${at} is drawn in IBM Plex Sans`).toBe(true);
+    expect(await inJakarta(page), `${at} is drawn in Plus Jakarta Sans`).toBe(true);
   }).toPass({ intervals: [0, 100, 250, 500], timeout: 15_000 });
 }

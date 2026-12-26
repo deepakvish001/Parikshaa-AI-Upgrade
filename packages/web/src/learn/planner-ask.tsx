@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty, useMedia } from "@parikshaa/brand/kit";
-import { LogoMark } from "@parikshaa/brand/react";
+import { MarkP } from "@parikshaa/brand/react";
 import type { PlanDraft, PlanField, PlanNote, PlannerSetup, PlanPicks, PlanUnderstanding } from "@parikshaa/core/browser";
 import { PlannerApi, usePlannerDraft, usePlannerSetup, type DraftState } from "./api-planner.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
@@ -227,7 +227,7 @@ function Write({
   };
   return (
     <div className="pa-write">
-      <LogoMark size={44} />
+      <MarkP size={48} />
       <h1 className="pa-h" id={`${id}-h`}>
         {setup.ask.heading}
       </h1>
@@ -331,11 +331,11 @@ function Write({
       </form>
       {setup.ask.examples.length === 0 ? null : (
         <ul className="pa-examples" aria-label="Examples to start from">
-          {setup.ask.examples.map((e) => (
+          {setup.ask.examples.map((e, i) => (
             <li key={e.title}>
               <button
                 type="button"
-                className="ln-card pa-example"
+                className={`ln-card pa-example ln-tone ln-t-${EXAMPLE_TONES[i % EXAMPLE_TONES.length]}`}
                 onClick={() => {
                   setEmpty(false);
                   setText(e.text);
@@ -357,6 +357,9 @@ function Write({
     </div>
   );
 }
+
+/** The examples' colours, in their order (learn-look.css, `.ln-tone`). */
+const EXAMPLE_TONES = ["orange", "blue", "green", "violet"] as const;
 
 /** A chip's small picker, under the box: Escape, Done, a press outside or leaving it with the keyboard closes it. */
 function Picker({ label, onClose, onDone, onClear, children }: { readonly label: string; readonly onClose: () => void; readonly onDone: () => void; readonly onClear: () => void; readonly children: ReactNode }) {

@@ -51,10 +51,15 @@ export interface LearnGroup {
   readonly folds?: boolean;
 }
 
+/** The colour of a screen's tile in the side bar and the "More" sheet (learn-look.css, `.ln-tone`). */
+export type Tone = "blue" | "violet" | "teal" | "green" | "orange" | "pink" | "red" | "gold" | "slate";
+
 export interface LearnScreen {
   readonly id: string;
   readonly group: GroupId;
   readonly icon: LearnIcon;
+  /** Its tile's colour; blue unless it says. */
+  readonly tone?: Tone;
   readonly title: Tri;
   readonly desc: Tri;
   /** The screen whose side-bar entry, tab and crumb a child screen marks (a course's page is under Courses). */
@@ -78,47 +83,47 @@ const s = (screen: LearnScreen) => screen;
 export const LEARN_SCREENS: readonly LearnScreen[] = [
   // today
   s({ id: "aaj", group: "today", icon: House, title: ["Today"], desc: ["What to do now"] }),
-  s({ id: "plan", group: "today", icon: CalendarRange, title: ["My plan"], desc: ["Sprints, days, missed days"] }),
-  s({ id: "revision", group: "today", icon: RotateCcw, title: ["Revision"], desc: ["Cards due today and mistake notebook"] }),
-  s({ id: "daily", group: "today", icon: Zap, title: ["Daily 10"], desc: ["Ten one-minute questions on the phone"] }),
+  s({ id: "plan", group: "today", icon: CalendarRange, tone: "violet", title: ["My plan"], desc: ["Sprints, days, missed days"] }),
+  s({ id: "revision", group: "today", icon: RotateCcw, tone: "green", title: ["Revision"], desc: ["Cards due today and mistake notebook"] }),
+  s({ id: "daily", group: "today", icon: Zap, tone: "red", title: ["Daily 10"], desc: ["Ten one-minute questions on the phone"] }),
   // learn
   s({ id: "courses", group: "learn", icon: Library, title: ["Courses"], desc: ["Every course by goal and subject"] }),
-  s({ id: "roadmap", group: "learn", icon: Route, title: ["Roadmaps"], desc: ["Role roadmap you can follow"] }),
-  s({ id: "core-cs", group: "learn", icon: Cpu, title: ["Core CS"], desc: ["Operating systems, databases, networks, OOP"] }),
-  s({ id: "ai-track", group: "learn", icon: Bot, title: ["Working with AI"], desc: ["Skill track: context, plan, diff, tests, when not to use AI"] }),
-  s({ id: "blog", group: "learn", icon: Newspaper, title: ["Blog"], desc: ["Articles on interviews, topics and how to prepare"] }),
+  s({ id: "roadmap", group: "learn", icon: Route, tone: "violet", title: ["Roadmaps"], desc: ["Role roadmap you can follow"] }),
+  s({ id: "core-cs", group: "learn", icon: Cpu, tone: "teal", title: ["Core CS"], desc: ["Operating systems, databases, networks, OOP"] }),
+  s({ id: "ai-track", group: "learn", icon: Bot, tone: "pink", title: ["Working with AI"], desc: ["Skill track: context, plan, diff, tests, when not to use AI"] }),
+  s({ id: "blog", group: "learn", icon: Newspaper, tone: "orange", title: ["Blog"], desc: ["Articles on interviews, topics and how to prepare"] }),
   // practice
   s({ id: "practice", group: "practice", icon: Target, title: ["Practice"], desc: ["Tracks, sheets, today's problem"] }),
-  s({ id: "study-plans", group: "practice", icon: Layers, title: ["Study plans"], desc: ["Short lists to follow, and company-style mocks"] }),
-  s({ id: "sheet", group: "practice", icon: ListChecks, title: ["DSA sheet"], desc: ["Step-by-step problem sheet"] }),
-  s({ id: "sql", group: "practice", icon: Database, title: ["SQL"], desc: ["Same workspace as DSA: question, query, Sahayak"] }),
-  s({ id: "aptitude", group: "practice", icon: Brain, title: ["Aptitude"], desc: ["Quant, logical, verbal, mocks"] }),
-  s({ id: "potd", group: "practice", icon: CalendarCheck, title: ["Problem of the day"], desc: ["One problem a day, streak calendar"] }),
-  s({ id: "ai-drill", group: "practice", icon: Bug, title: ["Catch the AI"], desc: ["Five-minute daily drill on AI code that is almost right"] }),
-  s({ id: "contests", group: "practice", icon: Trophy, title: ["Contests"], desc: ["Proctored contests, rating"] }),
+  s({ id: "study-plans", group: "practice", icon: Layers, tone: "violet", title: ["Study plans"], desc: ["Short lists to follow, and company-style mocks"] }),
+  s({ id: "sheet", group: "practice", icon: ListChecks, tone: "teal", title: ["DSA sheet"], desc: ["Step-by-step problem sheet"] }),
+  s({ id: "sql", group: "practice", icon: Database, tone: "orange", title: ["SQL"], desc: ["Same workspace as DSA: question, query, Sahayak"] }),
+  s({ id: "aptitude", group: "practice", icon: Brain, tone: "pink", title: ["Aptitude"], desc: ["Quant, logical, verbal, mocks"] }),
+  s({ id: "potd", group: "practice", icon: CalendarCheck, tone: "red", title: ["Problem of the day"], desc: ["One problem a day, streak calendar"] }),
+  s({ id: "ai-drill", group: "practice", icon: Bug, tone: "gold", title: ["Catch the AI"], desc: ["Five-minute daily drill on AI code that is almost right"] }),
+  s({ id: "contests", group: "practice", icon: Trophy, tone: "pink", title: ["Contests"], desc: ["Proctored contests, rating"] }),
   // career
   s({ id: "companies", group: "career", icon: Building2, title: ["Companies"], desc: ["Prep by company, with sources"] }),
-  s({ id: "experiences", group: "career", icon: MessagesSquare, title: ["Interview experiences"], desc: ["Round-by-round, checked"] }),
-  s({ id: "build", group: "career", icon: Hammer, title: ["Build"], desc: ["Projects and labs you ship"] }),
-  s({ id: "interview", group: "career", icon: Mic, title: ["Mock interview"], desc: ["Without AI or with AI; rubric with evidence"] }),
-  s({ id: "pramaan", group: "career", icon: BadgeCheck, title: ["Pramaan"], desc: ["Proctored skill certificates"] }),
-  s({ id: "profile", group: "career", icon: UserRound, title: ["Profile"], desc: ["Verified vs self-declared"] }),
+  s({ id: "experiences", group: "career", icon: MessagesSquare, tone: "teal", title: ["Interview experiences"], desc: ["Round-by-round, checked"] }),
+  s({ id: "build", group: "career", icon: Hammer, tone: "orange", title: ["Build"], desc: ["Projects and labs you ship"] }),
+  s({ id: "interview", group: "career", icon: Mic, tone: "gold", title: ["Mock interview"], desc: ["Without AI or with AI; rubric with evidence"] }),
+  s({ id: "pramaan", group: "career", icon: BadgeCheck, tone: "green", title: ["Pramaan"], desc: ["Proctored skill certificates"] }),
+  s({ id: "profile", group: "career", icon: UserRound, tone: "violet", title: ["Profile"], desc: ["Verified vs self-declared"] }),
   s({ id: "jobs", group: "career", icon: BriefcaseBusiness, title: ["Jobs & resume"], desc: ["Jobs, applications, resume check"] }),
   // extra
-  s({ id: "achievements", group: "extra", icon: Award, title: ["Achievements"], desc: ["Badges, rewards and the leaderboard"] }),
-  s({ id: "ide", group: "extra", icon: SquareTerminal, title: ["Code editor"], desc: ["Write and run code in any language, without a problem"] }),
-  s({ id: "hall-of-fame", group: "extra", icon: Medal, title: ["Hall of fame"], desc: ["Learners who told us where they got to"] }),
-  s({ id: "pricing", group: "extra", icon: Tag, title: ["Plans"], desc: ["What each plan has"] }),
-  s({ id: "referral", group: "extra", icon: Gift, title: ["Refer a friend"], desc: ["Your link, and what it earned"] }),
-  s({ id: "help", group: "extra", icon: LifeBuoy, title: ["Help"], desc: ["Answers, troubleshooting and how to reach us"] }),
+  s({ id: "achievements", group: "extra", icon: Award, tone: "gold", title: ["Achievements"], desc: ["Badges, rewards and the leaderboard"] }),
+  s({ id: "ide", group: "extra", icon: SquareTerminal, tone: "slate", title: ["Code editor"], desc: ["Write and run code in any language, without a problem"] }),
+  s({ id: "hall-of-fame", group: "extra", icon: Medal, tone: "orange", title: ["Hall of fame"], desc: ["Learners who told us where they got to"] }),
+  s({ id: "pricing", group: "extra", icon: Tag, tone: "green", title: ["Plans"], desc: ["What each plan has"] }),
+  s({ id: "referral", group: "extra", icon: Gift, tone: "pink", title: ["Refer a friend"], desc: ["Your link, and what it earned"] }),
+  s({ id: "help", group: "extra", icon: LifeBuoy, tone: "teal", title: ["Help"], desc: ["Answers, troubleshooting and how to reach us"] }),
   // mine
   s({ id: "lists", group: "mine", icon: Bookmark, title: ["My lists"], desc: ["Problem lists"] }),
-  s({ id: "notes", group: "mine", icon: NotebookPen, title: ["Notes"], desc: ["Notes from your own mistakes"] }),
-  s({ id: "saved-code", group: "mine", icon: FolderCode, title: ["Saved code"], desc: ["Programs you kept, in folders"] }),
-  s({ id: "reports", group: "mine", icon: Flag, title: ["My reports"], desc: ["Problems you reported, and our replies"] }),
-  s({ id: "posts", group: "mine", icon: FileText, title: ["My posts"], desc: ["Interview experiences and discussion you wrote"] }),
-  s({ id: "community", group: "mine", icon: Users, title: ["Community"], desc: ["Discussions and study groups"] }),
-  s({ id: "account", group: "mine", icon: UserCog, title: ["Account"], desc: ["Preferences, sign-in and your data"] }),
+  s({ id: "notes", group: "mine", icon: NotebookPen, tone: "orange", title: ["Notes"], desc: ["Notes from your own mistakes"] }),
+  s({ id: "saved-code", group: "mine", icon: FolderCode, tone: "violet", title: ["Saved code"], desc: ["Programs you kept, in folders"] }),
+  s({ id: "reports", group: "mine", icon: Flag, tone: "red", title: ["My reports"], desc: ["Problems you reported, and our replies"] }),
+  s({ id: "posts", group: "mine", icon: FileText, tone: "teal", title: ["My posts"], desc: ["Interview experiences and discussion you wrote"] }),
+  s({ id: "community", group: "mine", icon: Users, tone: "green", title: ["Community"], desc: ["Discussions and study groups"] }),
+  s({ id: "account", group: "mine", icon: UserCog, tone: "slate", title: ["Account"], desc: ["Preferences, sign-in and your data"] }),
 ];
 
 /**

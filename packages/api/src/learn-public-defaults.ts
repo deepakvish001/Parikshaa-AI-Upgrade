@@ -7,7 +7,8 @@ import { LEGAL_DRAFTS } from "./learn-public-legal.js";
  * page is never served from here: nothing opens at the site's address until it is published, by a person or by the
  * operator's command that loads these words (learn-landing-cli.ts). Nor are the legal pages (learn-public-legal.ts).
  *
- * The landing page speaks of Learn alone (owner, 24 Dec 2026), and each sentence is something Learn does today. What
+ * The landing page speaks of Learn alone (owner, 24 Dec 2026), and each sentence is something Learn does today;
+ * FAANG, MAANG and ICPC are named as where the learning leads (owner, 26 Dec 2026), never as anyone's backing. What
  * depends on a screen names it (`to`) and is drawn only while that screen is on; that Learn is free is said by a section
  * that goes away once the site sells a plan. No number, no price, no person: those are read from the site itself or not
  * shown. A section only the site's team can fill (companies) starts off and empty.
@@ -57,19 +58,19 @@ export const DEMO_SAMPLES: ReadonlyMap<string, readonly { readonly input: string
 export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
   landing: {
     seo: {
-      title: t("Learn C++ or Java from zero"),
-      description: t("Chapters with line-by-line dry runs, coding problems checked by a judge, and code you write and run in your browser. Start from your first program."),
+      title: t("DSA, FAANG interviews and ICPC, from your first program"),
+      description: t("Learn C++ or Java from zero, then DSA for FAANG and MAANG coding interviews and ICPC. Dry runs line by line, and a judge that checks your code on hidden tests."),
     },
     referral: null,
     sections: [
-      section("hero", "Learn to code from zero, in C++ or Java", {
-        eyebrow: t("Read, trace, write, check"),
-        body: t("Start with your first program. Read a short chapter, follow its dry run line by line, then write the code yourself and let the judge check it."),
+      section("hero", "Get Accepted.", {
+        body: t("Start with your first program in C++ or Java. Go on to DSA for FAANG and MAANG coding interviews, and to ICPC. The judge runs your code, test by test, until it says Accepted."),
         buttons: [button("Start learning", "courses"), button("See the sheets", "sheet")],
         items: [
           item("Short chapters", "One idea at a time, from printing a line.", { to: "courses" }),
-          item("Dry runs", "See each variable change, step by step.", { to: "courses" }),
           item("A real judge", "Your code runs on tests you cannot see.", { to: "courses" }),
+          item("FAANG style rounds", "Short lists and timed sets, like the real ones.", { to: "study-plans" }),
+          item("Dry runs", "See each variable change, step by step.", { to: "courses" }),
           item("Revision", "Solved problems return on a later day.", { to: "revision" }),
         ],
       }),
@@ -112,8 +113,8 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
           item("What do other people see in a contest?", "A contest you register for shows the name you give when you register, with your score. A practice contest shows your username if your profile is public, and “Learner” if it is not.", { to: "contests" }),
         ],
       }),
-      section("cta", "Write your first program today", {
-        body: t("Open the first chapter and go at your own pace."),
+      section("cta", "Hello, World. Hello, MAANG. Hello, World Finals.", {
+        body: t("Your first program is one chapter away. Write it, submit it, and get your first Accepted."),
         buttons: [button("Start learning", "courses")],
       }),
     ],
