@@ -138,17 +138,17 @@ describe("the screens it offers", () => {
     expect(navScreens(config).map((s) => [s.id, s.soon === true])).toEqual([["contests", false], ["plan", true], ["aaj", false], ["courses", false]]);
   });
 
-  it("are Learn's own: core's list of screens is LEARN_SCREENS, in its order", () => {
-    expect(LEARN_SCREEN_IDS).toEqual(LEARN_SCREENS.map((s) => s.id));
+  it("are Learn's own: core's list has the same screens, and the side bar has its own order until staff change it", () => {
+    expect([...LEARN_SCREEN_IDS].sort()).toEqual(LEARN_SCREENS.map((s) => s.id as string).sort());
   });
 
-  it("a course's page has an address of its own, under Courses in Seekho", () => {
+  it("a course's page has an address of its own, under Courses", () => {
     expect(screenOfRoute("course")).toBe(COURSE_SCREEN);
     expect(screenOfRoute("course/cpp")).toBe(COURSE_SCREEN);
-    expect(COURSE_SCREEN).toMatchObject({ group: "learn", under: "courses" });
+    expect(COURSE_SCREEN).toMatchObject({ group: "main", under: "courses" });
     expect(routeOf("demo", "/practice/demo/course/dsa-java")).toBe("course/dsa-java");
-    expect(tabOf("course")).toBe("learn");
-    expect(tabOf("courses")).toBe("learn");
+    expect(tabOf("course")).toBe("courses");
+    expect(tabOf("courses")).toBe("courses");
   });
 
   it("reads the course a lesson or problem was opened in from the address, and its language from its name", () => {

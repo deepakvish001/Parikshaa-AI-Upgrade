@@ -54,6 +54,9 @@ const StageTests = page("stage-tests", stageTests, (m) => m.StageTests);
 export const TestWorkspace = page("stage-tests", stageTests, (m) => m.TestWorkspace);
 // ---- Study plans ----
 const StudyPlans = page("study-plans", () => import("./LearnStudyPlans.tsx"), (m) => m.StudyPlans);
+// ---- The mock's own pages ----
+const Projects = page("build", () => import("./LearnProjects.tsx"), (m) => m.Projects);
+const Interview = page("interview", () => import("./LearnInterview.tsx"), (m) => m.Interview);
 // ---- end lanes ----
 knowChunks(chunks);
 
@@ -90,6 +93,9 @@ const PAGES: Readonly<Record<string, (sub: string | null) => ReactNode>> = {
   "stage-tests": (sub) => <StageTests sub={sub} />,
   // ---- Study plans ----
   "study-plans": () => <StudyPlans />,
+  // ---- The mock's own pages ----
+  build: (sub) => <Projects sub={sub} />,
+  interview: (sub) => <Interview sub={sub} />,
   // ---- end lanes ----
 };
 

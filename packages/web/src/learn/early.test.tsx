@@ -74,7 +74,7 @@ describe("what an address reads first", () => {
     ["/study-plans", /^Study plans$/],
     ["/sheet/dsa-cp", new RegExp(SHEET.title)],
     ["/sheet", new RegExp(SHEET.title)],
-    ["/roadmap", /^Roadmaps$/],
+    ["/roadmap", /^Roadmap$/],
     ["/roadmap/learn", new RegExp(HUB.hub.title)],
     ["/problems/two-sum", /Two sum/],
     ["/problems/two-sum/editorial", /Two sum/],
@@ -337,7 +337,7 @@ describe("the screens' chunks", () => {
     localStorage.setItem(CONFIG, JSON.stringify(ALL_ON));
     renderLearn(SITE, { launch: "switch" });
     // At once, not in a later turn: the settings of the last visit, the screen's code and its frame.
-    expect(screen.getByRole("heading", { level: 1, name: "Practice" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Problems" })).toBeInTheDocument();
   });
 
   it("names the chunk of every address, and leaves an unknown one", () => {

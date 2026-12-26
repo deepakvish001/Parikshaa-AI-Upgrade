@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useR
 import { lazy } from "../lazy-chunk.ts";
 import { optional } from "./optional.ts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CalendarRange, Ellipsis, Focus, House, Layers, LayoutGrid, Library, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Trophy, Undo2, X } from "lucide-react";
+import { ArrowLeft, CalendarRange, Ellipsis, Focus, House, Layers, LayoutGrid, Library, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Trophy, Undo2, X } from "lucide-react";
 import { EDGE_FADE, moreEdges } from "@parikshaa/brand/edges";
 import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
@@ -14,6 +14,7 @@ import { ForcedConfig, LearnDataProvider, learnKey, Loading, SignedOut, SoonTag,
 import { deviceStore } from "./flag.ts";
 import { CodeXml, Search, Sparkles } from "./icons.tsx";
 import { Placeholder } from "./placeholder.tsx";
+import { LegalLinks } from "./legal-links.tsx";
 import { Name } from "./logo.tsx";
 import { FORGOT, isRecoverPath, RESET } from "./reset-link.ts";
 import { screenOn } from "./screen-on.ts";
@@ -536,6 +537,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
               </aside>
             )}
           </main>
+          {route === "ide" ? null : <PageFoot />}
         </div>
         {ai ? <SahayakPane phone={phone} about={about ?? here} onClose={() => setAi(false)} /> : null}
         {phone && !quiet ? <BottomTabs route={place} launch={launch} nav={nav} ai={ai} {...toggle} more={more} openMore={() => setMore(true)} /> : null}
@@ -667,18 +669,24 @@ function SideNav({
 /* ---------------- top bar ---------------- */
 
 /** The way back up, above a page that is under another; a screen of the side bar has its own heading and needs none. */
-function Crumbs({ screen, title }: { readonly screen: LearnScreen | undefined; readonly title: string }) {
+function Crumbs({ screen, title }: { readonly screen: LearnScreen; readonly title: string }) {
   const { t } = useLearn();
-  const parent = screen?.under === undefined ? undefined : screenById(screen.under);
+  // An address below a screen (`build/hash`) is under that screen.
+  const parent = screen.under === undefined ? screen : screenById(screen.under);
   return (
     <nav className="ln-crumbs" aria-label={t(T.breadcrumb)}>
       <ol>
         {parent === undefined ? null : (
           <li>
-            <ScreenLink to={parent.id}>{t(parent.title)}</ScreenLink>
+            <ScreenLink to={parent.id}>
+              <ArrowLeft aria-hidden="true" />
+              {t(parent.title)}
+            </ScreenLink>
           </li>
         )}
-        <li aria-current="page">{title}</li>
+        <li aria-current="page" className="ln-sr">
+          {title}
+        </li>
       </ol>
     </nav>
   );
@@ -729,11 +737,14 @@ function TopBar({
         </button>
       )}
       <span className="ln-grow" />
-      <button type="button" role="switch" aria-checked={quiet} className="ln-top-focus" onClick={() => setQuiet(!quiet)} aria-label={t(T.focus)} title={t(T.focusWhy)}>
-        <Focus aria-hidden="true" />
-        <span className="ln-top-focus-w">{t(T.focus)}</span>
-        <i aria-hidden="true" />
-      </button>
+      {/* A visitor on a phone needs the room for signing in. */}
+      {phone && !quiet && !signedIn ? null : (
+        <button type="button" role="switch" aria-checked={quiet} className="ln-top-focus" onClick={() => setQuiet(!quiet)} aria-label={t(T.focus)} title={t(T.focusWhy)}>
+          <Focus aria-hidden="true" />
+          <span className="ln-top-focus-w">{t(T.focus)}</span>
+          <i aria-hidden="true" />
+        </button>
+      )}
       {phone && !quiet ? (
         <button type="button" className="ln-icon-btn" onClick={openSearch} aria-label={t(T.search)} title={t(T.search)} aria-haspopup="dialog">
           <Search aria-hidden="true" />
@@ -766,6 +777,21 @@ function TopBar({
       )}
       <MoreMenu me />
     </header>
+  );
+}
+
+/** Under every page: the name and its line, the site's legal pages (once published) and help. */
+function PageFoot() {
+  const { t } = useLearn();
+  return (
+    <footer className="ln-foot">
+      <Name />
+      <span className="ln-foot-say">{t(T.tagline)}</span>
+      <span className="ln-grow" />
+      <span>{`© ${new Date().getFullYear()} Parikshaa`}</span>
+      <LegalLinks className="ln-foot-links" />
+      {screenOn(useSettings(), "help") ? <ScreenLink to="help">{t(screenById("help")!.title)}</ScreenLink> : null}
+    </footer>
   );
 }
 

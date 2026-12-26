@@ -10,6 +10,7 @@ import { courseOf, isCodeProblem, lastStage, rememberCourse, rememberedCourse, t
 import { isNotFound, Offline, useCounts, useLearnData, useOnline, useSettings, useSite, useTrack, waitingForNetwork } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { optional } from "./optional.ts";
+import { ScreenHead } from "./placeholder.tsx";
 import { COURSE_SCREEN, screenById, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
@@ -525,10 +526,11 @@ export function SoonPage({ id, home }: { readonly id: string; readonly home: str
   const to = screenById(home);
   return (
     <div className="ln-placeholder">
-      <h1 className="ln-page-h1">{t(screen.title)}</h1>
+      <ScreenHead screen={screen} sub={false} />
       <Empty
         title={t(T.soonTitle)}
         body={t(T.soonBody)}
+        headingLevel={2}
         action={
           to === undefined ? undefined : (
             <ScreenLink to={to.id} className="ln-btn ln-btn-pri">

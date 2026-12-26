@@ -227,7 +227,7 @@ export const SUB_ROUTE = /^(sheet|lessons|problems|aptitude|course|roadmap)\/([a
  * `contest/<contest>` and its pages are the contests screen's (lane F): the contest app opens Learn for them while
  * `contestShell` is on (contest/ContestApp.tsx). A finding's page has three parts: `contest/<contest>/integrity/<case>`.
  */
-export const LANE_ROUTE = /^(achievements|plan|lists|notes|profile|companies|experiences|posts|account|help|reports|aptitude|core-cs|ide|saved-code|blog|pricing|referral|hall-of-fame|contest|stage-tests)\/([a-z0-9][a-z0-9-]{0,120}(?:\/[a-z0-9][a-z0-9-]{0,120})?|(?<=^contest\/)[a-z0-9][a-z0-9-]{0,120}\/integrity\/[A-Za-z0-9_-]{1,64})$/;
+export const LANE_ROUTE = /^(achievements|plan|lists|notes|profile|companies|experiences|posts|account|help|reports|aptitude|core-cs|ide|saved-code|blog|pricing|referral|hall-of-fame|contest|stage-tests|build|interview)\/([a-z0-9][a-z0-9-]{0,120}(?:\/[a-z0-9][a-z0-9-]{0,120})?|(?<=^contest\/)[a-z0-9][a-z0-9-]{0,120}\/integrity\/[A-Za-z0-9_-]{1,64})$/;
 
 /** The screen a route belongs to: its own, the sheet's for `sheet/<track>` (aptitude's for `aptitude/<topic>`, a course's page for `course/<course>`), a lesson's for `lessons/<slug>`, the workspace for `problems/<slug>`, the editorial's for `problems/<slug>/editorial`. */
 export function screenOfRoute(route: string | null): LearnScreen | undefined {

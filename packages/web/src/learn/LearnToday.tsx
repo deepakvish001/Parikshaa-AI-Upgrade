@@ -99,7 +99,7 @@ function CourseDay({ course, laid }: { readonly course: CourseDef; readonly laid
       ) : next === null ? (
         <p className="ln-notice ln-notice-ok">{t(C.allDone)}</p>
       ) : (
-        <section className="ln-now" aria-labelledby="lc-now-title">
+        <section className="ln-now ln-tone ln-t-blue" aria-labelledby="lc-now-title">
           <div className="ln-now-top">
             <span className="ln-eyebrow">{fill(t(started ? C.where : C.startHere), { where: whereOf(next) })}</span>
             <span className="ln-faint">{fill(t(C.minutes), { n: next.item.estMinutes })}</span>

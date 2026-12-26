@@ -1,4 +1,6 @@
 import type { ReactNode, Ref } from "react";
+import { ScreenLink } from "./context.tsx";
+import { ArrowRight } from "./icons.tsx";
 import type { Tone } from "./screens.ts";
 import "./page-head.css";
 
@@ -48,5 +50,24 @@ export function PageHead({
       </div>
       {picture === undefined ? null : <img className="ph-art" src={art(picture)} alt="" width="380" height="380" />}
     </div>
+  );
+}
+
+/** A way on, as the mock's side columns have it: a tile in its section's colour, a name (and a line), an arrow. The whole of it is the link. */
+export function Way({ to, tone, icon, sub, children }: { readonly to: string; readonly tone: Tone; readonly icon: ReactNode; readonly sub?: ReactNode; readonly children: ReactNode }) {
+  return (
+    <ScreenLink to={to} className={`ph-way ln-tone ln-t-${tone}`}>
+      <span className="ph-tile">{icon}</span>
+      <span className="ph-way-w">
+        <b>{children}</b>
+        {sub === undefined ? null : (
+          <>
+            {" "}
+            <small>{sub}</small>
+          </>
+        )}
+      </span>
+      <ArrowRight aria-hidden="true" />
+    </ScreenLink>
   );
 }

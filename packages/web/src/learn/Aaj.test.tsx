@@ -204,10 +204,12 @@ describe("Today, signed in", () => {
     expect(within(ahead).queryByText("Weekly Round 13")).not.toBeInTheDocument();
   });
 
-  it("names the learner in the side bar, as a link to their profile", async () => {
+  it("has the learner's initials in the top bar, on the menu that opens their profile", async () => {
     renderLearn();
-    const nav = screen.getByRole("navigation", { name: "Learn menu" });
-    expect(await within(nav).findByRole("link", { name: /Aarav Sharma/ })).toHaveAttribute("href", "/practice/demo/profile");
+    await waitFor(() => expect(screen.getByRole("button", { name: "More options" })).toHaveTextContent("AS"));
+    expect(screen.getByRole("button", { name: "More options" })).toHaveAttribute("title", "Aarav Sharma");
+    await userEvent.click(screen.getByRole("button", { name: "More options" }));
+    expect(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Profile" })).toBeInTheDocument();
   });
 
   it("asks for a plan when there is none, and still shows the problem of the day", async () => {
@@ -293,8 +295,9 @@ describe("Aaj's other states", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Sign in to see your day" })).toBeInTheDocument();
     expect(within(screen.getByRole("main")).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/practice/demo/signin");
     expect(screen.queryByRole("complementary", { name: "Beside the page" })).not.toBeInTheDocument();
-    const nav = screen.getByRole("navigation", { name: "Learn menu" });
-    expect(within(nav).getByRole("link", { name: /Sign in/ })).toHaveAttribute("href", "/practice/demo/signin");
+    const top = screen.getByRole("banner");
+    expect(within(top).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/practice/demo/signin");
+    expect(within(top).getByRole("link", { name: "Join free" })).toHaveAttribute("href", "/practice/demo/signup");
     await act(async () => undefined);
     // Open to anyone: the contests, whether AI is on (its "Soon"), and the announcement (asked without a session).
     expect(api.calls.filter((c) => c.path !== "/practice/demo/contests" && c.path !== "/practice/demo/plus" && !(c.path === "/practice/demo/announcement" && c.auth === null))).toEqual([]);

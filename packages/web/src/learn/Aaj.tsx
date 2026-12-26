@@ -235,7 +235,7 @@ function Now({ task, at, tasks }: { readonly task: PlanTask; readonly at: number
   const tried = (submissions.data?.length ?? 0) > 0;
   const done = tasks.filter((x) => x.done).length;
   return (
-    <section className="ln-now" aria-labelledby="ln-now-title">
+    <section className="ln-now ln-tone ln-t-blue" aria-labelledby="ln-now-title">
       <div className="ln-now-top">
         <span className="ln-eyebrow">{fill(t(A.now), { i: at, n: tasks.length })}</span>
         <span className="ln-faint">{fill(t(A.min), { m: task.estMinutes })}</span>
