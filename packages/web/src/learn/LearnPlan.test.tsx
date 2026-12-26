@@ -303,8 +303,12 @@ describe("My plan", () => {
     const { container } = renderLearn();
     const h1 = await screen.findByRole("heading", { level: 1, name: /DSA for placements/ });
     expect(h1).toHaveTextContent("16 Dec");
-    expect(screen.getByText("2 / 3")).toBeInTheDocument();
-    expect(screen.getByText("8 / 60")).toBeInTheDocument();
+    expect(screen.getAllByText("Sprint 2 of 3")[0]).toBeInTheDocument();
+    const stands = screen.getByRole("region", { name: en(P.progress) });
+    expect(stands).toHaveTextContent("8 of 60 tasks done");
+    expect(within(stands).getByRole("progressbar")).toHaveAttribute("aria-valuetext", "8 / 60");
+    // What to start now, and how much of today is left.
+    expect(screen.getByRole("link", { name: "Start: Pair with target sum" })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
     expect(screen.getByText("2 days before the deadline")).toBeInTheDocument();
     expect(screen.getByText("Sprint 2: 1 of 12 done")).toBeInTheDocument();
     const week = screen.getByRole("region", { name: /Seven days/ });

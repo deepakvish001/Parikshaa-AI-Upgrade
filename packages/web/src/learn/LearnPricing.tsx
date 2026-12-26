@@ -5,7 +5,7 @@ import { usePricing, usePublicChange, type PricingView } from "./api-public.ts";
 import { ScreenLink } from "./context.tsx";
 import { hereAsNext, useLearnData, useMe, usePlus } from "./data.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
-import { Buttons, CompareTable, dayOf, inWords, Panel, NothingYet, PublicFrame, Questions, rupees, SectionHead, usePlusHref, Waiting } from "./public-parts.tsx";
+import { Buttons, CompareTable, dayOf, inWords, Panel, NothingYet, PublicFrame, PublicHead, Questions, rupees, SectionHead, usePlusHref, Waiting, type Look } from "./public-parts.tsx";
 
 /**
  * Plans and prices (TUF-PARITY-PLAN §2 row 84): the plan the learner holds, the plans on sale, free beside Plus, and
@@ -16,6 +16,7 @@ import { Buttons, CompareTable, dayOf, inWords, Panel, NothingYet, PublicFrame, 
  * paying. (While Plus is on with no plan listed, later lessons are locked, so it says only that the free ones stay free.) A number can still be left where staff offer to ring back.
  */
 
+const LOOK: Look = { tone: "green", picture: "rocket" };
 const forSale = (plus: PlusOverview) => (plus.enabled ? plus.products.filter((p) => p.kind !== "credits") : []);
 
 function Active({ plus }: { readonly plus: PlusOverview }) {
@@ -39,8 +40,8 @@ function Plans({ plus, level }: { readonly plus: PlusOverview; readonly level: 2
   return (
     <ul className="lh-plans">
       {plans.map((p) => (
-        <li key={p.id} className={`ln-card ln-card-pad${p === best ? " lh-best" : ""}`}>
-          <Title className="ln-h3">{p.title}</Title>
+        <li key={p.id} className={`pp-card lh-panel${p === best ? " lh-best" : ""}`}>
+          <Title className="lh-panel-t">{p.title}</Title>
           {p === best ? <p className="lh-best-t">Lowest price per day</p> : null}
           <p className="lh-price">{rupees(p.pricePaise)}</p>
           <p className="ln-faint">
@@ -79,7 +80,7 @@ function Callback({ asked }: { readonly asked: PricingView["callback"] }) {
     );
   if (asked !== null)
     return (
-      <div className="ln-card ln-card-pad" role="status">
+      <div className="pp-card lh-panel" role="status">
         <p>
           Our team will ring {asked.phone}. You asked on {dayOf(asked.askedAt)}.
         </p>
@@ -91,7 +92,7 @@ function Callback({ asked }: { readonly asked: PricingView["callback"] }) {
     );
   return (
     <form
-      className="ln-card ln-card-pad lh-form"
+      className="pp-card lh-panel lh-form"
       aria-label="Ask for a call"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
@@ -130,15 +131,15 @@ function Callback({ asked }: { readonly asked: PricingView["callback"] }) {
 export function Pricing(_: LanePageProps) {
   const page = usePricing();
   const plus = usePlus();
-  if (page.data === undefined) return <Waiting title="Plans" query={page} />;
-  if (plus.data === undefined) return <Waiting title="Plans" query={plus} />;
+  if (page.data === undefined) return <Waiting title="Plans" look={LOOK} query={page} />;
+  if (plus.data === undefined) return <Waiting title="Plans" look={LOOK} query={plus} />;
   const shown = page.data.page.sections.filter((s) => s.on && !((s.id === "compare" || s.id === "faq") && s.items.length === 0));
   const callback = page.data.callback;
   if (forSale(plus.data).length === 0) {
     const call = shown.find((s) => s.id === "callback");
     return (
       <PublicFrame>
-        <h1 className="ln-page-h1">Plans</h1>
+        <PublicHead title="Plans" look={LOOK} />
         <Active plus={plus.data} />
         {plus.data.enabled ? (
           <NothingYet title="No plan is on sale now" body="The free lessons and problems stay free, and your progress stays with your account." />
@@ -156,11 +157,11 @@ export function Pricing(_: LanePageProps) {
   }
   return (
     <PublicFrame>
-      {shown.length === 0 ? <h1 className="ln-page-h1">Plans</h1> : null}
+      <PublicHead title="Plans" section={shown[0] ?? null} look={LOOK} />
       <Active plus={plus.data} />
       {shown.map((s, i) => (
         <section key={s.id} aria-label={inWords(s.title)} className="lh-sec">
-          <SectionHead section={s} first={i === 0} />
+          {i === 0 ? null : <SectionHead section={s} />}
           {s.id === "plans" ? <Plans plus={plus.data} level={i === 0 ? 2 : 3} /> : s.id === "compare" ? <CompareTable items={s.items} /> : s.id === "faq" ? <Questions items={s.items} /> : s.id === "callback" ? <Callback asked={callback} /> : null}
           <Buttons buttons={s.buttons} />
         </section>

@@ -13,7 +13,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { LogoMark } from "./react";
+import { MarkP } from "./react";
 
 /**
  * Learn's kit (docs/learn/DESIGN-SYSTEM.md §6–§9), ported from the clickable
@@ -179,7 +179,7 @@ export function FocusBar({ back, home, title, sub, titleAs = "h1", center, right
         </NavAnchor>
         {home === undefined ? null : (
           <NavAnchor link={home} className="kit-fbar-home">
-            <LogoMark size={26} />
+            <MarkP size={26} />
           </NavAnchor>
         )}
         <div className="kit-fbar-title">

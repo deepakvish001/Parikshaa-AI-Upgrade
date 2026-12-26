@@ -1,11 +1,12 @@
 import { Suspense, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BadgeMark, EngageGlyph, MilestonePath } from "@parikshaa/brand/engage";
+import { EngageGlyph, MilestonePath } from "@parikshaa/brand/engage";
 import { Empty, Seg } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { lazy } from "../lazy-chunk.ts";
 import { AddressDialog } from "./achievements-address.tsx";
 import { BadgesApi, daysWord, gives, shortDay, useRewards, whyNot, type ClaimAddress, type RewardMilestone, type RewardsView } from "./api-badges.ts";
+import { BadgeHex } from "./badge-hex.tsx";
 import { useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, useLearnData, useOnline, waitingForNetwork } from "./data.tsx";
 
@@ -25,7 +26,7 @@ export function Rewards({ part }: { readonly part: string | null }) {
     <div className="la-rewards">
       <Seg<Part>
         label="Rewards"
-        className="la-parts"
+        className="pp-seg la-parts"
         items={[
           { id: "milestones", label: "Milestones" },
           { id: "coins", label: "Spend coins" },
@@ -75,7 +76,7 @@ function Milestones() {
           <EngageGlyph art="flame" />
           {daysWord(view.streak.current)} now
         </span>
-        <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm la-end" onClick={() => setAsked({ kind: "about" })}>
+        <button type="button" className="ln-btn la-end" onClick={() => setAsked({ kind: "about" })}>
           About rewards
         </button>
       </header>
@@ -109,9 +110,9 @@ function Stop({ m, view, online, onAsk }: { readonly m: RewardMilestone; readonl
     <>
       <div className="la-stop-top">
         {m.badge === null ? (
-          <BadgeMark art={m.item === null ? (m.coins > 0 ? "star" : "snow") : "gift"} tone="coin" number={m.days} earned={reached} size={56} />
+          <BadgeHex art={m.item === null ? (m.coins > 0 ? "star" : "snow") : "gift"} tone="coin" number={m.days} earned={reached} size={64} />
         ) : (
-          <BadgeMark art={m.badge.art} tone={m.badge.tone} number={m.days} earned={reached} size={56} />
+          <BadgeHex art={m.badge.art} tone={m.badge.tone} number={m.days} earned={reached} size={64} />
         )}
         <div>
           <h3 data-content="">{m.title}</h3>

@@ -38,6 +38,7 @@ async function violations(container: Element): Promise<string[]> {
 const en = (tri: readonly [string]) => tri[0];
 /** The row over the paper: the way back, the place, the bookmark. */
 const top = () => document.querySelector<HTMLElement>(".ll-top")!;
+const acts = () => document.querySelector<HTMLElement>(".ll-acts")!;
 const at = (path: string) => window.history.replaceState(null, "", `/practice/${SITE}${path}`);
 const mcq = (stem: string, options: string[], multiple = false) => ({ id: "q", stem, maxScore: 1, translations: {}, images: [], passage: null, kind: "mcq", options, multiple, negativeMarks: 0 }) as unknown as Lesson["quiz"][number]["question"];
 
@@ -195,7 +196,7 @@ describe("the lesson reader", () => {
     const second = renderLearn();
     expect(await screen.findByRole("heading", { level: 1, name: LESSON.title })).toBeInTheDocument();
     expect(screen.getByText(en(LL.signIn))).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", `/practice/${SITE}/signin?next=lessons%2Fbinary-search`);
+    expect(within(screen.getByRole("main")).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", `/practice/${SITE}/signin?next=lessons%2Fbinary-search`);
     expect(screen.queryByRole("region", { name: en(LL.quiz) })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: en(LL.done) })).not.toBeInTheDocument();
     // The site's only track places it, signed out too.
@@ -552,7 +553,7 @@ describe("a lesson read in a course (?course=)", () => {
     localStorage.removeItem(SESSION);
     at("/lessons/hello-world-in-studio?track=dsa-cp&course=java");
     renderLearn(SITE, { launch: true });
-    expect(await screen.findByRole("link", { name: "Sign in" })).toHaveAttribute("href", `/practice/${SITE}/signin?next=${encodeURIComponent("lessons/hello-world-in-studio?track=dsa-cp&course=java")}`);
+    expect(await within(await screen.findByRole("article")).findByRole("link", { name: "Sign in" })).toHaveAttribute("href", `/practice/${SITE}/signin?next=${encodeURIComponent("lessons/hello-world-in-studio?track=dsa-cp&course=java")}`);
   });
 
   it("opened from a sheet's Focus mode (`?seq=`): \"Back to list\" goes to the sheet, and signing in keeps it", async () => {
@@ -560,7 +561,7 @@ describe("a lesson read in a course (?course=)", () => {
     at("/lessons/hello-world-in-studio?track=dsa-cp&seq=dsa-sheet");
     renderLearn(SITE, { launch: true });
     expect(await screen.findByRole("link", { name: en(LL.backToList) })).toHaveAttribute("href", `/practice/${SITE}/sheet/dsa-sheet`);
-    expect(await screen.findByRole("link", { name: "Sign in" })).toHaveAttribute("href", `/practice/${SITE}/signin?next=${encodeURIComponent("lessons/hello-world-in-studio?track=dsa-cp&seq=dsa-sheet")}`);
+    expect(await within(await screen.findByRole("article")).findByRole("link", { name: "Sign in" })).toHaveAttribute("href", `/practice/${SITE}/signin?next=${encodeURIComponent("lessons/hello-world-in-studio?track=dsa-cp&seq=dsa-sheet")}`);
   });
 
   it("a missing lesson in launch mode offers the courses", async () => {
@@ -768,7 +769,7 @@ describe("three panes: the contents, the lesson with its video and foot, and \"O
     at("/lessons/binary-search?track=dsa");
     renderLearn();
     await screen.findByRole("article", { name: LESSON.title });
-    await userEvent.click(await within(top()).findByRole("button", { name: en(LL.contents) }));
+    await userEvent.click(await within(acts()).findByRole("button", { name: en(LL.contents) }));
     const drawer = await screen.findByRole("dialog", { name: en(LL.contents) });
     const inside = within(drawer).getByRole("navigation", { name: en(LT.label) });
     await userEvent.click(within(inside).getByRole("link", { name: /Pair with target sum/ }));

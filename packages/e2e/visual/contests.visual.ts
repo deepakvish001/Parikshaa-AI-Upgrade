@@ -25,6 +25,17 @@ const LIST = {
     listed({ slug: "november-cup", title: "November Cup", startsAt: at(-32 * DAY), endsAt: at(-32 * DAY + 120), resultsOut: false, after: { released: false, practice: false } }),
   ],
 };
+/** The same with a round on now, three to come and one by invitation. */
+const LIVE_LIST = {
+  ...LIST,
+  contests: [
+    listed({ slug: "weekend-9", title: "Weekend Round 9", when: "live", startsAt: at(-49), endsAt: at(71), problems: 6, people: 312, resultsOut: false, mine: "registered", after: { released: false, practice: false } }),
+    listed({ slug: "new-year-cup", title: "New Year Cup", when: "upcoming", startsAt: at(4 * DAY), endsAt: at(4 * DAY + 90), problems: 5, people: 41, resultsOut: false, after: { released: false, practice: false } }),
+    listed({ slug: "college-round", title: "College round", when: "upcoming", startsAt: at(9 * DAY), endsAt: at(9 * DAY + 120), problems: 6, people: 12, rated: false, invited: true, resultsOut: false, mine: "registered", after: { released: false, practice: false } }),
+    listed({ slug: "weekly-14", title: "Weekly 14", kind: "practice", preset: null, when: "upcoming", startsAt: at(15 * DAY), endsAt: at(15 * DAY + 300), problems: 12, people: null, resultsOut: false, after: { released: false, practice: false } }),
+    ...LIST.contests,
+  ],
+};
 /** The last two are the list's own contests, with its places and changes. */
 const RATED = [
   ["weekly-10", 1520, 3, 90],
@@ -91,9 +102,9 @@ test.beforeAll(async ({ baseURL }, info) => {
   }));
 });
 
-async function open(page: Page, path: string, theme: "dark" | "light", title: string, after: object = {}) {
+async function open(page: Page, path: string, theme: "dark" | "light", title: string, after: object = {}, list: object = LIST) {
   await page.clock.setFixedTime(new Date(at(0)));
-  await page.route("**/contest-list", (route) => route.fulfill({ json: LIST }));
+  await page.route("**/contest-list", (route) => route.fulfill({ json: list }));
   await page.route("**/contest-rating", (route) => route.fulfill({ json: RATING }));
   await page.route("**/contest-after/**", (route) => {
     const { pathname } = new URL(route.request().url());
@@ -119,6 +130,12 @@ for (const theme of ["dark", "light"] as const)
         await open(page, "/contests", theme, "Contests");
         await expect(page.getByText("67 to Expert")).toBeVisible();
         await expectWhole(page, `contests-list-${width}-${theme}.png`);
+      });
+
+      test("a round on now, and what is next", async ({ page }) => {
+        await open(page, "/contests", theme, "Contests", {}, LIVE_LIST);
+        await expect(page.getByRole("timer", { name: "Time left" })).toHaveText("01:11:00");
+        await expectWhole(page, `contests-live-${width}-${theme}.png`);
       });
 
       test("a past contest against its clock", async ({ page }) => {

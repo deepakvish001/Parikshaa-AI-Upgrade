@@ -7,9 +7,11 @@ import { Dialog } from "@parikshaa/brand/ui";
 import type { Difficulty, Note, NoteKind, ProblemList } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, useLearnData, useLists, useNoteBook, useNotes, useOnline, useSettings, useTracks, waitingForNetwork } from "./data.tsx";
-import { ArrowRight, Bookmark, icon, Search } from "./icons.tsx";
+import { ArrowRight, Bookmark, icon } from "./icons.tsx";
+import { PageHead } from "./page-head.tsx";
+import { Check, Finder, Level } from "./page-kit.tsx";
 import { screenOn } from "./screen-on.ts";
-import { screenById, type Tri } from "./screens.ts";
+import { screenById, type Tone, type Tri } from "./screens.ts";
 import { A, fill } from "./text.ts";
 import "./learn-mine.css";
 
@@ -37,13 +39,14 @@ import "./learn-mine.css";
 
 export const M = {
   // lists
-  listsTitle: ["Your own sheets."],
   listsSub: ["Bookmarks, and lists you make: for a company's test, a weak topic, a Sunday's revision."],
   yourLists: ["Your lists"],
   newList: ["New list"],
   bookmarks: ["Bookmarks"],
-  problems: ["{n} problems"],
-  problemOne: ["1 problem"],
+  colProblem: ["Problem"],
+  colLevel: ["Difficulty"],
+  colStatus: ["Status"],
+  colOut: ["Take out"],
   solvedOf: ["{solved} of {n} solved"],
   emptyList: ["Nothing saved yet"],
   emptyListBody: ["Save a problem from its page with the bookmark, and it shows here."],
@@ -62,8 +65,7 @@ export const M = {
   created: ["List made: {name}."],
   listsSignIn: ["Sign in to see your lists"],
   // notes
-  notesTitle: ["Notes in your own words."],
-  notesSub: ["On a problem, a lesson or any topic. A note on a problem also comes back with it in revision."],
+  notesSub: ["Your own words on a problem, a lesson or any topic. A note on a problem also comes back with it in revision."],
   search: ["Search notes"],
   newNote: ["New note on a topic"],
   topic: ["Topic"],
@@ -120,7 +122,8 @@ const Trash2 = icon(
 
 const LEVEL_WORD: Record<Difficulty, Tri> = { easy: A.easy, medium: A.medium, hard: A.hard };
 const KIND_WORD: Record<NoteKind, Tri> = { problem: M.kProblem, lesson: M.kLesson, topic: M.kTopic };
-const TONES = ["pen", "red", "tick", "coin"] as const;
+/** The colours lists take in turn: Bookmarks, always first, in gold. */
+const TONES: readonly Tone[] = ["gold", "blue", "teal", "violet", "pink", "green"];
 /** What the API takes as a list's name. */
 export const LIST_NAME = /^[\p{L}\p{N} _\-'&()]{1,60}$/u;
 const BOOKMARKS = "Bookmarks";
@@ -130,12 +133,20 @@ function Dated({ at }: { readonly at: string }) {
   return <span className="ln-dated">{new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(at))}</span>;
 }
 
-/** The heading where the page cannot show: signed out, loading, failed. */
-function Frame({ id, children }: { readonly id: "lists" | "notes"; readonly children: ReactNode }) {
+/** A page's top, the same before its data is in and after. */
+function Head({ id, children }: { readonly id: "lists" | "notes"; readonly children?: ReactNode }) {
   const { t } = useLearn();
   return (
-    <div className="ln-stack">
-      <h1 className="ln-page-h1">{t(screenById(id)?.title ?? M.yourLists)}</h1>
+    <PageHead title={t(screenById(id)!.title)} sub={t(id === "lists" ? M.listsSub : M.notesSub)} tone={id === "lists" ? "blue" : "orange"} picture={id === "lists" ? "books" : "book"}>
+      {children}
+    </PageHead>
+  );
+}
+
+function Frame({ id, children }: { readonly id: "lists" | "notes"; readonly children: ReactNode }) {
+  return (
+    <div className="pk-page-body">
+      <Head id={id} />
       {children}
     </div>
   );
@@ -176,41 +187,30 @@ function ListsPage({ lists, offline }: { readonly lists: readonly ProblemList[];
     onSuccess: (_, { list: from, title }) => notify({ tone: "ok", text: fill(t(M.removed), { title, list: nameOf(from) }) }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["practice", site] }),
   });
-  const count = (n: number) => (n === 1 ? t(M.problemOne) : fill(t(M.problems), { n }));
 
   return (
-    <div className="ln-stack">
+    <div className="pk-page-body">
       {offline ? <Offline /> : null}
-      <header className="lm-head">
-        <div className="ln-grow">
-          <p className="ln-eyebrow">{t(screenById("lists")?.title ?? M.yourLists)}</p>
-          <h1 className="ln-page-h1">{t(M.listsTitle)}</h1>
-          <p className="lm-sub">{t(M.listsSub)}</p>
-        </div>
+      <Head id="lists">
         <button type="button" className="ln-btn ln-btn-pri" onClick={() => setMaking(true)} aria-haspopup="dialog" disabled={offline}>
           <Plus aria-hidden="true" />
           {t(M.newList)}
         </button>
-      </header>
+      </Head>
 
       <ul className="lm-lists" aria-label={t(M.yourLists)}>
         {lists.map((l, i) => (
           <li key={l.name}>
-            <button type="button" className="lm-list" aria-pressed={l === list} onClick={() => setChosen(l.name)}>
-              <span className={`lm-tab lm-tone-${TONES[i % TONES.length]!}`} aria-hidden="true" />
+            <button type="button" className={`lm-list ln-tone ln-t-${TONES[i % TONES.length]!}`} aria-pressed={l === list} onClick={() => setChosen(l.name)}>
               <b className="lm-list-name">
                 {l.name === BOOKMARKS ? <Bookmark aria-hidden="true" /> : null}
                 {nameOf(l.name)}
               </b>
-              <span className="ln-faint">{count(l.problems.length)}</span>
-              <span className="lm-bar-row">
-                <span className={`lm-bar lm-tone-${TONES[i % TONES.length]!}`} aria-hidden="true">
+              <span className="lm-list-foot">
+                <span className="lm-bar" aria-hidden="true">
                   <i style={{ width: `${l.problems.length === 0 ? 0 : Math.round((l.solved / l.problems.length) * 100)}%` }} />
                 </span>
-                <span className="ln-sr">{fill(t(M.solvedOf), { solved: l.solved, n: l.problems.length })}</span>
-                <span className="lm-num ln-faint" aria-hidden="true">
-                  {l.solved}/{l.problems.length}
-                </span>
+                <span>{fill(t(M.solvedOf), { solved: l.solved, n: l.problems.length })}</span>
               </span>
             </button>
           </li>
@@ -218,53 +218,59 @@ function ListsPage({ lists, offline }: { readonly lists: readonly ProblemList[];
       </ul>
 
       {list === undefined ? null : (
-        <section className="ln-card" aria-labelledby={`${id}-list`}>
-          <div className="ln-card-h">
-            <h2 className="ln-h3" id={`${id}-list`}>
-              {nameOf(list.name)}
-            </h2>
-            <span className="ln-faint lm-num">{fill(t(M.solvedOf), { solved: list.solved, n: list.problems.length })}</span>
-          </div>
+        <section aria-labelledby={`${id}-list`}>
+          <h2 className="pk-h" id={`${id}-list`}>
+            {nameOf(list.name)}
+          </h2>
           {list.problems.length === 0 ? (
             <Empty icon={<Bookmark />} title={t(M.emptyList)} body={t(M.emptyListBody)} headingLevel={3} />
           ) : (
-            <ul className="lm-rows">
-              {list.problems.map((p) => (
-                <li key={p.slug} className="lm-item">
-                  <span className={`lm-check${p.solved ? " lm-solved" : ""}`}>
-                    {p.solved ? (
-                      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-                        <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2" />
-                        <path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    ) : (
-                      <span className="lm-dot" aria-hidden="true" />
-                    )}
-                    <span className="ln-sr">{t(p.solved ? M.solved : M.notSolved)}</span>
-                  </span>
-                  <ScreenLink to={`problems/${encodeURIComponent(p.slug)}`} className="lm-p">
-                    {p.title}
-                  </ScreenLink>
-                  <span className={`lm-level lm-lv-${p.difficulty}`}>{t(LEVEL_WORD[p.difficulty])}</span>
-                  <button
-                    type="button"
-                    className="ln-icon-btn ln-sm"
-                    aria-label={fill(t(M.remove), { title: p.title, list: nameOf(list.name) })}
-                    title={fill(t(M.remove), { title: p.title, list: nameOf(list.name) })}
-                    disabled={offline || remove.isPending}
-                    onClick={() => remove.mutate({ list: list.name, slug: p.slug, title: p.title })}
-                  >
-                    <X aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {remove.isError ? (
-            <div className="lm-pad">
-              <Failed error={remove.error} onRetry={() => remove.variables === undefined ? undefined : remove.mutate(remove.variables)} headingLevel={3} />
+            <div className="pk-rows-box">
+              <table className="pk-rows" aria-labelledby={`${id}-list`}>
+                <thead>
+                  <tr>
+                    <th scope="col" className="pk-c-st">
+                      <span className="ln-sr">{t(M.colStatus)}</span>
+                    </th>
+                    <th scope="col">{t(M.colProblem)}</th>
+                    <th scope="col" className="pk-c-lvl pk-end">
+                      {t(M.colLevel)}
+                    </th>
+                    <th scope="col" className="pk-c-act">
+                      <span className="ln-sr">{t(M.colOut)}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.problems.map((p) => {
+                    const out = fill(t(M.remove), { title: p.title, list: nameOf(list.name) });
+                    return (
+                      <tr key={p.slug}>
+                        <td className={p.solved ? "lm-solved" : undefined}>
+                          {p.solved ? <Check aria-hidden="true" /> : <span aria-hidden="true">–</span>}
+                          <span className="ln-sr">{t(p.solved ? M.solved : M.notSolved)}</span>
+                        </td>
+                        <td>
+                          <ScreenLink to={`problems/${encodeURIComponent(p.slug)}`} className="pk-row-link">
+                            {p.title}
+                          </ScreenLink>
+                        </td>
+                        <td className="pk-end">
+                          <Level of={p.difficulty} name={t(LEVEL_WORD[p.difficulty])} />
+                        </td>
+                        <td className="pk-c-act">
+                          <button type="button" className="ln-icon-btn ln-sm" aria-label={out} title={out} disabled={offline || remove.isPending} onClick={() => remove.mutate({ list: list.name, slug: p.slug, title: p.title })}>
+                            <X aria-hidden="true" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
-          ) : null}
+          )}
+          {remove.isError ? <Failed error={remove.error} onRetry={() => (remove.variables === undefined ? undefined : remove.mutate(remove.variables))} headingLevel={3} /> : null}
         </section>
       )}
       {making ? <NewList lists={lists} onClose={() => setMaking(false)} onMade={setChosen} /> : null}
@@ -420,25 +426,15 @@ function NotesPage({ notes, offline }: { readonly notes: readonly Note[]; readon
   if (book !== null) return <NoteBookView track={book} onBack={() => setBook(null)} />;
 
   return (
-    <div className="ln-stack">
+    <div className="pk-page-body">
       {offline ? <Offline /> : null}
-      <header className="lm-head">
-        <div className="ln-grow">
-          <p className="ln-eyebrow">{t(screenById("notes")?.title ?? M.kTopic)}</p>
-          <h1 className="ln-page-h1">{t(M.notesTitle)}</h1>
-          <p className="lm-sub">{t(M.notesSub)}</p>
-        </div>
-      </header>
+      <Head id="notes" />
 
       <div className="lm-notes">
         <aside className="lm-side" aria-label={t(screenById("notes")?.title ?? M.kTopic)}>
-          <label className="lm-search">
-            <Search aria-hidden="true" />
-            <span className="ln-sr">{t(M.search)}</span>
-            <input className="ln-input" type="search" value={query} placeholder={t(M.search)} onChange={(event) => setQuery(event.target.value)} />
-          </label>
+          <Finder label={t(M.search)} value={query} onChange={setQuery} />
           <form
-            className="lm-new"
+            className="lm-new pk-box"
             onSubmit={(event) => {
               event.preventDefault();
               const name = topic.trim();
@@ -645,7 +641,7 @@ function BookPicker({ onOpen }: { readonly onOpen: (track: string) => void }) {
   const chosen = track || all[0]!.slug;
   return (
     <form
-      className="lm-book ln-card ln-card-pad"
+      className="lm-book pk-box"
       onSubmit={(event) => {
         event.preventDefault();
         onOpen(chosen);

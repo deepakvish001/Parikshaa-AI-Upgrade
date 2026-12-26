@@ -35,15 +35,15 @@ test("Learn's shell that never comes is said, asked for three times, and Reload 
   expect(shell.asked).toBe(asked);
   shell.times = 0;
   await page.getByRole("button", { name: "Reload" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Roadmaps" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Roadmap" })).toBeVisible();
 });
 
 test("a screen that never comes leaves the shell and its side bar; another screen opens", async ({ page }) => {
   await lose(page, /\/assets\/LearnPotd-[^/]*\.js$/);
   await page.goto(`/practice/${site}/potd?learn_v2=1&learn_full=1`);
   await expect(lost(page)).toBeVisible({ timeout: 15_000 });
-  await page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "Roadmaps" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Roadmaps" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "Roadmap" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Roadmap" })).toBeVisible();
   await expect(lost(page)).toHaveCount(0);
 });
 

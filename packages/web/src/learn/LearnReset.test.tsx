@@ -4,6 +4,7 @@ import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { W } from "./LearnAccount.tsx";
+import { PW } from "./password-field.tsx";
 import { R } from "./LearnReset.tsx";
 import { dropResetToken, isRecoverPath, resetOffer, resetToken } from "./reset-link.ts";
 
@@ -139,7 +140,7 @@ describe("the link from the mail", () => {
     expect(window.location.hash).toBe("");
     const box = await screen.findByLabelText(en(R.password));
     expect(box).toHaveAttribute("type", "password");
-    await userEvent.click(screen.getByLabelText(en(R.show)));
+    await userEvent.click(screen.getByRole("button", { name: en(PW.peek) }));
     expect(box).toHaveAttribute("type", "text");
     expect(await violations(container)).toEqual([]);
     await userEvent.type(box, "a brand new password");

@@ -2,6 +2,7 @@ import { COMPANY_MOCKS_TRACK } from "@parikshaa/core/browser";
 import { useStageTests } from "./api-stage-tests.ts";
 import { ScreenLink } from "./context.tsx";
 import { useSettings } from "./data.tsx";
+import { Section } from "./page-parts.tsx";
 import { screenOn } from "./screen-on.ts";
 import { ContestRow } from "./stage-test-parts.tsx";
 
@@ -19,16 +20,22 @@ export function PracticeContests() {
   const mocks = contests.length < list.contests.length && screenOn(settings, "study-plans");
   if (contests.length === 0 && !mocks) return null;
   return (
-    <section className="lpc" aria-labelledby="lpc-h">
-      <header className="lpc-head">
-        <h2 id="lpc-h">Practice contests</h2>
-        <p>Open at any time, each on its own clock, with no rating. Only you see how you did.</p>
-        {mocks ? (
-          <p>
-            Company-style mock assessments are on <ScreenLink to="study-plans">Study plans</ScreenLink>.
-          </p>
-        ) : null}
-      </header>
+    <Section
+      id="lpc-h"
+      className="lpc"
+      title="Practice contests"
+      sub={
+        <>
+          Open at any time, each on its own clock, with no rating. Only you see how you did.
+          {mocks ? (
+            <>
+              {" "}
+              Company-style mock assessments are on <ScreenLink to="study-plans">Study plans</ScreenLink>.
+            </>
+          ) : null}
+        </>
+      }
+    >
       {contests.map((stage, i) => {
         const head = `lpc-${stage.track}-${stage.stage ?? i}`;
         return (
@@ -44,6 +51,6 @@ export function PracticeContests() {
           </section>
         );
       })}
-    </section>
+    </Section>
   );
 }

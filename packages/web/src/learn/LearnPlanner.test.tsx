@@ -376,7 +376,7 @@ describe("the wizard", () => {
     await screen.findByRole("heading", { level: 1, name: "Your plan is made" });
     withPlan();
     await user.click(screen.getByRole("button", { name: "Open my plan" }));
-    expect(await screen.findByRole("heading", { level: 2, name: "Overall progress" })).toBeVisible();
+    expect(await screen.findByRole("progressbar", { name: "Plan done" })).toBeVisible();
   });
 
   it("says why a plan was not made, in the server's words", async () => {
@@ -454,11 +454,19 @@ describe("the dashboard", () => {
     at("/plan");
     const { container } = show();
     expect(await screen.findByRole("heading", { level: 1, name: "Campus placement" })).toBeVisible();
-    expect(screen.getByText("Began 20 Oct 2026 · Sprint 2 now")).toBeVisible();
+    expect(screen.getByText("Sprint 2 of 3")).toBeVisible();
+    expect(screen.getByRole("heading", { level: 2, name: "Prefix sums · Two pointers" })).toBeVisible();
     expect(screen.getByRole("progressbar", { name: "Plan done" })).toHaveAttribute("aria-valuenow", "31");
-    expect(within(screen.getByRole("region", { name: "Overall progress" })).getByText("13h 50m / 38h")).toBeVisible();
-    expect(within(screen.getByRole("region", { name: "Sprint progress" })).getByText("Today, 1/3")).toBeVisible();
-    expect(screen.getByRole("link", { name: "Go on with your plan: Range sum" })).toHaveAttribute("href", `${S}/problems/range-sum`);
+    const stands = screen.getByRole("region", { name: "Progress" });
+    expect(stands).toHaveTextContent("21 of 66 tasks done");
+    expect(within(stands).getByText("13h 50m of 38h")).toBeVisible();
+    expect(stands).toHaveTextContent("Began20 Oct");
+    const days = screen.getByRole("list", { name: "The days of Sprint 2" });
+    expect(days.querySelector('[aria-current="date"]')).toHaveTextContent(/^Today271\/3/);
+    // The days after today come with the sprint, each task a way in; a free day says so.
+    expect(await within(days).findByRole("link", { name: "Longest window" })).toHaveAttribute("href", `${S}/problems/window`);
+    expect(within(days).getByText("Free day")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Start: Range sum" })).toHaveAttribute("href", `${S}/problems/range-sum`);
     expect(screen.getByRole("checkbox", { name: "Done: Prefix sums: the idea" })).toBeChecked();
     expect(await violations(container)).toEqual([]);
     api.routes[`PUT ${S}/plan/tasks/range-sum`] = () => ({ body: { ok: true } });
@@ -469,12 +477,13 @@ describe("the dashboard", () => {
   it("moves between sprints, and takes a task of the learner's own", async () => {
     const user = userEvent.setup();
     withPlan();
-    api.routes[`GET ${S}/planner/sprints/1`] = () => ({ body: { ...SPRINT, days: [{ day: "2026-10-20", no: 1, state: "done", minutes: 100, done: 3, total: 3, tasks: [] }] } });
+    api.routes[`GET ${S}/planner/sprints/1`] = () => ({ body: { ...SPRINT, sprint: DASHBOARD.sprints[0]!, days: [{ day: "2026-10-20", no: 1, state: "done", minutes: 100, done: 1, total: 1, tasks: [plannerTask("first", "The first one", { day: "2026-10-20", done: true })] }] } });
     api.routes[`POST ${S}/plan/tasks`] = () => ({ status: 201, body: { ok: true } });
     at("/plan");
     show();
     await user.click(await screen.findByRole("button", { name: "Previous sprint" }));
-    expect(await screen.findByText("20 Oct", { exact: false, selector: ".lc-day-name span" })).toBeVisible();
+    expect(await screen.findByRole("link", { name: "The first one" })).toBeVisible();
+    expect(screen.getByRole("heading", { level: 2, name: "Arrays · Hashing" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Previous sprint" })).toBeDisabled();
     await user.click(within(main()).getByRole("button", { name: "+ Add a task" }));
     await user.type(screen.getByRole("textbox", { name: "Task" }), "Read my notes");

@@ -68,16 +68,16 @@ describe("the lanes' screens", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Code editor" })).toBeInTheDocument();
   });
 
-  it("open from the ⋯ menu and the account card in launch mode while they are on", async () => {
+  it("open from the ⋯ menu and the side bar in launch mode while they are on", async () => {
     const api = fakeApi();
     const config: LearnConfig = { ...DEFAULT_LEARN_CONFIG, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (s.id === "account" || s.id === "help" ? { ...s, state: "on" } : s)) };
     api.routes["GET /practice/demo/learn-config"] = () => ({ body: config });
     renderLearn(undefined, { launch: "switch" });
     const nav = screen.getByRole("navigation", { name: "Learn menu" });
-    await waitFor(() => expect(within(nav).getByRole("link", { name: /Aarav Sharma/ })).toHaveAttribute("href", "/practice/demo/account"));
+    await waitFor(() => expect(within(nav).getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/practice/demo/account"));
     await userEvent.click(screen.getByRole("button", { name: "More options" }));
     await userEvent.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Help" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "How can we help?" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Help" })).toBeInTheDocument();
   });
 });
 
@@ -86,16 +86,18 @@ describe("the side bar's folding groups", () => {
     at("/notes");
     const { unmount } = renderLearn();
     const nav = screen.getByRole("navigation", { name: "Learn menu" });
-    const extras = within(nav).getByRole("button", { name: "Extras" });
-    expect(extras).toHaveAttribute("aria-expanded", "true");
-    await userEvent.click(extras);
-    expect(extras).toHaveAttribute("aria-expanded", "false");
-    expect(within(nav).queryByRole("link", { name: "Achievements" })).toBeNull();
-    await userEvent.click(within(nav).getByRole("button", { name: "My space" }));
+    // Notes is one of More's: folded by the learner or not, the group shows while its screen does.
+    const more = within(nav).getByRole("button", { name: "More" });
+    expect(more).toHaveAttribute("aria-expanded", "true");
     expect(within(nav).getByRole("link", { name: "Notes" })).toHaveAttribute("aria-current", "page");
+    await userEvent.click(within(nav).getByRole("link", { name: "Revision" }));
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    expect(within(nav).queryByRole("link", { name: "Notes" })).toBeNull();
+    await userEvent.click(more);
+    expect(within(nav).getByRole("link", { name: "Notes" })).toBeInTheDocument();
     unmount();
     renderLearn();
-    expect(within(screen.getByRole("navigation", { name: "Learn menu" })).getByRole("button", { name: "Extras" })).toHaveAttribute("aria-expanded", "false");
+    expect(within(screen.getByRole("navigation", { name: "Learn menu" })).getByRole("button", { name: "More" })).toHaveAttribute("aria-expanded", "true");
   });
 });
 

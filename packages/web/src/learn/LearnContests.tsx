@@ -1,55 +1,31 @@
 import { Suspense, useCallback, useEffect } from "react";
 import { lazy } from "../lazy-chunk.ts";
-import { ContestList } from "../contest/ContestList.tsx";
 import { shell } from "../contest/routes.ts";
+import { ContestHub, ProctoredHub } from "./ContestHub.tsx";
 import { useLearn } from "./context.tsx";
 import { Loading, useLearnConfig, useLearnData, useSettings } from "./data.tsx";
 import "./learn-contests.css";
 
 /**
  * The contests screen (TUF-PARITY-PLAN §2 row 73; docs/learn/CONTEST.md §8.4 #1), lane F's (docs/learn/launch/tp-all/SEAM.md): the
- * proctored contests' list, as the contest app draws it; with `contestOneList` on, one list of proctored and practice
- * contests (ContestHub.tsx); with `contestRating` on, the learner's rating above either, and with `contestVirtual` their
- * run under way. Below either, while `stageTests` is on, the practice contests anyone may start at any time.
+ * proctored contests' list; with `contestOneList` on, one list of proctored and practice contests; with `contestRating`
+ * on, the learner's last rounds and rating under either, and with `contestVirtual` their run under way (ContestHub.tsx).
+ * Below either, while `stageTests` is on, the practice contests anyone may start at any time.
  */
-const ContestHub = lazy(() => import("./ContestHub.tsx").then((m) => ({ default: m.ContestHub })));
-const RatingCard = lazy(() => import("./ContestHub.tsx").then((m) => ({ default: m.RatingCard })));
-const RunsUnderWay = lazy(() => import("./ContestHub.tsx").then((m) => ({ default: m.RunsUnderWay })));
 const PracticeContests = lazy(() => import("./PracticeContests.tsx").then((m) => ({ default: m.PracticeContests })));
 const ContestInShell = lazy(() => import("../contest/ContestApp.tsx").then((m) => ({ default: m.ContestInShell })));
 
 export function Contests() {
-  const { site, signedIn } = useLearnData();
   const { features } = useSettings();
-  const anyTime = features.stageTests ? (
-    <Suspense fallback={null}>
-      <PracticeContests />
-    </Suspense>
-  ) : null;
-  if (features.contestOneList)
-    return (
-      <>
-        <Suspense fallback={<Loading />}>
-          <ContestHub />
-        </Suspense>
-        {anyTime}
-      </>
-    );
+  const Hub = features.contestOneList ? ContestHub : ProctoredHub;
   return (
-    <div className="lf-page">
-      {features.contestVirtual && signedIn ? (
+    <Hub>
+      {features.stageTests ? (
         <Suspense fallback={null}>
-          <RunsUnderWay />
+          <PracticeContests />
         </Suspense>
       ) : null}
-      {features.contestRating && signedIn ? (
-        <Suspense fallback={null}>
-          <RatingCard />
-        </Suspense>
-      ) : null}
-      <ContestList site={site} embedded />
-      {anyTime}
-    </div>
+    </Hub>
   );
 }
 

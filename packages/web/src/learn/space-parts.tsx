@@ -6,6 +6,9 @@ import { isOff, type ProblemRow, type Verdict } from "./api-space.ts";
 import { ScreenLink } from "./context.tsx";
 import { Failed, isNotFound, Loading, Offline, useSettings, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Building2, icon, Lock } from "./icons.tsx";
+import { PageHead } from "./page-head.tsx";
+import { Level } from "./page-kit.tsx";
+import type { Tone } from "./screens.ts";
 import "./learn-space.css";
 
 /** What My Space's pages share (lane D): the states before a page's data, problem rows, a pager, and the pictures of an empty page. */
@@ -42,7 +45,7 @@ export const initials = (name: string): string =>
     .join("");
 
 /** What a page shows before its data is in: loading, offline, off, missing or failed; null once it has data. */
-export function pending(query: UseQueryResult<unknown>, { title, shape = "list", missing, headingLevel = 2 }: { readonly title: ReactNode; readonly shape?: SkeletonShape; readonly missing?: ReactNode; readonly headingLevel?: 2 | 3 }): ReactNode {
+export function pending(query: UseQueryResult<unknown>, { title, head, shape = "list", missing, headingLevel = 2 }: { readonly title: ReactNode; /** The page's own top, where it has a drawing. */ readonly head?: ReactNode; readonly shape?: SkeletonShape; readonly missing?: ReactNode; readonly headingLevel?: 2 | 3 }): ReactNode {
   if (query.data !== undefined) return null;
   const body = waitingForNetwork(query) ? (
     <Offline waiting />
@@ -57,13 +60,46 @@ export function pending(query: UseQueryResult<unknown>, { title, shape = "list",
   );
   return (
     <div className="ln-stack lds-page">
-      <h1 className="ln-page-h1">{title}</h1>
+      {head ?? <h1 className="ln-page-h1">{title}</h1>}
       {body}
     </div>
   );
 }
 
-export function Head({ title, sub, children, back }: { readonly title: string; readonly sub?: ReactNode; readonly children?: ReactNode; readonly back?: { readonly to: string; readonly label: string } }) {
+/** A page's top; with a tone, the mock's: its name on its section's colour (page-head.tsx), a drawing over the edge. */
+export function Head({
+  title,
+  sub,
+  children,
+  back,
+  tone,
+  picture,
+  content = false,
+}: {
+  readonly title: string;
+  readonly sub?: ReactNode;
+  readonly children?: ReactNode;
+  readonly back?: { readonly to: string; readonly label: string };
+  readonly tone?: Tone;
+  readonly picture?: string;
+  /** The title is content (a company's name, a list's), not Learn's words. */
+  readonly content?: boolean;
+}) {
+  if (tone !== undefined) {
+    return (
+      <div className="lds-top">
+        {back === undefined ? null : (
+          <ScreenLink to={back.to} className="lds-back">
+            <Back aria-hidden="true" />
+            {back.label}
+          </ScreenLink>
+        )}
+        <PageHead title={title} sub={sub === "" ? undefined : sub} tone={tone} content={content} {...(picture === undefined ? {} : { picture })}>
+          {children}
+        </PageHead>
+      </div>
+    );
+  }
   return (
     <header className="lds-head">
       {back === undefined ? null : (
@@ -84,17 +120,26 @@ export function Head({ title, sub, children, back }: { readonly title: string; r
 }
 
 export function LevelTag({ level }: { readonly level: Difficulty }) {
-  return <span className={`lds-level lds-${level}`}>{useSettings().levelNames[level]}</span>;
+  return <Level of={level} name={useSettings().levelNames[level]} />;
 }
 export const VERDICT: Readonly<Record<Verdict, string>> = { offer: "Got an offer", reject: "Not selected", waiting: "Waiting to hear" };
 export function VerdictTag({ verdict }: { readonly verdict: Verdict }) {
   return <span className={`lds-verdict lds-v-${verdict}`}>{VERDICT[verdict]}</span>;
 }
 
+const TONES: readonly Tone[] = ["gold", "red", "sky", "blue", "violet", "teal", "green", "orange", "pink"];
+/** A company's own colour, from its name: the same wherever it stands. */
+export function toneOf(name: string): Tone {
+  let sum = 0;
+  for (const c of name.toLowerCase()) sum = (sum * 31 + c.codePointAt(0)!) % 9973;
+  return TONES[sum % TONES.length]!;
+}
+
+/** A company's logo where the site has one, else its letters on its own colour. */
 export function Logo({ name, logo, size = 36 }: { readonly name: string; readonly logo?: string | null; readonly size?: number }) {
   return (
-    <span className="lds-logo" style={{ width: size, height: size }} aria-hidden="true">
-      {logo === null || logo === undefined ? initials(name) === "" ? <Building2 /> : initials(name).slice(0, 1) : <img src={logo} alt="" width={size - 10} height={size - 10} loading="lazy" />}
+    <span className={`lds-logo ln-tone ln-t-${toneOf(name)}`} style={{ width: size, height: size }} aria-hidden="true">
+      {logo === null || logo === undefined ? initials(name) === "" ? <Building2 /> : initials(name) : <img src={logo} alt="" width={size - 10} height={size - 10} loading="lazy" />}
     </span>
   );
 }
@@ -104,55 +149,59 @@ const STANDING: Readonly<Record<ProblemRow["status"], string>> = { solved: "Solv
 /** Problems as the practice page lists them: status, name, level, topics, and what the page adds at the end. */
 export function ProblemTable({ label, rows, noun = "Problem", extra }: { readonly label: string; readonly noun?: string; readonly rows: readonly ProblemRow[]; readonly extra?: { readonly head: string; readonly cell: (row: ProblemRow, i: number) => ReactNode; readonly quiet?: boolean } }) {
   return (
-    <table className="lds-table" aria-label={label}>
-      <thead>
-        <tr>
-          <th scope="col">
-            <span className="ln-sr">Status</span>
-          </th>
-          <th scope="col">{noun}</th>
-          <th scope="col">Level</th>
-          <th scope="col" className="lds-c-topics">
-            Topics
-          </th>
-          {extra === undefined ? null : <th scope="col">{extra.quiet === true ? <span className="ln-sr">{extra.head}</span> : extra.head}</th>}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((p, i) => (
-          <tr key={p.slug}>
-            <td>
-              <span className={`lds-dot lds-is-${p.status}`} title={STANDING[p.status]}>
-                {p.status === "solved" ? <CheckMark aria-hidden="true" /> : null}
-                <span className="ln-sr">{STANDING[p.status]}</span>
-              </span>
-            </td>
-            <th scope="row">
-              <ScreenLink to={`problems/${encodeURIComponent(p.slug)}`} className="lds-p">
-                {p.title}
-              </ScreenLink>
+    <div className="pk-rows-box">
+      <table className="pk-rows" aria-label={label}>
+        <thead>
+          <tr>
+            <th scope="col" className="pk-c-st">
+              <span className="ln-sr">Status</span>
             </th>
-            <td>
-              <LevelTag level={p.difficulty} />
-            </td>
-            <td className="lds-c-topics">
-              {p.tags.slice(0, 1).map((t) => (
-                <span key={t} className="lds-chip">
-                  {t}
-                </span>
-              ))}
-              {p.tags.length > 1 ? (
-                <span className="lds-chip lds-more" title={p.tags.slice(1).join(", ")}>
-                  +{p.tags.length - 1}
-                  <span className="ln-sr"> more: {p.tags.slice(1).join(", ")}</span>
-                </span>
-              ) : null}
-            </td>
-            {extra === undefined ? null : <td className="lds-c-extra">{extra.cell(p, i)}</td>}
+            <th scope="col">{noun}</th>
+            <th scope="col" className="pk-c-topic">
+              Topics
+            </th>
+            {extra === undefined || extra.quiet === true ? null : (
+              <th scope="col" className="lds-c-extra">
+                {extra.head}
+              </th>
+            )}
+            <th scope="col" className="pk-c-lvl pk-end">
+              Level
+            </th>
+            {extra?.quiet === true ? (
+              <th scope="col" className="pk-c-act">
+                <span className="ln-sr">{extra.head}</span>
+              </th>
+            ) : null}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((p, i) => (
+            <tr key={p.slug}>
+              <td>
+                <span className={`lds-is-${p.status}`} title={STANDING[p.status]}>
+                  {p.status === "solved" ? <CheckMark aria-hidden="true" /> : <span aria-hidden="true">{p.status === "tried" ? "●" : "–"}</span>}
+                  <span className="ln-sr">{STANDING[p.status]}</span>
+                </span>
+              </td>
+              <td>
+                <ScreenLink to={`problems/${encodeURIComponent(p.slug)}`} className="pk-row-link">
+                  {p.title}
+                </ScreenLink>
+              </td>
+              <td className="pk-c-topic" title={p.tags.join(" · ")}>
+                {p.tags.join(" · ")}
+              </td>
+              {extra === undefined || extra.quiet === true ? null : <td className="lds-c-extra">{extra.cell(p, i)}</td>}
+              <td className="pk-end">
+                <LevelTag level={p.difficulty} />
+              </td>
+              {extra?.quiet === true ? <td className="pk-c-act">{extra.cell(p, i)}</td> : null}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

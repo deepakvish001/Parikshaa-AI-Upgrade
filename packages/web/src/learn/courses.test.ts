@@ -1,8 +1,9 @@
-import { readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { COVER_MOTIFS, COVER_TONES } from "@parikshaa/core/browser";
+import { COVER_TONES, LAUNCH_CATALOG } from "@parikshaa/core/browser";
 import type { TrackItem, TrackView } from "../practice/client.ts";
+import { lineOf, lookOf } from "./catalog-look.ts";
 import { spansTrack } from "./catalog.ts";
 import {
   chapterPlaces,
@@ -136,10 +137,23 @@ describe("a course from the catalog", () => {
     expect(langOfCourse(null)).toBeNull();
   });
 
-  it("draws every cover the catalog may name: each tone and motif has its CSS", () => {
-    const css = readFileSync(join(__dirname, "learn-course.css"), "utf8");
-    for (const tone of COVER_TONES) if (tone !== "pen") expect(css, tone).toContain(`.lc-tone-${tone}`);
-    for (const motif of COVER_MOTIFS) expect(css, motif).toContain(`.lc-m-${motif}`);
+  it("has a drawing in /art and a colour for every course and sheet of the built-in catalog, and for any the staff make", () => {
+    const drawn = (picture: string) => existsSync(join(__dirname, `../../public/art/${picture}.webp`));
+    for (const node of LAUNCH_CATALOG.nodes.filter((n) => n.kind === "course" || n.kind === "sheet")) {
+      const meta = node.meta as { readonly group: string; readonly codeLang?: "cpp" | null };
+      expect(drawn(lookOf({ slug: node.slug!, group: meta.group, codeLang: meta.codeLang ?? null }).picture), node.slug!).toBe(true);
+    }
+    // One of the staff's own: by its subject or its language, else a book in the colour they gave it.
+    expect(lookOf({ slug: "dbms-in-a-week", group: "Databases", codeLang: null })).toEqual({ picture: "dbms", tone: "blue" });
+    expect(lookOf({ slug: "rust-by-hand", group: "Rust", codeLang: "java" }).picture).toBe("java");
+    const tones = COVER_TONES.map((tone) => lookOf({ slug: "rust", group: "Rust", codeLang: null, tone }));
+    expect(new Set(tones.map((l) => l.picture))).toEqual(new Set(["book"]));
+    expect(new Set(tones.map((l) => l.tone)).size).toBe(COVER_TONES.length);
+  });
+
+  it("says a card's line without the count it opens with", () => {
+    expect(lineOf("460 problems: the basics, classes and the STL.")).toBe("The basics, classes and the STL.");
+    expect(lineOf("40 problems on moving two ends well.")).toBe("40 problems on moving two ends well.");
   });
 
   it("falls back, for Aaj on a site with no course at all, to a course with nothing in it", () => {

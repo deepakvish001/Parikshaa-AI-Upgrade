@@ -19,6 +19,8 @@ test.beforeAll(async ({ request, browserName }) => {
 });
 
 async function sound(page: Page, where: string) {
+  // From its top: a button scrolled half under the bar that stays is measured as half a button.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
   expect(result.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), where).toEqual([]);

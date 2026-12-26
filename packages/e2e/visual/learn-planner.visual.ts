@@ -30,8 +30,8 @@ test.beforeAll(async ({ request }, info) => {
  * picture: those that end with their text are given one size first.
  */
 const dated = async (page: Page) => {
-  await page.addStyleTag({ content: ".lc-day-name .ln-faint, .lc-dayrow .ln-faint { display: inline-block; width: 5.5rem; overflow: hidden; white-space: nowrap; } .lc-foot-date { width: 26rem; max-width: 100%; height: 4rem; overflow: hidden; }" });
-  return [page.locator(".lc-sub"), page.locator(".lc-day-name .ln-faint"), page.locator(".lc-foot-date"), page.locator(".lc-sprint-main .lc-task-meta"), page.locator(".lc-dayrow .ln-faint")];
+  await page.addStyleTag({ content: ".lc-dayrow .ln-faint { display: inline-block; width: 5.5rem; overflow: hidden; white-space: nowrap; }" });
+  return [page.locator(".ln-dated"), page.locator(".lc-sub"), page.locator(".lc-sprint-main .lc-task-meta"), page.locator(".lc-dayrow .ln-faint")];
 };
 
 for (const theme of ["dark", "light"] as const) {
@@ -48,7 +48,7 @@ for (const theme of ["dark", "light"] as const) {
       await expect(page.getByRole("heading", { level: 1, name: "Choose your subjects" })).toBeVisible();
       await expectWhole(page, `learn-planner-subjects-${width}-${theme}.png`);
       await page.goto(`/practice/${SITE}/plan`);
-      await expect(page.getByRole("heading", { level: 2, name: "Overall progress" })).toBeVisible();
+      await expect(page.getByRole("progressbar", { name: "Plan done" })).toBeVisible();
       await expectWhole(page, `learn-planner-dashboard-${width}-${theme}.png`, { mask: await dated(page) });
       await page.goto(`/practice/${SITE}/plan/sprints/1`);
       await expect(page.getByRole("heading", { name: "Close this sprint" })).toBeVisible();

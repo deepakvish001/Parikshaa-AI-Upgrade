@@ -38,11 +38,12 @@ describe("Overview", () => {
   it("shows the learner and a free plan, with no purchases and nothing to buy at a free launch", async () => {
     at("/account");
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: "Overview" })).toBeInTheDocument();
-    expect(await screen.findByText("aarav@example.com")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Settings" })).toBeInTheDocument();
+    const mine = await screen.findByRole("region", { name: "Your account" });
+    expect(mine).toHaveTextContent("aarav@example.com");
+    expect(mine).toHaveTextContent("Confirmed");
     expect(screen.getByText("Free")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Purchase history" })).toBeNull();
-    expect(screen.getByText("Your plan and the account itself.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Send the link again" })).toBeNull(); // the address is confirmed
     expect(screen.queryByRole("link", { name: "See plans" })).toBeNull();
     const nav = screen.getByRole("navigation", { name: "Account pages" });
@@ -58,7 +59,7 @@ describe("Overview", () => {
     api.routes["POST /practice/demo/verify/resend"] = () => ({ status: 429, body: { error: "too_many_attempts", message: "" } });
     renderLearn();
     const send = await screen.findByRole("button", { name: "Send the link again" });
-    expect(screen.getByText(/Email not confirmed yet/)).toBeInTheDocument();
+    expect(screen.getByText(/Not confirmed yet/)).toBeInTheDocument();
     await userEvent.click(send);
     expect(await screen.findByRole("alert")).toHaveTextContent("Too many tries. Wait a few minutes, then try again.");
     api.routes["POST /practice/demo/verify/resend"] = () => ({ status: 202, body: { ok: true } });
@@ -113,7 +114,7 @@ describe("Preferences", () => {
     await waitFor(() => expect(document.documentElement).toHaveAttribute("data-hide-companies"));
     await userEvent.selectOptions(screen.getByRole("combobox", { name: "Code language" }), "java");
     await userEvent.selectOptions(screen.getByRole("combobox", { name: "Font size" }), "18");
-    await userEvent.click(screen.getByRole("radio", { name: "Paper" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Light" }));
     await waitFor(() => expect(kept).toEqual({ ...PREFERENCES.preferences, theme: "light", codeLang: "java", hideCompanies: true, editor: { ...PREFERENCES.preferences.editor, fontSize: 18 } }));
     await waitFor(() => expect(document.documentElement).toHaveAttribute("data-theme", "light"));
     expect(chosenCodeLang()).toBe("java");
@@ -130,12 +131,11 @@ describe("Preferences", () => {
     api.routes["GET /practice/demo/account/preferences"] = () => ({ body: row });
     api.routes["PUT /practice/demo/account/preferences"] = () => ({ body: (row = { preferences: api.calls.at(-1)!.body, updatedAt: `2026-12-23T06:00:0${n++}.000Z` }) });
     renderLearn();
-    await userEvent.click(await screen.findByRole("radio", { name: "Paper" }));
+    await userEvent.click(await screen.findByRole("radio", { name: "Light" }));
     await waitFor(() => expect(document.documentElement).toHaveAttribute("data-theme", "light"));
     await userEvent.click(screen.getByRole("switch", { name: "Hide difficulty tags" }));
     await waitFor(() => expect(document.documentElement).toHaveAttribute("data-hide-difficulty"));
     await userEvent.click(screen.getByRole("link", { name: "Devices" }));
-    await screen.findByRole("heading", { level: 1, name: "Devices" });
     await screen.findByText("Signed in now");
     // The page's own check of the preferences has run by now: the cache has the save, so nothing is undone.
     await new Promise((done) => setTimeout(done, 50));
@@ -143,7 +143,7 @@ describe("Preferences", () => {
     expect(document.documentElement).toHaveAttribute("data-hide-difficulty");
     await userEvent.click(screen.getByRole("link", { name: "Preferences" }));
     expect(await screen.findByRole("switch", { name: "Hide difficulty tags" })).toBeChecked();
-    expect(screen.getByRole("radio", { name: "Paper" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Light" })).toBeChecked();
   });
 
   it("offers the editor's font and colours", async () => {
@@ -322,12 +322,12 @@ describe("its states", () => {
     unmount();
     at("/account/nowhere");
     const second = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: "There is no such page" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: "There is no such page" })).toBeInTheDocument();
     second.unmount();
     localStorage.removeItem(SESSION);
     at("/account");
     renderLearn();
-    expect(await screen.findByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/practice/demo/signin?next=account");
+    expect((await screen.findAllByRole("link", { name: "Sign in" })).at(-1)).toHaveAttribute("href", "/practice/demo/signin?next=account");
     expect(calls("GET", "/account")).toHaveLength(0);
   });
 });

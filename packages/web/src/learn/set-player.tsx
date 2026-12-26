@@ -13,6 +13,7 @@ import { langOf, useTextLang } from "./text-lang.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { Back, Cross, FlagIcon, SheetIcon, Tick } from "./tools-icons.tsx";
 import { OptionText, QuestionFigures, RichSourcesProvider, RichText } from "./visuals.tsx";
+import { art } from "./page-head.tsx";
 import "./learn-tools.css";
 
 /**
@@ -193,8 +194,8 @@ function Intro({ id, eyebrow, level, back, onOpen }: { readonly id: string; read
   const why = start.isError ? refusal(start.error) : null;
   return (
     <div className="lg-intro">
-      <header className="ln-card lg-hero">
-        <SetArt />
+      <header className="lg-hero ln-tone ln-t-pink">
+        <SetArt timed={s.minutes !== null} />
         <div className="lg-hero-text">
           {eyebrow === undefined ? null : <p className="ln-eyebrow">{eyebrow}</p>}
           <Title level={level} lang={langOf(s.textLanguage)}>
@@ -296,18 +297,8 @@ function Facts({ set }: { readonly set: SetIntro }) {
   );
 }
 
-/** A sheet being ticked, in the page's own colours. */
-function SetArt() {
-  return (
-    <svg className="lg-art" viewBox="0 0 120 96" aria-hidden="true" focusable="false">
-      <rect className="lg-art-b" x="30" y="10" width="62" height="78" rx="8" transform="rotate(-6 61 49)" />
-      <rect className="lg-art-a" x="30" y="10" width="62" height="78" rx="8" />
-      <path className="lg-art-l" d="M52 30h28M52 48h28M52 66h18" />
-      <path className="lg-art-t" d="m38 30 3 3 6-7M38 48l3 3 6-7" />
-      <circle className="lg-art-l" cx="42" cy="66" r="4" />
-    </svg>
-  );
-}
+/** Our drawing at a set's top: the clock it runs on, or a target when it has none. */
+const SetArt = ({ timed }: { readonly timed: boolean }) => <img className="lg-art" src={art(timed ? "clock" : "target")} alt="" width="150" height="150" />;
 
 /* ---------------- a paper ---------------- */
 
@@ -625,9 +616,9 @@ function Result({ attempt, eyebrow, level, back, onAgain }: { readonly attempt: 
   ];
   return (
     <div className="lg-result" ref={top} tabIndex={-1}>
-      <header className="ln-card lg-hero">
+      <header className={`lg-hero ln-tone ln-t-${held ? "pink" : r.passed === false ? "orange" : "green"}`}>
         {held ? (
-          <SetArt />
+          <SetArt timed />
         ) : (
           <Ring size={92} stroke={9} value={r.percent!} label={SP.result} valueText={fill(SP.score, { score: r.score!, max: r.maxScore })} tone={r.passed === false ? "coin" : "tick"}>
             <b className="lg-num">{fill(SP.percent, { n: r.percent! })}</b>

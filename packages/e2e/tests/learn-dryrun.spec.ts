@@ -167,6 +167,9 @@ for (const [width, height] of [
     await expect(player.locator(".dry-capt").getByText(/Found it: print 2 3\./)).toBeVisible();
     await page.keyboard.press("Home");
     await expect(player.getByText("Step 1 / 5")).toBeVisible();
+    // From the top: where the keys leave the page, the bar "On this page" may lie over half of a step's own button,
+    // which axe then counts as a small one.
+    await page.evaluate(() => scrollTo(0, 0));
     expect(await seriousOrCritical(page)).toEqual([]);
   });
 }

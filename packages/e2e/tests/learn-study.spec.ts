@@ -69,7 +69,10 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   await expect(page.getByRole("heading", { level: 2, name: "The loop" })).toBeVisible();
   await expect(page.locator(".ll-paper")).toBeVisible();
   await expect(page.locator(".ll-prog")).toBeAttached();
-  // Three panes at a laptop's width (TP1 L3): the track's contents, the paper, "On this page".
+  // Two columns beside the side bar, the contents behind their button; with the side bar narrow, three panes (TP1 L3):
+  // the track's contents, the lesson, "On this page".
+  await expect(page.getByRole("button", { name: "Contents" })).toBeVisible();
+  await page.getByRole("button", { name: "Narrow side bar" }).click();
   const paper = await page.locator(".ll-paper").boundingBox();
   const contents = page.getByRole("navigation", { name: "Contents" });
   await expect(contents.getByRole("link", { name: new RegExp(searching!.title) })).toHaveAttribute("aria-current", "page");

@@ -68,28 +68,28 @@ afterEach(() => {
 describe("what an address reads first", () => {
   const PAGES: readonly (readonly [string, RegExp])[] = [
     ["", /.*/],
-    ["/courses", /Learn anything/],
+    ["/courses", /^Courses$/],
     ["/course/cpp", /C\+\+ from zero/],
-    ["/practice", /Every problem, one place/],
-    ["/study-plans", /^Study plans$/],
+    ["/practice", /^Problems$/],
+    ["/study-plans", /^Study Plans$/],
     ["/sheet/dsa-cp", new RegExp(SHEET.title)],
     ["/sheet", new RegExp(SHEET.title)],
-    ["/roadmap", /^Roadmaps$/],
+    ["/roadmap", /^Roadmap$/],
     ["/roadmap/learn", new RegExp(HUB.hub.title)],
     ["/problems/two-sum", /Two sum/],
     ["/problems/two-sum/editorial", /Two sum/],
     ["/lessons/binary-search", /Searching a sorted array/],
     ["/lessons/binary-search?track=dsa-cp&course=cpp", /Searching a sorted array/],
-    ["/sql", /Queries on real tables/],
+    ["/sql", /^SQL$/],
     ["/potd", /./],
     ["/signin", /.*/],
   ];
   /** Signed in, with what is read of the learner: the problem's workspace has no menu, so nothing. */
   const MINE: readonly (readonly [string, RegExp, readonly string[]])[] = [
     ["", /.*/, ["/me"]],
-    ["/courses", /Learn anything/, ["/me"]],
-    ["/practice", /Every problem, one place/, ["/me", "/lists"]],
-    ["/sql", /Queries on real tables/, ["/me", "/lists"]],
+    ["/courses", /^Courses$/, ["/me"]],
+    ["/practice", /^Problems$/, ["/me", "/lists"]],
+    ["/sql", /^SQL$/, ["/me", "/lists"]],
     ["/sheet", new RegExp(SHEET.title), ["/me", "/plan?textLang=en"]],
     ["/sheet/dsa-cp", new RegExp(SHEET.title), ["/me"]],
     ["/potd", /.*/, ["/me"]],
@@ -223,7 +223,7 @@ describe("the settings still decide", () => {
     expect(screen.queryByText("Pair with target sum")).not.toBeInTheDocument();
     expect(window.location.pathname).toBe(`/practice/${SITE}/practice`);
     act(() => settings());
-    expect(await screen.findByRole("heading", { level: 1, name: /Learn anything/ })).toBeInTheDocument();
+    expect(await screen.findByText(/A chapter you finish counts/)).toBeInTheDocument();
     expect(window.location.pathname).toBe(`/practice/${SITE}/courses`);
     expect(screen.queryByText("Pair with target sum")).not.toBeInTheDocument();
     // What it read is dropped, not kept for later.
@@ -238,7 +238,7 @@ describe("the settings still decide", () => {
     dropScreenEarly();
     expect(earlyWaiting().map((u) => u.slice(base.length))).toEqual(["/learn-config", "/me", "/plus", "/announcement"]);
     renderLearn(SITE, { launch: "switch" });
-    expect(await screen.findByRole("heading", { level: 1, name: /Learn anything/ })).toBeInTheDocument();
+    expect(await screen.findByText(/A chapter you finish counts/)).toBeInTheDocument();
     await waitFor(() => expect(earlyWaiting()).toEqual([]));
     await act(async () => new Promise((r) => setTimeout(r, 30)));
     for (const path of ["/learn-config", "/me", "/plus", "/announcement"]) expect([path, urls().filter((u) => u === path).length]).toEqual([path, 1]);
@@ -337,7 +337,7 @@ describe("the screens' chunks", () => {
     localStorage.setItem(CONFIG, JSON.stringify(ALL_ON));
     renderLearn(SITE, { launch: "switch" });
     // At once, not in a later turn: the settings of the last visit, the screen's code and its frame.
-    expect(screen.getByRole("heading", { level: 1, name: "Practice" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Problems" })).toBeInTheDocument();
   });
 
   it("names the chunk of every address, and leaves an unknown one", () => {

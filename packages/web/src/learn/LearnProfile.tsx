@@ -6,13 +6,16 @@ import type { ProfileBody, ProfileLink, ProfileSectionId } from "@parikshaa/core
 import { useMyProfile, useOpenProfile, type MyProfile, type ProfileBadge, type ProfileView } from "./api-space.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Offline, SignedOut, useLearnData, useOnline, useSettings } from "./data.tsx";
-import { ArrowRight } from "./icons.tsx";
+import { ArrowRight, Bookmark, BookOpen, BriefcaseBusiness, CodeXml, Lock, Target, Users, type LearnIcon } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
+import { art, PageHead } from "./page-head.tsx";
 import { Heat } from "./profile-heat.tsx";
 import { screenOn } from "./screen-on.ts";
-import { count, Head, initials, LinkMark, monthOf, Nothing, Pen, pending, PlusMark } from "./space-parts.tsx";
+import type { Tone } from "./screens.ts";
+import { count, initials, LinkMark, monthOf, Nothing, Pen, pending, PlusMark } from "./space-parts.tsx";
 
 import "@parikshaa/brand/engage.css";
+import "./learn-profile.css";
 
 const Editor = lazy(() => import("./profile-edit.tsx").then((m) => ({ default: m.ProfileEditor })));
 
@@ -34,8 +37,8 @@ function Mine() {
   const query = useMyProfile();
   if (!signedIn) {
     return (
-      <div className="ln-stack lds-page">
-        <Head title="Profile" />
+      <div className="ln-stack lds-page lpr-page">
+        <PageHead title="Profile" sub="What you did here, and what you want to say about yourself." tone="violet" picture="idcard" />
         <SignedOut title="Sign in to see your profile" />
       </div>
     );
@@ -50,14 +53,14 @@ function Own({ p }: { readonly p: MyProfile }) {
   const [editing, setEditing] = useState<Editing | null>(null);
   const { open } = p;
   return (
-    <div className="ln-stack lds-page">
+    <div className="ln-stack lds-page lpr-page">
       {online ? null : <Offline />}
       {open.closedByStaff === null ? null : <p className="lds-note">Our team closed your profile to others: {open.closedByStaff}</p>}
       {open.under18 ? <p className="lds-note">You told a contest that you are under 18, so your profile stays private.</p> : null}
       <Card
         p={p}
         handle={open.on ? open.username : null}
-        facts={open.on ? [count(open.views, "view", "views")] : []}
+        facts={open.on ? [count(open.views, "view", "views")] : ["Only you can see this page"]}
         actions={
           <>
             <button type="button" className="ln-btn" aria-haspopup="dialog" disabled={!online} onClick={() => setEditing("about")}>
@@ -73,17 +76,19 @@ function Own({ p }: { readonly p: MyProfile }) {
           </>
         }
       />
-      <div className="lds-note">
-        <p>
-          {open.on ? (
-            <>
-              Anyone with its address can open your profile: <ScreenLink to={`profile/${open.username ?? ""}`}>{`${window.location.origin}${href(`profile/${open.username ?? ""}`)}`}</ScreenLink>
-            </>
-          ) : (
-            `${p.intro} Only you can see this page.`
-          )}
-        </p>
-      </div>
+      {open.on || p.intro !== "" ? (
+        <div className="lds-note">
+          <p>
+            {open.on ? (
+              <>
+                Anyone with its address can open your profile: <ScreenLink to={`profile/${open.username ?? ""}`}>{`${window.location.origin}${href(`profile/${open.username ?? ""}`)}`}</ScreenLink>
+              </>
+            ) : (
+              p.intro
+            )}
+          </p>
+        </div>
+      ) : null}
       <Sections p={p} edit={online ? setEditing : null} />
       {editing === null ? null : (
         <Suspense fallback={null}>
@@ -116,7 +121,7 @@ function Theirs({ username }: { readonly username: string }) {
   });
   if (wait !== null || query.data === undefined) return wait;
   return (
-    <div className="ln-stack lds-page">
+    <div className="ln-stack lds-page lpr-page">
       {online ? null : <Offline />}
       <Card p={query.data} handle={query.data.username} facts={[]} />
       <Sections p={query.data} edit={null} />
@@ -126,8 +131,10 @@ function Theirs({ username }: { readonly username: string }) {
 
 function Card({ p, handle, facts, actions }: { readonly p: ProfileView; readonly handle: string | null; readonly facts: readonly string[]; readonly actions?: ReactNode }) {
   return (
-    <section className="ln-card" aria-label={p.name}>
-      <div className={`lds-cover lds-cover-${p.body.cover}`} aria-hidden="true" />
+    <section className="ln-card lpr-card" aria-label={p.name}>
+      <div className={`lds-cover lds-cover-${p.body.cover}`} aria-hidden="true">
+        <img src={art("scene-desk")} alt="" width="520" height="347" />
+      </div>
       <div className="lds-who">
         <span className="lds-face" aria-hidden="true">
           {initials(p.name)}
@@ -135,18 +142,52 @@ function Card({ p, handle, facts, actions }: { readonly p: ProfileView; readonly
         <div className="lds-who-text">
           <h1 className="ln-page-h1">{p.name}</h1>
           {p.body.headline === "" ? null : <p>{p.body.headline}</p>}
-          <p className="ln-faint">{[...(handle === null ? [] : [`@${handle}`]), `Here since ${monthOf(p.joinedAt.slice(0, 7))}`, ...facts].join(" · ")}</p>
-          {p.body.about === "" ? null : <p>{p.body.about}</p>}
+          <ul className="lpr-facts">
+            {facts.map((fact) => (
+              <li key={fact}>
+                {handle === null ? <Lock aria-hidden="true" /> : <Users aria-hidden="true" />}
+                {fact}
+              </li>
+            ))}
+            {handle === null ? null : <li>@{handle}</li>}
+            <li className="ln-dated">Here since {monthOf(p.joinedAt.slice(0, 7))}</li>
+          </ul>
         </div>
         {actions === undefined ? null : <div className="lds-acts">{actions}</div>}
       </div>
+      {p.body.about === "" ? null : <p className="lpr-about">{p.body.about}</p>}
     </section>
   );
 }
 
+/** Four numbers of the site's own; one whose part is kept back is not there. */
+function Four({ p }: { readonly p: ProfileView }) {
+  const { totals, levels } = p;
+  const solved = levels === null ? 0 : levels.easy.solved + levels.medium.solved + levels.hard.solved;
+  const tiles: readonly { readonly tone: Tone; readonly picture: string; readonly n: number; readonly what: string; readonly more: string }[] = [
+    ...(totals === null ? [] : [{ tone: "red", picture: "flame", n: totals.currentRun, what: "day streak", more: totals.currentRun > 0 && totals.currentRun >= totals.bestRun ? "Longest yet" : `Longest: ${totals.bestRun}` } as const]),
+    ...(levels === null ? [] : [{ tone: "blue", picture: "target", n: solved, what: solved === 1 ? "problem solved" : "problems solved", more: `${levels.hard.solved} of them hard` } as const]),
+    ...(totals === null ? [] : [{ tone: "violet", picture: "podium", n: totals.contests, what: totals.contests === 1 ? "contest" : "contests", more: "In the last year" } as const]),
+    ...(p.badges.length === 0 ? [] : [{ tone: "gold", picture: "medal", n: p.badges.length, what: p.badges.length === 1 ? "badge" : "badges", more: "Earned here" } as const]),
+  ];
+  if (tiles.length === 0) return null;
+  return (
+    <ul className="lpr-four" aria-label="In numbers">
+      {tiles.map((t) => (
+        <li key={t.picture} className={`ln-tone ln-t-${t.tone}`}>
+          <img src={art(t.picture)} alt="" width="66" height="66" />
+          <span>
+            <b>{t.n.toLocaleString("en-IN")}</b> {t.what} <small>{t.more}</small>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const TITLES: Readonly<Record<ProfileSectionId, string>> = {
-  consistency: "Consistency",
-  badges: "Badges",
+  consistency: "The year",
+  badges: "Trophy shelf",
   projects: "Projects",
   progress: "Problems solved",
   topics: "By topic",
@@ -157,15 +198,60 @@ const TITLES: Readonly<Record<ProfileSectionId, string>> = {
   social: "Social links",
   other: "Other links",
 };
-const MAIN: readonly ProfileSectionId[] = ["consistency", "badges", "projects", "work", "education"];
+const MAIN: readonly ProfileSectionId[] = ["badges", "projects", "work", "education"];
 
 function Sections({ p, edit }: { readonly p: ProfileView; readonly edit: ((what: Editing) => void) | null }) {
   const draw = (id: ProfileSectionId) => <Section key={id} id={id} p={p} edit={edit} />;
+  // The year has the page's whole width; what is still empty is in one card, at the end.
+  const written = p.sections.filter(isWritten);
+  const empty = edit === null ? [] : written.filter((id) => p.body[id].length === 0);
+  const shown = p.sections.filter((id) => id !== "consistency" && !(isWritten(id) && empty.includes(id)));
+  const wide = shown.filter((id) => MAIN.includes(id) && !(id === "badges" && p.badges.length === 0 && edit === null));
+  const fill = empty.length === 0 || edit === null ? null : <FillIn empty={empty} of={written.length} edit={edit} />;
   return (
-    <div className="lds-two">
-      <div className="lds-col">{p.sections.filter((id) => MAIN.includes(id)).map(draw)}</div>
-      <div className="lds-col">{p.sections.filter((id) => !MAIN.includes(id)).map(draw)}</div>
-    </div>
+    <>
+      <Four p={p} />
+      {p.sections.includes("consistency") ? draw("consistency") : null}
+      <div className="lds-two">
+        {/* Nothing of theirs for the wide column yet: what they can add stands there. */}
+        <div className="lds-col">{wide.length === 0 ? fill : wide.map(draw)}</div>
+        <div className="lds-col">
+          {shown.filter((id) => !MAIN.includes(id)).map(draw)}
+          {wide.length === 0 ? null : fill}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function FillIn({ empty, of, edit }: { readonly empty: readonly Written[]; readonly of: number; readonly edit: (what: Editing) => void }) {
+  const done = of - empty.length;
+  return (
+    <section className="ln-card ln-card-pad lpr-fill" aria-labelledby="lds-fill">
+      <h2 className="ln-h3" id="lds-fill">
+        Fill in the rest
+      </h2>
+      <p className="ln-faint">
+        {done} of {of} done. A full profile says more when you share it.
+      </p>
+      <span className="lpr-done" aria-hidden="true">
+        {Array.from({ length: of }, (_, i) => (
+          <i key={i} className={i < done ? "lpr-on" : undefined} />
+        ))}
+      </span>
+      {empty.map((id) => {
+        const Icon = FILL_ICON[id];
+        return (
+          <button key={id} type="button" className="lds-add" aria-haspopup="dialog" onClick={() => edit(id)}>
+            <span className="lpr-tile ln-tone ln-t-slate" aria-hidden="true">
+              <Icon />
+            </span>
+            {FILL[id]}
+            <PlusMark aria-hidden="true" />
+          </button>
+        );
+      })}
+    </section>
   );
 }
 
@@ -180,12 +266,12 @@ const FILL: Readonly<Record<Written, string>> = {
   social: "Add a social link",
   other: "Add a link",
 };
+const FILL_ICON: Readonly<Record<Written, LearnIcon>> = { projects: Bookmark, skills: Target, work: BriefcaseBusiness, education: BookOpen, coding: CodeXml, social: Users, other: LinkMark };
 
 function Section({ id, p, edit }: { readonly id: ProfileSectionId; readonly p: ProfileView; readonly edit: ((what: Editing) => void) | null }) {
   const written = isWritten(id);
-  const empty = written && p.body[id].length === 0;
-  // Another learner's page says nothing of what is not there.
-  if (empty && edit === null) return null;
+  // What is not there is said once, under "Fill in the rest", and not at all on another learner's page.
+  if (written && p.body[id].length === 0) return null;
   if (id === "badges" && p.badges.length === 0 && edit === null) return null;
   if (id === "topics" && p.topics.length === 0) return null;
   return (
@@ -194,18 +280,13 @@ function Section({ id, p, edit }: { readonly id: ProfileSectionId; readonly p: P
         <h2 className="ln-h3" id={`lds-${id}`}>
           {TITLES[id]}
         </h2>
-        {written && !empty && edit !== null ? (
+        {written && edit !== null ? (
           <button type="button" className="ln-icon-btn ln-sm" aria-haspopup="dialog" aria-label={`Edit ${TITLES[id].toLowerCase()}`} title={`Edit ${TITLES[id].toLowerCase()}`} onClick={() => edit(id)}>
             <Pen aria-hidden="true" />
           </button>
         ) : null}
       </div>
-      {written && empty ? (
-        <button type="button" className="lds-add" aria-haspopup="dialog" onClick={() => edit?.(id)}>
-          <PlusMark aria-hidden="true" />
-          {FILL[id]}
-        </button>
-      ) : id === "consistency" ? (
+      {id === "consistency" ? (
         <Heat days={p.days} today={p.today} streak={p.totals} />
       ) : id === "badges" ? (
         <BadgeRow badges={p.badges} own={edit !== null} />
@@ -234,7 +315,7 @@ function BadgeRow({ badges, own }: { readonly badges: readonly ProfileBadge[]; r
         <ul className="lds-badges">
           {(all ? badges : badges.slice(0, FIRST_BADGES)).map((b) => (
             <li key={b.id}>
-              <BadgeMark art={b.art} tone={b.tone} earned size={56} />
+              <BadgeMark art={b.art} tone={b.tone} earned size={72} />
               <b>{b.title}</b>
               <span className="ln-faint">{b.line}</span>
             </li>
@@ -276,17 +357,21 @@ function Levels({ p }: { readonly p: ProfileView }) {
 }
 
 const FIRST_TOPICS = 6;
+const TOPIC_TONES: readonly Tone[] = ["blue", "red", "sky", "orange", "teal", "violet", "pink", "green"];
 function Topics({ p }: { readonly p: ProfileView }) {
   const [all, setAll] = useState(false);
   const shown = all ? p.topics : p.topics.slice(0, FIRST_TOPICS);
   return (
     <>
-      <ul className="lds-entries">
-        {shown.map((t) => (
-          <li key={t.tag} className="lds-topic">
+      <ul className="lds-entries lpr-topics">
+        {shown.map((t, i) => (
+          <li key={t.tag} className={`lds-topic ln-tone ln-t-${TOPIC_TONES[i % TOPIC_TONES.length]}`}>
+            <span className="lpr-tile" aria-hidden="true">
+              {t.tag.slice(0, 1).toUpperCase()}
+            </span>
             <span>{t.tag}</span>{" "}
             <span className="ln-faint">
-              {t.solved} / {t.of}
+              {t.solved} of {t.of}
             </span>
             <span className="lds-bar" aria-hidden="true">
               <i style={{ width: `${t.of === 0 ? 0 : Math.round((t.solved / t.of) * 100)}%` }} />

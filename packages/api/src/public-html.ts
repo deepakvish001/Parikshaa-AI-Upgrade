@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { BlogCard, PublicButton, PublicItem, PublicPage, PublicSection, PublicSectionId, PublicText } from "@parikshaa/core";
 import { DEMO_SAMPLES } from "./learn-public-defaults.js";
 import { languageOf, numbered } from "./public-code.js";
-import { CODE_FONT, TEXT_FONT } from "./public-fonts.js";
+import { TEXT_FONT } from "./public-fonts.js";
 import { icon, type IconName } from "./public-icons.js";
 import { escapeHtml as e, markdownHtml, plainText, topLevel } from "./public-markdown.js";
 import { sceneHtml } from "./public-scene.js";
@@ -17,7 +17,8 @@ import { PERIODS, PUBLIC_CSS, TABS } from "./public-style.js";
  *
  * Tabs are radio buttons and questions are `<details>`: both work from the keyboard and without a script. The typefaces
  * are Learn's own files (public-fonts.ts), the stylesheet is in the page (public-style.ts), and the pictures are HTML,
- * CSS and inline SVG: a page asks for nothing else.
+ * CSS and inline SVG, but for two drawings of ours from the web app's own `/art/`: the scene at the top of the landing
+ * page and, on Parikshaa's own site, the name at the foot. A page asks for nothing else.
  */
 
 export interface PublicNavLink {
@@ -54,12 +55,15 @@ interface Head {
   readonly jsonLd?: readonly object[];
   readonly times?: { readonly published: string; readonly modified: string };
   readonly script?: string;
-  /** Code is among the first things seen: its face is asked for with the words'. */
-  readonly code?: boolean;
 }
 
-const LOGO =
-  '<svg viewBox="0 0 40 40" width="28" height="28" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2349e6"/><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4"><path d="M16 30.5V9.5h6.2a6.1 6.1 0 0 1 0 12.2H16" stroke="#ffffff"/><path d="M10.2 25.2 16 30.5" stroke="#ffd84d"/></g></svg>';
+/** The mark (brand react.tsx `MarkP`): a P that is a terminal's prompt. */
+const mark = (cls: string) => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><path class="mp" d="M10 2H61L95 38 61 74H38L71 38 55 21H31V98H10Z"/><path class="mc" d="M39 82H73V98H39Z"/></svg>`;
+const NAME = /^Parikshaa\b/;
+/** The site's name beside the mark; Parikshaa's own has the mark for its first letter, the rest drawn by the stylesheet. */
+const brandOf = (title: string): string => (NAME.test(title) ? `<span class="nm" aria-hidden="true">${mark("mk")}</span><span class="vh">Parikshaa</span><span>${e(title.replace(NAME, "").trim())}</span>` : `${mark("mk")}<span>${e(title)}</span>`);
+/** The big scene at the top (web public/art): ICPC's standings, a team of three and a balloon for each problem solved. */
+const ICPC = `<div class="art"><img src="/art/icpc-1040.webp" srcset="/art/icpc-620.webp 620w, /art/icpc-1040.webp 1040w" sizes="(min-width:900px) 560px, 92vw" width="1040" height="1040" alt="ICPC standings on a big screen, with three teammates, balloons for problems A to F and a trophy" fetchpriority="high"></div>`;
 
 const ld = (data: object) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 /** Where a button staff wrote goes: one of Learn's screens, or the address as it is (publicLinkOk checked it). */
@@ -75,16 +79,16 @@ function shell(f: PublicFrame, head: Head, main: string): string {
 <meta property="og:type" content="${head.type ?? "website"}"><meta property="og:site_name" content="${e(f.siteTitle)}"><meta property="og:title" content="${e(head.title)}"><meta property="og:description" content="${e(head.description)}"><meta property="og:url" content="${e(url)}"><meta property="og:image" content="${e(f.origin)}/icons/icon-512.png"><meta property="og:locale" content="en_IN"><meta name="twitter:card" content="summary">${
     head.times === undefined ? "" : `<meta property="article:published_time" content="${e(head.times.published)}"><meta property="article:modified_time" content="${e(head.times.modified)}">`
   }
-<link rel="icon" href="/icons/icon-192.png">${[TEXT_FONT, ...(head.code === true ? [CODE_FONT] : [])].map((href) => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`).join("")}<style>${PUBLIC_CSS}</style>${(head.jsonLd ?? []).map(ld).join("")}</head>
+<link rel="icon" href="/icons/icon-192.png"><link rel="preload" href="${TEXT_FONT}" as="font" type="font/woff2" crossorigin><style>${PUBLIC_CSS}</style>${(head.jsonLd ?? []).map(ld).join("")}</head>
 <body><a class="skip" href="#main">Skip to the content</a>
-<header class="top"><div class="w"><a class="brand" href="${e(f.home)}">${LOGO}<span>${e(f.siteTitle)}</span></a><nav aria-label="Main">${f.nav
+<header class="top"><div class="w"><a class="brand" href="${e(f.home)}">${brandOf(f.siteTitle)}</a><nav aria-label="Main">${f.nav
     .map((n) => `<a href="${e(n.href)}"${n.href === f.path ? ' aria-current="page"' : ""}>${e(n.label)}</a>`)
     .join("")}</nav><div class="acts"><a class="in" href="/practice/${e(f.slug)}/signin">Sign in</a><a class="btn main sm" href="${e(startHref(f))}">Start learning</a></div></div></header>
 <main id="main">${main}</main>
 <footer><div class="w"><nav aria-label="Footer">${f.foot
     .filter((c) => c.links.length > 0)
     .map((c) => `<div><h2>${e(c.title)}</h2><ul>${c.links.map((n) => `<li><a href="${e(n.href)}">${e(n.label)}</a></li>`).join("")}</ul></div>`)
-    .join("")}</nav><div class="end"><a class="brand" href="${e(f.home)}">${LOGO}<span>${e(f.siteTitle)}</span></a></div></div></footer></body></html>`;
+    .join("")}</nav><div class="end"><a class="brand" href="${e(f.home)}">${brandOf(f.siteTitle)}</a></div></div>${NAME.test(f.siteTitle) ? `<img class="big" src="/art/name-3d.webp" width="2000" height="324" alt="" loading="lazy">` : ""}</footer></body></html>`;
 }
 
 /** Where "Start learning" leads on every page: the courses, else the problems, else Learn's own first page. */
@@ -112,6 +116,11 @@ export function widths(n: number): readonly (3 | 4 | 6 | 12)[] {
   return Array.from({ length: n }, (_, i) => (i < n - tail ? 4 : tail === 2 ? 6 : 3));
 }
 
+/** The colour Learn's side bar has for a screen's tile (web learn/screens.ts), for a card that opens it; the courses' cards take turns. */
+const TONES: Readonly<Record<string, string>> = { achievements: "gold", aptitude: "pink", blog: "orange", contests: "pink", "core-cs": "teal", ide: "slate", interview: "gold", plan: "violet", "study-plans": "violet", practice: "blue", revision: "green", roadmap: "violet", sheet: "teal", sql: "orange" };
+const TURNS = ["orange", "teal", "blue"] as const;
+const toneOf = (it: PublicItem, i: number): string => `t t-${TONES[it.to.split("/")[0]!] ?? TURNS[i % TURNS.length]}`;
+
 /** The icon Learn's side bar has for a screen (web learn/screens.ts). */
 const SCREEN_ICONS: Readonly<Record<string, IconName>> = {
   achievements: "award",
@@ -129,6 +138,7 @@ const SCREEN_ICONS: Readonly<Record<string, IconName>> = {
   roadmap: "route",
   sheet: "list-checks",
   sql: "database",
+  "study-plans": "list-checks",
 };
 /** A card's icon: its screen's. The courses hold three things, told apart by the card's own words. */
 function iconOf(it: PublicItem): IconName {
@@ -245,23 +255,18 @@ const storyCards = (all: readonly HallCard[], max: number, level: number) => {
     .join("")}</ul>`;
 };
 
-/** The logo's own tick, large, on the closing section. */
-const TICK = '<svg class="tick" viewBox="0 0 40 34" fill="none" stroke="#ffd84d" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 14.5 29 36 4.5"/></svg>';
-
 export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive): string {
   let first = true;
-  /** Every second section stands on the other ground. */
-  let band = false;
   const draw: Partial<Record<PublicSectionId, (s: PublicSection, level: 1 | 2) => string | null>> = {
     hero: (s, level) => {
-      const words = headOf(s, level) + buttons(f, s.buttons);
+      // A few words stand as large as the page allows; a sentence keeps to a size it reads well in.
+      const words = `<div class="say${s.title.en.length > 24 ? "" : " few"}">${headOf(s, level)}${buttons(f, s.buttons)}</div>`;
       const brief = openItems(f, s.items).slice(0, 4);
       const spans = brief.length === 4 ? [3, 3, 3, 3] : widths(brief.length);
-      // The picture is a dry run from the courses: with them off it would show what cannot be opened.
-      return `${f.opens("courses") ? `<div class="hero"><div>${words}</div>${sceneHtml()}</div>` : words}${
+      return `<div class="hero">${words}${ICPC}</div>${
         brief.length === 0
           ? ""
-          : `<ul class="fill brief">${brief.map((it, i) => `<li class="card c${spans[i]}">${icon(iconOf(it))}<div><h${level + 1}>${e(it.title.en)}</h${level + 1}><p>${inlineOf(it.body)}</p></div></li>`).join("")}</ul>`
+          : `<ul class="fill brief">${brief.map((it, i) => `<li class="card ${toneOf(it, i)} c${spans[i]}"><span class="tile">${icon(iconOf(it))}</span><div><h${level + 1}>${e(it.title.en)}</h${level + 1}><p>${inlineOf(it.body)}</p></div></li>`).join("")}</ul>`
       }`;
     },
     proof: (s, level) => {
@@ -295,11 +300,12 @@ export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive)
       if (items.length === 0) return null;
       const spans = widths(items.length);
       const tile = (it: PublicItem) => `<span class="tile">${icon(iconOf(it))}</span>`;
-      return `${headOf(s, level)}<ul class="fill">${items
+      // Beside its words a dry run from the courses: with them off it would show what cannot be opened.
+      return `${f.opens("courses") ? `<div class="duo"><div>${headOf(s, level)}</div>${sceneHtml()}</div>` : headOf(s, level)}<ul class="fill">${items
         .map((it, i) =>
           it.to === ""
-            ? `<li class="card it c${spans[i]}">${tile(it)}<h${level + 1}>${e(it.title.en)}</h${level + 1}><p>${inlineOf(it.body)}</p></li>`
-            : `<li class="card it go c${spans[i]}"><div class="top2">${tile(it)}${icon("arrow-right")}</div><h${level + 1}><a class="all" href="${e(learnHref(f.slug, it.to))}">${e(it.title.en)}</a></h${level + 1}><p>${inlineOf(it.body)}</p></li>`,
+            ? `<li class="card it ${toneOf(it, i)} c${spans[i]}">${tile(it)}<h${level + 1}>${e(it.title.en)}</h${level + 1}><p>${inlineOf(it.body)}</p></li>`
+            : `<li class="card it go ${toneOf(it, i)} c${spans[i]}"><div class="top2">${tile(it)}${icon("arrow-right")}</div><h${level + 1}><a class="all" href="${e(learnHref(f.slug, it.to))}">${e(it.title.en)}</a></h${level + 1}><p>${inlineOf(it.body)}</p></li>`,
         )
         .join("")}</ul>${buttons(f, s.buttons)}`;
     },
@@ -346,14 +352,15 @@ export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive)
     stories: (s, level) => (live.stories.length === 0 ? null : `${headOf(s, level)}${storyCards(live.stories.slice(0, 6), 200, level + 1)}`),
     note: (s, level) => (s.body.en === "" ? null : `<div class="pair"><h${level}>${e(s.title.en)}</h${level}><div class="note">${markdownHtml(s.body.en, level + 1)}</div></div>`),
     faq: (s, level) => (openItems(f, s.items).length === 0 ? null : faqBlock(f, s, level)),
-    cta: (s, level) => `<div>${headOf(s, level)}${buttons(f, s.buttons)}</div>${TICK}`,
+    // Each sentence of the closing line has a line of its own.
+    cta: (s, level) => `<div>${s.eyebrow.en === "" ? "" : `<p class="eye">${e(s.eyebrow.en)}</p>`}<h${level}>${s.title.en.split(/(?<=[.!?])\s+/).map((line) => `<span class="ln1">${e(line)}</span>`).join(" ")}</h${level}>${s.body.en === "" ? "" : `<div class="lead">${markdownHtml(s.body.en, level + 1)}</div>`}${buttons(f, s.buttons)}</div>${mark("sign")}`,
   };
   const main = page.sections
     .filter((s) => s.on)
     .map((s) => {
       const inner = draw[s.id]?.(s, first ? 1 : 2) ?? null;
       if (inner === null) return "";
-      const ground = s.id === "cta" ? "last" : first ? "first" : (band = !band) ? "band" : "";
+      const ground = s.id === "cta" ? "last" : first ? "first" : "";
       first = false;
       return wrap(s.id, inner, "", ground);
     })
@@ -363,7 +370,6 @@ export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive)
     f,
     {
       ...seo,
-      code: page.sections.some((s) => s.on && s.id === "hero") && f.opens("courses"),
       ...(f.examHref === null ? {} : { script: "/exam-return.js" }),
       jsonLd: [
         { "@context": "https://schema.org", "@type": "WebSite", name: f.siteTitle, url: `${f.origin}${f.path}` },
@@ -528,7 +534,7 @@ export function pricingHtml(f: PublicFrame, page: PublicPage, plans: readonly Pl
                 : headOf(s, level) + buttons(f, s.buttons);
       if (inner === null) return "";
       first = false;
-      return wrap(s.id, inner, "", (band = !band) ? "" : "band");
+      return wrap(s.id, inner, "", "");
     })
     .join("");
   if (sells) return shell(f, { ...seoOf(page, "Plans"), jsonLd: faqLd(f, page.sections) }, main);

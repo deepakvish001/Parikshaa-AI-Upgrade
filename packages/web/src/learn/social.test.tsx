@@ -36,15 +36,15 @@ describe("the leaderboard tab", () => {
     return renderLearn(undefined, { features: ["leaderboard"] });
   };
 
-  it("has the top three, the places after them, and the learner's own place", async () => {
+  it("has the top three, everyone's place, and the learner's own place", async () => {
     const { container } = board();
     const top = await screen.findByRole("region", { name: "Top three" });
     expect(within(top).getAllByRole("listitem").map((li) => li.textContent)).toEqual([expect.stringContaining("Quiet Cat"), expect.stringContaining("Blue Fox"), expect.stringContaining("Red Kite")]);
     expect(within(top).getAllByRole("listitem")[2]!.className).toContain("lb-step-2");
     const table = screen.getByRole("table", { name: "Places on the leaderboard" });
-    // The units are drawn on a phone alone (learn-social.css), where the head is not.
-    expect(within(table).getAllByRole("row").slice(1).map((r) => r.textContent)).toEqual(["#4LTLime Tree44 points3 days", "#5NONight OwlYou41 points4 days"]);
-    expect(screen.getByRole("region", { name: "Your place" })).toHaveTextContent("#5");
+    // Everyone on the page, the top three too.
+    expect(within(table).getAllByRole("row").slice(1).map((r) => r.textContent)).toEqual(["1QCQuiet Cat804", "2BFBlue Fox634", "2RKRed Kite634", "4LTLime Tree443", "5NONight OwlYou414"]);
+    expect(screen.getByRole("region", { name: "Your place" })).toHaveTextContent("Your place5Night Owl, 41 points, 4 days");
     expect(screen.getByText(/21 Dec to 27 Dec/)).toBeInTheDocument();
     expect(await serious(container)).toEqual([]);
   });

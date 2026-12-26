@@ -109,24 +109,20 @@ describe("the streak in the top bar", () => {
 });
 
 describe("badges", () => {
-  it("are four long cards that open to every badge, with what is new marked and then seen", async () => {
+  it("are in their groups with how many are earned, the closest one first, with what is new marked and then seen", async () => {
     at("/achievements");
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 2, name: "Your badges" })).toBeInTheDocument();
-    expect(screen.getByText("2 badges earned", { selector: ".la-pill" })).toBeInTheDocument();
-    const first = screen.getByRole("button", { name: /^Consistency/, expanded: true });
-    const second = screen.getByRole("button", { name: /^Problem solving/ });
-    // Closed, a card shows the next badge; open, that badge is only among its stamps.
-    expect(first).toHaveAccessibleName(/Consistency · 2 badges earned/);
-    expect(screen.getAllByText("Three weeks in")).toHaveLength(1);
-    await userEvent.click(first);
-    expect(first).toHaveAccessibleName(/Three weeks in\s*12 of 21 days/);
-    await userEvent.click(first);
-    expect(second).toHaveAccessibleName(/Not started yet/);
-    expect(second).toHaveAttribute("aria-expanded", "false");
-    await userEvent.click(second);
-    expect(second).toHaveAttribute("aria-expanded", "true");
-    await userEvent.click(screen.getByRole("button", { name: /Warm start\s*Earned 1 Oct\s*New/ }));
+    const first = await screen.findByRole("region", { name: "Consistency" });
+    expect(screen.getByText("2 of 4 badges earned.")).toBeInTheDocument();
+    expect(first).toHaveTextContent("2 of 3");
+    expect(within(first).getByRole("button", { name: /Three weeks in/ })).toHaveTextContent("12 of 21 days");
+    const closest = screen.getByRole("region", { name: "Three weeks in" });
+    expect(closest).toHaveTextContent("Closest to you now");
+    expect(within(closest).getByRole("progressbar", { name: "Progress to Three weeks in" })).toHaveAttribute("aria-valuetext", "12 of 21 days");
+    // Days are kept with the problem of the day, a problem or a lesson: the first of their screens that is on.
+    expect(within(closest).getByRole("link")).toHaveAttribute("href", expect.stringMatching(/^\/practice\/demo\/(potd|practice|courses)$/));
+    expect(within(screen.getByRole("region", { name: "Problem solving" })).getByRole("button", { name: /First pass/ })).toHaveTextContent("Not earned yet");
+    await userEvent.click(screen.getByRole("button", { name: /Warm start.*Earned 1 Oct.*New/ }));
     const dialog = await screen.findByRole("dialog", { name: "Warm start" });
     expect(within(dialog).getByText("Three days in a row")).toBeInTheDocument();
     expect(await serious(container)).toEqual([]);

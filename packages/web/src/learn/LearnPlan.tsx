@@ -1,7 +1,7 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, BedDouble, BookOpen, CalendarRange, Check, ChevronLeft, ChevronRight, CircleHelp, Clock, Feather, Gauge, GraduationCap, NotebookPen, RotateCcw, Settings2 } from "lucide-react";
-import { Empty, Seg } from "@parikshaa/brand/kit";
+import { Empty, Meter, Seg } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { ApiError } from "../api.ts";
 import { PREP_ROLES, progressOf, type Level, type Plan, type PlanInput, type PlanTask, type PrepRole } from "../practice/client.ts";
@@ -9,8 +9,10 @@ import { daysBetween, istDay, longDay, taskScreen } from "./Aaj.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, useCompanies, useHome, useLearnData, useLearnQuery, useMe, useOnline, usePlan, useSettings, useTargets, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Building2, CodeXml, Snowflake, Target } from "./icons.tsx";
+import { art, PageHead } from "./page-head.tsx";
+import { Board, Parts, Today } from "./prep-board.tsx";
 import { screenOn } from "./screen-on.ts";
-import { screenById, type Tri } from "./screens.ts";
+import { screenById, type Tone, type Tri } from "./screens.ts";
 import { fill } from "./text.ts";
 import type { TextLang } from "./text-lang.ts";
 import { ReadingChoice, TextLangSwitch } from "./TextLang.tsx";
@@ -130,20 +132,35 @@ export const P = {
   toToday: ["Start today's work"],
   toPlan: ["See the whole plan"],
   // Mera plan
-  myPlan: ["My plan"],
+  myPlan: ["My Prep"],
+  myPlanSub: ["Say what you are preparing for, and get the work for each day."],
   noPlanTitle: ["No plan yet"],
   noPlanBody: ["Six questions, a minute or two, and each day has its work."],
+  mine: ["My plan"],
   makePlan: ["Make your plan"],
-  built: ["{m} min on weekdays · {weekend} · deadline {date}"],
-  weekendSame: ["weekends the same"],
-  weekendMin: ["{m} min on weekends"],
-  offOn: ["off on {days}"],
+  weekendMin: ["{m} min"],
   settings: ["Plan settings"],
+  changePrep: ["Change prep"],
   lighter: ["Make today lighter"],
-  sSprint: ["Sprint"],
-  sDone: ["Tasks done"],
+  over: ["Sprint {n} of {of}"],
+  doneToday: ["Today is done"],
+  doneTodayTitle: ["Good. See you tomorrow."],
+  restTitle: ["Nothing is planned for today."],
+  about: ["about {m} min"],
+  toDate: ["days to your deadline"],
+  pastDate: ["days past your deadline"],
+  progress: ["Progress"],
+  ofTasks: ["of {n} tasks done"],
   sDays: ["Study days left"],
-  sFinish: ["Finish"],
+  sWeekday: ["On a weekday"],
+  sWeekend: ["Weekends"],
+  sOff: ["Days off"],
+  sFinish: ["Ends {date}"],
+  sDeadline: ["Deadline"],
+  lesson: ["Lesson"],
+  problem: ["Problem"],
+  revision: ["Revision"],
+  yours: ["Your task"],
   ahead: ["{n} days before the deadline"],
   onTime: ["On the deadline"],
   behind: ["{n} days after the deadline"],
@@ -444,9 +461,7 @@ function Questions() {
     return (
       <div className="lp-onb-done">
         <section className="lp-ready" aria-labelledby={`${qid}-ready`}>
-          <span className="ln-tick lp-ready-tick" aria-hidden="true">
-            <Check />
-          </span>
+          <img src={art("rocket")} alt="" width="150" height="150" />
           <h1 className="lp-ready-h" id={`${qid}-ready`}>
             {t(P.readyTitle)}
           </h1>
@@ -712,7 +727,10 @@ function Questions() {
       <aside className="lp-side" aria-labelledby={`${qid}-side`}>
         <div className="lp-paper">
           <h2 className="lp-paper-title" id={`${qid}-side`}>
-            {name === "" ? t(P.myPlan) : fill(t(P.planFor), { name })}
+            <span className="ln-tone">
+              <img src={art("prompt")} alt="" width="48" height="48" />
+            </span>
+            {name === "" ? t(P.mine) : fill(t(P.planFor), { name })}
           </h2>
           <dl className="lp-sum">
             {summary.map(([icon, key, value]) => (
@@ -737,7 +755,7 @@ function Frame({ children }: { readonly children: ReactNode }) {
   const { t } = useLearn();
   return (
     <div className="ln-stack">
-      <h1 className="ln-page-h1">{t(screenById("plan")?.title ?? P.myPlan)}</h1>
+      <PageHead title={t(screenById("plan")?.title ?? P.myPlan)} sub={t(P.myPlanSub)} picture="cal30" />
       {children}
     </div>
   );
@@ -802,6 +820,9 @@ const KIND_ICON: Record<PlanTask["kind"], ReactNode> = {
   custom: <NotebookPen aria-hidden="true" />,
 };
 
+const KIND_WORD: Record<PlanTask["kind"], Tri> = { learn: P.lesson, practice: P.problem, revise: P.revision, custom: P.yours };
+const KIND_TONE: Record<PlanTask["kind"], Tone> = { learn: "teal", practice: "blue", revise: "green", custom: "slate" };
+
 /** The seven days from `from`: each with its tasks, and whether it is a day off. */
 export function sevenDays(plan: Pick<Plan, "today" | "upcoming" | "completed" | "offDays">, from: string) {
   // A task done today is in both `completed` and `today`: once here.
@@ -834,8 +855,7 @@ function PlanPage({ plan, offline }: { readonly plan: Plan; readonly offline: bo
   });
   const targets = useTargets();
   const spare = daysBetween(plan.finishOn, plan.deadline);
-  const weekend = plan.weekendMinutes === null ? t(P.weekendSame) : fill(t(P.weekendMin), { m: plan.weekendMinutes });
-  const off = plan.offDays.length === 0 ? null : fill(t(P.offOn), { days: WEEK_ORDER.filter((d) => plan.offDays.includes(d)).map((d) => weekdayName(d)).join(", ") });
+  const { levelNames } = useSettings();
   const from = addDays(today, offset * 7);
   const days = sevenDays(plan, from);
   const first = plan.sprints[0];
@@ -845,23 +865,35 @@ function PlanPage({ plan, offline }: { readonly plan: Plan; readonly offline: bo
   const most = Math.max(plan.dailyMinutes, plan.weekendMinutes ?? 0, 1);
   const upcomingLast = plan.upcoming.at(-1)?.day ?? plan.finishOn;
   const lastDay = upcomingLast > plan.finishOn ? upcomingLast : plan.finishOn;
+  const wordOf = (task: PlanTask) => t(task.quiz === true ? P.quiz : KIND_WORD[task.kind]);
+  const levelOf = (task: PlanTask) => (task.difficulty === null ? null : <span className={`lc-level lc-level-${task.difficulty}`}>{levelNames[task.difficulty]}</span>);
+  const todays = sevenDays(plan, today)[0]!.tasks;
+  const doneToday = todays.filter((task) => task.done).length;
+  const next = todays.find((task) => !task.done && task.link !== null) ?? null;
+  const left = daysBetween(today, plan.deadline);
+  // The part these seven days are of; past the last one, the last.
+  const part = Math.max(0, plan.sprints.filter((s) => s.from <= from).length - 1);
+  const tickOf = (task: PlanTask) => (
+    <button
+      type="button"
+      className={task.done ? "lc-tick lc-ticked" : "lc-tick"}
+      aria-pressed={task.done}
+      aria-label={fill(t(P.markDone), { title: task.title })}
+      disabled={toggle.isPending || offline}
+      onClick={() => toggle.mutate(task)}
+    >
+      {task.done ? <Check aria-hidden="true" /> : null}
+    </button>
+  );
 
   return (
     <div className="ln-stack">
       {offline ? <Offline /> : null}
       <header className="lp-head">
-        <div className="ln-grow">
-          <p className="ln-eyebrow">{t(P.myPlan)}</p>
+        <div className="pb-name ln-grow">
           <h1 className="ln-page-h1">
-            {plan.track.title}, {t(P.readyBy).toLowerCase()} <mark className="lp-hl"><Dated day={plan.finishOn} /></mark>
+            {plan.track.title}, {t(P.readyBy).toLowerCase()} <Dated day={plan.finishOn} />
           </h1>
-          <p className="lp-sub">
-            {fill(t(P.built), { m: plan.dailyMinutes, weekend, date: "\u0000" })
-              .split("\u0000")
-              .flatMap((part, i) => (i === 0 ? [part] : [<Dated key={i} day={plan.deadline} />, part]))}
-            {off === null ? null : ` · ${off}`}
-            {plan.role === null ? null : ` · ${t(ROLE_WORD[plan.role])}`}
-          </p>
         </div>
         <div className="lp-actions">
           <button type="button" className="ln-btn" onClick={() => setDialog("settings")} aria-haspopup="dialog">
@@ -875,31 +907,129 @@ function PlanPage({ plan, offline }: { readonly plan: Plan; readonly offline: bo
         </div>
       </header>
 
-      <dl className="lp-stats">
-        <div>
-          <dt>{t(P.sSprint)}</dt>
-          <dd>
-            {plan.sprint} / {plan.sprints.length}
-          </dd>
+      <section className="lp-board" aria-labelledby={`${id}-week`}>
+        <div className="lp-over">
+          <p className="pb-when">
+            <b>{fill(t(P.over), { n: plan.sprints[part]?.sprint ?? plan.sprint, of: plan.sprints.length })}</b>
+          </p>
+          <div className="pb-line">
+            <h2 className="pb-topics" id={`${id}-week`}>
+              <span className="ln-sr">{t(P.days7)}: </span>
+              <Dated day={from} /> to <Dated day={addDays(from, 6)} />
+            </h2>
+            <Seg
+              label={t(P.view)}
+              value={view}
+              onChange={setView}
+              items={[
+                { id: "week", label: t(P.week) },
+                { id: "list", label: t(P.list) },
+              ]}
+            />
+            <Parts
+              count={plan.sprints.length}
+              shown={part}
+              past={plan.sprints.findIndex((s) => s.sprint === plan.sprint)}
+              says={fill(t(P.over), { n: plan.sprints[part]?.sprint ?? plan.sprint, of: plan.sprints.length })}
+              back={
+                <button type="button" className="ln-icon-btn" onClick={() => setOffset(offset - 1)} disabled={from <= (first?.from ?? today)} aria-label={t(P.prevWeek)} title={t(P.prevWeek)}>
+                  <ChevronLeft aria-hidden="true" />
+                </button>
+              }
+              on={
+                <button type="button" className="ln-icon-btn" onClick={() => setOffset(offset + 1)} disabled={addDays(from, 7) > lastDay} aria-label={t(P.nextWeek)} title={t(P.nextWeek)}>
+                  <ChevronRight aria-hidden="true" />
+                </button>
+              }
+            />
+          </div>
         </div>
-        <div>
-          <dt>{t(P.sDone)}</dt>
-          <dd>
-            {plan.done} / {plan.total}
-          </dd>
-        </div>
-        <div>
-          <dt>{t(P.sDays)}</dt>
-          <dd>{plan.studyDaysLeft}</dd>
-        </div>
-        <div>
-          <dt>{t(P.sFinish)}</dt>
-          <dd>
-            <Dated day={plan.finishOn} />
-            <span className={`lp-pace ${spare < 0 ? "lp-late" : "lp-fine"}`}>{spare === 0 ? t(P.onTime) : fill(t(spare > 0 ? P.ahead : P.behind), { n: Math.abs(spare) })}</span>
-          </dd>
-        </div>
-      </dl>
+
+        <Today
+          next={next === null ? null : { title: next.title, to: taskScreen(next), about: [levelOf(next) ?? wordOf(next), fill(t(P.about), { m: next.estMinutes })] }}
+          rest={
+            todays.length === 0
+              ? { over: t(P.rest), title: t(P.restTitle) }
+              : doneToday === todays.length
+                ? { over: t(P.doneToday), title: t(P.doneTodayTitle) }
+                : { over: t(P.today), title: todays.find((task) => !task.done)!.title }
+          }
+          done={doneToday}
+          total={todays.length}
+          left={left}
+          leftSays={t(left < 0 ? P.pastDate : P.toDate)}
+        />
+
+        {view === "week" ? (
+          <Board
+            label={t(P.days7)}
+            days={days.map(({ day, tasks, off: rest }) => ({
+              day,
+              name: weekdayName(weekdayOf(day)),
+              date: String(Number(day.slice(8))),
+              at: day === today ? "today" : day < today ? "past" : "next",
+              done: tasks.filter((task) => task.done).length,
+              total: tasks.length,
+              says: t(rest ? P.rest : P.nothing),
+              tasks: tasks.map((task) => ({
+                id: task.id,
+                title: task.title,
+                to: task.link === null ? null : taskScreen(task),
+                topic: wordOf(task),
+                tone: task.quiz === true ? "violet" : KIND_TONE[task.kind],
+                foot: levelOf(task) ?? `${task.estMinutes}m`,
+                done: task.done,
+                tick: tickOf(task),
+              })),
+            }))}
+            aside={<Standing plan={plan} spare={spare} change={() => setDialog("settings")} />}
+          />
+        ) : (
+          <ol className="ln-card lp-list">
+            {days.map(({ day, tasks, off: rest }) => (
+              <li key={day} aria-current={day === today ? "date" : undefined}>
+                <div className="lp-day-h">
+                  <b className="ln-dated">{dayMonth(day)}</b>
+                  <span className="ln-faint ln-dated">{weekdayName(weekdayOf(day))}</span>
+                  {day === today ? <span className="ln-badge ln-tone-tick">{t(P.today)}</span> : null}
+                </div>
+                {tasks.length === 0 ? (
+                  <p className="ln-faint">{t(rest ? P.rest : P.nothing)}</p>
+                ) : (
+                  <ul className="lp-tasks">
+                    {tasks.map((task) => (
+                      <li key={task.id} className={task.done ? "lp-done" : undefined}>
+                        {tickOf(task)}
+                        <span className="lp-kind" aria-hidden="true">
+                          {task.quiz === true ? <CircleHelp aria-hidden="true" /> : KIND_ICON[task.kind]}
+                        </span>
+                        {task.link === null ? (
+                          <span className="ln-grow">{task.title}</span>
+                        ) : (
+                          <ScreenLink to={taskScreen(task)} className="ln-grow lp-task-link">
+                            {task.title}
+                          </ScreenLink>
+                        )}
+                        <span className="ln-faint">
+                          {task.quiz === true ? `${t(P.quiz)}, ` : null}
+                          {task.estMinutes}m
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+        {toggle.isError ? <Failed error={toggle.error} onRetry={() => toggle.reset()} headingLevel={3} /> : null}
+        {plan.moved > 0 ? (
+          <p className="lp-moved">
+            <Snowflake aria-hidden="true" />
+            <span>{fill(t(P.moved), { n: plan.moved })}</span>
+          </p>
+        ) : null}
+      </section>
 
       <section className="ln-card" aria-labelledby={`${id}-sprints`}>
         <div className="ln-card-h">
@@ -928,86 +1058,6 @@ function PlanPage({ plan, offline }: { readonly plan: Plan; readonly offline: bo
             </span>
           )}
         </div>
-      </section>
-
-      <section className="ln-card" aria-labelledby={`${id}-week`}>
-        <div className="ln-card-h lp-week-h">
-          <button type="button" className="ln-icon-btn ln-sm" onClick={() => setOffset(offset - 1)} disabled={from <= (first?.from ?? today)} aria-label={t(P.prevWeek)} title={t(P.prevWeek)}>
-            <ChevronLeft aria-hidden="true" />
-          </button>
-          <h2 className="ln-h3" id={`${id}-week`}>
-            <span className="ln-sr">{t(P.days7)}: </span>
-            <Dated day={from} /> – <Dated day={addDays(from, 6)} />
-          </h2>
-          <button type="button" className="ln-icon-btn ln-sm" onClick={() => setOffset(offset + 1)} disabled={addDays(from, 7) > lastDay} aria-label={t(P.nextWeek)} title={t(P.nextWeek)}>
-            <ChevronRight aria-hidden="true" />
-          </button>
-          <span className="ln-grow" />
-          <Seg
-            label={t(P.view)}
-            value={view}
-            onChange={setView}
-            items={[
-              { id: "week", label: t(P.week) },
-              { id: "list", label: t(P.list) },
-            ]}
-          />
-        </div>
-        <ol className={`lp-week lp-${view}`}>
-          {days.map(({ day, tasks, off: rest }) => (
-            <li key={day} className={`lp-day${day === today ? " lp-is-today" : ""}${rest ? " lp-rest" : ""}`}>
-              <div className="lp-day-h">
-                <span className="ln-faint ln-dated">{weekdayName(weekdayOf(day))}</span>
-                <b className="ln-dated">{dayMonth(day)}</b>
-                {day === today ? <span className="ln-badge ln-tone-tick">{t(P.today)}</span> : null}
-              </div>
-              {rest ? (
-                <p className="lp-day-rest">
-                  <BedDouble aria-hidden="true" />
-                  {t(P.rest)}
-                </p>
-              ) : tasks.length === 0 ? (
-                <p className="ln-faint">{t(P.nothing)}</p>
-              ) : (
-                <ul className="lp-tasks">
-                  {tasks.map((task) => (
-                    <li key={task.id} className={task.done ? "lp-done" : undefined}>
-                      <button
-                        type="button"
-                        className="lp-tick"
-                        aria-pressed={task.done}
-                        aria-label={fill(t(P.markDone), { title: task.title })}
-                        disabled={toggle.isPending || offline}
-                        onClick={() => toggle.mutate(task)}
-                      >
-                        {task.done ? <Check aria-hidden="true" /> : null}
-                      </button>
-                      <span className="lp-kind" aria-hidden="true">
-                        {task.quiz === true ? <CircleHelp aria-hidden="true" /> : KIND_ICON[task.kind]}
-                      </span>
-                      {task.link === null ? <span className="ln-grow">{task.title}</span> : (
-                        <ScreenLink to={taskScreen(task)} className="ln-grow lp-task-link">
-                          {task.title}
-                        </ScreenLink>
-                      )}
-                      <span className="ln-faint">
-                        {task.quiz === true ? `${t(P.quiz)}, ` : null}
-                        {task.estMinutes}m
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ol>
-        {toggle.isError ? <Failed error={toggle.error} onRetry={() => toggle.reset()} headingLevel={3} /> : null}
-        {plan.moved > 0 ? (
-          <div className="ln-card-f">
-            <Snowflake aria-hidden="true" />
-            <span className="ln-grow">{fill(t(P.moved), { n: plan.moved })}</span>
-          </div>
-        ) : null}
       </section>
 
       <div className="lp-cards">
@@ -1111,6 +1161,47 @@ function PlanPage({ plan, offline }: { readonly plan: Plan; readonly offline: bo
         </Dialog>
       ) : null}
     </div>
+  );
+}
+
+/** Beside the week: how much is done, the plan's hours, and when it ends. */
+function Standing({ plan, spare, change }: { readonly plan: Plan; readonly spare: number; readonly change: () => void }) {
+  const { t } = useLearn();
+  const id = useId();
+  const off = WEEK_ORDER.filter((d) => plan.offDays.includes(d)).map((d) => weekdayName(d));
+  const facts: readonly (readonly [Tri, ReactNode])[] = [
+    [P.sDays, plan.studyDaysLeft],
+    [P.sWeekday, fill(t(P.weekendMin), { m: plan.dailyMinutes })],
+    [P.sWeekend, plan.weekendMinutes === null ? t(P.same) : fill(t(P.weekendMin), { m: plan.weekendMinutes })],
+    ...(off.length === 0 ? [] : [[P.sOff, off.join(", ")] as const]),
+    ...(plan.role === null ? [] : [[P.sRole, t(ROLE_WORD[plan.role])] as const]),
+    [P.sDeadline, <Dated key="d" day={plan.deadline} />],
+  ];
+  return (
+    <section className="pb-side" aria-labelledby={id}>
+      <h2 id={id}>{t(P.progress)}</h2>
+      <p className="pb-big">
+        <b>{plan.done}</b> {fill(t(P.ofTasks), { n: plan.total })}
+      </p>
+      <Meter label={t(P.progress)} value={plan.total === 0 ? 0 : Math.round((plan.done / plan.total) * 100)} valueText={`${plan.done} / ${plan.total}`} />
+      <dl>
+        {facts.map(([says, value]) => (
+          <div key={says[0]}>
+            <dt>{t(says)}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="pb-ends">
+        <p className="ln-dated">{fill(t(P.sFinish), { date: dayMonth(plan.finishOn) })}</p>
+        <p className={spare < 0 ? "pb-late" : "pb-ok"}>{spare === 0 ? t(P.onTime) : fill(t(spare > 0 ? P.ahead : P.behind), { n: Math.abs(spare) })}</p>
+      </div>
+      <div className="pb-acts">
+        <button type="button" className="ln-btn" onClick={change} aria-haspopup="dialog">
+          {t(P.changePrep)}
+        </button>
+      </div>
+    </section>
   );
 }
 

@@ -45,9 +45,6 @@ export function useContest(): ContestScope {
   return scope;
 }
 
-/** Whether a contest scope is already around (ContestList inside Learn's shell brings its own otherwise). */
-export const useHasContest = (): boolean => useContext(Scope) !== null;
-
 /** Learn's key, so the theme chosen in Learn is the contest's too. */
 const THEME_KEY = "parikshaa.learn.theme";
 
