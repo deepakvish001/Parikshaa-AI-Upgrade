@@ -48,7 +48,7 @@ for (const theme of ["dark", "light"] as const) {
       await page.goto(`/practice/${SITE}/plan/sprints/1`);
       await expect(page.getByRole("link", { name: "Take the quiz of Sprint 1" })).toBeVisible();
       await page.addStyleTag({ content: ".lc-dayrow .ln-faint, .lc-wrap-done .lc-facts > div:first-child { display: inline-block; width: 5.5rem; overflow: hidden; white-space: nowrap; }" });
-      await expectWhole(page, shot("sprint-closed"), { mask: [page.locator(".lc-sub"), page.locator(".lc-sprint-main .lc-task-meta"), page.locator(".lc-dayrow .ln-faint"), page.locator(".lc-wrap-done .lc-facts > div:first-child")] });
+      await expectWhole(page, shot("sprint-closed"), { mask: [page.locator(".ln-dated"), page.locator(".lc-sub"), page.locator(".lc-sprint-main .lc-task-meta"), page.locator(".lc-dayrow .ln-faint"), page.locator(".lc-wrap-done .lc-facts > div:first-child")] });
       await page.goto(`/practice/${SITE}/plan/quiz/1`);
       await page.getByRole("radio", { name: "Binary search" }).check();
       await expectWhole(page, shot("quiz"));

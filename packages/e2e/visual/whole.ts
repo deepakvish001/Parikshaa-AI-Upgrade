@@ -16,6 +16,52 @@ const STYLE = `
   .ln-tabs { visibility: hidden !important; }
 `;
 
+/**
+ * One day for every shot: each date in the marked places (`.ln-dated`, what a test masks, the footer's year) is written as
+ * 26 December 2026, 10:30 am, in the form it has. A mask is as wide as the words under it, so without this each day, and
+ * each night at twelve in India, drew another picture. Returns what puts the page's own words back.
+ */
+async function oneDay(page: Page, masked: readonly Locator[]): Promise<() => Promise<void>> {
+  const write = (roots: Element[]) => {
+    const held = ((window as unknown as { shotWords?: Map<Text, string> }).shotWords ??= new Map());
+    for (const root of roots) {
+      const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode() !== null) {
+        const node = walk.currentNode as Text;
+        if (held.has(node)) continue;
+        const words = node.data
+          .replace(/\b(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b/g, "Saturday")
+          .replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/g, "Sat")
+          .replace(/\b(January|February|March|April|June|July|August|September|October|November|December)\b/g, "December")
+          .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\b/g, "Dec")
+          .replace(/\b20\d\d\b/g, "2026")
+          .replace(/\b\d{1,2}:\d\d(\s?)(am|pm)\b/gi, "10:30$1am")
+          .replace(/(?<![\d:.,])\d{1,2}(?![\d:.,]\d|\d)/g, "26");
+        if (words === node.data) continue;
+        held.set(node, node.data);
+        node.data = words;
+      }
+    }
+  };
+  await page.locator(".ln-dated").evaluateAll(write);
+  for (const place of masked) await place.evaluateAll(write);
+  await page.evaluate(() => {
+    const held = ((window as unknown as { shotWords?: Map<Text, string> }).shotWords ??= new Map());
+    for (const el of document.querySelectorAll("footer span")) {
+      const node = el.firstChild;
+      if (!(node instanceof Text) || !/^© 20\d\d /.test(node.data) || node.data.startsWith("© 2026 ")) continue;
+      held.set(node, node.data);
+      node.data = node.data.replace(/20\d\d/, "2026");
+    }
+  });
+  return () =>
+    page.evaluate(() => {
+      const from = window as unknown as { shotWords?: Map<Text, string> };
+      for (const [node, words] of from.shotWords ?? []) node.data = words;
+      delete from.shotWords;
+    });
+}
+
 export async function expectWhole(target: Page | Locator, name: string, options: { readonly mask?: Locator[] } = {}): Promise<void> {
   const page = "goto" in target ? target : target.page();
   const still = (on: boolean) =>
@@ -34,6 +80,7 @@ export async function expectWhole(target: Page | Locator, name: string, options:
   // From the top: a bar that stuck to a scrolled window was at times still drawn where it had stuck. The pointer goes too,
   // or it would stand on whatever comes under it.
   if ("goto" in target && (await page.evaluate(() => window.scrollY > 0 && (window.scrollTo({ top: 0, behavior: "instant" }), true)))) await page.mouse.move(0, 0);
+  const ownWords = await oneDay(page, options.mask ?? []);
   const sheet = await page.addStyleTag({ content: STYLE });
   await still(true);
   const lines = page.locator(CENTRED);
@@ -49,6 +96,7 @@ export async function expectWhole(target: Page | Locator, name: string, options:
     else await expect(target).toHaveScreenshot(name, options);
   } finally {
     await lines.evaluateAll((all) => (all as HTMLElement[]).forEach((el) => el.removeAttribute("style")));
+    await ownWords();
     await still(false);
     await sheet.evaluate((el) => (el as Element).remove());
   }
