@@ -302,7 +302,7 @@ describe("the top bar's streak", () => {
   it("is not shown signed out, nor with nowhere to open", async () => {
     api.routes["GET /practice/demo/learn-config"] = () => ({ body: withScreens([]) });
     renderLearn();
-    await screen.findAllByRole("button", { name: "Search" });
+    await screen.findAllByRole("button", { name: /^Search/ });
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.queryByRole("link", { name: /^Streak/ })).not.toBeInTheDocument();
     expect(TopStreak).toBeTypeOf("function");
@@ -312,7 +312,7 @@ describe("the top bar's streak", () => {
     localStorage.removeItem(SESSION);
     api.routes["GET /practice/demo/learn-config"] = () => ({ body: withScreens(["potd"]) });
     renderLearn();
-    await screen.findAllByRole("button", { name: "Search" });
+    await screen.findAllByRole("button", { name: /^Search/ });
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.queryByRole("link", { name: /^Streak/ })).not.toBeInTheDocument();
     expect(api.calls.some((c) => c.path === "/practice/demo/home")).toBe(false);
