@@ -26,6 +26,7 @@ import "./learn-aptitude.css";
  *   standing. A choice (`mcq`) or number (`numeric`) problem is aptitude
  *   here: its first tag is its section, its second its topic (the content
  *   kit and the starter packs tag them so; CS fundamentals as subject, topic).
+ *   A lesson's quiz questions stay in their lesson.
  * - The hub (`aptitude`): each section a card, each topic a row with how many
  *   the learner got right; how many right and wrong in all; the misses.
  * - A topic's set (`aptitude/<topic>`) and the misses (`aptitude/misses`,
@@ -180,7 +181,15 @@ export interface AptSection {
   readonly topics: readonly AptTopic[];
 }
 
-export const isChoiceProblem = (p: ProblemSummary): boolean => p.kind === "mcq" || p.kind === "numeric";
+/**
+ * The first tag of a lesson's quiz question: its course (content-publish.ts; docs/content/schema/lesson.schema.json).
+ * It asks about its lesson, and is asked there. The lang-* courses are left out: a "Read the code" question has the
+ * same first tag.
+ */
+const LESSON_COURSES: ReadonlySet<string> = new Set(["dsa", "sql", "cn", "os", "dbms", "lld", "ood", "hld"]);
+
+/** A choice or number question to practise here: never a lesson's quiz question. */
+export const isChoiceProblem = (p: ProblemSummary): boolean => (p.kind === "mcq" || p.kind === "numeric") && !LESSON_COURSES.has(p.tags[0] ?? "");
 
 export { tagWords };
 
