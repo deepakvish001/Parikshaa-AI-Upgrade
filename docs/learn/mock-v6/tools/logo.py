@@ -1,4 +1,5 @@
-# Logo ke saaf vector path: </> jiska slash tick (Accepted) hai, aur naam usi ke andar.
+# Logo ke saaf vector path: P jo terminal ka prompt hai (upar >, neeche cursor _), aur naam jiska P wahi hai.
+# Saath me </> + tick bhi: hero ki screen aur 3D set isi se bante hain.
 # pip install fonttools brotli skia-pathops; pehle word-path.py; phir: python3 tools/logo.py <art.html ka folder>  -> code.json
 import json,sys,pathops
 from fontTools.svgLib.path import parse_path
@@ -32,5 +33,10 @@ for c in caps:name=pathops.op(name,P(c['d']),pathops.PathOp.UNION)
 # naam ke dono taraf wahi nishaan: < Parikshaa tick >
 k=9.4;y=-372-50*k
 nl=P(D(L),(k,0,0,k,-36*k-190,y));nt=P(D(T),(k,0,0,k,nw+90-32*k,y));nr=P(D(R),(k,0,0,k,nw+610-86*k,y))
-json.dump(dict(L=D(L),R=D(R),T=D(T),N=D(name),NL=D(nl),NT=D(nt),NR=D(nr),nw=nw,x0=-36*k-190+0*k,x1=nw+610+42*k),open(S+'/code.json','w'))
+# --- P prompt: 100 ke khaane me. A = P, B = cursor. Naam me wahi P, baaki akshar 130 aage.
+A='M10 2H61L95 38 61 74H38L71 38 55 21H31V98H10Z';B='M39 82H73V98H39Z';k2=745/96
+rest=pathops.Path()
+for c in caps[1:]:rest=pathops.op(rest,P(c['d'],(1,0,0,1,130,0)),pathops.PathOp.UNION)
+m2=(k2,0,0,k2,66-10*k2,-98*k2);PA,PB=P(A,m2),P(B,m2)
+json.dump(dict(PM=A,PC=B,PNA=D(PA),PNB=D(PB),PN=D(rest),L=D(L),R=D(R),T=D(T),N=D(name),NL=D(nl),NT=D(nt),NR=D(nr),nw=nw,x0=-36*k-190+0*k,x1=nw+610+42*k),open(S+'/code.json','w'))
 print(D(L),D(R),D(T),sep='\n')
