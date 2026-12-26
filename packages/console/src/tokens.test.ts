@@ -161,7 +161,7 @@ describe("design tokens", () => {
     it(`meet WCAG AA on every section's tile in Learn's look, ${name}`, () => {
       const shades = new Map([...block(".ln-tone {", lookCss), ...(name === "dark" ? block('[data-theme="dark"] .ln-tone {', lookCss) : [])]);
       const tones = [...lookLight.keys()].filter((k) => k.startsWith("--tone-"));
-      expect(tones.length).toBe(9);
+      expect(tones.length).toBe(10);
       const failing = tones.flatMap((tone) => {
         const shade = (k: string) => mixed(shades.get(k)!, colour(theme, tone, theme));
         return [
@@ -180,7 +180,7 @@ describe("design tokens", () => {
   });
 
   it("re-value in dark every colour Learn's look sets outright", () => {
-    const literal = [...lookLight].filter(([name, value]) => /^#/.test(value) && !/^--(tone|(on-)?night)/.test(name)); // the same in both themes on purpose
+    const literal = [...lookLight].filter(([name, value]) => /^#/.test(value) && !/^--(tone|mask|(on-)?night)/.test(name)); // the same in both themes on purpose
     expect(literal.filter(([name]) => !lookDark.has(name)).map(([name]) => name)).toEqual([]);
   });
 
