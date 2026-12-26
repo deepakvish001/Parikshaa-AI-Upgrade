@@ -15,6 +15,7 @@
 #   huge     - every line is 1 giant word of per letters in mixed case, then 1 short word: the answer word is huge
 import random
 import sys
+from itertools import accumulate
 
 args = sys.stdin.readline().split()
 seed, m = int(args[0]), int(args[1])
@@ -55,7 +56,7 @@ def sep():
 
 
 words = [rword(1, 7) for _ in range(max(1, vocab))]
-weights = [1.0 / (i + 1) for i in range(len(words))]
+upto = list(accumulate(1.0 / (i + 1) for i in range(len(words))))  # word i is said 1 / (i + 1) as often as the first
 
 if mode == "tie":
     k = max(2, min(len(words), 4))
@@ -69,7 +70,7 @@ def pick(i):
         return rword(5, 6)
     if mode == "long":
         return rword(2000, 4000) if rng.random() < 0.3 else rng.choice(words)
-    return rng.choices(words, weights)[0]
+    return rng.choices(words, cum_weights=upto)[0]
 
 
 out_lines = []

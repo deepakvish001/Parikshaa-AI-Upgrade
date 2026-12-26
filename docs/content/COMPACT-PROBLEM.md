@@ -94,6 +94,8 @@ almost right, then aim tests at each.
 - `random_small` runs against the brute: small values and small `n` so that ties, repeats, zeros and impossible cases happen
   often; give `gen` a `kind` argument (all equal, sorted, reversed, two values, path, star, dense, answer at the edge, answer
   impossible) and use every kind.
+- The generator writes each test in **under 1 second** on your machine: the server gives it 10, but runs four items at once
+  beside its learners. A loop that draws until it has enough different names needs a bound the alphabet can meet.
 - `anti` names its victim in the generator's `kind`: the natural greedy, a wrong tie rule, 32-bit overflow, a missing case
   of the proof, a quadratic walk, a hash with a fixed modulus, a recursion as deep as `n`, a worst case for a lazy pruning.
   At least one is at the largest size with the largest values.
