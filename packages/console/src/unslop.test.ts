@@ -65,7 +65,6 @@ const GLOW_ALLOWED = new Map<string, string>([
   ["brand/src/kit.css|.kit-first", "mock v43.css:596, the first-visit card"],
   ["brand/src/kit.css|.kit-first.kit-float", "mock v43.css:607, the same card floating"],
   ["web/src/learn/learn.css|.ln-top", "mock shell.css:272, Learn top bar blur: owner's decision (§6)"],
-  ["web/src/learn/learn-course.css|.lc-m-dots::before", "a course cover's dot motif: a printed object (§3)"],
 ]);
 
 /** Files frozen until the first test contest passes (TUF-PARITY-PLAN §4 CR). */
