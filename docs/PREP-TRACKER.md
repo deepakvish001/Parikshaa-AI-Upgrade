@@ -1285,6 +1285,7 @@ Naya sabse upar.
 
 | Tareekh | PR | Kya bana |
 |---|---|---|
+| 26 Dec 2026 | [#187](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/187) | **6 test-generator tez kiye** jo server par 10 s se zyada le sakte the (S4 1, S5 1, S6 2, S7 1, S8 1); 4 ke tests bilkul wahi, S6 ke 2 ke 5 bade tests thode chhote; guide me niyam: har test 1 s se kam me bane |
 | 25 Dec 2026 | [#184](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/184) | **Import aur deploy ka SSH dobara koshish karta hai**: server ek baar jawab na de to run marta nahi (har koshish 30 s, 10 baar). Run 51844324563 isi se teen minute me mara tha |
 | 25 Dec 2026 | [#182](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/182), [#183](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/183) | **Staging par kya live hai, bina SQL ke** (`scripts/staging-live.sh`); sale wale browser test me coins 500 se 700 (main ka CI fail: ek learner 5 round jeet kar bina coins ke reh gaya tha; product sahi tha) |
 | 25 Dec 2026 | [#181](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/181) | **Import ab SQL aur har track ka naam maanta hai** (row 163), test har content folder ke naam se |
