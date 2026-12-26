@@ -139,7 +139,7 @@ describe("the link from the mail", () => {
     expect(window.location.hash).toBe("");
     const box = await screen.findByLabelText(en(R.password));
     expect(box).toHaveAttribute("type", "password");
-    await userEvent.click(screen.getByLabelText(en(R.show)));
+    await userEvent.click(screen.getByRole("button", { name: en(W.peek) }));
     expect(box).toHaveAttribute("type", "text");
     expect(await violations(container)).toEqual([]);
     await userEvent.type(box, "a brand new password");

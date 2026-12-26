@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
-import { refusal, W } from "./LearnAccount.tsx";
+import { refusal, strength, W } from "./LearnAccount.tsx";
 import { ApiError } from "../api.ts";
 import { D } from "./text.ts";
 
@@ -51,6 +51,33 @@ afterEach(() => {
 });
 
 const at = (path: string) => window.history.replaceState(null, "", `/practice/${SITE}${path}`);
+
+describe("the form's helpers", () => {
+  it("says how far a new password has come, by its length first", () => {
+    expect(strength("")).toEqual([0, W.passwordHint, 0]);
+    expect(strength("short")).toEqual([1, W.passwordShort, 7]);
+    expect(strength("elevenchars")).toEqual([2, W.passwordOneShort, 1]);
+    expect(strength("twelvecharss")).toEqual([3, W.passwordGood, 0]);
+    expect(strength("practice every single day")).toEqual([4, W.passwordStrong, 0]);
+  });
+
+  it("shows the password only when asked, and fills the admit card as the learner types", async () => {
+    at("/signup");
+    const { container } = renderLearn();
+    const box = await screen.findByLabelText(en(W.password));
+    expect(box).toHaveAccessibleDescription(en(W.passwordHint));
+    await userEvent.type(box, "elevenchars");
+    expect(box).toHaveAccessibleDescription(en(W.passwordOneShort));
+    const eye = screen.getByRole("button", { name: en(W.peek) });
+    await userEvent.click(eye);
+    expect(eye).toHaveAttribute("aria-pressed", "true");
+    expect(box).toHaveAttribute("type", "text");
+    await userEvent.type(screen.getByLabelText(en(W.name)), "Asha Verma");
+    const card = container.querySelector('[aria-hidden="true"] dl')!;
+    expect(card).toHaveTextContent("CandidateAsha VermaEmailYour email");
+    expect(await violations(container)).toEqual([]);
+  });
+});
 
 describe("signing in", () => {
   it("signs in with email and password on the practice site's route, keeps its session, and goes back where it set out from", async () => {

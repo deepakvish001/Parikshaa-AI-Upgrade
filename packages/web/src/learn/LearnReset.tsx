@@ -1,11 +1,11 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { MailCheck } from "lucide-react";
 import { ApiError } from "../api.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { isNotFound, Loading, useLearnData, useSignInOptions } from "./data.tsx";
 import { ArrowRight } from "./icons.tsx";
-import { W as A } from "./LearnAccount.tsx";
+import { AuthPage, PasswordField, W as A } from "./LearnAccount.tsx";
 import { dropResetToken, FORGOT, resetOffer, resetToken, takeResetToken } from "./reset-link.ts";
 import type { Tri } from "./screens.ts";
 import { fill } from "./text.ts";
@@ -18,11 +18,14 @@ import "./learn-account.css";
  */
 
 export const R = {
+  /** The blue panel's words. */
+  tag: ["It happens."],
+  tagSub: ["Your plan and your streak stay as they are."],
   /** The browser tab's names. */
   askTab: ["Forgot password"],
   newTab: ["New password"],
   askTitle: ["Forgot your password?"],
-  askSub: ["Give the email you signed up with. We send a link there to set a new password."],
+  askSub: ["Write the email you signed up with. We send a link to choose a new one."],
   ask: ["Send the link"],
   sentTitle: ["Check your email."],
   sent: ["If an account here uses {email}, a link to set a new password is on its way. It works once, for an hour."],
@@ -38,7 +41,6 @@ export const R = {
   newTitle: ["Set a new password."],
   newSub: ["Saving it signs you in here, and out on every other device."],
   password: ["New password"],
-  show: ["Show the password"],
   save: ["Save the new password"],
   dead: ["This link was used already, or has run out."],
   noLinkTitle: ["Open the link in your email."],
@@ -75,13 +77,14 @@ function Heading({ text, moved = false }: { readonly text: string; readonly move
   );
 }
 
-const Page = ({ children }: { readonly children: ReactNode }) => (
-  <div className="la-auth la-one">
-    <div className="la-form">
-      <div className="la-in">{children}</div>
-    </div>
-  </div>
-);
+function Page({ children }: { readonly children: ReactNode }) {
+  const { t } = useLearn();
+  return (
+    <AuthPage picture="lock" tag={t(R.tag)} line={t(R.tagSub)}>
+      {children}
+    </AuthPage>
+  );
+}
 
 export function ForgotPage() {
   const { t, setTitle } = useLearn();
@@ -100,7 +103,13 @@ export function ForgotPage() {
       <ScreenLink to="signin">{t(R.back)}</ScreenLink>
     </p>
   );
-  if (options.isPending) return <Loading />;
+  if (options.isPending) {
+    return (
+      <Page>
+        <Loading />
+      </Page>
+    );
+  }
   if (isNotFound(options.error)) {
     return (
       <Page>
@@ -152,7 +161,7 @@ export function ForgotPage() {
       <form className="la-fields" onSubmit={submit} aria-label={t(R.askTitle)}>
         <label className="ln-field">
           <span>{t(A.email)}</span>
-          <input className="ln-input" type="email" autoComplete="email" required maxLength={200} value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input className="ln-input" type="email" autoComplete="email" placeholder={t(A.emailLike)} required maxLength={200} value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         {send.isError ? (
           <p className="la-error" role="alert">
@@ -186,10 +195,8 @@ export function Help({ email, words }: { readonly email: string; readonly words:
 export function ResetPage() {
   const { t, site, setTitle } = useLearn();
   const { client, signIn } = useLearnData();
-  const id = useId();
   const [token, setToken] = useState(resetToken);
   const [password, setPassword] = useState("");
-  const [shown, setShown] = useState(false);
   useEffect(() => setTitle?.(t(R.newTab)), [setTitle, t]);
   const send = useMutation({
     mutationFn: () => client.request<{ readonly token: string }>("/password-reset/confirm", { method: "POST", body: JSON.stringify({ token, password }) }),
@@ -266,29 +273,7 @@ export function ResetPage() {
           if (!send.isPending) send.mutate();
         }}
       >
-        <label className="ln-field">
-          <span>{t(R.password)}</span>
-          <input
-            className="ln-input"
-            type={shown ? "text" : "password"}
-            autoComplete="new-password"
-            autoCapitalize="none"
-            spellCheck={false}
-            required
-            minLength={12}
-            maxLength={200}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            aria-describedby={`${id}-hint`}
-          />
-        </label>
-        <span className="ln-faint la-hint" id={`${id}-hint`}>
-          {t(A.passwordHint)}
-        </span>
-        <label className="la-show">
-          <input type="checkbox" checked={shown} onChange={(e) => setShown(e.target.checked)} />
-          {t(R.show)}
-        </label>
+        <PasswordField label={R.password} value={password} onChange={setPassword} fresh />
         {send.isError ? (
           <p className="la-error" role="alert">
             {t(weak ? R.weak : send.error instanceof ApiError && send.error.status === 429 ? A.tooMany : isNotFound(send.error) ? A.siteMissing : A.failed)}
