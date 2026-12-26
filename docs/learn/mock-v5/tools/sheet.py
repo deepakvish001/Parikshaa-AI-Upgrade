@@ -18,12 +18,12 @@ for d, name in NAMES.items():
         g.text((x, y), t, font=font(28), fill=INK); c.paste(shot(d, p, 1440, 900, W), (x, y + 46)); g.rectangle((x, y + 46, x + W, y + 46 + H), outline=(190, 190, 190))
     c.save(f"screens/{d}-computer.jpg", quality=88)
 W, H = 520, 520 * 844 // 390
-P = [("landing", "Home"), ("login", "Login"), ("today", "Dashboard"), ("problem-wrong", "Problem")]
+PHONE = "landing login today problem-wrong".split()
 c = Image.new("RGB", (4 * W + 5 * PAD, 3 * (H + 130) + PAD), BG); g = ImageDraw.Draw(c)
 for r, (d, name) in enumerate(NAMES.items()):
     y = PAD // 2 + r * (H + 130)
     g.text((PAD, y + 12), f"{name}, phone", font=font(40), fill=INK)
-    for i, (p, t) in enumerate(P): c.paste(shot(d, p, 390, 844, W), (PAD + i * (W + PAD), y + 84))
+    for i, p in enumerate(PHONE): c.paste(shot(d, p, 390, 844, W), (PAD + i * (W + PAD), y + 84))
 c.save("screens/phone.jpg", quality=88)
 W, H = 1000, 625
 c = Image.new("RGB", (3 * W + 4 * PAD, 130 + H + PAD), BG); g = ImageDraw.Draw(c)
