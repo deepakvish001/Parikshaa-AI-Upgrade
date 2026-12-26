@@ -1,11 +1,22 @@
-# Design v6: do roop, owner ek chunega (26 Dec 2026)
+# Design v6: FINAL MIX `final.html` (26 Dec 2026)
 
 Status: **chalta namoona taiyaar, owner ki haan ka intezaar.** Sirf mock; product (`packages/`) me kuch nahi badla. Owner ne reference ke
 13 screenshot diye (TensorTonic) aur kaha: waisa hi saaf, premium roop, usse behtar; sirf frontend. Ye v5 ke teen idea (PR #185) ki jagah hai.
 
 Chalana: `cd docs/learn/mock-v6 && npx serve -l 8123` (problems.json fetch hota hai, isliye `file://` se nahi). Screens: [screens/](screens/).
 
-## Do roop, ek hi code
+## Final mix (owner, 26 Dec 2026, teesri maang)
+Owner: "neele ka rang, hare ka design, dono ka mix, dark me kaala background, aur unique logo." **Ab yahi canonical hai: `final.html`** (`style.css` → `blue.css` → `mix.css`; `sig.js`). Hara aur neela sirf itihaas ke liye.
+
+- **Dhaancha:** side bar, patli top bar, gol button, chat aur hafte ka board (hara). **Rang aur font:** royal blue, sunehra ishara, Plus Jakarta Sans (neela). **Dark (default):** page `#000`, card `#0c0e13`. Light bhi.
+- **Logo:** ek line jo baayein "प" ka hook aur daayein "P" ka pet banati hai; danda neeche sahi ka nishaan; shuru me sunehra bindu. Rang: hook/pet neela gradient, danda ink (dark me safed), bindu `#FFC83D`. SVG `app.js` ka `M3`, favicon `logo-mix.svg`, kahani `#brand` par. Purana logo A "Pass" tab tak product me rahega jab tak owner haan na kahe.
+- **Har page ki khaas cheez** (`sig.js`): My Prep likhte hi samajhta hai · board par metro line, har din ek station · Focus me ghadi ka ghera · Problems par 14 stage ki patti · Study Plans par "Which way should I go?" · chapter aur sheet me har sawaal ek dabba · mocks me minute ki patti · Contests me teen hafte ki line · Articles me chalta hua lekh · POTD calendar ka panna · Roadmap pahaad · Leaderboard manch · Revision bhoolne ki line · Projects naksha · Help baat-cheet · lesson par padhne ki patti.
+- Problem + compiler + Sahayak aur Code editor: aaj ke product jaise (niyam 2 neeche).
+- Jaanch: `tools/test.mjs` 56/56; 360 se 1440 tak error aur side scroll nahi.
+
+**Logo ki kanooni baat:** drawing yahin bani, kisi se li nahi. Par "kabhi issue nahi aayega" koi design apne aap nahi de sakta; launch se pehle IP India me milte-julte logo (Vienna code) ki khoj aur trademark filing owner ko karani hai.
+
+## Pehle ke do roop, ek hi code
 | | Hara (`index.html`) | Neela (`blue.html`) |
 |---|---|---|
 | Reference | TensorTonic | Solv (owner, 26 Dec 2026, doosri maang) |
