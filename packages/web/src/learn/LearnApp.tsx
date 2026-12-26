@@ -553,6 +553,15 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
 /** The classes that give a screen's tile its colour (learn-look.css). */
 const toneOf = (screen: LearnScreen) => `ln-tone ln-t-${screen.tone ?? "blue"}`;
 
+/** A screen's icon, for its tile: the mock's filled ones, one file for all of them (scripts/learn-screen-icons.mjs). */
+function ScreenIcon({ id }: { readonly id: string }) {
+  return (
+    <svg className="ln-tile" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+      <use href={`/art/screens.svg#${id}`} />
+    </svg>
+  );
+}
+
 const FOLD_KEY = "parikshaa.learn.folded";
 
 /** The side bar's groups this device keeps folded away (`folds`, screens.ts), and the switch of one. */
@@ -634,7 +643,7 @@ function SideNav({
           {screens.map((screen) => (
             <li key={screen.id}>
               <ScreenLink to={screen.id} className={`ln-side-item ${toneOf(screen)}`} current={route === screen.id} {...(mini ? { title: t(screen.title) } : {})}>
-                <screen.icon aria-hidden="true" />
+                <ScreenIcon id={screen.id} />
                 {name(t(screen.title))}
                 {screen.soon === true ? (
                   <>
@@ -1214,7 +1223,7 @@ function MoreSheet({ route, nav, toggleAi, onClose }: { readonly route: string |
               {screens.map((screen) => (
                 <li key={screen.id}>
                   <ScreenLink to={screen.id} className={`ln-sheet-item ${toneOf(screen)}`} current={route === screen.id} onFollow={onClose}>
-                    <screen.icon aria-hidden="true" />
+                    <ScreenIcon id={screen.id} />
                     <span>{t(screen.title)}</span>
                     {screen.soon === true ? <span className="ln-soon">{t(AI.soon)}</span> : null}
                     <NewCount n={news(screen.id)} />
