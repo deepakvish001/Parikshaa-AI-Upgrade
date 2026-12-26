@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -361,6 +361,49 @@ describe("deploy-api.yml: the machine is told its commit", () => {
     expect(told({ ROOT_SITE: "demo", ROBOTS: "noindex" })).toEqual([0, "sudo GIT_SHA='abc123' ROOT_SITE='demo' ROBOTS=noindex ./scripts/setup-server.sh </dev/null"]);
     expect(told({ ROOT_SITE: "learn" })).toEqual([0, "sudo GIT_SHA='abc123' ROOT_SITE='learn' ./scripts/setup-server.sh </dev/null"]);
     for (const ROOT_SITE of ["demo'; id; '", "-x", "Demo", "a b", "demo\nid"]) expect(told({ ROOT_SITE }), ROOT_SITE).toEqual([1, "::error::ROOT_SITE must be a practice site's name, such as demo."]);
+  });
+});
+
+describe("deploy-again.yml: a deploy whose runner could not reach the machine runs again on another", () => {
+  const wf = workflow("deploy-again.yml");
+  const again = job(wf, "again");
+  const step = again.steps[0]!;
+  /** The step with `gh` answering the newest deploy, the failed job and its log; what it printed, and whether it asked for the run again. */
+  const after = (log: string, newest = "77") => {
+    const dir = mkdtempSync(join(tmpdir(), "deploy-again-"));
+    try {
+      writeFileSync(join(dir, "log"), log);
+      writeFileSync(
+        join(dir, "gh"),
+        `#!/bin/sh\ncase "$*" in *deploy-api.yml/runs*) echo ${newest} ;; *attempts/2/jobs*) echo 5 ;; *jobs/5/logs*) cat "${dir}/log" ;; *"-X POST repos/o/r/actions/runs/77/rerun-failed-jobs"*) echo '{}'; touch "${dir}/again" ;; *) exit 9 ;; esac\n`,
+        { mode: 0o755 },
+      );
+      const r = spawnSync("bash", ["-c", step.run!], { encoding: "utf8", cwd: dir, env: { PATH: `${dir}:${process.env["PATH"] ?? ""}`, GH_TOKEN: "x", REPO: "o/r", RUN: "77", ATTEMPT: "2" } });
+      return { status: r.status, again: existsSync(join(dir, "again")), out: r.stdout.trim() };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  const TIMED_OUT = "2026-12-26T19:04:22Z ssh: connect to host 192.0.2.7 port 22: Connection timed out\n##[error]Process completed with exit code 255.\n";
+
+  it("follows main's own deploys only, three more tries at most, and may do nothing but run them again", () => {
+    expect(wf.on).toEqual({ workflow_run: { workflows: ["Deploy API (VM)"], types: ["completed"], branches: ["main"] } });
+    expect(workflow("deploy-api.yml")).toMatchObject({ name: "Deploy API (VM)" });
+    expect(again.if).toBe("github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.event == 'push' && github.event.workflow_run.run_attempt < 4");
+    expect(wf.permissions).toEqual({ actions: "write" });
+    expect(step.run).not.toContain("${{");
+  });
+
+  it("runs it again when SSH never connected, and only then", () => {
+    expect(after(TIMED_OUT)).toMatchObject({ status: 0, again: true });
+    expect(after("ERROR: the API did not come up\n##[error]Process completed with exit code 1.\n")).toMatchObject({ status: 0, again: false });
+    expect(after("ubuntu@192.0.2.7: Permission denied (publickey).\n")).toMatchObject({ status: 0, again: false });
+  });
+
+  it("leaves an older deploy alone once a newer one has begun", () => {
+    const got = after(TIMED_OUT, "78");
+    expect(got).toMatchObject({ status: 0, again: false });
+    expect(got.out).toContain("A newer deploy has begun (78)");
   });
 });
 

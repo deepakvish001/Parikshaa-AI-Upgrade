@@ -96,7 +96,7 @@ Jab tak ye set nahi, dono workflows kuch nahi karte aur "Not deployed: set …" 
 
 ## 2. Har roz
 
-- `main` par merge → `deploy-web.yml` Vercel staging, `deploy-api.yml` migrations → VM update → server check. PR par Vercel ka preview link (staging ki API se).
+- `main` par merge → `deploy-web.yml` Vercel staging, `deploy-api.yml` migrations → VM update → server check. Kabhi-kabhi GitHub ki machine VM tak pahunch hi nahi paati (SSH timed out): tab `deploy-again.yml` wahi deploy nayi machine par khud dobara chalata hai, teen baar tak. PR par Vercel ka preview link (staging ki API se).
 - Production: Actions → *Deploy API (VM)* → Run → `production`, phir *Deploy pages (Vercel)* → `production`. Pehle API, phir pages.
 - Purane photos (Storage se pehle ke) ek baar: VM par `docker compose … exec api npm run media-move -w @parikshaa/api`. Dobara chalane par jahan ruka tha wahin se.
 - Purane bade tests (database me rakhe hue) ek baar: `npm run tests-move -w @parikshaa/api`, pehle dry run, phir `-- --move`, phir `VACUUM FULL` (2a, "Tests storage me").
