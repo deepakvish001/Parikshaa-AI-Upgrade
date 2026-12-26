@@ -31,6 +31,8 @@ export async function expectWhole(target: Page | Locator, name: string, options:
     for (const img of late) img.loading = "eager";
     await Promise.all(late.map((img) => (img.complete ? undefined : new Promise((done) => (img.onload = img.onerror = done)))));
   });
+  // From the top: a bar that stuck to a scrolled window was at times still drawn where it had stuck.
+  if ("goto" in target) await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   const sheet = await page.addStyleTag({ content: STYLE });
   await still(true);
   const lines = page.locator(CENTRED);
