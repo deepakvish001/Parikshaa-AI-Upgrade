@@ -404,8 +404,8 @@ function Shape({ setup, picks, now, chosen, of }: { readonly setup: PlannerSetup
   return (
     <section className="ln-card pa-shape" aria-label="Your prep">
       <div className="pa-shape-h">
-        <span className="ln-tone pa-shape-mark" aria-hidden="true">
-          <MarkP />
+        <span className="ln-tone pa-shape-mark">
+          <img src={art("prompt")} alt="" width="60" height="60" />
         </span>
         <div>
           <h2>{goal?.name ?? "Your prep"}</h2>

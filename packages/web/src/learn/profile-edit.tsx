@@ -11,8 +11,8 @@ import { Bin, PlusMark, Wrong } from "./space-parts.tsx";
 /** The profile's dialogs (lane D): who you are, each part you write yourself, and opening the page to others. */
 
 const COVERS: readonly (readonly [ProfileCover, string])[] = [
-  ["paper", "Paper"],
-  ["ink", "Ink"],
+  ["paper", "Blue"],
+  ["ink", "Slate"],
   ["marigold", "Marigold"],
   ["leaf", "Leaf"],
   ["river", "River"],

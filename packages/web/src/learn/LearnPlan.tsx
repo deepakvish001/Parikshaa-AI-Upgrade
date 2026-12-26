@@ -2,7 +2,6 @@ import { useEffect, useId, useState, type FormEvent, type ReactNode } from "reac
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, BedDouble, BookOpen, CalendarRange, Check, ChevronLeft, ChevronRight, CircleHelp, Clock, Feather, Gauge, GraduationCap, NotebookPen, RotateCcw, Settings2 } from "lucide-react";
 import { Empty, Meter, Seg } from "@parikshaa/brand/kit";
-import { MarkP } from "@parikshaa/brand/react";
 import { Dialog } from "@parikshaa/brand/ui";
 import { ApiError } from "../api.ts";
 import { PREP_ROLES, progressOf, type Level, type Plan, type PlanInput, type PlanTask, type PrepRole } from "../practice/client.ts";
@@ -728,8 +727,8 @@ function Questions() {
       <aside className="lp-side" aria-labelledby={`${qid}-side`}>
         <div className="lp-paper">
           <h2 className="lp-paper-title" id={`${qid}-side`}>
-            <span className="ln-tone" aria-hidden="true">
-              <MarkP />
+            <span className="ln-tone">
+              <img src={art("prompt")} alt="" width="48" height="48" />
             </span>
             {name === "" ? t(P.mine) : fill(t(P.planFor), { name })}
           </h2>

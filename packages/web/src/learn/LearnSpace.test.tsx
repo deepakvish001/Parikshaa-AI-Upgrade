@@ -408,14 +408,14 @@ describe("the profile", () => {
   it("shows the badges Achievements gave, and no such section to others when there is none", async () => {
     at("/profile");
     const { unmount } = renderLearn();
-    const badges = await screen.findByRole("region", { name: "Badges" });
+    const badges = await screen.findByRole("region", { name: "Trophy shelf" });
     expect(within(badges).getAllByRole("listitem").map((li) => li.textContent)).toEqual(SPACE_PROFILE.badges.map((b) => b.title + b.line));
     unmount();
     api.routes[`GET ${S}/profiles/aarav`] = () => ({ body: { ...SPACE_OPEN, badges: [] } });
     at("/profile/aarav");
     renderLearn(undefined, { features: ["publicProfile"] });
     expect(await screen.findByRole("region", { name: "Skills" })).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Badges" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Trophy shelf" })).toBeNull();
   });
 
   it("shows the year with its contests in words, what was solved, and a way to fill each part; no share while the site keeps it off", async () => {
@@ -431,10 +431,14 @@ describe("the profile", () => {
     expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
     expect(screen.getByText(/Only you can see this page/)).toBeVisible();
     expect(screen.getByRole("button", { name: "Add a project" })).toBeVisible();
-    // Work and studies are in the wide column, under the projects.
-    const wide = screen.getByRole("region", { name: "Projects" }).parentElement;
-    for (const name of ["Work", "Studies"]) expect(screen.getByRole("region", { name }).parentElement).toBe(wide);
+    // What is written has its own card, work in the wide column under the badges; the rest is in one card.
+    const wide = screen.getByRole("region", { name: "Trophy shelf" }).parentElement;
+    expect(screen.getByRole("region", { name: "Work" }).parentElement).toBe(wide);
     expect(screen.getByRole("region", { name: "Skills" }).parentElement).not.toBe(wide);
+    expect(screen.queryByRole("region", { name: "Projects" })).toBeNull();
+    expect(within(screen.getByRole("region", { name: "Fill in the rest" })).getByRole("button", { name: "Add a project" })).toBeVisible();
+    // Four numbers of the site's own.
+    expect(within(screen.getByRole("list", { name: "In numbers" })).getAllByRole("listitem")[0]).toHaveTextContent("12 day streak Longest: 14");
     await userEvent.click(screen.getByRole("button", { name: "Show all 7" }));
     expect(screen.getByText("greedy")).toBeVisible();
     await clean(container);
@@ -509,7 +513,7 @@ describe("the profile", () => {
     expect(screen.getByText(/@aarav/)).toBeVisible();
     expect(document.head.querySelector('meta[name="robots"][content="noindex"]')).not.toBeNull();
     // An empty part, and the year they kept back, are not mentioned.
-    for (const name of ["Projects", "Consistency"]) expect(screen.queryByRole("heading", { name })).toBeNull();
+    for (const name of ["Projects", "The year", "Fill in the rest"]) expect(screen.queryByRole("heading", { name })).toBeNull();
     expect(within(container.querySelector(".lds-page")!).queryByRole("button", { name: /edit|add/i })).toBeNull();
     await clean(container);
     unmount();

@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
-import { refusal, strength, W } from "./LearnAccount.tsx";
+import { refusal, W } from "./LearnAccount.tsx";
+import { PW, strength } from "./password-field.tsx";
 import { ApiError } from "../api.ts";
 import { D } from "./text.ts";
 
@@ -54,21 +55,21 @@ const at = (path: string) => window.history.replaceState(null, "", `/practice/${
 
 describe("the form's helpers", () => {
   it("says how far a new password has come, by its length first", () => {
-    expect(strength("")).toEqual([0, W.passwordHint, 0]);
-    expect(strength("short")).toEqual([1, W.passwordShort, 7]);
-    expect(strength("elevenchars")).toEqual([2, W.passwordOneShort, 1]);
-    expect(strength("twelvecharss")).toEqual([3, W.passwordGood, 0]);
-    expect(strength("practice every single day")).toEqual([4, W.passwordStrong, 0]);
+    expect(strength("")).toEqual([0, PW.hint, 0]);
+    expect(strength("short")).toEqual([1, PW.short, 7]);
+    expect(strength("elevenchars")).toEqual([2, PW.oneShort, 1]);
+    expect(strength("twelvecharss")).toEqual([3, PW.good, 0]);
+    expect(strength("practice every single day")).toEqual([4, PW.strong, 0]);
   });
 
   it("shows the password only when asked, and fills the admit card as the learner types", async () => {
     at("/signup");
     const { container } = renderLearn();
     const box = await screen.findByLabelText(en(W.password));
-    expect(box).toHaveAccessibleDescription(en(W.passwordHint));
+    expect(box).toHaveAccessibleDescription(en(PW.hint));
     await userEvent.type(box, "elevenchars");
-    expect(box).toHaveAccessibleDescription(en(W.passwordOneShort));
-    const eye = screen.getByRole("button", { name: en(W.peek) });
+    expect(box).toHaveAccessibleDescription(en(PW.oneShort));
+    const eye = screen.getByRole("button", { name: en(PW.peek) });
     await userEvent.click(eye);
     expect(eye).toHaveAttribute("aria-pressed", "true");
     expect(box).toHaveAttribute("type", "text");
@@ -206,7 +207,7 @@ describe("signing up", () => {
     const { container } = renderLearn();
     await userEvent.click(await screen.findByRole("link", { name: en(W.makeOne) }));
     expect(await screen.findByRole("heading", { level: 1, name: en(W.upTitle) })).toBeInTheDocument();
-    expect(screen.getByLabelText(en(W.password))).toHaveAccessibleDescription(en(W.passwordHint));
+    expect(screen.getByLabelText(en(W.password))).toHaveAccessibleDescription(en(PW.hint));
     expect(await violations(container)).toEqual([]);
     await userEvent.type(screen.getByLabelText(en(W.name)), "Asha Verma");
     await userEvent.type(screen.getByLabelText(en(W.email)), "asha@example.com");
