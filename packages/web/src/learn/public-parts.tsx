@@ -8,8 +8,9 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 import { icon } from "./icons.tsx";
 import { screenOn } from "./screen-on.ts";
-import { screenById } from "./screens.ts";
-import { LegalLinks } from "./legal-links.tsx";
+import { screenById, type Tone } from "./screens.ts";
+import { PageHead } from "./page-head.tsx";
+import { Nothing } from "./page-parts.tsx";
 import "./learn-public.css";
 
 /**
@@ -68,22 +69,35 @@ export function useStart(): string {
   return addressOn(useSettings(), "practice") ? "practice" : "courses";
 }
 
-/** A section's heading and words. The page's first is its `h1`. */
-export function SectionHead({ section, first = false, id }: { readonly section: PublicSection; readonly first?: boolean; readonly id?: string }) {
+/** A page's section colour and drawing, for its top. */
+export interface Look {
+  readonly tone: Tone;
+  readonly picture: string;
+}
+
+/** The page's top: the words staff wrote, on its section's colour; `title` where they wrote none. */
+export function PublicHead({ title, section = null, look, children }: { readonly title: string; readonly section?: PublicSection | null; readonly look: Look; readonly children?: ReactNode }) {
+  const own = section === null ? "" : inWords(section.title);
+  const eyebrow = section === null ? "" : inWords(section.eyebrow);
+  const body = section === null ? "" : inWords(section.body);
+  return (
+    <PageHead title={own === "" ? title : own} content={own !== ""} {...(eyebrow === "" ? {} : { eyebrow })} {...look}>
+      {body === "" ? null : <Markdown source={body} className="lh-lead" />}
+      {children}
+    </PageHead>
+  );
+}
+
+/** A section's heading and words. */
+export function SectionHead({ section, id }: { readonly section: PublicSection; readonly id?: string }) {
   const body = inWords(section.body);
   const eyebrow = inWords(section.eyebrow);
   return (
     <div className="lh-head">
       {eyebrow === "" ? null : <p className="ln-eyebrow">{eyebrow}</p>}
-      {first ? (
-        <h1 className="ln-page-h1" id={id}>
-          {inWords(section.title)}
-        </h1>
-      ) : (
-        <h2 className="lh-h2" id={id}>
-          {inWords(section.title)}
-        </h2>
-      )}
+      <h2 className="lh-h2" id={id}>
+        {inWords(section.title)}
+      </h2>
       {body === "" ? null : <Markdown source={body} className="lh-lead" />}
     </div>
   );
@@ -146,7 +160,7 @@ export function CompareTable({ items }: { readonly items: readonly PublicItem[] 
           {named.map(([tag, list]) => pick(tag, tag, list.length))}
         </div>
       )}
-      <div className="lh-scroll" tabIndex={0} role="region" aria-label="Free and Plus compared">
+      <div className="pp-table lh-scroll" tabIndex={0} role="region" aria-label="Free and Plus compared">
         <table className="lh-table">
           <thead>
             <tr>
@@ -209,10 +223,10 @@ export function NothingYet({ title, body }: { readonly title: string; readonly b
   const config = useSettings();
   const [to, label] = addressOn(config, "courses") ? ["courses", "Open the lessons"] : addressOn(config, "practice") ? ["practice", "Open the problems"] : ["aaj", "Go home"];
   return (
-    <Empty
+    <Nothing
+      picture="books"
       title={title}
       body={body}
-      headingLevel={2}
       action={
         <ScreenLink to={to} className="ln-btn ln-btn-pri">
           {label}
@@ -223,11 +237,11 @@ export function NothingYet({ title, body }: { readonly title: string; readonly b
 }
 
 /** A read's states before there is anything to show: waiting for the network, loading, off for this site, failed. */
-export function Waiting({ title, query, shape = "cards" }: { readonly title: string; readonly query: UseQueryResult<unknown>; readonly shape?: "cards" | "list" | "doc" }) {
+export function Waiting({ title, look, query, shape = "cards" }: { readonly title: string; readonly look: Look; readonly query: UseQueryResult<unknown>; readonly shape?: "cards" | "list" | "doc" }) {
   const off = query.error instanceof ApiError && query.error.code === "off";
   return (
-    <div className="lh-page">
-      <h1 className="ln-page-h1">{title}</h1>
+    <div className="pp-page lh-page">
+      <PageHead title={title} {...look} />
       {waitingForNetwork(query) ? (
         <Offline waiting />
       ) : off ? (
@@ -245,10 +259,9 @@ export function Waiting({ title, query, shape = "cards" }: { readonly title: str
 export function PublicFrame({ children }: { readonly children: ReactNode }) {
   const online = useOnline();
   return (
-    <div className="lh-page">
+    <div className="pp-page lh-page">
       {online ? null : <Offline />}
       {children}
-      <LegalLinks className="lh-legal" />
     </div>
   );
 }
@@ -257,8 +270,8 @@ export function PublicFrame({ children }: { readonly children: ReactNode }) {
 export function Panel({ title, children, className }: { readonly title: string; readonly children: ReactNode; readonly className?: string }) {
   const id = useId();
   return (
-    <section className={`ln-card ln-card-pad${className === undefined ? "" : ` ${className}`}`} aria-labelledby={id}>
-      <h2 className="ln-h3" id={id}>
+    <section className={`pp-card lh-panel${className === undefined ? "" : ` ${className}`}`} aria-labelledby={id}>
+      <h2 className="lh-panel-t" id={id}>
         {title}
       </h2>
       {children}

@@ -36,9 +36,9 @@ describe("the blog", () => {
   it("lists the featured and the latest, and asks the server when a topic is picked", async () => {
     at("/blog");
     const { container } = renderLearn();
-    await h1("Blog");
-    expect(within(await screen.findByRole("region", { name: "Start with these" })).getByRole("link", { name: "Two pointers" })).toHaveAttribute("href", "/practice/demo/blog/two-pointers");
-    expect(within(screen.getByRole("region", { name: "Newest posts" })).getByRole("link", { name: "Prefix sums" })).toBeInTheDocument();
+    await h1("Articles");
+    expect(within(await screen.findByRole("region", { name: "Start with this one" })).getByRole("link", { name: "Two pointers" })).toHaveAttribute("href", "/practice/demo/blog/two-pointers");
+    expect(within(screen.getByRole("region", { name: "Newest articles" })).getByRole("link", { name: "Prefix sums" })).toBeInTheDocument();
     // A real count from the server shows; one below the floor (null) is not made up.
     expect(screen.getAllByText(/reads/)).toHaveLength(1);
     expect(await violations(container)).toEqual([]);
@@ -57,8 +57,8 @@ describe("the blog", () => {
     api.routes["GET /practice/demo/blog"] = () => ({ body: { ...BLOG, posts: [], total: 0, tags: [] } });
     at("/blog");
     const { container } = renderLearn();
-    await h1("Blog");
-    expect(await screen.findByRole("heading", { name: "The first post is being written" })).toBeInTheDocument();
+    await h1("Articles");
+    expect(await screen.findByRole("heading", { name: "The first article is being written" })).toBeInTheDocument();
     const main = document.querySelector("main")!;
     expect(within(main).queryByRole("searchbox")).toBeNull();
     expect(within(main).queryByRole("group", { name: "Topic" })).toBeNull();
@@ -86,7 +86,7 @@ describe("the blog", () => {
   it("says when a post is not there, and when the blog is closed or fails", async () => {
     at("/blog/nope");
     const first = renderLearn();
-    expect(await screen.findByRole("heading", { name: "This post is not here" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "This article is not here" })).toBeInTheDocument();
     first.unmount();
     api.routes["GET /practice/demo/blog"] = () => ({ status: 403, body: { error: "off" } });
     at("/blog");

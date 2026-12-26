@@ -30,7 +30,7 @@ export function Nothing({ picture, title, body, action, headingLevel = 2 }: { re
       <div>
         <Heading>{title}</Heading>
         {body === undefined ? null : <p>{body}</p>}
-        {action === undefined ? null : <div className="pp-none-acts">{action}</div>}
+        {action === undefined || action === null ? null : <div className="pp-none-acts">{action}</div>}
       </div>
     </div>
   );

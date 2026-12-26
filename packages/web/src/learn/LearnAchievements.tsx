@@ -62,7 +62,7 @@ export function Achievements({ sub }: LanePageProps) {
       ) : (
         <PageHead title="Achievements" sub={all === undefined ? "Badges for the days, problems and courses you finish." : `${earned} of ${all} badges earned.`} tone="gold" picture="medal" />
       )}
-      {tabs.length < 2 ? null : <Tabs className="la-tabs" label="Achievements" idBase={id} items={tabs} value={tab.id} onChange={(next) => go(`achievements/${next}`, true)} />}
+      {tabs.length < 2 ? null : <Tabs className="pp-tabs" label="Achievements" idBase={id} items={tabs} value={tab.id} onChange={(next) => go(`achievements/${next}`, true)} />}
       {tabs.length < 2 ? (
         <Suspense fallback={<Loading />}>{tab.panel(part)}</Suspense>
       ) : (

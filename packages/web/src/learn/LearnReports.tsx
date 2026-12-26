@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Empty, Seg } from "@parikshaa/brand/kit";
+import { Seg } from "@parikshaa/brand/kit";
 import { ApiError } from "../api.ts";
 import { Chevron, Dated } from "./account-parts.tsx";
 import { AccountApi, useReport, useReports, type Report } from "./api-account.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, isNotFound, learnKey, Loading, Offline, SignedOut, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
-import { Flag } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { useWhileReading } from "./news.tsx";
+import { PageHead } from "./page-head.tsx";
+import { Nothing } from "./page-parts.tsx";
 import { STATUS, TOPIC } from "./report-words.ts";
 import { ReportProblem } from "./report-problem.tsx";
 import "./learn-help.css";
@@ -30,8 +31,6 @@ const W = {
   noneHere: "None of your reports are here.",
   news: "New reply",
   general: "Something else",
-  back: "All my reports",
-  sent: "Sent",
   you: "You",
   team: "Our team",
   open: "Open the page",
@@ -54,22 +53,18 @@ export function Reports({ sub }: LanePageProps) {
   const config = useSettings();
   if (!signedIn) {
     return (
-      <div className="le-page">
-        <h1 className="ln-page-h1">{W.title}</h1>
+      <div className="pp-page">
+        <PageHead title={W.title} sub={W.sub} tone="red" picture="chat" />
         <SignedOut title={W.signIn} />
       </div>
     );
   }
   if (sub !== null) return <Thread key={sub} id={sub} />;
   return (
-    <div className="le-page">
-      <header className="le-head">
-        <div className="ln-grow">
-          <h1 className="ln-page-h1">{W.title}</h1>
-          <p className="le-sub">{W.sub}</p>
-        </div>
+    <div className="pp-page">
+      <PageHead title={W.title} sub={W.sub} tone="red" picture="chat">
         {config.features.reportProblem ? <ReportProblem kind="other" className="ln-btn ln-btn-pri" /> : null}
-      </header>
+      </PageHead>
       <List />
     </div>
   );
@@ -84,13 +79,13 @@ function List() {
     if (reports.isPending) return <Loading />;
     return <Failed error={reports.error} onRetry={() => void reports.refetch()} retrying={reports.isFetching} />;
   }
-  if (reports.data.length === 0) return <Empty icon={<Flag />} title={W.none} body={W.noneBody} />;
+  if (reports.data.length === 0) return <Nothing picture="judge" title={W.none} body={W.noneBody} />;
   const rows = reports.data.filter((r) => show === "all" || waits(r) === (show === "waiting"));
   return (
     <>
       {online ? null : <Offline />}
       <Seg
-        className="le-start"
+        className="pp-seg le-start"
         label={W.show}
         items={[
           { id: "all", label: W.all },
@@ -101,12 +96,12 @@ function List() {
         onChange={setShow}
       />
       {rows.length === 0 ? (
-        <p className="ln-card ln-card-pad le-note">{W.noneHere}</p>
+        <p className="pp-card">{W.noneHere}</p>
       ) : (
-        <ul className="ln-card le-list">
+        <ul className="hc-reports">
           {rows.map((r) => (
             <li key={r.id}>
-              <ScreenLink to={`reports/${r.id}`} className="le-row le-row-a">
+              <ScreenLink to={`reports/${r.id}`} className="pp-card le-row le-row-a">
                 <span className="ln-grow le-clip">
                   <b>{nameOf(r)}</b>
                   <span className="ln-faint le-one">{r.body}</span>
@@ -158,42 +153,27 @@ function Thread({ id }: { readonly id: string }) {
       return queryClient.invalidateQueries({ queryKey: learnKey(site, "reports") });
     },
   });
-  const back = (
-    <ScreenLink to="reports" className="le-back">
-      <Chevron aria-hidden="true" />
-      {W.back}
-    </ScreenLink>
-  );
   if (thread.data === undefined) {
     return (
-      <div className="le-page">
-        {back}
-        <h1 className="ln-page-h1">{W.title}</h1>
-        {waitingForNetwork(thread) ? <Offline waiting /> : thread.isPending ? <Loading shape="doc" /> : isNotFound(thread.error) ? <Empty title={W.missing} body={W.missingBody} /> : <Failed error={thread.error} onRetry={() => void thread.refetch()} retrying={thread.isFetching} />}
+      <div className="pp-page">
+        <PageHead title={W.title} tone="red" picture="chat" />
+        {waitingForNetwork(thread) ? <Offline waiting /> : thread.isPending ? <Loading shape="doc" /> : isNotFound(thread.error) ? <Nothing picture="search" title={W.missing} body={W.missingBody} /> : <Failed error={thread.error} onRetry={() => void thread.refetch()} retrying={thread.isFetching} />}
       </div>
     );
   }
   const { report, messages } = thread.data;
   return (
-    <div className="le-page le-narrow">
-      {back}
-      <header>
-        <h1 className="ln-page-h1">{nameOf(report)}</h1>
-        <p className="le-sub">
-          <span className={`le-tag${tone(report)}`}>{STATUS[report.status]}</span> {TOPIC[report.topic]}
-          {report.ref === null || report.kind === "other" ? null : (
-            <>
-              {" · "}
-              <ScreenLink to={`${report.kind === "problem" ? "problems" : "lessons"}/${encodeURIComponent(report.ref.slug)}`}>{W.open}</ScreenLink>
-            </>
-          )}
-        </p>
-      </header>
+    <div className="pp-page">
+      <PageHead title={nameOf(report)} content={report.ref !== null} tone="red" picture="chat">
+        <span className={`le-tag${tone(report)}`}>{STATUS[report.status]}</span>
+        <span>{TOPIC[report.topic]}</span>
+        {report.ref === null || report.kind === "other" ? null : <ScreenLink to={`${report.kind === "problem" ? "problems" : "lessons"}/${encodeURIComponent(report.ref.slug)}`}>{W.open}</ScreenLink>}
+      </PageHead>
       {online ? null : <Offline />}
-      <ol className="le-thread">
+      <ol className="hc-thread">
         {[{ id: "first", author: "learner" as const, body: report.body, at: report.createdAt }, ...messages].map((m) => (
-          <li key={m.id} className={`ln-card ln-card-pad le-msg le-msg-${m.author}`}>
-            <p className="le-msg-h">
+          <li key={m.id} className={`hc-msg hc-msg-${m.author}`}>
+            <p className="hc-msg-h">
               <b>{m.author === "learner" ? W.you : W.team}</b> <Dated at={m.at} time />
             </p>
             <p className="le-text">{m.body}</p>
@@ -201,7 +181,7 @@ function Thread({ id }: { readonly id: string }) {
         ))}
       </ol>
       <form
-        className="ln-card ln-card-pad le-form"
+        className="pp-card le-form hc-reply"
         onSubmit={(event) => {
           event.preventDefault();
           if (text.trim() !== "" && !reply.isPending) reply.mutate();
