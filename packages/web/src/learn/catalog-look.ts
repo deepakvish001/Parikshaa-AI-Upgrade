@@ -64,6 +64,13 @@ const BY_SLUG: Readonly<Record<string, Look>> = {
   "contest-ladder-1900-2200": look("l3", "violet"),
   "contest-ladder-2200-2500": look("l4", "gold"),
 };
+/** A core subject by what its slug says: the staff name these courses themselves. */
+const BY_SUBJECT: readonly (readonly [RegExp, Look])[] = [
+  [/dbms|database/, look("dbms", "blue")],
+  [/network|^cn\b/, look("cn", "teal")],
+  [/operating|^os\b/, look("os", "green")],
+  [/\boop\b|design/, look("design", "orange")],
+];
 const BY_LANG: Readonly<Record<string, Look>> = {
   c: look("c", "sky"),
   cpp: look("cpp", "blue"),
@@ -88,8 +95,8 @@ const BY_GROUP: Readonly<Record<string, Look>> = {
   "plan-contest": look("l1", "green"),
 };
 
-/** A card's look: its own, else its language's, else its group's, else a book. */
-export const lookOf = ({ slug, codeLang, group }: Card): Look => BY_SLUG[slug] ?? BY_LANG[codeLang ?? ""] ?? BY_GROUP[group] ?? look("book", "violet");
+/** A card's look: its own, else its subject's, else its language's, else its group's, else a book. */
+export const lookOf = ({ slug, codeLang, group }: Card): Look => BY_SLUG[slug] ?? BY_SUBJECT.find(([words]) => words.test(slug))?.[1] ?? BY_LANG[codeLang ?? ""] ?? BY_GROUP[group] ?? look("book", "violet");
 
 /**
  * A card's line without the count it opens with ("460 problems: classes, …" → "Classes, …"): the real count, of what is

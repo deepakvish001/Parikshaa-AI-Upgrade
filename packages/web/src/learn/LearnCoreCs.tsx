@@ -7,6 +7,7 @@ import { CountsLine, SignedOutLine } from "./course-parts.tsx";
 import { Failed, isNotFound, Loading, Offline, useCatalog, useHub, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Search } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
+import { PageHead } from "./page-head.tsx";
 import { Step, stepStates } from "./LearnHub.tsx";
 import { screenOn } from "./screen-on.ts";
 import { screenById } from "./screens.ts";
@@ -55,7 +56,7 @@ export function CoreCs({ sub }: LanePageProps) {
   const settings = useSettings();
   // The topics need no hub: with questions on the site they show while the courses are still on their way.
   const topics = cs !== undefined && cs.topics.length > 0 && screenOn(settings, "aptitude") ? <Topics cs={cs} /> : null;
-  const title = <h1 className="ln-page-h1">{SCREEN.title[0]}</h1>;
+  const title = <PageHead title={SCREEN.title[0]} tone="teal" picture="os" />;
   if (hub.data !== undefined && cs !== undefined) return <Page view={hub.data} cs={cs} />;
   return (
     <div className="ln-stack lg-page">
@@ -101,20 +102,25 @@ function Page({ view, cs }: { readonly view: HubView; readonly cs: CoreCsView })
     return () => setTitle?.(null);
   }, [name, setTitle]);
   return (
-    <div className="ln-stack lh-page lg-page">
+    <div className="lh-page">
       {online ? null : <Offline />}
-      <header className="lh-head">
-        <p className="ln-eyebrow">{SCREEN.title[0]}</p>
-        <h1 className="ln-page-h1" data-content lang={lang}>
-          {name}
-        </h1>
-        {view.hub.subtitle === "" ? null : (
-          <p className="lh-sub" data-content lang={lang}>
-            {view.hub.subtitle}
-          </p>
-        )}
+      <PageHead
+        title={name}
+        content
+        lang={lang}
+        tone="teal"
+        picture="os"
+        {...(name === SCREEN.title[0] ? {} : { eyebrow: SCREEN.title[0] })}
+        sub={
+          view.hub.subtitle === "" ? null : (
+            <span data-content lang={lang}>
+              {view.hub.subtitle}
+            </span>
+          )
+        }
+      >
         <CountsLine counts={view.counts} />
-      </header>
+      </PageHead>
       {signedIn ? null : <SignedOutLine next="core-cs" text={CS.signedOut} />}
       {view.roadmaps.length < 2 ? null : (
         <nav aria-label={CS.tabs} className="lg-pills">
