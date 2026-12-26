@@ -481,7 +481,7 @@ export function Sheet({ track: asked }: { readonly track: string | null }) {
   const group = PLAN_GROUPS.find((g) => g.id === own);
   const others = model.catalog ? (group === undefined ? bare : sheets.filter((s) => s.live && s.group === group.id)).map((s) => ({ slug: s.slug, title: s.title, textLanguage: s.textLanguage })) : (tracks.data ?? []);
   const card = model.catalog ? sheets.find((s) => s.slug === model.slug) : undefined;
-  return <SheetPage key={model.slug} model={model} look={lookOf(card ?? { kind: "sheet", slug: model.slug, group: "sheet", codeLang: null })} others={others} group={group?.title ?? null} />;
+  return <SheetPage key={model.slug} model={model} look={lookOf(card ?? { slug: model.slug, group: "sheet", codeLang: null })} others={others} group={group?.title ?? null} />;
 }
 
 function SheetPage({

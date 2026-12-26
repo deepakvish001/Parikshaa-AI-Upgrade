@@ -1,4 +1,4 @@
-import type { CourseCard, SheetCard } from "@parikshaa/core/browser";
+import type { CourseCard, CoverTone, SheetCard } from "@parikshaa/core/browser";
 import type { Tone } from "./screens.ts";
 
 /** What a course or a plan looks like on its card and at the top of its page: one of our 3D drawings (`/art/`) on a colour. */
@@ -7,7 +7,7 @@ export interface Look {
   readonly tone: Tone;
 }
 
-type Card = Pick<CourseCard | SheetCard, "kind" | "slug" | "group" | "codeLang">;
+type Card = Pick<CourseCard | SheetCard, "slug" | "group" | "codeLang"> & { readonly tone?: CoverTone };
 
 const look = (picture: string, tone: Tone): Look => ({ picture, tone });
 
@@ -95,8 +95,11 @@ const BY_GROUP: Readonly<Record<string, Look>> = {
   "plan-contest": look("l1", "green"),
 };
 
-/** A card's look: its own, else its subject's, else its language's, else its group's, else a book. */
-export const lookOf = ({ slug, codeLang, group }: Card): Look => BY_SLUG[slug] ?? BY_SUBJECT.find(([words]) => words.test(slug))?.[1] ?? BY_LANG[codeLang ?? ""] ?? BY_GROUP[group] ?? look("book", "violet");
+/** The colour the staff gave a card (console, Catalog), for one of their own. */
+const BY_TONE: Readonly<Record<CoverTone, Tone>> = { pen: "blue", teal: "teal", coin: "gold", ai: "violet" };
+
+/** A card's look: its own, else its subject's, else its language's, else its group's, else a book in the colour the staff gave it. */
+export const lookOf = ({ slug, codeLang, group, tone = "ai" }: Card): Look => BY_SLUG[slug] ?? BY_SUBJECT.find(([words]) => words.test(slug))?.[1] ?? BY_LANG[codeLang ?? ""] ?? BY_GROUP[group] ?? look("book", BY_TONE[tone]);
 
 /**
  * A card's line without the count it opens with ("460 problems: classes, …" → "Classes, …"): the real count, of what is
