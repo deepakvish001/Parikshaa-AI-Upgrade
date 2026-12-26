@@ -1,7 +1,8 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ContestKind, ContestWhen, RatingPoint } from "@parikshaa/core/browser";
+import { ContestClient, type ContestCard } from "../contest/client.ts";
 import type { PracticeClient } from "../practice/client.ts";
-import { useLearnQuery } from "./data.tsx";
+import { useLearnData, useLearnQuery } from "./data.tsx";
 
 /**
  * Contests, the rest: its calls, and the hooks that read them (`useLearnQuery`, data.tsx). Lane F's own file (docs/learn/launch/tp-all/SEAM.md): in a module of
@@ -70,3 +71,28 @@ export const useContestList = (): UseQueryResult<ContestListView> => useLearnQue
 export const useContestRuns = (enabled: boolean): UseQueryResult<{ readonly runs: readonly RunUnderWay[] }> => useLearnQuery(["contest-runs"], (client) => new ContestsApi(client).runs(), { enabled, staleTime: 30_000 });
 /** My contest rating (`contestRating`); signed in only. */
 export const useContestRating = (enabled: boolean): UseQueryResult<ContestRatingView> => useLearnQuery(["contest-rating"], (client) => new ContestsApi(client).rating(), { enabled, staleTime: 60_000 });
+
+/** A proctored contest as the one list has it: its own list says nothing of a place, nor of who went in, so its result is offered to anyone, as the contest app does. */
+const asListed = (c: ContestCard, practice: boolean): ListedContest => ({
+  kind: "proctored",
+  slug: c.slug,
+  title: c.title,
+  when: c.state === "scheduled" ? "upcoming" : c.state === "live" ? "live" : "past",
+  startsAt: c.startsAt,
+  endsAt: c.endsAt,
+  problems: c.problems,
+  people: c.registered,
+  preset: c.preset,
+  rated: c.rated,
+  invited: c.eligibilityKind !== "open",
+  resultsOut: c.state === "published",
+  mine: c.mine === null || c.mine.state === "withdrawn" ? null : c.mine.state,
+  entered: true,
+  result: null,
+  after: { released: c.state === "published", practice: practice && c.state === "published" },
+});
+/** The site's proctored contests, for the same page; `practice`: a past one can be run again (`contestVirtual`). Through the contest client, whose answers set the clock a live one counts down by. */
+export function useProctoredList(practice: boolean): UseQueryResult<readonly ListedContest[]> {
+  const { site, token } = useLearnData();
+  return useLearnQuery(["proctored-list", practice], async () => (await new ContestClient(site, { learner: () => token }).contests()).map((c) => asListed(c, practice)), { session: false, staleTime: 30_000 });
+}

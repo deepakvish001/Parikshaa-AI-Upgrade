@@ -4,7 +4,7 @@ import { ArrowRight, CircleCheck, Clock, Trophy, Users } from "lucide-react";
 import { Empty, OfflineBanner, Seg } from "@parikshaa/brand/kit";
 import { useSwitches } from "./after-api.ts";
 import type { ContestCard } from "./client.ts";
-import { ContestProvider, contestKey, useContest, useHasContest, useOnline } from "./context.tsx";
+import { contestKey, useContest, useOnline } from "./context.tsx";
 import { Badge, count, Failed, Frame, LevelBadge, Loading, plural } from "./parts.tsx";
 import { chipOf, lengthOf, rangeOf } from "./time.ts";
 import "./contest.css";
@@ -12,25 +12,15 @@ import "./contest.css";
 /**
  * L1, the list of a site's proctored contests (docs/learn/CONTEST.md §3.1; mock `ContestsBody`): upcoming, live and
  * past, each a card with its date, time in IST, length and problems, how many registered, its proctoring level, and
- * the way in. `embedded` draws it without the contest app's frame, inside Learn's shell (§8.4); it then brings its own
- * contest scope.
+ * the way in. Inside Learn's shell the same list is Learn's own page (learn/ContestHub.tsx).
  */
 
 type Tab = "upcoming" | "live" | "past";
 
 const tabOf = (card: ContestCard): Tab => (card.state === "scheduled" ? "upcoming" : card.state === "live" ? "live" : "past");
 
-export function ContestList({ site, embedded = false }: { readonly site?: string; readonly embedded?: boolean }) {
-  const has = useHasContest();
-  if (!has) {
-    if (site === undefined) throw new Error("ContestList needs a site outside the contest app");
-    return (
-      <ContestProvider site={site} embedded>
-        <ContestList embedded={embedded} />
-      </ContestProvider>
-    );
-  }
-  return embedded ? <ListBody /> : (
+export function ContestList() {
+  return (
     <Frame>
       <ListBody />
     </Frame>
