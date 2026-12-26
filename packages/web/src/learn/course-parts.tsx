@@ -3,7 +3,7 @@ import { Empty } from "@parikshaa/brand/kit";
 import type { Difficulty, TrackItem } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { useCatalogIndex, useCourseRead } from "./catalog.ts";
-import { chapterPath, courseFromCard, followedCard, isQuiz, itemPath, rememberedCourse, type ChapterToCome, type CourseDef, type CourseNext, type CoursesTrackView } from "./courses.ts";
+import { courseFromCard, followedCard, isQuiz, itemPath, rememberedCourse, type CourseDef, type CourseNext, type CoursesTrackView } from "./courses.ts";
 import { Failed, isNotFound, Loading, Offline, useSite, useTrack, waitingForNetwork } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { useDifficultyHidden } from "./hidden-tags.ts";
@@ -17,33 +17,24 @@ import "./learn-course.css";
 /**
  * What a course's page (LearnCourse.tsx) and Aaj in launch mode (LearnToday.tsx) share (TP1 S0c split them so the
  * course pages and the day can change apart): the words, the launch track's read with the states before a page can
- * show, an item's standing, the signed-out line, the next-thing card and an item's row. L2a: Aaj's read is the
+ * show, an item's standing, the signed-out line, a page's numbers and the next-thing card. L2a: Aaj's read is the
  * catalog's (`useCourse`).
  */
 
 export const C = {
-  eyebrow: ["Course"],
-  counts: ["{stages} stages · {lessons} lessons and {problems} problems so far; more come stage by stage."],
-  countsModules: ["{modules} modules · {problems} problems, in order."],
   progress: ["{done} of {items} done"],
-  courseProgress: ["Course progress"],
   partProgress: ["{title}: {done} of {total} done"],
   stages: ["Stages"],
-  stage: ["Stage {id}"],
   soon: ["Coming soon"],
   partial: ["{n} of {m} chapters are here; the rest are on their way."],
   outlined: ["The lessons of this stage are being written. Open a chapter to see what it will teach."],
   outlinedPractice: ["The lessons of this stage are being written. Practise its problems now, and open a chapter to see what it will teach."],
   chapter: ["Chapter"],
-  chapterN: ["{n} chapters"],
   lessonSoon: ["Lesson coming soon"],
-  done: ["Done"],
   lesson: ["Lesson"],
   problem: ["Problem"],
   quizOne: ["Quiz"],
   quizMany: ["Quizzes"],
-  practice: ["Practice"],
-  problems: ["Problems"],
   minutes: ["{n} min"],
   stDone: ["Done"],
   stTried: ["Tried, not solved yet"],
@@ -75,25 +66,10 @@ export const C = {
   openCourse: ["Open the whole course"],
   chaptersOf: ["Chapters in {module}"],
   chapterProblems: ["{done} of {n} problems"],
-  // A course's or a sheet's card (the Courses page, a hub's steps)
-  range: ["Stages {from}–{to}"],
-  startCard: ["Start"],
-  openSheet: ["Open the sheet"],
-  soonCard: ["Coming soon"],
-  outlinedCard: ["Lessons coming soon"],
-  seeChapters: ["See the chapters"],
-  popular: ["Most popular"],
-  fresh: ["New"],
-  module: ["{n} module"],
-  modules: ["{n} modules"],
   lessonN: ["{n} lesson"],
   lessons: ["{n} lessons"],
   problemN: ["{n} problem"],
   problemsN: ["{n} problems"],
-  quiz: ["{n} quiz"],
-  quizzes: ["{n} quizzes"],
-  hours: ["{n} h"],
-  mins: ["{n} min"],
   // Real counts beside a page's title, each only when the API gives it (never below the floor)
   countsLabel: ["In numbers"],
   learnerN: ["{n} learner"],
@@ -187,19 +163,6 @@ export const CircleDot = icon(
   </>,
 );
 export const Circle = icon("circle", <circle cx="12" cy="12" r="10" />);
-const CircleDashed = icon(
-  "circle-dashed",
-  <>
-    <path d="M10.1 2.182a10 10 0 0 1 3.8 0" />
-    <path d="M13.9 21.818a10 10 0 0 1-3.8 0" />
-    <path d="M17.609 3.721a10 10 0 0 1 2.69 2.7" />
-    <path d="M2.182 13.9a10 10 0 0 1 0-3.8" />
-    <path d="M20.279 17.609a10 10 0 0 1-2.7 2.69" />
-    <path d="M21.818 10.1a10 10 0 0 1 0 3.8" />
-    <path d="M3.721 6.391a10 10 0 0 1 2.7-2.69" />
-    <path d="M6.391 20.279a10 10 0 0 1-2.69-2.7" />
-  </>,
-);
 export const Lock = icon(
   "lock",
   <>
@@ -272,39 +235,6 @@ export function NextCard({ next, at, track = LAUNCH_TRACK }: { readonly next: Co
         <ArrowRight aria-hidden="true" />
       </ScreenLink>
     </section>
-  );
-}
-
-/** A chapter whose lesson is not published yet: its name, which opens what it will teach, and that its lesson is on its way. */
-export function ToComeRow({ chapter, at, track = LAUNCH_TRACK }: { readonly chapter: ChapterToCome; readonly at: string; readonly track?: string }) {
-  const { t } = useLearn();
-  return (
-    <>
-      <span className="lc-st lc-st-soon" aria-hidden="true">
-        <CircleDashed />
-      </span>
-      <span className="lc-kind lc-k-soon">{t(C.chapter)}</span>{" "}
-      <ScreenLink to={chapterPath(chapter.slug, at, track)} className="lc-link ln-grow">
-        {chapter.title}
-      </ScreenLink>{" "}
-      <span className="lc-tag-soon">{t(C.lessonSoon)}</span>
-    </>
-  );
-}
-
-/** One row: an item's standing, kind, link, level and minutes (in course `at`, whose track is `track`). */
-export function ItemRow({ item, at, track = LAUNCH_TRACK }: { readonly item: TrackItem; readonly at: string | null; readonly track?: string }) {
-  const { t } = useLearn();
-  return (
-    <>
-      <Standing item={item} />{" "}
-      <span className={`lc-kind ${item.kind === "lesson" ? "lc-k-lesson" : "lc-k-problem"}`}>{t(kindWord(item))}</span>{" "}
-      <ScreenLink to={itemPath(item, at, track)} className="lc-link ln-grow">
-        {item.title}
-      </ScreenLink>
-      {item.difficulty === null ? null : <span className={`lc-lvl lc-lv-${item.difficulty}`}>{t(LEVEL_WORD[item.difficulty])}</span>}
-      <span className="lc-min ln-faint">{fill(t(C.minutes), { n: item.estMinutes })}</span>
-    </>
   );
 }
 
