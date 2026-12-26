@@ -94,8 +94,6 @@ test("on a laptop: Soon on every way in, the card from each, the author's hint 1
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/practice/${site}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("region", { name: day.now.title })).toBeVisible();
-  const nav = page.getByRole("navigation", { name: "Learn menu" });
-  await expect(nav.getByRole("button", { name: "Ask Sahayak Soon" })).toBeVisible();
   await expect(page.getByRole("banner").getByRole("button", { name: "Sahayak Soon" })).toBeVisible();
   await chromeIsEnglish(page);
 
@@ -133,12 +131,13 @@ test("on a laptop: Soon on every way in, the card from each, the author's hint 1
   expect(asked.filter((r) => r.url().endsWith("/credits"))).toEqual([]);
 });
 
-test("on a phone, on paper: the Sahayak tab and a lesson's Ask Sahayak open the card as a sheet, the workspace's Sahayak tab in its pane", async ({ page, request }) => {
+test("on a phone, on paper: Sahayak in More and a lesson's Ask Sahayak open the card as a sheet, the workspace's Sahayak tab in its pane", async ({ page, request }) => {
   const { site, day, asked } = await seeded(page, request, "light");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/practice/${site}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("region", { name: day.now.title })).toBeVisible();
-  await page.getByRole("navigation", { name: "Main tabs" }).getByRole("button", { name: "Sahayak Soon" }).click();
+  await page.getByRole("navigation", { name: "Main tabs" }).getByRole("button", { name: "More" }).click();
+  await page.getByRole("dialog", { name: "More" }).getByRole("button", { name: "Ask Sahayak Soon" }).click();
   const sheet = page.getByRole("dialog", { name: "Sahayak" });
   await card(sheet);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

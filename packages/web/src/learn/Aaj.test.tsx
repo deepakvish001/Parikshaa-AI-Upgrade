@@ -206,7 +206,7 @@ describe("Today, signed in", () => {
 
   it("has the learner's initials in the top bar, on the menu that opens their profile", async () => {
     renderLearn();
-    await waitFor(() => expect(screen.getByRole("button", { name: "More options" })).toHaveTextContent("AS"));
+    await waitFor(() => expect(screen.getByRole("button", { name: "More options" }).querySelector("span")).toHaveAttribute("data-face", "AS"));
     expect(screen.getByRole("button", { name: "More options" })).toHaveAttribute("title", "Aarav Sharma");
     await userEvent.click(screen.getByRole("button", { name: "More options" }));
     expect(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Profile" })).toBeInTheDocument();

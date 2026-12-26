@@ -728,7 +728,7 @@ function TopBar({
         <Name />
       </ScreenLink>
       {phone || quiet ? null : (
-        <button type="button" className="ln-top-search" onClick={openSearch} aria-label={t(T.search)} aria-haspopup="dialog" aria-keyshortcuts="Control+K">
+        <button type="button" className="ln-top-search" onClick={openSearch} aria-haspopup="dialog" aria-keyshortcuts="Control+K">
           <Search aria-hidden="true" />
           <span className="ln-grow">{t(T.searchFor)}</span>
           <kbd className="ln-kbd" aria-hidden="true">
@@ -881,7 +881,8 @@ function MoreMenu({ me: own = false }: { readonly me?: boolean }) {
           }
         }}
       >
-        {face === null ? <Ellipsis aria-hidden="true" /> : <span aria-hidden="true">{face}</span>}
+        {/* The initials are drawn by the style, so the button's words are its name alone. */}
+        {face === null ? <Ellipsis aria-hidden="true" /> : <span aria-hidden="true" data-face={face} />}
       </button>
       {open ? (
         <div ref={list} id={id} role="menu" aria-label={t(T.options)} className="ln-menu-list" onKeyDown={onListKey}>
