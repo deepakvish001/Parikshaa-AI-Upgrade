@@ -9,7 +9,7 @@ Chalana: `cd docs/learn/mock-v6 && npx serve -l 8123` (problems.json fetch hota 
 Owner: "neele ka rang, hare ka design, dono ka mix, dark me kaala background, aur unique logo." **Ab yahi canonical hai: `final.html`** (`style.css` → `work.css` → `blue.css` → `mix.css` → `final.css` → `next.css` → `fine.css`; `home.js`, `sig.js`, `account.js`, `fine.js`, `logos.js`, `icons2.js`). Hara aur neela sirf itihaas ke liye.
 
 - **Dhaancha:** side bar, patli top bar, gol button, chat aur hafte ka board (hara). **Rang aur font:** royal blue, sunehra ishara, Plus Jakarta Sans (neela). **Dark (default):** page `#000`, card `#0c0e13`. Light bhi.
-- **Logo (paanchvi koshish, 26 Dec): mor pankh.** Neela **P**; pet me mor pankh ki aankh (teal, sunehra, gehra neela); danda kalam (quill) jaisa kata. `logos.js`, favicon `logo-pankh.svg`. Rangeen zameen par `LOGO.light`, ek rang me `LOGO.one`, app icon `LOGO.app`. `#brand` par do aur finalist (Ribbon, Udaan) ek click me poore mock me lagte hain. Pehle ke chaar (P + tick, panchhi, प + P, P + code ka `>`) owner ne mana kiye.
+- **Logo (chhathi koshish, 26 Dec): Dhanush P.** P ek khincha hua dhanush hai; teer ke pankh `//`, nok `>` (dono code). Kahani: Drona ki pariksha, Arjun ko sirf aankh dikhi. Files: `logo-dhanush.svg` (rang), `logo-dhanush-ek-rang.svg` (print, ek rang), `logo-naam-teer.svg` (poore naam ke aar-paar teer), code me `logos.js` (`LOGO.svg/light/one/app`, `SLIT`). T-shirt ka namoona `art/scene-tees.webp`. `#brand` par do purane roop (Mor pankh, Udaan) ek click me lagte hain. Pehle mana hue: P + tick, panchhi, प + P, P + code ka `>`. Web search me P + dhanush wala aisa brand nahi mila; ye trademark khoj nahi hai.
 - **Tagline:** "Walk in ready." (hero, login, footer, admit card), saath me "Taiyaari pakki, Parikshaa aasaan." Badalni ho to `account.js` ka `window.TAG`. Web search me kisi exam ya interview prep brand ka yahi tagline nahi mila; trademark khoj alag se.
 - **Rang ka niyam (`final.css`, owner ke chauthe sample "Tuloza" ka idea, rang hamare):** har section, topic aur course ka ek tone `--t`; usse flat khaana `--tb`, andar ka khaana `--tb2`, text `--tx`, chuna hua `--ts`. `next.css` (teesra daur) ne rang gehre kiye (oklab), upar se halki roshni, aur page ke sir par mor pankh ka namoona. Kona 24-32 px. Text har tone par 4.5:1 se upar. Side bar me har cheez ka rangeen tile aur ginti.
 - **Home (`home.js`):** hero me 3D scene (placement / ICPC ka switch), phir chalte hue khaane (goal likho, aaj ka sawaal, live contest, dry run …), "How long do you have?", teen kit, "Good places to start" (kaun ho), 14 stage.
@@ -26,9 +26,18 @@ Owner: "neele ka rang, hare ka design, dono ka mix, dark me kaala background, au
   - Projects: chhe chalte namoone (path finder, HashMap, judge, LRU, SQL, notebook), har ek ka apna page `project-<k>`. Guide abhi likhe nahi hain, page par likha hai.
   - Roadmap: ek sadak, 14 padaav, "You are here"; dabao to us stage ka khaana khulta hai. Phone par seedhi sadak.
   - Leaderboard (aapki jagah), Revision (aaj / is hafte / baad me), Help (khoj), Contests (aapke pichhle round), company cards.
-- Jaanch: `tools/test.mjs` 98/98; 42 page, 360 se 1440 tak, light aur dark: error aur side scroll nahi; likhai ka contrast 4.5:1 (badi likhai 3:1) 35 page par napa, opacity ke saath; footer, code editor aur "ho chuka" kaam is naap me nahi.
+- **Paanchva daur (owner, 26 Dec):** naya logo; hero me platform ki baat aur chaar number; "One eye. One arrow." (nishana, abhyaas, pariksha, andar); footer me naam ke aar-paar teer jo nishane par lagta hai, aur hum kya karte hain ki do line; company mock ka page naya; `#brand` par T-shirt aur Page kit.
+- Jaanch: `tools/test.mjs` 100/100; 42 page, 360 se 1440 tak, light aur dark: error aur side scroll nahi; likhai ka contrast 4.5:1 (badi likhai 3:1) 35 page par napa, opacity ke saath; footer, code editor aur "ho chuka" kaam is naap me nahi.
 
 **Logo ki kanooni baat:** drawing yahin bani, kisi se li nahi. Par "kabhi issue nahi aayega" koi design apne aap nahi de sakta; launch se pehle IP India me milte-julte logo (Vienna code) ki khoj aur trademark filing owner ko karani hai.
+
+## Naya page kaise banega
+Baaki pages (Aptitude, Interview experiences, Lists, Notes, Saved code, Reports …) isi kit se. Namoona `#brand` → Page kit.
+1. **Sir:** `head(naam, ek line, '3D art')`. Page ka ek rang `TN` me; usse `--t` milta hai aur baaki char rang khud bante hain.
+2. **Ek khaas cheez** jo sirf us page ki ho (jaise Roadmap ki sadak), phir uske neeche list ya khaane.
+3. **Khaane:** `.bx0` (saada), `.pt0` (rang wala, kholne layak), `.add0` (list ki line), `.sr0` (setting), `.fd0` (form), `.emp1` ya `.emp` (khaali haal: kya dikhega aur kaise shuru karein).
+4. **Rang me likhai** `--tx`, page par `--ink`, `--ink-2`, `--ink-3`. Icon `I('naam')`, rangeen khaane me `.tl0`.
+5. Naya page `tools/shots.mjs` ki list me jodo; phir test, 360 se 1440 tak aur dono theme.
 
 ## Pehle ke do roop, ek hi code
 | | Hara (`index.html`) | Neela (`blue.html`) |
