@@ -106,7 +106,7 @@ export function Heat({ days, today, streak }: { readonly days: readonly Activity
             </text>
           ))}
           {cells.map((c) => (
-            <rect key={c.day} className={`lds-h${shade(c.n)}${c.contest ? " lds-contest" : ""}`} x={LEFT + c.week * CELL + 1} y={TOP + c.row * CELL + 1} width={10} height={10} rx={2}>
+            <rect key={c.day} className={`lds-h${shade(c.n)}${c.contest ? " lds-contest" : ""}`} x={LEFT + c.week * CELL + 1} y={TOP + c.row * CELL + 1} width={10} height={10} rx={3}>
               <title>{`${c.day}: ${c.n}`}</title>
             </rect>
           ))}

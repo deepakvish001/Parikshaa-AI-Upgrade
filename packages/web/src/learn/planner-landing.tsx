@@ -5,6 +5,7 @@ import { usePlannerDraft, usePlannerSetup } from "./api-planner.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, useCounts, useLearnData, useOnline, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Timer } from "./icons.tsx";
+import { PageHead } from "./page-head.tsx";
 import { Check, ChevronRight, MAKING, Pause, Play } from "./planner-parts.tsx";
 import "./planner-pages.css";
 
@@ -30,29 +31,14 @@ export function PlanLanding() {
   if (setup.isPending) return <Loading shape="cards" />;
   if (setup.isError) return <Failed error={setup.error} onRetry={() => void setup.refetch()} retrying={setup.isFetching} />;
   const { landing } = setup.data;
-  const words = landing.headline.trim().split(/\s+/);
   const draft = kept.data?.draft ?? null;
   const plans = counts.data?.plans ?? null;
   const way = signedIn ? "plan/new" : `signin?next=${encodeURIComponent("plan/new")}`;
   return (
     <div className="lc-page lc-land">
       {online ? null : <Offline />}
-      <header className="lc-land-head">
-        <div>
-          <h1 className="lc-land-h">
-            {words.slice(0, -1).join(" ")} <mark>{words.at(-1)}</mark>
-          </h1>
-          <p className="lc-land-line">{landing.line}</p>
-        </div>
-        {plans === null ? null : (
-          <p className="lc-land-count">
-            <b>{plans.toLocaleString("en-IN")}</b> plans made
-          </p>
-        )}
-      </header>
-      {landing.demo ? <Demo steps={landing.steps} /> : null}
-      <div className="lc-land-foot">
-        <ScreenLink to={way} className="ln-btn ln-btn-pri lc-land-cta">
+      <PageHead title={landing.headline} sub={landing.line} picture="cal30">
+        <ScreenLink to={way} className="ln-btn ln-btn-pri ln-btn-lg">
           {draft === null ? landing.cta : "Continue your plan"}
           <ArrowRight aria-hidden="true" />
         </ScreenLink>
@@ -60,7 +46,13 @@ export function PlanLanding() {
           <Timer aria-hidden="true" />
           {draft === null ? "Six short steps" : "Your draft is saved"}
         </span>
-      </div>
+        {plans === null ? null : (
+          <span className="lc-land-time">
+            <b>{plans.toLocaleString("en-IN")}</b> plans made
+          </span>
+        )}
+      </PageHead>
+      {landing.demo ? <Demo steps={landing.steps} /> : null}
     </div>
   );
 }
@@ -170,7 +162,7 @@ function WeeksView() {
         ] as const
       ).map(([n, topic, word, state]) => (
         <li key={topic}>
-          <span className="lc-sprint-n">Sprint {n}</span>
+          <span className="lc-sprint-n ln-tone">Sprint {n}</span>
           <span className="ln-grow">{topic}</span>
           <span className={`ln-badge lc-state-${state}`}>{word}</span>
         </li>

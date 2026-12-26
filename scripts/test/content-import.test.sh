@@ -101,6 +101,7 @@ check "the image is built at the commit, with Supabase's compose file" \
 run_line="$(grep " run " "$work/docker.log" || true)"
 check "the CLI runs in a one-off API container, the content read-only" '[[ "$run_line" == *"run --rm --no-deps -T -v $VM/content/launch:/content:ro -e IMPORT_COMMIT=$SHA api node packages/api/dist/content-import-cli.js"* ]]'
 check "with the inputs, each stage a folder of content/launch" '[[ "$run_line" == *"--org parikshaa --site demo --gates produce --publish /content/S0 /content/S1" ]]'
+check "a machine that does not answer is asked again" 'grep -qx "ConnectionAttempts=10" "$work/ssh.args" && grep -qx "ConnectTimeout=30" "$work/ssh.args"'
 check "the machine is asked for the import itself" 'grep -q -- "--publish --reproject .import. S0 S1 " "$work/ssh.args"'
 check "the build comes before the run" '[[ "$(grep -n " build " "$work/docker.log" | cut -d: -f1)" -lt "$(grep -n " run " "$work/docker.log" | cut -d: -f1)" ]]'
 check "before both, the running API is asked whether it reads stored tests, a lesson's stored hands-on tests, and writes the import's text" \

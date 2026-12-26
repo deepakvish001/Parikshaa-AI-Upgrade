@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
-import { Empty, Seg } from "@parikshaa/brand/kit";
+import { Empty } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import type { LearnerPreferences, SignInEnd, SignInMethod } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
@@ -11,13 +11,22 @@ import { Failed, knownLearner, learnKey, Loading, Offline, SignedOut, useAiSoon,
 import { applyPreferences, deviceSettings } from "./device-prefs.ts";
 import { FONT_SIZES, TAB_SIZES } from "./editor-sizes.ts";
 import { leaveDevice } from "./ide-desk.ts";
-import { Lock, type LearnIcon } from "./icons.tsx";
+import { CodeXml, Flag, icon, Lock, type LearnIcon } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { NoticeSwitches, PushSwitch, type Choice } from "./notice-settings.tsx";
+import { art, PageHead } from "./page-head.tsx";
+import { PasswordField } from "./password-field.tsx";
 import { screenOn } from "./screen-on.ts";
+import type { Tone } from "./screens.ts";
 import { useSignOut } from "./sign-out.tsx";
 import { D, fill, pick } from "./text.ts";
 import "./learn-help.css";
+import "./learn-settings.css";
+
+// Lucide's (ISC), drawn here so no older chunk's icon moves (icons.tsx).
+const LogOut = icon("log-out", <path d="m16 17 5-5-5-5M21 12H9M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />);
+const Mail = icon("mail", <path d="m22 7-8.99 5.73a2 2 0 0 1-2.01 0L2 7M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />);
+const Trophy = icon("trophy", <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6m12 5h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22m7-7.34V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0Z" />);
 
 /**
  * The account area (TP5, #78 #80 #81): `account` and its pages below it, with their own menu at the side (a row on a
@@ -34,18 +43,17 @@ import "./learn-help.css";
 const W = {
   menu: "Account pages",
   pages: { "": "Overview", preferences: "Preferences", devices: "Devices", privacy: "Privacy and data", credits: "AI credits" },
-  subs: {
-    "": "Your plan and the account itself.",
-    preferences: "Saved as you change them, and the same on every device you sign in on.",
-    devices: "Where you are signed in, and your password.",
-    privacy: "Who sees what, and a copy of your data.",
-    credits: "What Sahayak's answers used, and what is left.",
-  },
+  title: "Settings",
+  sub: "Preferences, sign-in and your data.",
+  synced: "Saved as you change them, and the same on every device you sign in on.",
+  out: "Sign out",
+  account: "Your account",
+  person: "Name",
+  email: "Email",
   signIn: "Sign in to see your account",
   missing: "There is no such page",
   missingBody: "Your account's pages are in the menu.",
   plan: "Current plan",
-  name: "Plan",
   active: "Active",
   free: "Free",
   freeBody: "Everything that is open now is free for you.",
@@ -54,8 +62,8 @@ const W = {
   noEnd: "No end date",
   dsa: "DSA Pass",
   seePlans: "See plans",
-  verified: "Email confirmed",
-  unverified: "Email not confirmed yet",
+  verified: "Confirmed",
+  unverified: "Not confirmed yet",
   joined: "Joined",
   purchases: "Purchase history",
   purchase: "Purchase",
@@ -81,7 +89,7 @@ const W = {
   look: "Look",
   theme: "Theme",
   dark: "Dark",
-  light: "Paper",
+  light: "Light",
   hideDifficulty: "Hide difficulty tags",
   hideDifficultyHint: "Try each problem without knowing if it is easy or hard.",
   hideCompanies: "Hide company tags",
@@ -131,9 +139,8 @@ const W = {
   other: "Another one",
   now: "How it ended",
   password: "Password",
-  current: "Current password",
-  next: "New password",
-  nextHint: "12 characters or more. A short sentence is easy to remember.",
+  current: ["Current password"],
+  next: ["New password"],
   change: "Change password",
   changed: "Password changed. Your other devices are signed out.",
   google: "You sign in with Google, so there is no password here to change.",
@@ -162,6 +169,7 @@ const W = {
   creditHistory: "Credit history",
   feature: "For",
   credits: "Credits",
+  creditsWord: "credits",
   creditsNone: "No credits used or added yet.",
 } as const;
 
@@ -171,6 +179,7 @@ const REASON = { monthly: "Monthly credits", purchase: "Bought", grant: "From th
 
 type PageId = keyof typeof W.pages;
 const ICONS: Record<PageId, LearnIcon> = { "": User, preferences: Sliders, devices: Monitor, privacy: Lock, credits: Coins };
+const TONES: Record<PageId, Tone> = { "": "blue", preferences: "violet", devices: "teal", privacy: "green", credits: "gold" };
 const isPage = (id: string): id is PageId => Object.hasOwn(W.pages, id);
 
 /** What a failed save says: the few refusals with words of their own, else that it may be tried again. */
@@ -186,6 +195,8 @@ export function MyAccount({ sub }: LanePageProps) {
   const page = sub ?? "";
   const pages = (Object.keys(W.pages) as PageId[]).filter((id) => id !== "credits" || soon === false || page === "credits");
   const known = isPage(page);
+  const me = useMe();
+  const { leave, dialog } = useSignOut();
   const menu = useRef<HTMLElement>(null);
   useEffect(() => {
     // On a phone the menu is one row that scrolls: show where the learner is in it, without moving the page.
@@ -194,12 +205,8 @@ export function MyAccount({ sub }: LanePageProps) {
     if (row != null && here != null) row.scrollLeft = here.offsetLeft - row.offsetLeft - (row.clientWidth - here.offsetWidth) / 2;
   }, [page, signedIn]);
   return (
-    <div className="le-page">
-      <header>
-        <p className="ln-eyebrow">Account</p>
-        <h1 className="ln-page-h1">{known ? W.pages[page] : W.missing}</h1>
-        {known ? <p className="le-sub">{W.subs[page]}</p> : null}
-      </header>
+    <div className="le-page ls-page">
+      <PageHead title={W.title} sub={me.data ? <span className="le-break">{`${me.data.name}, ${me.data.email}`}</span> : W.sub} tone="navy" picture="gear" />
       {!signedIn ? (
         <SignedOut title={W.signIn} />
       ) : (
@@ -208,13 +215,18 @@ export function MyAccount({ sub }: LanePageProps) {
             {pages.map((id) => {
               const Icon = ICONS[id];
               return (
-                <ScreenLink key={id} to={id === "" ? "account" : `account/${id}`} current={id === page} className="le-nav-a">
+                <ScreenLink key={id} to={id === "" ? "account" : `account/${id}`} current={id === page} className={`le-nav-a ln-tone ln-t-${TONES[id]}`}>
                   <Icon aria-hidden="true" />
                   {W.pages[id]}
                 </ScreenLink>
               );
             })}
+            <button type="button" className="le-nav-a ln-tone ln-t-slate" onClick={leave}>
+              <LogOut aria-hidden="true" />
+              {W.out}
+            </button>
           </nav>
+          {dialog}
           <div className="le-main">{!known ? <Empty title={W.missing} body={W.missingBody} /> : page === "" ? <Overview /> : page === "preferences" ? <Preferences /> : page === "devices" ? <Devices /> : page === "privacy" ? <Privacy /> : <AiCredits />}</div>
         </div>
       )}
@@ -273,6 +285,7 @@ function Overview() {
   const { site } = useLearn();
   const me = useOverview();
   const plus = usePlus();
+  const config = useSettings();
   const orders = useLearnQuery(["orders"], (c) => c.orders());
   const [deleting, setDeleting] = useState(false);
   const wait = before(me);
@@ -285,34 +298,57 @@ function Overview() {
   return (
     <>
       <Card title={W.plan}>
-        <div className="ln-card le-plan">
+        <div className="ls-pic">
+          <img src={art("prompt")} alt="" width="112" height="112" />
           <div className="ln-grow">
             <p className="le-name">
-              {me.data.name} <span className="le-tag le-tag-ok">{W.active}</span>
+              {plan} <span className="le-tag le-tag-ok">{W.active}</span>
             </p>
-            <p className="ln-faint le-break">{me.data.email}</p>
             <p className="ln-faint">
-              {me.data.emailVerified ? W.verified : W.unverified} · {W.joined} <Dated at={me.data.createdAt} />
+              {plan === W.free ? (
+                W.freeBody
+              ) : (
+                <>
+                  {W.until} {until === null ? W.noEnd : <Dated at={until} />}
+                </>
+              )}
             </p>
-            {me.data.emailVerified ? null : <ConfirmEmail />}
           </div>
-          <dl className="le-facts">
-            <div>
-              <dt>{W.name}</dt>
-              <dd>{plan}</dd>
-            </div>
-            {plan === W.free ? null : (
-              <div>
-                <dt>{W.until}</dt>
-                <dd>{until === null ? W.noEnd : <Dated at={until} />}</dd>
-              </div>
-            )}
-          </dl>
-          {plan === W.free ? <p className="le-note">{W.freeBody}</p> : null}
           {p?.enabled === true && p.checkout && !p.active ? (
             <a className="ln-btn ln-btn-pri" href={`/practice/${encodeURIComponent(site)}/plus?learn_v2=0`}>
               {W.seePlans}
             </a>
+          ) : null}
+        </div>
+      </Card>
+      <Card title={W.account}>
+        <div className="ln-card">
+          <div className="le-row">
+            <b className="ln-grow">{W.person}</b>
+            <span className="le-break">{me.data.name}</span>
+          </div>
+          <div className="le-row">
+            <div className="ln-grow">
+              <b>{W.email}</b>
+              <p className="ln-faint">{me.data.emailVerified ? W.verified : W.unverified}</p>
+              {me.data.emailVerified ? null : <ConfirmEmail />}
+            </div>
+            <span className="le-break">{me.data.email}</span>
+          </div>
+          <div className="le-row">
+            <b className="ln-grow">{W.joined}</b>
+            <Dated at={me.data.createdAt} />
+          </div>
+          {config.features.publicProfile && screenOn(config, "profile") ? (
+            <div className="le-row">
+              <div className="ln-grow">
+                <b>{W.whoProfile}</b>
+                <p className="ln-faint">{W.whoProfileOn}</p>
+              </div>
+              <ScreenLink to="profile" className="ln-btn">
+                {W.openProfile}
+              </ScreenLink>
+            </div>
           ) : null}
         </div>
       </Card>
@@ -472,9 +508,10 @@ function PreferencesForm({ at, start }: { readonly at: string | null; readonly s
   };
   return (
     <>
-      <p className="le-status" role="status">
-        {!online ? "" : save.isPending ? W.saving : save.isSuccess ? W.saved : ""}
-      </p>
+      <div className="ls-saves">
+        <p>{W.synced}</p>
+        <p role="status">{!online ? "" : save.isPending ? W.saving : save.isSuccess ? W.saved : ""}</p>
+      </div>
       {online ? null : <Offline />}
       {save.isError ? (
         <p className="ln-notice ln-notice-error" role="alert">
@@ -484,18 +521,21 @@ function PreferencesForm({ at, start }: { readonly at: string | null; readonly s
       <fieldset className="le-fields" disabled={!online}>
         <Card title={W.look}>
           <div className="ln-card le-sets">
-            <div className="le-set">
-              <b className="ln-grow">{W.theme}</b>
-              <Seg
-                label={W.theme}
-                items={[
-                  { id: "dark", label: W.dark },
-                  { id: "light", label: W.light },
-                ]}
-                value={now.theme ?? "dark"}
-                onChange={(next) => change({ theme: next })}
-              />
-            </div>
+            <fieldset className="ls-looks" aria-label={W.theme}>
+              {(["dark", "light"] as const).map((id) => (
+                <label key={id} className="ls-look">
+                  <input type="radio" name="ls-theme" checked={(now.theme ?? "dark") === id} onChange={() => change({ theme: id })} />
+                  <span className="ls-mini" data-theme={id} aria-hidden="true">
+                    <i />
+                    <i className="ln-tone" />
+                    <i className="ln-tone ln-t-teal" />
+                    <i className="ln-tone ln-t-gold" />
+                    <i className="ln-tone ln-t-violet" />
+                  </span>
+                  <span>{W[id]}</span>
+                </label>
+              ))}
+            </fieldset>
             <Switch label={W.hideDifficulty} hint={W.hideDifficultyHint} checked={now.hideDifficulty} onChange={(hideDifficulty) => change({ hideDifficulty })} />
             <Switch label={W.hideCompanies} hint={W.hideCompaniesHint} checked={now.hideCompanies} onChange={(hideCompanies) => change({ hideCompanies })} />
           </div>
@@ -515,10 +555,30 @@ function PreferencesForm({ at, start }: { readonly at: string | null; readonly s
             <Pick label={W.face} value={now.editor.font} options={[["learn", W.faceLearn], ["system", W.faceSystem]]} onChange={(v) => change({ editor: { ...now.editor, font: v === "system" ? "system" : "learn" } })} />
             <Pick label={W.colours} value={now.editor.colours} options={[["page", W.coloursPage], ["dark", W.coloursDark]]} onChange={(v) => change({ editor: { ...now.editor, colours: v === "dark" ? "dark" : "page" } })} />
           </div>
+          <EditorSample editor={now.editor} />
         </Card>
       </fieldset>
       <Reminders />
     </>
+  );
+}
+
+/** What the editor's settings look like, on a few lines of code. */
+function EditorSample({ editor }: { readonly editor: LearnerPreferences["editor"] }) {
+  const in1 = " ".repeat(editor.tabSize ?? 4);
+  return (
+    <div className="ls-code" aria-hidden="true" {...(editor.colours === "dark" ? { "data-theme": "dark" } : {})}>
+      <p>main.cpp</p>
+      <pre style={{ fontSize: editor.fontSize, ...(editor.font === "system" ? { fontFamily: "monospace" } : {}) }}>
+        <i>int</i> l = <u>0</u>, r = n - <u>1</u>;{"\n"}
+        <i>while</i> (l &lt; r) {"{\n"}
+        {in1}
+        <i>int</i> sum = a[l] + a[r];{"\n"}
+        {in1}
+        <i>if</i> (sum == target) <i>break</i>;{"\n"}
+        {in1}sum &lt; target ? l++ : r--;{"\n}"}
+      </pre>
+    </div>
   );
 }
 
@@ -708,7 +768,6 @@ function PasswordForm() {
   const { client } = useLearnData();
   const online = useOnline();
   const queryClient = useQueryClient();
-  const id = useId();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const change = useMutation({
@@ -725,17 +784,8 @@ function PasswordForm() {
   };
   return (
     <form className="ln-card ln-card-pad le-form" onSubmit={submit}>
-      <label className="ln-field">
-        <span>{W.current}</span>
-        <input className="ln-input" type="password" autoComplete="current-password" required maxLength={200} value={current} onChange={(event) => setCurrent(event.target.value)} />
-      </label>
-      <label className="ln-field">
-        <span>{W.next}</span>
-        <input className="ln-input" type="password" autoComplete="new-password" required minLength={12} maxLength={200} aria-describedby={`${id}-h`} value={next} onChange={(event) => setNext(event.target.value)} />
-      </label>
-      <p className="ln-faint le-note" id={`${id}-h`}>
-        {W.nextHint}
-      </p>
+      <PasswordField label={W.current} value={current} onChange={setCurrent} />
+      <PasswordField label={W.next} value={next} onChange={setNext} fresh />
       {change.isError ? (
         <p className="ln-notice ln-notice-error" role="alert">
           {trouble(change.error)}
@@ -754,6 +804,16 @@ function PasswordForm() {
 }
 
 /* ---------------- privacy and data ---------------- */
+
+/** The tile of each row of `whoRows`, in its order. */
+const WHO: readonly (readonly [ReactNode, Tone])[] = [
+  [<Lock key="n" aria-hidden="true" />, "green"],
+  [<Mail key="e" aria-hidden="true" />, "blue"],
+  [<Trophy key="c" aria-hidden="true" />, "gold"],
+  [<User key="u" aria-hidden="true" />, "orange"],
+  [<CodeXml key="s" aria-hidden="true" />, "sky"],
+  [<Flag key="r" aria-hidden="true" />, "red"],
+];
 
 function Privacy() {
   const { site, notify } = useLearn();
@@ -778,14 +838,16 @@ function Privacy() {
     <>
       <Card title={W.who}>
         <dl className="ln-card le-sees">
-          {W.whoRows.map(([what, who]) => (
-            <div key={what}>
+          {W.whoRows.map(([what, who], i) => (
+            <div key={what} className={`ln-tone ln-t-${WHO[i]![1]}`}>
+              {WHO[i]![0]}
               <dt>{what}</dt>
               <dd>{who}</dd>
             </div>
           ))}
           {config.features.publicProfile && screenOn(config, "profile") ? (
-            <div>
+            <div className="ln-tone ln-t-violet">
+              <User aria-hidden="true" />
               <dt>{W.whoProfile}</dt>
               <dd>
                 {W.whoProfileOn}.{" "}
@@ -799,7 +861,8 @@ function Privacy() {
         </dl>
       </Card>
       <Card title={W.download}>
-        <div className="ln-card le-row">
+        <div className="ls-pic">
+          <img src={art("book")} alt="" width="96" height="96" loading="lazy" />
           <p className="ln-grow">{W.downloadBody}</p>
           <button type="button" className="ln-btn ln-btn-pri" disabled={!online || get.isPending} onClick={() => get.mutate()}>
             <Download aria-hidden="true" />
@@ -833,10 +896,14 @@ function AiCredits() {
   if (wait !== null || credits.data === undefined) return wait;
   return (
     <>
-      <div className="ln-card ln-card-pad le-balance">
-        <span>{W.balance}</span>
-        <b>{credits.data.balance.toLocaleString("en-IN")}</b>
-      </div>
+      <Card title={W.balance}>
+        <div className="ls-pic">
+          <img src={art("chat")} alt="" width="96" height="96" />
+          <p className="ls-big">
+            <b>{credits.data.balance.toLocaleString("en-IN")}</b> {W.creditsWord}
+          </p>
+        </div>
+      </Card>
       <Card title={W.creditHistory}>
         {credits.data.history.length === 0 ? (
           <p className="ln-card ln-card-pad le-note">{W.creditsNone}</p>

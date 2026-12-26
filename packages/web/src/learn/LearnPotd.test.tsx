@@ -72,17 +72,24 @@ describe("the problem of the day", () => {
   it("shows today's problem, the streak and the month, each day in words", async () => {
     at("/potd");
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: "Koko eating bananas" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: "Koko eating bananas" })).toBeInTheDocument();
     expect(months[0]).toBe("2026-10");
-    expect(screen.getByRole("link", { name: /Solve now/ })).toHaveAttribute("href", `/practice/${SITE}/problems/koko`);
+    expect(screen.getByRole("link", { name: /Solve today's problem/ })).toHaveAttribute("href", `/practice/${SITE}/problems/koko`);
     // The time left until a new one, at midnight in India (TP1 L5a), and the level in the site's words.
     expect(screen.getByText(leftText(minutesToIstMidnight(Date.now())))).toBeInTheDocument();
-    expect(screen.getByText("Medium")).toHaveClass("lpd-lvl");
+    expect(within(screen.getByRole("region", { name: "Koko eating bananas" })).getByText("Medium")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Problem of the day");
+    expect(screen.getByText(/^Tuesday,? 27 October$/)).toBeInTheDocument();
+    // The days before today, newest first; today is not among them.
+    const rows = within(screen.getByRole("table", { name: "Earlier this week" })).getAllByRole("row").slice(1);
+    expect(rows.map((r) => within(r).getByRole("link").textContent)).toEqual(["Pair with target sum", "Valid brackets", "Shortest paths"]);
+    expect(rows[0]).toHaveTextContent("solved on the day");
+    expect(rows[2]).toHaveTextContent("Not solved");
     expect(await screen.findByText("12 days")).toBeInTheDocument();
     expect(screen.getByText("1 days off left this month")).toBeInTheDocument();
     expect(screen.getByText("1 of 4 solved on their day")).toBeInTheDocument();
-    const grid = screen.getByRole("table");
-    expect(within(grid).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+    const grid = screen.getByRole("table", { name: "October 2026" });
+    expect(within(grid).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["MMonday", "TTuesday", "WWednesday", "TThursday", "FFriday", "SSaturday", "SSunday"]);
     // 1 October 2026 is a Thursday: three empty cells first.
     expect(within(grid).getAllByRole("cell")[3]).toHaveTextContent(/^1/);
     expect(within(grid).getByRole("link", { name: /^26Pair with target sum, solved on the day$/ })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
@@ -95,7 +102,8 @@ describe("the problem of the day", () => {
     expect(await violations(container)).toEqual([]);
 
     await userEvent.click(screen.getByRole("button", { name: en(PD.prevMonth) }));
-    expect(await within(screen.getByRole("table")).findByRole("link", { name: /Min stack, solved on the day/ })).toBeInTheDocument();
+    expect(await within(screen.getByRole("table", { name: "September 2026" })).findByRole("link", { name: /Min stack, solved on the day/ })).toBeInTheDocument();
+    expect(within(screen.getByRole("table", { name: "Problems of September" })).getByRole("link", { name: "Min stack" })).toBeInTheDocument();
     expect(months).toContain("2026-09");
     expect(screen.getByRole("button", { name: en(PD.nextMonth) })).toBeEnabled();
   });

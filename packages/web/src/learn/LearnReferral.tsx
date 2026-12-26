@@ -8,7 +8,7 @@ import { hereAsNext, useLearnData } from "./data.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { icon } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
-import { Buttons, dayOf, inWords, NothingYet, Panel, PublicFrame, rupees, SectionHead, sectionOf, Waiting } from "./public-parts.tsx";
+import { Buttons, dayOf, inWords, NothingYet, Panel, PublicFrame, PublicHead, rupees, sectionOf, Waiting, type Look } from "./public-parts.tsx";
 
 /**
  * Invite friends (TUF-PARITY-PLAN §2 row 85): what a friend and the inviter get, a worked sum on a plan the site really
@@ -32,6 +32,7 @@ const Wallet = icon(
   </>,
 );
 
+const LOOK: Look = { tone: "pink", picture: "icpc" };
 const STATE: Readonly<Record<ReferralRewardState, string>> = { pending: "Waiting", due: "To be paid", paid: "Paid", void: "Cancelled" };
 
 function Link({ view }: { readonly view: ReferralView }) {
@@ -99,11 +100,11 @@ function Earnings({ view }: { readonly view: ReferralView }) {
     <section className="lh-sec" aria-label="What your link has earned">
       <h2 className="lh-h2">What your link has earned</h2>
       <dl className="lh-sums">
-        <div className="ln-card ln-card-pad">
+        <div className="pp-card lh-panel">
           <dt>Earned in all</dt>
           <dd>{rupees(view.earnedPaise)}</dd>
         </div>
-        <div className="ln-card ln-card-pad">
+        <div className="pp-card lh-panel">
           <dt>Not paid yet</dt>
           <dd>{rupees(view.pendingPaise)}</dd>
         </div>
@@ -112,7 +113,7 @@ function Earnings({ view }: { readonly view: ReferralView }) {
       {view.history.length === 0 ? (
         <Empty icon={<Wallet />} title="No reward so far" body="When a friend buys a first plan through your link, it shows here." headingLevel={3} />
       ) : (
-        <div className="lh-scroll" tabIndex={0} role="region" aria-label="What your link earned">
+        <div className="pp-table lh-scroll" tabIndex={0} role="region" aria-label="What your link earned">
           <table className="lh-table">
             <thead>
               <tr>
@@ -144,12 +145,12 @@ function Earnings({ view }: { readonly view: ReferralView }) {
 export function Referral(_: LanePageProps) {
   const referral = useReferral();
   const { signedIn } = useLearnData();
-  if (referral.data === undefined) return <Waiting title="Bring a friend" query={referral} />;
+  if (referral.data === undefined) return <Waiting title="Bring a friend" look={LOOK} query={referral} />;
   const view = referral.data;
   if (view.example === null)
     return (
       <PublicFrame>
-        <h1 className="ln-page-h1">Bring a friend</h1>
+        <PublicHead title="Bring a friend" look={LOOK} />
         <NothingYet title="Nothing to share yet" body="Invite links open when this site sells a plan. No plan is on sale now." />
         {signedIn && view.history.length > 0 ? <Earnings view={view} /> : null}
       </PublicFrame>
@@ -161,18 +162,13 @@ export function Referral(_: LanePageProps) {
   const terms = sectionOf(view.page, "terms");
   return (
     <PublicFrame>
-      {hero === null ? (
-        <h1 className="ln-page-h1">Bring a friend</h1>
-      ) : (
-        <>
-          <SectionHead section={hero} first />
-          <Buttons buttons={hero.buttons} />
-        </>
-      )}
+      <PublicHead title="Bring a friend" section={hero} look={LOOK}>
+        {hero === null ? null : <Buttons buttons={hero.buttons} />}
+      </PublicHead>
       <div className="lh-cols">
         <div className="lh-main">
           {rules === null ? null : (
-            <section className="ln-card ln-card-pad lh-reward" aria-label="What you both get">
+            <section className="pp-card lh-panel lh-reward ln-tone ln-t-gold" aria-label="What you both get">
               {rules.rewardPercent === 0 ? null : (
                 <p className="lh-reward-t">
                   <strong>{rules.rewardPercent}%</strong> of their first plan for you

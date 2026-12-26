@@ -1,16 +1,18 @@
-import { Suspense, useId, useState, type ReactNode } from "react";
+import { Suspense, useId, useState } from "react";
 import { lazy } from "../lazy-chunk.ts";
 import { useMutation } from "@tanstack/react-query";
-import { Empty, Meter, Ring } from "@parikshaa/brand/kit";
+import { Empty, Meter } from "@parikshaa/brand/kit";
 import { Dialog, Menu } from "@parikshaa/brand/ui";
-import type { PlannerDashboard, SprintDay, SprintDetail, SprintSummary } from "@parikshaa/core/browser";
+import type { PlannerDashboard, PlannerTask, SprintDay, SprintDetail, SprintSummary } from "@parikshaa/core/browser";
 import { PlannerApi, usePlanner, useSprint, type AdjustInput } from "./api-planner.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, isNotFound, Loading, Offline, SignedOut, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Flag, Timer } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
-import { AddTask, Check, ChevronDown, ChevronLeft, ChevronRight, duration, fullDay, Pause, plural, plusDays, saidBy, shortDay, TaskRow, today, useRefresh, useTaskAddress, weekDay } from "./planner-parts.tsx";
+import { AddTask, askedAt, ChevronDown, ChevronLeft, ChevronRight, daysFrom, duration, fullDay, kindOf, Pause, plural, plusDays, saidBy, shortDay, TaskRow, Tick, today, useRefresh, useTaskAddress, weekDay } from "./planner-parts.tsx";
 import { DaysOff, MinutesPick } from "./planner-fields.tsx";
+import { PageHead } from "./page-head.tsx";
+import { Board, Parts, Today, toneAt, topicTone } from "./prep-board.tsx";
 import "./planner-pages.css";
 
 const MeraPlan = lazy(() => import("./LearnPlan.tsx").then((m) => ({ default: m.MeraPlan })));
@@ -96,6 +98,7 @@ function Dashboard({ plan }: { readonly plan: PlannerDashboard }) {
   const { go, notify } = useLearn();
   const { client } = useLearnData();
   const [open, setOpen] = useState<Open>(null);
+  const [shown, setShown] = useState(plan.sprint);
   const refresh = useRefresh();
   const resume = useMutation({
     mutationFn: () => new PlannerApi(client).endBreak(),
@@ -107,27 +110,58 @@ function Dashboard({ plan }: { readonly plan: PlannerDashboard }) {
   });
   const { planPage } = useSettings().features;
   const canBreak = plan.breaks.on && plan.breaks.left > 0 && !plan.finished;
+  const canChange = !plan.finished && plan.onBreak === null;
+  const sprint = plan.sprints.find((s) => s.n === shown);
+  const topics = sprint?.topics ?? [];
+  const at = plan.sprints.findIndex((s) => s.n === shown);
   return (
     <>
-      <header className="lc-head">
-        <div className="lc-head-main">
+      <header>
+        <div className="pb-name">
           <h1 className="ln-page-h1">{plan.name}</h1>
-          <p className="lc-sub">
-            Began {fullDay(plan.startedOn)} · {plan.finished ? "All sprints done" : `Sprint ${plan.sprint} now`}
-          </p>
+          <Menu
+            label="Plan options"
+            items={[
+              ...(canChange ? [{ label: "Adjust plan", onSelect: () => setOpen("adjust") }] : []),
+              ...(canBreak && plan.onBreak === null ? [{ label: "Take a break", onSelect: () => setOpen("break") }] : []),
+              { label: "Make a new plan", onSelect: () => go(planPage ? "plan/ask" : "plan/new") },
+              { label: "Stop this plan", danger: true, onSelect: () => setOpen("stop") },
+            ]}
+          />
         </div>
-        <ScreenLink to="plan/sprints" className="ln-btn">
-          See every sprint
-        </ScreenLink>
-        <Menu
-          label="Plan options"
-          items={[
-            ...(plan.finished || plan.onBreak !== null ? [] : [{ label: "Adjust plan", onSelect: () => setOpen("adjust") }]),
-            ...(canBreak && plan.onBreak === null ? [{ label: "Take a break", onSelect: () => setOpen("break") }] : []),
-            { label: "Make a new plan", onSelect: () => go(planPage ? "plan/ask" : "plan/new") },
-            { label: "Stop this plan", danger: true, onSelect: () => setOpen("stop") },
-          ]}
-        />
+        <p className="pb-when">
+          <b>
+            Sprint {shown} of {plan.overall.sprints}
+          </b>
+          {sprint === undefined ? null : (
+            <>
+              {" · "}
+              <span className="ln-dated">
+                {shortDay(sprint.from)} to {shortDay(sprint.to)}
+              </span>
+            </>
+          )}
+        </p>
+        <div className="pb-line">
+          <h2 className="pb-topics">{topics.length === 0 ? "Revision" : topics.slice(0, 2).join(" · ")}</h2>
+          {topics.length > 2 ? <span className="pb-more">+{topics.length - 2} more</span> : null}
+          <Parts
+            count={plan.sprints.length}
+            shown={at}
+            past={plan.sprints.findIndex((s) => s.n === plan.sprint)}
+            says={`Sprint ${shown}`}
+            back={
+              <button type="button" className="ln-icon-btn" aria-label="Previous sprint" disabled={at <= 0} onClick={() => setShown(plan.sprints[at - 1]!.n)}>
+                <ChevronLeft aria-hidden="true" />
+              </button>
+            }
+            on={
+              <button type="button" className="ln-icon-btn" aria-label="Next sprint" disabled={at < 0 || at >= plan.sprints.length - 1} onClick={() => setShown(plan.sprints[at + 1]!.n)}>
+                <ChevronRight aria-hidden="true" />
+              </button>
+            }
+          />
+        </div>
       </header>
 
       {plan.onBreak !== null ? (
@@ -155,18 +189,6 @@ function Dashboard({ plan }: { readonly plan: PlannerDashboard }) {
               {plan.missedTotal === 1 ? "One task was missed" : `${plan.missedTotal} tasks were missed`}
             </h2>
             <p className="ln-faint">Move them into the days ahead, or take a few days off and come back to them.</p>
-            <dl className="lc-facts">
-              <div>
-                <dt>Sprints done</dt>
-                <dd>
-                  {plan.overall.sprintsDone} of {plan.overall.sprints}
-                </dd>
-              </div>
-              <div>
-                <dt>Expected finish</dt>
-                <dd>{fullDay(plan.finishOn)}</dd>
-              </div>
-            </dl>
           </div>
           <div className="lc-note-acts">
             <button type="button" className="ln-btn ln-btn-pri" aria-haspopup="dialog" onClick={() => setOpen("adjust")}>
@@ -181,14 +203,9 @@ function Dashboard({ plan }: { readonly plan: PlannerDashboard }) {
         </section>
       ) : null}
 
-      <div className="lc-grid">
-        <Overall plan={plan} />
-        <SprintProgress plan={plan} />
-        <TodaysTasks plan={plan} />
-        <TodaysProgress plan={plan} />
-      </div>
-
-      <Foot plan={plan} />
+      <NextUp plan={plan} />
+      <Week plan={plan} shown={shown} change={canChange && plan.missedTotal === 0 ? () => setOpen("adjust") : null} />
+      <Extras plan={plan} />
 
       {open === "adjust" ? <AdjustDialog plan={plan} onClose={() => setOpen(null)} /> : null}
       {open === "break" ? <BreakDialog plan={plan} onClose={() => setOpen(null)} /> : null}
@@ -197,116 +214,174 @@ function Dashboard({ plan }: { readonly plan: PlannerDashboard }) {
   );
 }
 
-function Card({ title, className, action, children }: { readonly title: string; readonly className?: string; readonly action?: ReactNode; readonly children: ReactNode }) {
-  const id = useId();
-  return (
-    <section className={`ln-card lc-card${className === undefined ? "" : ` ${className}`}`} aria-labelledby={id}>
-      <div className="lc-card-head">
-        <h2 className="lc-card-h" id={id}>
-          {title}
-        </h2>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
+/** A task's level in the site's word and its colour; without one, what kind of work it is. */
+function LevelOf({ task }: { readonly task: PlannerTask }) {
+  const { levelNames } = useSettings();
+  return task.difficulty === null ? <>{kindOf(task)}</> : <span className={`lc-level lc-level-${task.difficulty}`}>{levelNames[task.difficulty]}</span>;
 }
 
-function Overall({ plan }: { readonly plan: PlannerDashboard }) {
-  const o = plan.overall;
+function NextUp({ plan }: { readonly plan: PlannerDashboard }) {
+  const address = useTaskAddress();
+  const { tasks } = plan.today;
+  const done = tasks.filter((t) => t.done).length;
+  const next = plan.onBreak === null ? plan.next : null;
+  const to = next === null ? null : address(next);
+  const now = next !== null && to !== null && next.day <= plan.today.day;
+  const left = daysFrom(plan.today.day, plan.deadline);
   return (
-    <Card title="Overall progress">
-      <div className="lc-overall">
-        <Ring label="Plan done" value={o.percent} valueText={`${o.percent}%, ${o.done} of ${o.total} tasks`} size={112} stroke={10}>
-          <b className="lc-ring-n">{o.percent}%</b>
-        </Ring>
-        <dl className="lc-stats">
-          <div>
-            <dt>Sprints</dt>
-            <dd>
-              {o.sprintsDone} / {o.sprints}
-            </dd>
-          </div>
-          <div>
-            <dt>Tasks</dt>
-            <dd>
-              {o.done} / {o.total}
-            </dd>
-          </div>
-          <div>
-            <dt>Time</dt>
-            <dd>
-              {duration(o.spentMinutes)} / {duration(o.plannedMinutes)}
-            </dd>
-          </div>
-        </dl>
-      </div>
-    </Card>
+    <Today
+      next={now ? { title: next.title, to, about: [<LevelOf key="l" task={next} />, ...(next.topic === "" ? [] : [next.topic]), `about ${duration(next.estMinutes)}`, ...(next.askedBy.length === 0 ? [] : [askedAt(next.askedBy)])] } : null}
+      rest={
+        plan.finished
+          ? {
+              over: "Your plan is done",
+              title: "Every task of this plan is done. Well finished.",
+              action: (
+                <ScreenLink to="plan/new" className="ln-btn ln-btn-pri ln-btn-lg">
+                  Make your next plan
+                </ScreenLink>
+              ),
+            }
+          : plan.onBreak !== null
+            ? { over: "On a break", title: "Nothing is due today." }
+            : {
+                over: tasks.length === 0 ? "Free day" : done === tasks.length ? "Today is done" : "Today",
+                title: tasks.length === 0 ? "Nothing is planned for today." : done === tasks.length ? "Good. See you tomorrow." : "Tick today's tasks as you finish them.",
+                ...(to === null || next === null
+                  ? {}
+                  : {
+                      action: (
+                        <ScreenLink to={to} className="ln-btn ln-btn-lg" label={`Go on early: ${next.title}`}>
+                          Go on early
+                          <ArrowRight aria-hidden="true" />
+                        </ScreenLink>
+                      ),
+                    }),
+              }
+      }
+      done={done}
+      total={tasks.length}
+      left={left}
+      leftSays={left < 0 ? "days past your date" : left === 1 ? "day to your date" : "days to your date"}
+    />
   );
 }
 
 const DAY_WORD: Record<SprintDay["state"], string> = { done: "Done", today: "Today", missed: "Missed", next: "To come", off: "Free day", break: "Break" };
 
-function SprintProgress({ plan }: { readonly plan: PlannerDashboard }) {
-  const [shown, setShown] = useState(plan.sprint);
-  const other = useSprint(shown === plan.sprint ? null : shown);
-  const days = shown === plan.sprint ? plan.days : other.data?.days;
-  const last = plan.overall.sprints;
+/** The sprint's seven days with their tasks, and beside them how the plan stands. */
+function Week({ plan, shown, change }: { readonly plan: PlannerDashboard; readonly shown: number; readonly change: (() => void) | null }) {
+  const sprint = useSprint(shown);
+  const address = useTaskAddress();
+  // The dashboard has this sprint's days already; their tasks come with the sprint.
+  const days: readonly (SprintDay & { readonly tasks: readonly PlannerTask[] | null })[] | undefined =
+    sprint.data?.sprint.n === shown ? sprint.data.days : shown === plan.sprint ? plan.days.map((d) => ({ ...d, tasks: null })) : undefined;
+  if (sprint.isError) return <Failed error={sprint.error} onRetry={() => void sprint.refetch()} retrying={sprint.isFetching} headingLevel={3} />;
+  if (days === undefined) return <Loading shape="cards" />;
+  const now = plan.today.day;
+  const topics = [...new Set(days.flatMap((d) => (d.tasks ?? []).map((t) => t.topic)))];
   return (
-    <Card
-      title="Sprint progress"
-      action={
-        <div className="lc-step-nav">
-          <button type="button" className="ln-icon-btn" aria-label="Previous sprint" disabled={shown <= 1} onClick={() => setShown(shown - 1)}>
-            <ChevronLeft aria-hidden="true" />
-          </button>
-          <span aria-live="polite">Sprint {shown}</span>
-          <button type="button" className="ln-icon-btn" aria-label="Next sprint" disabled={shown >= last} onClick={() => setShown(shown + 1)}>
-            <ChevronRight aria-hidden="true" />
-          </button>
-        </div>
-      }
-    >
-      {days === undefined ? (
-        other.isError ? (
-          <Failed error={other.error} onRetry={() => void other.refetch()} headingLevel={3} />
-        ) : (
-          <Loading />
-        )
-      ) : (
-        <ol className="lc-days">
-          {days.map((d) => (
-            <li key={d.day} className={`lc-day lc-day-${d.state}`} aria-current={d.state === "today" ? "date" : undefined}>
-              <span className="lc-day-dot" aria-hidden="true">
-                {d.state === "done" || (d.total > 0 && d.done === d.total) ? <Check /> : null}
-              </span>
-              <span className="lc-day-name">
-                Day {d.no}
-                <span className="ln-faint"> {shortDay(d.day)}</span>
-              </span>
-              <span className="lc-day-state">{d.total > 0 && d.state !== "done" ? `${DAY_WORD[d.state]}, ${d.done}/${d.total}` : DAY_WORD[d.state]}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-    </Card>
+    <Board
+      label={`The days of Sprint ${shown}`}
+      days={days.map((d) => {
+        const tasks = d.day === now ? plan.today.tasks : d.tasks;
+        return {
+          day: d.day,
+          name: weekDay(d.day).slice(0, 3),
+          date: String(Number(d.day.slice(8))),
+          at: d.day === now ? "today" : d.day < now ? "past" : "next",
+          done: tasks === null ? d.done : tasks.filter((t) => t.done).length,
+          total: tasks === null ? d.total : tasks.length,
+          says: d.day === now && plan.onBreak !== null ? "On a break" : DAY_WORD[d.state === "off" || d.state === "break" ? d.state : "off"],
+          tasks:
+            tasks?.map((t) => ({
+              id: t.id,
+              title: t.title,
+              to: address(t),
+              topic: t.topic === "" && t.askedBy.length > 0 ? askedAt(t.askedBy) : t.topic,
+              tone: topicTone(t.topic, topics),
+              foot: <LevelOf task={t} />,
+              done: t.done,
+              tick: <Tick task={t} />,
+            })) ?? null,
+        };
+      })}
+      aside={<Standing plan={plan} shown={shown} change={change} />}
+    />
   );
 }
 
-function TodaysTasks({ plan }: { readonly plan: PlannerDashboard }) {
-  const { tasks } = plan.today;
-  const [showMissed, setShowMissed] = useState(false);
+function Standing({ plan, shown, change }: { readonly plan: PlannerDashboard; readonly shown: number; readonly change: (() => void) | null }) {
+  const o = plan.overall;
+  const sprint = plan.sprints.find((s) => s.n === shown);
+  const late = plan.finishOn > plan.deadline;
   return (
-    <Card title="Today's tasks" className="lc-wide" action={tasks.length === 0 ? null : <span className="ln-faint">Est. {duration(plan.today.scheduledMinutes)}</span>}>
-      {tasks.length === 0 ? (
-        <p className="lc-none">{plan.finished ? "Every task of this plan is done. Well finished." : plan.onBreak !== null ? "You are on a break. Nothing is due today." : "Nothing is planned for today."}</p>
-      ) : (
-        <ul className="lc-tasks">
-          {tasks.map((t) => (
-            <TaskRow key={t.id} task={t} />
-          ))}
-        </ul>
-      )}
+    <section className="pb-side" aria-labelledby="pb-side-h">
+      <h2 id="pb-side-h">Progress</h2>
+      <p className="pb-big">
+        <b>{o.done}</b> of {plural(o.total, "task")} done
+      </p>
+      <Meter label="Plan done" value={o.percent} valueText={`${o.percent}%, ${o.done} of ${o.total} tasks`} />
+      <dl>
+        {sprint === undefined ? null : (
+          <div>
+            <dt>This sprint</dt>
+            <dd>
+              {sprint.done} of {sprint.total}
+            </dd>
+          </div>
+        )}
+        <div>
+          <dt>Time today</dt>
+          <dd>
+            {duration(plan.today.spentMinutes)} of {duration(plan.today.scheduledMinutes)}
+          </dd>
+        </div>
+        <div>
+          <dt>Time in all</dt>
+          <dd>
+            {duration(o.spentMinutes)} of {duration(o.plannedMinutes)}
+          </dd>
+        </div>
+        <div>
+          <dt>A study day</dt>
+          <dd>{duration(plan.dailyMinutes)}</dd>
+        </div>
+        <div>
+          <dt>Began</dt>
+          <dd className="ln-dated">{shortDay(plan.startedOn)}</dd>
+        </div>
+      </dl>
+      <div className="pb-ends">
+        {plan.finished ? (
+          <p>Finished, {plural(o.sprints, "sprint")}</p>
+        ) : (
+          <>
+            <p className="ln-dated">Ends {fullDay(plan.finishOn)}</p>
+            <p className={late ? "pb-late" : "pb-ok"}>{late ? "After your date" : "On track"}</p>
+          </>
+        )}
+      </div>
+      <div className="pb-acts">
+        {change === null ? null : (
+          <button type="button" className="ln-btn" aria-haspopup="dialog" onClick={change}>
+            Change prep
+          </button>
+        )}
+        <ScreenLink to="plan/sprints" className="ln-btn ln-btn-ghost">
+          See every sprint
+        </ScreenLink>
+      </div>
+    </section>
+  );
+}
+
+/** Under the board: what was missed, and a task of the learner's own for today. */
+function Extras({ plan }: { readonly plan: PlannerDashboard }) {
+  const [showMissed, setShowMissed] = useState(false);
+  if (plan.finished && plan.missedTotal === 0) return null;
+  return (
+    <section className="ln-card lc-card" aria-label="More for today">
       {plan.missedTotal === 0 ? null : (
         <div>
           <button type="button" className="lc-link" aria-expanded={showMissed} onClick={() => setShowMissed(!showMissed)}>
@@ -323,65 +398,6 @@ function TodaysTasks({ plan }: { readonly plan: PlannerDashboard }) {
         </div>
       )}
       {plan.finished ? null : <AddTask />}
-    </Card>
-  );
-}
-
-function TodaysProgress({ plan }: { readonly plan: PlannerDashboard }) {
-  const { tasks, spentMinutes, scheduledMinutes } = plan.today;
-  const done = tasks.filter((t) => t.done).length;
-  const percent = tasks.length === 0 ? 0 : Math.round((100 * done) / tasks.length);
-  return (
-    <Card title="Today's progress">
-      <dl className="lc-stats lc-stats-rows">
-        <div>
-          <dt>Tasks</dt>
-          <dd>
-            {done} / {tasks.length}
-          </dd>
-        </div>
-        <div>
-          <dt>Time spent</dt>
-          <dd>{duration(spentMinutes)}</dd>
-        </div>
-        <div>
-          <dt>Scheduled</dt>
-          <dd>{duration(scheduledMinutes)}</dd>
-        </div>
-        <div>
-          <dt>Progress</dt>
-          <dd>{percent}%</dd>
-        </div>
-      </dl>
-      <Meter label="Today's tasks done" value={percent} valueText={`${done} of ${tasks.length}`} tone="tick" />
-    </Card>
-  );
-}
-
-function Foot({ plan }: { readonly plan: PlannerDashboard }) {
-  const address = useTaskAddress();
-  const to = plan.next === null || plan.onBreak !== null ? null : address(plan.next);
-  return (
-    <section className="ln-card lc-foot" aria-label="Where to go on">
-      <div className="lc-foot-date">
-        <span className="ln-faint">{plan.finished ? "Finished with" : "Expected finish"}</span>
-        <b>{plan.finished ? plural(plan.overall.sprints, "sprint") : fullDay(plan.finishOn)}</b>
-        {plan.finished || plan.onBreak !== null ? null : plan.finishOn > plan.deadline ? (
-          <span className="ln-badge ln-tone-red">After your target, {shortDay(plan.deadline)}</span>
-        ) : (
-          <span className="ln-badge ln-tone-tick">Target {shortDay(plan.deadline)}</span>
-        )}
-      </div>
-      {plan.finished ? (
-        <ScreenLink to="plan/new" className="ln-btn ln-btn-pri">
-          Make your next plan
-        </ScreenLink>
-      ) : to === null || plan.next === null ? null : (
-        <ScreenLink to={to} className="ln-btn ln-btn-pri" label={`Go on with your plan: ${plan.next.title}`}>
-          Go on with your plan
-          <ArrowRight aria-hidden="true" />
-        </ScreenLink>
-      )}
     </section>
   );
 }
@@ -536,23 +552,26 @@ function WholePlan({ plan, open }: { readonly plan: PlannerDashboard; readonly o
   const at = open === undefined ? null : Number(open);
   return (
     <>
-      <header className="lc-head">
-        <div className="lc-head-main">
+      <PageHead
+        title={plan.name}
+        eyebrow={
           <ScreenLink to="plan" className="lc-link">
             <ChevronLeft aria-hidden="true" />
-            Dashboard
+            Back to the board
           </ScreenLink>
-          <h1 className="ln-page-h1">{plan.name}</h1>
-          <p className="lc-sub">
-            {plural(plan.overall.sprints, "sprint")} · {plural(plan.overall.total, "task")} · Est. {duration(plan.overall.plannedMinutes)} · ends {fullDay(plan.finishOn)}
-          </p>
-        </div>
-      </header>
+        }
+        picture="cal30"
+        sub={
+          <>
+            {plural(plan.overall.sprints, "sprint")}, {plural(plan.overall.total, "task")}, about {duration(plan.overall.plannedMinutes)}. Ends <span className="ln-dated">{fullDay(plan.finishOn)}</span>.
+          </>
+        }
+      />
       <ol className="lc-sprints">
-        {plan.sprints.map((s) => (
+        {plan.sprints.map((s, i) => (
           <li key={s.n} className="ln-card lc-sprint">
             <button type="button" className="lc-sprint-row" aria-expanded={at === s.n} onClick={() => go(at === s.n ? "plan/sprints" : `plan/sprints/${s.n}`, true)}>
-              <span className="lc-sprint-n">Sprint {s.n}</span>
+              <span className={`lc-sprint-n ln-tone ln-t-${toneAt(i)}`}>Sprint {s.n}</span>
               <span className="lc-sprint-main">
                 <span className="lc-sprint-topics">{s.topics.length === 0 ? "Revision" : s.topics.join(", ")}</span>
                 <span className="lc-task-meta">

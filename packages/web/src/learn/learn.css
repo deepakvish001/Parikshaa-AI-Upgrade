@@ -4,8 +4,8 @@
  * so the exam pages and today's practice pages carry none of it.
  *
  * Order (DESIGN-SYSTEM §10): tokens.css and base.css come with the app
- * (styles.css), then learn.css (the mock's names), ui.css, kit.css, and the
- * shell. base.css draws every button as a primary one; each control here
+ * (styles.css), then learn.css (the mock's names), ui.css, kit.css,
+ * learn-look.css (Learn's look, v6: colours, type, corners), and the shell. base.css draws every button as a primary one; each control here
  * resets it, with hover rules specific enough to win (as kit.css does).
  * Every control is 40 px or more on a phone or a touch screen, focus is
  * always visible, and nothing moves when reduced motion is asked for.
@@ -13,13 +13,16 @@
 @import "@parikshaa/brand/learn.css";
 @import "@parikshaa/brand/ui.css";
 @import "@parikshaa/brand/kit.css";
+@import "@parikshaa/brand/learn-look.css";
 
 /* --- frame ------------------------------------------------------------------ */
 
 .ln-app {
+  --ln-gut: clamp(16px, 4.6vw, 68px);
   --ln-side: var(--side-w);
   --ln-ai: 380px;
   display: grid;
+  grid-template-rows: var(--top-h) minmax(0, 1fr);
   grid-template-columns: var(--ln-side) minmax(0, 1fr);
   min-height: 100vh;
   color: var(--ink);
@@ -32,8 +35,11 @@
 .ln-app.ln-is-mini {
   --ln-side: 68px;
 }
-.ln-app.ln-is-phone {
+.ln-app:is(.ln-is-phone, .ln-is-quiet) {
   grid-template-columns: minmax(0, 1fr);
+}
+.ln-app.ln-is-quiet.ln-ai-open {
+  grid-template-columns: minmax(0, 1fr) var(--ln-ai);
 }
 .ln-col {
   display: flex;
@@ -86,7 +92,6 @@
 
 .ln-icon-btn,
 .ln-side-item,
-.ln-side-search,
 .ln-side-ai,
 .ln-tab,
 .ln-menu-item {
@@ -111,7 +116,7 @@
   color: var(--ink-2);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: var(--r-sm);
+  border-radius: var(--radius-full);
 }
 .ln-icon-btn.ln-sm {
   width: 28px;
@@ -132,39 +137,27 @@
 
 .ln-side {
   position: sticky;
-  top: 0;
-  z-index: 20;
+  top: var(--top-h);
+  z-index: 14;
   display: flex;
   flex-direction: column;
   gap: 4px;
   box-sizing: border-box;
-  height: 100vh;
-  padding: max(12px, env(safe-area-inset-top, 0px)) 12px 12px max(12px, env(safe-area-inset-left, 0px));
+  height: calc(100vh - var(--top-h));
+  padding: 14px 10px 14px max(10px, env(safe-area-inset-left, 0px));
   overflow: hidden;
-  background: var(--panel);
-  border-right: 1px solid var(--line);
+  background: var(--page);
 }
 .ln-side ul {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.ln-side-top {
+.ln-side ul:not([hidden]) {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 40px;
-  margin-bottom: 6px;
-  padding: 0 4px 0 6px;
+  flex-direction: column;
+  gap: 1px;
 }
-.ln-mini .ln-side-top {
-  justify-content: center;
-  padding: 0;
-}
-.ln-side-logo,
 .ln-top-logo {
   display: inline-flex;
   align-items: center;
@@ -172,44 +165,133 @@
   color: var(--ink);
   border-radius: var(--r-sm);
 }
-.ln-side-logo:hover,
+.ln-top-logo .lg-name {
+  font-size: calc(var(--text-xl) * 1.3);
+}
 .ln-top-logo:hover {
   text-decoration: none;
 }
-.ln-word {
-  font-size: var(--text-md);
-  font-weight: var(--weight-wordmark);
-  color: var(--ink);
-}
-.ln-side-search {
+/* The bar's search, in the mock's place: beside the name. */
+.ln-top-search {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: var(--space-2);
-  width: 100%;
-  height: 36px;
-  margin-bottom: 6px;
-  padding: 0 8px 0 10px;
-  font-size: var(--text-sm);
+  gap: 10px;
+  width: min(400px, 34vw);
+  height: 38px;
+  min-height: 0;
+  padding: 0 8px 0 14px;
+  margin-left: calc(var(--side-w) - 146px);
+  font: inherit;
+  font-size: var(--text-base);
   font-weight: var(--weight-regular);
-  text-align: left;
   color: var(--ink-3);
+  text-align: left;
+  cursor: pointer;
   background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
+  border: 0;
+  border-radius: var(--r-sm);
+  box-shadow: none;
 }
-.ln-side-search:is(:hover, :active):not(:disabled) {
+.ln-top-search:is(:hover, :active):not(:disabled) {
   color: var(--ink-2);
-  background: var(--panel-2);
+  background: var(--sunk);
+}
+.ln-top-search .ln-grow {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ln-top-search svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+/* Focus: a switch that puts the menus away. */
+.ln-top-focus {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  height: 36px;
+  min-height: 0;
+  padding: 0 6px 0 13px;
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--ink-2);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-full);
+  box-shadow: none;
+}
+.ln-top-focus:is(:hover, :active):not(:disabled) {
+  color: var(--ink);
+  background: var(--hover);
   border-color: var(--line-2);
 }
-.ln-side-search svg {
+.ln-top-focus svg {
+  display: none;
+}
+.ln-top-focus i {
+  position: relative;
+  width: 34px;
+  height: 22px;
+  background: var(--ink-4);
+  border-radius: var(--radius-full);
+  transition: background var(--duration) var(--ease);
+}
+.ln-top-focus i::after {
+  position: absolute;
+  inset: 3px auto 3px 3px;
   width: 16px;
-  height: 16px;
+  content: "";
+  background: var(--on-pen);
+  border-radius: 50%;
+  transition: transform var(--duration) var(--ease);
+}
+.ln-top-focus[aria-checked="true"],
+.ln-top-focus[aria-checked="true"]:is(:hover, :active):not(:disabled) {
+  color: var(--pen-text);
+  background: var(--pen-soft);
+  border-color: var(--pen-line);
+}
+.ln-top-focus[aria-checked="true"] i {
+  background: var(--pen);
+}
+.ln-top-focus[aria-checked="true"] i::after {
+  transform: translateX(12px);
+}
+/* The learner's own menu: their initials on a tile with one square corner. */
+.ln-face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  margin-left: 3px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--on-pen);
+  cursor: pointer;
+  background: var(--pen-fill);
+  border: 0;
+  border-radius: 50% 50% 50% var(--r-xs);
+  box-shadow: none;
+}
+.ln-face span::before {
+  content: attr(data-face);
+}
+.ln-face:is(:hover, :active):not(:disabled) {
+  background: var(--pen-fill-hover);
 }
 .ln-side-nav {
-  /* From nothing up: a long list scrolls in here, and takes no height from the search box and the foot around it. */
+  /* From nothing up: a long list scrolls in here, and takes no height from what is around it. */
+  display: flex;
   flex: 1 1 0;
+  flex-direction: column;
   margin: 0 -4px;
   padding: 0 4px;
   overflow: hidden auto;
@@ -261,10 +343,27 @@
   font-size: var(--text-xs);
   letter-spacing: 0;
 }
+.ln-side-find {
+  padding-top: 4px;
+}
+/* The three at the foot, under the list and never scrolled away with it. */
+.ln-side-low {
+  flex: none;
+  padding: 6px 0 0;
+}
+.ln-side-low .ln-side-item:not([aria-current="page"]),
+.ln-side-item.ln-side-fit {
+  color: var(--ink-2);
+}
+.ln-side-fit {
+  flex: none;
+  color: var(--ink-3);
+  text-align: start;
+}
 /* A laptop's height: rows a little closer, so more of the list stands above the fold. */
 @media (max-height: 960px) {
-  .ln-side-nav .ln-side-item {
-    height: 30px;
+  .ln-side .ln-side-item {
+    height: 34px;
   }
   .ln-side-group {
     padding-bottom: 4px;
@@ -283,24 +382,36 @@
   gap: 10px;
   box-sizing: border-box;
   width: 100%;
-  height: 34px;
-  padding: 0 10px;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
+  height: 38px;
+  padding: 0 8px;
+  font-size: var(--text-card);
+  font-weight: var(--weight-semibold);
   white-space: nowrap;
-  color: var(--ink-2);
+  color: var(--ink);
   background: transparent;
   border: 0;
   border-radius: var(--r-sm);
 }
-.ln-side-item svg {
+.ln-side-item > svg {
   flex: none;
   width: 18px;
   height: 18px;
   color: var(--ink-3);
 }
+/* A screen's icon stands on a tile of its section's colour (learn-look.css, `.ln-tone`). */
+.ln-tone > .ln-tile {
+  box-sizing: border-box;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  color: var(--on-pen);
+  background: linear-gradient(color-mix(in oklab, var(--t) 88%, var(--on-pen)), var(--ts));
+  border-radius: var(--r-xs);
+}
 .ln-side-item .ln-grow {
   overflow: hidden;
+  line-height: 1.5;
   text-overflow: ellipsis;
 }
 .ln-side-item:is(:hover, :active):not(:disabled) {
@@ -311,34 +422,12 @@
 .ln-side-item[aria-current="page"],
 .ln-side-item[aria-current="page"]:hover {
   font-weight: var(--weight-semibold);
-  color: var(--pen-text);
-  background: var(--pen-soft);
-}
-.ln-side-item[aria-current="page"] svg {
-  color: var(--pen-text);
-}
-.ln-side-item[aria-current="page"]::before {
-  position: absolute;
-  top: 8px;
-  bottom: 8px;
-  left: -4px;
-  width: 3px;
-  content: "";
-  background: var(--pen);
-  border-radius: 0 var(--r-xs) var(--r-xs) 0;
+  color: var(--tx);
+  background: var(--tb);
 }
 .ln-side-item:focus-visible,
-.ln-side-search:focus-visible,
-.ln-side-ai:focus-visible,
-.ln-side-user:focus-visible {
+.ln-side-ai:focus-visible {
   outline-offset: -2px;
-}
-.ln-side-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--line);
 }
 /* Its gap is the buttons' (the name to its "Soon" tag), and the 12 px start keeps the name in line with the items' names. */
 .ln-side-ai {
@@ -375,25 +464,6 @@
   background: transparent;
   border-color: currentcolor;
 }
-.ln-side-user {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-regular);
-  line-height: 1.3;
-  color: var(--ink);
-  border-radius: var(--r);
-}
-.ln-side-user:hover {
-  text-decoration: none;
-  background: var(--hover);
-}
-.ln-user-text b,
-.ln-user-text .ln-faint {
-  display: block;
-}
 .ln-avatar {
   display: grid;
   flex: none;
@@ -408,15 +478,9 @@
   width: 16px;
   height: 16px;
 }
-.ln-mini .ln-side-item,
-.ln-mini .ln-side-search,
-.ln-mini .ln-side-ai,
-.ln-mini .ln-side-user {
+.ln-mini .ln-side-item {
   justify-content: center;
   padding: 0;
-}
-.ln-mini .ln-side-user {
-  padding: 6px 0;
 }
 
 /* --- top bar ------------------------------------------------------------------- */
@@ -426,21 +490,25 @@
   top: 0;
   z-index: 15;
   display: flex;
+  grid-column: 1 / -1;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   height: var(--top-h);
-  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 24px;
-  background: color-mix(in srgb, var(--page) 86%, transparent);
-  border-bottom: 1px solid var(--line);
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(18px, env(safe-area-inset-left, 0px));
+  background: color-mix(in srgb, var(--page) 90%, transparent);
   backdrop-filter: saturate(1.4) blur(10px);
 }
 .ln-is-phone .ln-top {
   padding: 0 max(12px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px));
-  background: var(--panel);
 }
 .ln-crumbs {
   min-width: 0;
+  margin-bottom: var(--space-3);
   overflow: hidden;
+}
+/* A page with its own way back, in its head or above it: the shell's would be a second one to the same place. */
+.ln-page:has(.ll-back, .la-back, .lg-back, .lds-back, .ph-eyebrow > a) > .ln-crumbs {
+  display: none;
 }
 .ln-crumbs ol {
   display: flex;
@@ -448,29 +516,24 @@
   gap: 6px;
   margin: 0;
   padding: 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-read);
   white-space: nowrap;
   list-style: none;
 }
-.ln-crumbs li + li::before {
-  margin-right: 6px;
-  color: var(--ink-4);
-  content: "›";
-}
-.ln-crumbs [aria-current="page"] {
-  font-weight: var(--weight-semibold);
-  color: var(--ink);
-}
-.ln-crumbs .ln-faint {
-  font-size: inherit;
-}
 .ln-crumbs a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 28px;
   color: var(--ink-3);
   text-decoration: none;
 }
+.ln-crumbs a svg {
+  width: 17px;
+  height: 17px;
+}
 .ln-crumbs a:hover {
   color: var(--ink);
-  text-decoration: underline;
 }
 .ln-top .ln-btn-ai {
   margin-left: 4px;
@@ -534,9 +597,11 @@
   gap: 28px;
   box-sizing: border-box;
   width: 100%;
-  max-width: 1320px;
+  max-width: 1256px;
+  /* The page's foot stands past the first screenful: nothing on show moves as a page fills in. */
+  min-height: calc(100vh - var(--top-h));
   margin: 0 auto;
-  padding: 28px 32px 64px;
+  padding: 26px var(--ln-gut) 80px;
 }
 .ln-main:focus {
   outline: none;
@@ -548,7 +613,11 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .ln-is-phone .ln-main {
-  padding: 20px max(16px, env(safe-area-inset-right, 0px)) calc(96px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px));
+}
+/* Clear of the tabs at the bottom. */
+.ln-is-phone .ln-foot {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
 .ln-page {
   min-width: 0;
@@ -564,6 +633,37 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+.ln-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+  box-sizing: border-box;
+  width: min(100% - 2 * var(--ln-gut), 1256px - 2 * var(--ln-gut));
+  padding: 22px 0 34px;
+  margin: 0 auto;
+  font-size: var(--text-base);
+  color: var(--ink-3);
+  border-top: 1px solid var(--line);
+}
+.ln-foot .lg-name {
+  font-size: var(--text-lg);
+}
+.ln-foot-say {
+  font-weight: var(--weight-semibold);
+  color: var(--ink-2);
+}
+.ln-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.ln-foot a {
+  color: inherit;
+}
+.ln-foot a:hover {
+  color: var(--ink);
 }
 .ln-page-h1 {
   margin: 0;
@@ -695,13 +795,14 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: 18px 20px;
-  background: var(--panel);
-  border: 1px solid var(--pen-line);
-  border-radius: var(--r-xl);
-  box-shadow:
-    0 0 0 4px var(--pen-soft),
-    var(--shadow-2);
+  padding: 24px 28px 26px;
+  background: var(--tb);
+  border-radius: var(--r-2xl);
+  box-shadow: var(--lift);
+}
+.ln-now .ln-faint,
+.ln-now .ln-eyebrow {
+  color: var(--ink-2);
 }
 .ln-now-top {
   display: flex;
@@ -717,7 +818,7 @@
 .ln-now-title {
   margin: 0 0 var(--space-2);
   font-size: var(--text-2xl);
-  color: var(--ink);
+  color: var(--tx);
 }
 .ln-now-why {
   display: flex;
@@ -981,12 +1082,15 @@
   font-weight: var(--weight-medium);
   text-align: center;
   color: var(--ink-2);
-  border: 1px solid var(--line);
+  background: var(--panel-2);
+  border: 1px solid transparent;
   border-radius: var(--r);
 }
-.ln-sheet-item svg {
-  width: 20px;
-  height: 20px;
+.ln-sheet-item > svg:first-child {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: var(--r-sm);
 }
 .ln-sheet-item:hover {
   color: var(--ink);
@@ -1250,10 +1354,8 @@ select.ln-input {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  height: 60px;
+  height: 64px;
   padding: env(safe-area-inset-top, 0px) max(24px, env(safe-area-inset-right, 0px)) 0 max(24px, env(safe-area-inset-left, 0px));
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
 }
 .ln-bare-main {
   display: flex;
@@ -1382,13 +1484,45 @@ select.ln-input {
     height: 40px;
   }
   .ln-side-item,
-  .ln-side-search,
   .ln-side-ai,
   .ln-menu-item {
     min-height: 40px;
   }
 }
+@media (max-width: 1180px) {
+  .ln-top-search {
+    width: min(300px, 30vw);
+    margin-left: 12px;
+  }
+  .ln-top-search .ln-kbd {
+    display: none;
+  }
+}
 @media (max-width: 860px) {
+  .ln-top-logo .lg-name {
+    font-size: calc(var(--text-xl) * 1.12);
+  }
+  .ln-top {
+    gap: 4px;
+  }
+  .ln-top .ln-top-streak {
+    padding: 0 9px;
+  }
+  .ln-top-focus {
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-color: transparent;
+  }
+  .ln-top-focus svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+  .ln-top-focus :is(i, .ln-top-focus-w) {
+    display: none;
+  }
   .ln-bare-top {
     padding-right: max(16px, env(safe-area-inset-right, 0px));
     padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -1439,4 +1573,22 @@ select.ln-input {
   flex-wrap: wrap;
   gap: 10px;
   justify-content: flex-end;
+}
+
+/* A small phone: the bar's name and buttons still stand on one line, whatever the streak. */
+@media (max-width: 385px) {
+  .ln-top {
+    gap: 0;
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+  }
+  .ln-top-logo .lg-name {
+    font-size: var(--text-xl);
+  }
+}
+/* The narrowest (320 px): Focus is in the way of the name; the menu's screens are one tap away. */
+@media (max-width: 345px) {
+  .ln-app:not(.ln-is-quiet) .ln-top-focus {
+    display: none;
+  }
 }

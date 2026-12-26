@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty, useMedia } from "@parikshaa/brand/kit";
-import { LogoMark } from "@parikshaa/brand/react";
+import { MarkP } from "@parikshaa/brand/react";
 import type { PlanDraft, PlanField, PlanNote, PlannerSetup, PlanPicks, PlanUnderstanding } from "@parikshaa/core/browser";
 import { PlannerApi, usePlannerDraft, usePlannerSetup, type DraftState } from "./api-planner.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, useDebounced, useLearnData, useLearnQuery, useOnline, waitingForNetwork } from "./data.tsx";
 import { icon, Sparkles, Target } from "./icons.tsx";
+import { art } from "./page-head.tsx";
 import { MinutesPick } from "./planner-fields.tsx";
 import { Close, daysFrom, duration, fullDay, plural, plusDays, saidBy, shortDay, today, useRefresh } from "./planner-parts.tsx";
 import { useTextLang } from "./text-lang.ts";
@@ -227,134 +228,225 @@ function Write({
   };
   return (
     <div className="pa-write">
-      <LogoMark size={44} />
-      <h1 className="pa-h" id={`${id}-h`}>
-        {setup.ask.heading}
-      </h1>
-      <form className="pa-form" onSubmit={submit}>
-        <div
-          className="pa-frame"
-          ref={frame}
-          onBlur={(event) => {
-            // The keyboard went on past the box: its picker closes behind it.
-            if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) setOpen(null);
-          }}
-        >
-          <div className={text === "" ? "pa-box pa-empty" : "pa-box"}>
-            <textarea
-              ref={box}
-              className="pa-text"
-              rows={4}
-              maxLength={LETTERS}
-              value={text}
-              placeholder={setup.ask.placeholder}
-              aria-labelledby={`${id}-h`}
-              aria-describedby={said === null ? undefined : `${id}-said`}
-              aria-invalid={empty}
-              onChange={(event) => {
-                setEmpty(false);
-                setText(event.target.value);
-              }}
-              onKeyDown={onKey}
-            />
-            <div className="pa-foot">
-              <div className="pa-chips" role="group" aria-label="Choose instead of writing">
-                {chips.map((c) => {
-                  const Mark = CHIP_ICON[c.id];
-                  return (
-                    <button key={c.id} type="button" id={`${id}-${c.id}`} className={c.value === null ? "pa-chip" : "pa-chip pa-on"} aria-haspopup="dialog" aria-expanded={open === c.id} aria-label={c.value === null ? c.label : `${c.label}: ${c.value}`} onClick={() => setOpen(open === c.id ? null : c.id)}>
-                      <Mark aria-hidden="true" />
-                      <span>{c.value ?? CHIP_WORD[c.id]}</span>
-                      <Down className="pa-down" aria-hidden="true" />
-                    </button>
-                  );
-                })}
+      <div className="pa-say">
+        <h1 className="pa-h" id={`${id}-h`}>
+          {setup.ask.heading}
+        </h1>
+        <p className="pa-lead">Write it the way you would tell a friend, or set the options under the box.</p>
+        <form className="pa-form" onSubmit={submit}>
+          <div
+            className="pa-frame"
+            ref={frame}
+            onBlur={(event) => {
+              // The keyboard went on past the box: its picker closes behind it.
+              if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) setOpen(null);
+            }}
+          >
+            <div className={text === "" ? "pa-box pa-empty" : "pa-box"}>
+              <textarea
+                ref={box}
+                className="pa-text"
+                rows={4}
+                maxLength={LETTERS}
+                value={text}
+                placeholder={setup.ask.placeholder}
+                aria-labelledby={`${id}-h`}
+                aria-describedby={said === null ? undefined : `${id}-said`}
+                aria-invalid={empty}
+                onChange={(event) => {
+                  setEmpty(false);
+                  setText(event.target.value);
+                }}
+                onKeyDown={onKey}
+              />
+              <div className="pa-foot">
+                <div className="pa-chips" role="group" aria-label="Choose instead of writing">
+                  {chips.map((c) => {
+                    const Mark = CHIP_ICON[c.id];
+                    return (
+                      <button key={c.id} type="button" id={`${id}-${c.id}`} className={c.value === null ? "pa-chip" : "pa-chip pa-on"} aria-haspopup="dialog" aria-expanded={open === c.id} aria-label={c.value === null ? c.label : `${c.label}: ${c.value}`} onClick={() => setOpen(open === c.id ? null : c.id)}>
+                        <Mark aria-hidden="true" />
+                        <span>{c.value ?? CHIP_WORD[c.id]}</span>
+                        <Down className="pa-down" aria-hidden="true" />
+                      </button>
+                    );
+                  })}
+                </div>
+                <button type="submit" className="pa-send" aria-label={busy ? "Reading what you wrote" : "Send"} disabled={busy}>
+                  <ArrowUp aria-hidden="true" />
+                </button>
               </div>
-              <button type="submit" className="pa-send" aria-label={busy ? "Reading what you wrote" : "Send"} disabled={busy}>
-                <ArrowUp aria-hidden="true" />
-              </button>
             </div>
-          </div>
-          {open === null ? null : (
-            <Picker label={chips.find((c) => c.id === open)!.label} onClose={() => close(open)} onDone={() => {
-              // Every day is ticked from the start: Done takes it as chosen.
-              if (open === "days" && picks.offDays === undefined) pick({ offDays: [] });
-              close(open);
-            }} onClear={open === "goal" ? () => pick({ template: undefined }) : open === "date" ? () => pick({ deadline: undefined }) : open === "time" ? () => pick({ dailyMinutes: undefined }) : () => pick({ offDays: undefined })}>
-              {open === "goal" ? (
-                <fieldset className="lc-pills">
-                  <legend>Your goal</legend>
-                  {setup.templates.map((t) => (
-                    <label key={t.id} className="lc-pill">
-                      <input type="radio" name={`${id}-pick-goal`} checked={picks.template === t.id} onChange={() => pick({ template: t.id })} />
-                      <span>{t.name}</span>
-                    </label>
-                  ))}
-                </fieldset>
-              ) : open === "date" ? (
-                <>
+            {open === null ? null : (
+              <Picker label={chips.find((c) => c.id === open)!.label} onClose={() => close(open)} onDone={() => {
+                // Every day is ticked from the start: Done takes it as chosen.
+                if (open === "days" && picks.offDays === undefined) pick({ offDays: [] });
+                close(open);
+              }} onClear={open === "goal" ? () => pick({ template: undefined }) : open === "date" ? () => pick({ deadline: undefined }) : open === "time" ? () => pick({ dailyMinutes: undefined }) : () => pick({ offDays: undefined })}>
+                {open === "goal" ? (
                   <fieldset className="lc-pills">
-                    <legend>Ready by</legend>
-                    {[30, 60, 90, 180].map((d) => (
-                      <label key={d} className="lc-pill">
-                        <input type="radio" name={`${id}-pick-date`} checked={picks.deadline === plusDays(now, d)} onChange={() => pick({ deadline: plusDays(now, d) })} />
-                        <span>In {d} days</span>
+                    <legend>Your goal</legend>
+                    {setup.templates.map((t) => (
+                      <label key={t.id} className="lc-pill">
+                        <input type="radio" name={`${id}-pick-goal`} checked={picks.template === t.id} onChange={() => pick({ template: t.id })} />
+                        <span>{t.name}</span>
                       </label>
                     ))}
                   </fieldset>
-                  <label className="ln-field">
-                    <span>Or a date</span>
-                    <input className="ln-input" type="date" min={plusDays(now, FIRST)} max={plusDays(now, LAST)} value={picks.deadline ?? ""} onChange={(e) => pick({ deadline: e.target.value === "" ? undefined : e.target.value })} />
-                  </label>
-                  {badDate ? <p role="alert" className="pa-wrong">Pick a date at least a week from now, and within three years.</p> : null}
-                </>
-              ) : open === "time" ? (
-                <MinutesPick label="Time on a study day" value={picks.dailyMinutes ?? null} onChange={(dailyMinutes) => pick({ dailyMinutes })} />
-              ) : (
-                <StudyDays off={picks.offDays ?? []} onChange={(offDays) => pick({ offDays })} />
-              )}
-            </Picker>
+                ) : open === "date" ? (
+                  <>
+                    <fieldset className="lc-pills">
+                      <legend>Ready by</legend>
+                      {[30, 60, 90, 180].map((d) => (
+                        <label key={d} className="lc-pill">
+                          <input type="radio" name={`${id}-pick-date`} checked={picks.deadline === plusDays(now, d)} onChange={() => pick({ deadline: plusDays(now, d) })} />
+                          <span>In {d} days</span>
+                        </label>
+                      ))}
+                    </fieldset>
+                    <label className="ln-field">
+                      <span>Or a date</span>
+                      <input className="ln-input" type="date" min={plusDays(now, FIRST)} max={plusDays(now, LAST)} value={picks.deadline ?? ""} onChange={(e) => pick({ deadline: e.target.value === "" ? undefined : e.target.value })} />
+                    </label>
+                    {badDate ? <p role="alert" className="pa-wrong">Pick a date at least a week from now, and within three years.</p> : null}
+                  </>
+                ) : open === "time" ? (
+                  <MinutesPick label="Time on a study day" value={picks.dailyMinutes ?? null} onChange={(dailyMinutes) => pick({ dailyMinutes })} />
+                ) : (
+                  <StudyDays off={picks.offDays ?? []} onChange={(offDays) => pick({ offDays })} />
+                )}
+              </Picker>
+            )}
+          </div>
+          {ai === null ? null : (
+            <label className="pa-ai">
+              <input type="checkbox" checked={withAi} onChange={(e) => setWithAi(e.target.checked)} />
+              <Sparkles aria-hidden="true" />
+              <span>
+                Let the AI tutor read this, for {plural(ai.credits, "credit")}. If it cannot, no credits are used.
+              </span>
+            </label>
           )}
-        </div>
-        {ai === null ? null : (
-          <label className="pa-ai">
-            <input type="checkbox" checked={withAi} onChange={(e) => setWithAi(e.target.checked)} />
-            <Sparkles aria-hidden="true" />
-            <span>
-              Let the AI tutor read this, for {plural(ai.credits, "credit")}. If it cannot, no credits are used.
+          <div className="pa-under">
+            <span className="pa-bars" aria-hidden="true">
+              {chips.map((c) => (
+                <i key={c.id} className={c.value === null ? undefined : "pa-on"} />
+              ))}
             </span>
-          </label>
+            <p className={said === null ? "pa-said" : "pa-said pa-wrong"} id={`${id}-said`} role="status">
+              {busy ? "Reading what you wrote…" : (said ?? (text.length >= LETTERS - 200 ? `${text.length.toLocaleString("en-IN")} of ${LETTERS.toLocaleString("en-IN")} letters` : "Next you see what was understood, and can change it."))}
+            </p>
+          </div>
+        </form>
+        {setup.ask.examples.length === 0 ? null : (
+          <section className="pa-starts" aria-labelledby={`${id}-starts`}>
+            <h2 id={`${id}-starts`}>Or start from one of these</h2>
+            <ul className="pa-examples">
+              {setup.ask.examples.map((e, i) => (
+                <li key={e.title}>
+                  <button
+                    type="button"
+                    className={`ln-card pa-example ln-tone ln-t-${EXAMPLE_TONES[i % EXAMPLE_TONES.length]}`}
+                    onClick={() => {
+                      setEmpty(false);
+                      setText(e.text);
+                      box.current?.focus();
+                    }}
+                  >
+                    <img src={art(EXAMPLE_ART[i % EXAMPLE_ART.length]!)} alt="" width="64" height="64" />
+                    <span>
+                      <b>{e.title}</b> <span>{e.text}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
-        <p className={said === null ? "pa-said" : "pa-said pa-wrong"} id={`${id}-said`} role="status">
-          {busy ? "Reading what you wrote…" : (said ?? (text.length >= LETTERS - 200 ? `${text.length.toLocaleString("en-IN")} of ${LETTERS.toLocaleString("en-IN")} letters` : ""))}
+        <p className="pa-other">
+          <ScreenLink to={signedIn ? "plan/new" : `signin?next=${encodeURIComponent("plan/new")}`} className="lc-link">
+            {saved === null ? "Set it up step by step" : "Continue your unfinished plan"}
+          </ScreenLink>
         </p>
-      </form>
-      {setup.ask.examples.length === 0 ? null : (
-        <ul className="pa-examples" aria-label="Examples to start from">
-          {setup.ask.examples.map((e) => (
-            <li key={e.title}>
-              <button
-                type="button"
-                className="ln-card pa-example"
-                onClick={() => {
-                  setEmpty(false);
-                  setText(e.text);
-                  box.current?.focus();
-                }}
-              >
-                <b>{e.title}</b>
-                <span>{e.text}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="pa-other">
-        <ScreenLink to={signedIn ? "plan/new" : `signin?next=${encodeURIComponent("plan/new")}`} className="lc-link">
-          {saved === null ? "Set it up step by step" : "Continue your unfinished plan"}
-        </ScreenLink>
-      </p>
+      </div>
+      <Shape setup={setup} picks={badDate ? { ...picks, deadline: undefined } : picks} now={now} chosen={chips.filter((c) => c.value !== null).length} of={chips.length} />
     </div>
+  );
+}
+
+/** The examples' colours, in their order (learn-look.css, `.ln-tone`). */
+const EXAMPLE_TONES = ["orange", "blue", "green", "violet"] as const;
+const EXAMPLE_ART = ["idcard", "bag", "first", "icpc"] as const;
+
+const WEEKS = 12;
+
+/**
+ * "Your prep", beside the box (the mock's `.shp`): what the chosen options come to, worked out here. What is written is
+ * read when it is sent, so nothing of it is guessed at; the plan itself comes from the server on the next page.
+ */
+function Shape({ setup, picks, now, chosen, of }: { readonly setup: PlannerSetup; readonly picks: PlanPicks; readonly now: string; readonly chosen: number; readonly of: number }) {
+  const goal = setup.templates.find((t) => t.id === picks.template);
+  const until = picks.deadline;
+  const off = picks.offDays ?? [];
+  const left = until === undefined ? null : daysFrom(now, until);
+  const weekday = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay();
+  const studies = (day: string) => until !== undefined && day >= now && day < until && !off.includes(weekday(day));
+  const study = left === null ? null : Array.from({ length: left }, (_, i) => plusDays(now, i)).filter(studies).length;
+  const minutes = study === null || picks.dailyMinutes === undefined ? null : study * picks.dailyMinutes;
+  // From this week's Monday, a column a week.
+  const first = plusDays(now, -((weekday(now) + 6) % 7));
+  const subjects = goal === undefined ? [] : setup.subjects.filter((s) => goal.subjects.some((g) => g.subject === s.id));
+  const facts = [
+    [left, "days left"],
+    [study, "study days"],
+    [minutes === null ? null : Math.round(minutes / 60), "hours"],
+  ] as const;
+  return (
+    <section className="ln-card pa-shape" aria-label="Your prep">
+      <div className="pa-shape-h">
+        <span className="ln-tone pa-shape-mark">
+          <img src={art("prompt")} alt="" width="60" height="60" />
+        </span>
+        <div>
+          <h2>{goal?.name ?? "Your prep"}</h2>
+          <p>{chosen === 0 ? "Takes shape as you set the options" : until === undefined ? "Set a date to see the days" : `Ready by ${fullDay(until)}`}</p>
+        </div>
+        <p className="pa-shape-n">
+          <b>{chosen}</b>/{of}
+        </p>
+      </div>
+      <dl>
+        {facts.map(([value, says]) => (
+          <div key={says}>
+            <dt>{says}</dt>
+            <dd>{value === null ? "–" : value.toLocaleString("en-IN")}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="pa-cal" aria-hidden="true">
+        {Array.from({ length: WEEKS * 7 }, (_, i) => {
+          const day = plusDays(first, i);
+          return <i key={day} className={`${day === until ? "pa-end" : studies(day) ? "pa-on" : day < now ? "pa-gone" : ""}${day === now ? " pa-now" : ""}`} />;
+        })}
+      </div>
+      <p className="pa-key" aria-hidden="true">
+        <span>
+          <i className="pa-now" />
+          Today
+        </span>
+        <span>
+          <i className="pa-on" />
+          Study day
+        </span>
+        <span>
+          <i className="pa-end" />
+          Your date
+        </span>
+      </p>
+      <ul className="pa-has" {...(subjects.length === 0 ? { "aria-hidden": true } : { "aria-label": "Subjects" })}>
+        {subjects.length === 0 ? [88, 120, 70, 104, 92].map((w) => <li key={w} style={{ width: w }} />) : subjects.map((s) => <li key={s.id}>{s.name}</li>)}
+      </ul>
+    </section>
   );
 }
 
@@ -517,6 +609,16 @@ function Check({ setup, text, picks, start, back }: { readonly setup: PlannerSet
   return (
     <div className="pa-check">
       <header className="pa-check-head">
+        <div className="pa-wrote">
+          {text.trim() === "" ? <p className="ln-faint">You chose below the box and wrote nothing.</p> : <blockquote>{text}</blockquote>}
+          <button type="button" className="ln-btn ln-btn-sm" onClick={back}>
+            Change what I wrote
+          </button>
+        </div>
+        <p className="pa-us" aria-hidden="true">
+          <MarkP size={28} />
+          Parikshaa
+        </p>
         <h1 className="ln-page-h1" ref={heading} tabIndex={-1}>
           {got.understood ? "Here is what I understood" : "Tell me a little more"}
         </h1>
@@ -535,12 +637,6 @@ function Check({ setup, text, picks, start, back }: { readonly setup: PlannerSet
         ) : got.aiMissed ? (
           <p className="pa-by">The AI tutor could not read this, so the site's own rules did. No credits were used.</p>
         ) : null}
-        <div className="pa-wrote">
-          {text.trim() === "" ? <p className="ln-faint">You chose below the box and wrote nothing.</p> : <blockquote>{text}</blockquote>}
-          <button type="button" className="ln-btn ln-btn-sm" onClick={back}>
-            Change what I wrote
-          </button>
-        </div>
       </header>
 
       <div className="pa-grid">

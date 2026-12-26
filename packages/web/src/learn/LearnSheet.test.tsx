@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrackView } from "../practice/client.ts";
+import { PR } from "./problem-rows.tsx";
 import { bilingual, DSA, fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { CATALOG, SHEET, SHEET_CARD } from "./fixtures-tp1.ts";
 import { FM } from "./focus-mode.tsx";
@@ -355,17 +356,23 @@ describe("a catalog sheet (0099)", () => {
       api.routes["GET /practice/demo/catalog/sheets/first-fifty"] = bilingual({ ...SHEET, slug: "first-fifty", title: "First fifty" });
     });
 
-    it("stands among its section's plans, under Study plans, with the way back", async () => {
+    it("stands among its section's plans, under Study Plans, its problems at a glance", async () => {
       localStorage.setItem(viewKey(SITE), "list");
       at("/sheet/first-fifty");
       renderLearn(SITE);
       await screen.findByRole("heading", { level: 1, name: "First fifty" });
       const strip = screen.getByRole("navigation", { name: "Interview lists" });
       expect(within(strip).getAllByRole("link").map((a) => a.textContent)).toEqual(["First fifty", "Top hundred"]);
-      expect(screen.getByRole("link", { name: SH.allPlans })).toHaveAttribute("href", `/practice/${SITE}/study-plans`);
+      // Its progress is in its head, its problems a square each, and every section is open.
+      expect(screen.getByRole("progressbar", { name: SH.sheetProgress }).closest(".ph-head")).not.toBeNull();
+      const squares = within(screen.getByRole("list", { name: PR.squares[0] })).getAllByRole("link");
+      expect(squares.length).toBeGreaterThan(0);
+      expect(squares[0]).toHaveAttribute("href", expect.stringContaining("?seq=first-fifty"));
+      for (const section of document.querySelectorAll(".ls-mod-btn")) expect(section).toHaveAttribute("aria-expanded", "true");
+      expect(screen.queryByRole("group", { name: SH.byLevel })).toBeNull();
       const crumbs = screen.getByRole("navigation", { name: T.breadcrumb[0] });
-      expect(within(crumbs).getByRole("link", { name: "Study plans" })).toHaveAttribute("href", `/practice/${SITE}/study-plans`);
-      expect(document.querySelector('.ln-side a[aria-current="page"]')).toHaveTextContent("Study plans");
+      expect(within(crumbs).getByRole("link", { name: "Study Plans" })).toHaveAttribute("href", `/practice/${SITE}/study-plans`);
+      expect(document.querySelector('.ln-side a[aria-current="page"]')).toHaveTextContent("Study Plans");
     });
 
     it("is not opened by the bare sheet, nor among another sheet's others", async () => {
@@ -374,7 +381,7 @@ describe("a catalog sheet (0099)", () => {
       renderLearn(SITE);
       await screen.findByRole("heading", { level: 1, name: SHEET.title });
       expect(screen.queryByRole("link", { name: "First fifty" })).toBeNull();
-      expect(screen.queryByRole("link", { name: SH.allPlans })).toBeNull();
+      expect(screen.queryByRole("list", { name: PR.squares[0] })).toBeNull();
     });
 
     it("alone on the site, leaves the bare sheet to a track that is no plan's", async () => {

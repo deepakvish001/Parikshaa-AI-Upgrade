@@ -173,7 +173,7 @@ describe("aptitude by topic", () => {
     renderLearn();
     const ways = () => screen.queryAllByRole("button", { name: /Sahayak/ });
     await screen.findByRole("button", { name: "Take it again" });
-    expect(ways()).toHaveLength(2);
+    expect(ways()).toHaveLength(1);
     // Open when the paper starts: closed with it.
     fireEvent.keyDown(window, { key: "j", ctrlKey: true });
     expect(screen.getByRole("complementary", { name: "Sahayak" })).toBeInTheDocument();
@@ -183,12 +183,12 @@ describe("aptitude by topic", () => {
     expect(screen.queryByRole("complementary", { name: "Sahayak" })).toBeNull();
     fireEvent.keyDown(window, { key: "j", ctrlKey: true });
     expect(screen.queryByRole("complementary", { name: "Sahayak" })).toBeNull();
-    await userEvent.click(within(screen.getByRole("navigation", { name: "Learn menu" })).getByRole("link", { name: "Practice" }));
-    await waitFor(() => expect(ways()).toHaveLength(2));
+    await userEvent.click(within(screen.getByRole("navigation", { name: "Learn menu" })).getByRole("link", { name: "Problems" }));
+    await waitFor(() => expect(ways()).toHaveLength(1));
     expect(screen.queryByRole("complementary", { name: "Sahayak" })).toBeNull();
   });
 
-  it("has no Sahayak tab on a phone while a paper is open", async () => {
+  it("has no Sahayak in a phone's \"More\" while a paper is open", async () => {
     window.matchMedia = vi.fn((query: string) => ({ matches: true, media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
     const attempt = attemptOf();
     api.routes["POST /practice/demo/sets/s-1/attempts"] = () => ({ body: attempt });
@@ -196,10 +196,19 @@ describe("aptitude by topic", () => {
     at("/aptitude/percentages/set-1");
     renderLearn();
     const start = await screen.findByRole("button", { name: "Take it again" });
-    expect(screen.getByRole("button", { name: /Sahayak/ })).toBeInTheDocument();
+    // On a phone it is in the "More" sheet.
+    const inSheet = async () => {
+      await userEvent.click(within(screen.getByRole("navigation", { name: "Main tabs" })).getByRole("button", { name: /^More/ }));
+      const sheet = await screen.findByRole("dialog", { name: "More" });
+      const found = within(sheet).queryByRole("button", { name: /Sahayak/ }) !== null;
+      await userEvent.click(within(sheet).getByRole("button", { name: "Close" }));
+      return found;
+    };
+    expect(await inSheet()).toBe(true);
     await userEvent.click(start);
     await screen.findByRole("timer", { name: "Time left" });
     expect(screen.queryByRole("button", { name: /Sahayak/ })).toBeNull();
+    expect(await inSheet()).toBe(false);
   });
 
   it.each([["the button", 600], ["the end of the time", 1]] as const)("sends an answer whose save is still on its way with the hand-in: by %s", async (_, seconds) => {

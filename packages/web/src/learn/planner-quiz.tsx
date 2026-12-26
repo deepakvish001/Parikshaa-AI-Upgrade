@@ -6,6 +6,7 @@ import { PlannerApi, useSprintQuiz, type SprintQuizResult, type SprintQuizView }
 import { ChoiceField } from "./choice.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, isNotFound, Loading, Offline, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
+import { PageHead } from "./page-head.tsx";
 import { ChevronLeft, plural, saidBy } from "./planner-parts.tsx";
 import { screenOn } from "./screen-on.ts";
 import { langOf, useTextLang } from "./text-lang.ts";
@@ -38,17 +39,13 @@ export function SprintQuiz({ n }: { readonly n: number }) {
   return (
     <div className="lc-page">
       {online ? null : <Offline />}
-      <header className="lc-head">
-        <div className="lc-head-main">
-          {back}
-          <h1 className="ln-page-h1">Sprint {n} quiz</h1>
-          {quiz.data === undefined || !quiz.data.open || quiz.data.questions.length === 0 ? null : (
-            <p className="lc-sub">
-              {plural(quiz.data.count, "question")} from this sprint. {quiz.data.passPercent}% passes. You can skip it: your plan goes on either way.
-            </p>
-          )}
-        </div>
-      </header>
+      <PageHead
+        title={`Sprint ${n} quiz`}
+        eyebrow={back}
+        tone="green"
+        picture="bulb"
+        sub={quiz.data === undefined || !quiz.data.open || quiz.data.questions.length === 0 ? null : `${plural(quiz.data.count, "question")} from this sprint. ${quiz.data.passPercent}% passes. You can skip it: your plan goes on either way.`}
+      />
       {body()}
     </div>
   );

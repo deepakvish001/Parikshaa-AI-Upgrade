@@ -5,10 +5,11 @@ import type { CompanyWindow } from "@parikshaa/core/browser";
 import { refusal, SpaceApi, useSpaceCompanies, useSpaceCompany, type CompaniesPage, type CompanyItem, type CompanyView } from "./api-space.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Offline, SignedOut, useLearnData, useOnline, useSettings } from "./data.tsx";
-import { ArrowRight, MessagesSquare, Search, Target } from "./icons.tsx";
+import { ArrowRight, MessagesSquare, Target } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
+import { Finder } from "./page-kit.tsx";
 import { screenOn } from "./screen-on.ts";
-import { count, dateOf, Head, LockedMore, Logo, Nothing, Pager, pending, ProblemTable } from "./space-parts.tsx";
+import { count, dateOf, Head, LockedMore, Logo, Nothing, Pager, pending, ProblemTable, toneOf } from "./space-parts.tsx";
 import { StoryLink } from "./story-link.tsx";
 
 /**
@@ -25,7 +26,7 @@ const SHOWN = 24;
 
 function All() {
   const query = useSpaceCompanies();
-  const wait = pending(query, { title: "Companies", shape: "cards" });
+  const wait = pending(query, { title: "Companies", head: <Head title="Companies" tone="orange" picture="bag" />, shape: "cards" });
   return wait !== null || query.data === undefined ? wait : <Directory page={query.data} />;
 }
 
@@ -47,18 +48,16 @@ function Directory({ page }: { readonly page: CompaniesPage }) {
   return (
     <div className="ln-stack lds-page">
       {online ? null : <Offline />}
-      <Head title={page.title} sub={page.intro} />
+      <Head title={page.title} sub={page.intro} tone="orange" picture="bag" />
       {page.companies.length === 0 ? (
         <Nothing of="folder" title="No companies yet" body="They show here once the site's team adds what they were reported asking." />
       ) : (
         <>
           {aims.length === 0 ? null : (
-            <section className="ln-card ln-card-pad" aria-labelledby="lds-aims">
-              <div className="lds-sec-h">
-                <h2 className="ln-h3" id="lds-aims">
-                  You are aiming for
-                </h2>
-              </div>
+            <section className="lds-aims" aria-labelledby="lds-aims">
+              <h2 className="ln-h3" id="lds-aims">
+                You are aiming for
+              </h2>
               <ul className="lds-chips">
                 {aims.map((c) => (
                   <li key={c.slug}>
@@ -72,23 +71,18 @@ function Directory({ page }: { readonly page: CompaniesPage }) {
             </section>
           )}
           <div className="lds-tools">
-            <label className="lds-search">
-              <Search aria-hidden="true" />
-              <span className="ln-sr">Search companies</span>
-              <input
-                className="ln-input"
-                type="search"
-                value={text}
-                placeholder="Search companies"
-                onChange={(event) => {
-                  setText(event.target.value);
-                  setAt(0);
-                }}
-              />
-            </label>
-            {page.windows.length < 2 ? null : <Seg<CompanyWindow> label="Asked within" items={page.windows.map((w) => ({ id: w, label: WINDOW[w] }))} value={window} onChange={setWindow} />}
+            <Finder
+              label="Search companies"
+              value={text}
+              onChange={(next) => {
+                setText(next);
+                setAt(0);
+              }}
+            />
+            {page.windows.length < 2 ? null : <Seg<CompanyWindow> className="pk-tabs" label="Asked within" items={page.windows.map((w) => ({ id: w, label: WINDOW[w] }))} value={window} onChange={setWindow} />}
             {both ? (
               <Seg<Region>
+                className="pk-tabs"
                 label="Where they hire"
                 items={[
                   { id: "all", label: "All" },
@@ -109,15 +103,13 @@ function Directory({ page }: { readonly page: CompaniesPage }) {
           {found.length === 0 ? (
             <Empty title="No company by that name" body="Check the spelling, or clear the search." />
           ) : (
-            <ul className="lds-cards" aria-label="Companies">
+            <ul className="lds-cos" aria-label="Companies">
               {found.slice(here * SHOWN, (here + 1) * SHOWN).map((c) => (
                 <li key={c.slug}>
-                  <ScreenLink to={`companies/${c.slug}`} className="lds-card">
-                    <span className="lds-card-top">
-                      <Logo name={c.name} logo={c.logo} />
-                      <b className="lds-card-name">{c.name}</b>
-                    </span>
-                    <span className="lds-card-foot ln-faint">
+                  <ScreenLink to={`companies/${c.slug}`} className={`lds-co ln-tone ln-t-${toneOf(c.name)}`}>
+                    <Logo name={c.name} logo={c.logo} size={64} />
+                    <b>{c.name}</b>
+                    <span className="lds-co-n">
                       <span>{count(asked(c), "problem", "problems")}</span> {c.experiences === 0 ? null : <span>{count(c.experiences, "write-up", "write-ups")}</span>}
                     </span>
                   </ScreenLink>
@@ -137,6 +129,7 @@ function One({ slug }: { readonly slug: string }) {
   const query = useSpaceCompany(slug, window);
   const wait = pending(query, {
     title: "Companies",
+    head: <Head title="Companies" back={{ to: "companies", label: "All companies" }} tone="orange" picture="bag" />,
     missing: (
       <Nothing of="folder" title="No such company" body="It may have been renamed.">
         <ScreenLink to="companies" className="ln-btn ln-btn-pri">
@@ -172,7 +165,7 @@ function Company({ c, window, setWindow }: { readonly c: CompanyView; readonly w
   return (
     <div className="ln-stack lds-page">
       {online ? null : <Offline />}
-      <Head title={c.name} sub={c.about} back={{ to: "companies", label: "All companies" }}>
+      <Head title={c.name} content sub={c.about} back={{ to: "companies", label: "All companies" }} tone={toneOf(c.name)} picture="bag">
         <button type="button" className="ln-btn" aria-pressed={c.target} disabled={!online || aim.isPending} onClick={() => (signedIn ? aim.mutate() : setAsk(true))}>
           <Target aria-hidden="true" />
           {c.target ? "Aiming for it" : "Aim for it"}
@@ -184,12 +177,13 @@ function Company({ c, window, setWindow }: { readonly c: CompanyView; readonly w
       {ask && !signedIn ? <SignedOut title="Sign in to aim for a company" /> : null}
       <div className="lds-two">
         <div className="lds-col">
-          <section className="ln-card" aria-label="Problems asked">
+          <section aria-label="Problems asked">
             <div className="lds-tablehead">
               {c.windows.length < 2 ? (
                 <b>{WINDOW[window]}</b>
               ) : (
                 <Seg<CompanyWindow>
+                  className="pk-tabs"
                   label="Asked within"
                   items={c.windows.map((w) => ({
                     id: w,
@@ -227,7 +221,7 @@ function Company({ c, window, setWindow }: { readonly c: CompanyView; readonly w
         </div>
         <aside className="lds-col" aria-label="At a glance">
           {total === 0 ? null : (
-            <section className="ln-card ln-card-pad" aria-labelledby="lds-levels">
+            <section className="pk-box" aria-labelledby="lds-levels">
               <div className="lds-sec-h">
                 <h2 className="ln-h3" id="lds-levels">
                   By level
@@ -246,7 +240,7 @@ function Company({ c, window, setWindow }: { readonly c: CompanyView; readonly w
             </section>
           )}
           {c.topics.length === 0 ? null : (
-            <section className="ln-card ln-card-pad" aria-labelledby="lds-topics">
+            <section className="pk-box" aria-labelledby="lds-topics">
               <div className="lds-sec-h">
                 <h2 className="ln-h3" id="lds-topics">
                   By topic

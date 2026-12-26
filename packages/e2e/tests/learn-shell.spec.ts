@@ -56,19 +56,28 @@ for (const [name, viewport] of [
         expect(box?.height ?? 0).toBeGreaterThanOrEqual(40);
         expect(box?.width ?? 0).toBeGreaterThanOrEqual(40);
       }
+      // Signed out, the top bar has the way to sign in, and fits the smallest phone.
+      await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
+      await page.setViewportSize({ width: 360, height: 780 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      await page.setViewportSize(viewport);
     } else {
       await expect(page.getByRole("navigation", { name: "Learn menu" })).toBeVisible();
-      // Every screen is in the list, which scrolls by itself: the search box above it keeps its height.
-      expect((await page.getByRole("navigation", { name: "Learn menu" }).getByRole("button", { name: /^Search/ }).boundingBox())?.height).toBe(36);
-      // Signed out, the side bar offers the way to sign in, and Aaj has no rail (it is the learner's own week).
-      await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: /Sign in/ })).toHaveAttribute("href", `/practice/${SITE}/signin`);
+      const top = page.getByRole("banner");
+      await expect(top.getByRole("button", { name: "Search problems, plans and pages" })).toBeVisible();
+      // The list scrolls by itself: Code editor, Settings and Help stay on show under it.
+      await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "Help" })).toBeInViewport({ ratio: 1 });
+      // Signed out, the top bar offers the way to sign in, and Aaj has no rail (it is the learner's own week).
+      await expect(top.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", `/practice/${SITE}/signin`);
       await expect(page.getByRole("complementary", { name: "Beside the page" })).toHaveCount(0);
     }
     expect(await seriousOrCritical(page)).toEqual([]);
 
     // The Courses page, reached as a learner would: this address has no practice site behind it, and the page says so.
-    if (phone) await page.getByRole("navigation", { name: "Main tabs" }).getByRole("link", { name: "Learn" }).click();
-    else await page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "Courses" }).click();
+    if (phone) {
+      await page.getByRole("navigation", { name: "Main tabs" }).getByRole("button", { name: "More" }).click();
+      await page.getByRole("dialog", { name: "More" }).getByRole("link", { name: "Courses" }).click();
+    } else await page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "Courses" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Courses" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "This practice site is closed or does not exist" })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/courses$`));
@@ -83,7 +92,7 @@ for (const [name, viewport] of [
     expect(await seriousOrCritical(page)).toEqual([]);
 
     // The search, from its button.
-    await page.getByRole("button", { name: "Search" }).first().click();
+    await page.getByRole("button", { name: /^Search/ }).first().click();
     const search = page.getByRole("dialog", { name: "Search and go" });
     await expect(search).toBeVisible();
     await search.getByRole("combobox").fill("SQL");

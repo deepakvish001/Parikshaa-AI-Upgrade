@@ -8,6 +8,7 @@ import { answerText, ChoiceField, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, SoonTag, useLearnData, useOnline, useProblem, useProblems, useSubmissions, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, BookOpen, icon, ListChecks, Lock, Sparkles, Target, type LearnIcon } from "./icons.tsx";
+import { PageHead } from "./page-head.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { A, fill } from "./text.ts";
 import { langOf, servedIn, shownIn, useTextLang, type TextLang } from "./text-lang.ts";
@@ -224,7 +225,7 @@ function Frame({ children }: { readonly children: ReactNode }) {
   const { t } = useLearn();
   return (
     <div className="ln-stack">
-      <h1 className="ln-page-h1">{t(screenById("aptitude")?.title ?? AP.eyebrow)}</h1>
+      <PageHead title={t(screenById("aptitude")?.title ?? AP.eyebrow)} tone="pink" picture="math" />
       {children}
     </div>
   );
@@ -272,22 +273,15 @@ function Hub({ all }: { readonly all: readonly ProblemSummary[] }) {
   return (
     <div className="ln-stack">
       {online ? null : <Offline />}
-      <header className="lap-head">
-        <div className="lap-head-text">
-          <p className="ln-eyebrow">{t(AP.eyebrow)}</p>
-          <h1 className="ln-page-h1">{t(AP.title)}</h1>
-          <p className="la-sub">{t(AP.sub)}</p>
-          {signedIn && questions.length > 0 ? <p className="la-summary">{fill(t(AP.summary), { right, n: questions.length, wrong: misses.length })}</p> : null}
-        </div>
+      <PageHead title={t(AP.title)} sub={t(AP.sub)} eyebrow={t(AP.eyebrow)} tone="pink" picture="math">
         {signedIn && misses.length > 0 ? (
-          <div className="la-acts">
-            <ScreenLink to="aptitude/misses" className="ln-btn ln-btn-pri">
-              <Target aria-hidden="true" />
-              {fill(t(AP.misses), { n: misses.length })}
-            </ScreenLink>
-          </div>
+          <ScreenLink to="aptitude/misses" className="ln-btn ln-btn-pri">
+            <Target aria-hidden="true" />
+            {fill(t(AP.misses), { n: misses.length })}
+          </ScreenLink>
         ) : null}
-      </header>
+        {signedIn && questions.length > 0 ? <p className="la-summary">{fill(t(AP.summary), { right, n: questions.length, wrong: misses.length })}</p> : null}
+      </PageHead>
 
       {signedIn ? null : (
         <p className="ln-notice ln-notice-info">
@@ -387,7 +381,7 @@ function SetPage({ all, topic, listIn }: { readonly all: readonly ProblemSummary
     return (
       <div className="ln-stack">
         <div className="la-top">{back}</div>
-        <h1 className="ln-page-h1">{t(AP.missesTitle)}</h1>
+        <PageHead title={t(AP.missesTitle)} tone="pink" />
         <SignedOut />
       </div>
     );
@@ -397,7 +391,7 @@ function SetPage({ all, topic, listIn }: { readonly all: readonly ProblemSummary
     return (
       <div className="ln-stack">
         <div className="la-top">{back}</div>
-        <h1 className="ln-page-h1">{misses ? t(AP.missesTitle) : t(AP.missingTitle)}</h1>
+        <PageHead title={misses ? t(AP.missesTitle) : t(AP.missingTitle)} tone="pink" />
         <Empty
           title={misses ? t(AP.missesNone) : t(AP.missingTitle)}
           body={misses ? t(AP.missesNoneBody) : t(AP.missingBody)}

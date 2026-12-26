@@ -25,6 +25,15 @@ export async function expectWhole(target: Page | Locator, name: string, options:
         else if (getComputedStyle(el).position === "sticky") el.dataset["shotStill"] = "";
       }
     }, on);
+  // A picture further down loads only when it is near the window, which a shot of the whole page never scrolls to.
+  await page.evaluate(async () => {
+    const late = [...document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')];
+    for (const img of late) img.loading = "eager";
+    await Promise.all(late.map((img) => (img.complete ? undefined : new Promise((done) => (img.onload = img.onerror = done)))));
+  });
+  // From the top: a bar that stuck to a scrolled window was at times still drawn where it had stuck. The pointer goes too,
+  // or it would stand on whatever comes under it.
+  if ("goto" in target && (await page.evaluate(() => window.scrollY > 0 && (window.scrollTo({ top: 0, behavior: "instant" }), true)))) await page.mouse.move(0, 0);
   const sheet = await page.addStyleTag({ content: STYLE });
   await still(true);
   const lines = page.locator(CENTRED);

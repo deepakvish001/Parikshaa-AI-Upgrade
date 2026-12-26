@@ -1,95 +1,93 @@
-import { memo, startTransition, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, startTransition, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Donut, Empty, Meter, Seg, Skel, useMedia } from "@parikshaa/brand/kit";
+import { Empty, Seg, Skel, useMedia } from "@parikshaa/brand/kit";
 import { DEFAULT_PATTERNS, patternsOfTags, readableTags, tagSlug, topicsToRead, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
-import { progressOf, type CompanyCard, type Difficulty, type ProblemList, type ProblemSummary, type Standing } from "../practice/client.ts";
+import type { CompanyCard, Difficulty, ProblemList, ProblemSummary, Standing, TrackSummary } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, learnKey, Loading, Offline, useCompanies, useLearnData, useLists, useOnline, useProblems, useProgress, useTracks, waitingForNetwork } from "./data.tsx";
-import { continueAt, coursePath, courseProblems, sectionsOf } from "./course-order.ts";
-import { ArrowRight, Bookmark, Building2, icon, ListChecks, Search, Target } from "./icons.tsx";
-import { optional } from "./optional.ts";
+import { Failed, learnKey, Loading, Offline, useCompanies, useLearnData, useLists, useOnline, useProblems, useTracks, waitingForNetwork } from "./data.tsx";
+import { continueAt, coursePath, courseProblems, sectionsOf, type CourseProblem } from "./course-order.ts";
+import { ArrowRight, Bookmark, Building2, icon, ListChecks } from "./icons.tsx";
+import { PageHead } from "./page-head.tsx";
+import { Check, Choose, count, Finder, Level as LevelWord, Pager } from "./page-kit.tsx";
+import { DayCards, ProgressBox, SheetsBox, StageTests } from "./problems-rail.tsx";
 import { pickUnsolved } from "./sequence.ts";
 import { screenOn, useShownConfig } from "./screen-on.ts";
-import { screenById, type Tri } from "./screens.ts";
+import { screenById, type Tone, type Tri } from "./screens.ts";
 import { fill } from "./text.ts";
 import { langOf, servedIn, shownIn, useTextLang, type TextLang } from "./text-lang.ts";
+import { TopicTiles } from "./topic-tiles.tsx";
 import "./learn-problems.css";
 
 /**
- * Abhyas: the problems bank (tracker row 140, K2-4; TUF-PARITY-PLAN §2 items 51-53, TP1 L5b; the mock's
- * `PracticeBody`, docs/learn/mock-v3/app/src/screens/practice.tsx) on what the practice site's API does: `GET /tracks`
- * for the sheets with the learner's progress, `GET /problems` for every published problem with its topics (tags),
- * patterns, the companies that asked it lately (as far as this learner may see: the API decides) and how often
- * (`asked`), how many solved it, its acceptance and the learner's standing; `GET /progress` for the learner's ring by
- * level; `GET /companies` for the company panel; `GET /lists` for bookmarks.
+ * Problems: the site's bank (tracker row 140, K2-4; TUF-PARITY-PLAN §2 items 51-53, TP1 L5b), laid out as the approved
+ * mock's page (docs/learn/mock-v6, `vProblems`), on what the practice site's API does: `GET /problems` for every
+ * published problem with its topics (tags), patterns, languages, the companies that asked it lately (as far as this
+ * learner may see: the API decides) and how often (`asked`), how many solved it, its acceptance and the learner's
+ * standing; `GET /tracks` for the sheets; `GET /progress` and `GET /home` for the rail (problems-rail.tsx);
+ * `GET /companies` for the company panel; `GET /lists` for bookmarks.
  *
- * Four views of one filtered list: All (the site's order), By company and By pattern (a section per company or
- * pattern, most problems first), Most asked (by how often companies were reported asking, most first). Search by
- * title; filter by topic, level, standing (signed in), pattern and company. The view and the filters are in the
- * address (`?view=&topic=&company=&pattern=&level=`), so a link (the dashboard's topics, search's results) opens the
- * page filtered, and back and forward move through them. 10, 25 or 50 to a page.
+ * Four views of one filtered list: All (the course's order, or the site's), By company and By pattern (a section per
+ * company or pattern, most problems first), Most asked (by how often companies were reported asking, most first).
+ * Search by title; filter by topic, language, level, standing (signed in), pattern and company; sort by acceptance. The
+ * view and the filters are in the address (`?view=&topic=&company=&pattern=&level=&lang=`), so a link (the dashboard's
+ * topics, search's results) opens the page filtered, and back and forward move through them. 10, 25 or 50 to a page.
  *
- * The patterns are staff's (Learn settings `patterns`); the level names too (`levelNames`). The company panel (a
- * rail beside the list on a wide screen, a section that opens on a narrower one) lists the companies most asked
- * lately, Global or India (staff set each company's region), each a filter; it shows while the Companies screen is on
- * in Learn's settings, so staff decide.
+ * In the course's order a strip has its stages, each as wide as its problems: press one and the list goes there; the last
+ * piece is the problems outside the course.
+ *
+ * The patterns are staff's (Learn settings `patterns`); the level names too (`levelNames`). The company panel (a card of
+ * the rail on a wide screen, a section that opens on a narrower one) lists the companies most asked lately, Global or
+ * India (staff set each company's region), each a filter; it shows while the Companies screen is on in Learn's settings,
+ * so staff decide.
  *
  * Titles come in the learner's reading language (tracker row 142q; data.tsx): the search finds them in it, and each
  * title says which language it is in.
  *
  * The SQL screen (`sql`, K2-7) is the same list with only the SQL problems (the API names a code problem's
- * languages): no sheets, problem of the day, views, ring or company panel there; the filters and the address are
- * the same.
+ * languages): no sheets, problem of the day, views or company panel there; the filters and the address are the same.
  */
 
 export const PB = {
-  eyebrow: ["Practice"],
-  title: ["Every problem, one place."],
-  sub: ["Search, filter by topic, level and company, and pick up where you left off. Every test is checked by our runner."],
+  subCourse: ["{n} problems, in the order you should meet them: from your first program to ICPC."],
+  sub: ["{n} problems. Search, filter by topic, level and company, and pick up where you left off."],
   random: ["A random problem"],
-  potd: ["Problem of the day"],
-  sheets: ["Sheets"],
-  studyPlans: ["All study plans"],
-  sheetProgress: ["{title}: {done} of {items} done"],
   problems: ["Problems"],
   search: ["Search problems"],
-  level: ["Level"],
-  all: ["All"],
-  status: ["Your standing"],
-  anyStatus: ["Any standing"],
-  todo: ["Not tried"],
-  tried: ["Tried, not solved"],
+  level: ["Difficulty"],
+  status: ["Status"],
+  todo: ["To do"],
+  tried: ["Tried"],
   solved: ["Solved"],
   pattern: ["Pattern"],
-  anyPattern: ["Any pattern"],
   company: ["Company"],
-  anyCompany: ["Any company"],
-  topics: ["Topics"],
-  clear: ["Clear the filters"],
+  clear: ["Clear filters"],
   count: ["{shown} of {n} problems"],
-  colStatus: ["Standing"],
   colTitle: ["Problem"],
-  colLevel: ["Level"],
+  colTopic: ["Topic"],
   colAcceptance: ["Acceptance"],
-  colSolvedBy: ["Solved by"],
+  solvedBy: ["solved by {n}"],
   companiesAsked: ["Asked at {names}"],
   noMatch: ["No problem matches these filters."],
   noneTitle: ["No problems here yet"],
   noneBody: ["When the site's team publishes problems, they show here."],
-  signedOut: ["You are not signed in, so the list shows without what you solved."],
-  signIn: ["Sign in"],
   allSolved: ["You have solved every problem here."],
   // The SQL screen (K2-7)
-  sqlTitle: ["Queries on real tables."],
-  sqlSub: ["Each problem gives you its tables. Write one query; the judge runs it on every test's own tables, on SQLite."],
+  sqlSub: ["{n} queries to write. Each problem gives you its tables, and the judge runs your query on every test's own tables."],
   sqlNoneTitle: ["No SQL problems here yet"],
-  sqlNoneBody: ["When the site's team adds SQL problems (the SQL starter pack, for one), they show here. Practice has every other problem."],
-  toPractice: ["Open Practice"],
+  sqlNoneBody: ["When the site's team adds SQL problems (the SQL starter pack, for one), they show here. Problems has every other one."],
+  toPractice: ["Open Problems"],
 } as const satisfies Record<string, Tri>;
 
 /** The practice page's words for TP1's parts (English only, owner 16 Dec). */
 export const PV = {
   view: "View",
+  lang: "Language",
+  anyLang: "All",
+  sort: "Order",
+  sortOrder: "Course order",
+  sortSite: "In order",
+  sortHigh: "Acceptance, high first",
+  sortLow: "Acceptance, low first",
   views: { all: "All", company: "By company", pattern: "By pattern", asked: "Most asked" },
   colAsked: "Asked",
   colSave: "Bookmark",
@@ -102,18 +100,9 @@ export const PV = {
   withoutPattern: "{n} of these problems have no pattern, so they are not in a section.",
   groupLine: "{n} problems · {done} solved",
   perPage: "Per page",
-  page: "Page {at} of {of}",
-  previous: "Previous page",
-  next: "Next page",
-  ring: "Problems solved by level",
-  ringLine: "{solved} of {total} solved",
-  ringFirst: "Solve your first problem to start the ring.",
-  ringFailed: "Your progress could not load; the list is all here.",
-  retry: "Try again",
+  aPage: "{n} a page",
   panel: "Top companies",
   panelSearch: "Search companies",
-  moreTopics: "More topics ({n})",
-  fewerTopics: "Fewer topics",
   region: "Region",
   global: "Global",
   india: "India",
@@ -122,17 +111,20 @@ export const PV = {
   showAll: "Show all {n}",
   showFewer: "Show fewer",
   companyProblems: "problems asked lately",
-  lists: "Which problems",
-  course: "The course (1 to {n})",
-  other: "Other practice ({n})",
+  stages: "Jump to a stage",
+  stageAt: "You are in {stage}",
+  stage: "Stage {i}: {name}, {n} problems, {done} solved",
+  stageLine: "Stage {i}, {name}",
+  other: "Other practice",
+  course: "the course",
+  otherStage: "Other practice: {n} problems outside the course",
   number: "Number",
   start: "Start: #{no} {title}",
   goOn: "Continue: #{no} {title}",
-  courseLine: "Start at 1 and go on to {n}, one step after another.",
-  otherLine: "Problems outside the course: language practice, SQL and more.",
   elsewhere: "{n} more in {list}",
   courseShort: "the course",
   otherShort: "Other practice",
+  retry: "Try again",
   bookmarkFailed: "That bookmark could not be saved. Try again.",
 } as const;
 
@@ -141,7 +133,7 @@ type PageSize = (typeof PAGE_SIZES)[number];
 const DEFAULT_PAGE: PageSize = 50;
 /** Companies the panel lists before "Show all". */
 const PANEL_FIRST = 12;
-/** Tags and companies a row names before "+N more". */
+/** Companies a row names before "+N more". */
 const ROW_NAMES = 3;
 const BOOKMARKS = "Bookmarks";
 
@@ -149,6 +141,20 @@ export const VIEWS = ["all", "company", "pattern", "asked"] as const;
 export type View = (typeof VIEWS)[number];
 type Level = "all" | Difficulty;
 type StatusFilter = "all" | "todo" | "attempted" | "solved";
+type Sort = "order" | "high" | "low";
+
+/** The languages a pill can keep, in the mock's order: the API's id, its letters and its name. */
+const LANGS: readonly (readonly [id: string, letters: string, name: string, tone: Tone])[] = [
+  ["c", "C", "C", "blue"],
+  ["cpp", "C++", "C++", "sky"],
+  ["java", "Jv", "Java", "red"],
+  ["python", "Py", "Python", "teal"],
+  ["javascript", "JS", "JavaScript", "gold"],
+  ["typescript", "TS", "TypeScript", "blue"],
+  ["sql", "SQL", "SQL", "orange"],
+];
+/** The strip's colours, stage by stage, as the mock's. */
+const STAGE_TONES: readonly Tone[] = ["slate", "slate", "green", "green", "green", "teal", "teal", "blue", "blue", "blue", "violet", "pink", "red", "gold"];
 
 /** The page's place in its address: the view and the filters a link may carry. */
 export interface PracticeParams {
@@ -159,12 +165,14 @@ export interface PracticeParams {
   readonly level: Level;
   /** The second list: the problems outside the course. Left out: the course's, from 1 to the last. */
   readonly list?: "other";
+  /** A code problem's language. Left out: any. */
+  readonly lang?: string;
 }
 
 const DEFAULT_PARAMS: PracticeParams = { view: "all", topic: null, company: "", pattern: "", level: "all" };
 const PARAM = /^[^\u0000-\u001f]{1,80}$/;
 
-/** The view and filters an address carries (`?view=&topic=&company=&pattern=&level=`); anything else is left at its default. */
+/** The view and filters an address carries (`?view=&topic=&company=&pattern=&level=&lang=`); anything else is left at its default. */
 export function readParams(search: string): PracticeParams {
   const q = new URLSearchParams(search);
   const text = (name: string) => {
@@ -181,6 +189,7 @@ export function readParams(search: string): PracticeParams {
     pattern: text("pattern") ?? "",
     level: level === "easy" || level === "medium" || level === "hard" ? level : "all",
     ...(q.get("list") === "other" ? { list: "other" as const } : {}),
+    ...(LANGS.some(([id]) => id === q.get("lang")) ? { lang: q.get("lang")! } : {}),
   };
 }
 
@@ -194,18 +203,12 @@ export function writeParams(search: string, params: PracticeParams): string {
   set("pattern", params.pattern, "");
   set("level", params.level, "all");
   set("list", params.list ?? null, null);
+  set("lang", params.lang ?? null, null);
   const out = q.toString();
   return out === "" ? "" : `?${out}`;
 }
 
 // Drawn here: today's practice pages import these from lucide-react (icons.tsx says why).
-const CircleCheck = icon(
-  "circle-check",
-  <>
-    <circle cx="12" cy="12" r="10" />
-    <path d="m9 12 2 2 4-4" />
-  </>,
-);
 const CircleDot = icon(
   "circle-dot",
   <>
@@ -213,7 +216,6 @@ const CircleDot = icon(
     <circle cx="12" cy="12" r="1" />
   </>,
 );
-const Circle = icon("circle", <circle cx="12" cy="12" r="10" />);
 const Shuffle = icon(
   "shuffle",
   <>
@@ -226,24 +228,30 @@ const Shuffle = icon(
 );
 
 const problemPath = (slug: string) => `problems/${encodeURIComponent(slug)}`;
-const percent = (value: number | null) => (value === null ? "—" : `${Math.round(value * 100)}%`);
+const percent = (value: number) => `${Math.round(value * 100)}%`;
+/** A stage's name without what it adds after a colon. */
+const short = (title: string) => title.split(":")[0]!;
 
 function StandingIcon({ status }: { readonly status: Standing }) {
   const { t } = useLearn();
-  const [Icon, tone, word] = status === "solved" ? [CircleCheck, "lp-st-done", PB.solved] : status === "attempted" ? [CircleDot, "lp-st-tried", PB.tried] : [Circle, "lp-st-open", PB.todo];
   return (
-    <span className={`lp-st ${tone}`}>
-      <Icon aria-hidden="true" />
-      <span className="ln-sr">{t(word)}</span>
+    <span className={`lp-st lp-st-${status ?? "todo"}`}>
+      {status === "solved" ? <Check aria-hidden="true" /> : status === "attempted" ? <CircleDot aria-hidden="true" /> : <span aria-hidden="true">–</span>}
+      <span className="ln-sr">{t(status === "solved" ? PB.solved : status === "attempted" ? PB.tried : PB.todo)}</span>
     </span>
   );
 }
 
-function Frame({ children, sql = false }: { readonly children: ReactNode; readonly sql?: boolean }) {
+/** The page's head; while the list loads, without the line that counts it. */
+function Head({ sql, sub }: { readonly sql: boolean; readonly sub?: string | undefined }) {
   const { t } = useLearn();
+  return <PageHead title={t(screenById(sql ? "sql" : "practice")!.title)} sub={sub} tone={sql ? "orange" : "blue"} picture={sql ? "sql" : "target"} />;
+}
+
+function Frame({ children, sql = false }: { readonly children: ReactNode; readonly sql?: boolean }) {
   return (
-    <div className="ln-stack">
-      <h1 className="ln-page-h1">{t(screenById(sql ? "sql" : "practice")?.title ?? PB.eyebrow)}</h1>
+    <div className="pk-page-body">
+      <Head sql={sql} />
       {children}
     </div>
   );
@@ -299,10 +307,20 @@ export function Problems({ sql = false }: { readonly sql?: boolean }) {
 /** Whether a problem's tag is the `?topic=`: the tag itself, or its slug (the dashboard's popular topics link by slug, and count the tag). A topic's name is another thing: `Math` has more problems than the tag `math`. */
 export const sameTopic = (tag: string, topic: string): boolean => tag === topic || tagSlug(tag) === topic;
 
+export interface Filters {
+  readonly text: string;
+  readonly level: Level;
+  readonly status: StatusFilter;
+  readonly topic: string | null;
+  readonly pattern: string;
+  readonly company: string;
+  readonly lang?: string | undefined;
+}
+
 /** The problems a filter keeps, in the site's order. */
 export function filterProblems(
   all: readonly ProblemSummary[],
-  { text, level, status, topic, pattern, company }: { readonly text: string; readonly level: Level; readonly status: StatusFilter; readonly topic: string | null; readonly pattern: string; readonly company: string },
+  { text, level, status, topic, pattern, company, lang }: Filters,
 ): readonly ProblemSummary[] {
   const words = text.trim().toLowerCase();
   return all.filter(
@@ -312,7 +330,8 @@ export function filterProblems(
       (status === "all" || (status === "todo" ? p.status === null : p.status === status)) &&
       (topic === null || p.tags.some((tag) => sameTopic(tag, topic)) || topicNames(p).includes(topic)) &&
       (pattern === "" || p.patterns.includes(pattern)) &&
-      (company === "" || p.companies.some((c) => c.slug === company)),
+      (company === "" || p.companies.some((c) => c.slug === company)) &&
+      (lang === undefined || p.languages?.includes(lang) === true),
   );
 }
 
@@ -347,6 +366,30 @@ export const mostAsked = (shown: readonly ProblemSummary[]): readonly ProblemSum
     .sort((a, b) => (b[0].asked ?? 0) - (a[0].asked ?? 0) || a[1] - b[1])
     .map(([p]) => p);
 
+/** By acceptance, one way or the other; a problem nobody has tried has none and comes last. */
+export const byAcceptance = (shown: readonly ProblemSummary[], sort: "high" | "low"): readonly ProblemSummary[] =>
+  [...shown].sort((a, b) => (a.acceptance === null || b.acceptance === null ? Number(a.acceptance === null) - Number(b.acceptance === null) : (a.acceptance - b.acceptance) * (sort === "low" ? 1 : -1)));
+
+/** A stage of the course as the strip draws it: its title (null for modules outside the stages), its problems, and how many of them the learner solved. */
+export interface CourseStage {
+  readonly title: string | null;
+  readonly n: number;
+  readonly done: number;
+}
+
+/** The course's stages in its order. */
+export function stagesOf(course: readonly CourseProblem[]): readonly CourseStage[] {
+  const out: { title: string | null; n: number; done: number }[] = [];
+  for (const p of course) {
+    const title = p.part?.stage ?? null;
+    let last = out.at(-1);
+    if (last === undefined || last.title !== title) out.push((last = { title, n: 0, done: 0 }));
+    last.n++;
+    if (p.status === "solved") last.done++;
+  }
+  return out;
+}
+
 /** Names in the reader's order, as `localeCompare` puts them (one collator: a bank has thousands of topics). */
 const byName = new Intl.Collator().compare;
 
@@ -374,42 +417,6 @@ export function topicsOf(all: readonly ProblemSummary[]): readonly (readonly [na
   return [...about].sort((a, b) => b[1] - a[1] || byName(a[0], b[0])).map(([name]) => [name, kept.get(name)!] as const);
 }
 
-const CHIPS = 12;
-
-/** The way to the main course's timed tests (P44), on a site that has any: their own chunk. */
-const StageTestsLink = optional(() => import("./stage-test-parts.tsx").then((m) => ({ default: m.StageTestsLink })));
-
-/**
- * The topics, each a filter that is on or off; the one an address asked for is there whatever its place. One that was on
- * stays while the page is open: switched off, it is still there for the keyboard's focus, and to switch on again.
- */
-const TopicChips = memo(function TopicChips({ topics, on, choose }: { readonly topics: ReturnType<typeof topicsOf>; readonly on: string | null; readonly choose: (topic: string | null) => void }) {
-  const { t } = useLearn();
-  const [whole, setWhole] = useState(false);
-  const [been, setBeen] = useState<readonly string[]>([]);
-  if (on !== null && !been.includes(on)) setBeen([...been, on]);
-  if (topics.length === 0) return null;
-  const first = topics.filter(([name], i) => i < CHIPS || been.includes(name));
-  const hidden = topics.length - first.length;
-  const chip = (name: string, n?: number) => (
-    <button key={name} type="button" className="lp-chip" aria-pressed={name === on} onClick={() => choose(name === on ? null : name)}>
-      {name}
-      {n === undefined ? null : <span className="lp-chip-n">{n}</span>}
-    </button>
-  );
-  return (
-    <div className="lp-topics" role="group" aria-label={t(PB.topics)}>
-      {been.filter((name) => !topics.some(([topic]) => topic === name)).map((name) => chip(name))}
-      {(whole ? topics : first).map(([name, n]) => chip(name, n))}
-      {hidden > 0 ? (
-        <button type="button" className="lp-chip" aria-expanded={whole} onClick={() => setWhole((w) => !w)}>
-          {whole ? PV.fewerTopics : fill(PV.moreTopics, { n: hidden })}
-        </button>
-      ) : null}
-    </div>
-  );
-});
-
 /** Names after the first `n` as "+N more", the rest in its title. */
 function Names({ names, lead = "" }: { readonly names: readonly string[]; readonly lead?: string }) {
   if (names.length === 0) return null;
@@ -430,17 +437,7 @@ function Names({ names, lead = "" }: { readonly names: readonly string[]; readon
   );
 }
 
-function Bank({
-  all: served,
-  listIn,
-  tracks,
-  sql = false,
-}: {
-  readonly all: readonly ProblemSummary[];
-  readonly listIn: TextLang;
-  readonly tracks: readonly { readonly slug: string; readonly title: string; readonly items: number; readonly done: number; readonly textLanguage?: TextLang }[];
-  readonly sql?: boolean;
-}) {
+function Bank({ all: served, listIn, tracks, sql = false }: { readonly all: readonly ProblemSummary[]; readonly listIn: TextLang; readonly tracks: readonly TrackSummary[]; readonly sql?: boolean }) {
   const { t, go } = useLearn();
   const { signedIn } = useLearnData();
   const config = useShownConfig();
@@ -451,9 +448,10 @@ function Bank({
   const [params, setParams] = useState<PracticeParams>(() => readParams(window.location.search));
   const [text, setText] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
+  const [sort, setSort] = useState<Sort>("order");
   const [page, setPage] = useState(0);
   const [size, setSize] = useState<PageSize>(DEFAULT_PAGE);
-  const { view, topic, company, pattern, level } = sql ? { ...params, view: "all" as const } : params;
+  const { view, topic, company, pattern, level, lang } = sql ? { ...params, view: "all" as const, lang: undefined } : params;
 
   // Back and forward (and a search result for this page) carry other params: read them again.
   useEffect(() => {
@@ -476,124 +474,82 @@ function Bank({
   const topics = useMemo(() => topicsOf(all), [all]);
   const patterns = useMemo(() => [...new Set(all.flatMap((p) => p.patterns))].sort(byName), [all]);
   const companies = useMemo(() => [...new Map(all.flatMap((p) => p.companies).map((c) => [c.slug, c.name])).entries()].sort((a, b) => byName(a[1], b[1])), [all]);
+  const langs = useMemo(() => LANGS.filter(([lang]) => all.some((p) => p.languages?.includes(lang) === true)), [all]);
   // The course from 1 to the last, and the rest: two lists of the "All" view (the other views sort every problem).
   const course = useMemo(() => courseProblems(all), [all]);
   const others = useMemo(() => all.filter((p) => p.no === undefined), [all]);
-  const ordered = view === "all" && course.length > 0;
-  const inOther = ordered && params.list === "other" && others.length > 0;
-  const scope = !ordered ? all : inOther ? others : course;
+  const stages = useMemo(() => stagesOf(course), [course]);
+  const inCourse = view === "all" && course.length > 0;
+  const inOther = inCourse && params.list === "other" && others.length > 0;
+  const scope = !inCourse ? all : inOther ? others : course;
   const goOn = useMemo(() => continueAt(course), [course]);
-  const shown = useMemo(() => filterProblems(scope, { text, level, status, topic, pattern, company }), [scope, text, level, status, topic, pattern, company]);
+  const filters = useMemo<Filters>(() => ({ text, level, status, topic, pattern, company, lang }), [text, level, status, topic, pattern, company, lang]);
+  const shown = useMemo(() => filterProblems(scope, filters), [scope, filters]);
   // What the same filters keep in the list that is not on show: said, so that a search never seems to miss a problem.
-  const elsewhere = useMemo(
-    () => (ordered && others.length > 0 ? filterProblems(inOther ? course : others, { text, level, status, topic, pattern, company }).length : 0),
-    [ordered, inOther, course, others, text, level, status, topic, pattern, company],
-  );
-  const filtered = text.trim() !== "" || level !== "all" || status !== "all" || topic !== null || pattern !== "" || company !== "";
+  const elsewhere = useMemo(() => (inCourse && others.length > 0 ? filterProblems(inOther ? course : others, filters).length : 0), [inCourse, inOther, course, others, filters]);
+  const filtered = text.trim() !== "" || level !== "all" || status !== "all" || topic !== null || pattern !== "" || company !== "" || lang !== undefined;
   const unsolved = all.filter((p) => p.status !== "solved");
-  // The chips are drawn again only when the topic changes: the newest `update`, behind a callback that stays the same.
+  // The tiles are drawn again only when the topic changes: the newest `update`, behind a callback that stays the same.
   const change = useRef(update);
   change.current = update;
   const chooseTopic = useCallback((next: string | null) => change.current({ topic: next }), []);
+  const none = { topic: null, company: "", pattern: "", level: "all", lang: undefined } as const;
   const clear = () => {
     setText("");
     setStatus("all");
-    update({ topic: null, company: "", pattern: "", level: "all" });
+    update(none);
   };
 
   // What the view lists, a page at a time: rows, or sections.
   const grouped = useMemo(() => (view === "company" || view === "pattern" ? groupProblems(shown, view) : null), [shown, view]);
-  const rows = useMemo(() => (view === "asked" ? mostAsked(shown) : shown), [shown, view]);
+  const sorted = view === "all" && sort !== "order";
+  const rows = useMemo(() => (view === "asked" ? mostAsked(shown) : view === "all" && sort !== "order" ? byAcceptance(shown, sort) : shown), [shown, view, sort]);
   const total = grouped === null ? rows.length : grouped.groups.length;
-  const pages = Math.max(1, Math.ceil(total / size));
-  const at = Math.min(page, pages - 1);
+  const at = Math.min(page, Math.max(1, Math.ceil(total / size)) - 1);
   const listed = useMemo(() => rows.slice(at * size, at * size + size), [rows, at, size]);
   const groups = useMemo(() => grouped?.groups.slice(at * size, at * size + size) ?? [], [grouped, at, size]);
 
+  // A page or a stage from the strip: the list goes on from its top, or from that stage's heading.
+  const list = useRef<HTMLDivElement>(null);
+  const [moved, setMoved] = useState<{ readonly stage: string | null } | null>(null);
+  useEffect(() => {
+    if (moved === null) return;
+    const heading = moved.stage === null ? null : [...(list.current?.querySelectorAll<HTMLElement>("[data-stage]") ?? [])].find((row) => row.dataset["stage"] === moved.stage);
+    (heading ?? list.current)?.scrollIntoView?.({ block: "start" });
+  }, [moved]);
+  const toPage = (next: number) => {
+    setPage(next);
+    setMoved({ stage: null });
+  };
+  const toStage = (stage: CourseStage) => {
+    const there = (p: ProblemSummary) => (p.part?.stage ?? null) === stage.title;
+    let to = (inOther ? filterProblems(course, filters) : shown).findIndex(there);
+    const kept = to !== -1;
+    if (!kept) {
+      setText("");
+      setStatus("all");
+      to = course.findIndex(there);
+    }
+    update({ list: undefined, ...(kept ? {} : none) });
+    setPage(Math.floor(to / size));
+    setMoved({ stage: stage.title });
+  };
+  const here = moved !== null && moved.stage !== null && listed.some((p) => p.part?.stage === moved.stage) ? moved.stage : (listed[0]?.part?.stage ?? null);
+
   const panelOn = useCompanyPanel(!sql && screenOn(config, "companies"));
-  return (
-    <div className="ln-stack lp-page">
-      {online ? null : <Offline />}
-      <header className="lp-head">
-        <div className="lp-head-text">
-          <p className="ln-eyebrow">{sql ? "SQL" : t(PB.eyebrow)}</p>
-          <h1 className="ln-page-h1">{t(sql ? PB.sqlTitle : PB.title)}</h1>
-          <p className="lp-sub">{t(sql ? PB.sqlSub : PB.sub)}</p>
-        </div>
-        <div className="lp-acts">
-          {goOn === null || sql ? null : (
-            <ScreenLink to={coursePath(goOn.slug)} className="ln-btn ln-btn-pri lp-go-on">
-              <span lang={langOf(servedIn(listIn, goOn.textLanguages))}>{fill(course.some((p) => p.status === "solved") ? PV.goOn : PV.start, { no: goOn.no, title: goOn.title })}</span>
-              <ArrowRight aria-hidden="true" />
-            </ScreenLink>
-          )}
-          {unsolved.length === 0 ? null : (
-            <button type="button" className="ln-btn" onClick={() => {
-                const pick = pickUnsolved(all);
-                if (pick !== null) go(problemPath(pick.slug));
-              }}>
-              <Shuffle aria-hidden="true" />
-              {t(PB.random)}
-            </button>
-          )}
-          {sql ? null : (
-            <ScreenLink to="potd" className={goOn === null ? "ln-btn ln-btn-pri" : "ln-btn"}>
-              <Target aria-hidden="true" />
-              {t(PB.potd)}
-            </ScreenLink>
-          )}
-          {sql || !config.features.stageTests ? null : (
-            <Suspense fallback={null}>
-              <StageTestsLink />
-            </Suspense>
-          )}
-        </div>
-      </header>
-
-      {tracks.length === 0 ? null : (
-        <section aria-labelledby={`${id}-sheets`} className="lp-sheets-wrap">
-          <div className="lp-sheets-h">
-            <h2 className="ln-h3" id={`${id}-sheets`}>
-              {t(PB.sheets)}
-            </h2>
-            {screenOn(config, "study-plans") ? <ScreenLink to="study-plans">{t(PB.studyPlans)}</ScreenLink> : null}
+  const say = sql ? PB.sqlSub : course.length > 0 ? PB.subCourse : PB.sub;
+  const head = <Head sql={sql} sub={all.length === 0 ? undefined : fill(t(say), { n: count(all.length) })} />;
+  if (all.length === 0) {
+    return (
+      <div className="pk-page-body">
+        {online ? null : <Offline />}
+        {head}
+        {sql ? null : (
+          <div className="pk-bar">
+            <StageTests config={config} />
           </div>
-          <ul className="lp-sheets">
-            {tracks.map((x) => {
-              const { done, total } = progressOf(x);
-              return (
-                <li key={x.slug}>
-                  <ScreenLink to={`sheet/${encodeURIComponent(x.slug)}`} className="ln-card lp-sheet">
-                    <span className="lp-sheet-ic" aria-hidden="true">
-                      <ListChecks />
-                    </span>
-                    <b lang={langOf(x.textLanguage)}>{x.title}</b>
-                    {/* As its own page counts it; a sheet of quizzes alone has nothing to count. */}
-                    {total === 0 ? null : (
-                      <>
-                        <span className="lp-num ln-faint">{`${done} / ${total}`}</span>
-                        <Meter label={fill(t(PB.sheetProgress), { title: x.title, done, items: total })} value={done} max={total} size="thin" />
-                      </>
-                    )}
-                  </ScreenLink>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-
-      {signedIn ? null : (
-        <p className="ln-notice ln-notice-info lp-signed-out">
-          <span className="ln-grow">{t(PB.signedOut)}</span>
-          <ScreenLink to={sql ? "signin?next=sql" : "signin?next=practice"} className="ln-btn ln-btn-sm ln-btn-pri">
-            {t(PB.signIn)}
-          </ScreenLink>
-        </p>
-      )}
-
-      {all.length === 0 ? (
-        sql ? (
+        )}
+        {sql ? (
           <Empty
             title={t(PB.sqlNoneTitle)}
             body={t(PB.sqlNoneBody)}
@@ -606,195 +562,206 @@ function Bank({
           />
         ) : (
           <Empty title={t(PB.noneTitle)} body={t(PB.noneBody)} headingLevel={2} />
-        )
-      ) : (
-        <div className={panelOn ? "lp-body lp-with-panel" : "lp-body"}>
-          <div className="lp-main ln-stack">
-            {sql || !signedIn ? null : <ProgressCard levels={levels} />}
-            <section className="ln-card lp-bank" aria-labelledby={`${id}-bank`}>
-              <h2 className="ln-sr" id={`${id}-bank`}>
-                {t(PB.problems)}
-              </h2>
-              {sql ? null : (
-                <Seg<View>
-                  className="lp-views"
-                  label={PV.view}
-                  value={view}
-                  onChange={(next) => update({ view: next })}
-                  items={VIEWS.map((v) => ({ id: v, label: PV.views[v] }))}
-                />
-              )}
-              {!ordered || others.length === 0 ? null : (
-                <div className="lp-lists">
-                  <Seg<"course" | "other">
-                    label={PV.lists}
-                    value={inOther ? "other" : "course"}
-                    onChange={(next) => update(next === "other" ? { list: "other" } : { list: undefined })}
-                    items={[
-                      { id: "course", label: fill(PV.course, { n: course.length }) },
-                      { id: "other", label: fill(PV.other, { n: others.length }) },
-                    ]}
-                  />
-                  <p className="ln-faint">{inOther ? PV.otherLine : fill(PV.courseLine, { n: course.length })}</p>
-                </div>
-              )}
-              <div className="lp-filters" role="search">
-                <label className="lp-search">
-                  <Search aria-hidden="true" />
-                  <span className="ln-sr">{t(PB.search)}</span>
-                  <input
-                    type="search"
-                    className="ln-input"
-                    placeholder={t(PB.search)}
-                    value={text}
-                    onChange={(event) => {
-                      setText(event.target.value);
-                      setPage(0);
-                    }}
-                  />
-                </label>
-                <Seg<Level>
-                  label={t(PB.level)}
-                  value={level}
-                  onChange={(next) => update({ level: next })}
-                  items={[
-                    { id: "all", label: t(PB.all) },
-                    { id: "easy", label: levels.easy },
-                    { id: "medium", label: levels.medium },
-                    { id: "hard", label: levels.hard },
-                  ]}
-                />
-                {signedIn ? (
-                  <label className="lp-select">
-                    <span className="ln-sr">{t(PB.status)}</span>
-                    <select
-                      className="ln-input"
-                      value={status}
-                      onChange={(event) => {
-                        setStatus(event.target.value as StatusFilter);
-                        setPage(0);
-                      }}
-                    >
-                      <option value="all">{t(PB.anyStatus)}</option>
-                      <option value="todo">{t(PB.todo)}</option>
-                      <option value="attempted">{t(PB.tried)}</option>
-                      <option value="solved">{t(PB.solved)}</option>
-                    </select>
-                  </label>
-                ) : null}
-                {patterns.length === 0 ? null : (
-                  <label className="lp-select">
-                    <span className="ln-sr">{t(PB.pattern)}</span>
-                    <select className="ln-input" value={pattern} onChange={(event) => update({ pattern: event.target.value })}>
-                      <option value="">{t(PB.anyPattern)}</option>
-                      {patterns.map((name) => (
-                        <option key={name} value={name}>
-                          {name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-                {companies.length === 0 ? null : (
-                  <label className="lp-select">
-                    <span className="ln-sr">{t(PB.company)}</span>
-                    <select className="ln-input" value={company} onChange={(event) => update({ company: event.target.value })}>
-                      <option value="">{t(PB.anyCompany)}</option>
-                      {companies.map(([slug, name]) => (
-                        <option key={slug} value={slug}>
-                          {name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-              </div>
-              <TopicChips topics={topics} on={topic} choose={chooseTopic} />
-              <div className="lp-count">
-                <p className="ln-faint" role="status">
-                  {fill(t(PB.count), { shown: shown.length, n: scope.length })}
-                </p>
-                {filtered ? (
-                  <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={clear}>
-                    {t(PB.clear)}
-                  </button>
-                ) : null}
-                {filtered && elsewhere > 0 ? (
-                  <button type="button" className="ln-btn ln-btn-sm" onClick={() => update({ list: inOther ? undefined : "other" })}>
-                    {fill(PV.elsewhere, { n: elsewhere, list: inOther ? PV.courseShort : PV.otherShort })}
-                  </button>
-                ) : null}
-              </div>
-              {shown.length === 0 ? (
-                <p className="lp-none">{t(PB.noMatch)}</p>
-              ) : grouped !== null ? (
-                <Groups groups={groups} without={grouped.without} by={view as "company" | "pattern"} listIn={listIn} levels={levels} first={at === 0} />
-              ) : rows.length === 0 ? (
-                <p className="lp-none">{PV.noCompanyReports}</p>
-              ) : (
-                <ProblemTable problems={listed} listIn={listIn} levels={levels} asked={view === "asked"} course={ordered && !inOther} labelledBy={`${id}-bank`} />
-              )}
-              {total > PAGE_SIZES[0] ? <Pager at={at} pages={pages} size={size} setAt={setPage} setSize={(n) => (setSize(n), setPage(0))} /> : null}
-              {signedIn && unsolved.length === 0 ? <p className="ln-notice ln-notice-ok">{t(PB.allSolved)}</p> : null}
-            </section>
+        )}
+      </div>
+    );
+  }
+  const progress = (
+    <ProgressBox levels={levels} config={config} next={sql ? "sql" : "practice"}>
+      {goOn === null || sql ? null : (
+        <ScreenLink to={coursePath(goOn.slug)} className={signedIn ? "ln-btn ln-btn-pri" : "ln-btn"}>
+          <span lang={langOf(servedIn(listIn, goOn.textLanguages))}>{fill(course.some((p) => p.status === "solved") ? PV.goOn : PV.start, { no: goOn.no, title: goOn.title })}</span>
+          <ArrowRight aria-hidden="true" />
+        </ScreenLink>
+      )}
+      {unsolved.length === 0 ? null : (
+        <button
+          type="button"
+          className="ln-btn"
+          onClick={() => {
+            const pick = pickUnsolved(all);
+            if (pick !== null) go(problemPath(pick.slug));
+          }}
+        >
+          <Shuffle aria-hidden="true" />
+          {t(PB.random)}
+        </button>
+      )}
+    </ProgressBox>
+  );
+  return (
+    <div className="pk-page-body">
+      {online ? null : <Offline />}
+      {head}
+      {!inCourse || sorted || stages.length + (others.length > 0 ? 1 : 0) < 2 ? null : <StageStrip stages={stages} others={others.length} here={inOther ? "other" : here} choose={toStage} other={() => update({ list: "other" })} />}
+      <div className="pk-two">
+        <section aria-labelledby={`${id}-bank`}>
+          <h2 className="ln-sr" id={`${id}-bank`}>
+            {t(PB.problems)}
+          </h2>
+          <TopicTiles topics={topics} all={all.length} on={topic} choose={chooseTopic} />
+          {sql || langs.length < 2 ? null : (
+            <div className="lp-langs" role="group" aria-label={PV.lang}>
+              <button type="button" className="lp-lang" aria-pressed={lang === undefined} onClick={() => update({ lang: undefined })}>
+                {PV.anyLang}
+              </button>
+              {langs.map(([key, letters, name, tone]) => (
+                <button key={key} type="button" className="lp-lang" aria-pressed={lang === key} onClick={() => update({ lang: lang === key ? undefined : key })}>
+                  <span className={`lp-lang-ic ln-tone ln-t-${tone}`} aria-hidden="true">
+                    {letters}
+                  </span>
+                  {name}
+                </button>
+              ))}
+            </div>
+          )}
+          {sql ? null : (
+            <div className="pk-bar">
+              <Seg<View> className="pk-tabs lp-views" label={PV.view} value={view} onChange={(next) => update({ view: next })} items={VIEWS.map((v) => ({ id: v, label: PV.views[v] }))} />
+              {patterns.length === 0 ? null : <Choose label={t(PB.pattern)} value={pattern} none="" onChange={(next) => update({ pattern: next })} options={[["", t(PB.pattern)], ...patterns.map((name) => [name, name] as const)]} />}
+              {companies.length === 0 ? null : <Choose label={t(PB.company)} value={company} none="" onChange={(next) => update({ company: next })} options={[["", t(PB.company)], ...companies]} />}
+            </div>
+          )}
+          <div className="pk-bar" role="search">
+            <Finder
+              label={t(PB.search)}
+              value={text}
+              onChange={(next) => {
+                setText(next);
+                setPage(0);
+              }}
+            />
+            {signedIn ? (
+              <Choose<StatusFilter>
+                label={t(PB.status)}
+                value={status}
+                none="all"
+                onChange={(next) => {
+                  setStatus(next);
+                  setPage(0);
+                }}
+                options={[
+                  ["all", t(PB.status)],
+                  ["todo", t(PB.todo)],
+                  ["attempted", t(PB.tried)],
+                  ["solved", t(PB.solved)],
+                ]}
+              />
+            ) : null}
+            <Choose<Level>
+              label={t(PB.level)}
+              value={level}
+              none="all"
+              onChange={(next) => update({ level: next })}
+              options={[
+                ["all", t(PB.level)],
+                ["easy", levels.easy],
+                ["medium", levels.medium],
+                ["hard", levels.hard],
+              ]}
+            />
+            {view !== "all" ? null : (
+              <Choose<Sort>
+                label={PV.sort}
+                value={sort}
+                none="order"
+                onChange={(next) => {
+                  setSort(next);
+                  setPage(0);
+                }}
+                options={[
+                  ["order", inCourse && !inOther ? PV.sortOrder : PV.sortSite],
+                  ["high", PV.sortHigh],
+                  ["low", PV.sortLow],
+                ]}
+              />
+            )}
           </div>
+          {/* Said to a reader always; on the page once a filter makes it news (the pages' line has the rest). */}
+          <div className={filtered ? "lp-count" : "ln-sr"}>
+            <p role="status">{fill(t(PB.count), { shown: shown.length, n: scope.length })}</p>
+            {filtered ? (
+              <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={clear}>
+                {t(PB.clear)}
+              </button>
+            ) : null}
+            {filtered && elsewhere > 0 ? (
+              <button type="button" className="ln-btn ln-btn-sm" onClick={() => update({ list: inOther ? undefined : "other" })}>
+                {fill(PV.elsewhere, { n: elsewhere, list: inOther ? PV.courseShort : PV.otherShort })}
+              </button>
+            ) : null}
+          </div>
+          <div ref={list} className="lp-list">
+            {shown.length === 0 ? (
+              <p className="pk-none">{t(PB.noMatch)}</p>
+            ) : grouped !== null ? (
+              <Groups groups={groups} without={grouped.without} by={view as "company" | "pattern"} listIn={listIn} levels={levels} first={at === 0} />
+            ) : rows.length === 0 ? (
+              <p className="pk-none">{PV.noCompanyReports}</p>
+            ) : (
+              <ProblemTable problems={listed} listIn={listIn} levels={levels} asked={view === "asked"} {...(inCourse && !inOther ? { course: sorted ? NO_STAGES : stages } : {})} />
+            )}
+          </div>
+          {total > PAGE_SIZES[0] ? (
+            <Pager at={at} size={size} total={total} setAt={toPage}>
+              <Choose<`${PageSize}`>
+                label={PV.perPage}
+                value={`${size}`}
+                none={`${size}`}
+                onChange={(next) => {
+                  setSize(Number(next) as PageSize);
+                  setPage(0);
+                }}
+                options={PAGE_SIZES.map((n) => [`${n}`, fill(PV.aPage, { n })] as const)}
+              />
+            </Pager>
+          ) : null}
+          {signedIn && unsolved.length === 0 ? <p className="ln-notice ln-notice-ok lp-all">{t(PB.allSolved)}</p> : null}
+        </section>
+        <div className="pk-rail">
+          {sql ? (
+            progress
+          ) : (
+            <DayCards config={config} all={all}>
+              {progress}
+            </DayCards>
+          )}
+          <SheetsBox tracks={tracks} config={config} />
           {panelOn ? <CompanyPanel chosen={company} choose={(slug) => update({ company: slug === company ? "" : slug, view: view === "company" ? "all" : view })} /> : null}
         </div>
-      )}
+      </div>
     </div>
   );
 }
 
-/**
- * The learner's DSA (code) problems by level: a ring with each level's share in words (the progress API, by subject).
- * MCQs and SQL never count (owner, 17 Dec). A site with no DSA problem has no ring at all: that is meant, not a gap.
- */
-function ProgressCard({ levels }: { readonly levels: LevelNames }) {
-  const progress = useProgress();
+/** In the course's numbers, not in its order: each problem opens with the course's order beside it, under no heading. */
+const NO_STAGES: readonly CourseStage[] = [];
+
+/** The whole way in one strip: a piece a stage, as wide as its problems, with the learner's share along its foot. */
+function StageStrip({ stages, others, here, choose, other }: { readonly stages: readonly CourseStage[]; readonly others: number; readonly here: string | null; readonly choose: (stage: CourseStage) => void; readonly other: () => void }) {
   const id = useId();
-  if (progress.isPending) {
-    return (
-      <section className="ln-card lp-ring" aria-busy="true" aria-label={PV.ring}>
-        <Skel width={96} height={96} radius={48} />
-        <span className="lp-ring-text">
-          <Skel width={160} />
-          <Skel width={120} />
-        </span>
-      </section>
-    );
-  }
-  if (progress.isError) {
-    return (
-      <p className="ln-notice ln-notice-info lp-ring-failed">
-        <span className="ln-grow">{PV.ringFailed}</span>
-        <button type="button" className="ln-btn ln-btn-sm" onClick={() => void progress.refetch()}>
-          {PV.retry}
-        </button>
-      </p>
-    );
-  }
-  const dsa = progress.data.bySubject?.dsa;
-  if (dsa === undefined || dsa.available.total === 0) return null;
-  const { solved, available } = dsa;
-  const label = PV.ring;
+  const share = (n: number, done = 0) => ({ "--n": Math.max(n, 130), "--p": `${n === 0 ? 0 : Math.round((100 * done) / n)}%` }) as CSSProperties;
   return (
-    <section className="ln-card lp-ring" aria-labelledby={`${id}-ring`}>
-      <h2 className="ln-h3 ln-sr" id={`${id}-ring`}>
-        {label}
-      </h2>
-      <Donut
-        label={label}
-        max={available.total}
-        size={96}
-        stroke={12}
-        parts={(["easy", "medium", "hard"] as const).map((l) => ({ label: levels[l], value: solved[l], of: available[l] }))}
-      >
-        <b className="lp-ring-n">{solved.total}</b>
-      </Donut>
-      <p className="lp-ring-text">
-        <b>{fill(PV.ringLine, { solved: solved.total, total: available.total })}</b>
-        {solved.total === 0 ? <span className="ln-faint">{PV.ringFirst}</span> : null}
-      </p>
+    <section className="lp-strip" aria-labelledby={id}>
+      <div className="lp-strip-h">
+        <h2 id={id}>{PV.stages}</h2>
+        {here === null ? null : <p>{fill(PV.stageAt, { stage: here === "other" ? PV.other : short(here) })}</p>}
+      </div>
+      <div className="lp-strip-b">
+        {stages.map((s, i) => {
+          const name = fill(PV.stage, { i, name: s.title === null ? PV.course : short(s.title), n: count(s.n), done: count(s.done) });
+          return (
+            <button key={i} type="button" className={`ln-tone ln-t-${STAGE_TONES[i % STAGE_TONES.length]!}`} style={share(s.n, s.done)} aria-current={s.title !== null && s.title === here ? "true" : undefined} aria-label={name} title={name} onClick={() => choose(s)}>
+              {i}
+            </button>
+          );
+        })}
+        {others === 0 ? null : (
+          <button type="button" className="ln-tone ln-t-slate" style={share(others)} aria-current={here === "other" ? "true" : undefined} aria-label={fill(PV.otherStage, { n: count(others) })} title={fill(PV.otherStage, { n: count(others) })} onClick={other}>
+            +
+          </button>
+        )}
+      </div>
     </section>
   );
 }
@@ -804,118 +771,107 @@ const ProblemTable = memo(function ProblemTable({
   listIn,
   levels,
   asked,
-  course = false,
-  labelledBy,
+  course,
 }: {
   readonly problems: readonly ProblemSummary[];
   readonly listIn: TextLang;
   readonly levels: LevelNames;
   readonly asked: boolean;
-  /** In the course's order: under its stages and modules, each problem opening with that order beside it. */
-  readonly course?: boolean;
-  readonly labelledBy?: string;
+  /** In the course's order: its stages, whose modules head the rows; each problem opens with that order beside it. */
+  readonly course?: readonly CourseStage[];
 }) {
   const { t } = useLearn();
   const { signedIn } = useLearnData();
   const saved = useBookmarks(signedIn);
-  const row = (p: ProblemSummary) => (
-    <tr key={p.slug} className={p.status === "solved" ? "lp-is-done" : undefined}>
-      <td className="lp-c-st">
-        <StandingIcon status={p.status} />
-      </td>
-      <td className="lp-c-title">
-        {p.no === undefined ? null : (
-          <span className="lp-no">
-            <span className="ln-sr">{PV.number} </span>
-            {p.no}
-          </span>
-        )}
-        <ScreenLink to={course ? coursePath(p.slug) : problemPath(p.slug)} className="lp-link">
-          <span lang={langOf(servedIn(listIn, p.textLanguages))}>{p.title}</span>
-        </ScreenLink>
-        {topicNames(p).length === 0 && p.companies.length === 0 ? null : (
-          <span className="lp-meta ln-faint">
-            <Names names={topicNames(p)} />
-            {p.companies.length === 0 ? null : (
-              <span className="lp-co">
-                <Names names={p.companies.map((c) => c.name)} lead={fill(t(PB.companiesAsked), { names: "" })} />
+  const row = (p: ProblemSummary) => {
+    const topics = topicNames(p);
+    return (
+      <tr key={p.slug}>
+        <td>
+          <StandingIcon status={p.status} />
+        </td>
+        <td>
+          <ScreenLink to={course !== undefined ? coursePath(p.slug) : problemPath(p.slug)} className="pk-row-link">
+            {p.no === undefined ? null : (
+              <span className="lp-no">
+                <span className="ln-sr">{PV.number} </span>
+                {p.no}.{" "}
               </span>
             )}
-          </span>
+            <span lang={langOf(servedIn(listIn, p.textLanguages))}>{p.title}</span>
+          </ScreenLink>
+          {p.companies.length === 0 ? null : (
+            <span className="lp-co">
+              <Names names={p.companies.map((c) => c.name)} lead={fill(t(PB.companiesAsked), { names: "" })} />
+            </span>
+          )}
+        </td>
+        <td className="pk-c-topic" title={topics.join(" · ")}>
+          {topics.join(" · ")}
+        </td>
+        <td className="pk-c-rate" title={fill(t(PB.solvedBy), { n: count(p.solvedBy) })}>
+          {p.acceptance === null ? (
+            "–"
+          ) : (
+            <span className="pk-rate">
+              <i aria-hidden="true" style={{ "--p": percent(p.acceptance) } as CSSProperties} />
+              {percent(p.acceptance)}
+            </span>
+          )}
+          <span className="ln-sr">, {fill(t(PB.solvedBy), { n: count(p.solvedBy) })}</span>
+        </td>
+        {asked ? <td className="lp-num">{p.asked ?? 0}</td> : null}
+        <td className="pk-end">
+          <LevelWord of={p.difficulty} name={levels[p.difficulty]} />
+        </td>
+        {saved === null ? null : (
+          <td className="pk-c-act">
+            <button type="button" className="ln-icon-btn ln-sm lp-save" aria-pressed={saved.has(p.slug)} aria-label={fill(PV.save, { title: p.title })} title={fill(PV.save, { title: p.title })} onClick={() => saved.toggle(p.slug)}>
+              <Bookmark aria-hidden="true" />
+            </button>
+          </td>
         )}
-      </td>
-      <td className="lp-c-lvl" data-label={t(PB.colLevel)}>
-        <span className={`lp-lvl lp-lv-${p.difficulty}`}>{levels[p.difficulty]}</span>
-      </td>
-      {asked ? (
-        <td className="lp-r lp-num lp-c-asked" data-label={PV.colAsked}>
-          {p.asked ?? 0}
-        </td>
-      ) : null}
-      <td className="lp-r lp-num lp-c-acc" data-label={t(PB.colAcceptance)}>
-        {percent(p.acceptance)}
-      </td>
-      <td className="lp-r lp-num lp-c-by" data-label={t(PB.colSolvedBy)}>
-        {p.solvedBy}
-      </td>
-      {saved === null ? null : (
-        <td className="lp-c-save">
-          <button
-            type="button"
-            className="ln-icon-btn ln-sm lp-save"
-            aria-pressed={saved.has(p.slug)}
-            aria-label={fill(PV.save, { title: p.title })}
-            title={fill(PV.save, { title: p.title })}
-            onClick={() => saved.toggle(p.slug)}
-          >
-            <Bookmark aria-hidden="true" />
-          </button>
-        </td>
-      )}
-    </tr>
-  );
-  const columns = 5 + (asked ? 1 : 0) + (saved === null ? 0 : 1);
+      </tr>
+    );
+  };
   return (
-    <div className="lp-scroll" tabIndex={0} role="region" {...(labelledBy === undefined ? {} : { "aria-labelledby": labelledBy })}>
-      <table className="lp-table">
+    <div className="pk-rows-box">
+      <table className="pk-rows">
         <thead>
           <tr>
-            <th scope="col" className="lp-c-st">
-              <span className="ln-sr">{t(PB.colStatus)}</span>
+            <th scope="col" className="pk-c-st">
+              <span className="ln-sr">{t(PB.status)}</span>
             </th>
             <th scope="col">{t(PB.colTitle)}</th>
-            <th scope="col">{t(PB.colLevel)}</th>
+            <th scope="col" className="pk-c-topic">
+              {t(PB.colTopic)}
+            </th>
+            <th scope="col" className="pk-c-rate">
+              {t(PB.colAcceptance)}
+            </th>
             {asked ? (
-              <th scope="col" className="lp-r">
+              <th scope="col" className="lp-c-asked">
                 {PV.colAsked}
               </th>
             ) : null}
-            <th scope="col" className="lp-r">
-              {t(PB.colAcceptance)}
-            </th>
-            <th scope="col" className="lp-r">
-              {t(PB.colSolvedBy)}
+            <th scope="col" className="pk-c-lvl pk-end">
+              {t(PB.level)}
             </th>
             {saved === null ? null : (
-              <th scope="col" className="lp-c-save">
+              <th scope="col" className="pk-c-act">
                 <span className="ln-sr">{PV.colSave}</span>
               </th>
             )}
           </tr>
         </thead>
-        {course ? (
+        {course !== undefined && course.length > 0 ? (
           sectionsOf(problems).map((s) => (
             <tbody key={s.part.index}>
-              {s.stage === null ? null : (
-                <tr className="lp-stage">
-                  <th colSpan={columns} scope="colgroup" lang={langOf(s.part.lang)}>
-                    {s.stage}
-                  </th>
-                </tr>
-              )}
-              <tr className="lp-module">
-                <th colSpan={columns} scope="rowgroup" lang={langOf(s.part.lang)}>
-                  {s.part.title}
+              <tr className="pk-group" data-stage={s.stage ?? undefined}>
+                {/* Three columns are there at any width; the words may run past them. */}
+                <th colSpan={3} scope="rowgroup" lang={langOf(s.part.lang)}>
+                  <b>{s.part.title}</b>{" "}
+                  {s.part.stage === null ? null : <span>{fill(PV.stageLine, { i: course.findIndex((x) => x.title === s.part.stage), name: short(s.part.stage) })}</span>}
                 </th>
               </tr>
               {s.problems.map(row)}
@@ -983,13 +939,13 @@ function Groups({
   const [drawn, setDrawn] = useState<{ readonly of: readonly ProblemGroup[]; readonly n: number }>({ of: groups, n: 0 });
   const n = drawn.of === groups ? drawn.n : 0;
   useEffect(() => (n >= groups.length ? undefined : whenIdle(() => startTransition(() => setDrawn({ of: groups, n: n + 1 })))), [n, groups]);
-  if (groups.length === 0) return <p className="lp-none">{by === "company" ? PV.noCompanyReports : PV.noPatterns}</p>;
+  if (groups.length === 0) return <p className="pk-none">{by === "company" ? PV.noCompanyReports : PV.noPatterns}</p>;
   return (
     <div className="lp-groups">
       {groups.map((g, i) => (
         <Group key={g.key} group={g} by={by} start={first && i === 0} draw={i < n} listIn={listIn} levels={levels} />
       ))}
-      {without === 0 ? null : <p className="ln-faint lp-without">{fill(by === "company" ? PV.withoutCompany : PV.withoutPattern, { n: without })}</p>}
+      {without === 0 ? null : <p className="lp-without">{fill(by === "company" ? PV.withoutCompany : PV.withoutPattern, { n: without })}</p>}
     </div>
   );
 }
@@ -1015,36 +971,10 @@ function Group({ group: g, by, start, draw, listIn, levels }: { readonly group: 
           {by === "company" ? <Building2 aria-hidden="true" /> : <ListChecks aria-hidden="true" />}
           <b>{g.name}</b>
         </span>
-        <span className="ln-faint lp-num">{fill(PV.groupLine, { n: g.problems.length, done: g.problems.filter((p) => p.status === "solved").length })}</span>
+        <span className="lp-num">{fill(PV.groupLine, { n: g.problems.length, done: g.problems.filter((p) => p.status === "solved").length })}</span>
       </summary>
       {open || draw ? <ProblemTable problems={g.problems} listIn={listIn} levels={levels} asked={false} /> : null}
     </details>
-  );
-}
-
-function Pager({ at, pages, size, setAt, setSize }: { readonly at: number; readonly pages: number; readonly size: PageSize; readonly setAt: (n: number) => void; readonly setSize: (n: PageSize) => void }) {
-  return (
-    <nav className="lp-pager" aria-label="Pages">
-      <label className="lp-select lp-size">
-        <span>{PV.perPage}</span>
-        <select className="ln-input" value={size} onChange={(event) => setSize(Number(event.target.value) as PageSize)}>
-          {PAGE_SIZES.map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </label>
-      <span className="ln-faint lp-num">{fill(PV.page, { at: at + 1, of: pages })}</span>
-      <span className="lp-pager-btns">
-        <button type="button" className="ln-btn ln-btn-sm" disabled={at === 0} onClick={() => setAt(at - 1)} aria-label={PV.previous}>
-          <ArrowRight aria-hidden="true" className="lp-flip" />
-        </button>
-        <button type="button" className="ln-btn ln-btn-sm" disabled={at >= pages - 1} onClick={() => setAt(at + 1)} aria-label={PV.next}>
-          <ArrowRight aria-hidden="true" />
-        </button>
-      </span>
-    </nav>
   );
 }
 
@@ -1085,11 +1015,7 @@ function CompanyPanel({ chosen, choose }: { readonly chosen: string; readonly ch
     </p>
   ) : (
     <>
-      <label className="lp-search lp-panel-search">
-        <Search aria-hidden="true" />
-        <span className="ln-sr">{PV.panelSearch}</span>
-        <input type="search" className="ln-input" placeholder={PV.panelSearch} value={find} onChange={(event) => setFind(event.target.value)} />
-      </label>
+      <Finder className="lp-panel-search" label={PV.panelSearch} value={find} onChange={setFind} />
       {india ? (
         <Seg<"global" | "india">
           label={PV.region}
@@ -1134,15 +1060,15 @@ function CompanyPanel({ chosen, choose }: { readonly chosen: string; readonly ch
   );
 
   return narrow ? (
-    <details className="ln-card lp-panel">
+    <details className="pk-box lp-panel">
       <summary>
-        <h2 className="ln-h3">{heading}</h2>
+        <h2>{heading}</h2>
       </summary>
       {body}
     </details>
   ) : (
-    <aside className="ln-card lp-panel" aria-labelledby={`${id}-panel`}>
-      <h2 className="ln-h3" id={`${id}-panel`}>
+    <aside className="pk-box lp-panel" aria-labelledby={`${id}-panel`}>
+      <h2 id={`${id}-panel`}>
         {heading}
       </h2>
       {body}

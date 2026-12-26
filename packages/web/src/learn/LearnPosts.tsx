@@ -5,8 +5,10 @@ import { refusal, SpaceApi, usePosts, type Post, type PostKind } from "./api-spa
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Offline, SignedOut, useLearnData, useOnline, useSettings } from "./data.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
+import { PageHead } from "./page-head.tsx";
+import { Nothing } from "./page-parts.tsx";
 import { screenOn } from "./screen-on.ts";
-import { Bin, dateOf, Head, Nothing, Pager, Pen, pending, plain, Wrong } from "./space-parts.tsx";
+import { Bin, dateOf, Pager, Pen, pending, plain, Wrong } from "./space-parts.tsx";
 
 /**
  * My posts (lane D; TUF-PARITY-PLAN §2 item 68): what the learner wrote for others, in one place, with where each
@@ -29,8 +31,8 @@ export function Posts(_: LanePageProps) {
   const { signedIn } = useLearnData();
   if (!signedIn) {
     return (
-      <div className="ln-stack lds-page">
-        <Head title="My posts" />
+      <div className="pp-page">
+        <PageHead title="My posts" sub="Interview write-ups, solutions and comments you wrote." tone="teal" picture="chat" />
         <SignedOut title="Sign in to see your posts" />
       </div>
     );
@@ -58,18 +60,17 @@ function Mine() {
     </ScreenLink>
   ) : null;
   return (
-    <div className="ln-stack lds-page">
+    <div className="pp-page">
       {online ? null : <Offline />}
-      <Head title="My posts" sub={intro}>
+      <PageHead title="My posts" sub={intro} tone="teal" picture="chat">
         {all === 0 ? null : write}
-      </Head>
+      </PageHead>
       {all === 0 ? (
-        <Nothing of="letter" title="You have not posted anything yet" body="Your interview write-ups, listed solutions and comments will collect here.">
-          {write}
-        </Nothing>
+        <Nothing picture="chat" title="You have not posted anything yet" body="Your interview write-ups, listed solutions and comments will collect here." action={write} />
       ) : (
         <>
           <Tabs<Kind>
+            className="pp-tabs"
             idBase="lds-posts"
             label="What you wrote"
             items={tabs}
@@ -80,7 +81,7 @@ function Mine() {
             }}
           />
           <TabPanel<Kind> idBase="lds-posts" id={kind} value={kind}>
-            <ul className="lds-posts ln-card">
+            <ul className="lds-posts pp-rows">
               {posts.map((p) => (
                 <li key={`${p.kind}:${p.id}`}>
                   <Row post={p} online={online} onAsk={(to) => setAsk({ post: p, to })} />

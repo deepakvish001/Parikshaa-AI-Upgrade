@@ -42,7 +42,7 @@ describe("the landing page", () => {
     expect(html).toContain("<strong>1,25,000</strong>learners have joined");
     expect(html).not.toContain("problems solved");
     expect(html).toContain("DSA &lt;1&gt;");
-    expect(html).not.toContain("<img");
+    expect(html).not.toContain("<img src=x");
     expect(html.match(/<input type="radio" name="company"/g)).toHaveLength(2);
     // Nobody said when: no periods to pick, and one group of sheets: no tabs.
     expect(html).not.toContain('name="asked"');
@@ -83,7 +83,35 @@ describe("the starter landing page", () => {
   });
 });
 
-describe("the picture at the top", () => {
+describe("the look, v6 (DESIGN-SYSTEM §0)", () => {
+  const art = join(__dirname, "../../web/public");
+  it("asks only for drawings the web app has, each with its size", async () => {
+    const html = landingHtml({ ...f, siteTitle: "Parikshaa" }, DEFAULT_PAGES.landing, live);
+    const asked = new Set([...html.matchAll(/\/art\/[\w.-]+/g)].map((m) => m[0]));
+    expect([...asked].sort()).toEqual(["/art/icpc-1040.webp", "/art/icpc-620.webp", "/art/name-3d.webp"]);
+    for (const file of asked) expect(readFileSync(join(art, file)).length, file).toBeLessThan(110_000);
+    for (const [img] of html.matchAll(/<img [^>]*>/g)) expect(img).toMatch(/ width="\d+" height="\d+"/);
+  });
+
+  it("puts the mark for the first letter of Parikshaa's own name, and beside any other site's", () => {
+    const own = landingHtml({ ...f, siteTitle: "Parikshaa Learn" }, DEFAULT_PAGES.landing, live);
+    expect(own).toContain('<span class="vh">Parikshaa</span><span>Learn</span></a>');
+    expect(own).toContain('class="nm" aria-hidden="true"');
+    const other = landingHtml(f, DEFAULT_PAGES.landing, live);
+    expect(other).toContain("<span>A &amp; B</span></a>");
+    expect(other).not.toContain("name-3d");
+    expect(landingHtml({ ...f, siteTitle: "Parikshaabc" }, DEFAULT_PAGES.landing, live)).not.toContain("name-3d");
+  });
+
+  it("gives each sentence of the closing line a line, and a few words the largest size", () => {
+    const html = landingHtml(f, DEFAULT_PAGES.landing, live);
+    expect(html).toContain('<h2><span class="ln1">Hello, World.</span> <span class="ln1">Hello, MAANG.</span> <span class="ln1">Hello, World Finals.</span></h2>');
+    expect(html).toContain('<div class="say few"><h1>Get Accepted.</h1>');
+    expect(landingHtml(f, allOn({ hero: { title: { en: "Learn to code from zero, in C++ or Java" } } }), live)).toContain('<div class="say"><h1>');
+  });
+});
+
+describe("the dry run beside what Learn has", () => {
   it("is a real run of its program: the lit line, the variables and the output agree", () => {
     const { steps, output } = sceneSteps();
     const lines = SCENE_CODE.split("\n");
@@ -122,7 +150,8 @@ describe("the picture at the top", () => {
     expect(landingHtml(f, DEFAULT_PAGES.landing, live)).toContain('class="scene"');
     const off = landingHtml({ ...f, opens: (to) => to !== "courses" }, DEFAULT_PAGES.landing, live);
     expect(off).not.toContain('class="scene"');
-    expect(off).not.toContain(`href="${CODE_FONT}"`);
+    // The scene at the top is a drawing, not a claim: it stays.
+    expect(off).toContain('src="/art/icpc-1040.webp"');
   });
 });
 
@@ -195,7 +224,7 @@ describe("the program beside its question", () => {
 
 describe("the typefaces", () => {
   it("are the files Learn is built with, in the same ranges, with something of the same size to stand in", () => {
-    const learn = readFileSync(join(__dirname, "../../brand/src/fonts.css"), "utf8");
+    const learn = ["fonts.css", "learn-look.css"].map((name) => readFileSync(join(__dirname, "../../brand/src", name), "utf8")).join("");
     for (const face of PUBLIC_FACES) {
       expect(learn).toContain(`url("${face.file}")`);
       expect(learn).toContain(`unicode-range: ${face.range};`);
@@ -209,9 +238,9 @@ describe("the typefaces", () => {
     for (const [, file] of css.matchAll(/\/site\/-\/fonts\/([\w.-]+)/g)) expect(publicFont(file!)).not.toBeNull();
   });
 
-  it("are asked for early only where they are seen first: the code's on the landing page alone", () => {
+  it("are asked for early only where they are seen first: the words', on every page", () => {
     const early = (html: string) => [...html.matchAll(/<link rel="preload" href="([^"]*)" as="font" type="font\/woff2" crossorigin>/g)].map((m) => m[1]);
-    expect(early(landingHtml(f, DEFAULT_PAGES.landing, live))).toEqual([TEXT_FONT, CODE_FONT]);
+    expect(early(landingHtml(f, DEFAULT_PAGES.landing, live))).toEqual([TEXT_FONT]);
     expect(early(pricingHtml(f, DEFAULT_PAGES.pricing, [], "free"))).toEqual([TEXT_FONT]);
   });
 
@@ -371,7 +400,7 @@ describe("the other pages", () => {
   });
 
   it("take their colours from the brand's tokens", () => {
-    const brand = ["tokens.css", "learn.css"].map((name) => readFileSync(join(__dirname, "../../brand/src", name), "utf8").toLowerCase()).join("");
+    const brand = ["tokens.css", "learn.css", "learn-look.css"].map((name) => readFileSync(join(__dirname, "../../brand/src", name), "utf8").toLowerCase()).join("");
     for (const hex of new Set(PUBLIC_CSS.match(/#[0-9a-f]{6}/g))) expect(brand, hex).toContain(hex);
   });
 });

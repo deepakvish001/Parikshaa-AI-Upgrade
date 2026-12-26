@@ -181,6 +181,7 @@ for (const theme of ["dark", "light"] as const) {
 
     for (const [name, path, signedIn] of [
       ["signin", "/signin", false],
+      ["signup", "/signup", false],
       ["onboarding", "/onboarding", true],
       ["plan", "/plan", true],
     ] as const) {
@@ -290,6 +291,7 @@ for (const theme of ["dark", "light"] as const) {
 
     for (const [name, path, signedIn] of [
       ["signin", "/signin", false],
+      ["signup", "/signup", false],
       ["onboarding", "/onboarding", true],
       ["plan", "/plan", true],
     ] as const) {

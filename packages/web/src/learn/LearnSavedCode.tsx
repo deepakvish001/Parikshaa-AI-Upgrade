@@ -8,6 +8,8 @@ import { useSavedCode, useTools } from "./api-tools.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, SignedOut, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
+import { PageHead } from "./page-head.tsx";
+import { Choose } from "./page-kit.tsx";
 import { Placeholder } from "./placeholder.tsx";
 import { screenOn } from "./screen-on.ts";
 import { fill } from "./text.ts";
@@ -33,10 +35,9 @@ export const SC = {
   files: "{n} files",
   folderEmpty: "This folder is empty",
   folderEmptyBody: "Move a file here, or save the next one into it.",
-  name: "Name",
-  language: "Language",
+  name: "File",
   folder: "Folder",
-  changed: "Changed",
+  about: "{language}, changed ",
   actions: "Actions",
   none: "No folder",
   rename: "Rename {name}",
@@ -73,19 +74,15 @@ export function SavedCode({ sub }: LanePageProps) {
   ) : undefined;
   const ready = signedIn && list.data !== undefined;
   return (
-    <div className="ln-stack lg-page">
-      <header className="lg-head lg-head-row">
-        <div className="ln-grow">
-          <h1 className="ln-page-h1">{SC.title}</h1>
-          <p className="lg-lead">{SC.sub}</p>
-        </div>
+    <div className="pk-page-body">
+      <PageHead title={SC.title} sub={SC.sub} tone="violet" picture="code">
         {ready ? (
           <button type="button" className="ln-btn" disabled={!online} onClick={() => setNaming({ what: "new" })}>
             <PlusIcon aria-hidden="true" />
             {SC.newFolder}
           </button>
         ) : null}
-      </header>
+      </PageHead>
       {!signedIn ? (
         <SignedOut />
       ) : waitingForNetwork(list) ? (
@@ -137,29 +134,33 @@ function Shelf({ folders, files, at, onName }: { readonly folders: readonly Code
     <>
       {folders.length === 0 ? null : (
         <nav aria-label={SC.folders}>
-          <ul className="lg-folders">
+          <ul className="pk-tiles">
             <li>
-              <ScreenLink to="saved-code" className="ln-card lg-folder" current={here === undefined}>
-                <FolderIcon aria-hidden="true" />
-                <b>{SC.all}</b>
-                <span className="ln-faint lg-small">{count(files.length)}</span>
+              <ScreenLink to="saved-code" className="pk-tile ln-tone ln-t-violet" current={here === undefined}>
+                <b>
+                  <FolderIcon aria-hidden="true" />
+                  {SC.all}
+                </b>
+                <span>{count(files.length)}</span>
               </ScreenLink>
             </li>
             {folders.map((f) => (
               <li key={f.id}>
-                <ScreenLink to={`saved-code/${f.id}`} className="ln-card lg-folder" current={here?.id === f.id}>
-                  <FolderIcon aria-hidden="true" />
-                  <b>{f.name}</b>
-                  <span className="ln-faint lg-small">{count(f.files)}</span>
+                <ScreenLink to={`saved-code/${f.id}`} className="pk-tile ln-tone" current={here?.id === f.id}>
+                  <b>
+                    <FolderIcon aria-hidden="true" />
+                    {f.name}
+                  </b>
+                  <span>{count(f.files)}</span>
                 </ScreenLink>
               </li>
             ))}
           </ul>
         </nav>
       )}
-      <section aria-labelledby={`${id}-h`} className="ln-card lg-files">
-        <div className="lg-files-h">
-          <h2 className="ln-h3 ln-grow" id={`${id}-h`}>
+      <section aria-labelledby={`${id}-h`}>
+        <div className="pk-bar">
+          <h2 className="pk-h" id={`${id}-h`}>
             {here?.name ?? SC.all}
           </h2>
           {here === undefined ? null : (
@@ -185,42 +186,35 @@ function Shelf({ folders, files, at, onName }: { readonly folders: readonly Code
         {shown.length === 0 ? (
           <Empty title={SC.folderEmpty} body={SC.folderEmptyBody} headingLevel={3} />
         ) : (
-          <table className="lg-table">
-            <thead>
-              <tr>
-                <th scope="col">{SC.name}</th>
-                <th scope="col">{SC.language}</th>
-                <th scope="col">{SC.folder}</th>
-                <th scope="col">{SC.changed}</th>
-                <th scope="col">
-                  <span className="ln-sr">{SC.actions}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {shown.map((f) => (
-                <tr key={f.id}>
-                  <th scope="row">
-                    <ScreenLink to={`ide/${f.id}`} className="lg-file" data-content>
-                      {f.title}
-                    </ScreenLink>
+          <div className="pk-rows-box">
+            <table className="pk-rows" aria-labelledby={`${id}-h`}>
+              <thead>
+                <tr>
+                  <th scope="col">{SC.name}</th>
+                  <th scope="col" className="pk-c-pick">
+                    {SC.folder}
                   </th>
-                  <td data-label={SC.language}>{LANGUAGES[f.language]}</td>
-                  <td data-label={SC.folder}>
-                    <select className="lg-select" aria-label={fill(SC.move, { name: f.title })} value={f.folderId ?? ""} disabled={busy} onChange={(event) => move.mutate({ file: f, folderId: event.target.value === "" ? null : event.target.value })}>
-                      <option value="">{SC.none}</option>
-                      {folders.map((x) => (
-                        <option key={x.id} value={x.id}>
-                          {x.name}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td data-label={SC.changed} className="ln-dated">
-                    {when.format(new Date(f.updatedAt))}
-                  </td>
-                  <td className="lg-go">
-                    <span className="lg-dots">
+                  <th scope="col" className="pk-c-acts">
+                    <span className="ln-sr">{SC.actions}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((f) => (
+                  <tr key={f.id}>
+                    <td>
+                      <ScreenLink to={`ide/${f.id}`} className="pk-row-link">
+                        {f.title}
+                      </ScreenLink>
+                      <span className="pk-row-more">
+                        {fill(SC.about, { language: LANGUAGES[f.language] })}
+                        <span className="ln-dated">{when.format(new Date(f.updatedAt))}</span>
+                      </span>
+                    </td>
+                    <td className="pk-c-pick">
+                      <Choose label={fill(SC.move, { name: f.title })} value={f.folderId ?? ""} none={f.folderId ?? ""} disabled={busy} onChange={(to) => move.mutate({ file: f, folderId: to === "" ? null : to })} options={[["", SC.none], ...folders.map((x) => [x.id, x.name] as const)]} />
+                    </td>
+                    <td className="pk-c-acts">
                       <button type="button" className="ln-icon-btn" aria-label={fill(SC.rename, { name: f.title })} title={fill(SC.rename, { name: f.title })} disabled={busy} onClick={() => onName({ what: "file", file: f })}>
                         <PencilIcon aria-hidden="true" />
                       </button>
@@ -236,12 +230,12 @@ function Shelf({ folders, files, at, onName }: { readonly folders: readonly Code
                       >
                         <TrashIcon aria-hidden="true" />
                       </button>
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </>

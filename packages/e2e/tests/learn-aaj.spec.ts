@@ -70,6 +70,14 @@ for (const [name, viewport] of [
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset["theme"])).toBe("light");
     expect(await seriousOrCritical(page)).toEqual([]);
 
+    // The smallest phone, and a long streak: the top bar still fits, so nothing scrolls sideways.
+    if (viewport.width < 500) {
+      await page.setViewportSize({ width: 360, height: 780 });
+      await page.locator(".ln-top-streak").evaluate((el) => el.append("99"));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      await page.setViewportSize(viewport);
+    }
+
     // The task's own address opens its workspace in Learn (K2-5).
     await now.getByRole("link", { name: "Resume" }).click();
     await expect(page).toHaveURL(new RegExp(`/practice/${site}/problems/${day.now.slug}$`));

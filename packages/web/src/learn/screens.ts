@@ -27,7 +27,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Award, Bookmark, BookOpen, BriefcaseBusiness, Building2, CodeXml, FileText, Flag, ListChecks, Medal, MessagesSquare, Tag, Target, Users, type LearnIcon } from "./icons.tsx";
-import type { LearnConfig } from "@parikshaa/core/browser";
+import { LEARN_SCREEN_IDS, type LearnConfig } from "@parikshaa/core/browser";
 
 /**
  * Learn v2's screens in the learner's side bar: the mock's registry
@@ -42,7 +42,7 @@ import type { LearnConfig } from "@parikshaa/core/browser";
  */
 export type Tri = readonly [en: string];
 
-export type GroupId = "today" | "learn" | "practice" | "career" | "extra" | "mine";
+export type GroupId = "main" | "find" | "more" | "low";
 
 export interface LearnGroup {
   readonly id: GroupId;
@@ -51,10 +51,15 @@ export interface LearnGroup {
   readonly folds?: boolean;
 }
 
+/** The colour of a screen's tile in the side bar and the "More" sheet (learn-look.css, `.ln-tone`). */
+export type Tone = "blue" | "violet" | "teal" | "green" | "orange" | "pink" | "red" | "gold" | "slate" | "navy" | "sky";
+
 export interface LearnScreen {
   readonly id: string;
   readonly group: GroupId;
   readonly icon: LearnIcon;
+  /** Its tile's colour; blue unless it says. */
+  readonly tone?: Tone;
   readonly title: Tri;
   readonly desc: Tri;
   /** The screen whose side-bar entry, tab and crumb a child screen marks (a course's page is under Courses). */
@@ -63,62 +68,61 @@ export interface LearnScreen {
   readonly soon?: boolean;
 }
 
-/** The side bar's groups, in order. Aaj's group has no heading of its own. */
+/**
+ * The side bar's groups, in the order of the approved mock (docs/learn/mock-v6): the learner's own work, what there is to
+ * look through, everything else behind "More", and the three at the foot. Only "More" shows its name.
+ */
 export const LEARN_GROUPS: readonly LearnGroup[] = [
-  { id: "today", name: ["Today"] },
-  { id: "learn", name: ["Learn"] },
-  { id: "practice", name: ["Practice"] },
-  { id: "career", name: ["Career"] },
-  { id: "extra", name: ["Extras"], folds: true },
-  { id: "mine", name: ["My space"], folds: true },
+  { id: "main", name: ["Your work"] },
+  { id: "find", name: ["Look around"] },
+  { id: "more", name: ["More"], folds: true },
+  { id: "low", name: ["Tools and settings"] },
 ];
 
 const s = (screen: LearnScreen) => screen;
 
 export const LEARN_SCREENS: readonly LearnScreen[] = [
-  // today
-  s({ id: "aaj", group: "today", icon: House, title: ["Today"], desc: ["What to do now"] }),
-  s({ id: "plan", group: "today", icon: CalendarRange, title: ["My plan"], desc: ["Sprints, days, missed days"] }),
-  s({ id: "revision", group: "today", icon: RotateCcw, title: ["Revision"], desc: ["Cards due today and mistake notebook"] }),
-  s({ id: "daily", group: "today", icon: Zap, title: ["Daily 10"], desc: ["Ten one-minute questions on the phone"] }),
-  // learn
-  s({ id: "courses", group: "learn", icon: Library, title: ["Courses"], desc: ["Every course by goal and subject"] }),
-  s({ id: "roadmap", group: "learn", icon: Route, title: ["Roadmaps"], desc: ["Role roadmap you can follow"] }),
-  s({ id: "core-cs", group: "learn", icon: Cpu, title: ["Core CS"], desc: ["Operating systems, databases, networks, OOP"] }),
-  s({ id: "ai-track", group: "learn", icon: Bot, title: ["Working with AI"], desc: ["Skill track: context, plan, diff, tests, when not to use AI"] }),
-  s({ id: "blog", group: "learn", icon: Newspaper, title: ["Blog"], desc: ["Articles on interviews, topics and how to prepare"] }),
-  // practice
-  s({ id: "practice", group: "practice", icon: Target, title: ["Practice"], desc: ["Tracks, sheets, today's problem"] }),
-  s({ id: "study-plans", group: "practice", icon: Layers, title: ["Study plans"], desc: ["Short lists to follow, and company-style mocks"] }),
-  s({ id: "sheet", group: "practice", icon: ListChecks, title: ["DSA sheet"], desc: ["Step-by-step problem sheet"] }),
-  s({ id: "sql", group: "practice", icon: Database, title: ["SQL"], desc: ["Same workspace as DSA: question, query, Sahayak"] }),
-  s({ id: "aptitude", group: "practice", icon: Brain, title: ["Aptitude"], desc: ["Quant, logical, verbal, mocks"] }),
-  s({ id: "potd", group: "practice", icon: CalendarCheck, title: ["Problem of the day"], desc: ["One problem a day, streak calendar"] }),
-  s({ id: "ai-drill", group: "practice", icon: Bug, title: ["Catch the AI"], desc: ["Five-minute daily drill on AI code that is almost right"] }),
-  s({ id: "contests", group: "practice", icon: Trophy, title: ["Contests"], desc: ["Proctored contests, rating"] }),
-  // career
-  s({ id: "companies", group: "career", icon: Building2, title: ["Companies"], desc: ["Prep by company, with sources"] }),
-  s({ id: "experiences", group: "career", icon: MessagesSquare, title: ["Interview experiences"], desc: ["Round-by-round, checked"] }),
-  s({ id: "build", group: "career", icon: Hammer, title: ["Build"], desc: ["Projects and labs you ship"] }),
-  s({ id: "interview", group: "career", icon: Mic, title: ["Mock interview"], desc: ["Without AI or with AI; rubric with evidence"] }),
-  s({ id: "pramaan", group: "career", icon: BadgeCheck, title: ["Pramaan"], desc: ["Proctored skill certificates"] }),
-  s({ id: "profile", group: "career", icon: UserRound, title: ["Profile"], desc: ["Verified vs self-declared"] }),
-  s({ id: "jobs", group: "career", icon: BriefcaseBusiness, title: ["Jobs & resume"], desc: ["Jobs, applications, resume check"] }),
-  // extra
-  s({ id: "achievements", group: "extra", icon: Award, title: ["Achievements"], desc: ["Badges, rewards and the leaderboard"] }),
-  s({ id: "ide", group: "extra", icon: SquareTerminal, title: ["Code editor"], desc: ["Write and run code in any language, without a problem"] }),
-  s({ id: "hall-of-fame", group: "extra", icon: Medal, title: ["Hall of fame"], desc: ["Learners who told us where they got to"] }),
-  s({ id: "pricing", group: "extra", icon: Tag, title: ["Plans"], desc: ["What each plan has"] }),
-  s({ id: "referral", group: "extra", icon: Gift, title: ["Refer a friend"], desc: ["Your link, and what it earned"] }),
-  s({ id: "help", group: "extra", icon: LifeBuoy, title: ["Help"], desc: ["Answers, troubleshooting and how to reach us"] }),
-  // mine
-  s({ id: "lists", group: "mine", icon: Bookmark, title: ["My lists"], desc: ["Problem lists"] }),
-  s({ id: "notes", group: "mine", icon: NotebookPen, title: ["Notes"], desc: ["Notes from your own mistakes"] }),
-  s({ id: "saved-code", group: "mine", icon: FolderCode, title: ["Saved code"], desc: ["Programs you kept, in folders"] }),
-  s({ id: "reports", group: "mine", icon: Flag, title: ["My reports"], desc: ["Problems you reported, and our replies"] }),
-  s({ id: "posts", group: "mine", icon: FileText, title: ["My posts"], desc: ["Interview experiences and discussion you wrote"] }),
-  s({ id: "community", group: "mine", icon: Users, title: ["Community"], desc: ["Discussions and study groups"] }),
-  s({ id: "account", group: "mine", icon: UserCog, title: ["Account"], desc: ["Preferences, sign-in and your data"] }),
+  // main
+  s({ id: "aaj", group: "main", icon: House, tone: "red", title: ["Today"], desc: ["What to do now"] }),
+  s({ id: "plan", group: "main", icon: CalendarRange, title: ["My Prep"], desc: ["Sprints, days, missed days"] }),
+  s({ id: "practice", group: "main", icon: Target, title: ["Problems"], desc: ["Tracks, sheets, today's problem"] }),
+  s({ id: "study-plans", group: "main", icon: Layers, tone: "violet", title: ["Study Plans"], desc: ["Short lists to follow, and company-style mocks"] }),
+  s({ id: "courses", group: "main", icon: Library, tone: "teal", title: ["Courses"], desc: ["Every course by goal and subject"] }),
+  s({ id: "build", group: "main", icon: Hammer, tone: "teal", title: ["Projects"], desc: ["Projects and labs you ship"] }),
+  s({ id: "interview", group: "main", icon: Mic, tone: "orange", title: ["Mock Interview"], desc: ["Without AI or with AI; rubric with evidence"] }),
+  s({ id: "contests", group: "main", icon: Trophy, tone: "pink", title: ["Contests"], desc: ["Proctored contests, rating"] }),
+  s({ id: "revision", group: "main", icon: RotateCcw, tone: "green", title: ["Revision"], desc: ["Cards due today and mistake notebook"] }),
+  // find
+  s({ id: "roadmap", group: "find", icon: Route, title: ["Roadmap"], desc: ["Role roadmap you can follow"] }),
+  s({ id: "blog", group: "find", icon: Newspaper, tone: "sky", title: ["Articles"], desc: ["Articles on interviews, topics and how to prepare"] }),
+  s({ id: "potd", group: "find", icon: CalendarCheck, tone: "red", title: ["Problem of the day"], desc: ["One problem a day, streak calendar"] }),
+  s({ id: "achievements", group: "find", icon: Award, tone: "gold", title: ["Achievements"], desc: ["Badges, rewards and the leaderboard"] }),
+  // more
+  s({ id: "daily", group: "more", icon: Zap, tone: "red", title: ["Daily 10"], desc: ["Ten one-minute questions on the phone"] }),
+  s({ id: "core-cs", group: "more", icon: Cpu, tone: "teal", title: ["Core CS"], desc: ["Operating systems, databases, networks, OOP"] }),
+  s({ id: "sheet", group: "more", icon: ListChecks, tone: "green", title: ["DSA sheet"], desc: ["Step-by-step problem sheet"] }),
+  s({ id: "sql", group: "more", icon: Database, tone: "orange", title: ["SQL"], desc: ["Same workspace as DSA: question, query, Sahayak"] }),
+  s({ id: "aptitude", group: "more", icon: Brain, tone: "pink", title: ["Aptitude"], desc: ["Quant, logical, verbal, mocks"] }),
+  s({ id: "companies", group: "more", icon: Building2, title: ["Companies"], desc: ["Prep by company, with sources"] }),
+  s({ id: "experiences", group: "more", icon: MessagesSquare, tone: "teal", title: ["Interview experiences"], desc: ["Round-by-round, checked"] }),
+  s({ id: "ai-track", group: "more", icon: Bot, tone: "pink", title: ["Working with AI"], desc: ["Skill track: context, plan, diff, tests, when not to use AI"] }),
+  s({ id: "ai-drill", group: "more", icon: Bug, tone: "gold", title: ["Catch the AI"], desc: ["Five-minute daily drill on AI code that is almost right"] }),
+  s({ id: "pramaan", group: "more", icon: BadgeCheck, tone: "green", title: ["Pramaan"], desc: ["Proctored skill certificates"] }),
+  s({ id: "jobs", group: "more", icon: BriefcaseBusiness, title: ["Jobs & resume"], desc: ["Jobs, applications, resume check"] }),
+  s({ id: "profile", group: "more", icon: UserRound, tone: "violet", title: ["Profile"], desc: ["Verified vs self-declared"] }),
+  s({ id: "lists", group: "more", icon: Bookmark, title: ["My lists"], desc: ["Problem lists"] }),
+  s({ id: "notes", group: "more", icon: NotebookPen, tone: "orange", title: ["Notes"], desc: ["Notes from your own mistakes"] }),
+  s({ id: "saved-code", group: "more", icon: FolderCode, tone: "violet", title: ["Saved code"], desc: ["Programs you kept, in folders"] }),
+  s({ id: "reports", group: "more", icon: Flag, tone: "red", title: ["My reports"], desc: ["Problems you reported, and our replies"] }),
+  s({ id: "posts", group: "more", icon: FileText, tone: "teal", title: ["My posts"], desc: ["Interview experiences and discussion you wrote"] }),
+  s({ id: "community", group: "more", icon: Users, tone: "green", title: ["Community"], desc: ["Discussions and study groups"] }),
+  s({ id: "hall-of-fame", group: "more", icon: Medal, tone: "orange", title: ["Hall of fame"], desc: ["Learners who told us where they got to"] }),
+  s({ id: "pricing", group: "more", icon: Tag, tone: "green", title: ["Plans"], desc: ["What each plan has"] }),
+  s({ id: "referral", group: "more", icon: Gift, tone: "pink", title: ["Refer a friend"], desc: ["Your link, and what it earned"] }),
+  // low
+  s({ id: "ide", group: "low", icon: SquareTerminal, tone: "slate", title: ["Code editor"], desc: ["Write and run code in any language, without a problem"] }),
+  s({ id: "account", group: "low", icon: UserCog, tone: "navy", title: ["Settings"], desc: ["Preferences, sign-in and your data"] }),
+  s({ id: "help", group: "low", icon: LifeBuoy, tone: "teal", title: ["Help"], desc: ["Answers, troubleshooting and how to reach us"] }),
 ];
 
 /**
@@ -129,7 +133,7 @@ export const LEARN_SCREENS: readonly LearnScreen[] = [
  */
 export const COURSE_SCREEN: LearnScreen = {
   id: "course",
-  group: "learn",
+  group: "main",
   icon: GraduationCap,
   title: ["Course"],
   desc: ["Stages, chapters, lessons and problems"],
@@ -143,7 +147,7 @@ export const COURSE_SCREEN: LearnScreen = {
  */
 export const STAGE_TESTS_SCREEN: LearnScreen = {
   id: "stage-tests",
-  group: "learn",
+  group: "main",
   icon: ListChecks,
   title: ["Stage tests"],
   desc: ["A timed test at the end of each stage"],
@@ -162,20 +166,26 @@ export const screenById = (id: string): LearnScreen | undefined => [...OFF_THE_B
 export const TEST_WORK_ROUTE = /^stage-tests\/attempts\/([a-z0-9][a-z0-9-]{0,63})\/([a-z0-9][a-z0-9-]{0,120})(\/editorial)?$/;
 
 /**
- * The screens the side bar, the phone's "Aur" sheet and Ctrl+K offer: those Learn's settings have on or "Soon"
- * (launch.ts), in the settings' order (the side bar keeps its groups). Every screen, in LEARN_SCREENS' order, for
- * the full app's settings.
+ * The screens the side bar, the phone's "More" sheet and Ctrl+K offer: those Learn's settings have on or "Soon"
+ * (launch.ts). In this file's order, the mock's, until staff move a screen in the settings: then in theirs (the side bar
+ * keeps its groups).
  */
-export const navScreens = (config: LearnConfig): readonly LearnScreen[] =>
-  config.screens.flatMap((setting) => {
+export const navScreens = (config: LearnConfig): readonly LearnScreen[] => {
+  const listed = config.screens.flatMap((setting) => {
     const screen = setting.state === "off" ? undefined : LEARN_SCREENS.find((s) => s.id === setting.id);
     return screen === undefined ? [] : [setting.state === "soon" ? { ...screen, soon: true } : screen];
   });
+  // As the settings list them when nobody moved one (core learn-config.ts).
+  const untouched = config.screens.every((setting, i) => i === 0 || LEARN_SCREEN_IDS.indexOf(config.screens[i - 1]!.id) < LEARN_SCREEN_IDS.indexOf(setting.id));
+  const place = (screen: LearnScreen) => LEARN_SCREENS.findIndex((s) => s.id === screen.id);
+  return untouched ? listed.sort((a, b) => place(a) - place(b)) : listed;
+};
 
 /** A lesson (K2-4): not in the side bar, it opens from the sheet, Aaj or a note; it belongs to Seekho. */
 export const LESSON_SCREEN: LearnScreen = {
   id: "lessons",
-  group: "learn",
+  group: "main",
+  under: "courses",
   icon: BookOpen,
   title: ["Lesson"],
   desc: ["Read, check yourself, note"],
@@ -184,7 +194,8 @@ export const LESSON_SCREEN: LearnScreen = {
 /** A problem's workspace (K2-5): it opens from Aaj, the sheet, Abhyas, the problem of the day or a list; it belongs to Abhyas. */
 export const PROBLEM_SCREEN: LearnScreen = {
   id: "problems",
-  group: "practice",
+  group: "main",
+  under: "practice",
   icon: CodeXml,
   title: ["Problem workspace"],
   desc: ["Problem and code; Sahayak opens a third pane"],
@@ -193,7 +204,8 @@ export const PROBLEM_SCREEN: LearnScreen = {
 /** A problem's editorial on a page of its own (lane 2F, decision 22): in the shell, with the side bar; it belongs to Abhyas. */
 export const EDITORIAL_SCREEN: LearnScreen = {
   id: "editorial",
-  group: "practice",
+  group: "main",
+  under: "practice",
   icon: BookOpen,
   title: ["Editorial"],
   desc: ["The editorial, step by step"],
@@ -215,7 +227,7 @@ export const SUB_ROUTE = /^(sheet|lessons|problems|aptitude|course|roadmap)\/([a
  * `contest/<contest>` and its pages are the contests screen's (lane F): the contest app opens Learn for them while
  * `contestShell` is on (contest/ContestApp.tsx). A finding's page has three parts: `contest/<contest>/integrity/<case>`.
  */
-export const LANE_ROUTE = /^(achievements|plan|lists|notes|profile|companies|experiences|posts|account|help|reports|aptitude|core-cs|ide|saved-code|blog|pricing|referral|hall-of-fame|contest|stage-tests)\/([a-z0-9][a-z0-9-]{0,120}(?:\/[a-z0-9][a-z0-9-]{0,120})?|(?<=^contest\/)[a-z0-9][a-z0-9-]{0,120}\/integrity\/[A-Za-z0-9_-]{1,64})$/;
+export const LANE_ROUTE = /^(achievements|plan|lists|notes|profile|companies|experiences|posts|account|help|reports|aptitude|core-cs|ide|saved-code|blog|pricing|referral|hall-of-fame|contest|stage-tests|build|interview)\/([a-z0-9][a-z0-9-]{0,120}(?:\/[a-z0-9][a-z0-9-]{0,120})?|(?<=^contest\/)[a-z0-9][a-z0-9-]{0,120}\/integrity\/[A-Za-z0-9_-]{1,64})$/;
 
 /** The screen a route belongs to: its own, the sheet's for `sheet/<track>` (aptitude's for `aptitude/<topic>`, a course's page for `course/<course>`), a lesson's for `lessons/<slug>`, the workspace for `problems/<slug>`, the editorial's for `problems/<slug>/editorial`. */
 export function screenOfRoute(route: string | null): LearnScreen | undefined {
@@ -230,11 +242,8 @@ export function screenOfRoute(route: string | null): LearnScreen | undefined {
   return sub[1] === "lessons" ? LESSON_SCREEN : sub[1] === "problems" ? PROBLEM_SCREEN : screenById(sub[1]!);
 }
 
-/** The screen a phone's bottom tab stands for: Aaj, Seekho (its group) and Abhyas (its group). */
-export const tabOf = (id: string): "aaj" | "learn" | "practice" | null => {
-  const group = screenById(id)?.group;
-  return id === "aaj" ? "aaj" : group === "learn" ? "learn" : group === "practice" ? "practice" : null;
-};
+/** The phone's bottom tab a screen belongs to (LearnApp BottomTabs): its own, else that of the screen it is under. */
+export const tabOf = (id: string): string => screenById(id)?.under ?? id;
 
 // TP1 lanes: each lane's screen helpers in its own block (TP1-PLAN §0.8).
 // ---- TP1 L2a ----

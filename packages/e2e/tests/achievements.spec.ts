@@ -346,7 +346,7 @@ test("a reward from the console to the learner: item, milestone, a corrected day
   for (const [width, theme] of [[1440, "light"], [390, "dark"], [320, "light"]] as const) {
     const small = await (await browser.newContext({ viewport: { width, height: 800 } })).newPage();
     await asLearner(small, s.site, s.learner, theme);
-    for (const [path, heading] of [["achievements", "Your badges"], ["achievements/rewards", "Streak milestones"]] as const) {
+    for (const [path, heading] of [["achievements", "Consistency"], ["achievements/rewards", "Streak milestones"]] as const) {
       await small.goto(`/practice/${s.site}/${path}?learn_v2=1`);
       await expect(small.getByRole("heading", { name: heading })).toBeVisible();
       await fits(small);

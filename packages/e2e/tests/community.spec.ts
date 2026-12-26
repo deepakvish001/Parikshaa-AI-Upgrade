@@ -38,7 +38,7 @@ test("a learner joins the leaderboard under a name of their own, and leaves it",
   await page.getByRole("checkbox", { name: "I am 18 or older" }).check();
   await page.getByRole("button", { name: "Join" }).click();
   await expect(page.getByRole("region", { name: "Top three" })).toContainText("Night Owl");
-  await expect(page.getByRole("region", { name: "Your place" })).toContainText("#1");
+  await expect(page.getByRole("region", { name: "Your place" })).toContainText("1Night Owl");
   await expect(page.getByRole("region", { name: "Top three" })).toContainText("3 points");
   // No account's name is on the page beside the learner's own.
   await expect(page.getByRole("region", { name: "Top three" })).not.toContainText("Ravi");

@@ -106,5 +106,7 @@ elif [[ "$REPROJECT" == extras-* ]]; then
 else
   echo "Re-projecting the live rows of $ORG at ${SHA:0:12} (${REPROJECT}; no stage imported)"
 fi
-# An import takes hours (S2 alone, over 3 one at a time): keep the quiet connection alive.
-printf '%s\n' "$FETCH_TOKEN" | ssh -i ~/.ssh/id_deploy -o BatchMode=yes -o ServerAliveInterval=60 "$VM_USER@$VM_HOST" "$remote"
+# An import takes hours (S2 alone, over 3 one at a time): keep the quiet connection alive. A machine that does not
+# answer is asked again, up to ten times half a minute each: only the connecting is tried again, never the import
+# (25 December 2026: one unanswered connection ended a run in its third minute, and nothing imported until it was seen).
+printf '%s\n' "$FETCH_TOKEN" | ssh -i ~/.ssh/id_deploy -o BatchMode=yes -o ConnectTimeout=30 -o ConnectionAttempts=10 -o ServerAliveInterval=60 "$VM_USER@$VM_HOST" "$remote"

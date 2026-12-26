@@ -1,5 +1,4 @@
 import { useId, useState, type FormEvent } from "react";
-import { Empty } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { ApiError } from "../api.ts";
 import { useHall, usePublicChange, type Hall, type HallOwn, type HallStory } from "./api-public.ts";
@@ -7,7 +6,9 @@ import { hereAsNext, useLearnData, useMe } from "./data.tsx";
 import { ScreenLink } from "./context.tsx";
 import { ArrowRight, icon } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
-import { dayOf, PublicFrame, SectionHead, sectionOf, Waiting } from "./public-parts.tsx";
+import { Nothing } from "./page-parts.tsx";
+import { dayOf, PublicFrame, PublicHead, sectionOf, Waiting, type Look } from "./public-parts.tsx";
+import type { Tone } from "./screens.ts";
 
 /**
  * The hall of fame (TUF-PARITY-PLAN §2 row 86): placement stories by company. A story is here only when its learner
@@ -24,6 +25,10 @@ const X = icon(
 );
 const initial = (name: string): string => [...name.trim()][0]?.toUpperCase() ?? "";
 const EVERY = "";
+const LOOK: Look = { tone: "orange", picture: "podium" };
+/** A company's card keeps one colour, from its name. */
+const TONES: readonly Tone[] = ["blue", "violet", "teal", "green", "orange", "pink", "sky"];
+const toneOf = (name: string): Tone => TONES[[...name].reduce((n, c) => n + c.codePointAt(0)!, 0) % TONES.length]!;
 
 function StoryDialog({ story, onClose }: { readonly story: HallStory; readonly onClose: () => void }) {
   const id = useId();
@@ -125,14 +130,14 @@ function Submit({ onDone }: { readonly onDone: () => void }) {
   const short = draft.story.trim().length < 50;
   return (
     <form
-      className="ln-card ln-card-pad lh-form"
+      className="pp-card lh-panel lh-form"
       aria-label="Your story"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         send.mutate(undefined, { onSuccess: onDone });
       }}
     >
-      <h2 className="ln-h3">Your story</h2>
+      <h2 className="lh-panel-t">Your story</h2>
       <div className="lh-two">
         <label className="ln-field">
           Company
@@ -174,7 +179,7 @@ export function HallOfFame(_: LanePageProps) {
   const [writing, setWriting] = useState(false);
   const [sent, setSent] = useState(false);
   const pick = useId();
-  if (hall.data === undefined) return <Waiting title="Hall of fame" query={hall} />;
+  if (hall.data === undefined) return <Waiting title="Hall of fame" look={LOOK} query={hall} />;
   const { page, entries, mine, consent } = hall.data;
   const hero = sectionOf(page, "hero");
   const companies = [...new Set(entries.map((e) => e.company))].sort((a, b) => a.localeCompare(b));
@@ -182,36 +187,33 @@ export function HallOfFame(_: LanePageProps) {
   const next = hereAsNext(site);
   return (
     <PublicFrame>
-      <div className="ln-card ln-card-pad lh-hero">
-        <div>
-          {hero === null ? <h1 className="ln-page-h1">Hall of fame</h1> : <SectionHead section={hero} first />}
-          {signedIn ? (
-            <button
-              type="button"
-              className="ln-btn ln-btn-pri"
-              aria-expanded={writing}
-              onClick={() => {
-                setWriting(!writing);
-                setSent(false);
-              }}
-            >
-              Write your story
-            </button>
-          ) : (
-            <ScreenLink to={next === null ? "signin" : `signin?next=${encodeURIComponent(next)}`} className="ln-btn ln-btn-pri">
-              Sign in to write yours
-            </ScreenLink>
-          )}
-        </div>
-        {companies.length === 0 ? null : (
-          <ul className="lh-marks" aria-label="Companies">
-            {companies.slice(0, 8).map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-            {companies.length > 8 ? <li>and {companies.length - 8} more</li> : null}
-          </ul>
+      <PublicHead title="Hall of fame" section={hero} look={LOOK}>
+        {signedIn ? (
+          <button
+            type="button"
+            className="ln-btn ln-btn-pri"
+            aria-expanded={writing}
+            onClick={() => {
+              setWriting(!writing);
+              setSent(false);
+            }}
+          >
+            Write your story
+          </button>
+        ) : (
+          <ScreenLink to={next === null ? "signin" : `signin?next=${encodeURIComponent(next)}`} className="ln-btn ln-btn-pri">
+            Sign in to write yours
+          </ScreenLink>
         )}
-      </div>
+      </PublicHead>
+      {companies.length === 0 ? null : (
+        <ul className="lh-marks" aria-label="Companies">
+          {companies.slice(0, 8).map((c) => (
+            <li key={c}>{c}</li>
+          ))}
+          {companies.length > 8 ? <li>and {companies.length - 8} more</li> : null}
+        </ul>
+      )}
       <p className="lh-sent" role="status">
         {sent ? "Sent. Our team reads it first; it shows below under your stories." : ""}
       </p>
@@ -249,11 +251,11 @@ export function HallOfFame(_: LanePageProps) {
           )}
         </div>
         {shown.length === 0 ? (
-          <Empty title="No story is up yet" body="Yours can be the first." headingLevel={3} />
+          <Nothing picture="medal" title="No story is up yet" body="Yours can be the first." headingLevel={3} />
         ) : (
           <ul className="lh-hall">
             {shown.map((s) => (
-              <li key={s.id} className="ln-card">
+              <li key={s.id} className={`pp-card ln-tone ln-t-${toneOf(s.company)}`}>
                 <button type="button" className="lh-face" onClick={() => setReading(s)}>
                   <span className="lh-ini" aria-hidden="true">
                     {initial(s.company)}

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { PlannerTask } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
@@ -71,12 +71,10 @@ export function useRefresh(): () => Promise<void> {
   return () => queryClient.invalidateQueries({ queryKey: ["practice", site] });
 }
 
-/** One task: its tick, its name as the way to it, and what it takes. */
-export function TaskRow({ task, showDay = false, compact = false }: { readonly task: PlannerTask; readonly showDay?: boolean; readonly compact?: boolean }) {
+/** Whether a task is done, and the button that says so. */
+function useTick(task: PlannerTask): readonly [done: boolean, button: ReactNode] {
   const { notify } = useLearn();
   const { client } = useLearnData();
-  const address = useTaskAddress()(task);
-  const { levelNames } = useSettings();
   const refresh = useRefresh();
   // The tick answers at once; the page's numbers follow the server.
   const [ticked, setTicked] = useState<boolean | null>(null);
@@ -90,12 +88,25 @@ export function TaskRow({ task, showDay = false, compact = false }: { readonly t
       setTicked(null);
     },
   });
+  return [
+    done,
+    <button key="tick" type="button" className={done ? "lc-tick lc-ticked" : "lc-tick"} role="checkbox" aria-checked={done} aria-label={`Done: ${task.title}`} disabled={toggle.isPending} onClick={() => toggle.mutate(!done)}>
+      {done ? <Check aria-hidden="true" /> : null}
+    </button>,
+  ];
+}
+/** The tick alone, for a card that has the rest (prep-board.tsx). */
+export const Tick = ({ task }: { readonly task: PlannerTask }) => useTick(task)[1];
+
+/** One task: its tick, its name as the way to it, and what it takes. */
+export function TaskRow({ task, showDay = false, compact = false }: { readonly task: PlannerTask; readonly showDay?: boolean; readonly compact?: boolean }) {
+  const address = useTaskAddress()(task);
+  const { levelNames } = useSettings();
+  const [done, tick] = useTick(task);
   const spent = Math.round(task.spentSeconds / 60);
   return (
     <li className={`lc-task${done ? " lc-task-done" : ""}`}>
-      <button type="button" className="lc-tick" role="checkbox" aria-checked={done} aria-label={`Done: ${task.title}`} disabled={toggle.isPending} onClick={() => toggle.mutate(!done)}>
-        {done ? <Check aria-hidden="true" /> : null}
-      </button>
+      {tick}
       <span className="lc-task-main">
         {address === null ? <span className="lc-task-title">{task.title}</span> : <ScreenLink to={address} className="lc-task-title">{task.title}</ScreenLink>}
         <span className="lc-task-meta">

@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { seedLearnLaunch } from "./learn-day.js";
 
 /**
- * Roadmaps (TP1 L2a; packages/web/src/learn/LearnHub.tsx) on the real API, a site with no catalog of its own: the
+ * The roadmap (TP1 L2a; packages/web/src/learn/LearnHub.tsx) on the real API, a site with no catalog of its own: the
  * built-in launch catalog's hub, its headline, its one roadmap's four steps (a language first, then DSA, then
  * competing, then everything in one), the courses S0 and S1 make live as links to their pages (C++ and Java from
  * zero, the two tracks), the DSA and CP courses as dashed cards that open on what their chapters will teach, and where the learner is. The Roadmaps
@@ -37,7 +37,7 @@ for (const [name, viewport] of [
     await page.setViewportSize(viewport);
     await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${SITE}.session`, session]);
     await page.goto(`/practice/${SITE}/roadmap?learn_v2=1&learn_full=1`);
-    await expect(page.getByRole("heading", { level: 1, name: "Roadmaps" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Roadmap" })).toBeVisible();
     const steps = page.getByRole("list", { name: "Steps" }).locator(":scope > li");
     await expect(steps.locator("h2")).toHaveText(["Step 1: Start with a language", "Step 2: Learn DSA", "Step 3: Compete", "Step 4: Everything in one"]);
     // One roadmap: no tabs.
@@ -49,8 +49,8 @@ for (const [name, viewport] of [
     await expect(first.getByRole("link", { name: /^C\+\+ from zero/ })).toHaveAttribute("href", `/practice/${SITE}/course/cpp`);
     await expect(first.getByRole("link", { name: /^Java from zero/ })).toBeVisible();
     // DSA and CP have nothing published yet: dashed cards that open on what their chapters will teach.
-    await expect(steps.nth(1).getByRole("link", { name: /^DSA in C\+\+.*Lessons coming soon\s*See the chapters$/ })).toHaveAttribute("href", `/practice/${SITE}/course/dsa-cpp`);
-    await expect(steps.nth(2).getByRole("link", { name: /^CP in Java.*Lessons coming soon\s*See the chapters$/ })).toBeVisible();
+    await expect(steps.nth(1).getByRole("link", { name: /^DSA in C\+\+.*Lessons coming soon$/ })).toHaveAttribute("href", `/practice/${SITE}/course/dsa-cpp`);
+    await expect(steps.nth(2).getByRole("link", { name: /^CP in Java.*Lessons coming soon$/ })).toBeVisible();
     await expect(steps.nth(3).getByRole("link", { name: /^C\+\+, DSA and CP/ })).toBeVisible();
     expect(await seriousOrCritical(page)).toEqual([]);
 

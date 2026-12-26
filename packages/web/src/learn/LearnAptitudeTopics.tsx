@@ -15,6 +15,7 @@ import { langOf } from "./text-lang.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { Back, SheetIcon, Tick } from "./tools-icons.tsx";
 import { VideoEmbed } from "./video-embed.tsx";
+import { PageHead } from "./page-head.tsx";
 import "./learn-tools.css";
 
 /**
@@ -98,7 +99,7 @@ export function AptitudeHome({ sub }: { readonly sub: string | null }) {
   if (hub.data === undefined) {
     return (
       <div className="ln-stack">
-        <h1 className="ln-page-h1">{AT.eyebrow}</h1>
+        <PageHead title={AT.eyebrow} tone="pink" picture="math" />
         {waitingForNetwork(hub) ? <Offline waiting /> : hub.isPending ? <Loading shape="list" /> : <Failed error={hub.error} onRetry={() => void hub.refetch()} retrying={hub.isFetching} />}
       </div>
     );
@@ -142,11 +143,7 @@ function Hub({ hub }: { readonly hub: AptitudeHub }) {
   return (
     <div className="ln-stack lg-page">
       {online ? null : <Offline />}
-      <header className="lg-head">
-        <p className="ln-eyebrow">{AT.eyebrow}</p>
-        <h1 className="ln-page-h1">{hub.title}</h1>
-        {hub.subtitle === "" ? null : <p className="lg-lead">{hub.subtitle}</p>}
-      </header>
+      <PageHead title={hub.title} sub={hub.subtitle === "" ? null : hub.subtitle} tone="pink" picture="math" />
       {signedIn ? null : <SignedOutLine next="aptitude" text={AT.signedOut} />}
       {hub.sections.length < 2 ? null : <Seg label={AT.sections} value={section.id} onChange={setSection} items={hub.sections.map((s) => ({ id: s.id, label: s.title }))} className="lg-seg" />}
       <section className="ln-card lg-topics" aria-labelledby={`${id}-h`}>
@@ -368,20 +365,9 @@ function Reading({ slug, cheat, next }: { readonly slug: string; readonly cheat:
   const lang = langOf(t.textLanguage);
   return (
     <article className="lg-read">
-      <header className="lg-read-h">
-        <div className="ln-grow">
-          <p className="ln-eyebrow">{cheat ? AT.cheat : AT.theory}</p>
-          <h1 className="ln-page-h1" lang={lang}>
-            {t.title}
-          </h1>
-          {t.summary === "" ? null : (
-            <p className="lg-lead" lang={lang}>
-              {t.summary}
-            </p>
-          )}
-        </div>
+      <PageHead title={t.title} lang={lang} tone="pink" eyebrow={cheat ? AT.cheat : AT.theory} sub={t.summary === "" ? null : <span lang={lang}>{t.summary}</span>}>
         <TextLangSwitch languages={t.textLanguages} served={t.textLanguage} />
-      </header>
+      </PageHead>
       {cheat ? (
         <div className="lg-cheat" data-content lang={lang}>
           {t.text.cheat.map((section, i) => (

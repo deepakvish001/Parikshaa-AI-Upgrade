@@ -93,7 +93,7 @@ test("a learner finds help, reports what is wrong and reads the reply; their acc
 
   // Preferences, here and on another browser.
   await learner.goto(to("account/preferences"));
-  await learner.getByRole("radio", { name: "Paper" }).click();
+  await learner.getByRole("radio", { name: "Light" }).click();
   await expect(learner.getByText("Saved", { exact: true })).toBeVisible();
   await fine(learner, "preferences");
   await fits(learner, "preferences");
@@ -103,7 +103,7 @@ test("a learner finds help, reports what is wrong and reads the reply; their acc
   await expect(learner.getByText("Saved", { exact: true })).toBeVisible();
   await learner.setViewportSize({ width: 390, height: 844 });
   await learner.getByRole("link", { name: "Privacy and data" }).click();
-  await expect(learner.getByRole("heading", { level: 1, name: "Privacy and data" })).toBeVisible();
+  await expect(learner.getByRole("heading", { level: 2, name: "Who can see what" })).toBeVisible();
   await expect(learner.getByRole("navigation", { name: "Account pages" }).getByRole("link", { name: "Privacy and data" })).toBeInViewport({ ratio: 1 });
   await learner.setViewportSize({ width: 1440, height: 900 });
   await learner.waitForTimeout(500);
