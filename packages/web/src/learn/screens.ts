@@ -165,6 +165,19 @@ export const screenById = (id: string): LearnScreen | undefined => [...OFF_THE_B
  */
 export const TEST_WORK_ROUTE = /^stage-tests\/attempts\/([a-z0-9][a-z0-9-]{0,63})\/([a-z0-9][a-z0-9-]{0,120})(\/editorial)?$/;
 
+/** Screens that came after the first sites had saved their settings: core put these at the end of what a site had. */
+const CAME_LATER: ReadonlySet<string> = new Set(["core-cs", "blog", "achievements", "ide", "hall-of-fame", "pricing", "referral", "help", "saved-code", "reports", "posts", "account"]);
+
+/** Whether nobody has moved a screen in the settings: they are as core lists them, or so with the later ones at the end. */
+function inOwnOrder(ids: readonly string[]): boolean {
+  const rising = (list: readonly string[]) => {
+    const at = list.map((id) => (LEARN_SCREEN_IDS as readonly string[]).indexOf(id));
+    return at.every((n, i) => i === 0 || at[i - 1]! < n);
+  };
+  const end = ids.findIndex((id) => CAME_LATER.has(id));
+  return rising(ids) || (end !== -1 && ids.slice(end).every((id) => CAME_LATER.has(id)) && rising(ids.slice(0, end)) && rising(ids.slice(end)));
+}
+
 /**
  * The screens the side bar, the phone's "More" sheet and Ctrl+K offer: those Learn's settings have on or "Soon"
  * (launch.ts). In this file's order, the mock's, until staff move a screen in the settings: then in theirs (the side bar
@@ -175,8 +188,7 @@ export const navScreens = (config: LearnConfig): readonly LearnScreen[] => {
     const screen = setting.state === "off" ? undefined : LEARN_SCREENS.find((s) => s.id === setting.id);
     return screen === undefined ? [] : [setting.state === "soon" ? { ...screen, soon: true } : screen];
   });
-  // As the settings list them when nobody moved one (core learn-config.ts).
-  const untouched = config.screens.every((setting, i) => i === 0 || LEARN_SCREEN_IDS.indexOf(config.screens[i - 1]!.id) < LEARN_SCREEN_IDS.indexOf(setting.id));
+  const untouched = inOwnOrder(config.screens.map((setting) => setting.id));
   const place = (screen: LearnScreen) => LEARN_SCREENS.findIndex((s) => s.id === screen.id);
   return untouched ? listed.sort((a, b) => place(a) - place(b)) : listed;
 };

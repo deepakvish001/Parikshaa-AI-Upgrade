@@ -139,6 +139,16 @@ describe("the screens it offers", () => {
     expect(navScreens(config).map((s) => [s.id, s.soon === true])).toEqual([["contests", false], ["plan", true], ["aaj", false], ["courses", false]]);
   });
 
+  it("stand in the side bar's own order on a site whose settings were saved before the newer screens came: nobody moved those", () => {
+    const later = ["core-cs", "blog", "achievements", "ide", "hall-of-fame", "pricing", "referral", "help", "saved-code", "reports", "posts", "account"];
+    const saved = [...LEARN_SCREEN_IDS.filter((id) => !later.includes(id)), ...later] as (typeof LEARN_SCREEN_IDS)[number][];
+    const of = (ids: typeof saved): LearnConfig => ({ ...FULL_CONFIG, screens: ids.map((id) => ({ id, state: "on", signIn: false })) });
+    expect(navScreens(of(saved))).toEqual(LEARN_SCREENS);
+    // One of them moved by staff is a move like any other.
+    const moved = ["blog", ...saved.filter((id) => id !== "blog")] as typeof saved;
+    expect(navScreens(of(moved)).map((s) => s.id)).toEqual(moved);
+  });
+
   it("are Learn's own: core's list has the same screens, and the side bar has its own order until staff change it", () => {
     expect([...LEARN_SCREEN_IDS].sort()).toEqual(LEARN_SCREENS.map((s) => s.id as string).sort());
   });

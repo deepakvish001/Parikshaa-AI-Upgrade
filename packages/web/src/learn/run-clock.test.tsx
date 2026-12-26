@@ -143,6 +143,8 @@ describe("the problem's page", () => {
     expect(within(region).getByRole("timer")).toHaveTextContent(/^(30:00|29:5\d)$/);
     expect(api.calls.some((c) => c.path.includes("contest-runs"))).toBe(false);
 
+    // The clock is on the page a moment before it listens for the tab: a learner is never that quick, a busy test machine is.
+    await act(async () => undefined);
     // Ended in the contest's tab: known when the learner comes back to this one.
     show(null);
     act(() => void fireEvent(document, new Event("visibilitychange")));
