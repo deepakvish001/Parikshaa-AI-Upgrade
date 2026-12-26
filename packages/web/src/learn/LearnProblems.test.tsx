@@ -8,11 +8,14 @@ import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.ts
 import { PROGRESS } from "./fixtures-tp1.ts";
 import { DEFAULT_LEARN_CONFIG, type LearnConfig } from "@parikshaa/core/browser";
 import type { CompanyCard } from "../practice/client.ts";
-import { filterProblems, groupProblems, sameTopic, mostAsked, PB, PV, readParams, topicsOf, withPatterns, writeParams } from "./LearnProblems.tsx";
+import { byAcceptance, filterProblems, groupProblems, sameTopic, mostAsked, PB, PV, readParams, stagesOf, topicsOf, withPatterns, writeParams } from "./LearnProblems.tsx";
+import { pagesToName } from "./page-kit.tsx";
+import { PR } from "./problems-rail.tsx";
+import { TT } from "./topic-tiles.tsx";
 import { chooseTextLang, TEXT_KEY } from "./text-lang.ts";
 
 /**
- * Abhyas, Learn's problems bank (tracker row 140, K2-4), against a fake of the
+ * Problems, Learn's bank (tracker row 140, K2-4), against a fake of the
  * practice site's API: the sheets with progress, every problem with the
  * learner's standing in words, search and the filters (topic, level, standing,
  * pattern, company), 50 at a time; signed out without standing; the states;
@@ -93,38 +96,44 @@ describe("the problems bank", () => {
     api.routes["GET /practice/demo/learn-config"] = () => ({ body: withOn(["practice", "study-plans"]) });
     at("/practice");
     const first = renderLearn(SITE, { launch: "switch" });
-    const sheets = await screen.findByRole("region", { name: en(PB.sheets) });
+    const sheets = await screen.findByRole("region", { name: PR.sheets });
     expect(within(sheets).getAllByRole("listitem")).toHaveLength(1);
     expect(within(sheets).getByRole("link", { name: "All study plans" })).toHaveAttribute("href", `/practice/${SITE}/study-plans`);
     first.unmount();
     api.routes["GET /practice/demo/learn-config"] = () => ({ body: withOn(["practice"]) });
     renderLearn(SITE, { launch: "switch" });
-    expect(within(await screen.findByRole("region", { name: en(PB.sheets) })).queryByRole("link", { name: "All study plans" })).toBeNull();
+    expect(within(await screen.findByRole("region", { name: PR.sheets })).queryByRole("link", { name: "All study plans" })).toBeNull();
   });
 
   it("lists the sheets and the problems with the learner's standing in words, 50 to a page", async () => {
     at("/practice");
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: en(PB.title) })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Problems" })).toBeInTheDocument();
+    expect(await screen.findByText("63 problems. Search, filter by topic, level and company, and pick up where you left off.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /DSA for placements/ })).toHaveAttribute("href", `/practice/${SITE}/sheet/dsa`);
     expect(screen.getByRole("progressbar", { name: "DSA for placements: 2 of 5 done" })).toBeInTheDocument();
     const row = screen.getByRole("link", { name: "Pair with target sum" }).closest("tr")!;
     expect(row).toHaveTextContent(en(PB.tried));
     expect(row).toHaveTextContent("Asked at Infosys");
-    expect(row).toHaveTextContent("42%");
+    expect(row).toHaveTextContent("42%, solved by 120");
     expect(screen.getByRole("link", { name: "Pair with target sum" })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
-    expect(screen.getByRole("link", { name: "Shortest paths" }).closest("tr")).toHaveTextContent("—");
+    expect(screen.getByRole("link", { name: "Shortest paths" }).closest("tr")).toHaveTextContent("–, solved by 0");
     expect(screen.getByRole("status")).toHaveTextContent("63 of 63 problems");
     expect(screen.getAllByRole("row")).toHaveLength(51);
     expect(await violations(container)).toEqual([]);
     const pages = screen.getByRole("navigation", { name: "Pages" });
-    expect(pages).toHaveTextContent("Page 1 of 2");
+    expect(pages).toHaveTextContent("1 to 50 of 63");
+    expect(within(pages).getByRole("button", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
     expect(within(pages).getByRole("button", { name: "Previous page" })).toBeDisabled();
     await userEvent.click(within(pages).getByRole("button", { name: "Next page" }));
     expect(screen.getAllByRole("row")).toHaveLength(14);
     expect(within(pages).getByRole("button", { name: "Next page" })).toBeDisabled();
+    expect(pages).toHaveTextContent("51 to 63 of 63");
     await userEvent.selectOptions(within(pages).getByRole("combobox", { name: "Per page" }), "10");
-    expect(pages).toHaveTextContent("Page 1 of 7");
+    expect(pages).toHaveTextContent("1 to 10 of 63");
+    await userEvent.click(within(pages).getByRole("button", { name: "Page 7" }));
+    expect(pages).toHaveTextContent("61 to 63 of 63");
+    await userEvent.click(within(pages).getByRole("button", { name: "Page 1" }));
     expect(screen.getAllByRole("row")).toHaveLength(11);
   });
 
@@ -139,10 +148,10 @@ describe("the problems bank", () => {
     expect(screen.getByRole("link", { name: "Valid brackets" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("1 of 63 problems");
     await userEvent.click(screen.getByRole("button", { name: /^Stacks and queues/ }));
-    const levels = screen.getByRole("radiogroup", { name: en(PB.level) });
-    await userEvent.click(within(levels).getByRole("radio", { name: "Hard" }));
+    const levels = screen.getByRole("combobox", { name: en(PB.level) });
+    await userEvent.selectOptions(levels, "Hard");
     expect(screen.getByRole("status")).toHaveTextContent("1 of 63 problems");
-    await userEvent.click(within(levels).getByRole("radio", { name: "All" }));
+    await userEvent.selectOptions(levels, "all");
     await userEvent.selectOptions(screen.getByRole("combobox", { name: en(PB.status) }), "solved");
     expect(screen.getByRole("link", { name: "Valid brackets" })).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByRole("combobox", { name: en(PB.status) }), "all");
@@ -197,7 +206,7 @@ describe("the problems bank", () => {
     localStorage.removeItem(SESSION);
     at("/practice");
     const first = renderLearn();
-    expect(await screen.findByText(en(PB.signedOut))).toBeInTheDocument();
+    expect(await screen.findByText(PR.signedOut)).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: en(PB.status) })).not.toBeInTheDocument();
     expect(api.calls.every((c) => c.auth === null)).toBe(true);
     expect(await violations(first.container)).toEqual([]);
@@ -218,7 +227,7 @@ describe("the problems bank", () => {
     act(() => onlineManager.setOnline(false));
     renderLearn();
     await waitFor(() => expect(screen.getByText("This shows once the network is back.")).toBeInTheDocument());
-    expect(within(screen.getByRole("main")).getByRole("heading", { level: 1 })).toHaveTextContent("Practice");
+    expect(within(screen.getByRole("main")).getByRole("heading", { level: 1 })).toHaveTextContent("Problems");
   });
 });
 
@@ -348,38 +357,38 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
     for (const [name, n] of chips) expect(filterProblems(bank, { text: "", level: "all", status: "all", topic: name, pattern: "", company: "" }), name).toHaveLength(n);
   });
 
-  it("shows the first twelve topics, the rest on asking, and the one an address names whatever its place", async () => {
+  it("shows the first ten topics, the rest on asking, and the one an address names whatever its place", async () => {
     const five = problem("five", "Five topics", { patterns: ["Topic A", "Topic B", "Topic C", "Topic D", "Topic O"] });
     const many = Array.from({ length: 15 }, (_, i) => Array.from({ length: 15 - i }, (_, n) => problem(`t${i}-${n}`, `T ${i} ${n}`, { patterns: [`Topic ${String.fromCharCode(65 + i)}`] }))).flat();
     api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [...many, five] } });
     at("/practice?topic=Topic%20O");
     renderLearn();
-    const chips = await screen.findByRole("group", { name: en(PB.topics) });
+    const chips = await screen.findByRole("group", { name: TT.topics });
     const names = () => within(chips).getAllByRole("button").map((b) => b.firstChild!.textContent);
-    expect(names()).toEqual([..."ABCDEFGHIJKLO"].map((l) => `Topic ${l}`).concat("More topics (2)"));
+    expect(names()).toEqual(["All topics", ...[..."ABCDEFGHIJO"].map((l) => `Topic ${l}`), "4 more topics"]);
     expect(within(chips).getByRole("button", { name: /^Topic O/ })).toHaveAttribute("aria-pressed", "true");
-    // A row names three, then how many more.
-    expect(screen.getByRole("link", { name: "Five topics" }).closest("tr")).toHaveTextContent("Topic A · Topic B · Topic C +2 more");
-    await userEvent.click(within(chips).getByRole("button", { name: "More topics (2)" }));
-    expect(names()).toHaveLength(16);
+    // A row names them all: what does not fit is cut on the page alone.
+    expect(screen.getByRole("link", { name: "Five topics" }).closest("tr")).toHaveTextContent("Topic A · Topic B · Topic C · Topic D · Topic O");
+    await userEvent.click(within(chips).getByRole("button", { name: "4 more topics" }));
+    expect(names()).toHaveLength(17);
     expect(within(chips).getByRole("button", { name: "Fewer topics" })).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("keeps a topic's chip where the keyboard is when it is switched off: one past the twelfth, and one that is no topic", async () => {
-    const many = Array.from({ length: 13 }, (_, i) => Array.from({ length: 13 - i }, (_, n) => problem(`t${i}-${n}`, `T ${i} ${n}`, { tags: ["odd-tag"], patterns: [`Topic ${String.fromCharCode(65 + i)}`] }))).flat();
+  it("keeps a topic's chip where the keyboard is when it is switched off: one past the tenth, and one that is no topic", async () => {
+    const many = Array.from({ length: 11 }, (_, i) => Array.from({ length: 11 - i }, (_, n) => problem(`t${i}-${n}`, `T ${i} ${n}`, { tags: ["odd-tag"], patterns: [`Topic ${String.fromCharCode(65 + i)}`] }))).flat();
     api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: many } });
-    for (const [topic, name] of [["Topic%20M", /^Topic M/], ["odd-tag", "odd-tag"]] as const) {
+    for (const [topic, name] of [["Topic%20K", /^Topic K/], ["odd-tag", "odd-tag"]] as const) {
       at(`/practice?topic=${topic}`);
       const { unmount } = renderLearn();
-      const chips = await screen.findByRole("group", { name: en(PB.topics) });
+      const chips = await screen.findByRole("group", { name: TT.topics });
       const chip = within(chips).getByRole("button", { name });
       expect(chip).toHaveAttribute("aria-pressed", "true");
       chip.focus();
       await userEvent.keyboard("{Enter}");
       expect(chip).toHaveAttribute("aria-pressed", "false");
       expect(chip).toHaveFocus();
-      // Nothing is hidden once the thirteenth shows: no "More topics (0)".
-      expect(within(chips).queryAllByRole("button", { name: /More topics/ })).toHaveLength(topic === "odd-tag" ? 1 : 0);
+      // Nothing is hidden once the eleventh shows: no "0 more topics".
+      expect(within(chips).queryAllByRole("button", { name: /more topics/ })).toHaveLength(topic === "odd-tag" ? 1 : 0);
       unmount();
     }
   });
@@ -392,7 +401,7 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
     api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: ASKED } });
     at("/practice?view=pattern");
     renderLearn();
-    await screen.findByRole("heading", { level: 1, name: en(PB.title) });
+    await screen.findByText("Graphs", { selector: "summary b" });
     expect(section("Graphs").open).toBe(true);
     expect(within(section("Graphs")).getByRole("link", { name: "Shortest paths" })).toBeInTheDocument();
     expect(section("Two pointers").querySelector("a")).toBeNull();
@@ -444,7 +453,7 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
     });
     // The tag it asked for, which is narrower than the topic it belongs to.
     expect(screen.getByRole("button", { name: "stack" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(screen.getByRole("radiogroup", { name: en(PB.level) })).getByRole("radio", { name: "Easy" })).toBeChecked();
+    expect(screen.getByRole("combobox", { name: en(PB.level) })).toHaveDisplayValue("Easy");
     expect(within(screen.getByRole("radiogroup", { name: PV.view })).getByRole("radio", { name: PV.views.all })).toBeChecked();
     expect(screen.getByRole("status")).toHaveTextContent("1 of 3 problems");
   });
@@ -453,40 +462,114 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
     api.routes["GET /practice/demo/learn-config"] = () => ({ body: withScreens(["practice"], { levelNames: { easy: "Warm-up", medium: "Steady", hard: "Stretch" } }) });
     at("/practice?level=hard&view=company");
     renderLearn();
-    const levels = await screen.findByRole("radiogroup", { name: en(PB.level) });
-    expect(await within(levels).findByRole("radio", { name: "Stretch" })).toBeChecked();
+    const levels = await screen.findByRole("combobox", { name: en(PB.level) });
+    await waitFor(() => expect(levels).toHaveDisplayValue("Stretch"));
     expect(screen.getByRole("status")).toHaveTextContent("1 of 3 problems");
     expect(screen.getByText(PV.noCompanyReports)).toBeInTheDocument();
   });
 
-  it("shows the learner's ring by level, DSA only (never MCQ or SQL), with every part in words; none on an MCQ-only site; hidden signed out", async () => {
+  it("counts the learner's progress, DSA only (never MCQ or SQL), each level in words; none on an MCQ-only site; a way to sign in signed out", async () => {
     at("/practice");
     const first = renderLearn();
-    const ring = await screen.findByRole("group", { name: PV.ring });
-    expect(ring).toHaveTextContent("Easy");
+    const box = await screen.findByRole("region", { name: PR.progress });
     // DSA's 32 of 640, not the bank's 44 of 800 (MCQ and SQL left out).
-    expect(screen.getByText("32 of 640 solved")).toBeInTheDocument();
-    expect(screen.queryByText("44 of 800 solved")).not.toBeInTheDocument();
+    expect(await within(box).findByRole("progressbar", { name: PR.bar })).toHaveAttribute("aria-valuenow", "32");
+    expect(box).toHaveTextContent("32 of 640 solved");
+    expect(within(box).getByRole("list", { name: PR.levels })).toHaveTextContent("Easy");
     expect(await violations(first.container)).toEqual([]);
     first.unmount();
-    // A bank of MCQs alone (no DSA problem) has no ring, and no empty card in its place.
+    // A bank of MCQs alone (no DSA problem) has no number in the card.
     const none = { easy: 0, medium: 0, hard: 0, total: 0 };
     const mcqOnly = { solved: { easy: 1, medium: 0, hard: 0, total: 1 }, available: { easy: 2, medium: 1, hard: 0, total: 3 } };
     api.routes["GET /practice/demo/progress"] = () => ({ body: { ...PROGRESS, ...mcqOnly, bySubject: { dsa: { solved: none, available: none }, sql: { solved: none, available: none }, mcq: mcqOnly } } });
     const mcq = renderLearn();
     expect(await screen.findByRole("status")).toBeInTheDocument();
-    await waitFor(() => expect(mcq.container.querySelector(".lp-ring")).toBeNull());
-    expect(screen.queryByRole("group", { name: PV.ring })).not.toBeInTheDocument();
-    expect(screen.queryByText(PV.ringFailed)).not.toBeInTheDocument();
+    await waitFor(() => expect(mcq.container.querySelector(".lp-solved")).toBeNull());
+    expect(screen.queryByText(PR.failed, { exact: false })).not.toBeInTheDocument();
     mcq.unmount();
     api.routes["GET /practice/demo/progress"] = () => ({ status: 500, body: { error: "internal" } });
     const second = renderLearn();
-    expect(await screen.findByText(PV.ringFailed)).toBeInTheDocument();
+    expect(await screen.findByText(PR.failed, { exact: false })).toBeInTheDocument();
     second.unmount();
     localStorage.removeItem(SESSION);
     renderLearn();
     await screen.findByRole("link", { name: "Valid brackets" });
-    expect(screen.queryByRole("group", { name: PV.ring })).not.toBeInTheDocument();
+    expect(screen.queryByRole("progressbar", { name: PR.bar })).not.toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: PR.progress })).getByRole("link", { name: PR.signIn })).toHaveAttribute("href", `/practice/${SITE}/signin?next=practice`);
+  });
+
+  it("has the learner's day beside the list: what My Prep has left and the problem of the day; a visitor's own way in", async () => {
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: withScreens(["practice", "plan", "potd"]) });
+    at("/practice");
+    const first = renderLearn();
+    const prep = await screen.findByRole("region", { name: PR.prep });
+    expect(await within(prep).findByText("4 tasks left for today.")).toBeInTheDocument();
+    expect(within(prep).getByRole("link", { name: PR.prepOpen })).toHaveAttribute("href", `/practice/${SITE}/plan`);
+    const today = screen.getByRole("region", { name: PR.potd });
+    expect(today).toHaveTextContent("Koko eating bananas");
+    expect(within(today).getByRole("link", { name: "Solve it: Koko eating bananas" })).toHaveAttribute("href", `/practice/${SITE}/problems/koko`);
+    first.unmount();
+    localStorage.removeItem(SESSION);
+    api.routes["GET /practice/demo/potd"] = () => ({ body: { today: { day: "2026-10-27", slug: "koko", title: "Koko eating bananas", difficulty: "medium", solved: false, solvedThatDay: false }, calendar: [], date: "2026-10-27", daysOff: [] } });
+    renderLearn();
+    expect(within(await screen.findByRole("region", { name: PR.prep })).getByText(PR.prepNone)).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: PR.potd })).toBeInTheDocument();
+    expect(api.calls.filter((c) => c.auth === null && c.path.endsWith("/home"))).toEqual([]);
+  });
+
+  it("keeps one language's problems, in the address too; no pills where every problem has the same one", async () => {
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [problem("a", "Alpha", { languages: ["cpp", "java"] }), problem("b", "Beta", { languages: ["cpp"] })] } });
+    at("/practice?lang=java");
+    const first = renderLearn();
+    const pills = await screen.findByRole("group", { name: PV.lang });
+    expect(within(pills).getByRole("button", { name: "Java" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 2 problems");
+    await userEvent.click(within(pills).getByRole("button", { name: "All" }));
+    expect(screen.getByRole("status")).toHaveTextContent("2 of 2 problems");
+    expect(window.location.search).toBe("");
+    first.unmount();
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [problem("b", "Beta", { languages: ["cpp"] })] } });
+    renderLearn();
+    await screen.findByRole("link", { name: "Beta" });
+    expect(screen.queryByRole("group", { name: PV.lang })).toBeNull();
+    expect(readParams("?lang=cobol")).not.toHaveProperty("lang");
+  });
+
+  it("sorts by acceptance either way, those nobody tried last", async () => {
+    const list = [problem("n", "None", { acceptance: null }), problem("l", "Low", { acceptance: 0.1 }), problem("h", "High", { acceptance: 0.9 })];
+    expect(byAcceptance(list, "high").map((p) => p.slug)).toEqual(["h", "l", "n"]);
+    expect(byAcceptance(list, "low").map((p) => p.slug)).toEqual(["l", "h", "n"]);
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: list } });
+    at("/practice");
+    renderLearn();
+    await userEvent.selectOptions(await screen.findByRole("combobox", { name: PV.sort }), PV.sortHigh);
+    expect(within(screen.getByRole("table")).getAllByRole("link").map((a) => a.textContent)).toEqual(["High", "Low", "None"]);
+  });
+
+  it("jumps to a stage of the course, and to the problems outside it", async () => {
+    const part = (index: number, stage: string) => ({ index, title: `Module ${index}`, stage, lang: "en" as const });
+    const course = Array.from({ length: 70 }, (_, i) => problem(`c${i}`, `Course ${i + 1}`, { no: i + 1, part: i < 60 ? part(0, "Getting started: from zero") : part(1, "Arrays"), status: i < 30 ? "solved" : null }));
+    expect(stagesOf(course as never)).toEqual([{ title: "Getting started: from zero", n: 60, done: 30 }, { title: "Arrays", n: 10, done: 0 }]);
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [...course, problem("sql-1", "Clean a table")] } });
+    at("/practice");
+    const { container } = renderLearn();
+    const strip = await screen.findByRole("region", { name: PV.stages });
+    expect(strip).toHaveTextContent("You are in Getting started");
+    expect(screen.getByRole("rowheader", { name: "Module 0 Stage 0, Getting started" })).toBeInTheDocument();
+    await userEvent.click(within(strip).getByRole("button", { name: "Stage 1: Arrays, 10 problems, 0 solved" }));
+    expect(strip).toHaveTextContent("You are in Arrays");
+    expect(screen.getByRole("navigation", { name: "Pages" })).toHaveTextContent("51 to 70 of 70");
+    expect(await violations(container)).toEqual([]);
+    // A filter that keeps none of a stage's problems is cleared to go there.
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: en(PB.status) }), "solved");
+    await userEvent.click(within(strip).getByRole("button", { name: /^Stage 1/ }));
+    expect(screen.getByRole("link", { name: /Course 61/ })).toBeInTheDocument();
+    await userEvent.click(within(strip).getByRole("button", { name: "Other practice: 1 problems outside the course" }));
+    expect(window.location.search).toBe("?list=other");
+    expect(within(screen.getByRole("table")).getAllByRole("link").map((a) => a.textContent)).toEqual(["Clean a table"]);
+    await userEvent.click(within(strip).getByRole("button", { name: /^Stage 0/ }));
+    expect(window.location.search).toBe("");
+    expect(pagesToName(5, 12)).toEqual([0, 1, 4, 5, 6, 10, 11]);
   });
 
   it("bookmarks a problem and takes a bookmark away", async () => {
@@ -531,7 +614,7 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
     at("/practice");
     const { container } = renderLearn(SITE, { launch: "switch" });
     await screen.findByRole("status");
-    await waitFor(() => expect(container.querySelector(".lp-body")).not.toHaveClass("lp-with-panel"));
+    await waitFor(() => expect(container.querySelector(".lp-panel")).toBeNull());
     expect(screen.queryByText(/Top companies/)).toBeNull();
   });
 
@@ -552,14 +635,14 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
     expect(await violations(container)).toEqual([]);
   });
 
-  it("keeps the SQL list as it was: no views, ring or company panel", async () => {
+  it("keeps the SQL list as it was: no views or company panel", async () => {
     api.routes["GET /practice/demo/learn-config"] = () => ({ body: withScreens(["practice", "companies", "sql"]) });
     api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [problem("big", "Big countries", { languages: ["sql"], tags: ["joins"] })] } });
     at("/sql?topic=joins");
     renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: en(PB.sqlTitle) })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "SQL" })).toBeInTheDocument();
+    await screen.findByRole("link", { name: "Big countries" });
     expect(screen.queryByRole("radiogroup", { name: PV.view })).not.toBeInTheDocument();
-    expect(screen.queryByRole("group", { name: PV.ring })).not.toBeInTheDocument();
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^joins/ })).toHaveAttribute("aria-pressed", "true");
   });
