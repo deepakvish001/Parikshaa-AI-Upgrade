@@ -2,7 +2,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const root = document.documentElement;
-const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
 function fill(el, text, ms = 200) {
   el.classList.toggle("empty", text === "");
@@ -42,7 +42,7 @@ if ($(".find")) search($(".find input"), $(".find .hits"));
 // one full-screen sheet, three uses: the menu (phone), search (phone), and what is under More
 const nav = $(".top nav");
 if (nav) {
-  const d = document.body.appendChild(document.createElement("dialog")), staff = $(".adm"), word = (t, h, on, m) => `<a href="${h}"${m ? " data-more" : h === "#" ? ` data-soon="${t}"` : ""}${on ? ' aria-current="page"><span class="b">' + t + "</span>" : `>${t}`}</a>`;
+  const d = document.body.appendChild(document.createElement("dialog")), staff = $(".adm"), word = (text, href, on, m, t = esc(text), h = esc(href)) => `<a href="${h}"${m ? " data-more" : h === "#" ? ` data-soon="${t}"` : ""}${on ? ' aria-current="page"><span class="b">' + t + "</span>" : `>${t}`}</a>`;
   d.className = "go";
   d.innerHTML = `<div class="top"><span data-h></span><button class="txt" data-x type="button">Close</button></div><div class="words" data-in="go">${$$(".top nav a, .top a.wide").map((a) => word(a.textContent.trim(), a.getAttribute("href"), a.hasAttribute("aria-current"), a.id === "more")).join("")}</div>
     <div class="words" data-in="more">${(staff ? [["Learner view", "today.html"], ["Sign out", "login.html"]] : [["My plan", "#"], ["Revision", "#"], ["Companies", "#"]]).map(([t, h]) => word(t, h)).join("")}</div>
