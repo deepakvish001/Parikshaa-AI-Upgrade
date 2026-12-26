@@ -68,7 +68,7 @@ afterEach(() => {
 describe("what an address reads first", () => {
   const PAGES: readonly (readonly [string, RegExp])[] = [
     ["", /.*/],
-    ["/courses", /Learn anything/],
+    ["/courses", /^Courses$/],
     ["/course/cpp", /C\+\+ from zero/],
     ["/practice", /Every problem, one place/],
     ["/study-plans", /^Study plans$/],
@@ -87,7 +87,7 @@ describe("what an address reads first", () => {
   /** Signed in, with what is read of the learner: the problem's workspace has no menu, so nothing. */
   const MINE: readonly (readonly [string, RegExp, readonly string[]])[] = [
     ["", /.*/, ["/me"]],
-    ["/courses", /Learn anything/, ["/me"]],
+    ["/courses", /^Courses$/, ["/me"]],
     ["/practice", /Every problem, one place/, ["/me", "/lists"]],
     ["/sql", /Queries on real tables/, ["/me", "/lists"]],
     ["/sheet", new RegExp(SHEET.title), ["/me", "/plan?textLang=en"]],
@@ -223,7 +223,7 @@ describe("the settings still decide", () => {
     expect(screen.queryByText("Pair with target sum")).not.toBeInTheDocument();
     expect(window.location.pathname).toBe(`/practice/${SITE}/practice`);
     act(() => settings());
-    expect(await screen.findByRole("heading", { level: 1, name: /Learn anything/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: /^Courses$/ })).toBeInTheDocument();
     expect(window.location.pathname).toBe(`/practice/${SITE}/courses`);
     expect(screen.queryByText("Pair with target sum")).not.toBeInTheDocument();
     // What it read is dropped, not kept for later.
@@ -238,7 +238,7 @@ describe("the settings still decide", () => {
     dropScreenEarly();
     expect(earlyWaiting().map((u) => u.slice(base.length))).toEqual(["/learn-config", "/me", "/plus", "/announcement"]);
     renderLearn(SITE, { launch: "switch" });
-    expect(await screen.findByRole("heading", { level: 1, name: /Learn anything/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: /^Courses$/ })).toBeInTheDocument();
     await waitFor(() => expect(earlyWaiting()).toEqual([]));
     await act(async () => new Promise((r) => setTimeout(r, 30)));
     for (const path of ["/learn-config", "/me", "/plus", "/announcement"]) expect([path, urls().filter((u) => u === path).length]).toEqual([path, 1]);

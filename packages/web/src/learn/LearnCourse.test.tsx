@@ -1,5 +1,5 @@
 import { onlineManager } from "@tanstack/react-query";
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -144,37 +144,37 @@ afterEach(() => {
   document.documentElement.removeAttribute("data-theme");
 });
 
-const cards = () => within(screen.getByRole("list", { name: en(CS.eyebrow) })).getAllByRole("link");
-const cardTitles = () => cards().map((c) => c.querySelector("h2")?.textContent);
+const cards = () => [...document.querySelectorAll<HTMLElement>("a.cat-card")];
+const cardTitles = () => cards().map((c) => c.querySelector("h3")?.textContent);
+/** The Courses page itself: its loading state has the same title. */
+const coursesReady = () => screen.findByRole("group", { name: en(CS.filter) });
+const parts = () => within(screen.getByRole("main")).queryAllByRole("heading", { level: 2 }).map((h) => h.textContent);
 
 describe("the Courses page", () => {
-  it("shows only the courses with something published, in order, as the mock's book covers", async () => {
+  it("shows only the courses with something published, by part, each with our drawing, its real size and the learner's progress", async () => {
     at("/courses");
     const { container } = renderLearn(SITE, { launch: true });
-    expect(await screen.findByRole("heading", { level: 1, name: en(CS.title) })).toBeInTheDocument();
+    await coursesReady();
+    expect(screen.getByRole("heading", { level: 1, name: en(CS.title) })).toBeInTheDocument();
     expect(screen.getByText(en(CS.sub))).toBeInTheDocument();
     // S0 and S1 are published: the two tracks and the two language courses; DSA and CP are not here yet.
     expect(cardTitles()).toEqual(["C++, DSA and CP", "Java, DSA and CP", "C++ from zero", "Java from zero"]);
+    expect(parts()).toEqual(["From zero, with lessons"]);
     expect(screen.queryByText("DSA in C++")).not.toBeInTheDocument();
-    // A card: its title first, what it holds so far, the stages here, and the learner's progress.
+    // A card: its title first, its line, what it holds so far, and the learner's progress.
     const cpp = screen.getByRole("link", { name: /^C\+\+ from zero/ });
     expect(cpp).toHaveAttribute("href", `/practice/${SITE}/course/cpp`);
-    expect(cpp).toHaveTextContent("3 modules · 6 lessons · 5 problems · 4.8 h");
-    expect(cpp).toHaveTextContent("Stages S0–S3");
-    // The bar is for the eye, in the cover's colour; the percent says it, so the link's name has no bare value in it.
-    const bar = within(cpp).getByRole("progressbar", { hidden: true, name: "C++ from zero: 4 of 11 done" });
-    expect(bar).toHaveClass("kit-tone-coin");
+    expect(cpp).toHaveTextContent("6 lessons · 5 problems");
+    // The bar is for the eye; the percent says it, so the link's name has no bare value in it.
+    expect(within(cpp).getByRole("progressbar", { hidden: true, name: "C++ from zero: 4 of 11 done" })).toBeInTheDocument();
     expect(within(cpp).queryByRole("progressbar")).not.toBeInTheDocument();
-    expect(cpp).toHaveTextContent("36%");
-    expect(cpp).toHaveAccessibleName(/36%$/);
-    expect(cpp).toHaveAccessibleName(/Stages S0–S3 36%$/);
-    expect(within(screen.getByRole("link", { name: /^C\+\+, DSA and CP/ })).getByRole("progressbar", { hidden: true })).toHaveClass("kit-tone-pen");
-    expect(screen.getByRole("link", { name: /^C\+\+, DSA and CP/ })).toHaveTextContent("4 modules · 6 lessons · 6 problems · 5 h");
-    expect(screen.getByRole("link", { name: /^C\+\+, DSA and CP/ })).toHaveTextContent("Stages S0–S13");
-    // The site's real counts beside the title: only those the API gives (none of its learners below the floor).
+    expect(cpp).toHaveAccessibleName(/6 lessons · 5 problems 36%$/);
+    expect(screen.getByRole("link", { name: /^C\+\+, DSA and CP/ })).toHaveTextContent("6 lessons · 6 problems");
+    // Its drawing is for the eye.
+    expect(cpp.querySelector("img")).toHaveAttribute("src", "/art/cpp.webp");
+    expect(cpp.querySelector("img")).toHaveAttribute("alt", "");
+    // The site's real counts under the title: only those the API gives (none of its learners below the floor).
     expect(await screen.findByRole("list", { name: en(C.countsLabel) })).toHaveTextContent("120 problems60 lessons");
-    expect(container.querySelector(".lc-cover.lc-tone-coin.lc-m-grid")).toHaveAttribute("aria-hidden", "true");
-    expect(container.querySelector(".lc-cover.lc-tone-coin.lc-m-dots")).toHaveTextContent("Java");
     expect(screen.queryByText(en(CS.signedOut))).not.toBeInTheDocument();
     // The tab and the crumb say the page.
     expect(document.title).toBe("Courses · Parikshaa Learn");
@@ -186,31 +186,32 @@ describe("the Courses page", () => {
     let answer: (body: object) => void = () => undefined;
     api.routes["GET /practice/demo/counts"] = () => new Promise((resolve) => (answer = (body) => resolve({ body })));
     const { container } = renderLearn(SITE, { launch: true });
-    await screen.findByRole("heading", { level: 1, name: en(CS.title) });
-    expect(container.querySelector("div.lc-counts")).toHaveAttribute("aria-hidden", "true");
+    await coursesReady();
+    expect(container.querySelector("div.lc-nums")).toHaveAttribute("aria-hidden", "true");
     expect(screen.queryByRole("list", { name: en(C.countsLabel) })).not.toBeInTheDocument();
     act(() => answer({ learners: null, problems: null, lessons: null }));
-    await waitFor(() => expect(container.querySelector(".lc-counts")).toBeNull());
+    await waitFor(() => expect(container.querySelector(".lc-nums")).toBeNull());
   });
 
   it("shows a course by itself once its stages have something: S4 brings both DSA courses", async () => {
     at("/courses");
     api.routes["GET /practice/demo/tracks/dsa-cp"] = () => ({ body: { ...TRACK, modules: [...TRACK.modules, S4] } });
     renderLearn(SITE, { launch: true });
-    await screen.findByRole("heading", { level: 1, name: en(CS.title) });
+    await coursesReady();
     expect(cardTitles()).toEqual(["C++, DSA and CP", "Java, DSA and CP", "C++ from zero", "Java from zero", "DSA in C++", "DSA in Java"]);
-    // Nothing done in it yet: the way to start.
+    expect(parts()).toEqual(["From zero, with lessons", "DSA"]);
+    // Nothing done in it yet: no bar, no percent.
     const dsa = screen.getByRole("link", { name: /^DSA in C\+\+/ });
     expect(dsa).toHaveAttribute("href", `/practice/${SITE}/course/dsa-cpp`);
-    expect(dsa).toHaveTextContent(en(C.startCard));
-    expect(within(dsa).queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(dsa).not.toHaveTextContent("%");
+    expect(within(dsa).queryByRole("progressbar", { hidden: true })).not.toBeInTheDocument();
   });
 
   it("filters with one chip at a time, offering only the kinds and languages that are live", async () => {
     at("/courses");
     api.routes["GET /practice/demo/tracks/dsa-cp"] = () => ({ body: { ...TRACK, modules: [...TRACK.modules, S4] } });
     const { container } = renderLearn(SITE, { launch: true });
-    await screen.findByRole("heading", { level: 1, name: en(CS.title) });
+    await coursesReady();
     const chips = within(screen.getByRole("group", { name: en(CS.filter) })).getAllByRole("button");
     expect(chips.map((c) => c.textContent)).toEqual(["All", "C++", "Java", "Full track", "Language basics", "DSA"]);
     expect(chips[0]).toHaveAttribute("aria-pressed", "true");
@@ -242,26 +243,28 @@ describe("the Courses page", () => {
       },
     });
     const { container } = renderLearn(SITE, { launch: true });
-    await screen.findByRole("heading", { level: 1, name: en(CS.title) });
+    await coursesReady();
     const chips = within(screen.getByRole("group", { name: en(CS.filter) })).getAllByRole("button");
     expect(chips.map((c) => c.textContent)).toEqual(["All", "Python", "Language basics", "Databases"]);
     expect(cardTitles()).toEqual(["Python from zero", "SQL basics"]);
     await userEvent.click(screen.getByRole("button", { name: "Databases" }));
     expect(cardTitles()).toEqual(["SQL basics"]);
-    expect(container.querySelector(".lc-cover.lc-m-waves")).not.toBeNull();
+    // A group and a course the staff made: under the last part, with the drawing of a book.
+    expect(parts()).toEqual(["More subjects"]);
+    expect(container.querySelector(".cat-card img")).toHaveAttribute("src", "/art/book.webp");
   });
 
   it("keeps the chip on this tab: back from a course, the same courses show; a chip with nothing live shows them all", async () => {
     at("/courses");
     api.routes["GET /practice/demo/tracks/dsa-cp"] = () => ({ body: { ...TRACK, modules: [...TRACK.modules, S4] } });
     const first = renderLearn(SITE, { launch: true });
-    await screen.findByRole("heading", { level: 1, name: en(CS.title) });
+    await coursesReady();
     await userEvent.click(screen.getByRole("button", { name: "Java" }));
     await userEvent.click(screen.getByRole("link", { name: /^Java from zero/ }));
     expect(await screen.findByRole("heading", { level: 1, name: "Java from zero" })).toBeInTheDocument();
     // The crumb back to Courses.
     await userEvent.click(within(screen.getByRole("navigation", { name: en(T.breadcrumb) })).getByRole("link", { name: "Courses" }));
-    await screen.findByRole("heading", { level: 1, name: en(CS.title) });
+    await coursesReady();
     expect(screen.getByRole("button", { name: "Java" })).toHaveAttribute("aria-pressed", "true");
     expect(cardTitles()).toEqual(["Java, DSA and CP", "Java from zero", "DSA in Java"]);
     await userEvent.click(screen.getByRole("button", { name: "DSA" }));
@@ -272,7 +275,7 @@ describe("the Courses page", () => {
     localStorage.removeItem(catalogKey(SITE));
     at("/courses");
     renderLearn(SITE, { launch: true });
-    await screen.findByRole("heading", { level: 1, name: en(CS.title) });
+    await coursesReady();
     expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
     expect(cards()).toHaveLength(4);
   });
@@ -285,7 +288,8 @@ describe("the Courses page", () => {
     expect(await screen.findByText(en(CS.signedOut))).toBeInTheDocument();
     expect(screen.queryByText(en(C.signedOut))).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: en(C.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=courses`);
-    for (const card of cards()) expect(card).toHaveTextContent(en(C.startCard));
+    expect(cards()).toHaveLength(4);
+    for (const card of cards()) expect(card).not.toHaveTextContent("%");
   });
 
   it("before anything is published: says the courses are on their way", async () => {
@@ -321,13 +325,15 @@ describe("the Courses page", () => {
     expect(await screen.findByText(en(D.failedTitle))).toBeInTheDocument();
     api.routes["GET /practice/demo/tracks/dsa-cp"] = () => ({ body: TRACK });
     await userEvent.click(screen.getByRole("button", { name: en(D.retry) }));
-    expect(await screen.findByRole("heading", { level: 1, name: en(CS.title) })).toBeInTheDocument();
+    await coursesReady();
+    expect(screen.getByRole("heading", { level: 1, name: en(CS.title) })).toBeInTheDocument();
     failed.unmount();
 
     // Offline, the courses this device read last show; with nothing read yet, it waits.
     onlineManager.setOnline(false);
     const kept = renderLearn(SITE, { launch: true });
-    expect(await screen.findByRole("heading", { level: 1, name: en(CS.title) })).toBeInTheDocument();
+    await coursesReady();
+    expect(screen.getByRole("heading", { level: 1, name: en(CS.title) })).toBeInTheDocument();
     expect(cardTitles()).toEqual(["C++, DSA and CP", "Java, DSA and CP", "C++ from zero", "Java from zero"]);
     kept.unmount();
     localStorage.removeItem(catalogKey(SITE));
@@ -337,66 +343,91 @@ describe("the Courses page", () => {
 });
 
 describe("a course's page", () => {
-  it("a whole track: its stages in order, the stage at hand open, its chapters, the next problem, standing in words, coming soon and partial", async () => {
+  /** The modules on the left: each stage's name, and each module's button. */
+  const side = (name = en(C.stages)) => screen.findByRole("navigation", { name });
+  const stagesIn = (nav: HTMLElement) => within(nav).getAllByRole("heading", { level: 3 }).map((h) => h.querySelector(".lcp-stage-id")?.textContent);
+
+  it("a whole track: its modules by stage, the one at hand on show, its chapters as cards, the next problem, standing in words, coming soon and partial", async () => {
     at("/course/track-cpp");
     const { container } = renderLearn(SITE, { launch: true });
-    await screen.findByRole("region", { name: en(C.stages) });
+    const nav = await side();
     expect(screen.getByRole("heading", { level: 1, name: "C++, DSA and CP" })).toBeInTheDocument();
     expect(screen.getByText("All 14 stages in C++: from your first program to interviews, contests and ICPC.")).toBeInTheDocument();
-    expect(screen.getByText("14 stages · 6 lessons and 6 problems so far; more come stage by stage.")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: en(C.countsLabel) })).toHaveTextContent("4 modules6 lessons6 problems4 done");
     // The track's own description speaks of both languages: not shown in a course of one.
     expect(screen.queryByText("ICPC", { selector: "strong" })).not.toBeInTheDocument();
-    expect(screen.getByRole("progressbar", { name: en(C.courseProgress) })).toHaveAttribute("aria-valuetext", "4 of 12 done");
     // Up next: S0's tried problem, opened in its workspace with the course.
     const next = screen.getByRole("region", { name: en(C.next) });
     expect(within(next).getByText("Two lines of hello")).toBeInTheDocument();
     expect(within(next).getByRole("link", { name: /Solve the problem/ })).toHaveAttribute("href", `/practice/${SITE}/problems/hello-two-lines?course=track-cpp`);
-    // Fourteen stages, in order; S0 open, S1 folded, S2 on coming soon.
-    const stages = within(screen.getByRole("region", { name: en(C.stages) })).getAllByRole("heading", { level: 2 });
-    expect(stages.map((h) => h.textContent?.split(" ")[0])).toEqual(STAGES.map((s) => s.id));
-    const s0 = screen.getByRole("button", { name: /^S0/ });
-    expect(s0).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("button", { name: /^S1/ })).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("button", { name: /^S2/ })).not.toBeInTheDocument();
-    expect(stages[2]).toHaveTextContent(en(C.soon));
-    expect(screen.getAllByText(en(C.soon))).toHaveLength(12);
-    // S0's modules in the curriculum's order, as headings; a lesson opens with the track and the course.
-    const s0Body = document.getElementById(s0.getAttribute("aria-controls")!)!;
-    expect(within(s0Body).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["How to learn", "First program and first mistakes"]);
-    expect(screen.getByRole("link", { name: "Hello world in the Studio" })).toHaveAttribute("href", `/practice/${SITE}/lessons/hello-world-in-studio?track=dsa-cp&course=track-cpp`);
-    expect(screen.getByRole("link", { name: "How to learn coding" }).closest("li")).toHaveTextContent(en(C.stDone));
+    // Fourteen stages, in order, and the module that is no curriculum chapter after them; S2 on coming soon.
+    expect(stagesIn(nav)).toEqual([...STAGES.map((s) => s.id), undefined]);
+    expect(within(nav).getAllByText(en(C.soon))).toHaveLength(12);
+    expect(within(nav).getByRole("heading", { level: 3, name: en(C.more) })).toBeInTheDocument();
+    const modules = within(nav).getAllByRole("button");
+    expect(modules.map((b) => b.textContent)).toEqual([
+      "How to learn 2 chapters · 2 of 2 done",
+      "First program and first mistakes 3 chapters · 2 of 7 done",
+      "Storing, reading and calculating data 1 chapter",
+      "Warm-up 1 problem",
+    ]);
+    expect(modules.map((b) => b.getAttribute("aria-current"))).toEqual([null, "true", null, null]);
+    // The module at hand: where it is, its progress, and its chapters, each card opening the lesson with the track and the course.
+    const view = screen.getByRole("region", { name: "First program and first mistakes" });
+    expect(view).toHaveTextContent("Module 2 of 4 · S0 Getting started");
+    expect(within(view).getByRole("progressbar", { name: "First program and first mistakes: 2 of 7 done" })).toBeInTheDocument();
+    const hello = within(view).getByRole("link", { name: /^Hello world in the Studio/ });
+    expect(hello).toHaveAttribute("href", `/practice/${SITE}/lessons/hello-world-in-studio?track=dsa-cp&course=track-cpp`);
+    expect(hello).toHaveTextContent(en(C.stDone));
+    expect(hello).toHaveTextContent("1 of 3 problems");
     // The next thing's chapter has its problems open, C++'s hands-on and not Java's; another chapter's are behind its toggle.
-    const tried = screen.getByRole("link", { name: "Two lines of hello" });
-    expect(tried.closest("li")).toHaveTextContent(en(C.stTried));
-    expect(screen.getByRole("button", { name: /Problems 1\/3, Hello world in the Studio/ })).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("link", { name: "Hello with braces (C++)" })).toBeInTheDocument();
+    expect(within(view).getByRole("button", { name: "Hello world in the Studio 1 of 3 problems" })).toHaveAttribute("aria-expanded", "true");
+    const table = within(view).getByRole("table", { name: "Problems: Hello world in the Studio" });
+    expect(within(table).getByRole("link", { name: "Two lines of hello" }).closest("tr")).toHaveTextContent(en(C.stTried));
+    expect(within(table).getByRole("link", { name: "Hello with braces (C++)" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Hello with braces (Java)" })).not.toBeInTheDocument();
-    const errors = screen.getByRole("button", { name: /Problems 0\/1, Errors are friends/ });
+    const errors = within(view).getByRole("button", { name: "Errors are friends 0 of 1 problems" });
     expect(errors).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("link", { name: "The line that was left" })).not.toBeInTheDocument();
     await userEvent.click(errors);
     expect(screen.getByRole("link", { name: "The line that was left" })).toHaveAttribute("href", `/practice/${SITE}/problems/debug-line-left?course=track-cpp`);
-    // S1 has one of its 19 chapters: it says the rest are coming.
-    await userEvent.click(screen.getByRole("button", { name: /^S1/ }));
-    expect(screen.getByText("1 of 19 chapters are here; the rest are on their way.")).toBeInTheDocument();
-    // A module that is no curriculum chapter shows after the stages, in a whole track.
-    expect(screen.getByRole("heading", { level: 2, name: en(C.more) })).toBeInTheDocument();
+    // S1 has one of its 19 chapters: its module says the rest are coming.
+    await userEvent.click(modules[2]!);
+    expect(modules[2]).toHaveAttribute("aria-current", "true");
+    expect(within(screen.getByRole("region", { name: "Storing, reading and calculating data" })).getByText("1 of 19 chapters are here; the rest are on their way.")).toBeInTheDocument();
+    // On to the next one from the foot of the module.
+    await userEvent.click(screen.getByRole("button", { name: "Next module: Warm-up" }));
+    expect(screen.getByRole("link", { name: "Warm-up sum" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Next module/ })).not.toBeInTheDocument();
     expect(screen.queryByText(en(C.signedOut))).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("keeps the module picked on this tab: back from a lesson, the same one shows", async () => {
+    at("/course/track-cpp");
+    const first = renderLearn(SITE, { launch: true });
+    await userEvent.click(within(await side()).getByRole("button", { name: /^How to learn/ }));
+    first.unmount();
+    renderLearn(SITE, { launch: true });
+    expect(await screen.findByRole("region", { name: "How to learn" })).toBeInTheDocument();
+    // Another visit starts at the next thing to do.
+    cleanup();
+    sessionStorage.clear();
+    renderLearn(SITE, { launch: true });
+    expect(await screen.findByRole("region", { name: "First program and first mistakes" })).toBeInTheDocument();
   });
 
   it("C++ from zero: its four stages, C++ code only, links that keep the course, and remembered on this device", async () => {
     at("/course/cpp");
     const { container } = renderLearn(SITE, { launch: true });
-    await screen.findByRole("region", { name: en(C.stages) });
+    const nav = await side();
     expect(screen.getByRole("heading", { level: 1, name: "C++ from zero" })).toBeInTheDocument();
-    const stages = within(screen.getByRole("region", { name: en(C.stages) })).getAllByRole("heading", { level: 2 });
-    expect(stages.map((h) => h.textContent?.split(" ")[0])).toEqual(["S0", "S1", "S2", "S3"]);
-    expect(screen.getByText("4 stages · 6 lessons and 5 problems so far; more come stage by stage.")).toBeInTheDocument();
+    expect(stagesIn(nav)).toEqual(["S0", "S1", "S2", "S3"]);
+    expect(screen.getByRole("list", { name: en(C.countsLabel) })).toHaveTextContent("3 modules6 lessons5 problems4 done");
     expect(screen.getByRole("link", { name: "Hello with braces (C++)" })).toHaveAttribute("href", `/practice/${SITE}/problems/hello-braces-cpp?course=cpp`);
     expect(screen.queryByRole("link", { name: "Hello with braces (Java)" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Hello world in the Studio" })).toHaveAttribute("href", `/practice/${SITE}/lessons/hello-world-in-studio?track=dsa-cp&course=cpp`);
-    expect(screen.queryByRole("heading", { level: 2, name: en(C.more) })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Hello world in the Studio/ })).toHaveAttribute("href", `/practice/${SITE}/lessons/hello-world-in-studio?track=dsa-cp&course=cpp`);
+    expect(within(nav).queryByRole("heading", { name: en(C.more) })).not.toBeInTheDocument();
     expect(localStorage.getItem(courseKey(SITE))).toBe("cpp");
     // The tab and the crumb name the course, not just "Course".
     expect(document.title).toBe("C++ from zero · Parikshaa Learn");
@@ -412,7 +443,7 @@ describe("a course's page", () => {
     expect(await screen.findByRole("heading", { level: 2, name: en(C.emptyTitle) })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "CP in Java" })).toBeInTheDocument();
     expect(screen.getAllByText(en(C.soon))).toHaveLength(5);
-    expect(screen.queryByText(/0 lessons and/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: en(C.countsLabel) })).not.toBeInTheDocument();
     expect(document.title).toBe("CP in Java · Parikshaa Learn");
     expect(localStorage.getItem(courseKey(SITE))).toBeNull();
     first.unmount();
@@ -428,12 +459,12 @@ describe("a course's page", () => {
   it("Java from zero: the mirror, with what was done in the other courses done here too", async () => {
     at("/course/java");
     renderLearn(SITE, { launch: true });
-    await screen.findByRole("region", { name: en(C.stages) });
+    await side();
     expect(screen.getByRole("heading", { level: 1, name: "Java from zero" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Hello with braces (Java)" })).toHaveAttribute("href", `/practice/${SITE}/problems/hello-braces-java?course=java`);
     expect(screen.queryByRole("link", { name: "Hello with braces (C++)" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Say hello to a name" }).closest("li")).toHaveTextContent(en(C.stDone));
-    expect(screen.getByRole("progressbar", { name: en(C.courseProgress) })).toHaveAttribute("aria-valuetext", "4 of 11 done");
+    expect(screen.getByRole("link", { name: "Say hello to a name" }).closest("tr")).toHaveTextContent(en(C.stDone));
+    expect(screen.getByRole("list", { name: en(C.countsLabel) })).toHaveTextContent("4 done");
   });
 
   it("the bare /course goes on to the default course, or the one this device last opened, leaving no step behind", async () => {
@@ -558,10 +589,14 @@ describe("a language track's page (a course of a track of its own, with no stage
     at("/course/learn-python");
     const { container } = renderLearn(SITE, { launch: true });
     expect(await screen.findByRole("heading", { level: 1, name: "Learn Python by solving" })).toBeInTheDocument();
-    expect(await screen.findByText("2 modules · 3 problems, in order.")).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: en(C.stages) })).not.toBeInTheDocument();
-    const modules = screen.getByRole("region", { name: en(C.moduleList) });
-    expect(within(modules).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["First programs and errors", "Strings and slices"]);
+    const modules = await screen.findByRole("navigation", { name: en(C.moduleList) });
+    expect(screen.getByRole("list", { name: en(C.countsLabel) })).toHaveTextContent("2 modules3 problems1 done");
+    expect(screen.queryByRole("navigation", { name: en(C.stages) })).not.toBeInTheDocument();
+    expect(within(modules).getAllByRole("button").map((b) => b.textContent)).toEqual(["First programs and errors 1 problem · 1 of 1 done", "Strings and slices 2 problems"]);
+    // The module of the next problem, its problems in one table, no chapter named.
+    const view = screen.getByRole("region", { name: "Strings and slices" });
+    expect(view).toHaveTextContent("Module 2 of 2");
+    expect(within(within(view).getByRole("table")).getAllByRole("link").map((a) => a.textContent)).toEqual(["1. The bus pass", "2. The film reel"]);
     const next = screen.getByRole("region", { name: en(C.next) });
     expect(within(next).getByRole("link", { name: /Solve the problem/ })).toHaveAttribute("href", `/practice/${SITE}/problems/py-bus-pass?course=learn-python`);
     expect((await axe.run(container, { rules: { "color-contrast": { enabled: false } } })).violations).toEqual([]);
@@ -583,15 +618,14 @@ describe("a course in the reading language (tracker row 142q, H6)", () => {
     api.routes["GET /practice/demo/tracks/dsa-cp"] = bilingual(TRACK, hinglish);
     at("/course/track-cpp");
     const { container } = renderLearn(SITE, { launch: true });
-    await screen.findByRole("region", { name: en(C.stages) });
-    const errors = screen.getByRole("button", { name: /Problems 0\/1, Errors are friends/ });
-    await userEvent.click(errors);
+    await screen.findByRole("navigation", { name: en(C.stages) });
+    await userEvent.click(screen.getByRole("button", { name: /^Errors are friends/ }));
     expect(screen.getByRole("link", { name: "The line that was left" })).toBeInTheDocument();
     act(() => chooseTextLang("hi-Latn"));
-    expect(await screen.findByRole("heading", { level: 3, name: "Pehla program aur pehli galtiyan" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^S0 Getting started/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: "Pehla program aur pehli galtiyan" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "S0 Getting started" })).toBeInTheDocument();
     // The chapter opened before the switch is open still.
-    expect(screen.getByRole("button", { name: /Problems 0\/1, Errors dost hain/ })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: /^Errors dost hain/ })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("link", { name: "The line that was left" })).toBeInTheDocument();
     expect(localStorage.getItem(TEXT_KEY)).toBe("hi-Latn");
     expect(await violations(container)).toEqual([]);
@@ -673,23 +707,21 @@ describe("Aaj in launch mode", () => {
 describe("the shell in launch mode", () => {
   const nav = () => screen.getByRole("navigation", { name: en(T.nav) });
 
-  it("offers Aaj, Courses and Contests in the side bar, and the learner's name without a profile link", async () => {
+  it("offers Aaj, Courses and Contests in the side bar, alone", async () => {
     renderLearn(SITE, { launch: true });
-    expect(within(nav()).getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual([`/practice/${SITE}/aaj`, `/practice/${SITE}/aaj`, `/practice/${SITE}/courses`, `/practice/${SITE}/contests`]);
-    expect(within(nav()).getByRole("link", { name: "Courses" })).toBeInTheDocument();
-    // Contests under Practice, alone: the rest of Practice stays hidden (owner, 15 Dec 2026).
-    expect(within(within(nav()).getByRole("list", { name: "Practice" })).getAllByRole("link").map((l) => l.textContent)).toEqual(["Contests"]);
-    expect(await within(nav()).findByText("Aarav Sharma")).toBeInTheDocument();
-    expect(within(nav()).queryByRole("link", { name: /Aarav Sharma/ })).not.toBeInTheDocument();
+    expect(within(nav()).getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual([`/practice/${SITE}/aaj`, `/practice/${SITE}/courses`, `/practice/${SITE}/contests`]);
+    // One list: the rest of it, and every other, stays hidden (owner, 15 Dec 2026).
+    expect(within(within(nav()).getByRole("list", { name: "Your work" })).getAllByRole("link").map((l) => l.textContent)).toEqual(["Today", "Courses", "Contests"]);
+    expect(within(nav()).getAllByRole("list")).toHaveLength(1);
   });
 
   it("marks Courses on a course's page, whose crumbs lead back to it", async () => {
     at("/course/cpp");
     renderLearn(SITE, { launch: true });
-    await screen.findByRole("region", { name: en(C.stages) });
+    await screen.findByRole("navigation", { name: en(C.stages) });
     expect(within(nav()).getByRole("link", { name: "Courses" })).toHaveAttribute("aria-current", "page");
     const crumbs = screen.getByRole("navigation", { name: en(T.breadcrumb) });
-    expect(within(crumbs).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Learn", "Courses", "C++ from zero"]);
+    expect(within(crumbs).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Courses", "C++ from zero"]);
     await userEvent.click(within(crumbs).getByRole("link", { name: "Courses" }));
     expect(await screen.findByRole("heading", { level: 1, name: en(CS.title) })).toBeInTheDocument();
     expect(window.location.pathname).toBe(`/practice/${SITE}/courses`);
@@ -779,6 +811,8 @@ describe("the shell in launch mode", () => {
     expect(within(nav()).getAllByRole("listitem")).toHaveLength(LAUNCH_SCREENS.length);
     first.unmount();
 
+    // "More" is folded until it is opened; open here, so every screen counts.
+    localStorage.setItem("parikshaa.learn.folded", "");
     at("?learn_full=1");
     const full = renderLearn(SITE, { launch: "switch" });
     expect(within(nav()).getAllByRole("listitem")).toHaveLength(LEARN_SCREENS.length);
@@ -846,8 +880,9 @@ describe("Learn's settings (migration 0097): what the site's staff turned on", (
     serve([setting("aaj", "on"), setting("courses", "on"), setting("contests", "on", true)]);
     at("/contests");
     renderLearn(SITE, { launch: "switch" });
-    expect(await screen.findByRole("link", { name: en(D.signIn) })).toHaveAttribute("href", expect.stringContaining("/signin"));
-    expect(screen.queryByRole("heading", { level: 1, name: "Proctored contests" })).not.toBeInTheDocument();
+    // Once the settings say so: the page's own way in, beside the top bar's.
+    await waitFor(() => expect(screen.queryByRole("heading", { level: 1, name: "Proctored contests" })).not.toBeInTheDocument());
+    expect(await within(screen.getByRole("main")).findByRole("link", { name: en(D.signIn) })).toHaveAttribute("href", expect.stringContaining("/signin"));
   });
 
   it("on a phone, the tabs follow them: a tab whose screen is off is left out, one marked Soon says so", async () => {
@@ -902,6 +937,7 @@ describe("Learn's settings (migration 0097): what the site's staff turned on", (
 
   it("?learn_full=1 still shows every screen, without reading the settings", () => {
     serve([setting("aaj", "on")]);
+    localStorage.setItem("parikshaa.learn.folded", "");
     at("?learn_full=1");
     renderLearn(SITE, { launch: "switch" });
     expect(within(nav()).getAllByRole("listitem")).toHaveLength(LEARN_SCREENS.length);

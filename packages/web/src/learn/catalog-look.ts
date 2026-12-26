@@ -1,0 +1,123 @@
+import type { CourseCard, SheetCard } from "@parikshaa/core/browser";
+import type { Tone } from "./screens.ts";
+
+/** What a course or a plan looks like on its card and at the top of its page: one of our 3D drawings (`/art/`) on a colour. */
+export interface Look {
+  readonly picture: string;
+  readonly tone: Tone;
+}
+
+type Card = Pick<CourseCard | SheetCard, "kind" | "slug" | "group" | "codeLang">;
+
+const look = (picture: string, tone: Tone): Look => ({ picture, tone });
+
+/** The mock's pairs (docs/learn/mock-v6/content.js), by the built-in catalog's slugs. A course and a sheet of one slug share theirs. */
+const BY_SLUG: Readonly<Record<string, Look>> = {
+  "track-cpp": look("rocket", "blue"),
+  "track-java": look("rocket", "red"),
+  "dsa-cpp": look("dsa-cpp", "blue"),
+  "dsa-java": look("dsa-java", "red"),
+  "cp-cpp": look("icpc", "red"),
+  "cp-java": look("cp", "gold"),
+  "interview-classics": look("bag", "orange"),
+  sql: look("dbms", "blue"),
+  "maths-for-cp": look("math", "violet"),
+  "learn-numpy": look("every", "teal"),
+  "learn-pandas": look("python", "sky"),
+  concurrency: look("gear", "slate"),
+  "learn-shell": look("first", "green"),
+  "dsa-cp": look("patterns", "green"),
+  "interview-75": look("p75", "green"),
+  "interview-150": look("p150", "blue"),
+  "interview-patterns": look("patterns", "slate"),
+  "interview-30-days": look("cal30", "red"),
+  "every-pattern-100": look("every", "teal"),
+  "design-30": look("design", "orange"),
+  "first-50": look("first", "green"),
+  "sql-50": look("sql", "gold"),
+  "sql-advanced-50": look("dbms", "blue"),
+  "arrays-and-strings-40": look("arrays", "green"),
+  "two-pointers-and-sliding-window-40": look("window", "orange"),
+  "hashing-and-prefix-sums-40": look("hash", "blue"),
+  "binary-search-42": look("search", "slate"),
+  "strings-40": look("strings", "red"),
+  "linked-lists-stacks-queues-50": look("lists", "pink"),
+  "greedy-heaps-intervals-50": look("greedy", "gold"),
+  "bits-and-maths-40": look("bits", "teal"),
+  "recursion-and-backtracking-40": look("recur", "sky"),
+  "trees-50": look("tree", "green"),
+  "graphs-50": look("graph", "violet"),
+  "graphs-advanced-40": look("route", "teal"),
+  "dp-50": look("dp", "orange"),
+  "dp-advanced-50": look("dp", "red"),
+  "range-queries-40": look("stack", "blue"),
+  "number-theory-and-counting-40": look("math", "violet"),
+  "c-pointers-and-memory-30": look("c", "sky"),
+  "pandas-15": look("python", "sky"),
+  "numpy-20": look("every", "teal"),
+  "shell-20": look("first", "green"),
+  "concurrency-20": look("gear", "slate"),
+  "30-days-of-dsa": look("cal30", "red"),
+  "30-days-of-pandas": look("python", "teal"),
+  "contest-ladder-1200-1600": look("l1", "green"),
+  "contest-ladder-1600-1900": look("l2", "teal"),
+  "contest-ladder-1900-2200": look("l3", "violet"),
+  "contest-ladder-2200-2500": look("l4", "gold"),
+};
+const BY_LANG: Readonly<Record<string, Look>> = {
+  c: look("c", "sky"),
+  cpp: look("cpp", "blue"),
+  java: look("java", "red"),
+  python: look("python", "sky"),
+  javascript: look("js", "gold"),
+};
+const BY_GROUP: Readonly<Record<string, Look>> = {
+  track: look("rocket", "blue"),
+  dsa: look("tree", "green"),
+  cp: look("icpc", "red"),
+  sql: look("sql", "gold"),
+  maths: look("math", "violet"),
+  data: look("every", "teal"),
+  systems: look("gear", "slate"),
+  "plan-interview": look("bag", "orange"),
+  "plan-intro": look("first", "green"),
+  "plan-30-days": look("cal30", "red"),
+  "plan-topic": look("patterns", "slate"),
+  "plan-sql": look("sql", "gold"),
+  "plan-contest": look("l1", "green"),
+};
+
+/** A card's look: its own, else its language's, else its group's, else a book. */
+export const lookOf = ({ slug, codeLang, group }: Card): Look => BY_SLUG[slug] ?? BY_LANG[codeLang ?? ""] ?? BY_GROUP[group] ?? look("book", "violet");
+
+/**
+ * A card's line without the count it opens with ("460 problems: classes, …" → "Classes, …"): the real count, of what is
+ * published, stands under it.
+ */
+export function lineOf(subtitle: string): string {
+  const rest = /^[\d,]+ \w+: (.+)$/su.exec(subtitle)?.[1];
+  return rest === undefined ? subtitle : rest.charAt(0).toUpperCase() + rest.slice(1);
+}
+
+/** A part of the courses, as the mock lists them on Study Plans. */
+export interface CoursePart {
+  readonly id: "language" | "zero" | "dsa" | "cp" | "more";
+  readonly title: string;
+  readonly about: string;
+  readonly has: (card: CourseCard) => boolean;
+}
+
+/** The parts, in order: a course stands in the first that has it, so one of a group the staff made is under the last. */
+export const COURSE_PARTS: readonly CoursePart[] = [
+  { id: "language", title: "Learn a language", about: "From your first line of code, by solving", has: (c) => c.group === "lang" && c.from === null },
+  { id: "zero", title: "From zero, with lessons", about: "Read a lesson, then solve its problems. Stop after the language, or go all the way", has: (c) => c.group === "lang" || c.group === "track" },
+  { id: "dsa", title: "DSA", about: "Arrays to graphs and DP, and what interviews ask", has: (c) => c.group === "dsa" },
+  { id: "cp", title: "Competitive programming", about: "From a first contest to ICPC regionals and beyond", has: (c) => c.group === "cp" },
+  { id: "more", title: "More subjects", about: "One at a time, when you need it", has: () => true },
+];
+
+/** The courses by part, each part's in the catalog's order; a part with none is left out. */
+export function partsOf(courses: readonly CourseCard[]): readonly { readonly part: CoursePart; readonly cards: readonly CourseCard[] }[] {
+  const first = (card: CourseCard) => COURSE_PARTS.find((p) => p.has(card));
+  return COURSE_PARTS.map((part) => ({ part, cards: courses.filter((c) => first(c) === part) })).filter((p) => p.cards.length > 0);
+}

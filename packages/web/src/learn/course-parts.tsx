@@ -1,7 +1,5 @@
 import { useId } from "react";
-import { Empty, Meter } from "@parikshaa/brand/kit";
-import { MarkP } from "@parikshaa/brand/react";
-import type { CatalogStats, CourseCard, CoverMotif, CoverTone, SheetCard } from "@parikshaa/core/browser";
+import { Empty } from "@parikshaa/brand/kit";
 import type { Difficulty, TrackItem } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { useCatalogIndex, useCourseRead } from "./catalog.ts";
@@ -11,8 +9,8 @@ import { deviceStore } from "./flag.ts";
 import { useDifficultyHidden } from "./hidden-tags.ts";
 import { ArrowRight, BookOpen, CircleHelp, CodeXml, icon } from "./icons.tsx";
 import { LAUNCH_TRACK } from "./launch.ts";
-import type { Tri } from "./screens.ts";
-import { langOf } from "./text-lang.ts";
+import { PageHead } from "./page-head.tsx";
+import type { Tone, Tri } from "./screens.ts";
 import { A, D, fill } from "./text.ts";
 import "./learn-course.css";
 
@@ -152,12 +150,12 @@ export function useCourse(): Read {
   return { state: "ready", view: { ...view, courses } };
 }
 
-/** The states before a page can show: offline with nothing yet, loading, no such site, failed. */
-export function Before({ read, title }: { readonly read: Exclude<Read, { state: "ready" }>; readonly title: string }) {
+/** The states before a page can show, under the top it will have: offline with nothing yet, loading, no such site, failed. */
+export function Before({ read, title, tone = "blue", picture }: { readonly read: Exclude<Read, { state: "ready" }>; readonly title: string; readonly tone?: Tone; readonly picture?: string }) {
   const { t } = useLearn();
   return (
     <div className="ln-stack">
-      <h1 className="ln-page-h1">{title}</h1>
+      <PageHead title={title} tone={tone} {...(picture === undefined ? {} : { picture })} />
       {read.state === "waiting" ? (
         <Offline waiting />
       ) : read.state === "loading" ? (
@@ -310,30 +308,27 @@ export function ItemRow({ item, at, track = LAUNCH_TRACK }: { readonly item: Tra
   );
 }
 
-/* ---------------- a course's or a sheet's card ---------------- */
+/* ---------------- numbers under a page's title ---------------- */
 
 /** `n` in the word for one or for many ("1 module", "4 modules"). */
-const count = (n: number, one: Tri, many: Tri, t: (tri: Tri) => string) => fill(t(n === 1 ? one : many), { n: n.toLocaleString("en-IN") });
+const count = (n: number, one: Tri, many: Tri, t: (tri: Tri) => string): readonly [number, string] => [n, fill(t(n === 1 ? one : many), { n: "" }).trim()];
 
-/** How long, in words: minutes under an hour, else hours to one decimal ("12.5 h"). */
-export const timeWords = (minutes: number, t: (tri: Tri) => string): string =>
-  minutes < 60 ? fill(t(C.mins), { n: minutes }) : fill(t(C.hours), { n: Number((minutes / 60).toFixed(minutes < 600 ? 1 : 0)).toLocaleString("en-IN") });
-
-/** A course's or a sheet's size in one line ("4 modules · 12 lessons · 30 problems · 2 quizzes · 9 h"), without the parts it has none of. */
-export function statsLine(stats: CatalogStats, t: (tri: Tri) => string): string {
-  return [
-    stats.modules > 0 ? count(stats.modules, C.module, C.modules, t) : null,
-    stats.lessons > 0 ? count(stats.lessons, C.lessonN, C.lessons, t) : null,
-    stats.problems > 0 ? count(stats.problems, C.problemN, C.problemsN, t) : null,
-    stats.quizzes > 0 ? count(stats.quizzes, C.quiz, C.quizzes, t) : null,
-    stats.minutes > 0 ? timeWords(stats.minutes, t) : null,
-  ]
-    .filter((part) => part !== null)
-    .join(" · ");
+/** A page's real numbers under its title, each big over its word (the mock's `.hs2`). */
+export function Numbers({ of }: { readonly of: readonly (readonly [n: number, word: string])[] }) {
+  const { t } = useLearn();
+  return (
+    <ul className="lc-nums" aria-label={t(C.countsLabel)}>
+      {of.map(([n, word]) => (
+        <li key={word}>
+          <b>{n.toLocaleString("en-IN")}</b> {word}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /** The real counts beside a page's title (learners, problems, lessons): each only when the API gives one; nothing at all when none. */
-export function CountsLine({ counts, className }: { readonly counts: { readonly learners: number | null; readonly problems: number | null; readonly lessons: number | null } | undefined; readonly className?: string }) {
+export function CountsLine({ counts }: { readonly counts: { readonly learners: number | null; readonly problems: number | null; readonly lessons: number | null } | undefined }) {
   const { t } = useLearn();
   if (counts === undefined) return null;
   const parts = [
@@ -341,93 +336,5 @@ export function CountsLine({ counts, className }: { readonly counts: { readonly 
     counts.problems === null ? null : count(counts.problems, C.problemN, C.problemsN, t),
     counts.lessons === null ? null : count(counts.lessons, C.lessonN, C.lessons, t),
   ].filter((part) => part !== null);
-  if (parts.length === 0) return null;
-  return (
-    <ul className={`lc-counts${className === undefined ? "" : ` ${className}`}`} aria-label={t(C.countsLabel)}>
-      {parts.map((part) => (
-        <li key={part}>{part}</li>
-      ))}
-    </ul>
-  );
-}
-
-/** A course's book cover (the mock's `Cover`): decorative, its words are the card's. */
-export function Cover({ title, tone, motif, label, lang }: { readonly title: string; readonly tone: CoverTone; readonly motif: CoverMotif; readonly label: string; readonly lang?: string }) {
-  return (
-    <div className={`lc-cover lc-tone-${tone} lc-m-${motif}`} aria-hidden="true">
-      <span className="lc-cover-spine" />
-      <span className="lc-cover-label">
-        <span className="lc-cl-brand">
-          <MarkP size={12} />
-          parikshaa
-        </span>
-        <b data-content lang={lang}>
-          {title}
-        </b>
-        <span className="lc-cl-lines">
-          <i />
-          <i />
-        </span>
-      </span>
-      <span className="lc-cover-sub">{label}</span>
-    </div>
-  );
-}
-
-/**
- * A course or a sheet as a card (the Courses page, a hub's steps): its cover, title, size, and the learner's progress
- * or the way to start; the whole card is one link. One with nothing published yet is a dashed "Coming soon" card, not a
- * link (the catalog lists it so the path shows whole); a course whose chapters say what they will teach opens on them.
- */
-export function CatalogCard({ card, heading = "h2" }: { readonly card: CourseCard | SheetCard; readonly heading?: "h2" | "h3" }) {
-  const { t } = useLearn();
-  const H = heading;
-  const lang = langOf(card.textLanguage);
-  const stats = statsLine(card.stats, t);
-  const range = card.kind === "course" && card.from !== null && card.to !== null ? fill(t(C.range), { from: card.from, to: card.to }) : null;
-  const badge = card.badge === "popular" ? C.popular : card.badge === "new" ? C.fresh : null;
-  const outlined = !card.live && card.kind === "course" && card.outlined === true;
-  const body = (
-    <>
-      <Cover title={card.title} tone={card.tone} motif={card.motif} label={card.label} lang={lang} />
-      <div className="lc-cc-b">
-        {badge === null ? null : <span className="ln-badge lc-cc-badge">{t(badge)}</span>}
-        <H className="lc-cc-title" data-content lang={lang}>
-          {card.title}
-        </H>
-        {stats === "" ? null : <span className="lc-cc-meta ln-faint">{stats}</span>}
-        {range === null ? null : <span className="lc-cc-meta ln-faint">{range}</span>}
-        {outlined ? (
-          <>
-            <span className="lc-cc-soon">{t(C.outlinedCard)}</span>{" "}
-            <span className="lc-cc-start">
-              {t(C.seeChapters)}
-              <ArrowRight aria-hidden="true" />
-            </span>
-          </>
-        ) : !card.live ? (
-          <span className="lc-cc-soon">{t(C.soonCard)}</span>
-        ) : card.progress !== null && card.progress.done > 0 ? (
-          <div className="lc-cc-prog">
-            {/* For the eye, in the cover's colour as in the mock: the percent beside it says the same, and a bar inside the link would put its bare value in the link's name. */}
-            <div className="ln-grow" aria-hidden="true">
-              <Meter label={fill(t(C.partProgress), { title: card.title, done: card.progress.done, total: card.progress.total })} value={card.progress.done} max={Math.max(1, card.progress.total)} size="thin" tone={card.tone} />
-            </div>
-            <span className="lc-num ln-faint">{Math.round((100 * card.progress.done) / Math.max(1, card.progress.total))}%</span>
-          </div>
-        ) : (
-          <span className="lc-cc-start">
-            {t(card.kind === "sheet" ? C.openSheet : C.startCard)}
-            <ArrowRight aria-hidden="true" />
-          </span>
-        )}
-      </div>
-    </>
-  );
-  if (!card.live && !outlined) return <div className="lc-course-card lc-cc-is-soon">{body}</div>;
-  return (
-    <ScreenLink to={`${card.kind}/${card.slug}`} className={`lc-course-card${outlined ? " lc-cc-is-soon" : ""}`}>
-      {body}
-    </ScreenLink>
-  );
+  return parts.length === 0 ? null : <Numbers of={parts} />;
 }
