@@ -97,6 +97,8 @@ test("a module's quiz after its lesson, core CS from the catalog, and everything
   await page.goto(`/practice/${tools.site}/core-cs`);
   await expect(page.getByRole("heading", { level: 1, name: "Core CS, in depth" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: /Start with databases/ })).toBeVisible();
+  // The topics wrap: a real site has some forty of them, and they once ran off the page in one line.
+  await expect(page.getByRole("region", { name: "Practise what you read" }).getByRole("list")).toHaveCSS("flex-wrap", "wrap");
   await fits(page, "core-cs");
 
   await tools.off(["aptitude", "ide"]);
