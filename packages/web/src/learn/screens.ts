@@ -52,7 +52,7 @@ export interface LearnGroup {
 }
 
 /** The colour of a screen's tile in the side bar and the "More" sheet (learn-look.css, `.ln-tone`). */
-export type Tone = "blue" | "violet" | "teal" | "green" | "orange" | "pink" | "red" | "gold" | "slate" | "sky";
+export type Tone = "blue" | "violet" | "teal" | "green" | "orange" | "pink" | "red" | "gold" | "slate" | "navy" | "sky";
 
 export interface LearnScreen {
   readonly id: string;
@@ -121,7 +121,7 @@ export const LEARN_SCREENS: readonly LearnScreen[] = [
   s({ id: "referral", group: "more", icon: Gift, tone: "pink", title: ["Refer a friend"], desc: ["Your link, and what it earned"] }),
   // low
   s({ id: "ide", group: "low", icon: SquareTerminal, tone: "slate", title: ["Code editor"], desc: ["Write and run code in any language, without a problem"] }),
-  s({ id: "account", group: "low", icon: UserCog, tone: "slate", title: ["Settings"], desc: ["Preferences, sign-in and your data"] }),
+  s({ id: "account", group: "low", icon: UserCog, tone: "navy", title: ["Settings"], desc: ["Preferences, sign-in and your data"] }),
   s({ id: "help", group: "low", icon: LifeBuoy, tone: "teal", title: ["Help"], desc: ["Answers, troubleshooting and how to reach us"] }),
 ];
 

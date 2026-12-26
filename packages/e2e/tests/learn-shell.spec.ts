@@ -56,6 +56,11 @@ for (const [name, viewport] of [
         expect(box?.height ?? 0).toBeGreaterThanOrEqual(40);
         expect(box?.width ?? 0).toBeGreaterThanOrEqual(40);
       }
+      // Signed out, the top bar has the way to sign in, and fits the smallest phone.
+      await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
+      await page.setViewportSize({ width: 360, height: 780 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      await page.setViewportSize(viewport);
     } else {
       await expect(page.getByRole("navigation", { name: "Learn menu" })).toBeVisible();
       const top = page.getByRole("banner");

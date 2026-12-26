@@ -491,6 +491,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
               <Name />
             </ScreenLink>
             <span className="ln-grow" />
+            <ThemeButton />
             <MoreMenu />
           </header>
           <main id="ln-main" ref={main} tabIndex={-1} className="ln-bare-main">
@@ -701,6 +702,16 @@ function Crumbs({ screen, title }: { readonly screen: LearnScreen; readonly titl
   );
 }
 
+function ThemeButton() {
+  const { t, theme, setTheme } = useLearn();
+  const other = t(theme === "dark" ? T.toLight : T.toDark);
+  return (
+    <button type="button" className="ln-icon-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={other} title={other}>
+      {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+    </button>
+  );
+}
+
 /** The whole width of the window, as in the mock: the name, search, Focus, the theme, the streak and the learner's own menu. */
 function TopBar({
   phone,
@@ -720,10 +731,9 @@ function TopBar({
   readonly openMore: () => void;
   readonly openSearch: () => void;
 }) {
-  const { t, theme, setTheme } = useLearn();
+  const { t } = useLearn();
   const { signedIn } = useLearnData();
   const news = useNews();
-  const other = theme === "dark" ? T.toLight : T.toDark;
   return (
     <header className="ln-top">
       {phone && !quiet ? (
@@ -759,11 +769,7 @@ function TopBar({
           <Search aria-hidden="true" />
         </button>
       ) : null}
-      {phone ? null : (
-        <button type="button" className="ln-icon-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={t(other)} title={t(other)}>
-          {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-        </button>
-      )}
+      {phone ? null : <ThemeButton />}
       {phone || toggleAi === undefined ? null : (
         <button type="button" className={`ln-btn ln-btn-ai${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai} aria-keyshortcuts="Control+J">
           <Sparkles aria-hidden="true" />
