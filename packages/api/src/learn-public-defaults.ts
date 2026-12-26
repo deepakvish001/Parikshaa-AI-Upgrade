@@ -64,7 +64,7 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
     referral: null,
     sections: [
       section("hero", "Get Accepted.", {
-        body: t("Start with your first program in C++ or Java. Go on to DSA for FAANG and MAANG coding interviews, and to ICPC. The judge runs your code, test by test, until it says Accepted."),
+        body: t("Start with your first program in C++ or Java. Go on to DSA for FAANG and MAANG coding interviews, then to ICPC. The judge runs your code, test by test, until it says Accepted."),
         buttons: [button("Start learning", "courses"), button("See the sheets", "sheet")],
         items: [
           item("Short chapters", "One idea at a time, from printing a line.", { to: "courses" }),
