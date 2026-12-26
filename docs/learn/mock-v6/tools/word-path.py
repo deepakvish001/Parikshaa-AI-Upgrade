@@ -16,6 +16,6 @@ def draw(t,x0=0,y0=0,ls=-34,k=None):
     return o,x
 json.dump(draw('Parikshaa')[0],open(OUT+'/word.json','w'));json.dump(draw('PARIKSHAA',ls=-26)[0],open(OUT+'/caps.json','w'))
 L={}
-for n,t in (('nishana','Nishana lock.'),('aankh','Sirf aankh dikhti hai.'),('fear','Make the exam fear you.'),('dahaad','Dahaad.')):
+for n,t in (('nishana','Nishana lock.'),('aankh','Sirf aankh dikhti hai.'),('fear','Make the exam fear you.'),('dahaad','Dahaad.'),('accepted','Accepted.'),('tests','14 / 14 tests'),('get','Get Accepted.')):
     o,w=draw(t,ls=-40);L[n]=dict(vb=f'-20 -820 {w+40:.0f} 1080',h=round(1600*1080/(w+40)),d=''.join(f'<path d="{q["d"]}"/>' for q in o))
 json.dump(L,open(OUT+'/lines.json','w'))
