@@ -1289,7 +1289,7 @@ Naya sabse upar.
 
 | Tareekh | PR | Kya bana |
 |---|---|---|
-| 26 Dec 2026 | PR_FOLLOW | **Design v6 staging par** (row 166): #186 merge aur deploy; side bar un sites par bhi mock ke kram me jinki setting purani hai; Projects aur Mock Interview owner ki review list me |
+| 26 Dec 2026 | [#188](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/188) | **Design v6 staging par** (row 166): #186 merge aur deploy; side bar un sites par bhi mock ke kram me jinki setting purani hai; Projects aur Mock Interview owner ki review list me |
 | 26 Dec 2026 | [#186](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/186) | **Design v6 product me, tukda 3: poora Learn mock jaisa** (row 166): har page ka sar, rang, card aur khaas cheez mock ki; naye page Projects (chhe chalte namoone) aur Mock Interview (site ke company mocks). Data asli hi, API waisa hi |
 | 26 Dec 2026 | [#186](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/186) | **Design v6 product me, tukda 2** (row 166): asli home page naye roop me (ICPC 3D, "Get Accepted.", FAANG/MAANG, "Hello, World. Hello, MAANG. Hello, World Finals."), blog, plans, hall of fame aur legal pages bhi; Terminal P exam app, console, tab aur app icons par |
 | 26 Dec 2026 | [#186](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/186) | **Design v6 product me, tukda 1** (row 166): Learn ka naya roop (rang, font, kone, nau section-rang), Terminal P logo aur tab icon, side bar, top bar, phone ke tabs aur menu, My Prep ka pehla page. Sirf frontend; exam, contest aur console waise hi |
