@@ -168,6 +168,7 @@ describe("design tokens", () => {
           [`${tone} words on the tile`, contrast(shade("--tx"), shade("--tb"))] as const,
           [`${tone} words on the stronger tile`, contrast(shade("--tx"), shade("--tb2"))] as const,
           [`${tone} text beside them`, contrast(colour(theme, "--ink-2", theme), shade("--tb"))] as const,
+          [`${tone} faint text beside them`, contrast(colour(theme, "--ink-3", theme), shade("--tb"))] as const,
         ].filter(([, ratio]) => ratio < 4.5);
       });
       expect(failing.map(([what, r]) => `${what}: ${r.toFixed(2)}`)).toEqual([]);
