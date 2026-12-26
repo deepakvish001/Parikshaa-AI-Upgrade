@@ -9,7 +9,7 @@ import { useCatalogIndex, useCourseRead } from "./catalog.ts";
 import { ChapterArt, chapterTone } from "./chapter-art.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Before, C, ChevronRight, CountsLine, followedCard, isDone, NextCard, Numbers, SignedOutLine, Standing, type Read } from "./course-parts.tsx";
-import { chapterPath, courseOf, isCodeProblem, itemPath, lastStage, rememberCourse, rememberedCourse, type Chapter, type CourseDef, type CourseModule, type CourseStage, type CourseView } from "./courses.ts";
+import { chapterPath, courseOf, isCodeProblem, itemPath, lastStage, moduleKeyOf, modulesOf, rememberCourse, rememberedCourse, tabStore, twoParts, type Chapter, type CourseDef, type CourseModule, type CourseView, type PlacedInCourse } from "./courses.ts";
 import { isNotFound, Offline, useCounts, useLearnData, useOnline, useSettings, useSite, useTrack, waitingForNetwork } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { ArrowRight } from "./icons.tsx";
@@ -87,12 +87,6 @@ const COURSES_SCREEN = screenById("courses")!;
 /** "1 problem", "1,426 problems" of a module or a chapter. */
 const howMany = (n: number, one: Tri, many: Tri, t: (tri: Tri) => string) => fill(t(n === 1 ? one : many), { n: n.toLocaleString("en-IN") });
 
-/** A title's own name and what follows its colon ("Two pointers: O(n) with two fingers"). */
-function twoParts(title: string): readonly [string, string] {
-  const at = title.indexOf(": ");
-  return at < 0 ? [title, ""] : [title.slice(0, at), title.slice(at + 2)];
-}
-
 const chapterItem = (chapter: Chapter) => chapter.lesson ?? chapter.toCome;
 
 /** A chapter as a card: its drawing, its name, and its lesson's standing. The card opens the lesson, or what it will teach until it is published. */
@@ -142,26 +136,13 @@ function ChapterProblems({ chapter, open: startOpen, course, track }: { readonly
   );
 }
 
-/** A module's place in its course: its stage (none in a course of a track of its own, or past the stages), and its key. */
-interface Placed {
-  readonly module: CourseModule;
-  readonly stage: CourseStage | null;
-  readonly key: string;
-}
-
-/** A module's key: its first chapter, which stays put when its title turns to the other reading language (tracker row 142q). */
-const moduleKey = (module: CourseModule, i: number): string => `${i}-${module.chapters[0]?.lesson?.slug ?? module.chapters[0]?.toCome?.slug ?? module.chapters[0]?.problems[0]?.slug ?? ""}`;
-
-const placedOf = (laid: CourseView): readonly Placed[] =>
-  [...laid.stages.flatMap((stage) => stage.modules.map((module) => ({ module, stage }))), ...laid.other.map((module) => ({ module, stage: null }))].map((p, i) => ({ ...p, key: moduleKey(p.module, i) }));
-
 const chaptersOf = (module: CourseModule) => module.chapters.filter((c) => chapterItem(c) !== null);
 const problemsOf = (module: CourseModule) => module.chapters.flatMap((c) => c.problems);
 
 /** The modules on the left, by stage, each with its ring; a stage with nothing at all yet says it is coming. On a phone they stand in a row. */
-function ModuleList({ laid, modules, at, onPick, lang }: { readonly laid: CourseView; readonly modules: readonly Placed[]; readonly at: number; readonly onPick: (at: number) => void; readonly lang: string }) {
+function ModuleList({ laid, modules, at, onPick, lang }: { readonly laid: CourseView; readonly modules: readonly PlacedInCourse[]; readonly at: number; readonly onPick: (at: number) => void; readonly lang: string }) {
   const { t } = useLearn();
-  const button = ({ module, key }: Placed, i: number) => {
+  const button = ({ module, key }: PlacedInCourse, i: number) => {
     const chapters = chaptersOf(module).length;
     const problems = problemsOf(module).filter(isCodeProblem).length;
     return (
@@ -181,7 +162,7 @@ function ModuleList({ laid, modules, at, onPick, lang }: { readonly laid: Course
       </li>
     );
   };
-  const group = (key: string, head: ReactNode, own: (p: Placed) => boolean) => {
+  const group = (key: string, head: ReactNode, own: (p: PlacedInCourse) => boolean) => {
     const rows = modules.flatMap((p, i) => (own(p) ? [button(p, i)] : []));
     return (
       <li key={key} className="lcp-stage">
@@ -226,7 +207,7 @@ function ModuleList({ laid, modules, at, onPick, lang }: { readonly laid: Course
 const StageTestRows = optional(() => import("./stage-test-parts.tsx").then((m) => ({ default: m.StageTestRows })));
 
 /** One module: where it is, its chapters as cards, its problems, its stage's tests, and the way to the next module. */
-function ModuleView({ modules, at, laid, course, lang, onPick }: { readonly modules: readonly Placed[]; readonly at: number; readonly laid: CourseView; readonly course: CourseDef; readonly lang: string; readonly onPick: (at: number) => void }) {
+function ModuleView({ modules, at, laid, course, lang, onPick }: { readonly modules: readonly PlacedInCourse[]; readonly at: number; readonly laid: CourseView; readonly course: CourseDef; readonly lang: string; readonly onPick: (at: number) => void }) {
   const { t } = useLearn();
   const id = useId();
   const tests = useSettings().features.stageTests;
@@ -332,24 +313,6 @@ const matches = (chip: Chip, card: CourseCard) => chip === "all" || chip === `la
 
 /** Where this tab keeps the Courses page's chip, so coming back from a course shows the same courses. */
 export const chipKey = (site: string): string => `parikshaa.learn.${site}.courses-chip`;
-
-/** This tab's own memory; where a browser has none, a choice is kept for the page only. */
-const tabStore = {
-  get(key: string): string | null {
-    try {
-      return sessionStorage.getItem(key);
-    } catch {
-      return null;
-    }
-  },
-  set(key: string, value: string): void {
-    try {
-      sessionStorage.setItem(key, value);
-    } catch {
-      // Kept for this page only.
-    }
-  },
-};
 
 export function Courses() {
   const { t } = useLearn();
@@ -522,21 +485,18 @@ function CourseAt({ id }: { readonly id: string }) {
   return <CoursePage view={read.view} course={read.course} detail={read.detail} />;
 }
 
-/** Where this tab keeps the module last opened in a course, so coming back from a lesson shows the same one. */
-export const moduleKeyOf = (site: string, course: string): string => `parikshaa.learn.${site}.module.${course}`;
-
 function CoursePage({ view, course, detail }: { readonly view: TrackView | null; readonly course: CourseDef; readonly detail: CourseDetail }) {
   const { t, site } = useLearn();
   const { signedIn } = useLearnData();
   const online = useOnline();
   const laid = courseOf(view, course);
   const lang = langOf(detail.textLanguage);
-  const modules = placedOf(laid);
+  const modules = modulesOf(laid);
   const store = moduleKeyOf(site, course.id);
   const [picked, setPicked] = useState<string | null>(() => tabStore.get(store));
   const body = useRef<HTMLDivElement>(null);
   // The module on show: the one picked, else the next thing's, else the last stage's first with anything published.
-  const find = (test: (p: Placed) => boolean) => {
+  const find = (test: (p: PlacedInCourse) => boolean) => {
     const at = modules.findIndex(test);
     return at < 0 ? null : at;
   };

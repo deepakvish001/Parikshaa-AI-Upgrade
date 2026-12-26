@@ -24,15 +24,18 @@ const words = (slug: string): string => slug.replace(/-/g, " ").replace(/^./, (c
 const LEVELS = ["easy", "easy", "medium", "medium", "hard"] as const;
 const problem = (slug: string, i: number, languages: readonly string[] = [], done = false): Json => ({ kind: "problem", slug, title: words(slug), difficulty: LEVELS[i % 5], estMinutes: 10 + 5 * (i % 5), status: done ? "done" : null, locked: false, languages });
 
-/** The launch track: every chapter with a lesson and three problems, the first module's first two chapters done. */
+/** The launch track: every chapter with a lesson and three problems; S0 to S3 done, and the first two chapters of S4. */
 function track(): Json {
   const modules = CURRICULUM.levels.flatMap((level) =>
     level.modules.map((m, at) => {
-      const first = level.id === "S0" || (level.id === "S4" && at === 0);
-      const items = m.chapters.flatMap((c, i) => [
-        { kind: "lesson", slug: c.slug, title: words(c.slug), difficulty: null, estMinutes: 30, status: first && i < 2 ? "done" : null, locked: false, quiz: 6 },
-        ...[1, 2, 3].map((n) => problem(`${c.slug}-${n}`, n + i, ["cpp", "java"], first && i < 2 && n < 3)),
-      ]);
+      const past = Number(level.id.slice(1)) < 4;
+      const items = m.chapters.flatMap((c, i) => {
+        const here = level.id === "S4" && at === 0 && i < 2;
+        return [
+          { kind: "lesson", slug: c.slug, title: words(c.slug), difficulty: null, estMinutes: 30, status: past || here ? "done" : null, locked: false, quiz: 6 },
+          ...[1, 2, 3].map((n) => problem(`${c.slug}-${n}`, n + i, ["cpp", "java"], past || (here && n < 3))),
+        ];
+      });
       return { slug: m.slug, title: m.title_en, done: items.filter((x) => (x as Json)["status"] === "done").length, items };
     }),
   );
@@ -140,6 +143,11 @@ export async function serveFullCatalog(page: Page): Promise<void> {
   });
   await page.route(/\/api\/practice\/[^/]+\/catalog\/courses\/[^/?]+/, (route) => route.fulfill(answer(courseDetail(/courses\/([^/?]+)/.exec(route.request().url())![1]!))));
   await page.route(/\/api\/practice\/[^/]+\/catalog\/sheets\/[^/?]+/, (route) => route.fulfill(answer(sheetView(/sheets\/([^/?]+)/.exec(route.request().url())![1]!))));
+  await page.route(/\/api\/practice\/[^/]+\/catalog\/hubs\//, async (route) => {
+    const real = (await (await route.fetch()).json()) as { roadmap: { steps: { cards: { kind: string; slug?: string }[] }[] } };
+    const steps = real.roadmap.steps.map((step) => ({ ...step, cards: step.cards.map((c) => [...COURSES, ...SHEETS].find((x) => x["kind"] === c.kind && x["slug"] === c.slug) ?? c) }));
+    await route.fulfill({ json: { ...real, roadmap: { ...real.roadmap, steps } } });
+  });
   await page.route(/\/api\/practice\/[^/]+\/lessons\/two-pointers(\?|$)/, (route) => route.fulfill(answer(undefined)));
   await page.route(/\/api\/practice\/[^/]+\/catalog\/chapters\/two-pointers/, (route) => route.fulfill(answer(CHAPTER)));
   await page.route(/\/api\/practice\/[^/]+\/tracks\/[^/?]+/, (route) => {

@@ -6,6 +6,8 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { CatalogCard } from "./catalog-cards.tsx";
 import { Before, CircleCheck, CountsLine, SignedOutLine, type Read } from "./course-parts.tsx";
 import { isNotFound, Loading, Offline, useHub, useLearnData, useOnline, useSite, waitingForNetwork } from "./data.tsx";
+import { PageHead } from "./page-head.tsx";
+import { Road } from "./roadmap-road.tsx";
 import { ArrowRight, Building2, Lock, Target } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { langOf } from "./text-lang.ts";
@@ -13,9 +15,10 @@ import { fill } from "./text.ts";
 import "./learn-hub.css";
 
 /**
- * Roadmaps (TP1 L2a, screen `roadmap`; `roadmap/<hub>` for one hub): a hub of the site's catalog (`GET
- * catalog/hubs/<hub>`), whose roadmaps are its tabs, each a timeline of steps; a step's cards are courses and sheets
- * (the Courses page's covers, or a dashed "Coming soon" card while one has nothing published) and small widgets
+ * The roadmap (TP1 L2a, screen `roadmap`; `roadmap/<hub>` for one hub), as the approved mock has it (docs/learn/mock-v6,
+ * `roadmap`): a hub of the site's catalog (`GET catalog/hubs/<hub>`), whose roadmaps are its tabs. A roadmap with a
+ * course of every stage opens with its road (roadmap-road.tsx); under it the steps, whose cards are courses and sheets
+ * (the Courses page's cards, dashed "Coming soon" while one has nothing published) and small widgets
  * (topics, companies, a link). The headline is the hub's own words, with the site's real counts beside it (each only
  * when the API gives it: never below the social-proof floor). Everything on it is the staff's, from the console's
  * catalog: what to show, in what order, in English and Hinglish; the screen itself is on, "Soon" or off in Learn's
@@ -43,7 +46,7 @@ export const HB = {
   emptyTitle: ["This roadmap is on its way"],
   emptyBody: ["Its steps show here as soon as they are published."],
   noHubTitle: ["No roadmap at this address"],
-  noHubBody: ["Every roadmap is on the Roadmaps page."],
+  noHubBody: ["Every roadmap is on the Roadmap page."],
   toRoadmaps: ["See the roadmaps"],
   noneTitle: ["Roadmaps are on their way"],
   noneBody: ["A roadmap shows here as soon as one is published."],
@@ -99,7 +102,7 @@ export function Hub({ hub }: { readonly hub: string | null }) {
   if (catalog.index !== undefined) {
     return (
       <div className="ln-stack">
-        <h1 className="ln-page-h1">{t(ROADMAP.title)}</h1>
+        <PageHead title={t(ROADMAP.title)} picture="signs" />
         <Empty icon={<ROADMAP.icon />} title={t(HB.noneTitle)} body={t(HB.noneBody)} headingLevel={2} />
       </div>
     );
@@ -110,7 +113,7 @@ export function Hub({ hub }: { readonly hub: string | null }) {
     : catalog.query.isError && !missing ? { state: "failed", error: catalog.query.error, retry: () => void catalog.query.refetch(), retrying: catalog.query.isFetching }
     : missing ? { state: "gone" }
     : { state: "loading" };
-  return <Before read={read} title={t(ROADMAP.title)} />;
+  return <Before read={read} title={t(ROADMAP.title)} picture="signs" />;
 }
 
 /** `bare`: the Roadmaps screen itself, which shows the first hub under its own name, as the side bar calls it. */
@@ -154,7 +157,7 @@ function HubAt({ slug, bare = false }: { readonly slug: string; readonly bare?: 
   if (missing && !staleRoadmap && !site.isPending && !isNotFound(site.error)) {
     return (
       <div className="ln-stack">
-        <h1 className="ln-page-h1">{t(ROADMAP.title)}</h1>
+        <PageHead title={t(ROADMAP.title)} picture="signs" />
         <Empty
           icon={<ROADMAP.icon />}
           title={t(HB.noHubTitle)}
@@ -174,7 +177,7 @@ function HubAt({ slug, bare = false }: { readonly slug: string; readonly bare?: 
     : missing && isNotFound(site.error) ? { state: "gone" }
     : query.isError && !missing ? { state: "failed", error: query.error, retry: () => void query.refetch(), retrying: query.isFetching }
     : { state: "loading" };
-  return <Before read={read} title={t(ROADMAP.title)} />;
+  return <Before read={read} title={t(ROADMAP.title)} picture="signs" />;
 }
 
 function HubPage({ bare, view, selected, switching, onRoadmap }: { readonly bare: boolean; readonly view: HubView; readonly selected: string | undefined; readonly switching: boolean; readonly onRoadmap: (slug: string) => void }) {
@@ -189,26 +192,22 @@ function HubPage({ bare, view, selected, switching, onRoadmap }: { readonly bare
   const started = steps.some((s) => s.cards.some((c) => c.kind !== "widget" && (c.progress?.done ?? 0) > 0));
   const tabbed = view.roadmaps.length > 1 && roadmap !== null;
   return (
-    <div className="ln-stack lh-page">
+    <div className="lh-page">
       {online ? null : <Offline />}
-      <header className="lh-head">
-        {bare ? (
-          <h1 className="ln-page-h1">{t(ROADMAP.title)}</h1>
-        ) : (
-          <>
-            <p className="ln-eyebrow">{t(ROADMAP.title)}</p>
-            <h1 className="ln-page-h1" data-content lang={lang}>
-              {view.hub.title}
-            </h1>
-          </>
-        )}
-        {view.hub.subtitle === "" ? null : (
-          <p className="lh-sub" data-content lang={lang}>
-            {view.hub.subtitle}
-          </p>
-        )}
+      <PageHead
+        title={bare ? t(ROADMAP.title) : view.hub.title}
+        {...(bare ? {} : { content: true, lang, eyebrow: t(ROADMAP.title) })}
+        sub={
+          view.hub.subtitle === "" ? null : (
+            <span data-content lang={lang}>
+              {view.hub.subtitle}
+            </span>
+          )
+        }
+        picture="signs"
+      >
         <CountsLine counts={view.counts} />
-      </header>
+      </PageHead>
 
       {signedIn ? null : <SignedOutLine next="roadmap" text={HB.signedOut} />}
 
@@ -221,6 +220,7 @@ function HubPage({ bare, view, selected, switching, onRoadmap }: { readonly bare
           <Empty icon={<ROADMAP.icon />} title={t(HB.emptyTitle)} body={t(HB.emptyBody)} headingLevel={2} />
         ) : (
           <>
+            <Road view={view} />
             {roadmap.subtitle === "" ? null : (
               <p className="lh-road-sub" data-content lang={lang}>
                 {roadmap.subtitle}
@@ -340,7 +340,7 @@ export function Step({ step, n, state, lang }: { readonly step: StepView; readon
           </p>
         )}
         {step.cards.length === 0 ? null : (
-          <ul className="lh-cards">
+          <ul className={`cat-grid cat-${step.cards.length % 3 === 0 || step.cards.length > 4 ? 3 : step.cards.length === 4 ? 4 : 3} lh-cards`}>
             {step.cards.map((card, i) => (
               <li key={card.kind === "widget" ? `w${i}` : `${card.kind}-${card.slug}`} className={card.kind === "widget" ? "lh-wide" : undefined}>
                 {card.kind === "widget" ? <Widget widget={card.widget} lang={lang} /> : <CatalogCard card={card} heading="h3" />}

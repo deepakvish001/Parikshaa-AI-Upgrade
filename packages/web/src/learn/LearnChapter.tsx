@@ -5,7 +5,7 @@ import { ChapterArt, chapterTone } from "./chapter-art.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { useCourseDef } from "./catalog.ts";
 import { isDone } from "./course-parts.tsx";
-import { chapterPath, chapterSpot, courseOf, isCodeProblem, itemPath, type CourseModule } from "./courses.ts";
+import { chapterPath, chapterSpot, courseOf, isCodeProblem, itemPath, twoParts, type CourseModule } from "./courses.ts";
 import { Offline, useOnline, useTrack } from "./data.tsx";
 import { ArrowRight, icon } from "./icons.tsx";
 import { LAUNCH_HOME } from "./launch.ts";
@@ -200,7 +200,7 @@ function InModule({ module, here, moduleAt, chapter }: { readonly module: Course
               <span className={`lo-n ln-tone ln-t-${chapterTone(moduleAt, i)}`} aria-hidden="true">
                 {i + 1}
               </span>
-              <span data-content>{c.title.split(": ")[0]}</span>
+              <span data-content>{twoParts(c.title)[0]}</span>
             </ScreenLink>
           </li>
         ))}
