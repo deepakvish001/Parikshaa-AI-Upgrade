@@ -30,11 +30,11 @@ export function Finder({ label, value, onChange, className }: { readonly label: 
 }
 
 /** A filter as the mock's chip: a menu whose first choice is the filter's own name and keeps everything. */
-export function Choose<T extends string>({ label, value, none, options, onChange }: { readonly label: string; readonly value: T; readonly none: T; readonly options: readonly (readonly [value: T, name: string])[]; readonly onChange: (value: T) => void }) {
+export function Choose<T extends string>({ label, value, none, options, onChange, disabled = false }: { readonly label: string; readonly value: T; readonly none: T; readonly options: readonly (readonly [value: T, name: string])[]; readonly onChange: (value: T) => void; readonly disabled?: boolean }) {
   return (
     <label className={value === none ? "pk-choose" : "pk-choose pk-on"}>
       <span className="ln-sr">{label}</span>
-      <select value={value} onChange={(event) => onChange(event.target.value as T)}>
+      <select value={value} disabled={disabled} onChange={(event) => onChange(event.target.value as T)}>
         {options.map(([v, name]) => (
           <option key={v} value={v}>
             {name}

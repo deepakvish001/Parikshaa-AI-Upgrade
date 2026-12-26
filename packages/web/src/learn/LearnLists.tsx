@@ -12,6 +12,7 @@ import { Bookmark, Search, Sparkles } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { Lists as OlderLists } from "./LearnMine.tsx";
 import { screenOn } from "./screen-on.ts";
+import type { Tone } from "./screens.ts";
 import { Bin, count, Cross, dateOf, Head, LevelTag, LockedMore, Nothing, Pen, pending, PlusMark, ProblemTable, Wrong } from "./space-parts.tsx";
 
 /**
@@ -38,7 +39,7 @@ function All({ query }: { readonly query: ReturnType<typeof useSpaceLists> }) {
   const online = useOnline();
   const [making, setMaking] = useState<"plain" | "smart" | null>(null);
   const [which, setWhich] = useState<Which>("all");
-  const wait = pending(query, { title: "My lists", shape: "cards" });
+  const wait = pending(query, { title: "My lists", head: <Head title="My lists" tone="blue" picture="books" />, shape: "cards" });
   if (wait !== null || query.data === undefined) return wait;
   const { intro, lists, recipes } = query.data;
   const none = lists.every((l) => l.problems === 0 && !l.smart && l.name === "Bookmarks");
@@ -60,7 +61,7 @@ function All({ query }: { readonly query: ReturnType<typeof useSpaceLists> }) {
   return (
     <div className="ln-stack lds-page">
       {online ? null : <Offline />}
-      <Head title="My lists" sub={intro}>
+      <Head title="My lists" sub={intro} tone="blue" picture="books">
         {none ? null : buttons}
       </Head>
       {none ? (
@@ -71,6 +72,7 @@ function All({ query }: { readonly query: ReturnType<typeof useSpaceLists> }) {
         <>
           {lists.some((l) => l.smart) ? (
             <Seg<Which>
+              className="pk-tabs"
               label="Which lists"
               items={[
                 { id: "all", label: "All" },
@@ -96,24 +98,27 @@ function All({ query }: { readonly query: ReturnType<typeof useSpaceLists> }) {
   );
 }
 
+/** A list's colour: Bookmarks gold, a list that fills itself violet, the learner's own blue. */
+const toneOfList = (l: Pick<ListCard, "smart" | "name">): Tone => (l.smart ? "violet" : l.name === "Bookmarks" ? "gold" : "blue");
+
 function ListLink({ list: l }: { readonly list: ListCard }) {
   const percent = l.problems === 0 ? 0 : Math.round((l.solved / l.problems) * 100);
   return (
-    <ScreenLink to={`lists/${l.id}`} className="lds-card">
+    <ScreenLink to={`lists/${l.id}`} className={`lds-card ln-tone ln-t-${toneOfList(l)}`}>
       <span className="lds-card-top">
-        <span className={`lds-card-ic${l.smart ? " lds-smart" : ""}`} aria-hidden="true">
+        <span className="lds-card-ic" aria-hidden="true">
           {l.smart ? <Sparkles /> : <Bookmark />}
         </span>
         <b className="lds-card-name">{l.name}</b>
         {l.smart ? <span className="lds-chip">Smart</span> : null}
       </span>
-      {l.note === "" ? null : <span className="ln-faint lds-line">{l.note}</span>}
+      {l.note === "" ? null : <span className="lds-line">{l.note}</span>}
       {l.problems === 0 ? null : (
         <span className="lds-bar" aria-hidden="true">
           <i style={{ width: `${percent}%` }} />
         </span>
       )}
-      <span className="ln-faint lds-card-foot">
+      <span className="lds-card-foot">
         <span>
           {[...(l.problems === 0 ? [] : [`${l.solved} of ${l.problems} solved`]), ...(l.quizzes === 0 ? [] : [count(l.quizzes, "quiz question", "quiz questions")])].join(", and ") || "Empty"}
         </span>{" "}
@@ -145,6 +150,7 @@ function One({ id, smartOn }: { readonly id: string; readonly smartOn: boolean }
   });
   const wait = pending(list, {
     title: "My lists",
+    head: <Head title="My lists" back={{ to: "lists", label: "All lists" }} tone="blue" picture="books" />,
     missing: (
       <Nothing of="cards" title="No such list" body="It may have been renamed or deleted.">
         <ScreenLink to="lists" className="ln-btn ln-btn-pri">
@@ -176,7 +182,7 @@ function One({ id, smartOn }: { readonly id: string; readonly smartOn: boolean }
   return (
     <div className="ln-stack lds-page">
       {online ? null : <Offline />}
-      <Head title={l.name} sub={l.note} back={{ to: "lists", label: "All lists" }}>
+      <Head title={l.name} content sub={l.note} back={{ to: "lists", label: "All lists" }} tone={toneOfList({ name: l.name, smart: l.rule !== null })} picture="books">
         {left.length === 0 ? null : (
           <button type="button" className="ln-btn" onClick={() => go(`problems/${encodeURIComponent(left[Math.floor(Math.random() * left.length)]!.slug)}`)}>
             Pick one for me
@@ -200,7 +206,7 @@ function One({ id, smartOn }: { readonly id: string; readonly smartOn: boolean }
         )}
       </Head>
       {quizOnly ? null : (
-        <section className="ln-card" aria-label="Problems in this list">
+        <section aria-label="Problems in this list">
           {l.problems.length === 0 && l.rule === null ? null : (
             <div className="lds-tablehead">
               {l.problems.length === 0 ? null : (
@@ -225,7 +231,7 @@ function One({ id, smartOn }: { readonly id: string; readonly smartOn: boolean }
         </section>
       )}
       {l.quizzes.length === 0 ? null : (
-        <section className="ln-card" aria-labelledby="lds-quizzes">
+        <section aria-labelledby="lds-quizzes">
           <div className="lds-tablehead">
             <h2 className="ln-h3" id="lds-quizzes">
               Quiz questions

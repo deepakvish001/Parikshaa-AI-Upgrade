@@ -9,7 +9,7 @@ import { continueAt, coursePath, courseProblems, sectionsOf, type CourseProblem 
 import { ArrowRight, Bookmark, Building2, icon, ListChecks } from "./icons.tsx";
 import { PageHead } from "./page-head.tsx";
 import { Check, Choose, count, Finder, Level as LevelWord, Pager } from "./page-kit.tsx";
-import { DayCards, ProgressBox, SheetsBox } from "./problems-rail.tsx";
+import { DayCards, ProgressBox, SheetsBox, StageTests } from "./problems-rail.tsx";
 import { pickUnsolved } from "./sequence.ts";
 import { screenOn, useShownConfig } from "./screen-on.ts";
 import { screenById, type Tone, type Tri } from "./screens.ts";
@@ -544,6 +544,11 @@ function Bank({ all: served, listIn, tracks, sql = false }: { readonly all: read
       <div className="pk-page-body">
         {online ? null : <Offline />}
         {head}
+        {sql ? null : (
+          <div className="pk-bar">
+            <StageTests config={config} />
+          </div>
+        )}
         {sql ? (
           <Empty
             title={t(PB.sqlNoneTitle)}

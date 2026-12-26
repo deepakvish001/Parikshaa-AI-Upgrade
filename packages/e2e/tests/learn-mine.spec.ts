@@ -65,7 +65,7 @@ test("revision, lists and notes on a laptop: the learner's own, changed on the A
 
   // Lists: bookmarks first; the learner's own list; a problem taken out; a new list from saved problems.
   await page.goto(`/practice/${site}/lists?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Your own sheets." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "My lists" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Bookmarks" }).getByRole("link", { name: mine.bookmarked.title })).toHaveAttribute("href", `/practice/${site}/problems/${mine.bookmarked.slug}`);
   expect(await seriousOrCritical(page)).toEqual([]);
   await page.getByRole("button", { name: new RegExp(`^${mine.list.name}`) }).click();

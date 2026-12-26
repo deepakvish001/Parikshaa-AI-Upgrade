@@ -69,12 +69,12 @@ describe("My lists", () => {
     api.routes["DELETE /practice/demo/lists/Before Infosys OA/valid-brackets"] = () => ({ body: { ok: true } });
     at("/lists");
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: en(M.listsTitle) })).toBeInTheDocument();
-    const lists = screen.getByRole("list", { name: en(M.yourLists) });
+    expect(await screen.findByRole("heading", { level: 1, name: "My lists" })).toBeInTheDocument();
+    const lists = await screen.findByRole("list", { name: en(M.yourLists) });
     const [bookmarks, own] = within(lists).getAllByRole("button");
     expect(bookmarks).toHaveAttribute("aria-pressed", "true");
-    expect(bookmarks).toHaveTextContent("Bookmarks2 problems1 of 2 solved1/2");
-    expect(own).toHaveTextContent("Before Infosys OA1 problem");
+    expect(bookmarks).toHaveTextContent("Bookmarks1 of 2 solved");
+    expect(own).toHaveTextContent("Before Infosys OA0 of 1 solved");
     const shown = screen.getByRole("region", { name: "Bookmarks" });
     expect(within(shown).getByRole("link", { name: "Koko eating bananas" })).toHaveAttribute("href", `/practice/${SITE}/problems/koko`);
     expect(within(shown).getByText(en(M.solved))).toBeInTheDocument();
@@ -160,8 +160,8 @@ describe("Notes", () => {
   it("reads the newest note as Markdown drawn as elements, with where it belongs; finds notes by their words", async () => {
     at("/notes");
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: en(M.notesTitle) })).toBeInTheDocument();
-    const note = screen.getByRole("article", { name: "Pair with target sum" });
+    expect(await screen.findByRole("heading", { level: 1, name: "Notes" })).toBeInTheDocument();
+    const note = await screen.findByRole("article", { name: "Pair with target sum" });
     expect(note.querySelector("ol > li")).toHaveTextContent("Sort first.");
     expect(within(note).getByText("(long long)a + b").tagName).toBe("CODE");
     // A tag in a note stays text: nothing in a note ever runs.
@@ -248,7 +248,7 @@ describe("Notes", () => {
     await userEvent.click(screen.getByRole("button", { name: en(M.print) }));
     expect(print).toHaveBeenCalledTimes(1);
     await userEvent.click(screen.getByRole("button", { name: en(M.bookBack) }));
-    expect(screen.getByRole("heading", { level: 1, name: en(M.notesTitle) })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Notes" })).toBeInTheDocument();
   });
 
   it("has the states: loading, error, offline, signed out, and no notes yet", async () => {
@@ -280,7 +280,7 @@ describe("Notes", () => {
     localStorage.setItem("parikshaa.language", "hi");
     at("/notes");
     renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: en(M.notesTitle) })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: en(M.edit) })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Notes" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: en(M.edit) })).toBeInTheDocument();
   });
 });

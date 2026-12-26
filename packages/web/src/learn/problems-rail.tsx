@@ -49,6 +49,12 @@ const SHEETS = 6;
 
 /** The way to the main course's timed tests (P44), on a site that has any: their own chunk. */
 const StageTestsLink = optional(() => import("./stage-test-parts.tsx").then((m) => ({ default: m.StageTestsLink })));
+export const StageTests = ({ config }: { readonly config: LearnConfig }) =>
+  config.features.stageTests ? (
+    <Suspense fallback={null}>
+      <StageTestsLink />
+    </Suspense>
+  ) : null;
 
 function Box({ title, side, children, className, busy }: { readonly title: string; readonly side?: ReactNode; readonly children: ReactNode; readonly className?: string; readonly busy?: boolean }) {
   const id = useId();
@@ -134,11 +140,7 @@ export function ProgressBox({ levels, config, next, children }: { readonly level
         </>
       )}
       {children}
-      {next === "practice" && config.features.stageTests ? (
-        <Suspense fallback={null}>
-          <StageTestsLink />
-        </Suspense>
-      ) : null}
+      {next === "practice" ? <StageTests config={config} /> : null}
     </Box>
   );
 }
