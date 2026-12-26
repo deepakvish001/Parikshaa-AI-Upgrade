@@ -7,6 +7,6 @@ const only=process.argv.slice(2);fs.mkdirSync('png',{recursive:true});
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:900,height:900}});
 p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()=='error'&&console.log(m.text()));
 await p.goto('http://127.0.0.1:'+srv.address().port+'/art.html');await p.waitForFunction('window.ready',{timeout:30000});
-const names=only.length?only:await p.evaluate('names');console.time('t');
-for(const n of names){const d=await p.evaluate(n=>draw(n),n);fs.writeFileSync('png/'+n+'.png',Buffer.from(d.split(',')[1],'base64'))}
+const names=only.length?only:await p.evaluate("[...names,...scenes.map(n=>'scene-'+n)]");console.time('t');
+for(const n of names){const d=await p.evaluate(n=>n.startsWith('scene-')?drawScene(n.slice(6),1500,1300):draw(n),n);fs.writeFileSync('png/'+n+'.png',Buffer.from(d.split(',')[1],'base64'))}
 console.timeEnd('t');console.log(names.length);await b.close();srv.close();

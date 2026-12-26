@@ -6,15 +6,20 @@ Status: **chalta namoona taiyaar, owner ki haan ka intezaar.** Sirf mock; produc
 Chalana: `cd docs/learn/mock-v6 && npx serve -l 8123` (problems.json fetch hota hai, isliye `file://` se nahi). Screens: [screens/](screens/).
 
 ## Final mix (owner, 26 Dec 2026, teesri maang)
-Owner: "neele ka rang, hare ka design, dono ka mix, dark me kaala background, aur unique logo." **Ab yahi canonical hai: `final.html`** (`style.css` → `work.css` → `blue.css` → `mix.css` → `final.css`; `home.js`, `sig.js`). Hara aur neela sirf itihaas ke liye.
+Owner: "neele ka rang, hare ka design, dono ka mix, dark me kaala background, aur unique logo." **Ab yahi canonical hai: `final.html`** (`style.css` → `work.css` → `blue.css` → `mix.css` → `final.css` → `next.css`; `home.js`, `sig.js`, `account.js`, `logos.js`, `icons2.js`). Hara aur neela sirf itihaas ke liye.
 
 - **Dhaancha:** side bar, patli top bar, gol button, chat aur hafte ka board (hara). **Rang aur font:** royal blue, sunehra ishara, Plus Jakarta Sans (neela). **Dark (default):** page `#000`, card `#0c0e13`. Light bhi.
-- **Logo (chauthi koshish, 26 Dec):** neele tile me safed **P**, uske pet me code ka `>`, neeche sunehra cursor. SVG `app.js` ka `LG`/`M4`, favicon `logo-mix.svg`; kaale, safed, neele aur sunehre par kaise dikhta hai `#brand` par. Pehle ke (P + tick, panchhi, प + P) owner ne mana kiye.
-- **Rang ka niyam (`final.css`, owner ke chauthe sample "Tuloza" ka idea, rang hamare):** har section, topic aur course ka ek tone `--t`; usse flat khaana `--tb`, andar ka khaana `--tb2`, text `--tx`, chuna hua `--ts`. Gradient nahi, dhaar nahi, kona 24-28 px. Text har tone par 4.5:1 se upar. Side bar me har cheez ka rangeen tile aur ginti.
+- **Logo (paanchvi koshish, 26 Dec): mor pankh.** Neela **P**; pet me mor pankh ki aankh (teal, sunehra, gehra neela); danda kalam (quill) jaisa kata. `logos.js`, favicon `logo-pankh.svg`. Rangeen zameen par `LOGO.light`, ek rang me `LOGO.one`, app icon `LOGO.app`. `#brand` par do aur finalist (Ribbon, Udaan) ek click me poore mock me lagte hain. Pehle ke chaar (P + tick, panchhi, प + P, P + code ka `>`) owner ne mana kiye.
+- **Tagline:** "Walk in ready." (hero, login, footer, admit card), saath me "Taiyaari pakki, Parikshaa aasaan." Badalni ho to `account.js` ka `window.TAG`. Web search me kisi exam ya interview prep brand ka yahi tagline nahi mila; trademark khoj alag se.
+- **Rang ka niyam (`final.css`, owner ke chauthe sample "Tuloza" ka idea, rang hamare):** har section, topic aur course ka ek tone `--t`; usse flat khaana `--tb`, andar ka khaana `--tb2`, text `--tx`, chuna hua `--ts`. `next.css` (teesra daur) ne rang gehre kiye (oklab), upar se halki roshni, aur page ke sir par mor pankh ka namoona. Kona 24-32 px. Text har tone par 4.5:1 se upar. Side bar me har cheez ka rangeen tile aur ginti.
 - **Home (`home.js`):** hero me 3D scene (placement / ICPC ka switch), phir chalte hue khaane (goal likho, aaj ka sawaal, live contest, dry run …), "How long do you have?", teen kit, "Good places to start" (kaun ho), 14 stage.
 - **Problem + compiler + Sahayak:** dhaancha aaj ke product jaisa hi, ab rang, font aur gol kone final roop ke.
 - **Har page ki khaas cheez** (`sig.js`): My Prep likhte hi samajhta hai · board par metro line, har din ek station · Focus me ghadi ka ghera · Problems par 14 stage ki patti · Study Plans par "Which way should I go?" · chapter aur sheet me har sawaal ek dabba · mocks me minute ki patti · Contests me teen hafte ki line · Articles me chalta hua lekh · POTD calendar ka panna · Roadmap pahaad · Leaderboard manch · Revision bhoolne ki line · Projects naksha · Help baat-cheet · lesson par padhne ki patti.
-- Jaanch: `tools/test.mjs` 61/61; 360 se 1440 tak error aur side scroll nahi.
+- **Naye page (`account.js`; fields product ke `LearnAccount/LearnProfile/LearnMyAccount/LearnAchievements` se):** `login`, `signup` (likhte hi admit card bharta hai), `forgot`, `profile` (saal = mor pankh: 52 hafte, 7 din; badges, rating, topics), `achievements`, `settings` + `-preferences` (theme, editor ka chalta namoona), `-devices`, `-privacy`, `-credits`, `legal`. "Preparing for" signup par sirf frontend hai: My Prep me goal bhar deta hai. Namoona learner "Dev Sharma" page par likha hai; sign out se bina login wala roop.
+- **Footer:** home par bada (mor pankh khulta hua, poora naam), baaki page par ek patli line. Workspace, login aur Focus me nahi.
+- **Icons:** Phosphor (MIT), teen roop: line, bhara (rangeen tile me), do-tone (`tools/build-phosphor.mjs`). **3D set 68 + 3 scene**, tone mapping Neutral, rang ab dhule nahi.
+- **Upar ki patti:** app ke andar bada search (Ctrl K), streak, profile ka menu; Roadmap aur Leaderboard side bar me (pehle do jagah the).
+- Jaanch: `tools/test.mjs` 83/83; 36 page, 360 se 1440 tak, light aur dark: error aur side scroll nahi; likhai ka contrast 4.5:1 (badi likhai 3:1) 24 page par napa, workspace aur footer ke bina.
 
 **Logo ki kanooni baat:** drawing yahin bani, kisi se li nahi. Par "kabhi issue nahi aayega" koi design apne aap nahi de sakta; launch se pehle IP India me milte-julte logo (Vienna code) ki khoj aur trademark filing owner ko karani hai.
 
@@ -56,7 +61,8 @@ Page, data aur kaam dono me ek: `app.js`, `content.js`, `planner.js`. Neela: `bl
 | Roadmaps, Achievements/leaderboard | Top bar: Roadmap, Leaderboard |
 | Companies, Mock interview | Mock Interview (company / role) |
 | Contests, Problem of the day, Revision, Blog, Code editor, Help | Apni jagah, naye roop me |
-| Aptitude, Interview experiences, Lists, Notes, Saved code, Reports, Account, Sahayak | **Abhi mock me nahi.** Haan ke baad isi kit me; Account aur Lists profile menu me |
+| Account, Profile, Achievements, Sign in/up | `settings*`, `profile`, `achievements`, `login`, `signup`, `forgot` |
+| Aptitude, Interview experiences, Lists, Notes, Saved code, Reports, Sahayak | **Abhi mock me nahi.** Haan ke baad isi kit me; Lists profile menu me |
 
 ## Sirf frontend se kya nahi hoga
 1. **Ek se zyada prep saath:** server abhi ek hi chalta plan rakhta hai (naya purane ki jagah leta hai). Switcher ke liye API badlegi, ya pehle ek hi prep rahe.
@@ -66,4 +72,4 @@ Page, data aur kaam dono me ek: `app.js`, `content.js`, `planner.js`. Neela: `bl
 ## Data aur jaanch
 `python3 docs/learn/mock-v6/tools/build-data.py` asli content se `data.js`, `problems.json`, `details/` banata hai. Contest aur leaderboard ka data namoona hai (page par likha).
 `node tools/shots.mjs <out> <width> <dark|light>`: har page ka screenshot, console error aur side scroll. 26 Dec: 360, 390, 720, 1024, 1440 par saaf.
-Company ke logo Simple Icons (CC0) se; trademark unke. "In the style of" ka note page par hai. Icons Lucide (ISC); fonts Geist, Geist Mono, Plus Jakarta Sans, IBM Plex Sans, JetBrains Mono (OFL, `fonts/`).
+Company ke logo Simple Icons (CC0) se; trademark unke. "In the style of" ka note page par hai. Icons Phosphor (MIT) final me, Lucide (ISC) pehle ke do roop me; fonts Geist, Geist Mono, Plus Jakarta Sans, IBM Plex Sans, JetBrains Mono (OFL, `fonts/`).
