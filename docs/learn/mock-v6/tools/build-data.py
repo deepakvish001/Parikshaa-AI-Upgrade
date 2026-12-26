@@ -18,12 +18,16 @@ for p in sorted(glob.glob(L + '*/*/problems/*/item.json')):
     mask = sum(MASK.get(l, 0) for l in d.get('languages', [])) or (32 if folder == 'SQL' else 0)
     rows.append([slug, d['title'], t, DIFF[d['difficulty']], d.get('rating') or 0, mask, ch, folder]); src[slug] = p; per[ch] += 1
 order = {'S%d' % i: i for i in range(14)}
-rows.sort(key=lambda r: (order.get(r[7], 20), r[4], r[0]))
+# Kram: main course ke chapter jis tarah padhaye jaate hain ("Hello" se shuru), har chapter me aasaan se mushkil; phir bhasha, SQL, baaki tracks
+chs = [c['slug'] for l in load(C + 'dsa-cp.json')['levels'] for m in l['modules'] for c in m['chapters']]; chi = {c: i for i, c in enumerate(chs)}
+tail = {f: 400 + i for i, f in enumerate(['CLASSICS', 'C', 'CPP', 'JAVA', 'PYTHON', 'JAVASCRIPT', 'MATHS', 'SQL', 'NUMPY', 'PANDAS', 'SHELL', 'CONCURRENCY'])}
+FIRST = ['namaste-board']
+rows.sort(key=lambda r: (r[0] not in FIRST, chi.get(r[6], tail.get(r[7], 390)), r[3], r[4], r[6], r[0]))
 plans = load(C + 'study-plans.json')['plans']; bys = {p['slug']: p for p in plans}
 pick = []
 for s in ('interview-75', 'first-50'):
     pick += [x for m in bys[s]['modules'] for x in m['problems']]
-pick.append('container-max-water'); seen = collections.Counter(r[6] for r in rows if r[0] in set(pick))
+pick.append('container-max-water'); LEAD = set(pick); seen = collections.Counter(r[6] for r in rows if r[0] in set(pick))
 for r in rows:  # har chapter me kuch poore sawaal: DSA me 5, baaki me 1-2
     if r[7] in order and seen[r[6]] < (5 if r[7] in ('S4', 'S5', 'S6', 'S7') else 2 if order[r[7]] < 10 else 1) and r[0] not in pick: pick.append(r[0]); seen[r[6]] += 1
 det = {}
@@ -32,9 +36,9 @@ for s in dict.fromkeys(pick):
     d = load(src[s]); base = os.path.dirname(src[s]); f = lambda v: open(f"{base}/{v['$file']}", encoding='utf8').read() if isinstance(v, dict) and '$file' in v else (v if isinstance(v, str) else '')
     if 'test_plan' not in d:
         det[s] = {'s': f(d.get('statement', '')), 'x': [], 'h': d.get('hints', [])[:3]}; continue
-    sm = next((g['tests'] for g in d['test_plan'] if g['group'] == 'samples'), [])[:2]
-    det[s] = {'s': f(d['statement']), 'i': f(d.get('input_format', '')), 'o': f(d.get('output_format', '')), 'k': f(d.get('constraints', '')), 'x': [[a.get('input', '')[:400], a.get('expected', '')[:300], a.get('explanation', '')] for a in sm],
-              'h': d.get('hints', [])[:3], 'n': sum(len(g.get('tests', [])) for g in d['test_plan'])}
+    sm = next((g['tests'] for g in d['test_plan'] if g['group'] == 'samples'), [])[:3]; tl = d.get('limits', {}).get('time_ms', {})
+    det[s] = {**({'g': [hg['title'], f(hg['statement'])]} if (hg := d.get('translations', {}).get('hi-Latn')) and s in LEAD and hg.get('statement') else {}), **({'c': {l: f(v) for l, v in d.get('starters', {}).items() if l != 'c'}} if s in LEAD else {}), 's': f(d['statement']), 'i': f(d.get('input_format', '')), 'o': f(d.get('output_format', '')), 'k': f(d.get('constraints', '')), 'x': [[a.get('input', '')[:400], a.get('expected', '')[:300], a.get('explanation', '')] for a in sm],
+              'h': d.get('hints', [])[:3], 't': [tl.get(l, 0) for l in ('cpp', 'java', 'python', 'javascript')], 'w': (d['tags'].get('topics', []) + d['tags'].get('patterns', []))[:5], 'n': sum(len(g.get('tests', [])) for g in d['test_plan'])}
 for r in rows: r.append(1 if r[0] in det and det[r[0]].get('x') else 0)
 line = lambda xs: '[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in xs) + '\n]\n'
 open(OUT + 'problems.json', 'w', encoding='utf8').write(line(rows))
