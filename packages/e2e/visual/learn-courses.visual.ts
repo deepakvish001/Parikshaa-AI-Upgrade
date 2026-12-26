@@ -5,7 +5,7 @@ import { setupOnce } from "./setup-once.js";
 import { expectWhole } from "./whole.js";
 
 /**
- * Study Plans, the Courses page, a course of chapters, a course of problems alone, a plan's own page and the roadmap,
+ * Study Plans, the Courses page, a course of chapters, a course of problems alone, a chapter, a plan's own page and the roadmap,
  * as the approved mock draws them (docs/learn/mock-v6), with the whole catalog published (learn-full-catalog.ts), at
  * 1440 and 390, dark and light.
  */
@@ -23,6 +23,7 @@ const PAGES = [
   ["courses", "/courses", "Learn a language"],
   ["course-dsa", "/course/dsa-cpp", "Array techniques"],
   ["course-language", "/course/learn-cpp", "First programs and errors"],
+  ["chapter", "/lessons/two-pointers?track=dsa-cp&course=dsa-cpp", "In this module"],
   ["plan", "/sheet/interview-75", "Arrays, hashing and grids"],
   ["roadmap", "/roadmap", "Start with a language"],
 ] as const;
@@ -39,7 +40,7 @@ for (const theme of ["dark", "light"] as const) {
           localStorage.setItem(asked!, '["interview-75"]');
         }, [`parikshaa.practice.${SITE}.session`, session, theme, `parikshaa.learn.${SITE}.view-asked`]);
         await serveFullCatalog(page);
-        await page.goto(`/practice/${SITE}${path}?learn_v2=1&learn_full=1`);
+        await page.goto(`/practice/${SITE}${path}${path.includes("?") ? "&" : "?"}learn_v2=1&learn_full=1`);
         await expect(page.getByRole("heading", { name: ready }).first()).toBeVisible();
         // The drawings below the fold load as they come near: all of them, before the picture.
         await page.evaluate(async () => {

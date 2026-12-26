@@ -112,6 +112,25 @@ function sheetView(slug: string): Json | undefined {
   return { ...sheet, body: "", faq: [], opening: "list", levels, sections, online: null };
 }
 
+/** The chapter of the mock's `ch-two-pointers`, as a site has it while its lesson is still to come. */
+const CHAPTER: Json = {
+  slug: "two-pointers",
+  title: "Two pointers: O(n) with two fingers",
+  track: "dsa-cp",
+  course: "dsa-cpp",
+  stage: "S4",
+  module: "Array techniques",
+  about: "Tell the opposite-end, same-direction and two-sequence forms of two pointers apart, and pick one.",
+  outcomes: ["Find a pair with a given sum in sorted data in `O(n)`", "Remove duplicates in place"],
+  sections: [{ title: "Opposite ends", detail: "Each step rules out one value for good.", points: ["The sum is too small", "The sum is too big"] }],
+  examples: [{ title: "Two sacks for the mandi scale", idea: "Move the end that cannot be part of any answer." }],
+  mistakes: ["Using it on data that is not sorted"],
+  problems: Array.from({ length: 22 }, (_, i) => ({ ...problem(`two-pointers-${i + 1}`, 0, ["cpp"], i < 4), difficulty: i < 10 ? "easy" : i < 20 ? "medium" : "hard" })),
+  progress: { done: 4, total: 22 },
+  prev: { slug: "subarrays-and-kadane", title: "Subarray problems", written: true },
+  next: { slug: "array-in-place-tricks", title: "In-place array tricks", written: true },
+};
+
 /** Answers this site's catalog, its courses, their tracks and its plans with the full catalog, on every page opened after. The context must block service workers: what one asks for is not the page's to answer. */
 export async function serveFullCatalog(page: Page): Promise<void> {
   const answer = (body: Json | undefined) => ({ status: body === undefined ? 404 : 200, json: body ?? { error: "not_found" } });
@@ -121,6 +140,8 @@ export async function serveFullCatalog(page: Page): Promise<void> {
   });
   await page.route(/\/api\/practice\/[^/]+\/catalog\/courses\/[^/?]+/, (route) => route.fulfill(answer(courseDetail(/courses\/([^/?]+)/.exec(route.request().url())![1]!))));
   await page.route(/\/api\/practice\/[^/]+\/catalog\/sheets\/[^/?]+/, (route) => route.fulfill(answer(sheetView(/sheets\/([^/?]+)/.exec(route.request().url())![1]!))));
+  await page.route(/\/api\/practice\/[^/]+\/lessons\/two-pointers(\?|$)/, (route) => route.fulfill(answer(undefined)));
+  await page.route(/\/api\/practice\/[^/]+\/catalog\/chapters\/two-pointers/, (route) => route.fulfill(answer(CHAPTER)));
   await page.route(/\/api\/practice\/[^/]+\/tracks\/[^/?]+/, (route) => {
     const slug = /tracks\/([^/?]+)/.exec(route.request().url())![1]!;
     return route.fulfill(answer(slug === "dsa-cp" ? track() : languageTrack(slug)));

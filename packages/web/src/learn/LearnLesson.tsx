@@ -8,11 +8,13 @@ import { ApiError } from "../api.ts";
 import type { Lesson, QuizResult, TrackItem, TrackView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { trackOf, useCatalogIndex, useCourseDef, type CourseDef } from "./catalog.ts";
-import { chaptersOf, courseTrack, followedCard, inLanguageQuiz, rememberedCourse, type CodeLang } from "./courses.ts";
+import { ChapterArt, chapterTone } from "./chapter-art.tsx";
+import { chapterSpot, chaptersOf, courseOf, courseTrack, followedCard, inLanguageQuiz, rememberedCourse, type CodeLang } from "./courses.ts";
 import { Failed, Loading, Offline, SoonTag, useChapter, useLearnConfig, useLearnData, useLearnQuery, useLesson, useOnline, usePlan, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
-import { ArrowRight, Bookmark, BookOpen, icon, Lightbulb, Lock, Sparkles, Target } from "./icons.tsx";
+import { ArrowRight, Bookmark, BookOpen, CodeXml, icon, Lightbulb, Lock, Sparkles } from "./icons.tsx";
 import { deviceStore } from "./flag.ts";
 import { courseFromAddress, LAUNCH_HOME } from "./launch.ts";
+import { PageHead } from "./page-head.tsx";
 import { LessonEndSlot, WorkToolsSlot, WorkTopSlot } from "./lane-slots.tsx";
 import { LESSON_SCREEN, screenById, type Tri } from "./screens.ts";
 import { D, fill } from "./text.ts";
@@ -30,13 +32,14 @@ import type { CodeRunProps } from "./CodeRun.tsx";
 import "./learn-lesson.css";
 
 /**
- * The lesson reader (tracker rows 140 + 142v, K2-4 + STAGING-FINISH 2E), laid out as the mock's lesson
- * (docs/learn/mock-v3/app/src/screens/lesson.tsx; shots `lesson-{1440,390,320}-dark`), at the old site's address
- * `lessons/<lesson>`, on what the practice site's API already does:
+ * The lesson reader (tracker rows 140 + 142v, K2-4 + STAGING-FINISH 2E), laid out as the approved mock's lesson
+ * (docs/learn/mock-v6, `lesson-two-pointers`): its name on its chapter's colour with the chapter's drawing, the text
+ * plain on the page, the rail beside it. At the old site's address `lessons/<lesson>`, on what the practice site's API
+ * already does:
  *
  * - `GET /lessons/<lesson>`: the lesson's Markdown in the reading language (`?textLang`, data.tsx), drawn by the
  *   brand's renderer (elements, never HTML; its `##` sections as h2, callouts, `[!STEPS]` cards, tables, code tabs),
- *   on a sheet of paper with the red margin rule, under a reading-progress bar; the first paragraph is the lead;
+ *   under a reading-progress bar that stays at the top of the window; the first paragraph is the lead;
  * - the reading-language switch in the eyebrow (TextLang.tsx), and the content's `lang` on the content only;
  * - `POST /lessons/<lesson>/done`: marks it done, with the coins it pays;
  * - its quiz as the mock's "Quick check": one question at a time (`1 / 3`), radio cards, each checked on its own
@@ -189,6 +192,8 @@ export const ideaProblems = (items: readonly TrackItem[], slug: string): readonl
 
 /** The longest lead the rail's "Interview angle" shows; a longer one is cut at a word. */
 const LEAD_MAX = 280;
+/** The problems the rail lists; the course's page has the rest. */
+const RAIL_PROBLEMS = 5;
 
 /**
  * The rail's "Interview angle": the first paragraph of the lesson's first `> [!INTERVIEW]` callout (STAGING-FINISH
@@ -278,7 +283,7 @@ function Frame({ children }: { readonly children: ReactNode }) {
   const { t } = useLearn();
   return (
     <div className="ln-stack">
-      <h1 className="ln-page-h1">{t(LESSON_SCREEN.title)}</h1>
+      <PageHead title={t(LESSON_SCREEN.title)} tone="violet" />
       {children}
     </div>
   );
@@ -531,6 +536,9 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
   const treeHeld = track.data === undefined || treeCourse === course ? held : courseTrack(track.data, treeCourse!);
   const place = held === undefined ? null : placeOf(held, lesson.slug);
   const problems = place === null ? [] : ideaProblems(place.items, lesson.slug);
+  // The colour of its card on the course's page.
+  const spot = useMemo(() => (track.data === undefined ? null : chapterSpot(courseOf(track.data, treeCourse), lesson.slug)), [track.data, treeCourse, lesson.slug]);
+  const tone = spot === null ? "violet" : chapterTone(spot.moduleAt, spot.at);
   const practise = problems.find((p) => p.status !== "done" && !p.locked) ?? problems[0];
   const sections = useSections(paper);
   // The content's language, on the content only: the menus and buttons around it are Learn's own words.
@@ -580,7 +588,7 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
     </span>
   );
   const toc = (narrow: boolean) =>
-    lesson.locked || sections.length === 0 ? null : <Toc entries={sections} la={lang} onGo={goTo} narrow={narrow} plain meta={meta} className={narrow ? "ll-toc-bar" : "ln-card ll-card ll-toc-wide"} />;
+    lesson.locked || sections.length === 0 ? null : <Toc entries={sections} la={lang} onGo={goTo} narrow={narrow} plain meta={meta} className={narrow ? "ll-toc-bar" : "ll-toc-wide"} />;
   const report = config.supportEmail === null || lesson.locked ? null : reportHref(config.supportEmail, lesson, window.location.href, t);
   const page = (
     <div className="ll">
@@ -588,37 +596,40 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
         {tree === null ? null : (
           <div className="ll-tree-pane">{tree()}</div>
         )}
+        <header className={`ll-hero ln-tone ln-t-${tone}`}>
+          <div className="ll-head">
+            {/* On a phone the row grows to two once the course is known: room kept for it, so the text does not move. */}
+            <div className={`ll-top${looking || track.isLoading ? " ll-top-wait" : ""}`}>
+              {back === null ? null : (
+                <ScreenLink to={back.to} className="ll-back">
+                  <ArrowLeft aria-hidden="true" />
+                  {back.label}
+                </ScreenLink>
+              )}
+              {place === null ? null : <span>{fill(t(LL.where), { m: place.module + 1, i: place.index + 1, n: place.of })}</span>}
+            </div>
+            <h1 className="ll-title" id="ll-title" data-content lang={lang}>
+              {lesson.title}
+            </h1>
+            <div className="ll-acts">
+              <span className="ll-eye">{fill(t(LL.minutes), { n: lesson.estMinutes })}</span>
+              {tree === null ? null : (
+                <button type="button" className="ln-btn ln-btn-sm ll-tree-btn" aria-haspopup="dialog" onClick={() => setContents(true)}>
+                  <ListTree aria-hidden="true" />
+                  {t(LL.contents)}
+                </button>
+              )}
+              {lesson.locked ? null : <TextLangSwitch className="ll-tl" languages={lesson.textLanguages} served={lesson.textLanguage} />}
+              {lesson.locked ? null : <SaveButton lesson={lesson} />}
+            </div>
+          </div>
+          <ChapterArt names={[lesson.slug]} tone={tone} className="ll-art" />
+        </header>
         <div className="ll-main">
           {online ? null : <Offline />}
           <WorkTopSlot kind="lesson" slug={lesson.slug} />
-          {/* On a phone the row grows to two once the course is known: room kept for it, so the text does not move. */}
-          <div className={`ll-top${looking || track.isLoading ? " ll-top-wait" : ""}`}>
-            {back === null ? null : (
-              <ScreenLink to={back.to} className="ln-btn ln-btn-ghost ln-btn-sm">
-                <ArrowLeft aria-hidden="true" />
-                {back.label}
-              </ScreenLink>
-            )}
-            {place === null ? null : <span className="ln-faint">{fill(t(LL.where), { m: place.module + 1, i: place.index + 1, n: place.of })}</span>}
-            <span className="ln-grow" />
-            {tree === null ? null : (
-              <button type="button" className="ln-btn ln-btn-sm ll-tree-btn" aria-haspopup="dialog" onClick={() => setContents(true)}>
-                <ListTree aria-hidden="true" />
-                {t(LL.contents)}
-              </button>
-            )}
-            {lesson.locked ? null : <SaveButton lesson={lesson} />}
-          </div>
           {toc(true)}
-          <ReadProgress of={paper} onStep={setRead} />
           <article className="ll-paper" aria-labelledby="ll-title" ref={paper}>
-            <header className="ll-head">
-              <p className="ln-eyebrow ll-eye">{fill(t(LL.minutes), { n: lesson.estMinutes })}</p>
-              {lesson.locked ? null : <TextLangSwitch className="ll-tl" languages={lesson.textLanguages} served={lesson.textLanguage} />}
-              <h1 className="ll-title" id="ll-title" data-content lang={lang}>
-                {lesson.title}
-              </h1>
-            </header>
             {lesson.locked ? null : <VideoEmbed url={lesson.videoUrl} title={lesson.title} hosts={config.video.hosts} className="ll-video" />}
             {lesson.locked ? (
               <section className="ln-card ll-locked" aria-labelledby="ll-locked">
@@ -701,7 +712,7 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
         <div className="ll-rail">
           {toc(false)}
           {lead === null ? null : (
-            <section className="ln-card ll-card" aria-labelledby="ll-angle">
+            <section className="ll-card" aria-labelledby="ll-angle">
               <h2 className="ll-card-h" id="ll-angle">
                 <Lightbulb aria-hidden="true" />
                 {t(LL.interview)}
@@ -716,16 +727,30 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
             </section>
           )}
           {practise === undefined || track.data === undefined ? null : (
-            <div className="ln-card ll-card ll-idea">
-              <Target aria-hidden="true" />
-              <span className="ln-grow">{problems.length === 1 ? t(LL.ideaOne) : fill(t(LL.idea), { n: problems.length })}</span>
+            <section className="ll-idea" aria-labelledby="ll-idea">
+              <h2 className="ll-rail-h" id="ll-idea">
+                {problems.length === 1 ? t(LL.ideaOne) : fill(t(LL.idea), { n: problems.length })}
+              </h2>
+              <ul>
+                {problems.slice(0, RAIL_PROBLEMS).map((p, i) => (
+                  <li key={p.slug}>
+                    <ScreenLink to={stepPath(p, track.data!.slug, inCourse)}>
+                      <span className={`ll-tile ln-tone ln-t-${chapterTone(0, i + 3)}`} aria-hidden="true">
+                        {p.status === "done" ? <Check /> : <CodeXml />}
+                      </span>
+                      <span data-content>{p.title}</span>
+                    </ScreenLink>
+                  </li>
+                ))}
+              </ul>
               <ScreenLink to={stepPath(practise, track.data.slug, inCourse)} className="ln-btn ln-btn-sm">
                 {t(LL.practise)}
                 <span className="ln-sr" data-content>
                   {`: ${practise.title}`}
                 </span>
+                <ArrowRight aria-hidden="true" />
               </ScreenLink>
-            </div>
+            </section>
           )}
         </div>
       </div>
@@ -742,7 +767,12 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
       ) : null}
     </div>
   );
-  return <RichSourcesProvider value={sources}>{page}</RichSourcesProvider>;
+  return (
+    <RichSourcesProvider value={sources}>
+      <ReadProgress of={paper} onStep={setRead} />
+      {page}
+    </RichSourcesProvider>
+  );
 }
 
 function DoneButton({ lesson, offline }: { readonly lesson: Lesson; readonly offline: boolean }) {
@@ -871,7 +901,7 @@ function QuickCheck({ lesson, lang, offline }: { readonly lesson: Lesson; readon
   return (
     <section className="ll-try" aria-labelledby={`${id}-h`}>
       <div className="ll-try-h">
-        <h2 className="ln-eyebrow" id={`${id}-h`}>
+        <h2 className="ll-h" id={`${id}-h`}>
           {t(LL.quiz)}
         </h2>
         {finished ? null : (
@@ -1016,7 +1046,7 @@ function LessonNote({ slug, offline }: { readonly slug: string; readonly offline
   return (
     <section className="ln-card ll-note" id="ll-note" aria-labelledby={`${id}-h`}>
       <div className="ll-note-h">
-        <h2 className="ln-h3 ln-grow" id={`${id}-h`}>
+        <h2 className="ll-h ln-grow" id={`${id}-h`}>
           {t(LL.note)}
         </h2>
         {editing || note.isPending || note.isError ? null : (

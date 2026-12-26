@@ -376,6 +376,16 @@ export function courseOf(view: TrackView | null, course: CourseDef | null = null
   };
 }
 
+/** A chapter's place among the modules a course lists: its module, and the two numbers its colour comes from (chapter-art.tsx). Null for one the course does not have. */
+export function chapterSpot(view: CourseView, slug: string): { readonly module: CourseModule; readonly moduleAt: number; readonly at: number } | null {
+  const modules = [...view.stages.flatMap((s) => s.modules), ...view.other];
+  for (const [moduleAt, module] of modules.entries()) {
+    const at = module.chapters.filter((c) => c.lesson !== null || c.toCome !== null).findIndex((c) => (c.lesson ?? c.toCome)!.slug === slug);
+    if (at >= 0) return { module, moduleAt, at };
+  }
+  return null;
+}
+
 /** The track as a course holds it (its modules, in its order, with its items), for a lesson's contents and neighbours. */
 export function courseTrack(view: TrackView, course: CourseDef): TrackView {
   const modules = courseModules(view, course).map((m) => ({ title: m.title, items: m.items, done: count(m.items).done }));

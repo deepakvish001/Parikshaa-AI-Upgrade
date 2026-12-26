@@ -2,19 +2,20 @@ import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "re
 import { Markdown } from "@parikshaa/brand/markdown";
 import { Empty, Meter, Ring } from "@parikshaa/brand/kit";
 import type { CatalogFaq, CourseCard, CourseDetail } from "@parikshaa/core/browser";
-import type { TrackItem, TrackView } from "../practice/client.ts";
+import type { TrackView } from "../practice/client.ts";
 import { CardGrid, CatalogSection } from "./catalog-cards.tsx";
 import { lineOf, lookOf, partsOf } from "./catalog-look.ts";
 import { useCatalogIndex, useCourseRead } from "./catalog.ts";
 import { ChapterArt, chapterTone } from "./chapter-art.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Before, C, ChevronRight, CountsLine, followedCard, isDone, LEVEL_WORD, NextCard, Numbers, SignedOutLine, Standing, type Read } from "./course-parts.tsx";
-import { chapterPath, courseOf, isCodeProblem, isQuiz, itemPath, lastStage, rememberCourse, rememberedCourse, type Chapter, type CourseDef, type CourseModule, type CourseStage, type CourseView } from "./courses.ts";
+import { Before, C, ChevronRight, CountsLine, followedCard, isDone, NextCard, Numbers, SignedOutLine, Standing, type Read } from "./course-parts.tsx";
+import { chapterPath, courseOf, isCodeProblem, itemPath, lastStage, rememberCourse, rememberedCourse, type Chapter, type CourseDef, type CourseModule, type CourseStage, type CourseView } from "./courses.ts";
 import { isNotFound, Offline, useCounts, useLearnData, useOnline, useSettings, useSite, useTrack, waitingForNetwork } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { ArrowRight } from "./icons.tsx";
 import { optional } from "./optional.ts";
 import { PageHead } from "./page-head.tsx";
+import { ProblemTable } from "./problem-rows.tsx";
 import { COURSE_SCREEN, screenById, type Tone, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
@@ -72,10 +73,6 @@ export const CS = {
   chaptersLine: ["Read the chapter, then solve its problems from easy to hard."],
   problemsOf: ["Problems"],
   practiceFirst: ["Practice"],
-  colState: ["Status"],
-  colProblem: ["Problem"],
-  colTime: ["Time"],
-  colLevel: ["Difficulty"],
   nextModule: ["Next module"],
 } as const satisfies Record<string, Tri>;
 
@@ -124,45 +121,6 @@ function ChapterCard({ chapter, names, at, tone, course, track }: { readonly cha
   );
 }
 
-/** Problems as the mock's table: standing, name, time and level. A row opens the problem in the course. */
-function ProblemTable({ items, name, course, track }: { readonly items: readonly TrackItem[]; readonly name: string; readonly course: string; readonly track: string }) {
-  const { t } = useLearn();
-  return (
-    <table className="lcp-table" aria-label={name}>
-      <thead>
-        <tr>
-          <th scope="col">
-            <span className="ln-sr">{t(CS.colState)}</span>
-          </th>
-          <th scope="col">{t(CS.colProblem)}</th>
-          <th scope="col" className="lcp-wide">
-            {t(CS.colTime)}
-          </th>
-          <th scope="col">{t(CS.colLevel)}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {items.map((item, i) => (
-          <tr key={item.slug}>
-            <td>
-              <Standing item={item} />
-            </td>
-            <td>
-              <ScreenLink to={itemPath(item, course, track)} className="lcp-link">
-                <span aria-hidden="true">{i + 1}. </span>
-                {item.title}
-              </ScreenLink>
-              {isQuiz(item) ? <span className="lcp-quiz">{t(C.quizOne)}</span> : null}
-            </td>
-            <td className="lcp-wide">{fill(t(C.minutes), { n: item.estMinutes })}</td>
-            <td>{item.difficulty === null ? null : <span className={`lc-lvl lc-lv-${item.difficulty}`}>{t(LEVEL_WORD[item.difficulty])}</span>}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
 /** A chapter's problems under its name, behind a toggle. */
 function ChapterProblems({ chapter, open: startOpen, course, track }: { readonly chapter: Chapter; readonly open: boolean; readonly course: string; readonly track: string }) {
   const { t } = useLearn();
@@ -178,7 +136,7 @@ function ChapterProblems({ chapter, open: startOpen, course, track }: { readonly
         <span className="lcp-count">{problems.length === 0 ? t(C.quizMany) : fill(t(C.chapterProblems), { done: problems.filter(isDone).length, n: problems.length })}</span>
       </button>
       <div id={id} hidden={!open}>
-        {open ? <ProblemTable items={chapter.problems} name={`${t(CS.problemsOf)}: ${name}`} course={course} track={track} /> : null}
+        {open ? <ProblemTable items={chapter.problems} name={`${t(CS.problemsOf)}: ${name}`} to={(item) => itemPath(item, course, track)} /> : null}
       </div>
     </li>
   );
@@ -332,7 +290,7 @@ function ModuleView({ modules, at, laid, course, lang, onPick }: { readonly modu
         </ul>
       )}
       {withProblems.length === 0 ? null : chapters.length === 0 && withProblems.length === 1 ? (
-        <ProblemTable items={problems} name={`${t(CS.problemsOf)}: ${module.title}`} course={course.id} track={course.track} />
+        <ProblemTable items={problems} name={`${t(CS.problemsOf)}: ${module.title}`} to={(item) => itemPath(item, course.id, course.track)} />
       ) : (
         <>
           <h3 className="lcp-sub">{t(CS.problemsOf)}</h3>

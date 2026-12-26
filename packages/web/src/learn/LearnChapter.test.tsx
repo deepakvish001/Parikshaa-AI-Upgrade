@@ -1,15 +1,16 @@
 import { focusManager } from "@tanstack/react-query";
 import { act, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChapterView, CourseDetail } from "@parikshaa/core/browser";
 import type { TrackItem, TrackView } from "../practice/client.ts";
 import { courseCard, courseDetail, launchHub, serveLaunchCatalog } from "./fixtures-courses.ts";
+import { CC } from "./catalog-cards.tsx";
 import { C } from "./course-parts.tsx";
 import { fakeApi, renderLearn, SITE, type FakeApi } from "./fake-api.tsx";
 import { CH } from "./LearnChapter.tsx";
 import { LL } from "./LearnLesson.tsx";
+import { PR } from "./problem-rows.tsx";
 
 /**
  * The chapters whose lesson is not written yet: on the course's page (their stage open, "Lesson coming soon", their
@@ -79,19 +80,18 @@ describe("a stage whose lessons are not written yet, on the course's page", () =
   it("is open like any other: its modules and chapters in order, each lesson coming soon, their problems behind their toggle", async () => {
     at("/course/dsa-cpp");
     const { container } = renderLearn(SITE, { launch: true });
-    const s6 = await screen.findByRole("button", { name: /^S6 / });
-    expect(s6).toHaveAttribute("aria-expanded", "true");
-    expect(s6).toHaveTextContent("1 / 2");
-    expect(screen.getByText(en(C.outlinedPractice))).toBeInTheDocument();
-    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Binary trees", "Graph basics"]);
-    expect(screen.getAllByText(en(C.lessonSoon))).toHaveLength(3);
-    expect(screen.getByRole("link", { name: "Inside a binary heap" })).toHaveAttribute("href", `/practice/${SITE}/lessons/heap-internals?track=dsa-cp&course=dsa-cpp`);
-    expect(screen.getByRole("button", { name: /^Problems 1\/2, Binary trees: basics$/ })).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("link", { name: "Count the leaf rooms" })).toHaveAttribute("href", `/practice/${SITE}/problems/leaves?course=dsa-cpp`);
-    // A chapter with neither shows its tag alone; a stage with nothing at all is still coming soon.
-    expect(screen.getAllByRole("button", { name: /^Problems/ })).toHaveLength(1);
-    expect(screen.getAllByText(en(C.soon))).toHaveLength(4);
-    expect(screen.getByText("5 stages · 0 lessons and 2 problems so far; more come stage by stage.")).toBeInTheDocument();
+    const nav = await screen.findByRole("navigation", { name: en(C.stages) });
+    expect(within(nav).getAllByRole("button").map((b) => b.textContent)).toEqual(["Binary trees 2 chapters · 1 of 2 done", "Graph basics 1 chapter"]);
+    // A stage with nothing at all is still coming soon.
+    expect(within(nav).getAllByText(en(C.soon))).toHaveLength(4);
+    expect(screen.getByRole("list", { name: en(C.countsLabel) })).toHaveTextContent("2 modules2 problems1 done");
+    const view = screen.getByRole("region", { name: "Binary trees" });
+    expect(within(view).getByText(en(C.outlinedPractice))).toBeInTheDocument();
+    expect(within(view).getAllByText(en(C.lessonSoon))).toHaveLength(2);
+    expect(within(view).getByRole("link", { name: /^Inside a binary heap/ })).toHaveAttribute("href", `/practice/${SITE}/lessons/heap-internals?track=dsa-cp&course=dsa-cpp`);
+    // The one chapter with problems has them open.
+    expect(within(view).getAllByRole("button", { name: /problems$/ }).map((b) => [b.textContent, b.getAttribute("aria-expanded")])).toEqual([["Binary trees 1 of 2 problems", "true"]]);
+    expect(within(view).getByRole("link", { name: "Count the leaf rooms" })).toHaveAttribute("href", `/practice/${SITE}/problems/leaves?course=dsa-cpp`);
     expect(await violations(container)).toEqual([]);
   });
 
@@ -102,7 +102,7 @@ describe("a stage whose lessons are not written yet, on the course's page", () =
     at("/course/dsa-cpp");
     const page = renderLearn(SITE, { launch: true });
     expect(await screen.findByText(en(C.outlinedBody))).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^S6 / })).toHaveTextContent("3 chapters");
+    expect(within(screen.getByRole("navigation", { name: en(C.stages) })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Binary trees 2 chapters", "Graph basics 1 chapter"]);
     expect(screen.getByText(en(C.outlined))).toBeInTheDocument();
     page.unmount();
 
@@ -114,7 +114,7 @@ describe("a stage whose lessons are not written yet, on the course's page", () =
     renderLearn();
     const card = await screen.findByRole("link", { name: /^DSA in C\+\+/ });
     expect(card).toHaveAttribute("href", `/practice/${SITE}/course/dsa-cpp`);
-    expect(card).toHaveTextContent(`${en(C.outlinedCard)} ${en(C.seeChapters)}`);
+    expect(card).toHaveTextContent(en(CC.outlined));
     expect(screen.queryByRole("link", { name: /^CP in C\+\+/ })).not.toBeInTheDocument();
   });
 });
@@ -132,10 +132,15 @@ describe("a chapter's page while its lesson is not written", () => {
     expect(screen.getByText(en(CH.soon))).toBeInTheDocument();
     expect(screen.getByText(en(CH.soonPractice))).toBeInTheDocument();
     const practise = screen.getByRole("region", { name: "Practise now: 2 problems" });
-    expect(practise).toHaveTextContent("1 of 2 done");
-    expect(within(practise).getByRole("link", { name: /^Solve the next one ?: Count the leaf rooms$/ })).toHaveAttribute("href", `/practice/${SITE}/problems/leaves?course=dsa-cpp`);
-    await userEvent.click(within(practise).getByRole("button", { name: en(CH.see) }));
-    expect(within(practise).getByRole("link", { name: "Mirror a family chart" })).toBeInTheDocument();
+    expect(screen.getByText("1 of 2 problems solved")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Solve the next one ?: Count the leaf rooms$/ })).toHaveAttribute("href", `/practice/${SITE}/problems/leaves?course=dsa-cpp`);
+    // Each as a square, coloured by its level and filled once solved, and as a row.
+    const squares = within(within(practise).getByRole("list", { name: en(PR.squares) })).getAllByRole("link");
+    expect(squares.map((a) => a.getAttribute("aria-label"))).toEqual(["1. Mirror a family chart, Easy, solved", "2. Count the leaf rooms, Easy"]);
+    expect(within(within(practise).getByRole("table")).getByRole("link", { name: "Mirror a family chart" })).toBeInTheDocument();
+    // The module's other chapters, this one marked.
+    const beside = await screen.findByRole("navigation", { name: en(CH.inModule) });
+    expect(within(beside).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("aria-current")])).toEqual([["1Binary trees", "page"], ["2Inside a binary heap", null]]);
     for (const h of [CH.learn, CH.outline, CH.examples, CH.mistakes]) expect(screen.getByRole("heading", { level: 2, name: en(h) })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 3, name: "What a tree is" }).closest("li")).toHaveTextContent("A tree with n nodes has n-1 edges.Root, leaf, parent");
     const around = screen.getByRole("navigation", { name: en(CH.around) });
@@ -160,9 +165,9 @@ describe("a chapter's page while its lesson is not written", () => {
     first.unmount();
     api.routes["GET /practice/demo/catalog/chapters/tree-basics-traversals"] = () => ({ body: { ...CHAPTER, problems: [CHAPTER.problems[0]!], progress: { done: 1, total: 1 } } });
     renderLearn(SITE, { launch: true });
-    const practise = await screen.findByRole("region", { name: en(CH.practiseOne) });
-    expect(practise).toHaveTextContent(en(CH.all));
-    expect(within(practise).queryByRole("link")).not.toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: en(CH.practiseOne) })).toBeInTheDocument();
+    expect(screen.getByText(en(CH.all))).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Solve the/ })).not.toBeInTheDocument();
   });
 
   it("stays as it is, its problems open, while a return to the tab asks for the lesson again, and when that fails; the lesson takes its place once published", async () => {
@@ -192,7 +197,6 @@ describe("a chapter's page while its lesson is not written", () => {
     at("/lessons/tree-basics-traversals?track=dsa-cp&course=dsa-cpp");
     renderLearn(SITE, { launch: true });
     const h1 = await screen.findByRole("heading", { level: 1, name: "Binary trees: basics" });
-    await userEvent.click(screen.getByRole("button", { name: en(CH.see) }));
     const same = () => {
       expect(h1).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "Mirror a family chart" })).toBeInTheDocument();
