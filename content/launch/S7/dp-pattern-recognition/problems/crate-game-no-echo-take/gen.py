@@ -24,8 +24,7 @@ if len(A) > 4:
                 after = wins[r - x]
                 if len(w) < 2 and (not after or after == [x]):
                     w.append(x)
-                after = one[r - x]
-                if not o and (not after or after == [x]):
+                if mode == "onekept" and not o and (not one[r - x] or one[r - x] == [x]):
                     o.append(x)
             wins.append(w)
             one.append(o)

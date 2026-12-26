@@ -31,11 +31,10 @@ def first_fit(w):
 def fullest_first(w):
     left, trips = list(range(len(w))), 0
     while left:
-        best, pick = 0, 0
-        for mask in range(1, 1 << len(left)):
-            s = sum(w[p] for j, p in enumerate(left) if mask >> j & 1)
-            if best < s <= W:
-                best, pick = s, mask
+        sums = [0]  # sums[mask]: the weight of the parcels in mask
+        for p in left:
+            sums += [s + w[p] for s in sums]
+        pick = sums.index(max(s for s in sums if s <= W))
         left = [p for j, p in enumerate(left) if not pick >> j & 1]
         trips += 1
     return trips
