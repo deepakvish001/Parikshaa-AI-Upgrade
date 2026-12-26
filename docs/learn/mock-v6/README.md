@@ -6,13 +6,15 @@ Status: **chalta namoona taiyaar, owner ki haan ka intezaar.** Sirf mock; produc
 Chalana: `cd docs/learn/mock-v6 && npx serve -l 8123` (problems.json fetch hota hai, isliye `file://` se nahi). Screens: [screens/](screens/).
 
 ## Final mix (owner, 26 Dec 2026, teesri maang)
-Owner: "neele ka rang, hare ka design, dono ka mix, dark me kaala background, aur unique logo." **Ab yahi canonical hai: `final.html`** (`style.css` → `blue.css` → `mix.css`; `sig.js`). Hara aur neela sirf itihaas ke liye.
+Owner: "neele ka rang, hare ka design, dono ka mix, dark me kaala background, aur unique logo." **Ab yahi canonical hai: `final.html`** (`style.css` → `work.css` → `blue.css` → `mix.css` → `final.css`; `home.js`, `sig.js`). Hara aur neela sirf itihaas ke liye.
 
 - **Dhaancha:** side bar, patli top bar, gol button, chat aur hafte ka board (hara). **Rang aur font:** royal blue, sunehra ishara, Plus Jakarta Sans (neela). **Dark (default):** page `#000`, card `#0c0e13`. Light bhi.
-- **Logo:** ek line jo baayein "प" ka hook aur daayein "P" ka pet banati hai; danda neeche sahi ka nishaan; shuru me sunehra bindu. Rang: hook/pet neela gradient, danda ink (dark me safed), bindu `#FFC83D`. SVG `app.js` ka `M3`, favicon `logo-mix.svg`, kahani `#brand` par. Purana logo A "Pass" tab tak product me rahega jab tak owner haan na kahe.
+- **Logo (chauthi koshish, 26 Dec):** neele tile me safed **P**, uske pet me code ka `>`, neeche sunehra cursor. SVG `app.js` ka `LG`/`M4`, favicon `logo-mix.svg`; kaale, safed, neele aur sunehre par kaise dikhta hai `#brand` par. Pehle ke (P + tick, panchhi, प + P) owner ne mana kiye.
+- **Rang ka niyam (`final.css`, owner ke chauthe sample "Tuloza" ka idea, rang hamare):** har section, topic aur course ka ek tone `--t`; usse flat khaana `--tb`, andar ka khaana `--tb2`, text `--tx`, chuna hua `--ts`. Gradient nahi, dhaar nahi, kona 24-28 px. Text har tone par 4.5:1 se upar. Side bar me har cheez ka rangeen tile aur ginti.
+- **Home (`home.js`):** hero me 3D scene (placement / ICPC ka switch), phir chalte hue khaane (goal likho, aaj ka sawaal, live contest, dry run …), "How long do you have?", teen kit, "Good places to start" (kaun ho), 14 stage.
+- **Problem + compiler + Sahayak:** dhaancha aaj ke product jaisa hi, ab rang, font aur gol kone final roop ke.
 - **Har page ki khaas cheez** (`sig.js`): My Prep likhte hi samajhta hai · board par metro line, har din ek station · Focus me ghadi ka ghera · Problems par 14 stage ki patti · Study Plans par "Which way should I go?" · chapter aur sheet me har sawaal ek dabba · mocks me minute ki patti · Contests me teen hafte ki line · Articles me chalta hua lekh · POTD calendar ka panna · Roadmap pahaad · Leaderboard manch · Revision bhoolne ki line · Projects naksha · Help baat-cheet · lesson par padhne ki patti.
-- Problem + compiler + Sahayak aur Code editor: aaj ke product jaise (niyam 2 neeche).
-- Jaanch: `tools/test.mjs` 56/56; 360 se 1440 tak error aur side scroll nahi.
+- Jaanch: `tools/test.mjs` 61/61; 360 se 1440 tak error aur side scroll nahi.
 
 **Logo ki kanooni baat:** drawing yahin bani, kisi se li nahi. Par "kabhi issue nahi aayega" koi design apne aap nahi de sakta; launch se pehle IP India me milte-julte logo (Vienna code) ki khoj aur trademark filing owner ko karani hai.
 
