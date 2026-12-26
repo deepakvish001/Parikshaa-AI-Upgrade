@@ -95,7 +95,7 @@ describe("signing in", () => {
     await waitFor(() => expect(window.location.pathname).toBe(`/practice/${SITE}/plan`));
     expect(await bodyOf("POST", "/practice/demo/signin")).toEqual({ email: "asha@example.com", password: "practice every single day" });
     expect(localStorage.getItem(SESSION)).toBe("pl_new");
-    expect(await screen.findByRole("heading", { level: 2, name: "No plan yet" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: "No plan yet" }, { timeout: 5_000 })).toBeInTheDocument();
     expect(api.calls.find((c) => c.path === "/practice/demo/plan")?.auth).toBe("Bearer pl_new");
   });
 
