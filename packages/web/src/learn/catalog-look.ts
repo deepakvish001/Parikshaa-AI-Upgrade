@@ -79,6 +79,7 @@ const BY_GROUP: Readonly<Record<string, Look>> = {
   maths: look("math", "violet"),
   data: look("every", "teal"),
   systems: look("gear", "slate"),
+  sheet: look("patterns", "green"),
   "plan-interview": look("bag", "orange"),
   "plan-intro": look("first", "green"),
   "plan-30-days": look("cal30", "red"),
