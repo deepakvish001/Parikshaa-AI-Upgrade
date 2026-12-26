@@ -54,17 +54,36 @@ def subset_sums(w):
     return s
 
 
+def has_sum(w, target):
+    """True if some boxes add up to exactly target: bit t of sums is set when a total of t can be made."""
+    sums = 1
+    for x in w:
+        sums |= sums << x
+    return bool(sums >> target & 1)
+
+
 def can_split(w, target):
-    """True if the boxes can be packed into groups of exactly target (total % target == 0)."""
-    fill = [None] * (1 << len(w))
-    fill[0] = 0
-    for m in range(len(fill)):
-        if fill[m] is None:
-            continue
-        for i, x in enumerate(w):
-            if not m >> i & 1 and fill[m] + x <= target:
-                fill[m | 1 << i] = (fill[m] + x) % target
-    return fill[-1] is not None
+    """True if the boxes can be packed into groups of exactly target (total % target == 0): the heaviest box goes into
+    each group with a different room, and a set of rooms that failed once is not tried again."""
+    boxes = sorted(w, reverse=True)
+    failed = set()
+
+    def pack(i, rooms):
+        if i == len(boxes):
+            return True
+        if (i, rooms) in failed:
+            return False
+        for r in set(rooms):
+            if r >= boxes[i]:
+                left = list(rooms)
+                left.remove(r)
+                left.append(r - boxes[i])
+                if pack(i + 1, tuple(sorted(left))):
+                    return True
+        failed.add((i, rooms))
+        return False
+
+    return pack(0, (target,) * k)
 
 
 def lightest_first_fails(w):
@@ -92,7 +111,7 @@ if mode == "onesub":
         if r:
             w[rng.randrange(n)] += k - r
         target = sum(w) // k
-        if max(w) <= min(target, MAXW) and target in subset_sums(w) and not can_split(w, target):
+        if max(w) <= min(target, MAXW) and has_sum(w, target) and not can_split(w, target):
             break
 elif mode in ("greedy", "peel"):
     while True:

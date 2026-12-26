@@ -206,7 +206,7 @@ describe("Learn v2's shell", () => {
     }
     for (const group of LEARN_GROUPS) expect(within(nav).getByRole("list", { name: en(group.name) })).toBeInTheDocument();
     const top = screen.getByRole("banner");
-    expect(within(top).getByRole("button", { name: en(T.search) })).toBeInTheDocument();
+    expect(within(top).getByRole("button", { name: en(T.searchFor) })).toBeInTheDocument();
     expect(within(top).getByRole("button", { name: "Sahayak" })).toBeInTheDocument();
     // The width decides here, so there is no button to widen it.
     expect(within(nav).queryByRole("button", { name: en(T.expand) })).not.toBeInTheDocument();
@@ -337,7 +337,7 @@ describe("Learn v2's shell", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "2 cards before you forget." })).toBeInTheDocument();
 
     // The top bar's button opens it too; Escape closes it and gives the focus back.
-    const opener = within(screen.getAllByRole("banner")[0]!).getByRole("button", { name: en(T.search) });
+    const opener = within(screen.getAllByRole("banner")[0]!).getByRole("button", { name: en(T.searchFor) });
     await userEvent.click(opener);
     expect(await screen.findByRole("dialog", { name: en(T.searchDialog) })).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");

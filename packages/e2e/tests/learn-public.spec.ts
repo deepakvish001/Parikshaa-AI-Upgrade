@@ -295,10 +295,11 @@ async function standIns(browser: Browser, at: string): Promise<void> {
     return out;
   });
   const bench = await context.newPage();
+  // At 200 px: a machine that draws each letter on whole pixels rounds its width, at 20 px by enough to move the ratio two points.
   await bench.setContent(
     `<style>@font-face{font-family:Ours;font-weight:200 800;src:${inPage("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2")}}
     @font-face{font-family:Phone;font-weight:400;src:${inPage(ROBOTO[400])}}@font-face{font-family:Phone;font-weight:700;src:${inPage(ROBOTO[700])}}
-    @font-face{font-family:Desk;font-weight:400;src:local("Arial"),local("Liberation Sans")}@font-face{font-family:Desk;font-weight:700;src:local("Arial Bold"),local("Liberation Sans Bold")}span{font-size:20px;white-space:nowrap}</style>`,
+    @font-face{font-family:Desk;font-weight:400;src:local("Arial"),local("Liberation Sans")}@font-face{font-family:Desk;font-weight:700;src:local("Arial Bold"),local("Liberation Sans Bold")}span{font-size:200px;white-space:nowrap}</style>`,
   );
   for (const [weight, desk, phone] of [["400", said("Arial"), said("Roboto")], ["700", said("Arial Bold"), said("Roboto Bold")]] as const) {
     const wide = await bench.evaluate(
@@ -306,7 +307,7 @@ async function standIns(browser: Browser, at: string): Promise<void> {
         const out: Record<string, number> = {};
         for (const family of ["Ours", "Phone", "Desk"]) {
           // Refused when the machine has none: then nothing was measured, and this says so.
-          if ((await document.fonts.load(`${w} 20px ${family}`)).length === 0) throw new Error(`no ${family}`);
+          if ((await document.fonts.load(`${w} 200px ${family}`)).length === 0) throw new Error(`no ${family}`);
           const span = document.createElement("span");
           Object.assign(span.style, { fontFamily: family, fontWeight: w });
           span.textContent = text;

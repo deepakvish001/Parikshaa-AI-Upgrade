@@ -52,7 +52,7 @@ seen = {}
 start = al[0] * head
 tries = 0
 made = []
-while len(made) < n and tries < 40 * n:
+while len(made) < n and tries < 10 * n:
     tries += 1
     if made and rng.randint(1, 2) == 1:
         w = rng.choice(made) + "".join(rng.choice(al) for _ in range(rng.randint(1, 3)))

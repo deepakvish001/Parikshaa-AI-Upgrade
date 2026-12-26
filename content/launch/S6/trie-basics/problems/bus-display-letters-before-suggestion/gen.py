@@ -14,7 +14,7 @@ mode = A[6] if len(A) > 6 else ""
 seen = {}
 start = "".join(rng.choice(al) for _ in range(head))
 tries = 0
-while len(seen) < n and tries < 50 * n:
+while len(seen) < n and tries < 10 * n:
     tries += 1
     seen[start + "".join(rng.choice(al) for _ in range(rng.randint(1, size - head)))] = True
 if mode in ("stem", "hubs"):

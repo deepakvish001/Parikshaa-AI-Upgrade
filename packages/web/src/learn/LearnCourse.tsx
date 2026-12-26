@@ -15,6 +15,7 @@ import { deviceStore } from "./flag.ts";
 import { ArrowRight } from "./icons.tsx";
 import { optional } from "./optional.ts";
 import { PageHead } from "./page-head.tsx";
+import { ScreenHead } from "./placeholder.tsx";
 import { ProblemTable } from "./problem-rows.tsx";
 import { COURSE_SCREEN, screenById, type Tone, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
@@ -597,11 +598,12 @@ export function SoonPage({ id, home }: { readonly id: string; readonly home: str
   const screen = screenById(id)!;
   const to = screenById(home);
   return (
-    <div>
-      <PageHead title={t(screen.title)} sub={t(screen.desc)} tone={screen.tone ?? "blue"} />
+    <div className="ln-placeholder">
+      <ScreenHead screen={screen} sub={false} />
       <Empty
         title={t(T.soonTitle)}
         body={t(T.soonBody)}
+        headingLevel={2}
         action={
           to === undefined ? undefined : (
             <ScreenLink to={to.id} className="ln-btn ln-btn-pri">

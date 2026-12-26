@@ -38,12 +38,14 @@ describe("the counts", () => {
     at("/help");
     const { container } = renderLearn();
     const side = screen.getByRole("navigation", { name: T.nav[0] });
+    // Folded, as it is until the learner opens it.
+    await userEvent.click(await within(side).findByRole("button", { name: "More 122 new" }));
     expect(await within(side).findByRole("link", { name: "My reports 2 new" })).toHaveTextContent("2");
     expect(within(side).getByRole("link", { name: "My posts 120 new" })).toHaveTextContent("99+");
     expect(within(side).getByRole("link", { name: "My lists" })).toBeInTheDocument();
     expect(await serious(side)).toEqual([]);
-    await userEvent.click(within(side).getByRole("button", { name: "My space" }));
-    expect(within(side).getByRole("button", { name: "My space 122 new" })).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(within(side).getByRole("button", { name: "More" }));
+    expect(within(side).getByRole("button", { name: "More 122 new" })).toHaveAttribute("aria-expanded", "false");
     expect(calls("GET", "/me")).toHaveLength(1);
     expect(calls("GET", "/reports")).toHaveLength(0);
     // The narrow bar has it small, on the icon.
@@ -83,7 +85,7 @@ describe("the counts", () => {
     at("/reports/rep-1");
     renderLearn();
     await waitFor(() => expect(calls("POST", "/reports/rep-1/seen").length).toBeGreaterThan(0));
-    await waitFor(() => expect(screen.getByRole("link", { name: "My reports" })).toBeInTheDocument());
+    await waitFor(() => expect(within(screen.getByRole("navigation", { name: T.nav[0] })).getByRole("link", { name: "My reports" })).toBeInTheDocument());
   });
 });
 
