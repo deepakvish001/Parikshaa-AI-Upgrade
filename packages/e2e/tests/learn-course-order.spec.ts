@@ -34,24 +34,28 @@ for (const [width, height, theme] of [
     page.on("request", (r) => (/\/api\/practice\/[^/]+\/(problems|tracks\/|catalog\/sheets)/.test(r.url()) ? reads.push(new URL(r.url()).pathname) : undefined));
     await page.goto(`/practice/${SITE}/practice?learn_v2=1`);
     const table = page.getByRole("table");
-    await expect(table.getByRole("link")).toHaveText(["Say hello", "Count to ten", "Print a grid", "Sum of digits"]);
-    await expect(table.getByRole("columnheader", { name: "Getting started: from zero to your first program" })).toBeVisible();
-    await expect(table.getByRole("rowheader", { name: "Doing things again and again: loops" })).toBeVisible();
+    await expect(table.getByRole("link")).toHaveText(["Number 1. Say hello", "Number 2. Count to ten", "Number 3. Print a grid", "Number 4. Sum of digits"]);
+    await expect(table.getByRole("rowheader", { name: /^First program and first mistakes\s+Stage 0, Getting started$/ })).toBeVisible();
+    await expect(table.getByRole("rowheader", { name: /^Doing things again and again: loops\s+Stage 1, Foundations 1$/ })).toBeVisible();
+    const strip = page.getByRole("region", { name: "Jump to a stage" });
+    await expect(strip).toContainText("You are in Getting started");
+    await strip.getByRole("button", { name: /^Stage 1: Foundations 1, 3 problems/ }).click();
+    await expect(strip).toContainText("You are in Foundations 1");
     // The list is one read: its order and headings come in it.
     expect(reads.filter((r) => r.endsWith("/problems"))).toHaveLength(1);
     expect(reads.filter((r) => !r.endsWith("/problems"))).toEqual([]);
     await sound(page, "the course");
     if (process.env["PLAN_SHOTS"] !== undefined) await page.screenshot({ path: `${process.env["PLAN_SHOTS"]}/course-${width}.png`, fullPage: true });
 
-    await page.getByRole("radio", { name: "Hard" }).click();
+    await page.getByRole("combobox", { name: "Difficulty" }).selectOption("Hard");
     await expect(table.locator("tbody tr").filter({ hasText: "Print a grid" })).toContainText("3");
     await expect(page.getByRole("status")).toHaveText("1 of 4 problems");
-    await page.getByRole("button", { name: "Clear the filters" }).click();
-    await page.getByRole("radio", { name: "Other practice (1)" }).click();
+    await page.getByRole("button", { name: "Clear filters" }).click();
+    await strip.getByRole("button", { name: /^Other practice/ }).click();
     await expect(table.getByRole("link")).toHaveText(["Clean a table"]);
     await expect(page).toHaveURL(/\?list=other|&list=other/);
     await sound(page, "other practice");
-    await page.getByRole("radio", { name: "The course (1 to 4)" }).click();
+    await strip.getByRole("button", { name: /^Stage 0/ }).click();
 
     await page.getByRole("link", { name: "Start: #1 Say hello" }).click();
     await expect(page).toHaveURL(/\/problems\/say-hello\?order=course$/);

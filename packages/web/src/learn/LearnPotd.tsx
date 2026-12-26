@@ -3,41 +3,46 @@ import { Empty } from "@parikshaa/brand/kit";
 import type { PotdDay, PotdView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, useHome, useLearnData, useOnline, usePotd, waitingForNetwork } from "./data.tsx";
-import { ArrowRight, Flame, icon, Snowflake } from "./icons.tsx";
+import { ArrowRight, Flame, Snowflake } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { useShownConfig } from "./dash.ts";
 import { istMonth } from "./early.ts";
+import { PageHead } from "./page-head.tsx";
+import { Check, ChevronLeft, ChevronRight, Level } from "./page-kit.tsx";
 import { PotdCountdown } from "./potd-card.tsx";
 import { fill } from "./text.ts";
 import "./learn-potd.css";
 
 /**
- * The problem of the day (tracker row 140, K2-4; the mock's `PotdBody`,
- * docs/learn/mock-v3/app/src/screens/compete.tsx) on what the practice site's
- * API already does: `GET /potd?month=YYYY-MM` gives today's problem and the
- * month's problems up to today, each with whether the learner solved it and
- * whether on its day, today's date (India) and the learner's days off;
- * `GET /home` the streak, the longest one and the days off left this month.
+ * The problem of the day (tracker row 140, K2-4; the approved mock's page, docs/learn/mock-v6 `vDaily`) on what the
+ * practice site's API already does: `GET /potd?month=YYYY-MM` gives today's problem and the month's problems up to
+ * today, each with whether the learner solved it and whether on its day, today's date (India) and the learner's days
+ * off; `GET /home` the streak, the longest one and the days off left this month.
  *
- * Today's problem, then the month as a calendar from Monday: solved on the
- * day, solved later, missed, a day off, today, a day still to come, and a
- * day without a problem. Each day says so in words, not colour alone, and a
- * day with a problem links to it (on the current site until K2-5). The month
- * goes back and forward, never past this one.
+ * Today's problem beside a calendar's leaf with its date, then the last days' as rows. In the rail the month as a
+ * calendar from Monday: solved on the day, solved later, missed, a day off, today, a day still to come, and a day
+ * without a problem. Each day says so in words, not colour alone, and a day with a problem links to it. The month goes
+ * back and forward, never past this one; a past month's rows are all of its problems.
  *
- * Today's problem says the time left until midnight in India (TP1 L5a,
- * potd-card.tsx: in hours and minutes, never ticking seconds) and its level in
- * the site's words (learn-config `levelNames`). Not shown (no backend yet):
- * how many solved it today, and the coins the problem of the day has paid in all.
+ * Today's problem says the time left until midnight in India (TP1 L5a, potd-card.tsx: in hours and minutes, never
+ * ticking seconds) and its level in the site's words (learn-config `levelNames`). Not shown (no backend yet): how many
+ * solved it today, and the coins the problem of the day has paid in all.
  */
 
 export const PD = {
-  eyebrow: ["Problem of the day"],
-  solve: ["Solve now"],
+  sub: ["One problem, the same for everyone, new at midnight, India time."],
+  solve: ["Solve today's problem"],
   solvedToday: ["Solved today"],
   solvedLater: ["Solved, not on its day"],
   open: ["Open it again"],
-  ends: ["A new one comes at midnight, India time."],
+  earlier: ["Earlier this week"],
+  inMonth: ["Problems of {month}"],
+  colDay: ["Day"],
+  colProblem: ["Problem"],
+  colLevel: ["Difficulty"],
+  colStatus: ["Status"],
+  notSolved: ["Not solved"],
+  mine: ["Your streak"],
   noneToday: ["No problem of the day today"],
   noneTodayBody: ["The site's team sets one a day. Until then, the sheet has your next problem."],
   toSheet: ["Open the sheet"],
@@ -48,7 +53,6 @@ export const PD = {
   best: ["Longest streak"],
   month: ["This month"],
   monthSolved: ["{n} of {total} solved on their day"],
-  calendar: ["Calendar"],
   prevMonth: ["Previous month"],
   nextMonth: ["Next month"],
   dOk: ["solved on the day"],
@@ -63,18 +67,9 @@ export const PD = {
   signIn: ["Sign in"],
 } as const satisfies Record<string, Tri>;
 
-const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
-
-const Check = icon("check", <path d="M20 6 9 17l-5-5" />);
-const X = icon(
-  "x",
-  <>
-    <path d="M18 6 6 18" />
-    <path d="m6 6 12 12" />
-  </>,
-);
-const ChevronLeft = icon("chevron-left", <path d="m15 18-6-6 6-6" />);
-const ChevronRight = icon("chevron-right", <path d="m9 18 6-6-6-6" />);
+const WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+/** The days before today listed as rows. */
+const EARLIER = 6;
 
 /** A month moved by some months: "2026-01" back one is "2025-12". */
 export function shiftMonth(month: string, by: number): string {
@@ -110,8 +105,8 @@ const KIND_WORD: Record<DayKind, Tri> = { ok: PD.dOk, late: PD.dLate, miss: PD.d
 function Frame({ children }: { readonly children: ReactNode }) {
   const { t } = useLearn();
   return (
-    <div className="ln-stack">
-      <h1 className="ln-page-h1">{t(screenById("potd")?.title ?? PD.eyebrow)}</h1>
+    <div className="pk-page-body">
+      <PageHead title={t(screenById("potd")!.title)} sub={t(PD.sub)} tone="red" picture="flame" />
       {children}
     </div>
   );
@@ -144,168 +139,249 @@ export function Potd() {
   return <PotdPage view={potd.data} month={month} setMonth={setMonth} loading={potd.isFetching} />;
 }
 
+const said = (day: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-IN", { ...options, timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+const problemPath = (slug: string) => `problems/${encodeURIComponent(slug)}`;
+
 function PotdPage({ view, month, setMonth, loading }: { readonly view: PotdView; readonly month: string; readonly setMonth: (month: string) => void; readonly loading: boolean }) {
   const { t } = useLearn();
-  const { signedIn } = useLearnData();
   const online = useOnline();
-  const home = useHome();
-  const id = useId();
-  const today = view.today;
   const thisMonth = view.date.slice(0, 7);
-  const byDay = new Map(view.calendar.map((d) => [d.day, d]));
-  const off = new Set(view.daysOff);
-  const onDay = view.calendar.filter((d) => d.solvedThatDay).length;
-  const longDate = (day: string) => new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
-  const monthName = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${month}-01T00:00:00Z`));
-  const h = home.data;
-  const { levelNames } = useShownConfig();
+  const current = month === thisMonth;
+  const from = Date.parse(`${view.date}T00:00:00Z`) - EARLIER * 86_400_000;
+  const earlier = view.calendar.filter((d) => d.day < view.date && (!current || Date.parse(`${d.day}T00:00:00Z`) >= from));
   return (
-    <div className="ln-stack lpd-page">
+    <Frame>
       {online ? null : <Offline />}
-      {today === null ? (
-        <section className="ln-card lpd-hero" aria-labelledby={`${id}-none`}>
-          <p className="ln-eyebrow">{t(PD.eyebrow)}</p>
-          <h1 className="ln-page-h1">{t(screenById("potd")?.title ?? PD.eyebrow)}</h1>
-          <Empty
-            title={t(PD.noneToday)}
-            body={t(PD.noneTodayBody)}
-            headingLevel={2}
-            action={
-              <ScreenLink to="sheet" className="ln-btn ln-btn-pri">
-                {t(PD.toSheet)}
-              </ScreenLink>
-            }
-          />
-          <span id={`${id}-none`} className="ln-sr">
-            {t(PD.noneToday)}
-          </span>
-        </section>
-      ) : (
-        <section className="ln-card lpd-hero" aria-labelledby={`${id}-title`}>
-          <div className="lpd-hero-main">
-            <p className="ln-eyebrow">
-              {t(PD.eyebrow)} · <span className="ln-dated">{longDate(today.day)}</span>
-            </p>
-            <h1 className="lpd-title" id={`${id}-title`}>
-              {today.title}
-            </h1>
-            <div className="lpd-tags">
-              <span className={`lpd-lvl lpd-lv-${today.difficulty}`}>{levelNames[today.difficulty]}</span>
-              {today.solvedThatDay ? (
-                <span className="ln-badge ln-tone-tick">
-                  <Check aria-hidden="true" />
-                  {t(PD.solvedToday)}
-                </span>
-              ) : null}
-              <PotdCountdown />
-            </div>
-            <p className="ln-faint">{t(PD.ends)}</p>
-          </div>
-          <ScreenLink to={`problems/${encodeURIComponent(today.slug)}`} className={`ln-btn ln-btn-lg${today.solvedThatDay ? "" : " ln-btn-pri"}`}>
-            {t(today.solvedThatDay ? PD.open : PD.solve)}
-            <ArrowRight aria-hidden="true" />
-          </ScreenLink>
-        </section>
-      )}
-
-      {signedIn ? (
-        h === undefined ? null : (
-          <div className="lpd-stats">
-            <div className="ln-card lpd-stat">
-              <span className="lpd-k">{t(PD.streak)}</span>
-              <span className="lpd-v">
-                <Flame aria-hidden="true" />
-                {h.streak === 1 ? t(PD.oneDay) : fill(t(PD.days), { n: h.streak })}
-              </span>
-              <span className="ln-faint">{fill(t(PD.freezes), { n: h.freezesLeft })}</span>
-            </div>
-            <div className="ln-card lpd-stat">
-              <span className="lpd-k">{t(PD.best)}</span>
-              <span className="lpd-v">{h.longestStreak === 1 ? t(PD.oneDay) : fill(t(PD.days), { n: h.longestStreak })}</span>
-            </div>
-            <div className="ln-card lpd-stat">
-              <span className="lpd-k">{t(PD.month)}</span>
-              <span className="lpd-v">
-                {onDay} / {view.calendar.length}
-              </span>
-              <span className="ln-faint">{fill(t(PD.monthSolved), { n: onDay, total: view.calendar.length })}</span>
-            </div>
-          </div>
-        )
-      ) : (
-        <p className="ln-notice ln-notice-info lpd-signed-out">
-          <span className="ln-grow">{t(PD.signedOut)}</span>
-          <ScreenLink to="signin?next=potd" className="ln-btn ln-btn-sm ln-btn-pri">
-            {t(PD.signIn)}
-          </ScreenLink>
-        </p>
-      )}
-
-      <section className="ln-card lpd-cal" aria-labelledby={`${id}-month`} aria-busy={loading}>
-        <div className="lpd-cal-h">
-          <h2 className="ln-h3 ln-grow" id={`${id}-month`}>
-            <span className="ln-dated">{monthName}</span>
-          </h2>
-          <button type="button" className="ln-icon-btn" aria-label={t(PD.prevMonth)} title={t(PD.prevMonth)} onClick={() => setMonth(shiftMonth(month, -1))}>
-            <ChevronLeft aria-hidden="true" />
-          </button>
-          <button type="button" className="ln-icon-btn" aria-label={t(PD.nextMonth)} title={t(PD.nextMonth)} disabled={month >= thisMonth} onClick={() => setMonth(shiftMonth(month, 1))}>
-            <ChevronRight aria-hidden="true" />
-          </button>
+      <div className="pk-two">
+        <div>
+          {view.today === null ? (
+            <Empty
+              title={t(PD.noneToday)}
+              body={t(PD.noneTodayBody)}
+              headingLevel={2}
+              action={
+                <ScreenLink to="sheet" className="ln-btn ln-btn-pri">
+                  {t(PD.toSheet)}
+                </ScreenLink>
+              }
+            />
+          ) : (
+            <Today today={view.today} />
+          )}
+          {earlier.length === 0 ? null : <Earlier days={earlier} title={current ? t(PD.earlier) : fill(t(PD.inMonth), { month: said(`${month}-01`, { month: "long" }) })} />}
         </div>
-        <table className="lpd-grid" aria-labelledby={`${id}-month`}>
+        <div className="pk-rail">
+          <Month view={view} month={month} setMonth={setMonth} loading={loading} last={month >= thisMonth} />
+          <Streak view={view} />
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+/** Today's problem beside the leaf of a tear-off calendar. */
+function Today({ today }: { readonly today: PotdDay }) {
+  const { t } = useLearn();
+  const { levelNames } = useShownConfig();
+  const id = useId();
+  return (
+    <section className="lpd-leaf ln-tone ln-t-red" aria-labelledby={id}>
+      <p className="lpd-date">
+        <span className="ln-sr">{said(today.day, { weekday: "long", day: "numeric", month: "long" })}</span>
+        <span className="lpd-date-m" aria-hidden="true">
+          {said(today.day, { month: "long" })}
+        </span>
+        <b aria-hidden="true">{Number(today.day.slice(8))}</b>
+        <span aria-hidden="true">{said(today.day, { weekday: "long" })}</span>
+      </p>
+      <div>
+        <h2 id={id}>{today.title}</h2>
+        <div className="lpd-tags">
+          <Level of={today.difficulty} name={levelNames[today.difficulty]} />
+          {today.solvedThatDay ? (
+            <span className="ln-badge ln-tone-tick">
+              <Check aria-hidden="true" />
+              {t(PD.solvedToday)}
+            </span>
+          ) : null}
+          <PotdCountdown />
+        </div>
+        <ScreenLink to={problemPath(today.slug)} className={`ln-btn ln-btn-lg${today.solvedThatDay ? "" : " ln-btn-pri"}`}>
+          {t(today.solvedThatDay ? PD.open : PD.solve)}
+          <ArrowRight aria-hidden="true" />
+        </ScreenLink>
+      </div>
+    </section>
+  );
+}
+
+function Earlier({ days, title }: { readonly days: readonly PotdDay[]; readonly title: string }) {
+  const { t } = useLearn();
+  const { levelNames } = useShownConfig();
+  const id = useId();
+  return (
+    <section className="lpd-earlier" aria-labelledby={id}>
+      <h2 className="pk-h" id={id}>
+        {title}
+      </h2>
+      <div className="pk-rows-box">
+        <table className="pk-rows" aria-labelledby={id}>
           <thead>
             <tr>
-              {WEEK.map((d) => (
-                <th key={d} scope="col">
-                  {d}
-                </th>
-              ))}
+              <th scope="col" className="pk-c-st">
+                <span className="ln-sr">{t(PD.colStatus)}</span>
+              </th>
+              <th scope="col">{t(PD.colProblem)}</th>
+              <th scope="col" className="pk-c-topic">
+                {t(PD.colDay)}
+              </th>
+              <th scope="col" className="pk-c-lvl pk-end">
+                {t(PD.colLevel)}
+              </th>
             </tr>
           </thead>
           <tbody>
-            {monthGrid(month).map((week, w) => (
-              <tr key={w}>
-                {week.map((day, i) => {
-                  if (day === null) return <td key={`e${i}`} className="lpd-empty" />;
-                  const potd = byDay.get(day);
-                  const kind = dayKind(day, view.date, potd, off);
-                  const n = Number(day.slice(8));
-                  const inner = (
-                    <>
-                      <span className="lpd-n">{n}</span>
-                      {kind === "ok" || kind === "late" ? <Check aria-hidden="true" /> : kind === "off" ? <Snowflake aria-hidden="true" /> : kind === "miss" ? <X aria-hidden="true" /> : null}
-                      <span className="ln-sr">
-                        {potd === undefined ? "" : `${potd.title}, `}
-                        {t(KIND_WORD[kind])}
-                      </span>
-                    </>
-                  );
-                  return (
-                    <td key={day} className={`lpd-d lpd-${kind}`} aria-current={kind === "today" ? "date" : undefined}>
-                      {potd === undefined ? (
-                        <span className="lpd-cell">{inner}</span>
-                      ) : (
-                        <ScreenLink to={`problems/${encodeURIComponent(potd.slug)}`} className="lpd-cell" title={potd.title}>
-                          {inner}
-                        </ScreenLink>
-                      )}
-                    </td>
-                  );
-                })}
+            {days.map((d) => (
+              <tr key={d.day}>
+                <td className={d.solved ? "lpd-done" : undefined}>
+                  {d.solved ? <Check aria-hidden="true" /> : <span aria-hidden="true">–</span>}
+                  <span className="ln-sr">{t(d.solvedThatDay ? PD.dOk : d.solved ? PD.dLate : PD.notSolved)}</span>
+                </td>
+                <td>
+                  <ScreenLink to={problemPath(d.slug)} className="pk-row-link">
+                    {d.title}
+                  </ScreenLink>
+                </td>
+                <td className="pk-c-topic">{said(d.day, { weekday: "long", day: "numeric", month: "short" })}</td>
+                <td className="pk-end">
+                  <Level of={d.difficulty} name={levelNames[d.difficulty]} />
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
-        <ul className="lpd-legend" aria-label={t(PD.legend)}>
-          {(["ok", "late", "miss", "off", "today"] as const).map((k) => (
-            <li key={k}>
-              <i className={`lpd-key lpd-${k}`} aria-hidden="true" />
-              {t(KIND_WORD[k])}
-            </li>
+      </div>
+    </section>
+  );
+}
+
+function Month({ view, month, setMonth, loading, last }: { readonly view: PotdView; readonly month: string; readonly setMonth: (month: string) => void; readonly loading: boolean; readonly last: boolean }) {
+  const { t } = useLearn();
+  const id = useId();
+  const byDay = new Map(view.calendar.map((d) => [d.day, d]));
+  const off = new Set(view.daysOff);
+  return (
+    <section className="pk-box lpd-cal" aria-labelledby={id} aria-busy={loading}>
+      <div className="lpd-cal-h">
+        <h2 id={id}>{said(`${month}-01`, { month: "long", year: "numeric" })}</h2>
+        <button type="button" className="ln-icon-btn ln-sm" aria-label={t(PD.prevMonth)} title={t(PD.prevMonth)} onClick={() => setMonth(shiftMonth(month, -1))}>
+          <ChevronLeft aria-hidden="true" />
+        </button>
+        <button type="button" className="ln-icon-btn ln-sm" aria-label={t(PD.nextMonth)} title={t(PD.nextMonth)} disabled={last} onClick={() => setMonth(shiftMonth(month, 1))}>
+          <ChevronRight aria-hidden="true" />
+        </button>
+      </div>
+      <table className="lpd-grid" aria-labelledby={id}>
+        <thead>
+          <tr>
+            {WEEK.map((d) => (
+              <th key={d} scope="col">
+                <span aria-hidden="true">{d[0]}</span>
+                <span className="ln-sr">{d}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {monthGrid(month).map((week, w) => (
+            <tr key={w}>
+              {week.map((day, i) => {
+                if (day === null) return <td key={`e${i}`} />;
+                const potd = byDay.get(day);
+                const kind = dayKind(day, view.date, potd, off);
+                const today = day === view.date;
+                const inner = (
+                  <>
+                    <span>{Number(day.slice(8))}</span>
+                    {kind === "off" ? <Snowflake aria-hidden="true" /> : null}
+                    <span className="ln-sr">
+                      {potd === undefined ? "" : `${potd.title}, `}
+                      {t(KIND_WORD[kind])}
+                    </span>
+                  </>
+                );
+                return (
+                  <td key={day} className={`lpd-d lpd-${kind}${today ? " lpd-now" : ""}`} aria-current={today ? "date" : undefined}>
+                    {potd === undefined ? (
+                      <span className="lpd-cell">{inner}</span>
+                    ) : (
+                      <ScreenLink to={problemPath(potd.slug)} className="lpd-cell" title={potd.title}>
+                        {inner}
+                      </ScreenLink>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
           ))}
-        </ul>
-      </section>
-    </div>
+        </tbody>
+      </table>
+      <ul className="lpd-legend" aria-label={t(PD.legend)}>
+        {(["ok", "late", "miss", "off"] as const).map((k) => (
+          <li key={k} className={`lpd-${k}`}>
+            <i className="lpd-cell" aria-hidden="true">
+              {k === "off" ? <Snowflake aria-hidden="true" /> : null}
+            </i>
+            {t(KIND_WORD[k])}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The learner's streak and the month so far; signed out, the way to have one. */
+function Streak({ view }: { readonly view: PotdView }) {
+  const { t } = useLearn();
+  const { signedIn } = useLearnData();
+  const h = useHome().data;
+  const id = useId();
+  if (signedIn && h === undefined) return null;
+  const onDay = view.calendar.filter((d) => d.solvedThatDay).length;
+  const days = (n: number) => (n === 1 ? t(PD.oneDay) : fill(t(PD.days), { n }));
+  return (
+    <section className="pk-box" aria-labelledby={id}>
+      <h2 id={id}>{t(PD.mine)}</h2>
+      {h === undefined || !signedIn ? (
+        <>
+          <p>{t(PD.signedOut)}</p>
+          <ScreenLink to="signin?next=potd" className="ln-btn ln-btn-pri">
+            {t(PD.signIn)}
+          </ScreenLink>
+        </>
+      ) : (
+        <dl className="lpd-stats">
+          <div>
+            <dt>{t(PD.streak)}</dt>
+            <dd>
+              <Flame aria-hidden="true" />
+              {days(h.streak)}
+            </dd>
+            <dd className="lpd-more">{fill(t(PD.freezes), { n: h.freezesLeft })}</dd>
+          </div>
+          <div>
+            <dt>{t(PD.best)}</dt>
+            <dd>{days(h.longestStreak)}</dd>
+          </div>
+          <div>
+            <dt>{t(PD.month)}</dt>
+            <dd>
+              {onDay} / {view.calendar.length}
+            </dd>
+            <dd className="lpd-more">{fill(t(PD.monthSolved), { n: onDay, total: view.calendar.length })}</dd>
+          </div>
+        </dl>
+      )}
+    </section>
   );
 }

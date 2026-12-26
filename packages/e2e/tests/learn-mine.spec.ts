@@ -36,7 +36,8 @@ test("revision, lists and notes on a laptop: the learner's own, changed on the A
 
   // Revision: two cards due today, one at a time; a grade is sent and the next card comes.
   await page.goto(`/practice/${site}/revision?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "2 cards before you forget." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Revision" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "2 cards before you forget." })).toBeVisible();
   const first = page.getByRole("article", { name: "Card 1 of 2" });
   await expect(first.getByRole("heading", { level: 2 })).toHaveText(mine.cards[0]!.title);
   expect(await seriousOrCritical(page)).toEqual([]);
@@ -52,10 +53,13 @@ test("revision, lists and notes on a laptop: the learner's own, changed on the A
   await expect(page.getByRole("status")).toHaveText(`${mine.cards[0]!.title}: back in 3 days.`);
   const second = page.getByRole("article", { name: "Card 2 of 2" });
   await expect(second.getByRole("heading", { level: 2 })).toHaveText(mine.cards[1]!.title);
+  // The board under it: the card has left today for the week it comes back in.
+  await expect(page.getByRole("region", { name: "Today" }).getByRole("link")).toHaveCount(1);
+  await expect(page.getByRole("region", { name: "This week" }).getByRole("link")).toContainText([mine.cards[0]!.title]);
   await page.keyboard.press("Space");
   await expect(second.getByText("No note on this problem yet.", { exact: false })).toBeVisible();
   await page.keyboard.press("1");
-  await expect(page.getByRole("heading", { level: 2, name: "Today's revision is done." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3, name: "Today's revision is done." })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { level: 2, name: "Nothing to revise today" })).toBeVisible();
 
