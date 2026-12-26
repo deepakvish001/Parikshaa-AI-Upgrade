@@ -171,7 +171,9 @@ test("a hidden screen's address opens the Courses page; Contests opens its list;
   await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/course/track-cpp$`));
 
   await page.goto(`/practice/${SITE}/plan?learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "My plan" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "My Prep" })).toBeVisible();
+  // "More" is folded until it is opened.
+  await page.getByRole("navigation", { name: "Learn menu" }).getByRole("button", { name: "More" }).click();
   await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "DSA sheet" })).toBeVisible();
   await page.goto(`/practice/${SITE}/sheet`);
   await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "DSA sheet" })).toHaveAttribute("aria-current", "page");
@@ -218,7 +220,7 @@ test.describe("the chapters still to come", () => {
       expect(await seriousOrCritical(page)).toEqual([]);
 
       // A chapter with problems: what it will teach, and its three problems first.
-      await trees.getByRole("link", { name: /^Binary trees: basics and three traversals/ }).click();
+      await trees.getByRole("link", { name: /^Binary trees basics and three traversals/ }).click();
       await expect(page).toHaveURL(new RegExp(`/practice/${site}/lessons/tree-basics-traversals\\?track=dsa-cp&course=track-cpp$`));
       await expect(page.getByRole("heading", { level: 1, name: "Binary trees: basics and three traversals" })).toBeVisible();
       await expect(page.getByText("Lesson coming soon")).toBeVisible();
@@ -301,7 +303,8 @@ test.describe("content/launch/S0, imported as staging imports it", () => {
       [/^First program/, ["Your first program in the Studio: Hello", "Errors are friends: compile error, runtime error, wrong answer", "The output rule: spaces, newlines, exactly the same"]],
     ] as const) {
       await openModule(page, module);
-      for (const lesson of lessons) await expect(page.getByRole("link", { name: lesson }).first()).toBeVisible();
+      // A card says a title's two halves on two lines.
+      for (const lesson of lessons) await expect(page.getByRole("link", { name: lesson.replace(": ", " ") })).toBeVisible();
     }
     await expect(stages.getByRole("heading", { level: 3, name: /^S1 / })).toContainText("Coming soon");
     expect(await seriousOrCritical(page)).toEqual([]);
@@ -314,14 +317,14 @@ test.describe("content/launch/S0, imported as staging imports it", () => {
     await expect(page.getByRole("link", { name: "Hello with braces (Java)" })).toHaveCount(0);
 
     // The lesson: the shape of a C++ program, not Java's, and the way back to the course.
-    await page.getByRole("link", { name: "Your first program in the Studio: Hello" }).first().click();
+    await page.getByRole("link", { name: "Your first program in the Studio Hello" }).click();
     const hello = page.getByRole("article", { name: "Your first program in the Studio: Hello" });
     await expect(hello.getByRole("heading", { name: "The shape of a C++ program" })).toBeVisible();
     await expect(hello.getByRole("heading", { name: "The shape of a Java program" })).toHaveCount(0);
     await expect(hello.locator('pre[data-language="java"]')).toHaveCount(0);
     await page.locator(".ll-top").getByRole("link", { name: "C++ from zero" }).click();
     await expect(page).toHaveURL(new RegExp(`/practice/${site}/course/cpp$`));
-    await page.getByRole("link", { name: "Errors are friends: compile error, runtime error, wrong answer" }).first().click();
+    await page.getByRole("link", { name: "Errors are friends compile error, runtime error, wrong answer" }).click();
     const errors = page.getByRole("article", { name: "Errors are friends: compile error, runtime error, wrong answer" });
     await expect(errors.getByRole("heading", { name: "Worked examples (C++ and Java)" })).toBeVisible();
     await expect(errors.getByRole("heading", { name: "Java: reading an exception and its stack trace" })).toHaveCount(0);
@@ -344,7 +347,7 @@ test.describe("content/launch/S0, imported as staging imports it", () => {
     if ((await javaHello.getAttribute("aria-expanded")) !== "true") await javaHello.click();
     await expect(page.getByRole("link", { name: "Hello with braces (Java)" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Hello with braces (C++)" })).toHaveCount(0);
-    await page.getByRole("link", { name: "Your first program in the Studio: Hello" }).first().click();
+    await page.getByRole("link", { name: "Your first program in the Studio Hello" }).click();
     const javaLesson = page.getByRole("article", { name: "Your first program in the Studio: Hello" });
     await expect(javaLesson.getByRole("heading", { name: "The shape of a Java program" })).toBeVisible();
     await expect(javaLesson.getByRole("heading", { name: "The shape of a C++ program" })).toHaveCount(0);

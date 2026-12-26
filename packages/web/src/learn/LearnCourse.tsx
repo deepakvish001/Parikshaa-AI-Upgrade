@@ -101,10 +101,7 @@ function ChapterCard({ chapter, names, at, tone, course, track }: { readonly cha
     <ScreenLink to={chapter.lesson === null ? chapterPath(item.slug, course, track) : itemPath(chapter.lesson, course, track)} className="lcp-card">
       <ChapterArt names={names} at={at} tone={tone} />
       <span className="lcp-card-b">
-        <h3>
-          {name}
-          {rest === "" ? null : <span className="ln-sr">:</span>}
-        </h3>{" "}
+        <h3>{name}</h3>{" "}
         {rest === "" ? null : <span className="lcp-card-line">{rest}</span>}{" "}
         <span className="lcp-card-foot">
           {chapter.lesson === null ? <span className="lc-tag-soon">{t(C.lessonSoon)}</span> : <Standing item={chapter.lesson} />}{" "}

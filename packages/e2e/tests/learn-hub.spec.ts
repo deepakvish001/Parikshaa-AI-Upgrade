@@ -49,8 +49,8 @@ for (const [name, viewport] of [
     await expect(first.getByRole("link", { name: /^C\+\+ from zero/ })).toHaveAttribute("href", `/practice/${SITE}/course/cpp`);
     await expect(first.getByRole("link", { name: /^Java from zero/ })).toBeVisible();
     // DSA and CP have nothing published yet: dashed cards that open on what their chapters will teach.
-    await expect(steps.nth(1).getByRole("link", { name: /^DSA in C\+\+.*Lessons coming soon\s*See the chapters$/ })).toHaveAttribute("href", `/practice/${SITE}/course/dsa-cpp`);
-    await expect(steps.nth(2).getByRole("link", { name: /^CP in Java.*Lessons coming soon\s*See the chapters$/ })).toBeVisible();
+    await expect(steps.nth(1).getByRole("link", { name: /^DSA in C\+\+.*Lessons coming soon$/ })).toHaveAttribute("href", `/practice/${SITE}/course/dsa-cpp`);
+    await expect(steps.nth(2).getByRole("link", { name: /^CP in Java.*Lessons coming soon$/ })).toBeVisible();
     await expect(steps.nth(3).getByRole("link", { name: /^C\+\+, DSA and CP/ })).toBeVisible();
     expect(await seriousOrCritical(page)).toEqual([]);
 
