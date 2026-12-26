@@ -29,7 +29,8 @@ for (const theme of ["dark", "light"] as const) {
       const box = page.getByRole("textbox", { name: "What are you preparing for?" });
       await expect(box).toBeVisible();
       await box.blur();
-      await expectWhole(page, `learn-plan-page-box-${width}-${theme}.png`);
+      // The weeks beside the box, where today's square moves down a row a day.
+      await expectWhole(page, `learn-plan-page-box-${width}-${theme}.png`, { mask: [page.locator(".pa-cal")] });
       await box.fill("Campus placement in 2 months, 1 hour a day");
       await box.press("Enter");
       const preview = page.getByRole("region", { name: "Your plan would be" });
