@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 /**
  * The unslop guardrail (docs/learn/launch/TUF-PARITY-PLAN.md §3, TP0 Lane A):
- * no glow, no glass, one tracking token, and radius only from the scale.
+ * no glow, no glass, two tracking tokens, and radius only from the scale.
  * DESIGN-SYSTEM.md and the mock (docs/learn/mock-v3/app) are the truth; what the
  * mock itself draws is on the allowlist below, by file and selector, each with
  * its reason. A new entry needs the mock (or the owner) to say so first.
@@ -100,9 +100,11 @@ describe("unslop guardrail", () => {
     expect([...GLOW_ALLOWED.keys()].filter((key) => !used.has(key))).toEqual([]);
   });
 
-  it("spaces letters only with --tracking-overline", () => {
+  it("spaces letters only with --tracking-overline, and Learn's titles and name with --tracking-display", () => {
     const ok = /^(var\(--tracking-overline\)|0|normal|inherit)(\s*!important)?$/;
-    const hits = declarations(/^letter-spacing$/).filter((h) => !ok.test(h.value) && !FROZEN(h.file));
+    // The approved mock v6 sets Jakarta's big titles closer (owner, 26 Dec 2026; DESIGN-SYSTEM §0): Learn's look alone.
+    const display = (h: Hit) => h.value === "var(--tracking-display)" && ["brand/src/learn-look.css", "web/src/learn/logo.css"].includes(h.file);
+    const hits = declarations(/^letter-spacing$/).filter((h) => !ok.test(h.value) && !display(h) && !FROZEN(h.file));
     expect(show(hits)).toEqual([]);
   });
 

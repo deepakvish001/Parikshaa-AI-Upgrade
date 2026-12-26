@@ -17,6 +17,21 @@ export function LogoMark({ size = 28, className }: { readonly size?: number; rea
   );
 }
 
+/**
+ * Learn's mark (DESIGN-SYSTEM §2; owner, 26 Dec 2026): a P that is a terminal's
+ * prompt. Its shoulder turns like `>` and a green cursor sits at its foot.
+ * Drawn on a 100 grid, square corners, two flat colours
+ * (learn-look.css; kit.css draws them).
+ */
+export function MarkP({ size }: { readonly size?: number }) {
+  return (
+    <svg className="lg-p" viewBox="0 0 100 100" aria-hidden="true" focusable="false" {...(size === undefined ? {} : { width: size, height: size })}>
+      <path className="lg-p-1" d="M10 2H61L95 38 61 74H38L71 38 55 21H31V98H10Z" />
+      <path className="lg-p-2" d="M39 82H73V98H39Z" />
+    </svg>
+  );
+}
+
 /** The mark and the name together, as it appears in a header. */
 export function Wordmark({
   size = 28,

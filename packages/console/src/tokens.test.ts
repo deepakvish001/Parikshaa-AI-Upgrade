@@ -13,6 +13,8 @@ const read = (file: string) => readFileSync(new URL(`../../brand/src/${file}`, i
 const css = read("tokens.css");
 /** Learn's names (learn.css), laid over the brand's: aliases of them, or values of their own. */
 const learnCss = read("learn.css");
+/** Learn's look, v6 (learn-look.css), over both while Learn is on the page. */
+const lookCss = read("learn-look.css");
 
 /** The declarations inside the block that starts at `opener`. */
 function block(opener: string, source = css): Map<string, string> {
@@ -28,6 +30,9 @@ const darkAttr = block(':root[data-theme="dark"],');
 const learnLight = block(":root {", learnCss);
 const learnDarkMedia = block(':root:not([data-theme="light"])', learnCss);
 const learnDarkAttr = block(':root[data-theme="dark"],', learnCss);
+
+const lookLight = block(':root[data-look="v6"] {', lookCss);
+const lookDark = block(':root[data-look="v6"][data-theme="dark"],', lookCss);
 
 /** A token's colour in a theme: its own value, following var() back to the light palette. */
 function colour(theme: Map<string, string>, name: string, base = light): string {
@@ -46,6 +51,25 @@ const contrast = (a: string, b: string) => {
   const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
   return (x! + 0.05) / (y! + 0.05);
 };
+
+/** `color-mix(in oklab, var(--t) N%, #hex)` with a tone in the place of --t, as the browser mixes it. */
+function mixed(mix: string, tone: string): string {
+  const [, share, base] = /^color-mix\(in oklab, var\(--t\) (\d+)%, (#[0-9a-f]{6})\)$/i.exec(mix)!;
+  const lab = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s] as const;
+  };
+  const [a, b, n] = [lab(tone), lab(base!), Number(share) / 100];
+  const [L, A, B] = a.map((v, i) => v * n + b[i]! * (1 - n)) as [number, number, number];
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+  const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+  return `#${rgb.map((c) => Math.round(Math.min(1, Math.max(0, c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)) * 255).toString(16).padStart(2, "0")).join("")}`;
+}
 
 /** [foreground, background] pairs a component may put together. */
 const PAIRS: readonly (readonly [string, string])[] = [
@@ -124,6 +148,37 @@ describe("design tokens", () => {
     });
   }
 
+  // Learn's look over both: the brand's pairs and Learn's, and the shades each section's tone gives (`.ln-tone`).
+  for (const [name, theme] of [
+    ["light", new Map([...light, ...learnLight, ...lookLight])],
+    ["dark", new Map([...light, ...learnLight, ...darkAttr, ...learnDarkAttr, ...lookLight, ...lookDark])],
+  ] as const) {
+    it(`meet WCAG AA in Learn's look, ${name}`, () => {
+      const failing = [...PAIRS, ...LEARN_PAIRS].map(([fg, bg]) => [fg, bg, contrast(colour(theme, fg, theme), colour(theme, bg, theme))] as const).filter(([, , ratio]) => ratio < 4.5);
+      expect(failing.map(([fg, bg, r]) => `${fg} on ${bg}: ${r.toFixed(2)}`)).toEqual([]);
+    });
+
+    it(`meet WCAG AA on every section's tile in Learn's look, ${name}`, () => {
+      const shades = new Map([...block(".ln-tone {", lookCss), ...(name === "dark" ? block('[data-theme="dark"] .ln-tone {', lookCss) : [])]);
+      const tones = [...lookLight.keys()].filter((k) => k.startsWith("--tone-"));
+      expect(tones.length).toBe(9);
+      const failing = tones.flatMap((tone) => {
+        const shade = (k: string) => mixed(shades.get(k)!, colour(theme, tone, theme));
+        return [
+          [`${tone} words on the tile`, contrast(shade("--tx"), shade("--tb"))] as const,
+          [`${tone} words on the stronger tile`, contrast(shade("--tx"), shade("--tb2"))] as const,
+          [`${tone} text beside them`, contrast(colour(theme, "--ink-2", theme), shade("--tb"))] as const,
+        ].filter(([, ratio]) => ratio < 4.5);
+      });
+      expect(failing.map(([what, r]) => `${what}: ${r.toFixed(2)}`)).toEqual([]);
+    });
+  }
+
+  it("re-value in dark every colour Learn's look sets outright", () => {
+    const literal = [...lookLight].filter(([name, value]) => /^#/.test(value) && !name.startsWith("--tone-"));
+    expect(literal.filter(([name]) => !lookDark.has(name)).map(([name]) => name)).toEqual([]);
+  });
+
   it("re-value in dark every colour Learn's names set outright", () => {
     // Except a course's book cover (`--cover-*`, LearnCourse.tsx): a printed object, the same in both themes on purpose.
     const literal = [...learnLight].filter(([name, value]) => /^#/.test(value) && !name.startsWith("--cover-"));
@@ -131,7 +186,7 @@ describe("design tokens", () => {
   });
 
   it("point every face at a file the font packages have", () => {
-    const missing = [read("fonts.css"), learnCss]
+    const missing = [read("fonts.css"), learnCss, lookCss]
       .flatMap((source) => [...source.matchAll(/url\("(@fontsource[^"]+)"\)/g)].map((m) => m[1]!))
       .filter((file) => !existsSync(new URL(`../../../node_modules/${file}`, import.meta.url)));
     expect(missing).toEqual([]);

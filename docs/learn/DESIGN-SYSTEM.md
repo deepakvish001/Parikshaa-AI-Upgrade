@@ -17,6 +17,33 @@ dikhein, **mock sahi hai** aur is file ko theek karo.
 - Link (owner ka, private): https://claude.ai/artifact/LDK6qdh2qKj8WzWYAiN4Zn · Screenshots:
   [mock-v3/screens/](mock-v3/screens/) · README: [mock-v3/README.md](mock-v3/README.md)
 
+## 0. Roop v6 (26 Dec 2026, owner ki haan: "Terminal P lock karo aur product ka frontend shuru karo")
+
+Namoona: [mock-v6/final.html](mock-v6/README.md). **Jahan ye hissa aur neeche ke §2–§5 alag kahein, ye hissa sahi hai.** Bartav
+(kaun sa button kya karta hai, haalatein, keyboard, accessibility) neeche waala hi hai: v6 sirf roop badalta hai. Problem +
+compiler + Sahayak aur Code editor ka layout waisa hi rahega.
+
+**Kahan lagta hai:** sirf Learn me. `packages/brand/src/learn-look.css` tokens.css aur learn.css ke hi naamon ko nayi value deta
+hai, jab `<html data-look="v6">` ho; `LearnApp.tsx` use lagata aur hatata hai. Isliye exam app, contest aur console ka roop
+nahi badla. Naya rang ya naap yahin jodo; component me sirf token ka naam.
+
+| Cheez | v6 | Code |
+|---|---|---|
+| Logo | **P jo terminal hai**: kandha `>`, pair me hara cursor `_`. Naam ka pehla akshar yahi. 100 ka grid, seedhe kone, do flat rang (`--mark-p`, `--mark-cursor`) | `MarkP` (`brand/src/react.tsx`), `Name` aur tab icon (`web/src/learn/logo.tsx`) |
+| Page | Dark `#000000`, light `#f4f7fd`; card `#0c0e13` / `#ffffff`; side bar aur top bar page ke hi rang ke, bina dhaar | `--bg`, `--surface`, `--page` |
+| Neela | `--pen` `#2f66ff` / `#1f57f5`, safed text; mukhya button `--pen-fill` (upar se halka) | `.ln-btn-pri` |
+| Section ka rang | Har screen ka ek tone (`screens.ts` `tone`): blue, violet, teal, green, orange, pink, red, gold, slate. `.ln-tone.ln-t-*` se `--tb` (tile), `--tb2` (gehri tile), `--tx` (us par text), `--ts` (thos). Chuna hua item apne rang ka | `learn-look.css` |
+| Type | Plus Jakarta Sans (200–800); bade sheershak 800 aur `--tracking-display` (−0.035em), sirf Learn ke h1/h2 aur naam par. Code JetBrains Mono | `--font-sans` |
+| Naap | Sheershak 32 (`--text-2xl`), lesson 40 (`--text-3xl`), ek sawaal wala page 52 (`--text-hero`) | |
+| Kone | 8 / 12 / 18 / 20 / 26 (`--r-xs` se `--r-xl`); button 38, chhota 32, bada 48 | |
+
+Jaanch: `packages/console/src/tokens.test.ts` v6 ke har text-jode aur nau tone ki tiles ko dono theme me 4.5:1 par naapta hai;
+`unslop.test.ts` `--tracking-display` ko sirf in do files me chhodta hai.
+
+**Tukde:** (1) neev + shell + My Prep ka pehla page ✅, (2) home (hero me ICPC 3D, "Get Accepted.", FAANG/MAANG, footer), (3) Problems,
+(4) Study Plans aur courses, (5) My Prep ka board, (6) baaki screens, (7) khaali/galti haalatein aur 3D icons. Abhi bacha: exam app,
+console aur PWA ke icon par purana logo hai (owner se poochna hai).
+
 ## 1. Reference kahan hai
 
 | Cheez | File (mock) | Code me kahan jaayega |
