@@ -7,13 +7,16 @@ import { ApiError } from "../api.ts";
 import { saidWhy, SocialApi, useBoard } from "./api-social.ts";
 import { Failed, learnKey, Loading, Offline, SignedOut, useLearnData, useOnline, waitingForNetwork } from "./data.tsx";
 import { useLearn } from "./context.tsx";
-import { Lock } from "./icons.tsx";
+import { CalendarCheck, Repeat } from "lucide-react";
+import { BookOpen, CodeXml, Flame, ListChecks, Lock, type LearnIcon } from "./icons.tsx";
+import { initials } from "./page-parts.tsx";
+import type { Tone } from "./screens.ts";
 import "./learn-social.css";
 
 /**
  * The Achievements page's Leaderboard tab (TP2 row 72; TP2-PLAN §8, §11.2), shown while the `leaderboard` feature is on:
- * the top three as a flat three-step block with the places after it in a table, a period to choose, and the learner's
- * own place always at the foot. Only learners who joined are on it, under a name they typed for it here.
+ * as the approved mock's Leaderboard: the top three on their steps, the learner's own place beside them and how points are
+ * made, then everyone on the page in a table, and a period to choose. Only learners who joined are on it, under a name they typed for it here.
  */
 
 const PERIODS: readonly { readonly id: BoardPeriod; readonly label: string }[] = [
@@ -25,14 +28,6 @@ const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", t
 const span = (from: string, to: string) => `${day.format(new Date(from))} to ${day.format(new Date(to))}`;
 const days = (n: number) => (n === 1 ? "1 day" : `${n} days`);
 const points = (n: number) => (n === 1 ? "1 point" : `${n} points`);
-/** Up to two letters for a name's round mark. */
-const initials = (name: string) =>
-  name
-    .split(/[\s._-]+/)
-    .filter((w) => w !== "")
-    .slice(0, 2)
-    .map((w) => [...w][0]!.toUpperCase())
-    .join("");
 
 export function Leaderboard() {
   const { signedIn } = useLearnData();
@@ -53,6 +48,7 @@ export function Leaderboard() {
       {online ? null : <Offline />}
       <div className="lb-head">
         <Seg
+          className="pp-seg"
           label="Period"
           items={PERIODS}
           value={period}
@@ -63,86 +59,114 @@ export function Leaderboard() {
         />
         <p className="ln-faint ln-dated">{span(b.from, b.to)}</p>
       </div>
-      <Places board={b} page={page} onPage={setPage} />
-      <Mine board={b} />
-      <HowPoints />
+      <div className="lb-two">
+        <Steps board={b} />
+        <div className="lb-aside">
+          <Mine board={b} />
+          <HowPoints />
+        </div>
+      </div>
+      {b.open && b.rows.length > 0 ? <Places board={b} page={page} onPage={setPage} /> : null}
       <Membership me={b.me} noticeVersion={b.noticeVersion} online={online} />
     </div>
   );
 }
 
-function Places({ board, page, onPage }: { readonly board: BoardPage; readonly page: number; readonly onPage: (page: number) => void }) {
-  if (!board.open) {
+/** The left of the page's top: three steps for three people, else what the board is waiting for. */
+function Steps({ board }: { readonly board: BoardPage }) {
+  if (!board.open)
     return (
-      <div className="ln-card lb-quiet">
+      <div className="pp-card lb-quiet">
         <Lock aria-hidden="true" />
         <p>The board opens when more learners join. Until then nobody is named, and you see only your own points.</p>
       </div>
     );
-  }
-  if (board.rows.length === 0) {
+  if (board.rows.length === 0)
     return (
-      <div className="ln-card lb-quiet">
+      <div className="pp-card lb-quiet">
         <p>Nobody has points in this period yet. Solve a problem or finish a lesson to be the first.</p>
       </div>
     );
-  }
-  // Three steps need three people; the rest of a tie at the third place is in the table.
-  const top = board.page === 1 && board.rows.length >= 3 ? board.rows.slice(0, 3) : [];
-  const rest = board.rows.slice(top.length);
+  if (board.page > 1 || board.rows.length < 3) return null;
+  // First in the middle, second at its left, third at its right; read in the order of the places. A step's height is its rank's, so a tie stands level.
   return (
-    <div className={top.length > 0 ? "lb-board lb-has-top" : "lb-board"}>
-      {top.length === 0 ? null : <TopThree rows={top} />}
-      <div className="lb-side">
-        {rest.length === 0 ? null : (
-          <table className="lb-table">
-            <caption className="ln-sr">Places on the leaderboard</caption>
-            <thead>
-              <tr>
-                <th scope="col">Rank</th>
-                <th scope="col">Learner</th>
-                <th scope="col" className="lb-num">
-                  Points
-                </th>
-                <th scope="col" className="lb-num">
-                  Days
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rest.map((r) => (
-                <tr key={`${r.rank}-${r.name}`} className={r.you ? "lb-you" : undefined}>
-                  <td className="lb-rank">#{r.rank}</td>
-                  <th scope="row">
-                    <Who row={r} />
-                  </th>
-                  <td className="lb-num lb-points">
-                    {r.points}
-                    <span className="lb-unit"> {r.points === 1 ? "point" : "points"}</span>
-                  </td>
-                  <td className="lb-num ln-faint">
-                    {r.days}
-                    <span className="lb-unit"> {r.days === 1 ? "day" : "days"}</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-        {board.pages > 1 ? (
-          <nav className="lb-pager" aria-label="Pages of the leaderboard">
-            <button type="button" className="ln-btn ln-btn-sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-              Previous
-            </button>
-            <span className="ln-faint">
-              Page {board.page} of {board.pages}
+    <section className="pp-card lb-top" aria-label="Top three">
+      <ol>
+        {board.rows.slice(0, 3).map((r, i) => (
+          <li key={r.name} className={`lb-step lb-step-${r.rank} lb-at-${i + 1} ln-tone ln-t-${STEP[r.rank] ?? "slate"}`}>
+            <span className="lb-avatar" aria-hidden="true">
+              {initials(r.name)}
             </span>
-            <button type="button" className="ln-btn ln-btn-sm" disabled={page >= board.pages} onClick={() => onPage(page + 1)}>
-              Next
-            </button>
-          </nav>
-        ) : null}
+            <span className="lb-name" data-content>
+              {r.name}
+            </span>
+            {r.you ? <span className="lb-tag">You</span> : null}
+            <span className="lb-step-n">{points(r.points)}</span>
+            <span className="lb-block">{r.rank}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+const STEP: Readonly<Record<number, Tone>> = { 1: "gold", 2: "slate", 3: "orange" };
+
+/** Everyone on this page, the top three too; a bar shows each one's points against the first's. */
+function Places({ board, page, onPage }: { readonly board: BoardPage; readonly page: number; readonly onPage: (page: number) => void }) {
+  const most = Math.max(1, ...board.rows.map((r) => r.points));
+  return (
+    <div className="lb-places">
+      <div className="pp-table lb-table">
+        <table>
+          <caption className="ln-sr">Places on the leaderboard</caption>
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">Learner</th>
+              <td className="lb-bar" aria-hidden="true" />
+              <th scope="col" className="lb-num">
+                Points
+              </th>
+              <th scope="col">Days</th>
+            </tr>
+          </thead>
+          <tbody>
+            {board.rows.map((r) => (
+              <tr key={`${r.rank}-${r.name}`} className={r.you ? "lb-you" : undefined}>
+                <td>
+                  <b className={`lb-rank lb-rank-${r.rank}`}>{r.rank}</b>
+                </td>
+                <th scope="row">
+                  <Who row={r} />
+                </th>
+                <td className="lb-bar" aria-hidden="true">
+                  <i style={{ inlineSize: `${(100 * r.points) / most}%` }} />
+                </td>
+                <td className="lb-num">
+                  <b>{r.points}</b>
+                </td>
+                <td className="lb-days">
+                  <Flame aria-hidden="true" />
+                  {r.days}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
+      {board.pages > 1 ? (
+        <nav className="lb-pager" aria-label="Pages of the leaderboard">
+          <button type="button" className="ln-btn" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+            Previous
+          </button>
+          <span className="ln-faint">
+            Page {board.page} of {board.pages}
+          </span>
+          <button type="button" className="ln-btn" disabled={page >= board.pages} onClick={() => onPage(page + 1)}>
+            Next
+          </button>
+        </nav>
+      ) : null}
     </div>
   );
 }
@@ -150,7 +174,7 @@ function Places({ board, page, onPage }: { readonly board: BoardPage; readonly p
 function Who({ row }: { readonly row: Pick<BoardRow, "name" | "you"> }) {
   return (
     <span className="lb-who">
-      <span className="ln-avatar lb-avatar" aria-hidden="true">
+      <span className="lb-avatar" aria-hidden="true">
         {initials(row.name)}
       </span>
       <span className="lb-name" data-content>
@@ -158,34 +182,6 @@ function Who({ row }: { readonly row: Pick<BoardRow, "name" | "you"> }) {
       </span>
       {row.you ? <span className="lb-tag">You</span> : null}
     </span>
-  );
-}
-
-/** First in the middle, second at its left, third at its right; read in the order of the places. A step's height is its rank's, so a tie stands level. */
-function TopThree({ rows }: { readonly rows: readonly BoardRow[] }) {
-  return (
-    <section className="lb-top" aria-label="Top three">
-      <ol>
-        {rows.map((r, i) => (
-          <li key={r.name} className={`lb-step lb-step-${r.rank} lb-at-${i + 1}${r.you ? " lb-you" : ""}`}>
-            <span className="ln-avatar lb-avatar lb-avatar-big" aria-hidden="true">
-              {initials(r.name)}
-            </span>
-            <span className="lb-name" data-content>
-              {r.name}
-            </span>
-            {r.you ? <span className="lb-tag">You</span> : null}
-            <span className="lb-block">
-              <span className="lb-block-rank">
-                #{r.rank}
-              </span>
-              <span className="lb-points">{points(r.points)}</span>
-              <span className="ln-faint">{days(r.days)}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-    </section>
   );
 }
 
@@ -206,50 +202,49 @@ function Mine({ board }: { readonly board: BoardPage }) {
               ? "Your place shows here within a minute."
               : null;
   return (
-    <section className="ln-card lb-mine" aria-label="Your place">
-      <span className="lb-rank">{me.rank === null ? "–" : `#${me.rank}`}</span>
-      <Who row={{ name: me.name ?? "You", you: me.joined }} />
-      <span className="lb-mine-n">
-        <b className="lb-points">{me.points ?? "–"}</b> <span className="ln-faint">{me.points === 1 ? "point" : "points"}</span>
-      </span>
-      <span className="lb-mine-n">
-        <b>{me.days ?? "–"}</b> <span className="ln-faint">{me.days === 1 ? "day" : "days"}</span>
-      </span>
-      {next === null ? null : <p className="lb-mine-next">{next}</p>}
+    <section className="pp-card lb-mine ln-tone ln-t-violet" aria-label="Your place">
+      <p>Your place</p>
+      <b className="lb-mine-rank">{me.rank ?? "–"}</b>
+      <p className="lb-mine-who">
+        <span data-content>{me.name ?? "You"}</span>
+        {me.points === null ? null : `, ${points(me.points)}`}
+        {me.days === null ? null : `, ${days(me.days)}`}
+      </p>
+      {next === null ? null : <p>{next}</p>}
     </section>
   );
 }
 
 function HowPoints() {
   return (
-    <details className="ln-card lb-how">
-      <summary>How points work</summary>
-      <dl>
-        <div>
-          <dt>A problem solved for the first time</dt>
-          <dd>4, 7 or 10, by how hard it is</dd>
-        </div>
-        <div>
-          <dt>The problem of the day, on its day</dt>
-          <dd>3 more</dd>
-        </div>
-        <div>
-          <dt>A lesson finished</dt>
-          <dd>3, for two a day</dd>
-        </div>
-        <div>
-          <dt>Five quiz questions right in a day</dt>
-          <dd>3</dd>
-        </div>
-        <div>
-          <dt>A problem solved again after a week</dt>
-          <dd>2, for two a day</dd>
-        </div>
-      </dl>
-      <p>A day gives 20 points at most, so steady days count for more than one long one. Sending the same answer again gives nothing. Equal points and days share a place.</p>
-    </details>
+    <section className="pp-card lb-how" aria-labelledby="lb-how-h">
+      <h2 id="lb-how-h">How points work</h2>
+      <ul>
+        {POINTS.map(([Icon, tone, what, gives]) => (
+          <li key={what}>
+            <span className={`ph-tile ln-tone ln-t-${tone}`} aria-hidden="true">
+              <Icon />
+            </span>
+            <span>
+              {what}: <b>{gives}</b>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <details>
+        <summary>The limits</summary>
+        <p>A day gives 20 points at most, so steady days count for more than one long one. Sending the same answer again gives nothing. Equal points and days share a place.</p>
+      </details>
+    </section>
   );
 }
+const POINTS: readonly (readonly [icon: LearnIcon, tone: Tone, what: string, gives: string])[] = [
+  [CodeXml, "blue", "A problem solved for the first time", "4, 7 or 10, by how hard it is"],
+  [CalendarCheck, "red", "The problem of the day, on its day", "3 more"],
+  [BookOpen, "teal", "A lesson finished", "3, for two a day"],
+  [ListChecks, "pink", "Five quiz questions right in a day", "3"],
+  [Repeat, "green", "A problem solved again after a week", "2, for two a day"],
+];
 
 const longDay = (iso: string) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long" }).format(new Date(iso));
 const why = (error: unknown) => saidWhy(error) ?? "That did not work. Nothing has changed: try again.";
@@ -280,7 +275,7 @@ function Membership({ me, noticeVersion, online }: { readonly me: BoardMe; reado
   if (me.ageLocked && !me.joined) return null;
   if (!me.joined) {
     return (
-      <section className="ln-card ln-card-pad lb-join" aria-labelledby="lb-join-h">
+      <section className="pp-card lb-join" aria-labelledby="lb-join-h">
         <h2 id="lb-join-h">Join the leaderboard</h2>
         <p>Other signed-in learners here will see your board name, your points and how many days you practised. Not your account name, email, college, class or streak. Leave any time; your name and points are deleted at once.</p>
         <p className="ln-faint">
@@ -297,7 +292,7 @@ function Membership({ me, noticeVersion, online }: { readonly me: BoardMe; reado
     );
   }
   return (
-    <section className="ln-card ln-card-pad lb-join" aria-label="Your board name">
+    <section className="pp-card lb-join" aria-label="Your board name">
       <p>
         You appear as <b data-content>{me.name}</b>.
       </p>
@@ -305,10 +300,10 @@ function Membership({ me, noticeVersion, online }: { readonly me: BoardMe; reado
         <NameForm label="Save name" busy={join.isPending} online={online} error={join.isError ? why(join.error) : null} onSend={(name) => join.mutate(name)} onCancel={() => setRenaming(false)} />
       ) : (
         <div className="lb-row">
-          <button type="button" className="ln-btn ln-btn-sm" disabled={me.renameFrom !== null || !online} onClick={() => setRenaming(true)}>
+          <button type="button" className="ln-btn" disabled={me.renameFrom !== null || !online} onClick={() => setRenaming(true)}>
             Change name
           </button>
-          <button type="button" className="ln-btn ln-btn-sm" disabled={!online} onClick={() => setLeaving(true)}>
+          <button type="button" className="ln-btn" disabled={!online} onClick={() => setLeaving(true)}>
             Leave the leaderboard
           </button>
           {me.renameFrom === null ? null : (

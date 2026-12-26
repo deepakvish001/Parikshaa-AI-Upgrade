@@ -1,15 +1,11 @@
 import type { ReactNode } from "react";
-import { ScreenLink } from "./context.tsx";
-import { ArrowRight } from "./icons.tsx";
 import { art } from "./page-head.tsx";
-import type { Tone } from "./screens.ts";
 import "./page-parts.css";
 
 /**
- * What the pages under a PageHead are built from, as the approved mock has it (docs/learn/mock-v6): a titled section
- * (`.sec`), a coloured tile for an icon (`.tl0`), a line that goes somewhere (`.add0`) and the empty state with a
- * drawing (`.emp`). The mock's plain card, tabs, field and table are classes only (page-parts.css: `pp-card`,
- * `pp-seg`, `pp-find`, `pp-table`).
+ * What several pages have under their PageHead, as the approved mock draws it (docs/learn/mock-v6): a titled section
+ * (`.sec`) and the empty state with a drawing (`.emp`). The mock's plain card, tabs, field and table are classes only
+ * (page-parts.css: `pp-card`, `pp-seg`, `pp-find`, `pp-table`).
  */
 export function Section({ id, title, sub, side, className, children }: { readonly id: string; readonly title: ReactNode; readonly sub?: ReactNode; /** At the right of the name: a count, or a link. */ readonly side?: ReactNode; readonly className?: string; readonly children: ReactNode }) {
   return (
@@ -23,27 +19,6 @@ export function Section({ id, title, sub, side, className, children }: { readonl
       </header>
       {children}
     </section>
-  );
-}
-
-export function Tile({ tone, className, children }: { readonly tone: Tone; readonly className?: string; readonly children: ReactNode }) {
-  return (
-    <span className={`pp-tile ln-tone ln-t-${tone}${className === undefined ? "" : ` ${className}`}`} aria-hidden="true">
-      {children}
-    </span>
-  );
-}
-
-export function GoRow({ to, tone, icon, title, sub }: { readonly to: string; readonly tone: Tone; readonly icon: ReactNode; readonly title: ReactNode; readonly sub?: ReactNode }) {
-  return (
-    <ScreenLink to={to} className="pp-go">
-      <Tile tone={tone}>{icon}</Tile>
-      <span className="pp-go-words">
-        <b>{title}</b>
-        {sub === undefined ? null : <small>{sub}</small>}
-      </span>
-      <ArrowRight className="pp-go-arrow" aria-hidden="true" />
-    </ScreenLink>
   );
 }
 

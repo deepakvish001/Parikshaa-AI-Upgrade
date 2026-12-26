@@ -6,6 +6,8 @@ import { useLearn } from "./context.tsx";
 import { Loading, useLearnData, useSettings } from "./data.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import { useAchievements } from "./api-badges.ts";
+import { PageHead } from "./page-head.tsx";
+import "./page-parts.css";
 import "@parikshaa/brand/engage.css";
 import "./learn-badges.css";
 
@@ -47,13 +49,19 @@ export function Achievements({ sub }: LanePageProps) {
   const id = useId();
   // Rewards switched off while a claim is under way: its tab stays for that learner, so an approved parcel gets its address.
   const { signedIn } = useLearnData();
-  const claims = useAchievements(signedIn && !config.features.rewards).data?.openClaims ?? 0;
-  const tabs = TABS.filter((tab) => tab.on(config) || (tab.id === "rewards" && claims > 0));
   const [first, part = null] = sub?.split("/") ?? [];
+  const mine = useAchievements(signedIn && (!config.features.rewards || (first !== "rewards" && first !== "leaderboard"))).data;
+  const tabs = TABS.filter((tab) => tab.on(config) || (tab.id === "rewards" && (mine?.openClaims ?? 0) > 0));
   const tab = tabs.find((x) => x.id === first) ?? tabs.find((x) => x.id === "badges")!;
+  const earned = mine?.groups.reduce((n, g) => n + g.earned, 0);
+  const all = mine?.groups.reduce((n, g) => n + g.total, 0);
   return (
-    <div className="la-page">
-      <h1 className="ln-page-h1">Achievements</h1>
+    <div className="pp-page la-page">
+      {tab.id === "leaderboard" ? (
+        <PageHead title="Leaderboard" sub="Points for steady work, week by week. Only learners who joined are on it." tone="gold" picture="podium" />
+      ) : (
+        <PageHead title="Achievements" sub={all === undefined ? "Badges for the days, problems and courses you finish." : `${earned} of ${all} badges earned.`} tone="gold" picture="medal" />
+      )}
       {tabs.length < 2 ? null : <Tabs className="la-tabs" label="Achievements" idBase={id} items={tabs} value={tab.id} onChange={(next) => go(`achievements/${next}`, true)} />}
       {tabs.length < 2 ? (
         <Suspense fallback={<Loading />}>{tab.panel(part)}</Suspense>
