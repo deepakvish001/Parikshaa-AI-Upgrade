@@ -53,6 +53,7 @@ const PROBLEMS: readonly ProblemSummary[] = [
   summary("rc-mess", "Reading: the mess committee", ["aptitude-verbal", "reading-comprehension"], { difficulty: "medium" }),
   summary("process", "What is a process?", ["Operating Systems", "Process Management"]),
   summary("pair-sum", "Pair with target sum", ["arrays"], { kind: "code" }),
+  summary("loops-q1", "Loops: question 1", ["dsa", "loops"], { status: "attempted" }), // a lesson's quiz: never here, not among the misses either
 ];
 const chai = (over: Partial<Problem> = {}): Problem => ({
   slug: "chai-price",
