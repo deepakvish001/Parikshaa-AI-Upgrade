@@ -698,7 +698,7 @@ describe("the shell in launch mode", () => {
   it("opens the proctored contests' list at its own address, marked in the side bar (owner, 15 Dec 2026)", async () => {
     at("/contests");
     const { container } = renderLearn(SITE, { launch: true });
-    expect(await screen.findByRole("heading", { level: 1, name: "Proctored contests" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Contests" })).toBeInTheDocument();
     expect(await screen.findByText("No contest is coming up yet")).toBeInTheDocument();
     expect(window.location.pathname).toBe(`/practice/${SITE}/contests`);
     expect(within(nav()).getByRole("link", { name: "Contests" })).toHaveAttribute("aria-current", "page");
@@ -847,7 +847,7 @@ describe("Learn's settings (migration 0097): what the site's staff turned on", (
     at("/contests");
     renderLearn(SITE, { launch: "switch" });
     expect(await screen.findByRole("link", { name: en(D.signIn) })).toHaveAttribute("href", expect.stringContaining("/signin"));
-    expect(screen.queryByRole("heading", { level: 1, name: "Proctored contests" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("radiogroup", { name: "When" })).not.toBeInTheDocument();
   });
 
   it("on a phone, the tabs follow them: a tab whose screen is off is left out, one marked Soon says so", async () => {

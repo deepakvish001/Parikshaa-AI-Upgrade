@@ -25,6 +25,12 @@ export async function expectWhole(target: Page | Locator, name: string, options:
         else if (getComputedStyle(el).position === "sticky") el.dataset["shotStill"] = "";
       }
     }, on);
+  // A picture further down loads only when it is near the window, which a shot of the whole page never scrolls to.
+  await page.evaluate(async () => {
+    const late = [...document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')];
+    for (const img of late) img.loading = "eager";
+    await Promise.all(late.map((img) => (img.complete ? undefined : new Promise((done) => (img.onload = img.onerror = done)))));
+  });
   const sheet = await page.addStyleTag({ content: STYLE });
   await still(true);
   const lines = page.locator(CENTRED);

@@ -190,7 +190,7 @@ test("with the other switches off: a past contest's page leads back to Learn, an
   await expect(page.getByRole("navigation", { name: "Contest pages" })).toBeVisible();
   await page.getByRole("link", { name: "All contests" }).click();
   await expect(page).toHaveURL(new RegExp(`${S}/contests$`));
-  await expect(page.getByRole("heading", { name: "Proctored contests", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Contests", level: 1 })).toBeVisible();
 
   // A practice contest's page is the older site's: open for as long as the learner is on it.
   const problems = await contest.owner.json<{ problems: { id: string }[] }>("GET", "/practice-admin/problems");

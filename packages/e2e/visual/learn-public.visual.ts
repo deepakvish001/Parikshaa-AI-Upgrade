@@ -45,6 +45,21 @@ test.beforeAll(async ({ request }, info) => {
   });
 });
 
+/** Articles, as the server answers: fixed here, so no date or count in the pictures moves. */
+const en = (words: string) => ({ en: words });
+const post = (slug: string, title: string, summary: string, tags: readonly string[], featured = false) => ({ slug, title: en(title), summary: en(summary), tags, author: "Learn team", minutes: 6, featured, publishedAt: "2026-12-01T06:00:00Z", updatedAt: "2026-12-01T06:00:00Z", views: null });
+const POSTS = [
+  post("two-pointers", "Two pointers: a pair in one walk", "Find a pair without trying them all, and know when the trick does not hold.", ["arrays", "interview"], true),
+  post("prefix-sums", "Prefix sums", "Answer many range questions after one pass.", ["arrays"]),
+  post("reading-a-tree", "How to read a tree problem", "What each node must know, and what it tells its parent.", ["trees"]),
+  post("first-dp", "Your first dynamic program", "From a slow recursion to a table, one step at a time.", ["dynamic-programming"]),
+  post("the-hour-before", "The hour before an interview", "What to open, what to leave shut.", ["interview"]),
+  post("keeping-a-plan", "Keeping a plan you made on a good day", "Small days count. Here is how to plan for them.", ["habits"]),
+];
+const section = (id: string, title: string, body: string, buttons: readonly object[] = []) => ({ id, on: true, eyebrow: en(""), title: en(title), body: en(body), buttons, items: [] });
+const ARTICLES = { page: { seo: { title: en(""), description: en("") }, referral: null, sections: [section("hero", "Blog", "Guides on learning to code, practice and interviews."), section("promo", "Read, then solve one", "Reading helps most when you try it the same day.", [{ label: en("Start with a course"), to: "courses" }])] }, posts: POSTS, total: POSTS.length, tags: ["arrays", "interview", "trees", "dynamic-programming", "habits"] };
+const TEXT = "A sorted list lets you drop a value for good after one look at its two ends.\n\n## The idea\n\nPut one finger on the smallest and one on the largest. If the sum is too small, move the left one.\n\n```cpp\nint l = 0, r = n - 1;\nwhile (l < r) {\n  if (a[l] + a[r] < target) l++;\n  else r--;\n}\n```\n\n## When it does not work\n\nOn a list that is not sorted, dropping an end can lose the answer. Sort first, or keep a map.\n\n## Try it\n\n1. Pair with a given sum\n2. Three numbers that add to zero";
+
 const shot = async (page: Page, name: string) => {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });
@@ -70,6 +85,22 @@ for (const width of [1440, 390])
       for (const [site, path, name] of [[SITE, "blog", "blog"], [SITE, "pricing", "pricing"], [SITE, "referral", "referral"], [SITE, "hall-of-fame", "hall-of-fame"], [SELLS, "pricing", "pricing-plans"], [SELLS, "referral", "referral-plans"]] as const) {
         await page.goto(`/practice/${site}/${path}?learn_v2=1`);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await expect(page.locator(".kit-skel")).toHaveCount(0);
+        await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        await expectWhole(page, `learn-${name}-${width}-${scheme}.png`);
+      }
+    });
+    test(`articles, ${width} ${scheme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.addInitScript(([key, token, theme]) => {
+        localStorage.setItem(key, token);
+        localStorage.setItem("parikshaa.learn.theme", theme);
+      }, [`parikshaa.practice.${SITE}.session`, tokens[SITE]!, scheme] as const);
+      await page.route(/\/api\/.*\/blog(\?.*)?$/, (r) => r.fulfill({ json: ARTICLES }));
+      await page.route(/\/api\/.*\/blog\/two-pointers/, (r) => r.fulfill({ json: { card: POSTS[0], body: en(TEXT), next: POSTS.slice(1, 4) } }));
+      for (const [path, title, name] of [["blog", "Articles", "articles"], ["blog/two-pointers", "Two pointers: a pair in one walk", "article"]] as const) {
+        await page.goto(`/practice/${SITE}/${path}?learn_v2=1`);
+        await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
         await expect(page.locator(".kit-skel")).toHaveCount(0);
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         await expectWhole(page, `learn-${name}-${width}-${scheme}.png`);

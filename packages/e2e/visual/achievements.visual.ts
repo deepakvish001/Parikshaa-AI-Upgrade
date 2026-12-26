@@ -68,7 +68,7 @@ for (const [width, height] of [[1440, 1000], [390, 844]] as const) {
     test(`achievements at ${width}, ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await open(page, "achievements", theme);
-      await expect(page.getByRole("heading", { name: "Your badges" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Consistency" })).toBeVisible();
       await expectWhole(page, `learn-badges-${width}-${theme}.png`);
       await page.getByRole("button", { name: /^Streak: 12 days/ }).click();
       await expect(page.getByRole("dialog", { name: "Your streak" })).toBeVisible();

@@ -159,7 +159,7 @@ test("a hidden screen's address opens the Courses page; Contests opens its list;
 
   // The proctored contests' list, shown in launch mode (owner, 15 Dec 2026), at its own address.
   await page.goto(`/practice/${SITE}/contests`);
-  await expect(page.getByRole("heading", { level: 1, name: "Proctored contests" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Contests" })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/contests$`));
   await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "Contests" })).toHaveAttribute("aria-current", "page");
 

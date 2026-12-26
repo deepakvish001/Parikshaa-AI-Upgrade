@@ -18,7 +18,7 @@ const violations = async (el: Element) =>
   (await axe.run(el, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"] }, rules: { "color-contrast": { enabled: false }, "target-size": { enabled: false } } })).violations.map((v) => v.id);
 const row = (title: string) => screen.getByRole("link", { name: title }).closest("li")!;
 
-beforeAll(() => Promise.all([import("./ContestHub.tsx"), import("./PracticeContests.tsx"), import("../contest/ContestList.tsx"), import("../contest/ContestApp.tsx")]), 60_000);
+beforeAll(() => Promise.all([import("./ContestHub.tsx"), import("./PracticeContests.tsx"), import("../contest/ContestApp.tsx")]), 60_000);
 beforeEach(() => {
   localStorage.clear();
   localStorage.setItem(SESSION, "learner-token");
@@ -35,17 +35,18 @@ describe("Contests", () => {
   it("is the proctored contests' list while its switches are off, and asks nothing of what is new", async () => {
     api.routes[`GET ${S}/proctored-contests`] = () => ({ body: { contests: [] } });
     renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: "Proctored contests" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Contests" })).toBeInTheDocument();
     expect(api.calls.some((c) => /contest-(list|rating)/.test(c.path))).toBe(false);
   });
 
   it("lists both kinds together, each with its next step, and the past ones with my place", async () => {
     renderLearn(undefined, { features: ["contestOneList", "contestRating"] });
     expect(await screen.findByRole("heading", { level: 1, name: "Contests" })).toBeInTheDocument();
+    await screen.findByRole("link", { name: "New Year Cup" });
     expect(within(row("New Year Cup")).getByText("214 registered")).toBeInTheDocument();
     expect(within(row("New Year Cup")).getByRole("link", { name: "Rules" })).toHaveAttribute("href", `${S}/contest/new-year-cup`);
     expect(within(row("Weekly 14")).getByRole("link", { name: "Details" })).toHaveAttribute("href", `${S}/contests/weekly-14`);
-    await userEvent.click(screen.getByRole("radio", { name: "Past (2)" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Past 2" }));
     const cup = row("December Cup");
     expect(within(cup).getByText("+41 rating")).toBeInTheDocument();
     expect(within(cup).getByRole("link", { name: "Practise" })).toHaveAttribute("href", `${S}/contest/december-cup/practice`);
@@ -82,7 +83,51 @@ describe("Contests", () => {
     api.routes[`GET ${S}/proctored-contests`] = () => ({ body: { contests: [] } });
     renderLearn(undefined, { features: ["contestRating"] });
     expect(await screen.findByText(/You have none yet/)).toBeInTheDocument();
-    expect(await screen.findByRole("heading", { level: 1, name: "Proctored contests" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Contests" })).toBeInTheDocument();
+  });
+
+  it("shows a live one with its clock, the way in and the standings, what is next under it, and the invited ones in a tab", async () => {
+    const at = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
+    const [cup, weekly, past] = CONTEST_LIST.contests;
+    const live = { ...cup!, slug: "weekend-9", title: "Weekend 9", when: "live", startsAt: at(-30), endsAt: at(90), people: 12 };
+    api.routes[`GET ${S}/contest-list`] = () => ({ body: { ...CONTEST_LIST, contests: [live, { ...live, slug: "open-now", title: "Open now", mine: null }, { ...live, slug: "team", title: "Team set", kind: "practice", preset: null }, { ...cup!, invited: true }, weekly, past] } });
+    renderLearn(undefined, { features: ["contestOneList"] });
+    const card = within((await screen.findByRole("link", { name: "Weekend 9" })).closest("li")!);
+    expect(screen.getByRole("radio", { name: "Live 3" })).toHaveAttribute("aria-checked", "true");
+    expect(card.getByRole("timer", { name: "Time left" }).textContent).toMatch(/^01:(30:00|29:5\d)$/);
+    expect(card.getByRole("link", { name: "Join the round" })).toHaveAttribute("href", `${S}/contest/weekend-9/live`);
+    expect(card.getByRole("link", { name: "See the standings" })).toHaveAttribute("href", `${S}/contest/weekend-9/board`);
+    expect(card.getByText("Registered")).toBeInTheDocument();
+    expect(within(row("Open now")).getByRole("link", { name: "See the round" })).toHaveAttribute("href", `${S}/contest/open-now`);
+    expect(within(row("Team set")).getByRole("link", { name: "Join the round" })).toHaveAttribute("href", `${S}/contests/team`);
+    expect(within(row("Team set")).queryByRole("link", { name: "See the standings" })).toBeNull();
+    const next = screen.getByRole("region", { name: "Next up" });
+    expect(within(next).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["New Year Cup", "Weekly 14"]);
+    expect(await violations(screen.getByRole("main"))).toEqual([]);
+    await userEvent.click(screen.getByRole("radio", { name: "Invited 1" }));
+    expect(within(row("New Year Cup")).getByText(/Invited learners only/)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Weekend 9" })).toBeNull();
+  });
+
+  it("has the proctored contests by themselves until then: when, the way in, past ones with their result and practice, and each a load of its address", async () => {
+    const card = { slug: "round-13", title: "Round 13", state: "scheduled", startsAt: "2026-12-27T14:30:00.000Z", endsAt: "2026-12-27T16:00:00.000Z", problems: 4, registered: 4210, preset: "strict", rated: true, eligibilityKind: "open", mine: null };
+    api.routes[`GET ${S}/proctored-contests`] = () => ({ body: { contests: [card, { ...card, slug: "round-12", title: "Round 12", state: "published", mine: { state: "registered" } }, { ...card, slug: "round-11", title: "Round 11", state: "ended", eligibilityKind: "list" }] } });
+    renderLearn(undefined, { features: ["contestVirtual"] });
+    await screen.findByRole("link", { name: "Round 13" });
+    expect(row("Round 13")).toHaveTextContent("Sunday, 8:00 pm IST. 1 h 30 min, 4 problems, 4,210 registeredProctored: camera and screen.");
+    expect(within(row("Round 13")).getByRole("link", { name: "Register" })).toHaveAttribute("href", `${S}/contest/round-13`);
+    // Learn's shell, not the contest app's frame; and only a load of its address brings the contest app.
+    expect(screen.queryByRole("navigation", { name: "Contest pages" })).toBeNull();
+    const link = screen.getByRole("link", { name: "Round 13" });
+    const before = window.location.pathname;
+    link.addEventListener("click", (e) => e.preventDefault(), { once: true });
+    link.click();
+    expect(window.location.pathname).toBe(before);
+    await userEvent.click(screen.getByRole("radio", { name: "Past 2" }));
+    expect(within(row("Round 12")).getByRole("link", { name: "Result" })).toHaveAttribute("href", `${S}/contest/round-12/result`);
+    expect(within(row("Round 12")).getByRole("link", { name: "Practise" })).toHaveAttribute("href", `${S}/contest/round-12/practice`);
+    expect(within(row("Round 11")).queryByRole("link", { name: "Practise" })).toBeNull();
+    expect(row("Round 11")).toHaveTextContent("Invited learners only. Results in review.You did not take part");
   });
 
   it("sends who registered and never went in to the scoreboard, not to a result there is none of", async () => {
@@ -98,13 +143,13 @@ describe("Contests", () => {
     api.routes[`GET ${S}/contest-runs`] = () => ({ body: { runs: [{ id: "r1", kind: "proctored", slug: "december-cup", title: "December Cup", startedAt: "2026-12-24T10:00:00.000Z", endsAt: "2026-12-24T11:30:00.000Z" }] } });
     const { unmount } = renderLearn(undefined, { features: ["contestVirtual"] });
     expect(await screen.findByRole("link", { name: "Go on" })).toHaveAttribute("href", `${S}/contest/december-cup/practice`);
-    expect(await screen.findByRole("heading", { level: 1, name: "Proctored contests" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Contests" })).toBeInTheDocument();
     expect(await violations(screen.getByRole("main"))).toEqual([]);
     unmount();
     localStorage.removeItem(SESSION);
     api.calls.length = 0;
     renderLearn(undefined, { features: ["contestVirtual"] });
-    expect(await screen.findByRole("heading", { level: 1, name: "Proctored contests" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Contests" })).toBeInTheDocument();
     expect(api.calls.some((c) => c.path.endsWith("/contest-runs"))).toBe(false);
   });
 
@@ -180,7 +225,7 @@ describe("Practice contests", () => {
   it("are not there on a site that has none, nor asked for while the switch is off", async () => {
     serve([]);
     const { unmount } = renderLearn(undefined, { features: ["stageTests"] });
-    expect(await screen.findByRole("heading", { level: 1, name: "Proctored contests" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Contests" })).toBeInTheDocument();
     await waitFor(() => expect(api.calls.some((c) => c.path.endsWith("/stage-tests"))).toBe(true));
     expect(screen.queryByText("Practice contests")).toBeNull();
     unmount();

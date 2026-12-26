@@ -1,14 +1,12 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ContestList } from "./ContestList.tsx";
-import { at, CARD, fakeApi, renderApp, SESSION_KEY, setWidth, SITE, SLUG, violations, wrap } from "./testing.tsx";
+import { at, CARD, fakeApi, renderApp, SESSION_KEY, setWidth, SITE, violations } from "./testing.tsx";
 
 /**
  * L1, the list (CONTEST.md §3.1): upcoming, live and past contests as cards with the time in IST, the length and
  * problems, how many registered, the proctoring level and the way in; its loading, failed, empty and offline states;
- * inside Learn's shell (`embedded`) without the contest app's frame; axe finding nothing at 1440, 390 and 320 px, in
- * both themes.
+ * axe finding nothing at 1440, 390 and 320 px, in both themes.
  */
 
 const LIST = `GET /practice/${SITE}/proctored-contests`;
@@ -79,23 +77,6 @@ describe("the list of contests", () => {
     renderApp();
     expect(await screen.findByText("You are offline.")).toBeInTheDocument();
     vi.restoreAllMocks();
-  });
-
-  it("draws inside Learn's shell without the contest app's frame", async () => {
-    fakeApi({ [LIST]: () => ({ body: { contests: [CARD] } }) });
-    render(wrap(<ContestList site={SITE} embedded />));
-    expect(await screen.findByRole("heading", { name: "Weekly Round 13" })).toBeInTheDocument();
-    expect(screen.queryByRole("navigation", { name: "Contest pages" })).not.toBeInTheDocument();
-    // Learn's shell keeps its own theme.
-    expect(document.documentElement.getAttribute("data-theme")).toBeNull();
-    // A card's link is a load of the contest's address, not a move inside Learn: only a load brings the contest app.
-    const link = screen.getByRole("link", { name: "Weekly Round 13" });
-    expect(link).toHaveAttribute("href", `/practice/${SITE}/contest/${SLUG}`);
-    const click = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
-    link.addEventListener("click", (e) => e.preventDefault(), { once: true });
-    const before = window.location.pathname;
-    link.dispatchEvent(click);
-    expect(window.location.pathname).toBe(before);
   });
 
   it.each([1440, 390, 320])("has nothing axe finds serious at %i px, in both themes", async (width) => {

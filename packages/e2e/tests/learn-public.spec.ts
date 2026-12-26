@@ -173,7 +173,7 @@ test("Learn's blog, prices, invite link and hall of fame at each width", async (
   await expect(page.getByRole("button", { name: "Make my link" })).toHaveCount(0);
   expect((await request.put("/api/practice-admin/plus", { headers: site.headers, data: { plusEnabled: true } })).status()).toBe(200);
   for (const [path, heading] of [
-    ["blog", "Blog"],
+    ["blog", "Articles"],
     ["pricing", "Choose a plan"],
     ["referral", "Bring a friend to Learn"],
     ["hall-of-fame", "Found a job? Tell others what helped"],

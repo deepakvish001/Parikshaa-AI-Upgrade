@@ -101,7 +101,7 @@ describe("a discussion with new replies", () => {
     expect(rows.map((li) => within(li).queryByText("New replies") !== null)).toEqual([true, false]);
     expect(within(rows[0]!).getByRole("link")).toHaveAttribute("href", "/practice/demo/problems/two-sum?tab=discussion&post=c-1");
     expect(within(rows[1]!).getByRole("link")).toHaveAttribute("href", "/practice/demo/lessons/queues?post=c-2");
-    expect(await serious(container.querySelector(".lds-page")!)).toEqual([]);
+    expect(await serious(container.querySelector(".pp-page")!)).toEqual([]);
   });
 
   it("is read once all its replies are on the page, up to the last of them", async () => {
