@@ -36,28 +36,28 @@ test("the problems bank and the problem of the day on a laptop: the API's proble
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Every problem, one place." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Problems" })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("3 of 3 problems");
   await expect(page.getByRole("row").filter({ hasText: "Shortest paths" })).toContainText("Solved");
-  // MCQs alone, no DSA problem: the solved ring counts DSA only, so there is none (and no empty card).
-  await expect(page.locator(".lp-ring")).toHaveCount(0);
-  await expect(page.getByRole("row").filter({ hasText: day.now.title })).toContainText("Tried, not solved");
+  // MCQs alone, no DSA problem: the learner's progress counts DSA only, so it has no number.
+  await expect(page.locator(".lp-solved")).toHaveCount(0);
+  await expect(page.getByRole("row").filter({ hasText: day.now.title })).toContainText("Tried");
   await expect(page.getByRole("row").filter({ hasText: "Shortest paths" })).toContainText("Asked at Infosys");
   expect(await seriousOrCritical(page)).toEqual([]);
-  await page.getByRole("radio", { name: "Medium" }).click();
+  await page.getByRole("combobox", { name: "Difficulty" }).selectOption("medium");
   await expect(page.getByRole("status")).toHaveText("1 of 3 problems");
-  await expect(page.getByRole("link", { name: day.potd.title })).toBeVisible();
+  await expect(page.getByRole("table").getByRole("link", { name: day.potd.title })).toBeVisible();
   await page.getByRole("button", { name: /^Graphs/ }).click();
   await expect(page.getByText("No problem matches these filters.")).toBeVisible();
-  await page.getByRole("button", { name: "Clear the filters" }).click();
-  await page.getByRole("combobox", { name: "Your standing" }).selectOption("solved");
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await page.getByRole("combobox", { name: "Status" }).selectOption("solved");
   await expect(page.getByRole("status")).toHaveText("1 of 3 problems");
 
   // The problem of the day: today's, the streak, and the month.
   await page.getByRole("link", { name: "Problem of the day" }).first().click();
-  await expect(page.getByRole("heading", { level: 1, name: day.potd.title })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Solve now/ })).toHaveAttribute("href", new RegExp(`/problems/${day.potd.slug}$`));
-  const grid = page.getByRole("table");
+  await expect(page.getByRole("heading", { level: 2, name: day.potd.title })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Solve today's problem/ })).toHaveAttribute("href", new RegExp(`/problems/${day.potd.slug}$`));
+  const grid = page.getByRole("table", { name: /^[A-Z][a-z]+ \d{4}$/ });
   await expect(grid.locator('[aria-current="date"]')).toContainText(day.potd.title);
   // Yesterday and the day before, when this month holds them.
   if (istDay(-2).slice(0, 7) === istDay().slice(0, 7)) {
@@ -74,11 +74,11 @@ test("on a phone, on paper: the bank and the calendar fit and pass axe", async (
   const { site, day } = await seeded(page, request, "light");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("link", { name: day.potd.title })).toBeVisible();
+  await expect(page.getByRole("table").getByRole("link", { name: day.potd.title })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await seriousOrCritical(page)).toEqual([]);
   await page.goto(`/practice/${site}/potd?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: day.potd.title })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: day.potd.title })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await seriousOrCritical(page)).toEqual([]);
 });
@@ -101,9 +101,10 @@ test("practice views, filters in the address, the company panel and the ring (TP
   await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("status")).toHaveText("2 of 2 problems");
   await expect(page.getByRole("link", { name: "Shortest paths" })).toHaveCount(0);
-  // The learner's ring by level, DSA only: the code problem, none solved yet (the MCQ solved earlier does not count).
-  await expect(page.getByRole("group", { name: "Problems solved by level" })).toBeVisible();
-  await expect(page.getByText("0 of 2 solved")).toBeVisible();
+  // The learner's progress, DSA only: the code problem, none solved yet (the MCQ solved earlier does not count).
+  const progress = page.getByRole("region", { name: "Your progress" });
+  await expect(progress.getByRole("progressbar", { name: "Problems solved" })).toBeVisible();
+  await expect(progress).toContainText("0 of 2 solved");
 
   // Views: by company (a section per company), most asked, back to all; each in the address.
   const views = page.getByRole("radiogroup", { name: "View" });
@@ -135,7 +136,7 @@ test("practice views, filters in the address, the company panel and the ring (TP
 
   // The top bar's streak, signed in: it opens the problem of the day.
   await page.getByRole("link", { name: /^Streak: \d+ days?\. Open the problem of the day$/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: day.potd.title })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: day.potd.title })).toBeVisible();
 });
 
 test("Ctrl+K finds a problem on the site and opens it (TP1 L5b)", async ({ page, request }) => {

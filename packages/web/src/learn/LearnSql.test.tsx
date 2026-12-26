@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Problem, ProblemSummary, Verdict } from "../practice/client.ts";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { PB } from "./LearnProblems.tsx";
+import { PR } from "./problems-rail.tsx";
 import { compareRows, COLS, LQ, ROWS } from "./LearnSql.tsx";
 import { LW } from "./LearnWorkspace.tsx";
 
@@ -307,10 +308,10 @@ describe("the SQL screen", () => {
       body: { problems: [summary("big-countries", "Big countries", ["sql"]), summary("pair-sum", "Pair with target sum", ["python"]), summary("stable", "Stable sorting", []), summary("old", "From an older server", undefined)] },
     });
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: en(PB.sqlTitle) })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("1 of 1 problems");
+    expect(await screen.findByRole("heading", { level: 1, name: "SQL" })).toBeInTheDocument();
+    expect(await screen.findByText("1 of 1 problems")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Pair with target sum" })).toBeNull();
-    expect(within(screen.getByRole("main")).queryByRole("link", { name: en(PB.potd) })).toBeNull();
+    expect(within(screen.getByRole("main")).queryByRole("region", { name: PR.potd })).toBeNull();
     expect(await violations(container)).toEqual([]);
     await userEvent.click(screen.getByRole("link", { name: "Big countries" }));
     expect(await screen.findByRole("heading", { level: 1, name: BIG.title })).toBeInTheDocument();
@@ -345,6 +346,6 @@ describe("the SQL screen", () => {
     renderLearn();
     expect(screen.getByText(/Loading/)).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "Big countries" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: en(PB.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=sql`);
+    expect(within(screen.getByRole("main")).getByRole("link", { name: PR.signIn })).toHaveAttribute("href", `/practice/${SITE}/signin?next=sql`);
   });
 });

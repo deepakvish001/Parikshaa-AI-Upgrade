@@ -70,7 +70,7 @@ describe("what an address reads first", () => {
     ["", /.*/],
     ["/courses", /Learn anything/],
     ["/course/cpp", /C\+\+ from zero/],
-    ["/practice", /Every problem, one place/],
+    ["/practice", /^Problems$/],
     ["/study-plans", /^Study plans$/],
     ["/sheet/dsa-cp", new RegExp(SHEET.title)],
     ["/sheet", new RegExp(SHEET.title)],
@@ -80,7 +80,7 @@ describe("what an address reads first", () => {
     ["/problems/two-sum/editorial", /Two sum/],
     ["/lessons/binary-search", /Searching a sorted array/],
     ["/lessons/binary-search?track=dsa-cp&course=cpp", /Searching a sorted array/],
-    ["/sql", /Queries on real tables/],
+    ["/sql", /^SQL$/],
     ["/potd", /./],
     ["/signin", /.*/],
   ];
@@ -88,8 +88,8 @@ describe("what an address reads first", () => {
   const MINE: readonly (readonly [string, RegExp, readonly string[]])[] = [
     ["", /.*/, ["/me"]],
     ["/courses", /Learn anything/, ["/me"]],
-    ["/practice", /Every problem, one place/, ["/me", "/lists"]],
-    ["/sql", /Queries on real tables/, ["/me", "/lists"]],
+    ["/practice", /^Problems$/, ["/me", "/lists"]],
+    ["/sql", /^SQL$/, ["/me", "/lists"]],
     ["/sheet", new RegExp(SHEET.title), ["/me", "/plan?textLang=en"]],
     ["/sheet/dsa-cp", new RegExp(SHEET.title), ["/me"]],
     ["/potd", /.*/, ["/me"]],

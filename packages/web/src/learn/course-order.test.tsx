@@ -72,10 +72,9 @@ describe("the Practice page in the course's order", () => {
     at("/practice");
     renderLearn();
     const table = await screen.findByRole("table");
-    expect(links()).toEqual(["Say hello", "Count to ten", "Print a grid", "Leap year"]);
-    expect(within(table).getAllByRole("row").map((r) => r.querySelector("th[colspan]")?.textContent).filter(Boolean)).toEqual(["Getting started", "First program", "Foundations 1", "Loops", "Decisions"]);
-    expect(screen.getByRole("link", { name: "Leap year" }).closest("td")).toHaveTextContent(/^Number 4/);
-    expect(screen.getByRole("link", { name: "Leap year" })).toHaveAttribute("href", `/practice/${SITE}/problems/leap?order=course`);
+    expect(links()).toEqual(["Number 1. Say hello", "Number 2. Count to ten", "Number 3. Print a grid", "Number 4. Leap year"]);
+    expect(within(table).getAllByRole("row").map((r) => r.querySelector("th[colspan]")?.textContent).filter(Boolean)).toEqual(["First program Stage 0, Getting started", "Loops Stage 1, Foundations 1", "Decisions Stage 1, Foundations 1"]);
+    expect(screen.getByRole("link", { name: /Leap year/ })).toHaveAttribute("href", `/practice/${SITE}/problems/leap?order=course`);
     expect(screen.getByRole("link", { name: "Continue: #2 Count to ten" })).toHaveAttribute("href", `/practice/${SITE}/problems/count?order=course`);
     expect(screen.getByRole("status")).toHaveTextContent("4 of 4 problems");
   });
@@ -84,10 +83,9 @@ describe("the Practice page in the course's order", () => {
     at("/practice");
     renderLearn();
     await screen.findByRole("table");
-    await userEvent.click(screen.getByRole("radio", { name: "Hard" }));
-    expect(links()).toEqual(["Print a grid"]);
-    expect(screen.getByRole("link", { name: "Print a grid" }).closest("td")).toHaveTextContent(/^Number 3/);
-    await userEvent.click(screen.getByRole("radio", { name: "All", checked: false }));
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Difficulty" }), "Hard");
+    expect(links()).toEqual(["Number 3. Print a grid"]);
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Difficulty" }), "all");
     await userEvent.type(screen.getByRole("searchbox", { name: "Search problems" }), "clean");
     expect(screen.getByText("No problem matches these filters.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "1 more in Other practice" }));
@@ -101,7 +99,7 @@ describe("the Practice page in the course's order", () => {
     await screen.findByRole("table");
     expect(links()).toEqual(["Clean a table"]);
     expect(screen.getByRole("link", { name: "Clean a table" })).toHaveAttribute("href", `/practice/${SITE}/problems/pandas`);
-    await userEvent.click(screen.getByRole("radio", { name: "The course (1 to 4)" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Stage 0: Getting started/ }));
     expect(links()).toHaveLength(4);
     expect(window.location.search).toBe("");
     await userEvent.click(screen.getByRole("radio", { name: "Most asked" }));
@@ -118,7 +116,7 @@ describe("the Practice page in the course's order", () => {
     renderLearn();
     await screen.findByRole("table");
     expect(links()).toEqual(["Print a grid", "Clean a table", "Say hello", "Leap year", "Count to ten"]);
-    expect(screen.queryByRole("radio", { name: /The course/ })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Jump to a stage" })).toBeNull();
     expect(screen.queryByRole("link", { name: /^(Start|Continue): / })).toBeNull();
   });
 });

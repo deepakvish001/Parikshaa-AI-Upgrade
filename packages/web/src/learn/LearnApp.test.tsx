@@ -280,7 +280,7 @@ describe("Learn v2's shell", () => {
     for (const s of LEARN_SCREENS) expect(within(sheet).getByRole("link", { name: en(s.title) })).toBeInTheDocument();
     await userEvent.click(within(sheet).getByRole("link", { name: "Revision" }));
     expect(screen.queryByRole("dialog", { name: "More" })).not.toBeInTheDocument();
-    expect(await screen.findByRole("heading", { level: 1, name: "2 cards before you forget." })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: "2 cards before you forget." })).toBeInTheDocument();
     expect(within(tabs).getByRole("link", { name: "Today" })).not.toHaveAttribute("aria-current");
 
     await userEvent.click(within(tabs).getByRole("link", { name: "Problems" }));
@@ -334,7 +334,7 @@ describe("Learn v2's shell", () => {
     expect(window.location.pathname).toBe(`/practice/${SITE}/${LEARN_SCREENS[2]!.id}`);
     await userEvent.click(within(sideNav()).getByRole("link", { name: "Revision" }));
     // Revision is a screen of its own now (K2-3), in a chunk of its own.
-    expect(await screen.findByRole("heading", { level: 1, name: "2 cards before you forget." })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: "2 cards before you forget." })).toBeInTheDocument();
 
     // The top bar's button opens it too; Escape closes it and gives the focus back.
     const opener = within(screen.getAllByRole("banner")[0]!).getByRole("button", { name: en(T.searchFor) });

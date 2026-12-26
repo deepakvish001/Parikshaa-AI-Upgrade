@@ -46,7 +46,7 @@ test("SQL on a laptop: the SQL screen, a problem's tables, a query error, a wron
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.goto(`/practice/${site}/sql?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Queries on real tables." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "SQL" })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("8 of 8 problems");
   expect(await seriousOrCritical(page)).toEqual([]);
 

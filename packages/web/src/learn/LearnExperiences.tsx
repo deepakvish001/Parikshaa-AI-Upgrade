@@ -9,6 +9,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { isSecurityCheck, Offline, reloadPage, SignedOut, learnKey, useDebounced, useLearnData, useLearnQuery, useOnline, useProblems, useSettings } from "./data.tsx";
 import { Flag, Search } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
+import { Choose, Finder } from "./page-kit.tsx";
 import { screenOn } from "./screen-on.ts";
 import { Bin, count, Cross, dateOf, Head, LevelTag, monthOf, Nothing, Pager, Pen, pending, PlusMark, Thumb, VERDICT, VerdictTag, Wrong } from "./space-parts.tsx";
 import { StoryLink } from "./story-link.tsx";
@@ -44,7 +45,7 @@ function All() {
   const q = useDebounced(text.trim(), 250);
   const query = useExperiences({ ...filter, q });
   const set = (change: Partial<ExperienceFilter>) => setFilter((f) => ({ ...f, page: 0, ...change }));
-  const wait = pending(query, { title: "Interview experiences" });
+  const wait = pending(query, { title: "Interview experiences", head: <Head title="Interview experiences" tone="teal" picture="chat" /> });
   if (wait !== null || query.data === undefined) return wait;
   const d = query.data;
   const filtered = q !== "" || filter.company !== "" || filter.verdict !== "" || filter.round !== "";
@@ -59,6 +60,8 @@ function All() {
       {online ? null : <Offline />}
       <Head
         title={d.title}
+        tone="teal"
+        picture="chat"
         sub={
           <>
             {d.intro}
@@ -75,24 +78,19 @@ function All() {
       ) : (
         <>
           <div className="lds-tools">
-            <label className="lds-search">
-              <Search aria-hidden="true" />
-              <span className="ln-sr">Search by role or company</span>
-              <input
-                className="ln-input"
-                type="search"
-                value={text}
-                placeholder="Search by role or company"
-                onChange={(event) => {
-                  setText(event.target.value);
-                  set({});
-                }}
-              />
-            </label>
-            <Pick label="Company" any="Every company" value={filter.company} onChange={(company) => set({ company })} options={d.companies.map((c) => [c.slug, d.counts.experiences === null ? c.name : `${c.name}, ${c.n}`])} />
-            <Pick label="Result" any="Any result" value={filter.verdict} onChange={(verdict) => set({ verdict })} options={VERDICTS.map((v) => [v, VERDICT[v]])} />
-            <Pick label="Round" any="Any round" value={filter.round} onChange={(round) => set({ round })} options={d.rounds.map((r) => [r, r])} />
+            <Finder
+              label="Search by role or company"
+              value={text}
+              onChange={(next) => {
+                setText(next);
+                set({});
+              }}
+            />
+            <Pick label="Company" value={filter.company} onChange={(company) => set({ company })} options={d.companies.map((c) => [c.slug, d.counts.experiences === null ? c.name : `${c.name}, ${c.n}`])} />
+            <Pick label="Result" value={filter.verdict} onChange={(verdict) => set({ verdict })} options={VERDICTS.map((v) => [v, VERDICT[v]])} />
+            <Pick label="Round" value={filter.round} onChange={(round) => set({ round })} options={d.rounds.map((r) => [r, r])} />
             <Seg<"recent" | "helpful">
+              className="pk-tabs"
               label="Order"
               items={[
                 { id: "recent", label: "Newest" },
@@ -142,18 +140,9 @@ function All() {
   );
 }
 
-function Pick({ label, any, value, onChange, options }: { readonly label: string; readonly any: string; readonly value: string; readonly onChange: (v: string) => void; readonly options: readonly (readonly [string, string])[] }) {
-  return (
-    <select className="ln-input" aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
-      <option value="">{any}</option>
-      {options.map(([id, words]) => (
-        <option key={id} value={id}>
-          {words}
-        </option>
-      ))}
-    </select>
-  );
-}
+const Pick = ({ label, value, onChange, options }: { readonly label: string; readonly value: string; readonly onChange: (v: string) => void; readonly options: readonly (readonly [string, string])[] }) => (
+  <Choose label={label} value={value} none="" onChange={onChange} options={[["", label], ...options]} />
+);
 
 const STATE: Readonly<Record<ExperienceView["status"], string>> = {
   published: "",
@@ -173,6 +162,7 @@ function One({ id }: { readonly id: string }) {
   const vote = useMutation({ mutationFn: () => client.vote(id, !(query.data?.voted ?? false)), onSettled: () => queryClient.invalidateQueries({ queryKey: ["practice", site, "space"] }) });
   const wait = pending(query, {
     title: "Interview experiences",
+    head: <Head title="Interview experiences" back={{ to: "experiences", label: "All write-ups" }} tone="teal" picture="chat" />,
     shape: "doc",
     missing: (
       <Nothing of="letter" title="No such write-up" body="It may have been taken down.">
@@ -189,6 +179,9 @@ function One({ id }: { readonly id: string }) {
       {online ? null : <Offline />}
       <Head
         title={`${e.company.name}, ${e.role}`}
+        content
+        tone="teal"
+        picture="chat"
         back={{ to: "experiences", label: "All write-ups" }}
         sub={
           <span className="lds-meta">
@@ -342,7 +335,7 @@ function Write() {
   if (!signedIn) {
     return (
       <div className="ln-stack lds-page">
-        <Head title="Write about your interview" back={{ to: "experiences", label: "All write-ups" }} />
+        <Head tone="teal" picture="chat" title="Write about your interview" back={{ to: "experiences", label: "All write-ups" }} />
         <SignedOut title="Sign in to write about your interview" />
       </div>
     );
@@ -455,7 +448,7 @@ function Form({ draft, kinds, guide }: { readonly draft: Draft; readonly kinds: 
   return (
     <div className="ln-stack lds-page">
       {online ? null : <Offline />}
-      <Head title="Write about your interview" sub="Our team reads it, then others can learn from it." back={{ to: "experiences", label: "All write-ups" }} />
+      <Head tone="teal" picture="chat" title="Write about your interview" sub="Our team reads it, then others can learn from it." back={{ to: "experiences", label: "All write-ups" }} />
       <div className="lds-two">
         <form
           className="lds-form"
