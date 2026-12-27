@@ -71,7 +71,9 @@ test("a learner signs up in Learn, makes a plan on the API, changes it, and sign
   // My plan, as the API laid it out.
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/plan$`));
   await expect(page.getByRole("heading", { level: 1, name: /DSA for placements, ready by/ })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Target companies" })).toContainText("Infosys");
+  await page.getByRole("button", { name: "Change companies" }).click();
+  await expect(page.getByRole("dialog").getByRole("button", { name: /Infosys/ })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("region", { name: /Seven days/ }).getByRole("link", { name: "Stable sorting" }).first()).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
   // Nothing done yet today, so a day off can still be taken.

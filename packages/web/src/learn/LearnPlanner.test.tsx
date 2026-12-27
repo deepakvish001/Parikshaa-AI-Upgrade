@@ -4,8 +4,9 @@ import axe from "axe-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_LEARN_CONFIG, type PlanDraft } from "@parikshaa/core/browser";
 import { CHECK, fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
-import { BAR, DASHBOARD, ESTIMATE, plannerTask, REVIEW, SETUP, SPRINT } from "./fixtures-planner.ts";
+import { BAR, DASHBOARD, ESTIMATE, PLAN_TASKS, plannerTask, PLANS, REVIEW, SETUP, SPRINT } from "./fixtures-planner.ts";
 import { duration } from "./planner-parts.tsx";
+import { barsOf } from "./prep-list.tsx";
 import { firstDraft, stepDone, subjectMinutes } from "./planner-wizard.tsx";
 import { clock } from "./task-bar.tsx";
 
@@ -32,7 +33,7 @@ const sent = <T,>(method: string, path: string): T[] => api.calls.filter((c) => 
 const main = () => screen.getByRole("main");
 
 // The planner's lazy chunks, loaded before the first page needs one: a busy machine takes longer than a query waits.
-beforeAll(() => Promise.all([import("./LearnPlanner.tsx"), import("./LearnPlan.tsx"), import("./planner-landing.tsx"), import("./planner-card.tsx"), import("./planner-quiz.tsx")]), 60_000);
+beforeAll(() => Promise.all([import("./LearnPlanner.tsx"), import("./LearnPlan.tsx"), import("./planner-landing.tsx"), import("./planner-card.tsx"), import("./planner-quiz.tsx"), import("./prep-page.tsx"), import("./prep-list.tsx"), import("./prep-switch.tsx")]), 60_000);
 
 let api: FakeApi;
 let still = true;
@@ -81,13 +82,19 @@ describe("the switch", () => {
     expect(api.calls.some((c) => c.path.includes("/planner"))).toBe(false);
   });
 
-  it("on, a plan of before opens as it did, with the way to the new planner", async () => {
+  it("on, a plan of before opens as it did, under its name, which leads to the others", async () => {
     api.routes[`GET ${S}/planner`] = () => ({ body: { mode: "track", plan: null } });
+    api.routes[`GET ${S}/planner/plans`] = () => ({ body: { plans: [{ ...PLANS[0]!, name: "DSA", mode: "track" }] } });
     api.routes[`GET ${S}/plan`] = () => ({ body: { plan: null } });
     at("/plan");
     show();
-    expect(await screen.findByRole("link", { name: "Try the new planner" })).toHaveAttribute("href", `${S}/plan/new`);
+    await userEvent.click(await screen.findByRole("button", { name: "DSA" }));
+    expect(screen.getByRole("link", { name: "New prep" })).toHaveAttribute("href", `${S}/plan/new`);
     await waitFor(() => expect(api.calls.some((c) => c.path === `${S}/plan`)).toBe(true));
+    // Brought over, it is the new board's.
+    api.routes[`POST ${S}/planner/plans/campus/adopt`] = () => (withPlan(), { body: { ok: true } });
+    await userEvent.click(screen.getByRole("button", { name: "Open it on the new board" }));
+    expect(await screen.findByRole("progressbar", { name: "Prep done" })).toBeVisible();
   });
 });
 
@@ -376,7 +383,7 @@ describe("the wizard", () => {
     await screen.findByRole("heading", { level: 1, name: "Your plan is made" });
     withPlan();
     await user.click(screen.getByRole("button", { name: "Open my plan" }));
-    expect(await screen.findByRole("progressbar", { name: "Plan done" })).toBeVisible();
+    expect(await screen.findByRole("progressbar", { name: "Prep done" })).toBeVisible();
   });
 
   it("says why a plan was not made, in the server's words", async () => {
@@ -448,119 +455,293 @@ describe("the wizard", () => {
   });
 });
 
-describe("the dashboard", () => {
-  it("shows the plan's progress, the sprint's days, today's tasks and the way on", async () => {
-    withPlan();
+describe("the open prep", () => {
+  const day = (text: string) => screen.getAllByRole("listitem").find((li) => li.getAttribute("aria-label") === text)!;
+
+  it("shows how much is done, its weeks, and each day's tasks: open ones as cards, done ones as rows", async () => {
+    withPlan({ spans: [{ from: "2026-10-29", to: "2026-10-29", minutes: 0, kind: "off", reason: "Going home" }] });
     at("/plan");
     const { container } = show();
     expect(await screen.findByRole("heading", { level: 1, name: "Campus placement" })).toBeVisible();
-    expect(screen.getByText("Sprint 2 of 3")).toBeVisible();
-    expect(screen.getByRole("heading", { level: 2, name: "Prefix sums · Two pointers" })).toBeVisible();
-    expect(screen.getByRole("progressbar", { name: "Plan done" })).toHaveAttribute("aria-valuenow", "31");
-    const stands = screen.getByRole("region", { name: "Progress" });
-    expect(stands).toHaveTextContent("21 of 66 tasks done");
-    expect(within(stands).getByText("13h 50m of 38h")).toBeVisible();
-    expect(stands).toHaveTextContent("Began20 Oct");
-    const days = screen.getByRole("list", { name: "The days of Sprint 2" });
-    expect(days.querySelector('[aria-current="date"]')).toHaveTextContent(/^Today271\/3/);
-    // The days after today come with the sprint, each task a way in; a free day says so.
-    expect(await within(days).findByRole("link", { name: "Longest window" })).toHaveAttribute("href", `${S}/problems/window`);
-    expect(within(days).getByText("Free day")).toBeVisible();
-    expect(screen.getByRole("link", { name: "Start: Range sum" })).toHaveAttribute("href", `${S}/problems/range-sum`);
-    expect(screen.getByRole("checkbox", { name: "Done: Prefix sums: the idea" })).toBeChecked();
+    expect(screen.getByRole("progressbar", { name: "Prep done" })).toHaveAttribute("aria-valuenow", "31");
+    expect(screen.getByText("21 of 66 done")).toBeVisible();
+    expect(screen.getByText("On track")).toBeVisible();
+    const weeks = await screen.findByRole("navigation", { name: "Weeks of this prep" });
+    expect(within(weeks).getAllByRole("button").map((x) => [x.textContent, x.getAttribute("aria-pressed")])).toEqual([["Week 11/119 Oct to 25 Oct", "false"], ["Week 21/4This week", "true"]]);
+    const today = day("Tue, 27 Oct");
+    expect(today).toHaveAttribute("aria-current", "date");
+    expect(within(today).getByRole("link", { name: "Range sum" })).toHaveAttribute("href", `${S}/problems/range-sum`);
+    expect(within(today).getByRole("checkbox", { name: "Done: Prefix sums: the idea" })).toBeChecked();
+    // The lesson of its topic, from the prep itself; a card that is done has no buttons.
+    expect(within(today).getByRole("link", { name: "Lesson for Range sum" })).toHaveAttribute("href", `${S}/lessons/prefix-sums`);
+    expect(within(today).getAllByRole("button", { name: /to another day$/ })).toHaveLength(2);
+    expect(day("Thu, 29 Oct")).toHaveTextContent("Going home");
+    expect(day("Fri, 30 Oct")).toHaveTextContent("Free");
     expect(await violations(container)).toEqual([]);
+    await userEvent.click(within(weeks).getByRole("button", { name: /^Week 1/ }));
+    expect(screen.getByRole("heading", { level: 2, name: /^Week 1/ })).toBeVisible();
+    expect(screen.getByRole("link", { name: "The first one" })).toBeVisible();
     api.routes[`PUT ${S}/plan/tasks/range-sum`] = () => ({ body: { ok: true } });
     await userEvent.click(screen.getByRole("checkbox", { name: "Done: Range sum" }));
     await waitFor(() => expect(sent("PUT", "/plan/tasks/range-sum")).toEqual([{ done: true }]));
   });
 
-  it("moves between sprints, and takes a task of the learner's own", async () => {
+  it("finds by words, level, status and what is saved, on the board and in the sheet, and keeps the view", async () => {
     const user = userEvent.setup();
     withPlan();
-    api.routes[`GET ${S}/planner/sprints/1`] = () => ({ body: { ...SPRINT, sprint: DASHBOARD.sprints[0]!, days: [{ day: "2026-10-20", no: 1, state: "done", minutes: 100, done: 1, total: 1, tasks: [plannerTask("first", "The first one", { day: "2026-10-20", done: true })] }] } });
+    api.routes[`GET ${S}/lists`] = () => ({ body: { lists: [{ name: "Bookmarks", solved: 0, problems: [{ slug: "window", title: "Longest window", difficulty: "medium", solved: false }] }] } });
+    api.routes[`DELETE ${S}/lists/Bookmarks/window`] = () => ({ body: { ok: true } });
+    at("/plan");
+    const { unmount } = show();
+    await user.click(await screen.findByRole("radio", { name: "Sheet" }));
+    const topics = screen.getByRole("region", { name: "Topics of this prep" });
+    expect(within(topics).getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Arrays", "Prefix sums", "Two pointers"]);
+    // The topic work goes on in is open; another opens in its place.
+    expect(within(screen.getByRole("table", { name: "Prefix sums" })).getByRole("link", { name: "Editorial of Range sum" })).toHaveAttribute("href", `${S}/problems/range-sum/editorial`);
+    await user.click(within(topics).getByRole("button", { name: "Two pointers" }));
+    expect(screen.queryByRole("table", { name: "Prefix sums" })).toBeNull();
+    await user.selectOptions(screen.getByRole("combobox", { name: "Level" }), "hard");
+    expect(await screen.findByRole("heading", { name: "1 match" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Widest container" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await user.click(screen.getByRole("button", { name: "Saved 1" }));
+    expect(screen.getByRole("button", { name: "Save Longest window" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "Save Longest window" }));
+    await waitFor(() => expect(sent("DELETE", "/lists/Bookmarks/window")).toHaveLength(1));
+    await user.type(screen.getByRole("searchbox", { name: "Search this prep" }), "nothing like it");
+    expect(screen.getByText("Nothing matches.")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Clear the filters" }));
+    await user.click(screen.getByRole("button", { name: "Columns" }));
+    await user.click(screen.getByRole("checkbox", { name: "Time" }));
+    expect(screen.queryByRole("columnheader", { name: "Time" })).toBeNull();
+    unmount();
+    show();
+    expect(await screen.findByRole("region", { name: "Topics of this prep" })).toBeVisible();
+    expect(screen.queryByRole("columnheader", { name: "Time" })).toBeNull();
+  });
+
+  it("moves a task to another day, dragged or from its button, and says when it could not", async () => {
+    const user = userEvent.setup();
+    withPlan();
+    api.routes[`POST ${S}/planner/tasks/range-sum/move`] = () => ({ body: { day: "2026-10-30", finishOn: "2027-01-10" } });
+    at("/plan");
+    show();
+    await user.click(await screen.findByRole("button", { name: "Move Range sum to another day" }));
+    const dialog = screen.getByRole("dialog", { name: "Move to another day" });
+    expect(within(dialog).getByRole("button", { name: /^Today 27/ })).toHaveAttribute("aria-pressed", "true");
+    expect(await violations(dialog)).toEqual([]);
+    await user.click(within(dialog).getByRole("button", { name: /^Fri 30/ }));
+    await waitFor(() => expect(sent("POST", "/planner/tasks/range-sum/move")).toEqual([{ day: "2026-10-30" }]));
+    expect(await screen.findByText("Moved to Fri, 30 Oct")).toBeVisible();
+
+    // Dragged on to a day to come it goes there; a day gone by takes nothing.
+    const held = new Map<string, string>();
+    const dataTransfer = { setData: (k: string, v: string) => held.set(k, v), getData: (k: string) => held.get(k) ?? "", get types() { return [...held.keys()]; }, effectAllowed: "", dropEffect: "" };
+    const card = (await screen.findByRole("link", { name: "Range sum" })).closest("article")!;
+    fireEvent.dragStart(card, { dataTransfer });
+    fireEvent.drop(day("Mon, 26 Oct"), { dataTransfer });
+    fireEvent.dragOver(day("Sat, 31 Oct"), { dataTransfer });
+    api.routes[`POST ${S}/planner/tasks/range-sum/move`] = () => ({ status: 422, body: { error: "invalid", message: "This is done already, so it stays on its day" } });
+    fireEvent.drop(day("Sat, 31 Oct"), { dataTransfer });
+    expect(await screen.findByRole("alert")).toHaveTextContent("This is done already");
+    expect(sent("POST", "/planner/tasks/range-sum/move")).toEqual([{ day: "2026-10-30" }, { day: "2026-10-31" }]);
+  });
+
+  it("is adjusted with the outcome shown first: some days off, or each day's own time", async () => {
+    const user = userEvent.setup();
+    withPlan();
+    at("/plan");
+    show();
+    await user.click(await screen.findByRole("button", { name: "Adjust" }));
+    const dialog = screen.getByRole("dialog", { name: "Adjust my prep" });
+    expect(await within(dialog).findByText(/move to a new day/, undefined, { timeout: 3000 })).toHaveTextContent("27 tasks move to a new day");
+    expect(dialog).toHaveTextContent("Your last day: 10 Jan to 12 Jan");
+    expect(await violations(dialog)).toEqual([]);
+    await user.click(within(dialog).getByRole("button", { name: /^Exams/ }));
+    await user.type(within(dialog).getByRole("textbox", { name: "Reason, if you like" }), "Semester exams");
+    await user.click(within(dialog).getByRole("button", { name: /^Keep my last day/ }));
+    await user.click(within(dialog).getByRole("button", { name: "Update my prep" }));
+    expect(await screen.findByText("Your prep is updated. 27 tasks moved.")).toBeVisible();
+    expect(sent("POST", "/planner/adjust").filter((b) => (b as { preview: boolean }).preview === false)).toEqual([{ plan: "campus", span: { from: "2026-10-30", to: "2026-11-01", minutes: 15, kind: "exam", reason: "Semester exams" }, fit: "keep", preview: false }]);
+
+    await user.click(screen.getByRole("button", { name: "Adjust" }));
+    const again = screen.getByRole("dialog", { name: "Adjust my prep" });
+    await user.click(within(again).getByRole("button", { name: /^Daily time/ }));
+    await user.click(within(again).getByRole("button", { name: "A different time for each day" }));
+    await user.click(within(again).getByRole("button", { name: "Monday: 15 minutes more" }));
+    api.routes[`POST ${S}/planner/adjust`] = () => ({ status: 422, body: { error: "invalid", message: "This does not fit before your last day" } });
+    await user.click(within(again).getByRole("button", { name: "Update my prep" }));
+    expect(await within(again).findByText("This does not fit before your last day")).toBeVisible();
+    expect(sent("POST", "/planner/adjust").at(-1)).toEqual({ plan: "campus", dayMinutes: [180, 135, 120, 120, 120, 120, 180], fit: "move", preview: false });
+  });
+
+  it("has a history of what changed it, whose latest change can be taken back", async () => {
+    const user = userEvent.setup();
+    withPlan();
+    api.routes[`POST ${S}/planner/history/undo`] = () => ({ body: { ok: true } });
+    at("/plan");
+    show();
+    await user.click(await screen.findByRole("button", { name: "History" }));
+    const dialog = screen.getByRole("dialog", { name: "History" });
+    expect((await within(dialog).findAllByRole("listitem")).map((li) => li.textContent)).toEqual(["Going home26 Oct29 Oct, no practice12 tasks moved, last day 10 JanUndo this change", "Moved a task22 OctRange sum, to Tue, 27 Oct1 task moved, last day stayed 9 Jan", "Prep made20 Oct66 tasks, for 18 Jan"]);
+    expect(await violations(dialog)).toEqual([]);
+    await user.click(within(dialog).getByRole("button", { name: "Undo this change" }));
+    expect(await screen.findByText("That change is undone.")).toBeVisible();
+    expect(sent("POST", "/planner/history/undo")).toEqual([{ change: "h2" }]);
+  });
+
+  it("keeps a note on a task, and takes a task of the learner's own", async () => {
+    const user = userEvent.setup();
+    withPlan();
+    api.routes[`GET ${S}/notes/problem/range-sum`] = () => ({ body: { kind: "problem", ref: "range-sum", title: "Range sum", body: "Old", updatedAt: null } });
+    api.routes[`PUT ${S}/notes/problem/range-sum`] = () => ({ body: { kind: "problem", ref: "range-sum", title: "Range sum", body: "Old, and new", updatedAt: null } });
     api.routes[`POST ${S}/plan/tasks`] = () => ({ status: 201, body: { ok: true } });
     at("/plan");
     show();
-    await user.click(await screen.findByRole("button", { name: "Previous sprint" }));
-    expect(await screen.findByRole("link", { name: "The first one" })).toBeVisible();
-    expect(screen.getByRole("heading", { level: 2, name: "Arrays · Hashing" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Previous sprint" })).toBeDisabled();
+    await user.click(await screen.findByRole("button", { name: "Add a note on Range sum" }));
+    await user.type(await screen.findByRole("textbox", { name: "Your note on Range sum" }), ", and new");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(sent("PUT", "/notes/problem/range-sum")).toEqual([{ body: "Old, and new" }]));
     await user.click(within(main()).getByRole("button", { name: "+ Add a task" }));
     await user.type(screen.getByRole("textbox", { name: "Task" }), "Read my notes");
     await user.click(screen.getByRole("button", { name: "Add" }));
     await waitFor(() => expect(sent("POST", "/plan/tasks")).toEqual([{ title: "Read my notes", estMinutes: 30, day: "2026-10-27" }]));
   });
 
-  it("after a missed day, shows the new date before it moves anything", async () => {
+  it("after missed days, offers to move them ahead with the outcome first, or a break within the site's rules", async () => {
     const user = userEvent.setup();
-    withPlan({ missed: [plannerTask("late", "A late one", { day: "2026-10-26" })], missedTotal: 1, onTrack: false });
-    api.routes[`POST ${S}/planner/adjust`] = () => ({ body: { was: "2027-01-10", finishOn: "2027-01-12", moved: 1, added: 0 } });
-    at("/plan");
-    show();
-    const note = await screen.findByRole("region", { name: "One task was missed" });
-    await user.click(within(note).getByRole("button", { name: "Adjust plan" }));
-    const dialog = await screen.findByRole("dialog", { name: "Adjust plan" });
-    await user.click(within(dialog).getByRole("checkbox", { name: "Sunday" }));
-    await user.click(within(dialog).getByRole("button", { name: "Check the date" }));
-    expect(await within(dialog).findByText("12 Jan 2027")).toBeVisible();
-    expect(within(dialog).getByRole("status")).toHaveTextContent("2 days later than now");
-    expect(await violations(dialog)).toEqual([]);
-    await user.click(within(dialog).getByRole("button", { name: "Adjust plan" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(sent("POST", "/planner/adjust")).toEqual([
-      { dailyMinutes: 120, weekendMinutes: 180, offDays: [0], preview: true },
-      { dailyMinutes: 120, weekendMinutes: 180, offDays: [0], preview: false },
-    ]);
-  });
-
-  it("says why a company's problem is there, and what adjusting takes in", async () => {
-    const user = userEvent.setup();
-    withPlan({ missedTotal: 1, today: { ...DASHBOARD.today, tasks: [plannerTask("pairs", "Pairs", { topic: "", askedBy: ["Acme", "Beta"] })] } });
-    api.routes[`POST ${S}/planner/adjust`] = () => ({ body: { was: "2027-01-10", finishOn: "2027-01-10", moved: 1, added: 2 } });
-    at("/plan");
-    show();
-    expect(await screen.findByText(/Asked at Acme and Beta/)).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Adjust plan" }));
-    const dialog = await screen.findByRole("dialog", { name: "Adjust plan" });
-    await user.click(within(dialog).getByRole("button", { name: "Check the date" }));
-    await waitFor(() => expect(within(dialog).getByRole("status")).toHaveTextContent("the same day as now. It takes in 2 problems asked at your target companies, in its last part."));
-    await user.click(within(dialog).getByRole("button", { name: "Adjust plan" }));
-    expect(await screen.findByText("Plan adjusted. It ends on 10 Jan 2027. 2 problems asked at your target companies joined it.")).toBeVisible();
-  });
-
-  it("takes a break within the site's rules, and comes back early", async () => {
-    const user = userEvent.setup();
-    withPlan({ missedTotal: 2 });
-    api.routes[`POST ${S}/planner/break`] = () => ({ body: { was: "2027-01-10", finishOn: "2027-01-15", moved: 2, added: 0 } });
+    withPlan({ missedTotal: 2, onTrack: false });
+    api.routes[`POST ${S}/planner/adjust`] = () => ({ body: { was: "2027-01-10", finishOn: "2027-01-10", moved: 2, added: 2, shifted: 2, moreMinutes: 0 } });
+    api.routes[`POST ${S}/planner/break`] = () => ({ body: { was: "2027-01-10", finishOn: "2027-01-15", moved: 2, added: 0, shifted: 2, moreMinutes: 0 } });
     at("/plan");
     const { unmount } = show();
-    await user.click(await screen.findByRole("button", { name: "Take a break" }));
-    const dialog = await screen.findByRole("dialog", { name: "Take a break" });
-    await user.click(within(dialog).getByRole("radio", { name: "5 days" }));
+    const note = await screen.findByRole("region", { name: "2 tasks were missed" });
+    expect(screen.queryByText("On track")).toBeNull();
+    await user.click(within(note).getByRole("button", { name: "Move them ahead" }));
+    const adjust = screen.getByRole("dialog", { name: "Adjust my prep" });
+    expect(await within(adjust).findByText(/It takes in 2 problems asked at your target companies/, undefined, { timeout: 3000 })).toBeVisible();
+    expect(adjust).toHaveTextContent("Your last day stays 10 Jan");
+    await user.click(within(adjust).getByRole("button", { name: "Cancel" }));
+    await user.click(within(note).getByRole("button", { name: "Take a break" }));
+    const dialog = screen.getByRole("dialog", { name: "Take a break" });
+    await user.click(within(dialog).getByRole("button", { name: "5 days" }));
     expect(dialog).toHaveTextContent("A break does not keep your streak.");
-    expect(within(dialog).getByRole("status")).toHaveTextContent("Back on Sun, 1 Nov. 3 breaks left in this plan.");
+    expect(within(dialog).getByRole("status")).toHaveTextContent("Back on Sun, 1 Nov. 3 breaks left in this prep.");
     expect(await violations(dialog)).toEqual([]);
     await user.click(within(dialog).getByRole("button", { name: "Take a break" }));
     await waitFor(() => expect(sent("POST", "/planner/break")).toEqual([{ days: 5, preview: false }]));
     unmount();
     withPlan({ onBreak: { from: "2026-10-27", to: "2026-10-31" }, today: { ...DASHBOARD.today, tasks: [] } });
-    api.routes[`DELETE ${S}/planner/break`] = () => ({ body: { was: "2027-01-15", finishOn: "2027-01-10", moved: 0, added: 0 } });
+    api.routes[`DELETE ${S}/planner/break`] = () => ({ body: { was: "2027-01-15", finishOn: "2027-01-10", moved: 0, added: 0, shifted: 0, moreMinutes: 0 } });
     show();
     expect(await screen.findByRole("heading", { name: "You are on a break until Sat, 31 Oct" })).toBeVisible();
+    // The days laid out for later wait: there is nothing to adjust until the learner is back.
+    expect(screen.queryByRole("button", { name: "Adjust" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Resume now" }));
     await waitFor(() => expect(sent("DELETE", "/planner/break")).toHaveLength(1));
   });
 
-  it("gives no break where the site gives none, and offers the next plan when this one is done", async () => {
+  it("gives no break where the site gives none, and is finished when everything is done", async () => {
     withPlan({ missedTotal: 1, breaks: { on: false, left: 3, maxDays: 14 } });
     at("/plan");
     const { unmount } = show();
-    expect(await screen.findByRole("button", { name: "Adjust plan" })).toBeVisible();
+    expect(await screen.findByRole("button", { name: "Move them ahead" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Take a break" })).toBeNull();
     unmount();
-    withPlan({ finished: true, next: null, today: { ...DASHBOARD.today, tasks: [] } });
+    withPlan({ finished: true, next: null });
     show();
-    expect(await screen.findByRole("link", { name: "Make your next plan" })).toBeVisible();
+    expect(await screen.findByText("Finished")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Adjust" })).toBeNull();
+    expect(screen.getByRole("link", { name: "New prep" })).toHaveAttribute("href", `${S}/plan/new`);
+  });
+
+  it("shows its cards by status, late ones first", async () => {
+    withPlan();
+    api.routes[`GET ${S}/planner/tasks`] = () => ({ body: { plan: "campus", today: "2026-10-27", tasks: [plannerTask("old", "An old one", { day: "2026-10-26" }), ...PLAN_TASKS] } });
+    at("/plan");
+    show();
+    await userEvent.click(await screen.findByRole("radio", { name: "Status" }));
+    expect(["Late", "Today", "Coming up", "Done"].map((name) => within(screen.getByRole("region", { name })).getAllByRole("link").filter((a) => !a.getAttribute("aria-label")).map((a) => a.textContent))).toEqual([["An old one"], ["Prefix sums: the idea", "Range sum", "Widest container"], ["Longest window"], ["The first one"]]);
+  });
+});
+
+describe("several preps", () => {
+  const withPlans = () => {
+    withPlan();
+    api.routes[`GET ${S}/planner/plans`] = () => ({ body: { plans: PLANS } });
+  };
+
+  it("are behind the open one's name: another opens in its place", async () => {
+    const user = userEvent.setup();
+    withPlans();
+    api.routes[`POST ${S}/planner/plans/gate/open`] = () => ({ body: { ok: true } });
+    at("/plan");
+    show();
+    const name = await screen.findByRole("button", { name: "Campus placement" });
+    await user.click(name);
+    const menu = screen.getByRole("group", { name: "My preps" });
+    expect(await within(menu).findByRole("button", { name: /^Campus placement/ })).toHaveAttribute("aria-current", "true");
+    expect(within(menu).getByRole("link", { name: "All my preps" })).toHaveAttribute("href", `${S}/plan/all`);
+    await user.keyboard("{Escape}");
+    expect(name).toHaveFocus();
+    expect(screen.queryByRole("group", { name: "My preps" })).toBeNull();
+    await user.click(name);
+    await user.click(await screen.findByRole("button", { name: /^GATE CS/ }));
+    await waitFor(() => expect(sent("POST", "/planner/plans/gate/open")).toHaveLength(1));
+    await waitFor(() => expect(screen.queryByRole("group", { name: "My preps" })).toBeNull());
+  });
+
+  it("have a page of their own: opened, renamed, deleted", async () => {
+    const user = userEvent.setup();
+    withPlans();
+    api.routes[`POST ${S}/planner/plans/gate/open`] = () => ({ body: { ok: true } });
+    api.routes[`PATCH ${S}/planner/plans/gate`] = () => ({ body: { ok: true } });
+    api.routes[`DELETE ${S}/planner/plans/gate`] = () => ({ body: { ok: true } });
+    at("/plan/all");
+    const { container } = show();
+    expect(await screen.findByRole("heading", { level: 1, name: "My prep" })).toBeVisible();
+    const card = (await screen.findByRole("heading", { level: 2, name: "GATE CS" })).closest("article")!;
+    expect(card).toHaveTextContent("102 days left2 late");
+    expect(card).toHaveTextContent("4 of 40 doneuntil 1 FebNextPaging");
+    expect(screen.getByRole("heading", { level: 2, name: "Campus placement" }).closest("article")).toHaveTextContent("On track");
+    expect(await violations(container)).toEqual([]);
+    await user.click(within(card).getByRole("button", { name: "More for GATE CS" }));
+    await user.click(screen.getByRole("menuitem", { name: "Rename" }));
+    const name = screen.getByRole("textbox", { name: "Name of this prep" });
+    await user.clear(name);
+    await user.type(name, "GATE 2027{Enter}");
+    await waitFor(() => expect(sent("PATCH", "/planner/plans/gate")).toEqual([{ name: "GATE 2027" }]));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await user.click(within(card).getByRole("button", { name: "More for GATE CS" }));
+    await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+    const sure = screen.getByRole("dialog", { name: "Delete this prep?" });
+    expect(sure).toHaveTextContent("GATE CS, 4 of 40 done. Its days and its history go away. What you finished stays finished.");
+    await user.click(within(sure).getByRole("button", { name: "Delete" }));
+    expect(await screen.findByText("The prep is deleted.")).toBeVisible();
+    expect(sent("DELETE", "/planner/plans/gate")).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Open GATE CS" }));
+    await waitFor(() => expect(window.location.pathname).toBe(`${S}/plan`));
+    expect(sent("POST", "/planner/plans/gate/open")).toHaveLength(1);
+  });
+
+  it("are listed when none is open, and the page that makes the first is shown when there are none", async () => {
+    api.routes[`GET ${S}/planner/plans`] = () => ({ body: { plans: [{ ...PLANS[1]!, open: false }] } });
+    at("/plan");
+    const { unmount } = show();
+    expect(await screen.findByRole("button", { name: "Open GATE CS" })).toBeVisible();
+    unmount();
+    api.routes[`GET ${S}/planner/plans`] = () => ({ body: { plans: [] } });
+    at("/plan/all");
+    show();
+    expect(await screen.findByRole("link", { name: "Make my plan" })).toBeVisible();
+  });
+
+  it("draw a long prep's weeks as so many bars, the empty ones among them", () => {
+    expect(barsOf([])).toEqual([]);
+    expect(barsOf(PLANS[0]!.weeks)).toEqual([{ done: 20, total: 20 }, { done: 0, total: 0 }, { done: 1, total: 46 }]);
+    const long = barsOf(Array.from({ length: 60 }, (_, i) => ({ from: new Date(Date.UTC(2026, 0, 5 + i * 7)).toISOString().slice(0, 10), done: 1, total: 2 })));
+    expect(long).toHaveLength(20);
+    expect(long[0]).toEqual({ done: 3, total: 6 });
   });
 });
 

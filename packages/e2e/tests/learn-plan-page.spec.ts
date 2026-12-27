@@ -3,9 +3,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { seedPlanner } from "./learn-planner-seed.js";
 
 /**
- * The plan page (packages/web/src/learn/planner-ask.tsx) on the real API and database: a visitor writes what they are
- * preparing for, sees what was understood and what the plan would be, signs up to create it, finds their words again
- * and lands on the dashboard; from there a new plan says first what happens to this one. At a laptop's width and two
+ * A new prep (packages/web/src/learn/planner-ask.tsx) on the real API and database: a visitor writes what they are
+ * preparing for, is asked for what they did not say, sees the prep it would make, changes a part by writing again, signs
+ * up to create it, finds the conversation again and lands on the prep; and the home page's words find the box. At a laptop's width and two
  * phones', in both themes, by the keyboard alone on the laptop.
  */
 let SITE = "";
@@ -40,27 +40,34 @@ for (const [width, height, theme] of [
     await expect(box).toBeVisible();
     await sound(page, "the box");
     await shot(page, `box-${width}`);
-    await page.getByRole("button", { name: "Days of the week" }).click();
-    await page.getByRole("checkbox", { name: "Sunday" }).press("Space");
-    await sound(page, "a picker");
+    await page.getByRole("button", { name: "Days", exact: true }).click();
+    await page.getByRole("button", { name: "Sunday", exact: true }).press("Space");
+    await sound(page, "a chip's choices");
     await shot(page, `picker-${width}`);
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("button", { name: /^Days of the week: Mon/ })).toBeFocused();
+    await page.getByRole("button", { name: "Set", exact: true }).click();
+    await expect(page.getByRole("button", { name: /^Days: Mon, Tue/ })).toBeVisible();
     await box.fill("Campus placement in 2 months, 1 hour a day");
     await box.press("Enter");
 
-    await expect(page.getByRole("heading", { level: 1, name: "Here is what I understood" })).toBeFocused();
-    await expect(page.getByRole("combobox", { name: "Goal" })).toHaveValue("campus");
-    await expect(page.getByRole("combobox", { name: "Time a day" })).toHaveValue("60");
-    await expect(page.getByRole("group", { name: "Days", exact: true })).not.toContainText("Not said");
-    await expect(page.getByRole("group", { name: "Subjects" })).toContainText("Not said: a suggestion");
-    const preview = page.getByRole("region", { name: "Your plan would be" });
-    await expect(preview).toContainText("It fits before");
-    await expect(preview).toContainText("Sorting");
-    await sound(page, "what was understood");
-    await shot(page, `understood-${width}`);
+    // Read back, with what is missing asked for: only the language.
+    const talk = page.getByRole("log");
+    await expect(talk).toContainText("Campus placement. Your date is");
+    await expect(talk).toContainText("Which language will you code in?");
+    await sound(page, "the conversation");
+    await page.getByRole("button", { name: "C++", exact: true }).click();
+    const ready = page.getByRole("region", { name: "Campus placement" });
+    await expect(ready).toContainText("It fits");
+    await expect(ready).toContainText("Sorting");
+    // Said again another way, only that part changes.
+    const more = page.getByRole("textbox", { name: "Your message" });
+    await more.fill("1 hour on weekdays and 2 hours on weekends");
+    await more.press("Enter");
+    await expect(talk).toContainText("1 hr on weekdays, 2 hr on weekends");
+    await expect(page.getByRole("button", { name: "Goal: Campus placement" })).toBeVisible();
+    await sound(page, "the prep it would make");
+    await shot(page, `ready-${width}`);
 
-    await page.getByRole("button", { name: "Sign in to create my plan" }).click();
+    await page.getByRole("button", { name: "Sign in to create my prep" }).click();
     await expect(page).toHaveURL(/\/signin\?next=plan%2Fask$/);
     await page.getByRole("link", { name: "Make an account" }).click();
     await page.getByLabel("Your name").fill("Kabir Rao");
@@ -69,13 +76,13 @@ for (const [width, height, theme] of [
     await page.getByRole("button", { name: "Make my account" }).click();
 
     await expect(page.getByText("Campus placement in 2 months, 1 hour a day")).toBeVisible();
-    await page.getByRole("button", { name: "Create my plan" }).click();
-    await expect(page.getByRole("progressbar", { name: "Plan done" })).toBeVisible();
+    await page.getByRole("button", { name: "Create my prep" }).click();
+    await expect(page.getByRole("progressbar", { name: "Prep done" })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/plan$`));
 
-    await page.getByRole("button", { name: "Plan options" }).click();
-    await page.getByRole("menuitem", { name: "Make a new plan" }).click();
-    await expect(page.getByText(/^You have a plan running: Campus placement/)).toBeVisible();
-    await sound(page, "with a plan running");
+    // Another beside it, from the home page's own words, which leave the address once they are in the box.
+    await page.goto(`/practice/${SITE}/plan/ask?say=${encodeURIComponent("Interview in 5 weeks")}`);
+    await expect(box).toHaveValue("Interview in 5 weeks");
+    await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/plan/ask$`));
   });
 }

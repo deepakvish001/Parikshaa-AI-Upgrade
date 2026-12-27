@@ -623,6 +623,34 @@ export class LearnPlannerStore {
     return true;
   }
 
+  /**
+   * Make the open plan, one of before the planner, the planner's own: its tasks, their days and what is done stay as they
+   * are, and each is put under its module and into the calendar week of the plan it stands in. False when the open plan
+   * is another, or the planner's already.
+   */
+  async adopt(scope: LearnerScope, planId: string): Promise<boolean> {
+    return this.#locked(scope, async (tx) => {
+      const mine = [scope.orgId, scope.learnerId, planId];
+      const made = await tx.query(
+        `UPDATE prep_plans p SET mode = 'sprints', starts_on = coalesce(p.starts_on, (SELECT min(day) FROM prep_tasks x WHERE x.org_id = $1 AND x.plan_id = $3), (p.created_at AT TIME ZONE 'Asia/Kolkata')::date),
+                name = coalesce(nullif(p.name, ''), (SELECT left(title, 60) FROM prep_tracks x WHERE x.org_id = $1 AND x.id = p.track_id), 'My prep')
+          WHERE p.org_id = $1 AND p.learner_id = $2 AND p.id = $3 AND p.status = 'active' AND p.mode = 'track' RETURNING p.id`,
+        mine,
+      );
+      if (made.length === 0) return false;
+      await tx.query(
+        `UPDATE prep_tasks t SET sprint = greatest(0, t.day - p.starts_on) / 7 + 1,
+                quiz = t.quiz OR EXISTS (SELECT 1 FROM practice_problems q WHERE q.org_id = $1 AND q.id = t.item_id AND t.kind <> 'learn' AND q.question->>'kind' IN ('mcq', 'numeric')),
+                topic = CASE WHEN t.topic <> '' OR t.item_id IS NULL THEN t.topic
+                             ELSE coalesce((SELECT m.title FROM prep_items i JOIN prep_modules m ON m.org_id = i.org_id AND m.id = i.module_id
+                                             WHERE i.org_id = $1 AND m.track_id = p.track_id AND t.item_id IN (i.lesson_id, i.problem_id) ORDER BY m.position LIMIT 1), '') END
+           FROM prep_plans p WHERE p.org_id = $1 AND p.id = $3 AND t.org_id = $1 AND t.learner_id = $2 AND t.plan_id = $3`,
+        mine,
+      );
+      return true;
+    });
+  }
+
   async rename(scope: LearnerScope, planId: string, name: string): Promise<boolean> {
     return this.#locked(
       scope,

@@ -44,7 +44,7 @@ export function draftOf(reading: PlanReading, picks: PlanPicks, o: { readonly se
   if (days === null && picks.dayMinutes === undefined) missing.push("days");
 
   const firstLevel = (subject: string) => like?.subjects.find((p) => p.subject === subject)?.level ?? setup.subjects.find((s) => s.id === subject)!.levels[0]!.id;
-  let subjects = reading.subjects.filter((p) => setup.subjects.some((s) => s.id === p.subject));
+  let subjects = (picks.subjects ?? reading.subjects).filter((p) => setup.subjects.some((s) => s.id === p.subject));
   if (subjects.length === 0) {
     missing.push("subjects");
     const from = like?.subjects.map((p) => p.subject) ?? setup.subjects.filter((s) => s.recommended).map((s) => s.id);

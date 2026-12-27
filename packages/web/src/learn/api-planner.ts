@@ -1,4 +1,4 @@
-import type { CandidateQuestion, CompanyItem, PlanDraft, PlanEstimate, PlannerDashboard, PlannerSetup, PlanPicks, PlanPreview, PlanStep, PlanUnderstanding, ReviewSubject, SavedDraft, SprintDetail, TaskBarView } from "@parikshaa/core/browser";
+import type { CandidateQuestion, CompanyItem, PlanCard, PlanDraft, PlanEstimate, PlanHistoryEntry, PlannerDashboard, PlannerTask, PlannerSetup, PlanPicks, PlanPreview, PlanSpan, PlanStep, PlanUnderstanding, ReviewSubject, SavedDraft, SprintDetail, TaskBarView } from "@parikshaa/core/browser";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { PracticeClient } from "../practice/client.ts";
 import { useLearnQuery } from "./data.tsx";
@@ -19,6 +19,16 @@ export interface PlanChangeView {
   readonly moved: number;
   /** Problems of the learner's target companies it takes in. */
   readonly added: number;
+  /** Open tasks on another day than before. */
+  readonly shifted: number;
+  /** Minutes more on a study day, to keep the last day. */
+  readonly moreMinutes: number;
+}
+/** Every task of the open plan, in order. */
+export interface PlanTasks {
+  readonly plan: string;
+  readonly today: string;
+  readonly tasks: readonly PlannerTask[];
 }
 export interface SprintQuizView {
   readonly sprint: number;
@@ -41,10 +51,12 @@ export interface PlannerState {
   readonly plan: PlannerDashboard | null;
 }
 export interface AdjustInput {
-  readonly dailyMinutes: number;
-  readonly weekendMinutes: number | null;
-  readonly offDays: readonly number[];
-  readonly deadline?: string;
+  /** The plan on the page: the server refuses the change when another has been opened since. */
+  readonly plan: string;
+  /** Minutes of each day of the week, Sunday first, 0 for a day off. */
+  readonly dayMinutes?: readonly number[];
+  readonly span?: PlanSpan;
+  readonly fit: "move" | "keep";
 }
 
 export class PlannerApi {
@@ -54,7 +66,7 @@ export class PlannerApi {
     this.client = client;
   }
 
-  #send<T>(method: "POST" | "PUT" | "DELETE", path: string, body?: object): Promise<T> {
+  #send<T>(method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: object): Promise<T> {
     return this.client.request<T>(`/planner${path}`, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
   }
 
@@ -75,6 +87,15 @@ export class PlannerApi {
   wrapSprint = (n: number) => this.#send<SprintDetail>("POST", `/sprints/${n}/wrap`);
   adjust = (input: AdjustInput, preview: boolean) => this.#send<PlanChangeView>("POST", "/adjust", { ...input, preview });
   takeBreak = (days: number, preview: boolean) => this.#send<PlanChangeView>("POST", "/break", { days, preview });
+  plans = async (lang: TextLang) => (await this.client.request<{ plans: readonly PlanCard[] }>(`/planner/plans?textLang=${lang}`)).plans;
+  openPlan = (plan: string) => this.#send<{ ok: true }>("POST", `/plans/${encodeURIComponent(plan)}/open`);
+  adoptPlan = (plan: string) => this.#send<{ ok: true }>("POST", `/plans/${encodeURIComponent(plan)}/adopt`);
+  renamePlan = (plan: string, name: string) => this.#send<{ ok: true }>("PATCH", `/plans/${encodeURIComponent(plan)}`, { name });
+  deletePlan = (plan: string) => this.#send<{ ok: true }>("DELETE", `/plans/${encodeURIComponent(plan)}`);
+  tasks = (lang: TextLang) => this.client.request<PlanTasks>(`/planner/tasks?textLang=${lang}`);
+  moveTask = (task: string, day: string) => this.#send<{ day: string; finishOn: string }>("POST", `/tasks/${encodeURIComponent(task)}/move`, { day });
+  history = async () => (await this.client.request<{ changes: readonly PlanHistoryEntry[] }>("/planner/history")).changes;
+  undo = (change: string) => this.#send<{ ok: true }>("POST", "/history/undo", { change });
   endBreak = () => this.#send<PlanChangeView>("DELETE", "/break");
   async taskBar(kind: "problem" | "lesson", slug: string, lang: TextLang): Promise<TaskBarView | null> {
     return (await this.client.request<{ bar: TaskBarView | null }>(`/planner/task?kind=${kind}&slug=${encodeURIComponent(slug)}&textLang=${lang}`)).bar;
@@ -95,3 +116,7 @@ export const usePlanner = (): UseQueryResult<PlannerState> => usePlanRead(["plan
 export const useSprint = (n: number | null): UseQueryResult<SprintDetail> => usePlanRead(["sprint", n], (api, lang) => api.sprint(n!, lang), n !== null);
 export const useSprintQuiz = (n: number): UseQueryResult<SprintQuizView> => usePlanRead(["quiz", n], (api, lang) => api.sprintQuiz(n, lang));
 export const useTaskBar = (kind: "problem" | "lesson", slug: string): UseQueryResult<TaskBarView | null> => usePlanRead(["task", kind, slug], (api, lang) => api.taskBar(kind, slug, lang));
+export const usePlans = (enabled = true): UseQueryResult<readonly PlanCard[]> => usePlanRead(["plans"], (api, lang) => api.plans(lang), enabled);
+/** `plan` is in the key: another one opened reads its own. */
+export const usePlanTasks = (plan: string): UseQueryResult<PlanTasks> => usePlanRead(["tasks", plan], (api, lang) => api.tasks(lang));
+export const usePlanHistory = (plan: string): UseQueryResult<readonly PlanHistoryEntry[]> => useLearnQuery(["planner", "history", plan], (c) => new PlannerApi(c).history());

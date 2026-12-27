@@ -1,5 +1,5 @@
 import type { CatalogCodeLang } from "./learn-catalog.js";
-import type { PlanDraft, PlanEstimate, PlanSpan } from "./learn-planner.js";
+import type { PlanDraft, PlanEstimate, PlanSpan, SubjectPick } from "./learn-planner.js";
 
 /**
  * The plan page, "What are you preparing for?" (owner, 24 Dec 2026): a learner writes their goal in their own words,
@@ -36,6 +36,7 @@ export interface PlanPicks {
   /** The learner's own name for what they prepare for, in place of one of the goals. */
   readonly name?: string | undefined;
   readonly codeLang?: CatalogCodeLang | undefined;
+  readonly subjects?: readonly SubjectPick[] | undefined;
   /** Minutes of each day of the week, Sunday first, 0 for a day off: in place of `dailyMinutes` and `offDays`. */
   readonly dayMinutes?: readonly number[] | undefined;
   readonly spans?: readonly PlanSpan[] | undefined;

@@ -1,4 +1,4 @@
-import type { PlannerDashboard, PlannerSetup, PlannerTask, ReviewSubject, SprintDetail, TaskBarView } from "@parikshaa/core/browser";
+import type { PlanCard, PlanHistoryEntry, PlannerDashboard, PlannerSetup, PlannerTask, ReviewSubject, SprintDetail, TaskBarView } from "@parikshaa/core/browser";
 import type { Handler } from "./fake-api.tsx";
 
 /** Lane C's answers in the tests' fake API (docs/learn/launch/tp-all/SEAM.md): `"GET /practice/demo/…"`. fake-api.tsx spreads them in. No plan, unless a test says so. */
@@ -98,6 +98,7 @@ const TASKS = [
 ];
 
 export const DASHBOARD: PlannerDashboard = {
+  id: "campus",
   name: "Campus placement",
   startedOn: "2026-10-20",
   deadline: "2027-01-18",
@@ -106,6 +107,8 @@ export const DASHBOARD: PlannerDashboard = {
   dailyMinutes: 120,
   weekendMinutes: 180,
   offDays: [],
+  dayMinutes: [180, 120, 120, 120, 120, 120, 180],
+  spans: [],
   finished: false,
   overall: { percent: 31, sprintsDone: 1, sprints: 3, done: 21, total: 66, spentMinutes: 830, plannedMinutes: 2280 },
   sprint: 2,
@@ -138,6 +141,20 @@ export const SPRINT: SprintDetail = {
   quiz: null,
 };
 
+const LATER = plannerTask("window", "Longest window", { day: "2026-10-28", topic: "Two pointers" });
+/** The open prep's tasks: a week gone by, today's three, and one tomorrow. */
+export const PLAN_TASKS: readonly PlannerTask[] = [plannerTask("first", "The first one", { day: "2026-10-20", sprint: 1, topic: "Arrays", done: true, difficulty: "easy" }), ...TASKS, LATER];
+
+export const PLANS: readonly PlanCard[] = [
+  { id: "campus", name: "Campus placement", open: true, mode: "sprints", startedOn: "2026-10-20", deadline: "2027-01-18", finishOn: "2027-01-10", done: 21, total: 66, missed: 0, weeks: [{ from: "2026-10-19", done: 20, total: 20 }, { from: "2026-11-02", done: 1, total: 46 }], next: "Range sum" },
+  { id: "gate", name: "GATE CS", open: false, mode: "sprints", startedOn: "2026-10-01", deadline: "2027-02-06", finishOn: "2027-02-01", done: 4, total: 40, missed: 2, weeks: [{ from: "2026-10-05", done: 4, total: 40 }], next: "Paging" },
+];
+
+export const HISTORY: readonly PlanHistoryEntry[] = [
+  { id: "h2", on: "2026-10-26", kind: "off", span: { from: "2026-10-29", to: "2026-10-29", minutes: 0, reason: "Going home" }, dayMinutes: null, task: null, moved: 12, lastDayWas: "2027-01-09", lastDay: "2027-01-10", undo: true },
+  { id: "h1", on: "2026-10-22", kind: "move", span: null, dayMinutes: null, task: { title: "Range sum", day: "2026-10-27" }, moved: 1, lastDayWas: "2027-01-09", lastDay: "2027-01-09", undo: false },
+];
+
 export const BAR: TaskBarView = { current: TASKS[1]!, tasks: TASKS, running: null, dayMinutes: 135 };
 
 export const ESTIMATE = { tasks: 3, minutes: 135, startOn: "2026-10-27", finishOn: "2026-11-08", deadline: "2027-01-25", fits: true, sprints: 2, minutesToFit: null, tasksThatFit: null, companies: [] as readonly string[] } as const;
@@ -148,6 +165,10 @@ export const PLANNER_ROUTES: Readonly<Record<string, Handler>> = {
   "PUT /practice/demo/planner/draft": () => ({ body: { id: "d1", savedAt: "2026-10-27T06:30:00Z", best: "campus" } }),
   "DELETE /practice/demo/planner/draft": () => ({ body: { ok: true } }),
   "GET /practice/demo/planner": () => ({ body: { mode: null, plan: null } }),
+  "GET /practice/demo/planner/plans": () => ({ body: { plans: [] } }),
+  "GET /practice/demo/planner/tasks": () => ({ body: { plan: DASHBOARD.id, today: DASHBOARD.today.day, tasks: PLAN_TASKS } }),
+  "GET /practice/demo/planner/history": () => ({ body: { changes: HISTORY } }),
+  "POST /practice/demo/planner/adjust": () => ({ body: { was: "2027-01-10", finishOn: "2027-01-12", moved: 0, added: 0, shifted: 27, moreMinutes: 0 } }),
   "GET /practice/demo/planner/sprints/2": () => ({ body: SPRINT }),
   "GET /practice/demo/planner/task": () => ({ body: { bar: null } }),
   "POST /practice/demo/planner/timer": () => ({ body: { ok: true } }),

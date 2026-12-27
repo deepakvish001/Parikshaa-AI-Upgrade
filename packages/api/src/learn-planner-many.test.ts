@@ -137,6 +137,19 @@ describe("several plans", () => {
     expect(await ok("GET", asha, `${S}/planner`)).toEqual({ mode: "track", plan: null });
     expect((await ok("GET", asha, `${S}/plan`)).plan.track.title).toBe("DSA");
     await refused("GET", asha, `${S}/planner/tasks`, 404);
+    // Brought over, it is the planner's own: its days and what is done as they were, each task under its module.
+    const done = (await ok("GET", asha, `${S}/plan`)).plan.today[0].id;
+    await ok("PUT", asha, `${S}/plan/tasks/${done}`, { done: true });
+    const was = (await rows<{ id: string; day: string }>(`SELECT id, day::text AS day FROM prep_tasks WHERE plan_id = $1 ORDER BY id`, [old!.id]));
+    await refused("POST", await signUp("Vikram"), `${S}/planner/plans/${old!.id}/adopt`, 404);
+    await ok("POST", asha, `${S}/planner/plans/${old!.id}/adopt`);
+    await refused("POST", asha, `${S}/planner/plans/${old!.id}/adopt`, 404);
+    expect(await dashboard(asha)).toMatchObject({ id: old!.id, name: "DSA", startedOn: "2027-01-04", overall: { done: 1 } });
+    const now = await tasks(asha);
+    expect(now.map((t) => ({ id: t.id, day: t.day })).sort((a, b) => a.id.localeCompare(b.id))).toEqual(was);
+    expect(new Set(now.filter((t) => t.kind === "learn").map((t) => t.topic))).toEqual(new Set(["Arrays"]));
+    await ok("POST", asha, `${S}/planner/adjust`, { preview: false, span: JAN(5, 6), fit: "move" });
+    expect((await tasks(asha)).some((t) => t.day === "2027-01-05")).toBe(false);
   });
 
   it("are a learner's own, and so many at most", async () => {

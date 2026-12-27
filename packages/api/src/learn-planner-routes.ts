@@ -415,6 +415,17 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
     },
   );
 
+  routes.post(
+    "/practice/:site/planner/plans/:plan/adopt",
+    { schema: { tags: LANE_PRACTICE, summary: "Bring my older plan over to the planner", description: "For the open plan, made before the planner: its tasks, their days and what is done stay. From then on it is adjusted as every plan of the planner, and what is missed waits for that.", security: LANE_LEARNER, params: planParams, response: { 200: S.okResponse, ...refusals } } },
+    async (request, reply) => {
+      const who = await guards.signedIn(request, reply);
+      if (who === null || !(await open(who.site.orgId, reply))) return;
+      await planner.adopt(who.site, who.learner, request.params.plan);
+      return reply.send({ ok: true });
+    },
+  );
+
   routes.patch(
     "/practice/:site/planner/plans/:plan",
     { schema: { tags: LANE_PRACTICE, summary: "Rename one of my plans", security: LANE_LEARNER, params: planParams, body: z.strictObject({ name: planName }), response: { 200: S.okResponse, ...refusals } } },

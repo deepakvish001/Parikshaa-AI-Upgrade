@@ -551,6 +551,11 @@ export class LearnPlanner implements LaneService {
     if (!(await this.store.open(this.#scope(site, learner), plan))) throw new PracticeError("not_found", "No such prep");
   }
 
+  /** Take a plan of before the planner on as the planner's own, as it stands. */
+  async adopt(site: PracticeSite, learner: Learner, plan: string): Promise<void> {
+    if (!(await this.store.adopt(this.#scope(site, learner), plan))) throw new PracticeError("not_found", "There is no older prep open to bring over");
+  }
+
   async rename(site: PracticeSite, learner: Learner, plan: string, name: string): Promise<void> {
     if (!(await this.store.rename(this.#scope(site, learner), plan, name))) throw new PracticeError("not_found", "No such prep");
   }

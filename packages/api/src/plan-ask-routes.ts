@@ -66,7 +66,7 @@ export function registerPlanAskRoutes(routes: LaneRoutes, deps: LaneRouteDeps, a
         params: laneSite,
         body: z.strictObject({
           text: z.string().max(PLAN_ASK_LIMITS.text),
-          picks: z.strictObject({ template: slugId.optional(), deadline: isoDay.optional(), dailyMinutes: z.number().int().min(15).max(720).optional(), offDays: z.array(z.number().int().min(0).max(6)).max(6).optional(), name: planName.optional(), codeLang: z.enum(CODE_LANGS).optional(), dayMinutes: dayMinutes.optional(), spans: z.array(planSpan).max(PLANNER_LIMITS.spans).optional() }).default({}),
+          picks: z.strictObject({ template: slugId.optional(), deadline: isoDay.optional(), dailyMinutes: z.number().int().min(15).max(720).optional(), offDays: z.array(z.number().int().min(0).max(6)).max(6).optional(), name: planName.optional(), codeLang: z.enum(CODE_LANGS).optional(), subjects: z.array(z.strictObject({ subject: slugId, level: slugId })).max(PLANNER_LIMITS.subjects).optional(), dayMinutes: dayMinutes.optional(), spans: z.array(planSpan).max(PLANNER_LIMITS.spans).optional() }).default({}),
           ai: z.boolean().default(false),
         }),
         response: {
