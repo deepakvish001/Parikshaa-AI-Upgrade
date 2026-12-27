@@ -11,9 +11,11 @@ window.mixHome = x => {
   h = swap(h, 'Write your first program here. Go on to DSA, FAANG and MAANG coding interviews, and ICPC. Every line you submit is run by a judge, test by test, until it says Accepted.', 'Start with one problem today. We keep the order, the revision and the clock; you write the code.');
   return h;
 };
-// jo page v7 me naya hai, wahan le jao
-const TO = { 'my-prep': 'prep', problems: 'problems', 'study-plans': 'courses', contests: 'contests', profile: 'profile', cpp: 'c-cpp', java: 'c-java', python: 'c-python', javascript: 'c-javascript', 'dsa-cpp': 'c-dsa-cpp', cp: 'c-cp', 'plan-interview-75': 'prep' };
-document.addEventListener('click', ev => { const a = ev.target.closest('a[href^="#"]'); if (!a) return; const k = TO[a.getAttribute('href').slice(1)]; if (k) { ev.preventDefault(); ev.stopPropagation(); go(k) } }, true);
+// home ke bahar ka har raasta v7 ke page par jaata hai
+const TO = { 'my-prep': 'prep', 'study-plans': 'study-plans', cpp: 'c-cpp', java: 'c-java', python: 'c-python', javascript: 'c-javascript', 'dsa-cpp': 'c-dsa-cpp', cp: 'c-cp', 'plan-interview-75': 'prep', leaderboard: 'achievements', settings: 'my-settings', daily: 'problems', c: 'courses', sql: 'cs-dbms' }, SAME = 'problems contests profile interview projects revision roadmap articles achievements editor help today'.split(' ');
+const PRE = [['p-', 'solve'], ['mock-', 'interview'], ['ch-', 'c-dsa-cpp'], ['lesson-', 'lesson'], ['read-', 'articles'], ['plan-', 'study-plans'], ['project-', 'projects']], to = k => TO[k] ?? (SAME.includes(k) ? k : PRE.find(q => k.startsWith(q[0]))?.[1] ?? 'help');
+document.addEventListener('click', ev => { const a = ev.target.closest('a[href^="#"]'), b = ev.target.closest('[data-a=say],[data-a=topic]'); let k = a && a.getAttribute('href').slice(1); if (b) k = b.dataset.a === 'say' ? 'NEW' : 'problems'; if (!k || k === 'home') return; ev.preventDefault(); ev.stopPropagation(); go(k === 'NEW' ? 'new-prep' : to(k)) }, true);
+document.addEventListener('submit', ev => { if (ev.target.id === 'hq') { ev.preventDefault(); ev.stopPropagation(); go('new-prep') } }, true);
 addEventListener('DOMContentLoaded', () => { const d = document.createElement('div'); d.className = 'v7l'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Preview: pick a line'); d.innerHTML = '<span>Hero line</span>' + LINES.map((l, i) => `<button data-l="${i}" aria-pressed="${i === n}" title="${l[0]}">${i + 1}</button>`).join('') + '<button class="w">See the inside pages</button>'; d.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.className === 'w') return go('today'); try { localStorage.pk7line = b.dataset.l } catch {} location.reload() }); document.body.append(d) });
 if (!location.hash) location.replace('#home');
 }
