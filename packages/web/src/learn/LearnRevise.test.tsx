@@ -1,10 +1,13 @@
 import { onlineManager } from "@tanstack/react-query";
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, configure, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeApi, renderLearn, REVISION, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { R } from "./LearnRevise.tsx";
+
+// The first page of a file loads its chunk, slowly on a busy machine.
+configure({ asyncUtilTimeout: 5_000 });
 
 /**
  * Learn's revision (tracker row 140, K2-3) against a fake of the practice
@@ -40,7 +43,17 @@ beforeEach(() => {
   localStorage.setItem(SESSION, "pl_good");
   api = fakeApi();
   let graded: string[] = [];
-  api.routes["GET /practice/demo/revise"] = () => ({ body: { ...REVISION, due: REVISION.due.filter((c) => !graded.includes(c.slug)), upcoming: REVISION.upcoming + graded.length } });
+  const back: Record<string, string> = { "pair-sum": "2026-10-30", "valid-brackets": "2026-10-28" };
+  // As the API does: a graded card leaves today's for the days ahead, where the board names it.
+  api.routes["GET /practice/demo/revise"] = () => ({
+    body: {
+      ...REVISION,
+      due: REVISION.due.filter((c) => !graded.includes(c.slug)),
+      upcoming: REVISION.upcoming + graded.length,
+      ahead: REVISION.due.filter((c) => graded.includes(c.slug)).map((c) => ({ slug: c.slug, title: c.title, difficulty: c.difficulty, tags: c.tags, dueOn: back[c.slug]! })),
+      nextDays: [REVISION.due.length - graded.length, ...Array.from({ length: 13 }, (_, i) => graded.filter((g) => Number(back[g]!.slice(8)) === 28 + i).length)],
+    },
+  });
   api.routes["POST /practice/demo/revise/pair-sum"] = () => {
     graded = [...graded, "pair-sum"];
     return { body: { dueOn: "2026-10-30", intervalDays: 3 } };
@@ -67,7 +80,7 @@ describe("revision", () => {
     expect(progress).toHaveAttribute("aria-valuetext", "0 of 2 done");
     const card = screen.getByRole("article", { name: "Card 1 of 2" });
     expect(within(card).getByRole("heading", { level: 2, name: "Pair with target sum" })).toBeInTheDocument();
-    expect(within(card).getByRole("list", { name: en(R.topics) })).toHaveTextContent("two pointers");
+    expect(within(card).getByRole("list", { name: en(R.topics) })).toHaveTextContent("Two pointers");
     expect(within(card).getByText(en(R.think))).toBeInTheDocument();
     expect(within(card).getByText(en(R.first))).toBeInTheDocument();
     // The answer and the grades wait for the flip.
@@ -91,9 +104,12 @@ describe("revision", () => {
     await waitFor(() => expect(bodiesOf("/practice/demo/revise/pair-sum")).toEqual([{ grade: "good" }]));
     expect(await screen.findByRole("status")).toHaveTextContent("Pair with target sum: back in 3 days.");
     // The board follows: the card has left today for the week it returns in.
-    expect(within(screen.getByRole("region", { name: "Today" })).getAllByRole("link").map((a) => a.textContent)).toEqual(["Valid bracketsstackEasynow"]);
-    expect(within(screen.getByRole("region", { name: "This week" })).getByRole("link", { name: /Pair with target sum.*back in 3 days/ })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
+    const today = screen.getByRole("region", { name: "Due today" });
+    expect(within(today).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([`/practice/${SITE}/problems/valid-brackets`]);
+    expect(await within(screen.getByRole("region", { name: "This week" })).findByRole("link", { name: /Pair with target sum.*30 Oct/ })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
     expect(screen.getByRole("region", { name: "Later" })).toHaveTextContent(en(R.noneAhead));
+    // How many come on each of the next two weeks' days, today first.
+    expect(screen.getByRole("img", { name: "Problems to revise on each of the next 14 days: 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0" })).toBeInTheDocument();
     const second = await screen.findByRole("article", { name: "Card 2 of 2" });
     expect(within(second).getByText("Revised 2 times")).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: en(R.progress) })).toHaveAttribute("aria-valuenow", "1");
@@ -106,7 +122,7 @@ describe("revision", () => {
 
     // Both done: what comes next, and the way back to Aaj.
     expect(await screen.findByRole("heading", { level: 3, name: en(R.doneTitle) })).toBeInTheDocument();
-    expect(screen.getByText("4 more cards come back on the days ahead.")).toBeInTheDocument();
+    expect(await screen.findByText("4 more cards come back on the days ahead.")).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Valid brackets: back tomorrow.");
     expect(screen.getByRole("link", { name: en(R.toToday) })).toHaveAttribute("href", `/practice/${SITE}/aaj`);
     expect(await violations(container)).toEqual([]);
@@ -115,8 +131,8 @@ describe("revision", () => {
   it("is where Aaj's revision card leads", async () => {
     at("");
     renderLearn();
-    const rail = await screen.findByRole("complementary", { name: "Beside the page" });
-    await userEvent.click(await within(rail).findByRole("link", { name: /Revise/ }));
+    const again = await screen.findByRole("region", { name: "See again before you forget" });
+    await userEvent.click(await within(again).findByRole("link", { name: "Revision" }));
     expect(window.location.pathname).toBe(`/practice/${SITE}/revision`);
     expect(await screen.findByRole("article", { name: "Card 1 of 2" })).toBeInTheDocument();
   });

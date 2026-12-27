@@ -32,22 +32,3 @@ export function continueAt(course: readonly CourseProblem[]): CourseProblem | nu
   });
   return course.slice(last + 1).find((p) => p.status !== "solved") ?? course.find((p) => p.status !== "solved") ?? null;
 }
-
-export interface CourseSection {
-  readonly part: CoursePart;
-  /** The section is the first on the page of its stage: the stage's name goes above it. */
-  readonly stage: string | null;
-  readonly problems: readonly ProblemSummary[];
-}
-
-/** A page of the course's list under its modules, each stage named once, above its first module. */
-export function sectionsOf(problems: readonly ProblemSummary[]): readonly CourseSection[] {
-  const out: { part: CoursePart; stage: string | null; problems: ProblemSummary[] }[] = [];
-  for (const p of problems) {
-    if (p.part === undefined) continue;
-    const last = out.at(-1);
-    if (last !== undefined && last.part.index === p.part.index) last.problems.push(p);
-    else out.push({ part: p.part, stage: last !== undefined && last.part.stage === p.part.stage ? null : p.part.stage, problems: [p] });
-  }
-  return out;
-}

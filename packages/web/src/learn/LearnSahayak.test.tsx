@@ -117,7 +117,7 @@ describe("on a problem", () => {
     const talk = within(pane).getByRole("log", { name: en(LS.talk) });
     expect(within(talk).getByText("sorted").tagName).toBe("STRONG");
     expect(within(talk).getByText("<img src=x onerror=alert(1)>")).toBeInTheDocument();
-    expect(container.querySelector("img")).toBeNull();
+    expect(talk.querySelector("img")).toBeNull();
     expect(within(talk).getByText("long long s = (long long)a + b;")).toBeInTheDocument();
     expect(within(talk).queryByRole("link", { name: "read more" })).toBeNull();
     expect(within(talk).getByText("Why does test 3 overflow?")).toBeInTheDocument();

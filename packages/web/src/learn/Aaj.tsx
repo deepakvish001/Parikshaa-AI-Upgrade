@@ -4,7 +4,7 @@ import type { Difficulty, Home, PlanTask, Submission } from "../practice/client.
 import { usePlanner } from "./api-planner.ts";
 import { Bar, Box } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, Loading, Offline, SignedOut, SoonTag, useHome, useLearnData, useOnline, useSubmissions, useTargets, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, SignedOut, SoonTag, useHome, useLearnData, useOnline, useSettings, useSubmissions, useTargets, waitingForNetwork } from "./data.tsx";
 import { useDifficultyHidden } from "./hidden-tags.ts";
 import { ArrowRight, Sparkles } from "./icons.tsx";
 import { screenOn, useShownConfig } from "./dash.ts";
@@ -282,7 +282,7 @@ function NoPlan() {
 }
 
 export function ToDo({ tasks }: { readonly tasks: readonly PlanTask[] }) {
-  const config = useShownConfig();
+  const settings = useSettings();
   const first = tasks.find((task) => !task.done);
   const done = tasks.filter((task) => task.done).length;
   return (
@@ -322,7 +322,7 @@ export function ToDo({ tasks }: { readonly tasks: readonly PlanTask[] }) {
           })}
         </ul>
       )}
-      {config.features.planWizard && screenOn(config, "plan") ? <Late /> : null}
+      {settings.features.planWizard && screenOn(settings, "plan") ? <Late /> : null}
     </Box>
   );
 }

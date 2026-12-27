@@ -122,7 +122,7 @@ function Page({ title, lede, query, contests, runs, children }: { readonly title
       ) : (
         <div className={rated ? "vk-two" : undefined}>
           <div className="vk-stack">
-            <Rounds contests={contests} rated={rated} />
+            <Rounds contests={contests} rated={rated} sub={live.length > 0 || next !== undefined ? lede : ""} />
             {last === undefined ? null : <WarmUp contest={last} />}
             {children}
           </div>
@@ -224,7 +224,8 @@ const kinds: readonly (readonly [KindFilter, string])[] = [
   ["practice", "Practice"],
 ];
 
-function Rounds({ contests, rated }: { readonly contests: readonly ListedContest[]; readonly rated: boolean }) {
+/** `sub`: the site's own line on its contests, when no page head says it. */
+function Rounds({ contests, rated, sub }: { readonly contests: readonly ListedContest[]; readonly rated: boolean; readonly sub: string }) {
   const [picked, setPicked] = useState<Tab | null>(null);
   const [kind, setKind] = useState<KindFilter>("all");
   const [shown, setShown] = useState(PAGE);
@@ -242,6 +243,7 @@ function Rounds({ contests, rated }: { readonly contests: readonly ListedContest
     <Box
       id="lf-rounds-h"
       title="Rounds"
+      sub={sub === "" ? undefined : sub}
       flush
       side={
         <>

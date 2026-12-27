@@ -74,7 +74,6 @@ export const T = {
   tabCourses: ["Courses"],
   signedIn: ["Signed in"],
   phoneNav: ["Main tabs"],
-  rail: ["Beside the page"],
   // A screen Learn's settings mark "Soon" (launch.ts): its page (its mark is AI.soon's word).
   soonTitle: ["Coming soon"],
   soonBody: ["This part of Learn opens soon. Until then, carry on from here."],

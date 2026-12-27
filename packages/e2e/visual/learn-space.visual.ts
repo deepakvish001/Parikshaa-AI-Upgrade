@@ -23,7 +23,7 @@ const PAGES = [
   ["experience", "", (page: Page) => page.getByRole("heading", { level: 2, name: "HR" })],
   ["write", "/experiences/new", (page: Page) => page.getByRole("textbox", { name: "Role" })],
   ["posts", "/posts", (page: Page) => page.getByRole("tab", { name: /^All/ })],
-  ["profile", "/profile", (page: Page) => page.getByRole("button", { name: "Edit profile" })],
+  ["profile", "/profile", (page: Page) => page.getByRole("button", { name: "Edit", exact: true })],
 ] as const;
 
 for (const [width, height] of [
@@ -46,8 +46,8 @@ for (const [width, height] of [
           await page.evaluate(() => {
             for (const el of document.querySelectorAll(".ln-dated")) el.textContent = "1 Oct 2026";
           });
-          // The year's squares, its totals and "Here since" move with the calendar.
-          const moving = [page.locator(".lds-heat"), page.locator(".lds-stats"), page.locator(".lds-who-text .ln-faint")];
+          // The year's squares and their totals move with the calendar.
+          const moving = [page.locator(".lds-heat"), page.locator(".lds-under"), page.locator("#lds-consistency")];
           await expectWhole(page, `learn-space-${name}-${width}-${theme}.png`, { mask: moving });
         });
       }

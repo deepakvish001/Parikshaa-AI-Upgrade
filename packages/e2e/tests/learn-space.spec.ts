@@ -116,7 +116,7 @@ test("lists, a company, a write-up and the profile on a laptop", async ({ page, 
 
   // The profile: private, a project added, opened to anyone with its address, closed again.
   await page.goto(at("/profile"));
-  await expect(page.getByRole("img", { name: /in the last 12 months/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /in the last year/ })).toBeVisible();
   await page.getByRole("button", { name: "Add a project" }).click();
   const project = page.getByRole("dialog", { name: "Projects" });
   await project.getByRole("textbox", { name: "Name" }).fill("Bus tracker");
@@ -161,7 +161,7 @@ for (const width of [390, 320] as const) {
       ["/experiences/new", page.getByRole("textbox", { name: "Role" })],
       [`/experiences/${day.story}`, page.getByRole("heading", { level: 2, name: "HR" })],
       ["/posts", page.getByRole("tab", { name: /^All/ })],
-      ["/profile", page.getByRole("button", { name: "Edit profile" })],
+      ["/profile", page.getByRole("button", { name: "Edit", exact: true })],
       ["/notes", page.getByRole("article", { name: day.mine!.note.title })],
     ] as const) {
       await page.goto(at(path));

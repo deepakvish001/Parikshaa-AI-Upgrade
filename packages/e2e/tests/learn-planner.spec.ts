@@ -120,15 +120,9 @@ for (const [name, viewport] of [
     await expect(page.getByRole("heading", { name: /^You are on a break until/ })).toHaveCount(0);
 
     await page.goto(`/practice/${SITE}/aaj`);
-    if (viewport.width > 1180) {
-      const card = page.getByRole("region", { name: "Daily planner" });
-      await expect(card.getByRole("tab", { name: /^Ongoing/ })).toBeVisible();
-      // The chosen tab looks chosen: underlined, on no button's background.
-      const looks = await card.getByRole("tab").evaluateAll((tabs) => tabs.map((t) => [t.getAttribute("aria-selected"), getComputedStyle(t).backgroundColor, getComputedStyle(t).borderBottomColor]));
-      expect(looks.map(([, back]) => back)).toEqual(Array(3).fill("rgba(0, 0, 0, 0)"));
-      expect(new Set(looks.filter(([on]) => on === "false").map(([, , line]) => line)).size).toBe(1);
-      expect(looks.find(([on]) => on === "true")![2]).not.toBe(looks.find(([on]) => on === "false")![2]);
-      await sound(page, "home");
-    }
+    // Today lists the day's tasks, and leads to the plan for the rest of it.
+    const todo = page.getByRole("region", { name: "To do today" });
+    await expect(todo.getByRole("link", { name: "My Prep" })).toHaveAttribute("href", `/practice/${SITE}/plan`);
+    await sound(page, "home");
   });
 }

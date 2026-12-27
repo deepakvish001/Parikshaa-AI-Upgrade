@@ -56,12 +56,11 @@ for (const [name, viewport] of [
     await page.setViewportSize(viewport);
     await signIn(page);
     await page.goto(`/practice/${SITE}?learn_v2=1`);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Asha");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^[A-Z][a-z]+day, \d+ [A-Z][a-z]+$/);
     const now = page.getByRole("region", { name: next.title });
     await expect(now.getByText("S0 · First program and first mistakes", { exact: false })).toBeVisible();
     await expect(now.getByRole("link", { name: /Continue/ })).toHaveAttribute("href", `/practice/${SITE}/problems/${next.slug}?course=track-cpp`);
-    await expect(page.getByRole("region", { name: "Your course: C++, DSA and CP" }).getByRole("listitem")).toHaveCount(14);
-    await expect(page.getByRole("complementary", { name: "Beside the page" })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Your course: C++, DSA and CP" }).getByText(/^\d+ of \d+ done$/)).toBeVisible();
     if (phone) {
       const tabs = page.getByRole("navigation", { name: "Main tabs" });
       await expect(tabs.getByRole("link")).toHaveText(["Today", "Courses"]);

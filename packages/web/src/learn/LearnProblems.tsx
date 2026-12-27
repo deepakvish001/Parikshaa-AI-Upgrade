@@ -52,7 +52,8 @@ import "./learn-problems.css";
 export const PB = {
   random: ["A random problem"],
   problems: ["Problems"],
-  search: ["Search {n} problems"],
+  search: ["Search problems"],
+  searchIn: ["Search {n} problems"],
   level: ["Difficulty"],
   status: ["Status"],
   todo: ["To do"],
@@ -596,7 +597,6 @@ function Bank({ all: served, listIn, tracks, sql = false }: { readonly all: read
     );
   }
   const strip = inCourse && !sorted && stages.length + (others.length > 0 ? 1 : 0) >= 2;
-  const views = patterns.length > 0 || companies.length > 0;
   return (
     <div className="vk-stack lp-page">
       {online ? null : <Offline />}
@@ -623,7 +623,8 @@ function Bank({ all: served, listIn, tracks, sql = false }: { readonly all: read
           )}
           <div className="pk-bar" role="search">
             <Finder
-              label={fill(t(PB.search), { n: count(all.length) })}
+              label={t(PB.search)}
+              placeholder={fill(t(PB.searchIn), { n: count(all.length) })}
               value={text}
               onChange={(next) => {
                 setText(next);
@@ -675,7 +676,7 @@ function Bank({ all: served, listIn, tracks, sql = false }: { readonly all: read
                 ]}
               />
             )}
-            {sql || !(strip || views || panelOn) ? null : (
+            {sql ? null : (
               <button type="button" className="ln-btn" aria-expanded={more} aria-controls={`${id}-more`} onClick={() => setMore((m) => !m)}>
                 {more ? PV.fewerFilters : PV.moreFilters}
                 {more ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
@@ -698,13 +699,11 @@ function Bank({ all: served, listIn, tracks, sql = false }: { readonly all: read
           </div>
           {!more || sql ? null : (
             <div className="vk-box vk-bb lp-more-box" id={`${id}-more`}>
-              {views ? (
-                <div className="pk-bar">
-                  <Seg<View> className="lp-views" label={PV.view} value={view} onChange={(next) => update({ view: next })} items={VIEWS.map((v) => ({ id: v, label: PV.views[v] }))} />
-                  {patterns.length === 0 ? null : <Choose label={t(PB.pattern)} value={pattern} none="" onChange={(next) => update({ pattern: next })} options={[["", t(PB.pattern)], ...patterns.map((name) => [name, name] as const)]} />}
-                  {companies.length === 0 ? null : <Choose label={t(PB.company)} value={company} none="" onChange={(next) => update({ company: next })} options={[["", t(PB.company)], ...companies]} />}
-                </div>
-              ) : null}
+              <div className="pk-bar">
+                <Seg<View> className="lp-views" label={PV.view} value={view} onChange={(next) => update({ view: next })} items={VIEWS.map((v) => ({ id: v, label: PV.views[v] }))} />
+                {patterns.length === 0 ? null : <Choose label={t(PB.pattern)} value={pattern} none="" onChange={(next) => update({ pattern: next })} options={[["", t(PB.pattern)], ...patterns.map((name) => [name, name] as const)]} />}
+                {companies.length === 0 ? null : <Choose label={t(PB.company)} value={company} none="" onChange={(next) => update({ company: next })} options={[["", t(PB.company)], ...companies]} />}
+              </div>
               {strip ? <StageStrip stages={stages} others={others.length} here={inOther ? "other" : here} choose={toStage} other={() => update({ list: "other" })} /> : null}
               {panelOn ? <CompanyPanel chosen={company} choose={(slug) => update({ company: slug === company ? "" : slug, view: view === "company" ? "all" : view })} /> : null}
             </div>

@@ -42,13 +42,13 @@ export function Box({
   return (
     <section className={`vk-box${className === undefined ? "" : ` ${className}`}`} aria-labelledby={title === undefined ? undefined : id}>
       {title === undefined ? null : (
-        <header className="vk-bh">
+        <div className="vk-bh">
           <div className="ln-grow">
             <h2 id={id}>{title}</h2>
             {sub === undefined || sub === null ? null : <p>{sub}</p>}
           </div>
           {side}
-        </header>
+        </div>
       )}
       {flush ? children : <div className="vk-bb">{children}</div>}
     </section>

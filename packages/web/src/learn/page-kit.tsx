@@ -19,12 +19,12 @@ export const Check = icon("check", <path d="M20 6 9 17l-5-5" />);
 /** A whole number as it is written in India: 6,453. */
 export const count = (n: number): string => n.toLocaleString("en-IN");
 
-export function Finder({ label, value, onChange, className }: { readonly label: string; readonly value: string; readonly onChange: (value: string) => void; readonly className?: string }) {
+export function Finder({ label, placeholder = label, value, onChange, className }: { readonly label: string; /** What the empty field says, when it is more than its name. */ readonly placeholder?: string; readonly value: string; readonly onChange: (value: string) => void; readonly className?: string }) {
   return (
     <label className={`pk-find${className === undefined ? "" : ` ${className}`}`}>
       <Search aria-hidden="true" />
       <span className="ln-sr">{label}</span>
-      <input type="search" placeholder={label} value={value} onChange={(event) => onChange(event.target.value)} />
+      <input type="search" placeholder={placeholder} value={value} onChange={(event) => onChange(event.target.value)} />
     </label>
   );
 }

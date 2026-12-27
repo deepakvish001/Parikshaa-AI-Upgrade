@@ -408,52 +408,68 @@ describe("the profile", () => {
   it("shows the badges Achievements gave, and no such section to others when there is none", async () => {
     at("/profile");
     const { unmount } = renderLearn();
-    const badges = await screen.findByRole("region", { name: "Trophy shelf" });
-    expect(within(badges).getAllByRole("listitem").map((li) => li.textContent)).toEqual(SPACE_PROFILE.badges.map((b) => b.title + b.line));
+    const badges = await screen.findByRole("region", { name: "Badges" });
+    expect(within(badges).getAllByRole("listitem").map((li) => li.textContent)).toEqual(SPACE_PROFILE.badges.map((b) => b.title));
     unmount();
     api.routes[`GET ${S}/profiles/aarav`] = () => ({ body: { ...SPACE_OPEN, badges: [] } });
     at("/profile/aarav");
     renderLearn(undefined, { features: ["publicProfile"] });
     expect(await screen.findByRole("region", { name: "Skills" })).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Trophy shelf" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Badges" })).toBeNull();
   });
 
   it("shows the year with its contests in words, what was solved, and a way to fill each part; no share while the site keeps it off", async () => {
     at("/profile");
     const { container } = renderLearn();
     await heading("Aarav Sharma");
-    expect(screen.getByRole("img", { name: "6 things done on 4 days in the last 12 months; at most 3 days in a row." })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("radio", { name: "Contests" }));
-    expect(screen.getByRole("img", { name: /^1 contest on 1 day / })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("radio", { name: "All" }));
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: "How far back" }), "3");
-    expect(screen.getByRole("img", { name: /^5 things done on 3 days in the last 3 months/ })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "6 things done on 4 days in the last year; at most 3 days in a row." })).toBeInTheDocument();
+    const what = screen.getByRole("combobox", { name: "What to show" });
+    await userEvent.selectOptions(what, "Contests");
+    expect(screen.getByRole("img", { name: /^1 contest taken on 1 day / })).toBeInTheDocument();
+    await userEvent.selectOptions(what, "Everything");
     expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
     expect(screen.getByText(/Only you can see this page/)).toBeVisible();
     expect(screen.getByRole("button", { name: "Add a project" })).toBeVisible();
-    // What is written has its own card, work in the wide column under the badges; the rest is in one card.
-    const wide = screen.getByRole("region", { name: "Trophy shelf" }).parentElement;
-    expect(screen.getByRole("region", { name: "Work" }).parentElement).toBe(wide);
-    expect(screen.getByRole("region", { name: "Skills" }).parentElement).not.toBe(wide);
+    // Skills and links stand at the left under the badges; work, projects and studies beside them; what is empty is in one card.
+    const left = screen.getByRole("region", { name: "Badges" }).parentElement;
+    expect(screen.getByRole("region", { name: "Skills" }).parentElement).toBe(left);
+    expect(screen.getByRole("region", { name: "Work" }).parentElement).not.toBe(left);
     expect(screen.queryByRole("region", { name: "Projects" })).toBeNull();
     expect(within(screen.getByRole("region", { name: "Fill in the rest" })).getByRole("button", { name: "Add a project" })).toBeVisible();
-    // Four numbers of the site's own.
-    expect(within(screen.getByRole("list", { name: "In numbers" })).getAllByRole("listitem")[0]).toHaveTextContent("12 day streak Longest: 14");
     await userEvent.click(screen.getByRole("button", { name: "Show all 7" }));
     expect(screen.getByText("greedy")).toBeVisible();
     await clean(container);
   });
 
-  it("says the streak as the API counts it, days off and all, whatever the view; the view's own longest run has its own name", async () => {
+  it("says the streak as the API counts it, days off and all, whatever is shown; the longest run of what is shown has its own name", async () => {
     at("/profile");
     renderLearn();
     await heading("Aarav Sharma");
-    const figure = (name: string) => screen.getByText(name).nextElementSibling?.textContent;
-    const all = () => ["Streak now, days", "Best streak, days", "Most in a row here"].map(figure);
-    expect(all()).toEqual(["12", "14", "3"]);
-    await userEvent.click(screen.getByRole("radio", { name: "Problems" }));
-    expect(all()).toEqual(["12", "14", "2"]);
-    expect(screen.queryByText(/Best run/)).toBeNull();
+    const card = screen.getByRole("region", { name: "Aarav Sharma" });
+    expect(within(card).getByText("12 day streak, longest 14")).toBeInTheDocument();
+    expect(screen.getByText("4 active days, longest run 3 days")).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "What to show" }), "Problems");
+    expect(within(card).getByText("12 day streak, longest 14")).toBeInTheDocument();
+    expect(screen.getByText("3 active days, longest run 2 days")).toBeInTheDocument();
+  });
+
+  it("shows a past year from the drop-down, and offers another try when it does not load", async () => {
+    at("/profile");
+    const { container } = renderLearn();
+    await heading("Aarav Sharma");
+    const year = screen.getByRole("combobox", { name: "Year" });
+    expect(within(year).getAllByRole("option").map((o) => o.textContent)).toEqual(["Last 12 months", "2026", "2025"]);
+    expect(sent("GET", `${S}/profile/activity`)).toEqual([]);
+    await userEvent.selectOptions(year, "2025");
+    expect(await screen.findByRole("heading", { name: "5 things done in 2025" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "5 things done on 2 days in 2025; at most 2 days in a row." })).toBeInTheDocument();
+    await clean(container);
+    api.routes[`GET ${S}/profile/activity`] = () => ({ status: 500, body: { error: "internal" } });
+    await userEvent.selectOptions(year, "2026");
+    expect(await screen.findByText(/That year could not load\./, {}, wait)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    await userEvent.selectOptions(year, "Last 12 months");
+    expect(screen.getByRole("heading", { name: "6 things done in the last year" })).toBeInTheDocument();
   });
 
   it("saves a part with the rest of what was written", async () => {
@@ -513,8 +529,9 @@ describe("the profile", () => {
     expect(screen.getByText(/@aarav/)).toBeVisible();
     expect(document.head.querySelector('meta[name="robots"][content="noindex"]')).not.toBeNull();
     // An empty part, and the year they kept back, are not mentioned.
-    for (const name of ["Projects", "The year", "Fill in the rest"]) expect(screen.queryByRole("heading", { name })).toBeNull();
-    expect(within(container.querySelector(".lds-page")!).queryByRole("button", { name: /edit|add/i })).toBeNull();
+    for (const name of ["Projects", "Solved", "Fill in the rest"]) expect(screen.queryByRole("heading", { name })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Year" })).toBeNull();
+    expect(within(container.querySelector<HTMLElement>(".lpr-page")!).queryByRole("button", { name: /edit|add/i })).toBeNull();
     await clean(container);
     unmount();
     expect(document.head.querySelector('meta[name="robots"][content="noindex"]')).toBeNull();
@@ -531,7 +548,7 @@ describe("the profile", () => {
     expect([0, 1, 3, 6, 20].map(shade)).toEqual([0, 1, 2, 3, 4]);
     const d = SPACE_PROFILE.days;
     expect(doneOn(d[1]!, "all")).toBe(2);
-    expect(heatTotals(d, "problems", "2026-10-01")).toEqual({ done: 3, active: 2, best: 2, contests: 1 });
+    expect(heatTotals(d, "problems", "2026-10-01")).toEqual({ done: 3, active: 2, best: 2 });
   });
 });
 

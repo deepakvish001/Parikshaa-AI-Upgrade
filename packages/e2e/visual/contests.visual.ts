@@ -128,7 +128,7 @@ for (const theme of ["dark", "light"] as const)
 
       test("one list, with the learner's rating", async ({ page }) => {
         await open(page, "/contests", theme, "Contests");
-        await expect(page.getByText("67 to Expert")).toBeVisible();
+        await expect(page.getByText("Coder. 67 more to Expert.")).toBeVisible();
         await expectWhole(page, `contests-list-${width}-${theme}.png`);
       });
 

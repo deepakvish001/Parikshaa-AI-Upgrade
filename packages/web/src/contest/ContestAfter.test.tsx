@@ -169,9 +169,9 @@ describe("a contest that is over", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("goes back to all contests by a load outside Learn's shell, whose address the contest app does not have", async () => {
+  it("goes back to the contests by a load outside Learn's shell, whose address the contest app does not have", async () => {
     show(view());
-    const all = await screen.findByRole("link", { name: "All contests" });
+    const all = await within(await screen.findByRole("main")).findByRole("link", { name: "Contests" });
     expect(all).toHaveAttribute("href", `/practice/${SITE}/contests`);
     let taken = false;
     const seen = (e: Event) => {
