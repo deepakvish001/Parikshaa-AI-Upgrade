@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { as, bearer, ok, seed, type Seeded } from "../tests/community-seed.js";
 import { consoleSignIn } from "../tests/support.js";
 import { setupOnce } from "./setup-once.js";
-import { expectWhole } from "./whole.js";
+import { expectWhole, expectWindow } from "./whole.js";
 
 /**
  * TP2 lane B's screens: the leaderboard tab, a problem's and a lesson's discussion, and the Moderator's two console pages,
@@ -49,7 +49,7 @@ for (const theme of ["dark", "light"] as const) {
       await expectWhole(page, `learn-leaderboard-${width}-${theme}.png`, { mask: dates(page) });
       await as(page, s, s.learners.asha, `problems/${s.problem}?tab=discussion`);
       await expect(page.getByText("This post has a solution.")).toBeVisible();
-      await expect(page).toHaveScreenshot(`learn-discussion-${width}-${theme}.png`, { mask: dates(page) });
+      await expectWindow(page, `learn-discussion-${width}-${theme}.png`, { mask: dates(page) });
       await as(page, s, s.learners.asha, `lessons/${s.lesson}`);
       await page.getByRole("region", { name: "Discussion" }).scrollIntoViewIfNeeded();
       await expect(page.getByRole("heading", { name: "No questions yet" })).toBeVisible();

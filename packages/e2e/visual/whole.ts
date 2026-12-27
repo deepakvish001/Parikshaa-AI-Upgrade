@@ -9,7 +9,7 @@ const CENTRED = ".drop-zone > :is(label, span)";
 /**
  * A page or panel taller than the window, with nothing of the window drawn over it: a sticky bar keeps its own place in the
  * page (it takes the same room, so nothing moves), and Learn's phone bar is not drawn. A shot of the window itself, which
- * is where the bars are checked, is a plain `toHaveScreenshot` without `fullPage`.
+ * is where the bars are checked, is `expectWindow` when a date is masked in it, else a plain `toHaveScreenshot` without `fullPage`.
  */
 const STYLE = `
   [data-shot-still] { position: relative !important; inset: auto !important; }
@@ -99,5 +99,15 @@ export async function expectWhole(target: Page | Locator, name: string, options:
     await ownWords();
     await still(false);
     await sheet.evaluate((el) => (el as Element).remove());
+  }
+}
+
+/** The window as it stands, bars and all, with the masked dates written as one day (`oneDay`). */
+export async function expectWindow(page: Page, name: string, options: { readonly mask: Locator[] }): Promise<void> {
+  const ownWords = await oneDay(page, options.mask);
+  try {
+    await expect(page).toHaveScreenshot(name, options);
+  } finally {
+    await ownWords();
   }
 }
