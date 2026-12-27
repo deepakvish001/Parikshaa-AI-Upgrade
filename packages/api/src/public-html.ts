@@ -57,8 +57,8 @@ interface Head {
   readonly script?: string;
 }
 
-/** The mark (brand react.tsx `MarkP`): a P that is a terminal's prompt. */
-const mark = (cls: string) => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><path class="mp" d="M10 2H61L95 38 61 74H38L71 38 55 21H31V98H10Z"/><path class="mc" d="M39 82H73V98H39Z"/></svg>`;
+/** The mark (brand react.tsx `MarkP`): a P whose foot is a tick. */
+const mark = (cls: string) => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><path class="mp" d="M12 4H59A23 23 0 0 1 59 50H46V35H59A8 8 0 0 0 59 19H27V58.4L12 43.4Z"/><path class="mc" d="M23.3 61.7 36 74.4 55.7 54.7 66.3 65.3 36 95.6 12.7 72.3Z"/></svg>`;
 const NAME = /^Parikshaa\b/;
 /** The site's name beside the mark; Parikshaa's own has the mark for its first letter, the rest drawn by the stylesheet. */
 const brandOf = (title: string): string => (NAME.test(title) ? `<span class="nm" aria-hidden="true">${mark("mk")}</span><span class="vh">Parikshaa</span><span>${e(title.replace(NAME, "").trim())}</span>` : `${mark("mk")}<span>${e(title)}</span>`);

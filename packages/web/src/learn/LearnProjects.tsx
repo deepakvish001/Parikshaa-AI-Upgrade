@@ -42,7 +42,7 @@ function List() {
   const [first, ...rest] = PROJECTS;
   return (
     <div className="pj-page">
-      <PageHead title={PJ.title} sub={PJ.sub} tone="teal" picture="rocket" />
+      <PageHead title={PJ.title} sub={PJ.sub} tone="teal" />
       <section className={`pj-lead ${toneOf(first!)}`} aria-labelledby="pj-lead">
         <div className="pj-lead-w">
           <p className="pj-small">{PJ.tryFirst}</p>

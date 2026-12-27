@@ -26,7 +26,7 @@ const SHOWN = 24;
 
 function All() {
   const query = useSpaceCompanies();
-  const wait = pending(query, { title: "Companies", head: <Head title="Companies" tone="orange" picture="bag" />, shape: "cards" });
+  const wait = pending(query, { title: "Companies", head: <Head title="Companies" tone="orange" />, shape: "cards" });
   return wait !== null || query.data === undefined ? wait : <Directory page={query.data} />;
 }
 
@@ -48,7 +48,7 @@ function Directory({ page }: { readonly page: CompaniesPage }) {
   return (
     <div className="ln-stack lds-page">
       {online ? null : <Offline />}
-      <Head title={page.title} sub={page.intro} tone="orange" picture="bag" />
+      <Head title={page.title} sub={page.intro} tone="orange" />
       {page.companies.length === 0 ? (
         <Nothing of="folder" title="No companies yet" body="They show here once the site's team adds what they were reported asking." />
       ) : (
@@ -129,7 +129,7 @@ function One({ slug }: { readonly slug: string }) {
   const query = useSpaceCompany(slug, window);
   const wait = pending(query, {
     title: "Companies",
-    head: <Head title="Companies" back={{ to: "companies", label: "All companies" }} tone="orange" picture="bag" />,
+    head: <Head title="Companies" back={{ to: "companies", label: "All companies" }} tone="orange" />,
     missing: (
       <Nothing of="folder" title="No such company" body="It may have been renamed.">
         <ScreenLink to="companies" className="ln-btn ln-btn-pri">
@@ -165,7 +165,7 @@ function Company({ c, window, setWindow }: { readonly c: CompanyView; readonly w
   return (
     <div className="ln-stack lds-page">
       {online ? null : <Offline />}
-      <Head title={c.name} content sub={c.about} back={{ to: "companies", label: "All companies" }} tone={toneOf(c.name)} picture="bag">
+      <Head title={c.name} content sub={c.about} back={{ to: "companies", label: "All companies" }} tone={toneOf(c.name)}>
         <button type="button" className="ln-btn" aria-pressed={c.target} disabled={!online || aim.isPending} onClick={() => (signedIn ? aim.mutate() : setAsk(true))}>
           <Target aria-hidden="true" />
           {c.target ? "Aiming for it" : "Aim for it"}

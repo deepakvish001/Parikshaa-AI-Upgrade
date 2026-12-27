@@ -5,7 +5,7 @@
  *
  * Order (DESIGN-SYSTEM §10): tokens.css and base.css come with the app
  * (styles.css), then learn.css (the mock's names), ui.css, kit.css,
- * learn-look.css (Learn's look, v6: colours, type, corners), and the shell. base.css draws every button as a primary one; each control here
+ * learn-look.css (Learn's look, v7: colours, type, corners), and the shell. base.css draws every button as a primary one; each control here
  * resets it, with hover rules specific enough to win (as kit.css does).
  * Every control is 40 px or more on a phone or a touch screen, focus is
  * always visible, and nothing moves when reduced motion is asked for.
@@ -18,9 +18,9 @@
 /* --- frame ------------------------------------------------------------------ */
 
 .ln-app {
-  --ln-gut: clamp(16px, 4.6vw, 68px);
+  --ln-gut: clamp(16px, 2vw, 26px);
   --ln-side: var(--side-w);
-  --ln-ai: 380px;
+  --ln-ai: 392px;
   display: grid;
   grid-template-rows: var(--top-h) minmax(0, 1fr);
   grid-template-columns: var(--ln-side) minmax(0, 1fr);
@@ -33,7 +33,7 @@
   grid-template-columns: var(--ln-side) minmax(0, 1fr) var(--ln-ai);
 }
 .ln-app.ln-is-mini {
-  --ln-side: 68px;
+  --ln-side: var(--side-mini);
 }
 .ln-app:is(.ln-is-phone, .ln-is-quiet) {
   grid-template-columns: minmax(0, 1fr);
@@ -41,10 +41,12 @@
 .ln-app.ln-is-quiet.ln-ai-open {
   grid-template-columns: minmax(0, 1fr) var(--ln-ai);
 }
+/* At least the rest of the window, so the foot stands at its bottom under a short page. */
 .ln-col {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: calc(100vh - var(--top-h));
 }
 .ln-grow {
   flex: 1 1 auto;
@@ -135,18 +137,38 @@
 
 /* --- side bar ----------------------------------------------------------------- */
 
+/* The height of the window, with the name at its top on the line of the top bar. */
 .ln-side {
   position: sticky;
-  top: var(--top-h);
-  z-index: 14;
+  top: 0;
+  z-index: 16;
   display: flex;
+  grid-row: 1 / span 2;
+  grid-column: 1;
   flex-direction: column;
-  gap: 4px;
   box-sizing: border-box;
-  height: calc(100vh - var(--top-h));
-  padding: 14px 10px 14px max(10px, env(safe-area-inset-left, 0px));
+  height: 100vh;
   overflow: hidden;
   background: var(--page);
+  border-right: 1px solid var(--line);
+}
+.ln-side-h {
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--top-h);
+  padding: 0 10px 0 max(20px, env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--line);
+}
+.ln-side-in {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.ln-side-in[hidden] {
+  display: none;
 }
 .ln-side ul {
   margin: 0;
@@ -154,9 +176,8 @@
   list-style: none;
 }
 .ln-side ul:not([hidden]) {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
+  display: grid;
+  gap: 2px;
 }
 .ln-top-logo {
   display: inline-flex;
@@ -166,35 +187,35 @@
   border-radius: var(--r-sm);
 }
 .ln-top-logo .lg-name {
-  font-size: calc(var(--text-xl) * 1.3);
+  font-size: var(--text-xl);
 }
 .ln-top-logo:hover {
   text-decoration: none;
 }
-/* The bar's search, in the mock's place: beside the name. */
+/* The bar's search, beside the side bar's switch. */
 .ln-top-search {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: min(400px, 34vw);
+  width: min(380px, 40vw);
   height: 38px;
   min-height: 0;
-  padding: 0 8px 0 14px;
-  margin-left: calc(var(--side-w) - 146px);
+  padding: 0 8px 0 12px;
   font: inherit;
   font-size: var(--text-base);
   font-weight: var(--weight-regular);
   color: var(--ink-3);
   text-align: left;
   cursor: pointer;
-  background: var(--panel-2);
-  border: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: var(--r-sm);
   box-shadow: none;
 }
 .ln-top-search:is(:hover, :active):not(:disabled) {
   color: var(--ink-2);
-  background: var(--sunk);
+  background: var(--panel);
+  border-color: var(--line-2);
 }
 .ln-top-search .ln-grow {
   overflow: hidden;
@@ -207,61 +228,13 @@
   height: 17px;
 }
 /* Focus: a switch that puts the menus away. */
-.ln-top-focus {
-  display: inline-flex;
-  gap: 9px;
-  align-items: center;
-  height: 36px;
-  min-height: 0;
-  padding: 0 6px 0 13px;
-  font: inherit;
-  font-size: var(--text-base);
-  font-weight: var(--weight-medium);
-  color: var(--ink-2);
-  cursor: pointer;
-  background: transparent;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-full);
-  box-shadow: none;
-}
-.ln-top-focus:is(:hover, :active):not(:disabled) {
-  color: var(--ink);
-  background: var(--hover);
-  border-color: var(--line-2);
-}
-.ln-top-focus svg {
-  display: none;
-}
-.ln-top-focus i {
-  position: relative;
-  width: 34px;
-  height: 22px;
-  background: var(--ink-4);
-  border-radius: var(--radius-full);
-  transition: background var(--duration) var(--ease);
-}
-.ln-top-focus i::after {
-  position: absolute;
-  inset: 3px auto 3px 3px;
-  width: 16px;
-  content: "";
-  background: var(--on-pen);
-  border-radius: 50%;
-  transition: transform var(--duration) var(--ease);
-}
 .ln-top-focus[aria-checked="true"],
 .ln-top-focus[aria-checked="true"]:is(:hover, :active):not(:disabled) {
   color: var(--pen-text);
   background: var(--pen-soft);
   border-color: var(--pen-line);
 }
-.ln-top-focus[aria-checked="true"] i {
-  background: var(--pen);
-}
-.ln-top-focus[aria-checked="true"] i::after {
-  transform: translateX(12px);
-}
-/* The learner's own menu: their initials on a tile with one square corner. */
+/* The learner's own menu: their initials. */
 .ln-face {
   display: grid;
   flex: none;
@@ -278,7 +251,7 @@
   cursor: pointer;
   background: var(--pen-fill);
   border: 0;
-  border-radius: 50% 50% 50% var(--r-xs);
+  border-radius: 50%;
   box-shadow: none;
 }
 .ln-face span::before {
@@ -289,130 +262,98 @@
 }
 .ln-side-nav {
   /* From nothing up: a long list scrolls in here, and takes no height from what is around it. */
-  display: flex;
   flex: 1 1 0;
-  flex-direction: column;
-  margin: 0 -4px;
-  padding: 0 4px;
+  padding: 10px 10px 10px max(10px, env(safe-area-inset-left, 0px));
   overflow: hidden auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
 }
-.ln-side-group {
-  padding-bottom: 10px;
+.ln-side-more {
+  margin-top: 2px;
 }
+/* A heading over a phone sheet's group. */
 .ln-side-label {
   margin: 0;
-  padding: 8px 10px 4px;
-  font-size: var(--text-2xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-overline);
-  text-transform: uppercase;
-  color: var(--ink-4);
+  padding: 8px 4px 6px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--ink-3);
 }
 /* A group the learner may fold away: its heading is a button, with a caret that turns. */
 .ln-side-fold {
+  position: relative;
   display: flex;
+  gap: 8px;
   align-items: center;
-  justify-content: space-between;
   width: 100%;
-  min-height: 24px;
-  font-family: inherit;
+  min-height: 0;
+  height: 37px;
+  padding: 0 14px 0 11px;
+  font: inherit;
+  font-size: var(--text-sm);
   text-align: start;
+  color: var(--ink-3);
   cursor: pointer;
   background: none;
   border: 0;
   border-radius: var(--r-sm);
   box-shadow: none;
 }
-.ln-side-fold:hover {
-  color: var(--ink-2);
+.ln-side-fold:is(:hover, :active):not(:disabled) {
+  color: var(--ink);
+  background: var(--hover);
 }
 .ln-side-fold::after {
   width: 6px;
   height: 6px;
-  margin-inline-end: 4px;
+  margin: -3px 0 0 auto;
   content: "";
   border: solid currentcolor;
   border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg);
 }
-.ln-side-fold[aria-expanded="false"]::after {
-  transform: rotate(-45deg);
-}
-.ln-app[lang="hi"] .ln-side-label {
-  font-size: var(--text-xs);
-  letter-spacing: 0;
-}
-.ln-side-find {
-  padding-top: 4px;
+.ln-side-fold[aria-expanded="true"]::after {
+  margin-top: 4px;
+  transform: rotate(-135deg);
 }
 /* The three at the foot, under the list and never scrolled away with it. */
 .ln-side-low {
   flex: none;
-  padding: 6px 0 0;
-}
-.ln-side-low .ln-side-item:not([aria-current="page"]),
-.ln-side-item.ln-side-fit {
-  color: var(--ink-2);
-}
-.ln-side-fit {
-  flex: none;
-  color: var(--ink-3);
-  text-align: start;
-}
-/* A laptop's height: rows a little closer, so more of the list stands above the fold. */
-@media (max-height: 960px) {
-  .ln-side .ln-side-item {
-    height: 34px;
-  }
-  .ln-side-group {
-    padding-bottom: 4px;
-  }
-}
-.ln-side-rule {
-  height: 1px;
-  margin: 4px 10px 8px;
-  background: var(--line);
+  padding: 10px 10px 10px max(10px, env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--line);
 }
 .ln-side-item {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 10px;
+  gap: 12px;
   box-sizing: border-box;
   width: 100%;
-  height: 38px;
-  padding: 0 8px;
+  height: 37px;
+  padding: 0 11px;
   font-size: var(--text-card);
-  font-weight: var(--weight-semibold);
-  white-space: nowrap;
-  color: var(--ink);
+  font-weight: var(--weight-regular);
+  color: var(--ink-2);
   background: transparent;
   border: 0;
   border-radius: var(--r-sm);
 }
-.ln-side-item > svg {
+/* A screen's icon, in its own colour (learn-look.css, `.ln-tone`). */
+.ln-side-item > svg,
+.ln-sheet-item > svg {
   flex: none;
   width: 18px;
   height: 18px;
-  color: var(--ink-3);
+  color: var(--ti);
+  stroke-width: 1.75;
 }
-/* A screen's icon stands on a tile of its section's colour (learn-look.css, `.ln-tone`). */
-.ln-tone > .ln-tile {
-  box-sizing: border-box;
-  flex: none;
-  width: 26px;
-  height: 26px;
-  padding: 5px;
-  color: var(--on-pen);
-  background: linear-gradient(color-mix(in oklab, var(--t) 88%, var(--on-pen)), var(--ts));
-  border-radius: var(--r-xs);
-}
-.ln-side-item .ln-grow {
+.ln-side-name {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   line-height: 1.5;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ln-side-item:is(:hover, :active):not(:disabled) {
   color: var(--ink);
@@ -421,13 +362,51 @@
 }
 .ln-side-item[aria-current="page"],
 .ln-side-item[aria-current="page"]:hover {
-  font-weight: var(--weight-semibold);
-  color: var(--tx);
+  font-weight: var(--weight-medium);
+  color: var(--ink);
   background: var(--tb);
+  box-shadow: inset 0 0 0 1px var(--te);
 }
 .ln-side-item:focus-visible,
+.ln-side-fold:focus-visible,
 .ln-side-ai:focus-visible {
   outline-offset: -2px;
+}
+/* Small: each name under its icon. */
+.ln-mini .ln-side-h {
+  justify-content: center;
+  padding: 0;
+}
+.ln-mini .ln-side-nav,
+.ln-mini .ln-side-low {
+  padding: 8px 6px;
+}
+.ln-mini .ln-side-item {
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+  height: auto;
+  padding: 7px 2px 6px;
+  font-size: var(--text-2xs);
+  text-align: center;
+}
+.ln-mini .ln-side-name {
+  flex: none;
+  max-width: 100%;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.ln-mini .ln-side-fold {
+  justify-content: center;
+  padding: 0;
+  font-size: var(--text-2xs);
+}
+.ln-mini .ln-side-fold::after {
+  margin-inline: 0;
+}
+.ln-mini .ln-soon {
+  padding: 0 4px;
 }
 /* Its gap is the buttons' (the name to its "Soon" tag), and the 12 px start keeps the name in line with the items' names. */
 .ln-side-ai {
@@ -478,11 +457,6 @@
   width: 16px;
   height: 16px;
 }
-.ln-mini .ln-side-item {
-  justify-content: center;
-  padding: 0;
-}
-
 /* --- top bar ------------------------------------------------------------------- */
 
 .ln-top {
@@ -490,15 +464,22 @@
   top: 0;
   z-index: 15;
   display: flex;
-  grid-column: 1 / -1;
+  grid-row: 1;
+  grid-column: 2;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
+  box-sizing: border-box;
   height: var(--top-h);
-  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(18px, env(safe-area-inset-left, 0px));
-  background: color-mix(in srgb, var(--page) 90%, transparent);
-  backdrop-filter: saturate(1.4) blur(10px);
+  padding: 0 max(22px, env(safe-area-inset-right, 0px)) 0 14px;
+  background: var(--page);
+  border-bottom: 1px solid var(--line);
 }
-.ln-is-phone .ln-top {
+.ln-app:is(.ln-is-phone, .ln-is-quiet) .ln-top {
+  grid-column: 1;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+}
+
+.ln-app.ln-is-phone .ln-top {
   padding: 0 max(12px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px));
 }
 .ln-crumbs {
@@ -597,11 +578,9 @@
   gap: 28px;
   box-sizing: border-box;
   width: 100%;
-  max-width: 1256px;
-  /* The page's foot stands past the first screenful: nothing on show moves as a page fills in. */
-  min-height: calc(100vh - var(--top-h));
+  max-width: calc(1480px + 2 * var(--ln-gut));
   margin: 0 auto;
-  padding: 26px var(--ln-gut) 80px;
+  padding: 24px var(--ln-gut) 34px;
 }
 .ln-main:focus {
   outline: none;
@@ -637,22 +616,12 @@
 .ln-foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 18px;
+  gap: 6px 18px;
   align-items: center;
-  box-sizing: border-box;
-  width: min(100% - 2 * var(--ln-gut), 1256px - 2 * var(--ln-gut));
-  padding: 22px 0 34px;
-  margin: 0 auto;
-  font-size: var(--text-base);
+  padding: 15px var(--ln-gut);
+  font-size: var(--text-sm);
   color: var(--ink-3);
   border-top: 1px solid var(--line);
-}
-.ln-foot .lg-name {
-  font-size: var(--text-lg);
-}
-.ln-foot-say {
-  font-weight: var(--weight-semibold);
-  color: var(--ink-2);
 }
 .ln-foot-links {
   display: flex;
@@ -797,8 +766,8 @@
   gap: var(--space-3);
   padding: 24px 28px 26px;
   background: var(--tb);
+  border: 1px solid var(--te);
   border-radius: var(--r-2xl);
-  box-shadow: var(--lift);
 }
 .ln-now .ln-faint,
 .ln-now .ln-eyebrow {
@@ -968,6 +937,8 @@
 .ln-ai {
   position: sticky;
   top: 0;
+  grid-row: 1 / span 2;
+  grid-column: -2;
   height: 100vh;
   overflow: hidden;
   background: var(--panel);
@@ -1082,15 +1053,13 @@
   font-weight: var(--weight-medium);
   text-align: center;
   color: var(--ink-2);
-  background: var(--panel-2);
-  border: 1px solid transparent;
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: var(--r);
 }
-.ln-sheet-item > svg:first-child {
-  width: 34px;
-  height: 34px;
-  padding: 7px;
-  border-radius: var(--r-sm);
+.ln-sheet-item > svg {
+  width: 22px;
+  height: 22px;
 }
 .ln-sheet-item:hover {
   color: var(--ink);
@@ -1484,6 +1453,7 @@ select.ln-input {
     height: 40px;
   }
   .ln-side-item,
+  .ln-side-fold,
   .ln-side-ai,
   .ln-menu-item {
     min-height: 40px;
@@ -1492,36 +1462,17 @@ select.ln-input {
 @media (max-width: 1180px) {
   .ln-top-search {
     width: min(300px, 30vw);
-    margin-left: 12px;
   }
   .ln-top-search .ln-kbd {
     display: none;
   }
 }
 @media (max-width: 860px) {
-  .ln-top-logo .lg-name {
-    font-size: calc(var(--text-xl) * 1.12);
-  }
   .ln-top {
     gap: 4px;
   }
   .ln-top .ln-top-streak {
     padding: 0 9px;
-  }
-  .ln-top-focus {
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border-color: transparent;
-  }
-  .ln-top-focus svg {
-    display: block;
-    width: 18px;
-    height: 18px;
-  }
-  .ln-top-focus :is(i, .ln-top-focus-w) {
-    display: none;
   }
   .ln-bare-top {
     padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -1583,7 +1534,7 @@ select.ln-input {
     padding-left: max(8px, env(safe-area-inset-left, 0px));
   }
   .ln-top-logo .lg-name {
-    font-size: var(--text-xl);
+    font-size: var(--text-lg);
   }
 }
 /* The narrowest (320 px): Focus is in the way of the name; the menu's screens are one tap away. */

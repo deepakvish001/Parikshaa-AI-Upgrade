@@ -114,7 +114,7 @@ function Page({ plans, courses }: { readonly plans: readonly SheetCard[]; readon
   return (
     <div className="lsp-page">
       {online ? null : <Offline />}
-      <PageHead title={SP.title} sub={SP.sub} tone="violet" picture="books" />
+      <PageHead title={SP.title} sub={SP.sub} tone="violet" />
       {signedIn || none ? null : <SignedOutLine next="study-plans" text={[SP.signedOut] satisfies Tri} />}
       <Way courses={courses} plans={plans} />
       {started.length === 0 ? null : <Section title={SP.goOn} about={SP.goOnAbout} cards={started} />}

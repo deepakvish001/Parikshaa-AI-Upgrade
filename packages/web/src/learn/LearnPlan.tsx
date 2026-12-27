@@ -755,7 +755,7 @@ function Frame({ children }: { readonly children: ReactNode }) {
   const { t } = useLearn();
   return (
     <div className="ln-stack">
-      <PageHead title={t(screenById("plan")?.title ?? P.myPlan)} sub={t(P.myPlanSub)} picture="cal30" />
+      <PageHead title={t(screenById("plan")?.title ?? P.myPlan)} sub={t(P.myPlanSub)} />
       {children}
     </div>
   );

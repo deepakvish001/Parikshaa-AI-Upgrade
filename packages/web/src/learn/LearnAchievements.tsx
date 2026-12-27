@@ -58,7 +58,7 @@ export function Achievements({ sub }: LanePageProps) {
   return (
     <div className="pp-page la-page">
       {tab.id === "leaderboard" ? (
-        <PageHead title="Leaderboard" sub="Points for steady work, week by week. Only learners who joined are on it." tone="gold" picture="podium" />
+        <PageHead title="Leaderboard" sub="Points for steady work, week by week. Only learners who joined are on it." tone="gold" />
       ) : (
         <PageHead title="Achievements" sub={all === undefined ? "Badges for the days, problems and courses you finish." : `${earned} of ${all} badges earned.`} tone="gold" picture="medal" />
       )}

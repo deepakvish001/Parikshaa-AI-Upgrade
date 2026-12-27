@@ -66,14 +66,13 @@ export function pending(query: UseQueryResult<unknown>, { title, head, shape = "
   );
 }
 
-/** A page's top; with a tone, the mock's: its name on its section's colour (page-head.tsx), a drawing over the edge. */
+/** A page's top; with a tone, the mock's (page-head.tsx). */
 export function Head({
   title,
   sub,
   children,
   back,
   tone,
-  picture,
   content = false,
 }: {
   readonly title: string;
@@ -81,7 +80,6 @@ export function Head({
   readonly children?: ReactNode;
   readonly back?: { readonly to: string; readonly label: string };
   readonly tone?: Tone;
-  readonly picture?: string;
   /** The title is content (a company's name, a list's), not Learn's words. */
   readonly content?: boolean;
 }) {
@@ -94,7 +92,7 @@ export function Head({
             {back.label}
           </ScreenLink>
         )}
-        <PageHead title={title} sub={sub === "" ? undefined : sub} tone={tone} content={content} {...(picture === undefined ? {} : { picture })}>
+        <PageHead title={title} sub={sub === "" ? undefined : sub} tone={tone} content={content}>
           {children}
         </PageHead>
       </div>

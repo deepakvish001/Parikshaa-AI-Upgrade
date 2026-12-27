@@ -56,7 +56,7 @@ export function CoreCs({ sub }: LanePageProps) {
   const settings = useSettings();
   // The topics need no hub: with questions on the site they show while the courses are still on their way.
   const topics = cs !== undefined && cs.topics.length > 0 && screenOn(settings, "aptitude") ? <Topics cs={cs} /> : null;
-  const title = <PageHead title={SCREEN.title[0]} tone="teal" picture="os" />;
+  const title = <PageHead title={SCREEN.title[0]} tone="teal" />;
   if (hub.data !== undefined && cs !== undefined) return <Page view={hub.data} cs={cs} />;
   return (
     <div className="ln-stack lg-page">

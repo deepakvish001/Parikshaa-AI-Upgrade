@@ -17,7 +17,31 @@ dikhein, **mock sahi hai** aur is file ko theek karo.
 - Link (owner ka, private): https://claude.ai/artifact/LDK6qdh2qKj8WzWYAiN4Zn · Screenshots:
   [mock-v3/screens/](mock-v3/screens/) · README: [mock-v3/README.md](mock-v3/README.md)
 
-## 0. Roop v6 (26 Dec 2026, owner ki haan: "Terminal P lock karo aur product ka frontend shuru karo")
+## 0. Roop v7 (27 Dec 2026, owner: mock final, "pura mock ... whole website per implement karke live kar do")
+
+Namoona: [mock-v7](mock-v7/README.md). **Jahan ye hissa aur neeche ka v6 ya §2–§5 alag kahein, ye hissa sahi hai.** Bartav (haalatein,
+keyboard, accessibility) neeche waala hi hai.
+
+**Kahan lagta hai:** sirf Learn me. `packages/brand/src/learn-look.css` tokens.css aur learn.css ke hi naamon ko nayi value deta hai, jab
+`<html data-look="v7">` ho (`LearnApp.tsx` lagata aur hatata hai). Exam app, contest aur console ka roop nahi badla, sirf logo.
+
+| Cheez | v7 | Code |
+|---|---|---|
+| Logo | **P jiska paanv ek hara tick hai**, uske aage poora naam. 100 ka grid, do flat rang (`--mark-p`, `--mark-tick`). Tile par: neela `#2f66ff`, safed P, `#7df0b4` tick | `MarkP`, `LogoMark` (`brand/src/react.tsx`), `Name` (`web/src/learn/logo.tsx`), `index.html`, `web/public/icons/`, `mark`/`brandOf` (`api/src/public-html.ts`) |
+| Font | Ek hi: **Instrument Sans**, chaudai 87% file me hi pakki (`scripts/learn-font.py`); code JetBrains Mono. Wazan: 450 likhawat, 500 naam aur button, 600 sheershak. Akshar kheench kar pass nahi (`--tracking-display: 0`) | `brand/fonts/`, `learn-look.css` |
+| Page aur dabba | Dark `#000000`, light `#f3f5f9`; dabba `#0b0c0f` / `#ffffff` **ek saaf 1px dhaar** (`--line`) ke saath, kone 14 (`--r`), chhaya nahi. Dabbe ke andar ki rows ke beech halki dhaar (`--row`) | `Box` (`box.tsx`), `.ln-card`, `.pp-card`, `.pk-box` |
+| Rang ka matlab | Neela = agla kaam aur link. **Hara = ho gaya, Easy, sahi, On track.** Amber = Medium, laal = Hard aur galat, baingani = Sahayak | `--pen`, `--tick`, `--coin`, `--red`, `--ai` |
+| Section ka rang | Har screen, topic aur module ka apna: 11 tone, `.ln-tone.ln-t-*`. `--tb` halki bharaai, `--tb2` gehri, `--te` dhaar, `--tx` us par shabd, `--ti` icon aur bar, `--ts` thos (safed ke neeche). Topic ka rang naam se: `toneFor` | `learn-look.css`, `box.tsx` |
+| Side bar | Khidki jitni oonchi, upar naam. Kholne-band karne ka button hamesha upar ki bar ke shuru me; band par icon ke neeche naam. Kram: Today, My Prep, Problems, Courses, Study Plans, Aptitude, Core CS, Mock Interview, Contests, More; neeche Code editor, Settings, Help | `SideNav`, `TopBar` (`LearnApp.tsx`), `screens.ts` |
+| Page ke folder | Course ke chapter, Aptitude / Core CS ke topic side bar me menu ki jagah: `<SideFolders>`; phone par button jo sheet kholta hai | `side-folders.tsx` |
+| Page ka sar | `PageHead`: naam 25px, ek line, aur daayein kaam ke button. `picture` do to rangeen dabba 62px tasveer ke saath (course, Achievements, Revision) | `page-head.tsx` |
+| Chunav ki patti | `Seg`, `.pp-tabs`: chuna hua `--ink` par page ka rang | `learn-look.css` |
+| Button | Kone 10, 38 / 32 / 48 oonchai, mukhya flat neela | `learn-look.css` |
+| Page ka foot | Ek patli patti, chhote page par khidki ke bilkul neeche | `PageFoot` |
+
+Mock ka data namoona hai: ginti, naam, rating sirf asli data se; jo API me nahi, wo cheez page par nahi.
+
+## 0a. Roop v6 (purana, itihaas ke liye) (26 Dec 2026, owner ki haan: "Terminal P lock karo aur product ka frontend shuru karo")
 
 Namoona: [mock-v6/final.html](mock-v6/README.md). **Jahan ye hissa aur neeche ke §2–§5 alag kahein, ye hissa sahi hai.** Bartav
 (kaun sa button kya karta hai, haalatein, keyboard, accessibility) neeche waala hi hai: v6 sirf roop badalta hai. Problem +

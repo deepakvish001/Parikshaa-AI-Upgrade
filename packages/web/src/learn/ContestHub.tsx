@@ -93,7 +93,7 @@ function Page({ title, lede, query, contests, runs, children }: { readonly title
   const rated = features.contestRating && signedIn;
   return (
     <div className="pp-page lf-page">
-      <PageHead title={title} sub={lede === "" ? undefined : lede} tone="pink" picture="cp" />
+      <PageHead title={title} sub={lede === "" ? undefined : lede} tone="pink" />
       {online || query.data === undefined ? null : <OfflineBanner title="You are offline.">The list shows what was last loaded.</OfflineBanner>}
       {runs.map((run) => (
         <UnderWay key={run.id} run={run} />

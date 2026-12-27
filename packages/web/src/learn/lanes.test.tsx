@@ -90,7 +90,7 @@ describe("the side bar's folding groups", () => {
     const more = within(nav).getByRole("button", { name: "More" });
     expect(more).toHaveAttribute("aria-expanded", "true");
     expect(within(nav).getByRole("link", { name: "Notes" })).toHaveAttribute("aria-current", "page");
-    await userEvent.click(within(nav).getByRole("link", { name: "Revision" }));
+    await userEvent.click(within(nav).getByRole("link", { name: "Courses" }));
     expect(more).toHaveAttribute("aria-expanded", "false");
     expect(within(nav).queryByRole("link", { name: "Notes" })).toBeNull();
     await userEvent.click(more);

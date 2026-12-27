@@ -75,7 +75,7 @@ const GOAL_TONES = ["orange", "blue", "green", "violet", "teal", "pink"] as cons
 /** No plan can be made: why, under the page's own heading. */
 const none = (why: ReactNode) => (
   <div className="ln-stack">
-    <PageHead title="Make a plan" picture="cal30" />
+    <PageHead title="Make a plan" />
     {why}
   </div>
 );

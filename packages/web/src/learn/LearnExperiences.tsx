@@ -45,7 +45,7 @@ function All() {
   const q = useDebounced(text.trim(), 250);
   const query = useExperiences({ ...filter, q });
   const set = (change: Partial<ExperienceFilter>) => setFilter((f) => ({ ...f, page: 0, ...change }));
-  const wait = pending(query, { title: "Interview experiences", head: <Head title="Interview experiences" tone="teal" picture="chat" /> });
+  const wait = pending(query, { title: "Interview experiences", head: <Head title="Interview experiences" tone="teal" /> });
   if (wait !== null || query.data === undefined) return wait;
   const d = query.data;
   const filtered = q !== "" || filter.company !== "" || filter.verdict !== "" || filter.round !== "";
@@ -61,7 +61,7 @@ function All() {
       <Head
         title={d.title}
         tone="teal"
-        picture="chat"
+       
         sub={
           <>
             {d.intro}
@@ -162,7 +162,7 @@ function One({ id }: { readonly id: string }) {
   const vote = useMutation({ mutationFn: () => client.vote(id, !(query.data?.voted ?? false)), onSettled: () => queryClient.invalidateQueries({ queryKey: ["practice", site, "space"] }) });
   const wait = pending(query, {
     title: "Interview experiences",
-    head: <Head title="Interview experiences" back={{ to: "experiences", label: "All write-ups" }} tone="teal" picture="chat" />,
+    head: <Head title="Interview experiences" back={{ to: "experiences", label: "All write-ups" }} tone="teal" />,
     shape: "doc",
     missing: (
       <Nothing of="letter" title="No such write-up" body="It may have been taken down.">
@@ -181,7 +181,7 @@ function One({ id }: { readonly id: string }) {
         title={`${e.company.name}, ${e.role}`}
         content
         tone="teal"
-        picture="chat"
+       
         back={{ to: "experiences", label: "All write-ups" }}
         sub={
           <span className="lds-meta">
@@ -335,7 +335,7 @@ function Write() {
   if (!signedIn) {
     return (
       <div className="ln-stack lds-page">
-        <Head tone="teal" picture="chat" title="Write about your interview" back={{ to: "experiences", label: "All write-ups" }} />
+        <Head tone="teal" title="Write about your interview" back={{ to: "experiences", label: "All write-ups" }} />
         <SignedOut title="Sign in to write about your interview" />
       </div>
     );
@@ -448,7 +448,7 @@ function Form({ draft, kinds, guide }: { readonly draft: Draft; readonly kinds: 
   return (
     <div className="ln-stack lds-page">
       {online ? null : <Offline />}
-      <Head tone="teal" picture="chat" title="Write about your interview" sub="Our team reads it, then others can learn from it." back={{ to: "experiences", label: "All write-ups" }} />
+      <Head tone="teal" title="Write about your interview" sub="Our team reads it, then others can learn from it." back={{ to: "experiences", label: "All write-ups" }} />
       <div className="lds-two">
         <form
           className="lds-form"

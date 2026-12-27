@@ -37,7 +37,6 @@ export const T = {
   home: ["Parikshaa Learn, today"],
   search: ["Search"],
   searchFor: ["Search problems, plans and pages"],
-  tagline: ["Get Accepted."],
   focus: ["Focus"],
   focusWhy: ["Show only my prep"],
   searchDialog: ["Search and go"],

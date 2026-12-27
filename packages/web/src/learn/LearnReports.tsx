@@ -54,7 +54,7 @@ export function Reports({ sub }: LanePageProps) {
   if (!signedIn) {
     return (
       <div className="pp-page">
-        <PageHead title={W.title} sub={W.sub} tone="red" picture="chat" />
+        <PageHead title={W.title} sub={W.sub} tone="red" />
         <SignedOut title={W.signIn} />
       </div>
     );
@@ -62,7 +62,7 @@ export function Reports({ sub }: LanePageProps) {
   if (sub !== null) return <Thread key={sub} id={sub} />;
   return (
     <div className="pp-page">
-      <PageHead title={W.title} sub={W.sub} tone="red" picture="chat">
+      <PageHead title={W.title} sub={W.sub} tone="red">
         {config.features.reportProblem ? <ReportProblem kind="other" className="ln-btn ln-btn-pri" /> : null}
       </PageHead>
       <List />
@@ -156,7 +156,7 @@ function Thread({ id }: { readonly id: string }) {
   if (thread.data === undefined) {
     return (
       <div className="pp-page">
-        <PageHead title={W.title} tone="red" picture="chat" />
+        <PageHead title={W.title} tone="red" />
         {waitingForNetwork(thread) ? <Offline waiting /> : thread.isPending ? <Loading shape="doc" /> : isNotFound(thread.error) ? <Nothing picture="search" title={W.missing} body={W.missingBody} /> : <Failed error={thread.error} onRetry={() => void thread.refetch()} retrying={thread.isFetching} />}
       </div>
     );
@@ -164,7 +164,7 @@ function Thread({ id }: { readonly id: string }) {
   const { report, messages } = thread.data;
   return (
     <div className="pp-page">
-      <PageHead title={nameOf(report)} content={report.ref !== null} tone="red" picture="chat">
+      <PageHead title={nameOf(report)} content={report.ref !== null} tone="red">
         <span className={`le-tag${tone(report)}`}>{STATUS[report.status]}</span>
         <span>{TOPIC[report.topic]}</span>
         {report.ref === null || report.kind === "other" ? null : <ScreenLink to={`${report.kind === "problem" ? "problems" : "lessons"}/${encodeURIComponent(report.ref.slug)}`}>{W.open}</ScreenLink>}

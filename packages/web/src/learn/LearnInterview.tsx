@@ -74,7 +74,7 @@ function Soon() {
   const config = useSettings();
   return (
     <div className="iv-page">
-      <PageHead title={IV.title} sub={IV.soon} tone="orange" picture="judge" />
+      <PageHead title={IV.title} sub={IV.soon} tone="orange" />
       <Empty
         title={IV.soonTitle}
         body={IV.soonBody}
@@ -97,7 +97,7 @@ function Rounds({ sub }: { readonly sub: string | null }) {
     if (tests.isError && isOff(tests.error)) return <Soon />;
     return (
       <div className="iv-page">
-        <PageHead title={IV.title} tone="orange" picture="judge" />
+        <PageHead title={IV.title} tone="orange" />
         {waitingForNetwork(tests) ? <Offline waiting /> : tests.isError ? <Failed error={tests.error} onRetry={() => void tests.refetch()} retrying={tests.isFetching} /> : <Loading shape="cards" />}
       </div>
     );
@@ -141,7 +141,7 @@ function All({ companies }: { readonly companies: readonly CompanyMocks[] }) {
   const rounds = companies.reduce((n, c) => n + c.mocks.length, 0);
   return (
     <div className="iv-page">
-      <PageHead title={IV.title} sub={fill(IV.sub, { rounds: plural(rounds, "timed round"), companies: `${companies.length} compan${companies.length === 1 ? "y" : "ies"}` })} tone="orange" picture="judge" />
+      <PageHead title={IV.title} sub={fill(IV.sub, { rounds: plural(rounds, "timed round"), companies: `${companies.length} compan${companies.length === 1 ? "y" : "ies"}` })} tone="orange" />
       {first === null ? null : (
         <ScreenLink to={`interview/${companySlug(first.company)}`} className="iv-first ln-tone ln-t-orange">
           <Letter name={first.company} />

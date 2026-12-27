@@ -38,7 +38,7 @@ function Mine() {
   if (!signedIn) {
     return (
       <div className="ln-stack lds-page lpr-page">
-        <PageHead title="Profile" sub="What you did here, and what you want to say about yourself." tone="violet" picture="idcard" />
+        <PageHead title="Profile" sub="What you did here, and what you want to say about yourself." tone="violet" />
         <SignedOut title="Sign in to see your profile" />
       </div>
     );

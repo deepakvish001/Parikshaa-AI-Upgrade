@@ -106,7 +106,7 @@ function Frame({ children }: { readonly children: ReactNode }) {
   const { t } = useLearn();
   return (
     <div className="pk-page-body">
-      <PageHead title={t(screenById("potd")!.title)} sub={t(PD.sub)} tone="red" picture="flame" />
+      <PageHead title={t(screenById("potd")!.title)} sub={t(PD.sub)} tone="red" />
       {children}
     </div>
   );

@@ -114,7 +114,7 @@ export function StageTests({ sub }: { readonly sub: string | null }) {
 function Page({ title, children }: { readonly title: string; readonly children: ReactNode }) {
   return (
     <div className="ln-stack lst-page">
-      <PageHead title={title} tone="orange" picture="clock" />
+      <PageHead title={title} tone="orange" />
       {children}
     </div>
   );

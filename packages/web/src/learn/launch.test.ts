@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_LEARN_CONFIG, LEARN_SCREEN_IDS, type LearnConfig } from "@parikshaa/core/browser";
 import type { FlagStore } from "./flag.ts";
@@ -151,11 +150,6 @@ describe("the screens it offers", () => {
 
   it("are Learn's own: core's list has the same screens, and the side bar has its own order until staff change it", () => {
     expect([...LEARN_SCREEN_IDS].sort()).toEqual(LEARN_SCREENS.map((s) => s.id as string).sort());
-  });
-
-  it("each have an icon in the file of them (scripts/learn-screen-icons.mjs)", () => {
-    const file = readFileSync("public/art/screens.svg", "utf8");
-    expect([...file.matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]!).sort()).toEqual(LEARN_SCREENS.map((s) => s.id as string).sort());
   });
 
   it("a course's page has an address of its own, under Courses", () => {

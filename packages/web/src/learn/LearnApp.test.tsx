@@ -79,6 +79,8 @@ afterEach(() => {
 });
 
 const sideNav = () => screen.getByRole("navigation", { name: en(T.nav) });
+/** The bar round it, with the name: it is what turns small. */
+const sideBar = () => sideNav().parentElement!;
 const menuItems = () => [...screen.getByRole("menu").querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"]')];
 
 describe("addresses", () => {
@@ -193,25 +195,25 @@ describe("Learn v2's shell", () => {
     expect(screen.getByRole("link", { name: en(T.openOld) })).toHaveAttribute("href", `/practice/${SITE}/contests/weekly-12`);
   });
 
-  it("narrows the side bar at 1180 px and below; every link keeps its name, shown as a tooltip", () => {
+  it("narrows the side bar at 1180 px and below; every link keeps its name", async () => {
     const media = mockMedia(wide);
     renderLearn();
-    expect(sideNav()).not.toHaveClass("ln-mini");
+    expect(sideBar()).not.toHaveClass("ln-mini");
     media.set(narrow);
     const nav = sideNav();
-    expect(nav).toHaveClass("ln-mini");
+    expect(sideBar()).toHaveClass("ln-mini");
     for (const s of LEARN_SCREENS) {
-      const link = within(nav).getByRole("link", { name: en(s.title) });
-      expect(link).toHaveAttribute("title", en(s.title));
+      expect(within(nav).getByRole("link", { name: en(s.title) })).toBeInTheDocument();
     }
     for (const group of LEARN_GROUPS) expect(within(nav).getByRole("list", { name: en(group.name) })).toBeInTheDocument();
     const top = screen.getByRole("banner");
     expect(within(top).getByRole("button", { name: en(T.searchFor) })).toBeInTheDocument();
     expect(within(top).getByRole("button", { name: "Sahayak" })).toBeInTheDocument();
-    // The width decides here, so there is no button to widen it.
-    expect(within(nav).queryByRole("button", { name: en(T.expand) })).not.toBeInTheDocument();
+    // The width decides how it starts; the learner may still widen it.
+    await userEvent.click(within(top).getByRole("button", { name: en(T.expand) }));
+    expect(sideBar()).not.toHaveClass("ln-mini");
     media.set(wide);
-    expect(sideNav()).not.toHaveClass("ln-mini");
+    expect(sideBar()).not.toHaveClass("ln-mini");
   });
 
   it("says Soon by Sahayak in the top bar, while AI is coming in the paid plan (142t)", async () => {
@@ -257,13 +259,13 @@ describe("Learn v2's shell", () => {
   it("narrows and widens the side bar by its button and by Ctrl+\\ on a wide screen", async () => {
     renderLearn();
     await userEvent.click(screen.getByRole("button", { name: en(T.collapse) }));
-    expect(sideNav()).toHaveClass("ln-mini");
+    expect(sideBar()).toHaveClass("ln-mini");
     await userEvent.click(screen.getByRole("button", { name: en(T.expand) }));
-    expect(sideNav()).not.toHaveClass("ln-mini");
+    expect(sideBar()).not.toHaveClass("ln-mini");
     fireEvent.keyDown(window, { key: "\\", ctrlKey: true });
-    expect(sideNav()).toHaveClass("ln-mini");
+    expect(sideBar()).toHaveClass("ln-mini");
     fireEvent.keyDown(window, { key: "\\", ctrlKey: true });
-    expect(sideNav()).not.toHaveClass("ln-mini");
+    expect(sideBar()).not.toHaveClass("ln-mini");
   });
 
   it("on a phone, has the first screens in tabs at the bottom instead of the side bar, and Aur lists every screen", async () => {

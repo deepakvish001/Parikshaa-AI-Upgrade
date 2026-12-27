@@ -245,7 +245,7 @@ function StandingIcon({ status }: { readonly status: Standing }) {
 /** The page's head; while the list loads, without the line that counts it. */
 function Head({ sql, sub }: { readonly sql: boolean; readonly sub?: string | undefined }) {
   const { t } = useLearn();
-  return <PageHead title={t(screenById(sql ? "sql" : "practice")!.title)} sub={sub} tone={sql ? "orange" : "blue"} picture={sql ? "sql" : "target"} />;
+  return <PageHead title={t(screenById(sql ? "sql" : "practice")!.title)} sub={sub} tone={sql ? "orange" : "blue"} />;
 }
 
 function Frame({ children, sql = false }: { readonly children: ReactNode; readonly sql?: boolean }) {

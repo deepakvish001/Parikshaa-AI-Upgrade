@@ -234,7 +234,7 @@ function Frame({ children }: { readonly children: ReactNode }) {
   const { t } = useLearn();
   return (
     <div className="ln-stack">
-      <PageHead title={t(screenById("aptitude")?.title ?? AP.eyebrow)} tone="pink" picture="math" />
+      <PageHead title={t(screenById("aptitude")?.title ?? AP.eyebrow)} tone="pink" />
       {children}
     </div>
   );
@@ -282,7 +282,7 @@ function Hub({ all }: { readonly all: readonly ProblemSummary[] }) {
   return (
     <div className="ln-stack">
       {online ? null : <Offline />}
-      <PageHead title={t(AP.title)} sub={t(AP.sub)} eyebrow={t(AP.eyebrow)} tone="pink" picture="math">
+      <PageHead title={t(AP.title)} sub={t(AP.sub)} eyebrow={t(AP.eyebrow)} tone="pink">
         {signedIn && misses.length > 0 ? (
           <ScreenLink to="aptitude/misses" className="ln-btn ln-btn-pri">
             <Target aria-hidden="true" />

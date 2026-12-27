@@ -99,7 +99,7 @@ export function AptitudeHome({ sub }: { readonly sub: string | null }) {
   if (hub.data === undefined) {
     return (
       <div className="ln-stack">
-        <PageHead title={AT.eyebrow} tone="pink" picture="math" />
+        <PageHead title={AT.eyebrow} tone="pink" />
         {waitingForNetwork(hub) ? <Offline waiting /> : hub.isPending ? <Loading shape="list" /> : <Failed error={hub.error} onRetry={() => void hub.refetch()} retrying={hub.isFetching} />}
       </div>
     );
@@ -143,7 +143,7 @@ function Hub({ hub }: { readonly hub: AptitudeHub }) {
   return (
     <div className="ln-stack lg-page">
       {online ? null : <Offline />}
-      <PageHead title={hub.title} sub={hub.subtitle === "" ? null : hub.subtitle} tone="pink" picture="math" />
+      <PageHead title={hub.title} sub={hub.subtitle === "" ? null : hub.subtitle} tone="pink" />
       {signedIn ? null : <SignedOutLine next="aptitude" text={AT.signedOut} />}
       {hub.sections.length < 2 ? null : <Seg label={AT.sections} value={section.id} onChange={setSection} items={hub.sections.map((s) => ({ id: s.id, label: s.title }))} className="lg-seg" />}
       <section className="ln-card lg-topics" aria-labelledby={`${id}-h`}>

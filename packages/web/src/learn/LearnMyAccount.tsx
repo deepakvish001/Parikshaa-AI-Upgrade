@@ -206,7 +206,7 @@ export function MyAccount({ sub }: LanePageProps) {
   }, [page, signedIn]);
   return (
     <div className="le-page ls-page">
-      <PageHead title={W.title} sub={me.data ? <span className="le-break">{`${me.data.name}, ${me.data.email}`}</span> : W.sub} tone="navy" picture="gear" />
+      <PageHead title={W.title} sub={me.data ? <span className="le-break">{`${me.data.name}, ${me.data.email}`}</span> : W.sub} tone="navy" />
       {!signedIn ? (
         <SignedOut title={W.signIn} />
       ) : (

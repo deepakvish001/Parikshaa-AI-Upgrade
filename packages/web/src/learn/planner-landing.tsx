@@ -37,7 +37,7 @@ export function PlanLanding() {
   return (
     <div className="lc-page lc-land">
       {online ? null : <Offline />}
-      <PageHead title={landing.headline} sub={landing.line} picture="cal30">
+      <PageHead title={landing.headline} sub={landing.line}>
         <ScreenLink to={way} className="ln-btn ln-btn-pri ln-btn-lg">
           {draft === null ? landing.cta : "Continue your plan"}
           <ArrowRight aria-hidden="true" />

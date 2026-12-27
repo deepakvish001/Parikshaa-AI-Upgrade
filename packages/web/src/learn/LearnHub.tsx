@@ -102,7 +102,7 @@ export function Hub({ hub }: { readonly hub: string | null }) {
   if (catalog.index !== undefined) {
     return (
       <div className="ln-stack">
-        <PageHead title={t(ROADMAP.title)} picture="signs" />
+        <PageHead title={t(ROADMAP.title)} />
         <Empty icon={<ROADMAP.icon />} title={t(HB.noneTitle)} body={t(HB.noneBody)} headingLevel={2} />
       </div>
     );
@@ -157,7 +157,7 @@ function HubAt({ slug, bare = false }: { readonly slug: string; readonly bare?: 
   if (missing && !staleRoadmap && !site.isPending && !isNotFound(site.error)) {
     return (
       <div className="ln-stack">
-        <PageHead title={t(ROADMAP.title)} picture="signs" />
+        <PageHead title={t(ROADMAP.title)} />
         <Empty
           icon={<ROADMAP.icon />}
           title={t(HB.noHubTitle)}

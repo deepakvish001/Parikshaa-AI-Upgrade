@@ -31,8 +31,8 @@ const learnLight = block(":root {", learnCss);
 const learnDarkMedia = block(':root:not([data-theme="light"])', learnCss);
 const learnDarkAttr = block(':root[data-theme="dark"],', learnCss);
 
-const lookLight = block(':root[data-look="v6"] {', lookCss);
-const lookDark = block(':root[data-look="v6"][data-theme="dark"],', lookCss);
+const lookLight = block(':root[data-look="v7"] {', lookCss);
+const lookDark = block(':root[data-look="v7"][data-theme="dark"],', lookCss);
 
 /** A token's colour in a theme: its own value, following var() back to the light palette. */
 function colour(theme: Map<string, string>, name: string, base = light): string {

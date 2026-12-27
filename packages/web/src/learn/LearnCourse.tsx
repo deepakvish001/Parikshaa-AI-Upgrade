@@ -352,7 +352,7 @@ function CoursesPage({ courses }: { readonly courses: readonly CourseCard[] }) {
   return (
     <div className="lc-courses">
       {online ? null : <Offline />}
-      <PageHead title={t(CS.title)} sub={t(CS.sub)} tone="violet" picture="books">
+      <PageHead title={t(CS.title)} sub={t(CS.sub)} tone="violet">
         {/* The numbers' room is kept while they are on their way, so the courses do not move when they come. */}
         {counts.isPending && counts.fetchStatus === "fetching" ? (
           <div className="lc-nums" aria-hidden="true">
@@ -425,7 +425,7 @@ function NoCourse() {
   const { t } = useLearn();
   return (
     <div>
-      <PageHead title={t(COURSE_SCREEN.title)} tone="violet" picture="signs" />
+      <PageHead title={t(COURSE_SCREEN.title)} tone="violet" />
       <Empty
         icon={<COURSE_SCREEN.icon />}
         title={t(C.noCourseTitle)}

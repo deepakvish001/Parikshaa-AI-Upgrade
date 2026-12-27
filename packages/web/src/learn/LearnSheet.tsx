@@ -365,7 +365,7 @@ function Frame({ children }: { readonly children: ReactNode }) {
   const title = screenById("sheet")?.title;
   return (
     <div className="ln-stack">
-      <PageHead title={title === undefined ? SH.eyebrow : t(title)} tone="green" picture="patterns" />
+      <PageHead title={title === undefined ? SH.eyebrow : t(title)} tone="green" />
       {children}
     </div>
   );

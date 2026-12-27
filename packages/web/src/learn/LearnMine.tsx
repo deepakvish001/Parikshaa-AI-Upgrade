@@ -137,7 +137,7 @@ function Dated({ at }: { readonly at: string }) {
 function Head({ id, children }: { readonly id: "lists" | "notes"; readonly children?: ReactNode }) {
   const { t } = useLearn();
   return (
-    <PageHead title={t(screenById(id)!.title)} sub={t(id === "lists" ? M.listsSub : M.notesSub)} tone={id === "lists" ? "blue" : "orange"} picture={id === "lists" ? "books" : "book"}>
+    <PageHead title={t(screenById(id)!.title)} sub={t(id === "lists" ? M.listsSub : M.notesSub)} tone={id === "lists" ? "blue" : "orange"}>
       {children}
     </PageHead>
   );

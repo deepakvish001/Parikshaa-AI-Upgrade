@@ -8,9 +8,9 @@ import "./page-head.css";
 export const art = (name: string): string => `/art/${name}.webp`;
 
 /**
- * The top of a page, as every page of the approved mock has it (docs/learn/mock-v6, `head()`): its name on its section's
- * colour, a line on what it is for, and one of our 3D drawings standing over the edge. `children` is what a page adds
- * under the line: buttons, a few numbers.
+ * The top of a page, as the approved mock has it (docs/learn/mock-v7): its name, a line on what it is for, and at the end
+ * of the line what a page adds (`children`: buttons, a few numbers). With a `picture` it is a box in its section's colour
+ * with one of our 3D drawings at its start (`.hdr`: Achievements, Revision, a course); most pages have none.
  */
 export function PageHead({
   title,
@@ -27,7 +27,7 @@ export function PageHead({
   readonly title: ReactNode;
   readonly sub?: ReactNode;
   readonly tone?: Tone;
-  /** The drawing's name in `/art/`; none for a page that needs its whole width. */
+  /** The drawing's name in `/art/`. */
   readonly picture?: string;
   readonly eyebrow?: ReactNode;
   /** The language of a title that is content. */
@@ -39,21 +39,21 @@ export function PageHead({
   readonly children?: ReactNode;
 }) {
   return (
-    <div className={`ph-head ln-tone ln-t-${tone}${picture === undefined ? " ph-plain" : ""}`}>
+    <div className={`ph-head ln-tone ln-t-${tone}${picture === undefined ? "" : " ph-boxed"}`}>
+      {picture === undefined ? null : <img className="ph-art" src={art(picture)} alt="" width="124" height="124" />}
       <div className="ph-words">
         {eyebrow === undefined ? null : <p className="ph-eyebrow">{eyebrow}</p>}
         <h1 className="ln-page-h1" id={id} ref={headingRef} tabIndex={headingRef === undefined ? undefined : -1} lang={lang} data-content={content ? true : undefined}>
           {title}
         </h1>
         {sub === undefined || sub === null ? null : <p className="ph-sub">{sub}</p>}
-        {children === undefined || children === null ? null : <div className="ph-more">{children}</div>}
       </div>
-      {picture === undefined ? null : <img className="ph-art" src={art(picture)} alt="" width="380" height="380" />}
+      {children === undefined || children === null ? null : <div className="ph-more">{children}</div>}
     </div>
   );
 }
 
-/** A way on, as the mock's side columns have it: a tile in its section's colour, a name (and a line), an arrow. The whole of it is the link. */
+/** A way on, as the mock's rows have it: a tile in its section's colour, a name (and a line), an arrow. The whole of it is the link. */
 export function Way({ to, tone, icon, sub, children }: { readonly to: string; readonly tone: Tone; readonly icon: ReactNode; readonly sub?: ReactNode; readonly children: ReactNode }) {
   return (
     <ScreenLink to={to} className={`ph-way ln-tone ln-t-${tone}`}>

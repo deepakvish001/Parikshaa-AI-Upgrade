@@ -49,7 +49,8 @@ describe("the counts", () => {
     expect(calls("GET", "/me")).toHaveLength(1);
     expect(calls("GET", "/reports")).toHaveLength(0);
     // The narrow bar has it small, on the icon.
-    await userEvent.click(within(side).getByRole("button", { name: T.collapse[0] }));
+    await userEvent.click(screen.getByRole("button", { name: T.collapse[0] }));
+    await userEvent.click(within(side).getByRole("button", { name: "More 122 new" }));
     expect(within(side).getByRole("link", { name: "My reports 2 new" }).querySelector(".ln-new-corner")).toHaveTextContent("2");
     expect(await serious(container)).toEqual([]);
   });

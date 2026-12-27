@@ -32,7 +32,7 @@ export function Posts(_: LanePageProps) {
   if (!signedIn) {
     return (
       <div className="pp-page">
-        <PageHead title="My posts" sub="Interview write-ups, solutions and comments you wrote." tone="teal" picture="chat" />
+        <PageHead title="My posts" sub="Interview write-ups, solutions and comments you wrote." tone="teal" />
         <SignedOut title="Sign in to see your posts" />
       </div>
     );
@@ -62,7 +62,7 @@ function Mine() {
   return (
     <div className="pp-page">
       {online ? null : <Offline />}
-      <PageHead title="My posts" sub={intro} tone="teal" picture="chat">
+      <PageHead title="My posts" sub={intro} tone="teal">
         {all === 0 ? null : write}
       </PageHead>
       {all === 0 ? (

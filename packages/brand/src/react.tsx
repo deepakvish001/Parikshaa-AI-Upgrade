@@ -1,33 +1,32 @@
 /**
  * The Parikshaa mark on its tile (docs/learn/DESIGN-SYSTEM.md §0): a white P
- * that is a terminal's prompt, its shoulder turned like `>` and a green cursor
- * at its foot, on blue. Its colours are the logo's own and do not change with
+ * whose foot is a green tick, on blue. Its colours are the
+ * logo's own and do not change with
  * the theme. Decorative wherever it appears beside the name, so it is
  * hidden from screen readers; the name is the text next to it.
  */
 export function LogoMark({ size = 28, className }: { readonly size?: number; readonly className?: string }) {
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-      <rect width="100" height="100" rx="24" fill="#1F57F5" />
-      <g transform="translate(17.45 19) scale(.62)">
-        <path fill="#FFFFFF" d="M10 2H61L95 38 61 74H38L71 38 55 21H31V98H10Z" />
-        <path fill="#4BE3A0" d="M39 82H73V98H39Z" />
+      <rect width="100" height="100" rx="23" fill="#2F66FF" />
+      <g transform="translate(16.5 15) scale(.7)">
+        <path fill="#FFFFFF" d="M12 4H59A23 23 0 0 1 59 50H46V35H59A8 8 0 0 0 59 19H27V58.4L12 43.4Z" />
+        <path fill="#7DF0B4" d="M23.3 61.7 36 74.4 55.7 54.7 66.3 65.3 36 95.6 12.7 72.3Z" />
       </g>
     </svg>
   );
 }
 
 /**
- * Learn's mark (DESIGN-SYSTEM §2; owner, 26 Dec 2026): a P that is a terminal's
- * prompt. Its shoulder turns like `>` and a green cursor sits at its foot.
- * Drawn on a 100 grid, square corners, two flat colours
+ * Learn's mark (DESIGN-SYSTEM §0; owner, 27 Dec 2026): a P whose foot is a
+ * tick, for an answer accepted. Drawn on a 100 grid, two flat colours
  * (learn-look.css; kit.css draws them).
  */
 export function MarkP({ size }: { readonly size?: number }) {
   return (
     <svg className="lg-p" viewBox="0 0 100 100" aria-hidden="true" focusable="false" {...(size === undefined ? {} : { width: size, height: size })}>
-      <path className="lg-p-1" d="M10 2H61L95 38 61 74H38L71 38 55 21H31V98H10Z" />
-      <path className="lg-p-2" d="M39 82H73V98H39Z" />
+      <path className="lg-p-1" d="M12 4H59A23 23 0 0 1 59 50H46V35H59A8 8 0 0 0 59 19H27V58.4L12 43.4Z" />
+      <path className="lg-p-2" d="M23.3 61.7 36 74.4 55.7 54.7 66.3 65.3 36 95.6 12.7 72.3Z" />
     </svg>
   );
 }

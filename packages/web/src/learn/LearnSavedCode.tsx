@@ -75,7 +75,7 @@ export function SavedCode({ sub }: LanePageProps) {
   const ready = signedIn && list.data !== undefined;
   return (
     <div className="pk-page-body">
-      <PageHead title={SC.title} sub={SC.sub} tone="violet" picture="code">
+      <PageHead title={SC.title} sub={SC.sub} tone="violet">
         {ready ? (
           <button type="button" className="ln-btn" disabled={!online} onClick={() => setNaming({ what: "new" })}>
             <PlusIcon aria-hidden="true" />

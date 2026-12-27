@@ -67,7 +67,7 @@ function Centre() {
   const chosen = index.data?.categories.find((c) => c.slug === topic) ?? index.data?.categories[0];
   return (
     <>
-      <PageHead title={W.title} sub={W.sub} tone="teal" picture="chat" />
+      <PageHead title={W.title} sub={W.sub} tone="teal" />
       <div className="pp-find" role="search">
         <Search aria-hidden="true" />
         <input type="search" aria-label={W.search} placeholder={W.hint} maxLength={80} value={q} onChange={(event) => setQ(event.target.value)} />
@@ -231,7 +231,7 @@ function Page({ slug }: { readonly slug: string }) {
   if (page.data === undefined) {
     return (
       <>
-        <PageHead title={W.title} tone="teal" picture="chat" />
+        <PageHead title={W.title} tone="teal" />
         {waitingForNetwork(page) ? (
           <Offline waiting />
         ) : page.isPending ? (
