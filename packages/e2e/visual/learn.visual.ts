@@ -441,7 +441,7 @@ test.describe("learn · 1100 · dark", () => {
 
   test("the narrow side bar", async ({ page }) => {
     await open(page, "/roadmap", "dark");
-    await expect(page.getByRole("navigation", { name: "Learn menu" })).toHaveClass(/ln-mini/);
+    await expect(page.locator(".ln-side")).toHaveClass(/ln-mini/);
     await expect(page).toHaveScreenshot("learn-roadmap-1100-dark.png");
   });
 });
