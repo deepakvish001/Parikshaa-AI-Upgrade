@@ -160,7 +160,8 @@ export function areaFolders(area: Area, section: AptSection | undefined, written
   for (const topic of section?.topics ?? []) folders.set(topic.key, { key: topic.key, name: topic.name === "" ? area.name : topic.name, rows: topic.problems.map((p) => row(p, topic)) });
   for (const card of written) {
     papers.set(card.slug, card);
-    if (!folders.has(card.slug)) folders.set(card.slug, { key: card.slug, name: card.title, rows: [] });
+    // The name staff gave the topic, over its questions' tag.
+    folders.set(card.slug, { key: card.slug, name: card.title, rows: folders.get(card.slug)?.rows ?? [] });
   }
   if (area.parts.length === 0) return { groups: [...folders.values()].map((f) => ({ key: f.key, name: f.name ?? area.name, subs: [{ ...f, name: null, key: `${f.key}-0` }] })), papers };
   const placed = area.parts.map(([name, topics], i): FolderGroup => ({ key: `part-${i + 1}`, name, subs: topics.flatMap((t) => folders.get(t) ?? []) }));

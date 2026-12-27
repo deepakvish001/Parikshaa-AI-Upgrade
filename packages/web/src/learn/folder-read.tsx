@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useId, useMemo, type ReactNode } from "react";
 import { ArrowRight, BookOpen, CodeXml, Folder as FolderIcon } from "lucide-react";
 import type { CandidateQuestion } from "@parikshaa/core/browser";
 import { toneClass } from "./box.tsx";
@@ -114,7 +114,10 @@ export function cardsOf(groups: readonly FolderGroup[], group: { readonly of: Fo
 }
 
 /** What is read, in its box: where it is from, its name, its text, and the way on at its foot. `percent`: how far through it the reader is. */
-export function ReadBox({ tone, from, fromLang, title, lang, id, heading: H = "h2", side, percent, foot, children }: { readonly tone: Tone; readonly from: ReactNode; readonly fromLang?: string | undefined; readonly title: ReactNode; readonly lang?: string | undefined; readonly id?: string; readonly heading?: "h1" | "h2"; readonly side?: ReactNode; readonly percent?: number; readonly foot?: ReactNode; readonly children: ReactNode }) {
+export function ReadBox({ tone, from, fromLang, title, lang, id: given, heading: H = "h2", side, percent, foot, children }: { readonly tone: Tone; readonly from: ReactNode; readonly fromLang?: string | undefined; readonly title: ReactNode; readonly lang?: string | undefined; readonly id?: string; readonly heading?: "h1" | "h2"; readonly side?: ReactNode; readonly percent?: number; readonly foot?: ReactNode; readonly children: ReactNode }) {
+  // Named by its own heading, whether or not the page needs that heading's id.
+  const own = useId();
+  const id = given ?? own;
   return (
     <article className={`vk-box fo-read ${toneClass(tone)}`} aria-labelledby={id}>
       <header className="fo-read-h">
