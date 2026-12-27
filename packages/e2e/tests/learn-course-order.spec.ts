@@ -17,6 +17,8 @@ test.beforeAll(async ({ request, browserName }) => {
 
 async function sound(page: Page, where: string) {
   await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
+  // From the top: a control scrolled half under the fixed top bar would count as too small to press.
+  await page.evaluate(() => window.scrollTo(0, 0));
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
   expect(result.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), where).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${where}: past the edge`).toBeLessThanOrEqual(0);

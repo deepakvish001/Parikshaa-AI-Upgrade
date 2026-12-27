@@ -207,13 +207,14 @@ function Solved({ levels, subject }: { readonly levels: LevelNames; readonly sub
   );
 }
 
-/** What the learner solved last; nothing before the first, or while it cannot be read. */
-export function LatelyBox({ config }: { readonly config: LearnConfig }) {
+/** What the learner solved last of the page's own problems, `of` (a quiz's question is not among them); nothing before the first, or while it cannot be read. */
+export function LatelyBox(props: { readonly config: LearnConfig; readonly of: readonly { readonly slug: string }[] }) {
   const { signedIn } = useLearnData();
-  return signedIn ? <Lately config={config} /> : null;
+  return signedIn ? <Lately {...props} /> : null;
 }
-function Lately({ config }: { readonly config: LearnConfig }) {
-  const recent = useProgress().data?.recent ?? [];
+function Lately({ config, of }: Parameters<typeof LatelyBox>[0]) {
+  const here = new Set(of.map((p) => p.slug));
+  const recent = (useProgress().data?.recent ?? []).filter((p) => here.has(p.slug));
   if (recent.length === 0) return null;
   return (
     <Box id="lp-lately" title={PR.lately} flush>

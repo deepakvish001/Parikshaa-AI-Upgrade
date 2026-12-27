@@ -759,7 +759,7 @@ function Bank({ all: served, listIn, tracks, sql = false }: { readonly all: read
               </ScreenLink>
             )}
           </ProgressBox>
-          <LatelyBox config={config} />
+          <LatelyBox config={config} of={all} />
           {sql ? null : <PotdBox config={config} />}
         </aside>
       </div>
