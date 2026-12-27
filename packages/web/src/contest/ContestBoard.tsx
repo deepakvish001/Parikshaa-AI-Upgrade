@@ -53,14 +53,16 @@ export function BoardView({ board, onPage, caption }: { readonly board: PublicBo
   const mineShown = board.mine !== null && board.rows.some((r) => r.me);
   return (
     <div className="ct-board">
-      {board.rated && !board.frozen ? null : <p className="ct-row-badges">
-        {board.rated ? null : <Badge>Unrated</Badge>}
-        {board.frozen ? (
-          <Badge tone="ai" icon={<Snowflake aria-hidden="true" />}>
-            Frozen{board.frozenAt === null ? "" : ` since ${whenOf(board.frozenAt)}`}
-          </Badge>
-        ) : null}
-      </p>}
+      {board.rated && !board.frozen ? null : (
+        <p className="ct-row-badges">
+          {board.rated ? null : <Badge>Unrated</Badge>}
+          {board.frozen ? (
+            <Badge tone="ai" icon={<Snowflake aria-hidden="true" />}>
+              Frozen{board.frozenAt === null ? "" : ` since ${whenOf(board.frozenAt)}`}
+            </Badge>
+          ) : null}
+        </p>
+      )}
       {board.frozen ? <p className="ct-small ct-muted">Others' tries during the freeze show as "?" until the results are out. Your own row is always up to date.</p> : null}
       {board.rows.length === 0 ? (
         <Empty icon={<Trophy />} title="No one on the board yet" body="Rows appear as submissions are judged." headingLevel={3} />

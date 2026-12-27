@@ -96,6 +96,9 @@ export const LESSON_QUIZ_MAX = 10;
 export const SHARES_PER_DAY = 20;
 /** Cards shown for revision in a day, oldest first; the rest wait. */
 export const REVISE_PER_DAY = 15;
+/** Cards named ahead of their day, and the days counted. */
+const REVISE_AHEAD = 24;
+const REVISE_DAYS = 14;
 const LIST_NAME = /^[\p{L}\p{N} _\-'&()]{1,60}$/u;
 /**
  * The languages a lesson's code may be run in (lane 2C): the runner's, but SQL, whose lesson code has no tables to run
@@ -1337,6 +1340,8 @@ export class PrepService {
     const at = new Date(this.#now()).toISOString();
     // What each grade would set, so a learner sees it before choosing (Learn's revision, K2-3).
     const days = (c: (typeof cards)[number], grade: Grade) => review(c, grade, today, at).intervalDays;
+    const ahead = cards.filter((c) => c.dueOn > today && problemOf.has(c.problemId)).sort((a, b) => a.dueOn.localeCompare(b.dueOn) || a.problemId.localeCompare(b.problemId));
+    const on = (n: number) => new Date(Date.parse(`${today}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
     return {
       due: due.slice(0, REVISE_PER_DAY).map((c) => {
         const p = problemOf.get(c.problemId)!;
@@ -1354,6 +1359,12 @@ export class PrepService {
       }),
       later: Math.max(0, due.length - REVISE_PER_DAY),
       upcoming: cards.filter((c) => c.dueOn > today).length,
+      ahead: ahead.slice(0, REVISE_AHEAD).map((c) => {
+        const { slug, title, difficulty, tags } = problemOf.get(c.problemId)!;
+        return { slug, title, difficulty, tags, dueOn: c.dueOn };
+      }),
+      // How many come back on each of the next days, from today's own.
+      nextDays: Array.from({ length: REVISE_DAYS }, (_, n) => (n === 0 ? due.length : ahead.filter((c) => c.dueOn === on(n)).length)),
     };
   }
 

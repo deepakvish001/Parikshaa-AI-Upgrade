@@ -1,11 +1,11 @@
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { CalendarDays, Flame, Lock, Medal, Trophy, Users } from "lucide-react";
 import { lazy } from "../lazy-chunk.ts";
-import { BadgeMark } from "@parikshaa/brand/engage";
 import type { ProfileBody, ProfileLink, ProfileSectionId } from "@parikshaa/core/browser";
 import { useContestRating } from "./api-contests.ts";
 import { useRatingBoard } from "./api-social.ts";
 import { useMyProfile, useOpenProfile, type MyProfile, type ProfileBadge, type ProfileView } from "./api-space.ts";
+import { BadgeHex } from "./badge-hex.tsx";
 import { Bar, Box, toneClass, toneFor } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Offline, SignedOut, useLearnData, useOnline, useProgress, useSettings } from "./data.tsx";
@@ -17,6 +17,7 @@ import { screenOn } from "./screen-on.ts";
 import { count, LinkMark, monthOf, Nothing, Pen, pending, PlusMark } from "./space-parts.tsx";
 
 import "@parikshaa/brand/engage.css";
+import "./learn-badges.css";
 import "./learn-profile.css";
 
 const Editor = lazy(() => import("./profile-edit.tsx").then((m) => ({ default: m.ProfileEditor })));
@@ -327,7 +328,7 @@ function Badges({ badges, own }: { readonly badges: readonly ProfileBadge[]; rea
         <ul className="lpr-badges">
           {(all ? badges : badges.slice(0, FIRST_BADGES)).map((b) => (
             <li key={b.id} title={`${b.title}: ${b.line}`}>
-              <BadgeMark art={b.art} tone={b.tone} earned size={54} />
+              <BadgeHex id={b.id} art={b.art} tone={b.tone} earned size={54} />
               <span>{b.title}</span>
             </li>
           ))}

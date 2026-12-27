@@ -120,6 +120,8 @@ const REVISE = {
   due: [8, 9, 3].map((i, n) => ({ slug: PROBLEMS[i]!.slug, title: PROBLEMS[i]!.title, difficulty: PROBLEMS[i]!.difficulty, tags: [PROBLEMS[i]!.pattern], dueOn: day(n === 0 ? -1 : 0), lastReviewedAt: at(-3), reps: n, note: n === 0 ? "In order, a search tree reads sorted. Keep the last value and compare." : null, next: { again: 1, hard: 2, good: 8, easy: 20 } })),
   later: 0,
   upcoming: 16,
+  ahead: [10, 11, 13, 5, 6, 12, 14, 1].map((i, n) => ({ slug: PROBLEMS[i]!.slug, title: PROBLEMS[i]!.title, difficulty: PROBLEMS[i]!.difficulty, tags: [PROBLEMS[i]!.pattern], dueOn: day([1, 2, 2, 5, 9, 10, 13, 21][n]!) })),
+  nextDays: [3, 1, 2, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1],
 };
 const card = (slug: string, title: string, total: number, done: number) => ({ kind: "sheet", slug, title, subtitle: "", group: "plan-interview", codeLang: null, tone: "blue", motif: "grid", label: "", badge: null, track: null, stats: { problems: total, lessons: 0, minutes: 0 }, progress: { done, total }, live: true, textLanguage: "en", textLanguages: ["en"], pinnable: true });
 const CATALOG = {
@@ -199,6 +201,18 @@ const PROFILE = {
   open: { allowed: true, on: true, under18: false, username: "dev-sharma", views: 12, closedByStaff: null, noticeOld: false },
 };
 const YEAR = { year: 2025, days: ACTIVITY.map((d) => ({ ...d, day: `2025${d.day.slice(4)}` })).filter((d) => d.day < "2025-12-31") };
+const badge = (id: string, title: string, line: string, art: string, tone: string, have: number, need: number, unit: string) => ({ id, title, line, art, tone, state: have >= need ? "earned" : have > 0 ? "started" : "open", have, need, unit, earnedAt: have >= need ? at(-have % 60) : null, reason: null, isNew: id === "month" });
+const group = (id: string, badges: readonly ReturnType<typeof badge>[]) => ({ id, badges, earned: badges.filter((b) => b.state === "earned").length, total: badges.length });
+const ACHIEVEMENTS = {
+  openClaims: 0,
+  tabs: { rewards: true, leaderboard: true },
+  groups: [
+    group("consistency", [badge("week", "7 days", "Practise 7 days in a row", "flame", "coin", 7, 7, "days"), badge("month", "30 days", "Practise 30 days in a row", "flame", "coin", 30, 30, "days"), badge("hundred-days", "100 days", "Practise 100 days in a row", "calendar", "coin", 32, 100, "days")]),
+    group("solving", [badge("first-pass", "First Accepted", "Solve one problem", "tick", "tick", 1, 1, "problems"), badge("fifty", "Fifty", "Solve 50 problems", "tick", "pen", 50, 50, "problems"), badge("hundred", "100 solved", "Solve 100 problems", "tick", "pen", 100, 100, "problems"), badge("first-hard-one", "Hard way", "Solve 25 hard problems", "star", "ink", 18, 25, "problems")]),
+    group("taking-part", [badge("first-contest", "On the board", "Finish 15 rounds", "medal", "pen", 11, 15, "contests"), badge("on-the-day", "Ten in a row", "Solve ten daily problems", "calendar", "ink", 0, 10, "problems")]),
+  ],
+  textLanguages: ["en"],
+};
 const POTD = { today: HOME.potd, date: TODAY, daysOff: [day(-9)], calendar: Array.from({ length: 27 }, (_, n) => ({ day: day(-n), slug: `${PROBLEMS[n % 16]!.slug}-d${n}`, title: PROBLEMS[(n + 13) % 16]!.title, difficulty: PROBLEMS[(n + 13) % 16]!.difficulty, solved: n > 0 && n % 5 !== 3, solvedThatDay: n > 0 && n % 5 !== 3 && n % 7 !== 6 })) };
 
 const PAST = { kind: "proctored", slug: "weekend-9", title: "Weekend Round 9", startsAt: at(-1), endsAt: at(-1, 120), minutes: 120, released: true, people: 389, took: true, problems: [13, 0, 14, 4].map((i, n) => ({ letter: "ABCD"[n], points: 100 * (n + 1), title: PROBLEMS[i]!.title, slug: PROBLEMS[i]!.slug, difficulty: PROBLEMS[i]!.difficulty, editorial: true, status: n < 3 ? "solved" : null, inContest: n < 3 })), runs: { closed: null, mine: [] } };
@@ -232,6 +246,7 @@ const ANSWERS: Readonly<Record<string, unknown>> = {
   "/streak": { today: TODAY, current: 32, longest: 32, todayState: "practised", week: [], dayOff: { left: 2, extra: 0, perMonth: 2, today: false, yesterday: null }, next: null, fixed: null, newBadges: [], reached: null, ways: { revision: true, lesson: true, quizRight: 5 } },
   "/plus": { enabled: false, active: false, until: null, dsaUntil: null, trialDays: 0, freeModules: 1, monthlyCredits: 100, tutor: true, checkout: false, invoices: false, products: [], ai: "on" },
   "/announcement": { announcement: null },
+  "/achievements": ACHIEVEMENTS,
   "/achievements/next": { badge: null },
   "/space/experiences-card": { card: false, title: "", counts: { experiences: null, companies: null }, latest: [] },
   "/companies": { companies: [["infosys", "Infosys", 412], ["amazon", "Amazon", 388], ["tcs", "TCS", 301], ["google", "Google", 266]].map(([slug, name, problems]) => ({ slug, name, problems, region: "global", logo: null })) },
@@ -253,6 +268,7 @@ const PAGES: readonly (readonly [name: string, path: string, ready: (page: Page)
   ["round-problems", "contest/weekend-9/practice", (page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible()],
   ["leaderboard", "leaderboard", (page) => expect(page.getByRole("table")).toBeVisible()],
   ["profile", "profile", (page) => expect(page.getByRole("heading", { level: 1, name: "Dev Sharma" })).toBeVisible()],
+  ["achievements", "achievements", (page) => expect(page.getByRole("region", { name: "Consistency" })).toBeVisible()],
   ["revision", "revision", (page) => expect(page.getByRole("article").first()).toBeVisible()],
 ];
 
