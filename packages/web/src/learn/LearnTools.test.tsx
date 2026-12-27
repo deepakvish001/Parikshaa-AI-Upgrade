@@ -1,6 +1,7 @@
 import { act, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
+import { ID } from "./LearnIde.tsx";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SavedFile } from "@parikshaa/core/browser";
 import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
@@ -342,7 +343,7 @@ describe("the IDE", () => {
     const { container, unmount } = renderLearn();
     const editor = await screen.findByRole("textbox", { name: "Your code" });
     expect(editor).toHaveValue("int main() {}\n");
-    expect(screen.getByText("Ready to run")).toBeInTheDocument();
+    expect(screen.getByText(ID.readyBody)).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "About this code" })).toHaveTextContent("2 lines");
     expect(await serious(container)).toEqual([]);
 
@@ -358,7 +359,7 @@ describe("the IDE", () => {
     expect(tabs.map((t) => t.textContent)).toEqual(["Code 1", "Code 2"]);
     expect(tabs[1]).toHaveAttribute("aria-selected", "true");
     // Another tab has its own output.
-    expect(screen.getByText("Ready to run")).toBeInTheDocument();
+    expect(screen.getByText(ID.readyBody)).toBeInTheDocument();
     tabs[1]!.focus();
     await userEvent.keyboard("{ArrowLeft}");
     expect(screen.getAllByRole("tab")[0]).toHaveFocus();

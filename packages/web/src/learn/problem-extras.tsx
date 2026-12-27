@@ -195,14 +195,16 @@ export function AuthoredHints({ problem }: { readonly problem: Problem }) {
   return (
     <section className="lw-hints" id={hintsAnchor(problem.slug)} aria-labelledby={`${id}-h`}>
       <h3 className="lw-part-h" id={`${id}-h`} tabIndex={-1}>
-        <Lightbulb aria-hidden="true" />
         {PX.hints}
       </h3>
       <p className="ln-faint lw-small">{PX.hintsNote}</p>
       <div className="lw-accs">
         {hints.map((hint, i) => (
           <details key={i} className="lw-acc lw-acc-hint">
-            <summary>{fill(PX.hintN, { n: i + 1 })}</summary>
+            <summary>
+              <Lightbulb aria-hidden="true" />
+              {fill(PX.hintN, { n: i + 1 })}
+            </summary>
             <div className="ln-md lw-acc-body" data-content lang={langOf(problem.textLanguage)}>
               <RichText source={hint} />
             </div>
@@ -296,7 +298,7 @@ export function ExtrasSections({ problem }: { readonly problem: Problem }) {
                     {s.title}
                   </span>
                 </ScreenLink>
-                <span className={`ln-badge lw-lvl-${s.difficulty}`}>{levelName(s.difficulty)}</span>
+                <span className={`lw-lvl lw-lvl-${s.difficulty}`}>{levelName(s.difficulty)}</span>
                 {s.status === "solved" ? <span className="ln-badge ln-tone-tick">{PX.solved}</span> : s.status === "attempted" ? <span className="ln-badge">{PX.tried}</span> : null}
               </li>
             ))}
@@ -460,10 +462,15 @@ function CenterNav({ slug, place }: { readonly slug: string; readonly place: Pla
   );
 }
 
+/** After the problem's name: where it sits in the order it was opened in, if in one. */
+export function ProblemOrder({ slug }: { readonly slug: string }) {
+  return <InOrder slug={slug} show={(s, place) => <CenterNav slug={s} place={place} />} />;
+}
+
+/** The focus bar's middle. */
 export function ProblemCenter({ slug }: { readonly slug: string }) {
   return (
     <div className="lw-center">
-      <InOrder slug={slug} show={(s, place) => <CenterNav slug={s} place={place} />} />
       <Stopwatch slug={slug} />
     </div>
   );

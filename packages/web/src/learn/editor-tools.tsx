@@ -24,7 +24,7 @@ export const ED = {
   closeConfirm: "Close Code {n}? Its code is deleted from this device.",
   copy: "Copy the code",
   copied: "Code copied.",
-  copyFailed: "Could not copy: select the code and copy it yourself.",
+  copyFailed: "Could not copy: select it and copy it yourself.",
   reindent: "Re-indent",
   reindented: "Indentation fixed.",
   reindentSame: "The indentation was already right.",
@@ -39,6 +39,7 @@ export const ED = {
   done: "Done",
   guide: "Guide me",
   tests: "Tests",
+  taller: "Make the tests taller or shorter",
   sample: "Sample tests",
   hidden: "Hidden tests",
   sampleNone: "Run your code to see each example pass or fail here.",
@@ -369,18 +370,18 @@ export function EditorSettingsButton({ settings, onChange }: { readonly settings
 
 /* ---------------- copy, re-indent, full screen ---------------- */
 
-export function CopyButton({ source }: { readonly source: string }) {
+export function CopyButton({ source, label = ED.copy, done = ED.copied }: { readonly source: string; readonly label?: string; readonly done?: string }) {
   const { notify } = useLearn();
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(source);
-      notify({ tone: "ok", text: ED.copied });
+      notify({ tone: "ok", text: done });
     } catch {
       notify({ tone: "error", text: ED.copyFailed });
     }
   };
   return (
-    <button type="button" className="ln-icon-btn ln-sm lw-copy" aria-label={ED.copy} title={ED.copy} onClick={() => void copy()}>
+    <button type="button" className="ln-icon-btn ln-sm lw-copy" aria-label={label} title={label} onClick={() => void copy()}>
       <Copy aria-hidden="true" />
     </button>
   );
@@ -424,6 +425,60 @@ export function FullscreenButton({ inside }: { readonly inside: RefObject<HTMLEl
     <button type="button" className="ln-icon-btn ln-sm lw-fs" aria-label={on ? ED.leaveFullscreen : ED.fullscreen} title={on ? ED.leaveFullscreen : ED.fullscreen} aria-pressed={on} onClick={() => void toggle()}>
       {on ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
     </button>
+  );
+}
+
+/* ---------------- the line between the code and its tests ---------------- */
+
+/** How much of the pane the tests take, in percent, and how far they may go either way. */
+export const TESTS_SHARE = { start: 34, low: 16, high: 70, step: 4 } as const;
+
+/** Between the code and its tests: drag it, or focus it and use the up and down arrow keys, as the line between the panes. */
+export function RowDivider({ share, onChange, controls }: { readonly share: number; readonly onChange: (share: number) => void; readonly controls: string }) {
+  const stop = useRef<(() => void) | null>(null);
+  useEffect(() => () => stop.current?.(), []);
+  const to = (n: number) => onChange(Math.min(TESTS_SHARE.high, Math.max(TESTS_SHARE.low, n)));
+  return (
+    <div
+      className="lw-div"
+      role="separator"
+      tabIndex={0}
+      aria-orientation="horizontal"
+      aria-label={ED.taller}
+      aria-controls={controls}
+      aria-valuenow={Math.round(share)}
+      aria-valuemin={TESTS_SHARE.low}
+      aria-valuemax={TESTS_SHARE.high}
+      onKeyDown={(event) => {
+        const next =
+          event.key === "ArrowUp" ? share + TESTS_SHARE.step
+          : event.key === "ArrowDown" ? share - TESTS_SHARE.step
+          : event.key === "Home" ? TESTS_SHARE.low
+          : event.key === "End" ? TESTS_SHARE.high
+          : null;
+        if (next === null) return;
+        event.preventDefault();
+        to(next);
+      }}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        stop.current?.();
+        const height = event.currentTarget.parentElement?.clientHeight || 1;
+        const start = { y: event.clientY, share };
+        const move = (moved: PointerEvent) => to(start.share + ((start.y - moved.clientY) / height) * 100);
+        const end = () => {
+          window.removeEventListener("pointermove", move);
+          window.removeEventListener("pointerup", end);
+          window.removeEventListener("pointercancel", end);
+          stop.current = null;
+        };
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", end);
+        window.addEventListener("pointercancel", end);
+        stop.current = end;
+      }}
+    />
   );
 }
 

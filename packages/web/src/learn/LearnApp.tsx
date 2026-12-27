@@ -249,7 +249,7 @@ function FocusWorkspace({ slug, from, launch, ai, setAi }: { readonly slug: stri
   const [inCourse] = useState(courseFromAddress);
   const inCourseOk = useCourseIdValid(inCourse);
   const back = from ?? (inCourseOk && inCourse !== null ? `course/${inCourse}` : launch ? LAUNCH_HOME : "practice");
-  return <Workspace slug={slug} more={<MoreMenu />} back={back} ai={ai} setAi={setAi} />;
+  return <Workspace slug={slug} more={<FocusMore />} back={back} ai={ai} setAi={setAi} />;
 }
 
 function Shell({ site, forced, older }: { readonly site: string; readonly forced: LearnConfig | null; readonly older: boolean }) {
@@ -482,7 +482,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
             <Broken at={path}>
               <Suspense fallback={<Loading shape="workspace" />}>
                 {work !== null ? (
-                  <TestWorkspace key={`${work[1]} ${work[2]}`} attempt={work[1]!} slug={work[2]!} more={<MoreMenu />} />
+                  <TestWorkspace key={`${work[1]} ${work[2]}`} attempt={work[1]!} slug={work[2]!} more={<FocusMore />} />
                 ) : (
                   <FocusWorkspace key={focus![1]} slug={focus![1]!} from={from} launch={launch} ai={ai} setAi={setAi} />
                 )}
@@ -731,6 +731,17 @@ function ThemeButton() {
     <button type="button" className="ln-icon-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={other} title={other}>
       {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
     </button>
+  );
+}
+
+/** At the end of a problem's own bar: the theme, and the menu. */
+function FocusMore() {
+  const phone = useMedia(PHONE_QUERY);
+  return (
+    <>
+      {phone ? null : <ThemeButton />}
+      <MoreMenu />
+    </>
   );
 }
 
@@ -1106,7 +1117,7 @@ function SahayakPane({ phone, about, onClose }: { readonly phone: boolean; reado
   const body = (
     <div className="ln-ai-in">
       <div className="ln-ai-head">
-        <Sparkles aria-hidden="true" />
+        <img src="/art/sahayak.webp" alt="" width="34" height="34" />
         <h2 className="ln-h3 ln-grow">{t(T.sahayak)}</h2>
         <button ref={closer} type="button" className="ln-icon-btn" onClick={onClose} aria-label={t(T.close)} title={t(T.close)}>
           <X aria-hidden="true" />

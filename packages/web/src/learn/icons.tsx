@@ -261,3 +261,11 @@ export const FileText = icon(
     <path d="M16 17H8" />
   </>,
 );
+
+export const ArrowUp = icon(
+  "arrow-up",
+  <>
+    <path d="m5 12 7-7 7 7" />
+    <path d="M12 19V5" />
+  </>,
+);
