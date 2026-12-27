@@ -1,8 +1,17 @@
 # Design v7: saaf line wale dabbe, sheet wala dhaancha (27 Dec 2026)
 
-Status: **chautha daur taiyaar, owner ki haan ka intezaar.** Product (`packages/`) ka roop abhi nahi badla (tracker 167).
+Status: **paanchva daur taiyaar, owner ki haan ka intezaar.** Product (`packages/`) ka roop abhi nahi badla (tracker 167).
 
-Chalana: `cd docs/learn && npx serve -l 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 666 jaanch, kareeb 35 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
+Chalana: `cd docs/learn && npx serve -l 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 676 jaanch, kareeb 35 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
+
+## Paanchva daur (owner, 28 Dec)
+| Baat | Mock me |
+|---|---|
+| Hero aur footer ki image achhi nahi; animated aur colourful | Koi image nahi. Rangeen 3D blocks jin par **asli algorithm live chalta hai** (`blocks.js`, sirf canvas, koi library nahi): Graph search (learner raasta chal kar jhande tak), Sorting (har kataar ek array), Dynamic programming. Click karo to wahin se search shuru; mouse par block uthte hain. Footer me PARIKSHAA blocks se likha, rang behte hue. Rokne ka button; "kam harkat" wale ko thehra hua; screen se bahar ho to ruk jaata hai |
+| Login / signup ka 3D | Login: rangeen pahaad, chaar learner jhande tak koodte hue. Signup: ek-ek block upar se girkar pahaad banta hai |
+| Code editor khada: baayein code, daayein Input aur Output | Editor page: code poori oonchai, daayein upar Input, neeche Output aur Run |
+| Folder side bar me ho to daayein padhne ka content; menu aaye to sheet | **Read / Practise.** Page Read me khulta hai: baayein folder, daayein lesson (parts ke saath), problem ka statement, ya Core CS / Aptitude ke samjhaye hue sawaal. Back ya Practise dabao to menu aur sheet, wahi folder khula. Chuna hua tareeka yaad rehta hai (`reader.js`) |
+| Home aur behtar | "Life happens. The plan moves.": chhutti, exam ya lambe weekend par plan khud khisakta dikhta hai |
 
 ## Chautha daur (owner, 27 Dec)
 Sirf yeh paanch cheezein badli; baaki sab final hai.
@@ -55,6 +64,8 @@ Course, prep aur Core CS ka ek sheet dhaancha (`sheet.js`); prep me Board ya She
 - Naya prep: aaj ka `planner-ask.tsx` yahi kaam karta hai; "Your prep" wala khaana hata kar beech me lana hai.
 - Workspace aur editor ka dhaancha waisa hi; sirf font, line aur rang.
 - Sahayak abhi sirf problem par hai; har page par laane ke liye server ko page ka haal (lesson, plan) bhejna hoga. Mock ke jawab likhe hue hain.
+- Read: lesson sirf S0 se S5 tak hain (120). Python / Java / JS ke apne chapter, trees, graphs, DP aur poore Core CS / Aptitude ke lesson likhne hain; tab tak statement aur samjhaye hue sawaal.
+- Blocks: hero ke 1,168 block ek frame me kareeb 4 ms (yahan ki machine par). Product me ise alag chunk me rakhna hai taaki pehla page halka rahe.
 - Adjust: server par har din ka samay, chhutti ke din aur plan ki history rakhni hogi (aaj planner sirf `mins` aur `days` jaanta hai). Undo ke liye purani tareekhein bhi.
 - Folder ab ek hi jagah se side bar aur sheet dono me khulte hain; product me side bar ko page se folder lena hoga.
 - Apna goal (jaise "GATE CSE") mock me sirf naam badalta hai, topic DSA ke hi aate hain. Product me Core CS aur Aptitude bhi plan me aane chahiye.

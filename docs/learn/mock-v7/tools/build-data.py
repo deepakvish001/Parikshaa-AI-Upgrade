@@ -100,6 +100,20 @@ def inside(ids):
     for i in ids: out.setdefault(by[used[i][0]][6], []).append(i)
     return [[short(nm[c]), v] for c, v in out.items()]
 for k in ('cpp', 'java', 'python', 'javascript'): sheets[k] = [[m, inside(x[0][1])] for m, x in sheets[k]]
+# problem -> uske chapter ka lesson (paths ka kram), nahi to -1
+lsn = {c[0]: i for i, c in enumerate(c for p in paths for m in p[3] for c in m[1])}
+for u in used: u.append(lsn.get(by[u[0]][6], -1))
+# Padhne ke liye statement: courses, DSA aur plans ke wo problem jo solve/ me nahi (32 tukde)
+want = {used[i][0] for k in ('cpp', 'java', 'python', 'javascript', 'dsa-cpp') for m in sheets[k] for q in m[1] for i in q[1]} | {used[i][0] for p in plans for m in p[4] for q in m[1] for i in q[1]}
+want -= set(det); tx = {}
+for f in glob.glob(os.path.join(L, '*', '*', 'problems', '*', 'item.json')) + glob.glob(os.path.join(L, '*', '*', 'item.json')):
+    s = os.path.basename(os.path.dirname(f))
+    if s not in want or s in tx: continue
+    x = json.load(open(f)); t = lambda v: (open(os.path.join(os.path.dirname(f), v['$file']), encoding='utf-8').read() if isinstance(v, dict) and '$file' in v else v if isinstance(v, str) else '').strip()
+    tx[s] = {'s': t(x.get('statement') or x.get('stem', '')) + ('\n\n```sql\n' + x['schema_sql'].strip() + '\n```' if x.get('schema_sql') else ''), 'i': t(x.get('input_format', '')), 'o': t(x.get('output_format', '')), 'k': t(x.get('constraints', '')), 'x': [[a.get('input', '')[:600], str(a.get('expected', ''))[:600], a.get('explanation', '')] for g in x.get('test_plan', []) if g.get('group') == 'samples' and not g.get('hidden') for a in g['tests'][:2]]}
+os.makedirs(os.path.join(V7, 'text'), exist_ok=True)
+for n in range(32): json.dump({s: v for s, v in tx.items() if sum(map(ord, s)) % 32 == n}, open(os.path.join(V7, 'text', f'{n}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+print('text', len(tx), 'of', len(want), 'bina namoone', sum(not v['x'] for v in tx.values()), 'khaali', sum(not v['s'] for v in tx.values()))
 open(os.path.join(V7, 'data.js'), 'w').write('window.DATA=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
 cnt = lambda a: [(c[1], sum(len(t[1]) for u in c[3] for t in u[1])) for c in a]
 print(len(used), 'problems;', cnt(cs), cnt(apt), len(plans), 'plans')
