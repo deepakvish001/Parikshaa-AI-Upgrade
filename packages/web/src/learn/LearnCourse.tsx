@@ -1,23 +1,29 @@
-import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useId, useMemo, useState } from "react";
 import { Markdown } from "@parikshaa/brand/markdown";
-import { Empty, Meter, Ring } from "@parikshaa/brand/kit";
-import type { CatalogFaq, CourseCard, CourseDetail } from "@parikshaa/core/browser";
+import { Empty } from "@parikshaa/brand/kit";
+import { isPlanGroup, type CatalogFaq, type CourseCard, type CourseDetail, type SheetCard } from "@parikshaa/core/browser";
 import type { TrackView } from "../practice/client.ts";
+import { useAddress } from "./address.ts";
+import { Box } from "./box.tsx";
 import { CardGrid, CatalogSection } from "./catalog-cards.tsx";
 import { lineOf, lookOf, partsOf } from "./catalog-look.ts";
 import { useCatalogIndex, useCourseRead } from "./catalog.ts";
-import { ChapterArt, chapterTone } from "./chapter-art.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Before, C, ChevronRight, CountsLine, followedCard, isDone, NextCard, Numbers, SignedOutLine, Standing, type Read } from "./course-parts.tsx";
-import { chapterPath, courseOf, isCodeProblem, itemPath, lastStage, moduleKeyOf, modulesOf, rememberCourse, rememberedCourse, tabStore, twoParts, type Chapter, type CourseDef, type CourseModule, type CourseView, type PlacedInCourse } from "./courses.ts";
-import { isNotFound, Offline, useCounts, useLearnData, useOnline, useSettings, useSite, useTrack, waitingForNetwork } from "./data.tsx";
+import { courseGroups } from "./course-folders.ts";
+import { Before, C, followedCard, SignedOutLine, type Read } from "./course-parts.tsx";
+import { courseOf, itemPath, modulesOf, rememberCourse, rememberedCourse, tabStore, twoParts, type CourseDef, type CourseNext, type CourseView } from "./courses.ts";
+import { isNotFound, Offline, useLearnData, useOnline, useSettings, useSite, useTrack, waitingForNetwork } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
+import { FolderPage } from "./folder-page.tsx";
+import { FolderHead, useMode } from "./folder-parts.tsx";
+import { allRows, spotOf, spotOfRow } from "./folders.ts";
 import { ArrowRight } from "./icons.tsx";
 import { optional } from "./optional.ts";
-import { PageHead } from "./page-head.tsx";
+import { art, PageHead } from "./page-head.tsx";
+import { Choose } from "./page-kit.tsx";
 import { ScreenHead } from "./placeholder.tsx";
-import { ProblemTable } from "./problem-rows.tsx";
-import { COURSE_SCREEN, screenById, type Tone, type Tri } from "./screens.ts";
+import { screenOn } from "./screen-on.ts";
+import { COURSE_SCREEN, screenById, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
 import { fill, T } from "./text.ts";
@@ -28,13 +34,13 @@ import "./learn-course.css";
  * view of a track through what the practice site's API already gives (`GET /tracks/<track>`: modules in order, each
  * lesson and problem with the learner's standing and its languages), laid out in the stages its catalog sections plan.
  *
- * - `Courses` is the Courses page (`/practice/<site>/courses`), the courses' half of the approved mock's Study Plans:
- *   the real counts under its title, the courses with something published by part, each a card with our 3D drawing and
- *   its size (counted by the API), and chips to show one code language or kind.
- * - `Course` is a course's page (`/practice/<site>/course/<course>`, the mock's `dsa-cpp` and `cpp`): its modules on
- *   the left, by stage, each with a ring; on the right the next thing to do and one module, its chapters as cards with
- *   a drawing, then its problems. Its About and questions, when the staff wrote them, stand below. `/course` goes on to
- *   the course Aaj follows: the one this device last opened while it has something published, else the catalog's default.
+ * - `Courses` is the Courses page (`/practice/<site>/courses`, docs/learn/mock-v7 `courses`): the course to go on with,
+ *   the courses with something published by part, each a card with our 3D drawing, how much of it is done and its size
+ *   (counted by the API), a menu to show one code language or kind, and a few study plans for after a course.
+ * - `Course` is a course's page (`/practice/<site>/course/<course>`, the mock's `c-dsa-cpp`): its modules and their
+ *   chapters as folders (folder-page.tsx), to read or to practise; the stage tests, and its About and questions when the
+ *   staff wrote them, stand below. `/course` goes on to the course Aaj follows: the one this device last opened while it
+ *   has something published, else the catalog's default.
  * - `LaunchToday` (LearnToday.tsx) is Aaj in launch mode; what they share is course-parts.tsx.
  *
  * Open to anyone: signed out, they show the courses without the learner's standing. Progress is the items' own, so a
@@ -48,33 +54,22 @@ export { C } from "./course-parts.tsx";
 /** The Courses page's words. */
 export const CS = {
   title: ["Courses"],
-  sub: ["Start with a language, go on to DSA, then compete. A chapter you finish counts in every course that has it."],
+  sub: ["Every chapter is a short lesson, then its problems from easy to hard."],
   signedOut: ["You are not signed in, so the courses show without your progress."],
   filter: ["Show courses"],
-  all: ["All"],
+  all: ["All courses"],
   emptyTitle: ["Courses are on their way"],
   emptyBody: ["Each course shows here as soon as its first chapters are published."],
-  none: ["No course here for this filter yet."],
-  showAll: ["Show all"],
   about: ["About this course"],
   faq: ["Questions"],
+  goOn: ["Go on with {course}"],
+  begin: ["Begin where you left off"],
+  after: ["After a course"],
+  afterAbout: ["A shorter list to follow, with a little every day"],
+  allPlans: ["All {n} plans"],
   // A course's page
-  modules: ["Modules"],
-  moduleOf: ["Module {n} of {m}"],
-  moduleN: ["module"],
-  moduleMany: ["modules"],
-  lessonN: ["lesson"],
-  lessonMany: ["lessons"],
-  problemN: ["problem"],
-  problemMany: ["problems"],
-  doneN: ["done"],
-  chapterOne: ["{n} chapter"],
-  chapterMany: ["{n} chapters"],
-  problemsLine: ["{n}, easy to hard. Each one runs on our judge."],
-  chaptersLine: ["Read the chapter, then solve its problems from easy to hard."],
-  problemsOf: ["Problems"],
-  practiceFirst: ["Practice"],
-  nextModule: ["Next module"],
+  next: ["Next: {title}"],
+  soonStages: ["Coming soon: {stages}"],
 } as const satisfies Record<string, Tri>;
 
 /** The chips' names: the catalog's groups Learn knows, and the code languages. Any other group shows as the staff named it. */
@@ -83,217 +78,8 @@ const CODE_NAMES: Readonly<Record<string, string>> = { c: "C", cpp: "C++", java:
 
 const COURSES_SCREEN = screenById("courses")!;
 
-/* ---------------- a course's parts ---------------- */
-
-/** "1 problem", "1,426 problems" of a module or a chapter. */
-const howMany = (n: number, one: Tri, many: Tri, t: (tri: Tri) => string) => fill(t(n === 1 ? one : many), { n: n.toLocaleString("en-IN") });
-
-const chapterItem = (chapter: Chapter) => chapter.lesson ?? chapter.toCome;
-
-/** A chapter as a card: its drawing, its name, and its lesson's standing. The card opens the lesson, or what it will teach until it is published. */
-function ChapterCard({ chapter, names, at, tone, course, track }: { readonly chapter: Chapter; readonly names: readonly string[]; readonly at: number; readonly tone: Tone; readonly course: string; readonly track: string }) {
-  const { t } = useLearn();
-  const item = chapterItem(chapter)!;
-  const [name, rest] = twoParts(item.title);
-  const problems = chapter.problems.filter(isCodeProblem);
-  const done = problems.filter(isDone).length;
-  return (
-    <ScreenLink to={chapter.lesson === null ? chapterPath(item.slug, course, track) : itemPath(chapter.lesson, course, track)} className="lcp-card">
-      <ChapterArt names={names} at={at} tone={tone} />
-      <span className="lcp-card-b">
-        <h3>{name}</h3>{" "}
-        {rest === "" ? null : <span className="lcp-card-line">{rest}</span>}{" "}
-        <span className="lcp-card-foot">
-          {chapter.lesson === null ? <span className="lc-tag-soon">{t(C.lessonSoon)}</span> : <Standing item={chapter.lesson} />}{" "}
-          {chapter.lesson === null ? null : <span>{fill(t(C.minutes), { n: chapter.lesson.estMinutes })}</span>}{" "}
-          {problems.length === 0 ? null : <span>{done === 0 ? howMany(problems.length, C.problemN, C.problemsN, t) : fill(t(C.chapterProblems), { done, n: problems.length })}</span>}
-        </span>
-      </span>
-    </ScreenLink>
-  );
-}
-
-/** A chapter's problems under its name, behind a toggle. */
-function ChapterProblems({ chapter, open: startOpen, course, track }: { readonly chapter: Chapter; readonly open: boolean; readonly course: string; readonly track: string }) {
-  const { t } = useLearn();
-  const id = useId();
-  const [open, setOpen] = useState(startOpen);
-  const problems = chapter.problems.filter(isCodeProblem);
-  const name = twoParts(chapterItem(chapter)?.title ?? t(CS.practiceFirst))[0];
-  return (
-    <li className="lcp-of">
-      <button type="button" className="lcp-of-btn" aria-expanded={open} aria-controls={id} onClick={() => setOpen((was) => !was)}>
-        <ChevronRight aria-hidden="true" className="lc-chev" />
-        <span className="ln-grow">{name}</span>{" "}
-        <span className="lcp-count">{problems.length === 0 ? t(C.quizMany) : fill(t(C.chapterProblems), { done: problems.filter(isDone).length, n: problems.length })}</span>
-      </button>
-      <div id={id} hidden={!open}>
-        {open ? <ProblemTable items={chapter.problems} name={`${t(CS.problemsOf)}: ${name}`} to={(item) => itemPath(item, course, track)} /> : null}
-      </div>
-    </li>
-  );
-}
-
-const chaptersOf = (module: CourseModule) => module.chapters.filter((c) => chapterItem(c) !== null);
-const problemsOf = (module: CourseModule) => module.chapters.flatMap((c) => c.problems);
-
-/** The modules on the left, by stage, each with its ring; a stage with nothing at all yet says it is coming. On a phone they stand in a row. */
-function ModuleList({ laid, modules, at, onPick, lang }: { readonly laid: CourseView; readonly modules: readonly PlacedInCourse[]; readonly at: number; readonly onPick: (at: number) => void; readonly lang: string }) {
-  const { t } = useLearn();
-  const button = ({ module, key }: PlacedInCourse, i: number) => {
-    const chapters = chaptersOf(module).length;
-    const problems = problemsOf(module).filter(isCodeProblem).length;
-    return (
-      <li key={key}>
-        <button type="button" className="lcp-mod" aria-current={i === at ? "true" : undefined} onClick={() => onPick(i)}>
-          <span aria-hidden="true">
-            <Ring label="" value={module.done} max={Math.max(1, module.total)} size={22} stroke={4} tone={module.total > 0 && module.done === module.total ? "tick" : "pen"} />
-          </span>
-          <span className="lcp-mod-t">
-            {module.title}{" "}
-            <small>
-              {chapters > 0 ? howMany(chapters, CS.chapterOne, CS.chapterMany, t) : howMany(problems, C.problemN, C.problemsN, t)}
-              {module.done === 0 ? null : ` · ${fill(t(C.progress), { done: module.done, items: module.total })}`}
-            </small>
-          </span>
-        </button>
-      </li>
-    );
-  };
-  const group = (key: string, head: ReactNode, own: (p: PlacedInCourse) => boolean) => {
-    const rows = modules.flatMap((p, i) => (own(p) ? [button(p, i)] : []));
-    return (
-      <li key={key} className="lcp-stage">
-        {head}
-        {rows.length === 0 ? null : <ul>{rows}</ul>}
-      </li>
-    );
-  };
-  const scroller = useRef<HTMLElement>(null);
-  // On a phone the row starts at the module on show, not at the first.
-  useEffect(() => {
-    const row = scroller.current;
-    const on = row?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (row === null || on === null || on === undefined) return;
-    if (row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - 16;
-    else if (row.scrollHeight > row.clientHeight) row.scrollTop = on.offsetTop - 80;
-  }, [at]);
-  return (
-    <nav className="lcp-side" aria-label={t(laid.stages.length === 0 ? C.moduleList : C.stages)} ref={scroller} tabIndex={-1}>
-      <h2 className="lcp-side-h">{t(CS.modules)}</h2>
-      <ol>
-        {laid.stages.map((stage, i) =>
-          group(
-            `${i}-${stage.stage.id}`,
-            <h3 className="lcp-stage-h">
-              <span className="lcp-stage-id">{stage.stage.id}</span>{" "}
-              <span data-content lang={lang}>
-                {twoParts(t(stage.stage.title))[0]}
-              </span>{" "}
-              {stage.state === "soon" ? <span className="lc-tag-soon">{t(C.soon)}</span> : null}
-            </h3>,
-            (p) => p.stage === stage,
-          ),
-        )}
-        {laid.other.length === 0 ? null : group("other", laid.stages.length === 0 ? null : <h3 className="lcp-stage-h">{t(C.more)}</h3>, (p) => p.stage === null)}
-      </ol>
-    </nav>
-  );
-}
-
 /** The stage's timed tests, under its modules (P44): their own chunk, asked for only while the site has them on. */
 const StageTestRows = optional(() => import("./stage-test-parts.tsx").then((m) => ({ default: m.StageTestRows })));
-
-/** One module: where it is, its chapters as cards, its problems, its stage's tests, and the way to the next module. */
-function ModuleView({ modules, at, laid, course, lang, onPick }: { readonly modules: readonly PlacedInCourse[]; readonly at: number; readonly laid: CourseView; readonly course: CourseDef; readonly lang: string; readonly onPick: (at: number) => void }) {
-  const { t } = useLearn();
-  const id = useId();
-  const tests = useSettings().features.stageTests;
-  const { module, stage } = modules[at]!;
-  const chapters = chaptersOf(module);
-  const problems = problemsOf(module);
-  const names = chapters.map((c) => chapterItem(c)!.slug);
-  const withProblems = module.chapters.filter((c) => c.problems.length > 0);
-  const complete = module.total > 0 && module.done === module.total;
-  // Open to begin with: the chapter of the next thing to do, else the first.
-  const opened = withProblems.find((c) => c === laid.next?.chapter) ?? withProblems[0];
-  const code = problems.filter(isCodeProblem).length;
-  // No lesson of the stage yet, but what its chapters will teach (and perhaps their problems).
-  const outlined = stage !== null && stage.chapters === 0 && stage.modules.some((m) => m.chapters.some((c) => c.toCome !== null));
-  const note = stage?.state !== "partial" ? null : outlined ? t(stage.total === 0 ? C.outlined : C.outlinedPractice) : fill(t(C.partial), { n: stage.chapters, m: stage.planned });
-  const words = (
-    <>
-      <p className="lcp-where">
-        {fill(t(CS.moduleOf), { n: at + 1, m: modules.length })}
-        {stage === null ? null : (
-          <>
-            {" · "}
-            {stage.stage.id}{" "}
-            <span data-content lang={lang}>
-              {twoParts(t(stage.stage.title))[0]}
-            </span>
-          </>
-        )}
-      </p>
-      <h2 className="lcp-h" id={id}>
-        {module.title}
-      </h2>
-      <p className="lcp-line">{chapters.length > 0 ? t(CS.chaptersLine) : fill(t(CS.problemsLine), { n: howMany(code, C.problemN, C.problemsN, t) })}</p>
-      {module.done === 0 ? null : (
-        <div className="lcp-prog">
-          <Meter label={fill(t(C.partProgress), { title: module.title, done: module.done, total: module.total })} value={module.done} max={module.total} tone={complete ? "tick" : "pen"} />
-          <span aria-hidden="true">{fill(t(C.progress), { done: module.done, items: module.total })}</span>
-        </div>
-      )}
-      {note === null ? null : <p className="lcp-note">{note}</p>}
-    </>
-  );
-  return (
-    <section className="lcp-view" aria-labelledby={id}>
-      {chapters.length > 0 ? (
-        <header>{words}</header>
-      ) : (
-        // A module of problems alone (a language's track): the mock's banner, with the module's own drawing.
-        <header className={`lcp-banner ln-tone ln-t-${chapterTone(at, 0)}`}>
-          <div>{words}</div>
-          <ChapterArt names={[module.title]} tone={chapterTone(at, 0)} />
-        </header>
-      )}
-      {chapters.length === 0 ? null : (
-        <ul className="lcp-cards">
-          {chapters.map((chapter, i) => (
-            <li key={names[i]}>
-              <ChapterCard chapter={chapter} names={names} at={i} tone={chapterTone(at, i)} course={course.id} track={course.track} />
-            </li>
-          ))}
-        </ul>
-      )}
-      {withProblems.length === 0 ? null : chapters.length === 0 && withProblems.length === 1 ? (
-        <ProblemTable items={problems} name={`${t(CS.problemsOf)}: ${module.title}`} to={(item) => itemPath(item, course.id, course.track)} />
-      ) : (
-        <>
-          <h3 className="lcp-sub">{t(CS.problemsOf)}</h3>
-          <ul className="lcp-ofs">
-            {withProblems.map((chapter, i) => (
-              <ChapterProblems key={chapterItem(chapter)?.slug ?? `p${i}`} chapter={chapter} open={chapter === opened} course={course.id} track={course.track} />
-            ))}
-          </ul>
-        </>
-      )}
-      {tests && stage !== null ? (
-        <Suspense fallback={null}>
-          <StageTestRows track={course.track} stage={stage.stage.id} course={course.id} />
-        </Suspense>
-      ) : null}
-      {at + 1 < modules.length ? (
-        <button type="button" className="ln-btn lcp-next" onClick={() => onPick(at + 1)}>
-          {t(CS.nextModule)}: {modules[at + 1]!.module.title}
-          <ArrowRight aria-hidden="true" />
-        </button>
-      ) : null}
-    </section>
-  );
-}
 
 /* ---------------- the Courses page ---------------- */
 
@@ -317,21 +103,21 @@ export function Courses() {
   const catalog = useCatalogIndex();
   const missing = isNotFound(catalog.query.error);
   const site = useSite(missing);
-  if (catalog.index !== undefined) return <CoursesPage courses={catalog.index.courses} />;
+  if (catalog.index !== undefined) return <CoursesPage courses={catalog.index.courses} plans={catalog.index.sheets.filter((x) => x.live && isPlanGroup(x.group))} />;
   const read: Exclude<Read, { state: "ready" }> =
     waitingForNetwork(catalog.query) ? { state: "waiting" }
     // No site at all: said here, not by `Failed`, whose own read of the site would put this back to loading.
     : missing && isNotFound(site.error) ? { state: "gone" }
     : catalog.query.isError && !(missing && site.isPending) ? { state: "failed", error: catalog.query.error, retry: () => void catalog.query.refetch(), retrying: catalog.query.isFetching }
     : { state: "loading" };
-  return <Before read={read} title={t(COURSES_SCREEN.title)} tone="violet" picture="books" />;
+  return <Before read={read} title={t(COURSES_SCREEN.title)} tone="green" />;
 }
 
-function CoursesPage({ courses }: { readonly courses: readonly CourseCard[] }) {
+function CoursesPage({ courses, plans }: { readonly courses: readonly CourseCard[]; readonly plans: readonly SheetCard[] }) {
   const { t, site } = useLearn();
+  const settings = useSettings();
   const { signedIn } = useLearnData();
   const online = useOnline();
-  const counts = useCounts();
   const [picked, setPicked] = useState<Chip>(() => tabStore.get(chipKey(site)) ?? "all");
   const live = courses.filter((c) => c.live);
   const chips = chipsOf(live);
@@ -342,6 +128,11 @@ function CoursesPage({ courses }: { readonly courses: readonly CourseCard[] }) {
     tabStore.set(chipKey(site), next);
   };
   const shown = live.filter((c) => matches(chip, c));
+  // The course this device opened last, while it is there.
+  const last = rememberedCourse(deviceStore(), site);
+  const going = live.find((c) => c.slug === last);
+  const [before = ""] = t(CS.goOn).split("{course}");
+  const after = plansAfter(plans);
   const label = (c: Chip) => {
     if (c === "all") return t(CS.all);
     const [kind, name = ""] = c.split(":");
@@ -350,50 +141,61 @@ function CoursesPage({ courses }: { readonly courses: readonly CourseCard[] }) {
     return known === undefined ? name : t(known);
   };
   return (
-    <div className="lc-courses">
+    <div className="fo-page">
       {online ? null : <Offline />}
-      <PageHead title={t(CS.title)} sub={t(CS.sub)} tone="violet">
-        {/* The numbers' room is kept while they are on their way, so the courses do not move when they come. */}
-        {counts.isPending && counts.fetchStatus === "fetching" ? (
-          <div className="lc-nums" aria-hidden="true">
-            <span>
-              <b>&nbsp;</b>&nbsp;
-            </span>
-          </div>
-        ) : (
-          <CountsLine counts={counts.data} />
-        )}
+      <PageHead title={t(CS.title)} sub={t(CS.sub)} tone="green">
+        {chips.length < 3 ? null : <Choose<Chip> label={t(CS.filter)} value={chip} none="all" onChange={setChip} options={chips.map((c) => [c, label(c)] as const)} />}
       </PageHead>
       {signedIn ? null : <SignedOutLine next="courses" text={CS.signedOut} />}
       {live.length === 0 ? (
         <Empty icon={<COURSE_SCREEN.icon />} title={t(CS.emptyTitle)} body={t(CS.emptyBody)} headingLevel={2} />
       ) : (
         <>
-          <div className="lc-chips" role="group" aria-label={t(CS.filter)}>
-            {chips.map((c) => (
-              <button key={c} type="button" className="lc-chip" aria-pressed={c === chip} onClick={() => setChip(c)}>
-                {label(c)}
-              </button>
-            ))}
-          </div>
-          {shown.length === 0 ? (
-            <p className="ln-notice ln-notice-info">
-              <span className="ln-grow">{t(CS.none)}</span>
-              <button type="button" className="ln-btn ln-btn-sm" onClick={() => setChip("all")}>
-                {t(CS.showAll)}
-              </button>
-            </p>
-          ) : (
-            partsOf(shown).map(({ part, cards }) => (
-              <CatalogSection key={part.id} title={part.title} about={part.about}>
-                <CardGrid cards={cards} shape={part.id === "language" ? "tile" : "side"} />
-              </CatalogSection>
-            ))
+          {going === undefined ? null : (
+            <ScreenLink to={`course/${going.slug}`} className="vk-box vk-row lc-go">
+              <img src={art(lookOf(going).picture)} alt="" width="44" height="44" />
+              <span className="ln-grow">
+                <b>
+                  {before}
+                  <span data-content lang={langOf(going.textLanguage)}>
+                    {going.title}
+                  </span>
+                </b>{" "}
+                <small>{going.progress === null || going.progress.done === 0 ? t(CS.begin) : fill(t(C.progress), { done: going.progress.done.toLocaleString("en-IN"), items: going.progress.total.toLocaleString("en-IN") })}</small>
+              </span>
+              <ArrowRight aria-hidden="true" />
+            </ScreenLink>
+          )}
+          {partsOf(shown).map(({ part, cards }) => (
+            <CatalogSection key={part.id} title={part.title} about={part.about}>
+              <CardGrid cards={cards} />
+            </CatalogSection>
+          ))}
+          {after.length === 0 || !screenOn(settings, "study-plans") ? null : (
+            <Box
+              title={t(CS.after)}
+              id="lc-after"
+              sub={t(CS.afterAbout)}
+              side={
+                <ScreenLink to="study-plans" className="ln-btn ln-btn-sm">
+                  {fill(t(CS.allPlans), { n: plans.length })}
+                </ScreenLink>
+              }
+            >
+              <CardGrid cards={after} small labelledBy="lc-after" />
+            </Box>
           )}
         </>
       )}
     </div>
   );
+}
+
+/** The plans named after a course: the mock's four, else the first the site has. */
+const AFTER = ["interview-75", "30-days-of-dsa", "sql-50", "contest-ladder-1200-1600"];
+function plansAfter(plans: readonly SheetCard[]): readonly SheetCard[] {
+  const named = AFTER.flatMap((slug) => plans.find((p) => p.slug === slug) ?? []);
+  return named.length > 0 ? named : plans.slice(0, 4);
 }
 
 /* ---------------- a course's page ---------------- */
@@ -417,7 +219,7 @@ function FollowCourse() {
     waitingForNetwork(catalog.query) ? { state: "waiting" }
     : catalog.query.isError ? { state: "failed", error: catalog.query.error, retry: () => void catalog.query.refetch(), retrying: catalog.query.isFetching }
     : { state: "loading" };
-  return <Before read={read} title={t(COURSE_SCREEN.title)} tone="violet" picture="books" />;
+  return <Before read={read} title={t(COURSE_SCREEN.title)} tone="green" />;
 }
 
 /** An address that names no course of the catalog: says so, and the way to every course. */
@@ -425,7 +227,7 @@ function NoCourse() {
   const { t } = useLearn();
   return (
     <div>
-      <PageHead title={t(COURSE_SCREEN.title)} tone="violet" />
+      <PageHead title={t(COURSE_SCREEN.title)} tone="green" />
       <Empty
         icon={<COURSE_SCREEN.icon />}
         title={t(C.noCourseTitle)}
@@ -479,71 +281,83 @@ function CourseAt({ id }: { readonly id: string }) {
     return () => setTitle(null);
   }, [name, setTitle]);
   if (read.state === "none") return <NoCourse />;
-  if (read.state !== "ready") return <Before read={read} title={t(COURSE_SCREEN.title)} tone="violet" picture="books" />;
+  if (read.state !== "ready") return <Before read={read} title={t(COURSE_SCREEN.title)} tone="green" />;
   return <CoursePage view={read.view} course={read.course} detail={read.detail} />;
 }
 
 function CoursePage({ view, course, detail }: { readonly view: TrackView | null; readonly course: CourseDef; readonly detail: CourseDetail }) {
-  const { t, site } = useLearn();
+  const { t } = useLearn();
   const { signedIn } = useLearnData();
   const online = useOnline();
-  const laid = courseOf(view, course);
+  const [mode, setMode] = useMode();
+  const [query] = useAddress();
   const lang = langOf(detail.textLanguage);
-  const modules = modulesOf(laid);
-  const store = moduleKeyOf(site, course.id);
-  const [picked, setPicked] = useState<string | null>(() => tabStore.get(store));
-  const body = useRef<HTMLDivElement>(null);
-  // The module on show: the one picked, else the next thing's, else the last stage's first with anything published.
-  const find = (test: (p: PlacedInCourse) => boolean) => {
-    const at = modules.findIndex(test);
-    return at < 0 ? null : at;
-  };
-  const current = lastStage(laid);
-  const at = find((p) => p.key === picked) ?? find((p) => p.module === laid.next?.module) ?? find((p) => p.stage === current) ?? 0;
-  const pick = (to: number) => {
-    const key = modules[to]!.key;
-    setPicked(key);
-    tabStore.set(store, key);
-    // Picked from far down a long module: the new one starts at its top.
-    if ((body.current?.getBoundingClientRect().top ?? 0) < 0) body.current?.scrollIntoView({ block: "start" });
-  };
-  const { picture, tone } = lookOf(detail);
-  const number = (n: number, one: Tri, many: Tri) => [n, t(n === 1 ? one : many)] as const;
+  const laid = useMemo(() => courseOf(view, course), [view, course]);
+  const groups = useMemo(() => courseGroups(laid, course, course.track), [laid, course]);
+  const here = `course/${course.id}`;
+  const { next } = laid;
+  const soon = laid.stages.filter((s) => s.state === "soon").map((s) => twoParts(t(s.stage.title))[0]);
+  // The stage tests of the module that is open; of every stage while none is.
+  const open = spotOf(groups, query.get("at")) ?? spotOfRow(groups, (r) => r.slug === query.get("read"));
+  const stage = open === null ? null : (modulesOf(laid)[open.groupAt]?.stage ?? null);
+  const stages = open === null ? laid.stages : stage === null ? [] : [stage];
   return (
-    <div className="lc-page">
+    <div className="fo-page">
       {online ? null : <Offline />}
-      <PageHead title={t(course.title)} sub={<span data-content lang={lang}>{lineOf(t(course.sub))}</span>} tone={tone} picture={picture} lang={lang} content>
-        {laid.total === 0 ? null : (
-          <Numbers
-            of={[
-              number(modules.length, CS.moduleN, CS.moduleMany),
-              ...(laid.lessons === 0 ? [] : [number(laid.lessons, CS.lessonN, CS.lessonMany)]),
-              ...(laid.problems === 0 ? [] : [number(laid.problems, CS.problemN, CS.problemMany)]),
-              ...(laid.done === 0 ? [] : [[laid.done, t(CS.doneN)] as const]),
-            ]}
-          />
-        )}
-        <TextLangSwitch className="lc-tl" languages={detail.textLanguages} served={detail.textLanguage} />
-      </PageHead>
-
-      {signedIn ? null : <SignedOutLine next={`course/${course.id}`} />}
-
-      <div className="lcp-body" ref={body}>
-        <ModuleList laid={laid} modules={modules} at={modules.length === 0 ? -1 : at} onPick={pick} lang={lang} />
-        <div className="lcp-main">
-          {laid.total === 0 ? (
-            <Empty icon={<COURSE_SCREEN.icon />} title={t(C.emptyTitle)} body={t(detail.outlined === true ? C.outlinedBody : C.emptyBody)} headingLevel={2} />
-          ) : laid.next === null ? (
-            <p className="ln-notice ln-notice-ok">{t(C.allDone)}</p>
-          ) : (
-            <NextCard next={laid.next} at={course.id} track={course.track} />
-          )}
-          {modules.length === 0 ? null : <ModuleView key={modules[at]!.key} modules={modules} at={at} laid={laid} course={course} lang={lang} onPick={pick} />}
-        </div>
-      </div>
-
+      <FolderHead
+        title={t(course.title)}
+        lang={lang}
+        line={
+          <span data-content lang={lang}>
+            {lineOf(t(course.sub))}
+          </span>
+        }
+        picture={lookOf(detail).picture}
+        rows={allRows(groups)}
+        under={next === null ? (laid.total > 0 ? <p className="fo-under">{t(C.allDone)}</p> : null) : <NextLine next={next} course={course} />}
+        side={(detail.textLanguages?.length ?? 0) < 2 ? undefined : <TextLangSwitch languages={detail.textLanguages} served={detail.textLanguage} compact />}
+      />
+      {signedIn ? null : <SignedOutLine next={here} />}
+      {laid.total === 0 ? <Empty icon={<COURSE_SCREEN.icon />} title={t(C.emptyTitle)} body={t(detail.outlined === true ? C.outlinedBody : C.emptyBody)} headingLevel={2} /> : null}
+      {groups.length === 0 ? null : <FolderPage name={t(course.title)} lang={lang} up={{ name: t(COURSES_SCREEN.title), to: COURSES_SCREEN.id }} here={here} groups={groups} mode={mode} onMode={setMode} />}
+      <StageTests course={course} stages={stages} />
+      {soon.length === 0 || groups.length === 0 ? null : (
+        <p className="lc-soon" data-content lang={lang}>
+          {fill(t(CS.soonStages), { stages: soon.join(", ") })}
+        </p>
+      )}
       <About body={detail.body} faq={detail.faq} lang={lang} />
     </div>
+  );
+}
+
+/** The next lesson or problem of the course, one press away, under its name. */
+export function NextLine({ next, course }: { readonly next: CourseNext; readonly course: Pick<CourseDef, "id" | "track"> }) {
+  const { t } = useLearn();
+  const [before = "", after = ""] = t(CS.next).split("{title}");
+  return (
+    <p className="fo-under">
+      <ScreenLink to={itemPath(next.item, course.id, course.track)}>
+        <span>
+          {before}
+          <span data-content>{next.item.title}</span>
+          {after}
+        </span>
+        <ArrowRight aria-hidden="true" />
+      </ScreenLink>
+    </p>
+  );
+}
+
+function StageTests({ course, stages }: { readonly course: CourseDef; readonly stages: CourseView["stages"] }) {
+  const tests = useSettings().features.stageTests;
+  if (!tests || stages.length === 0) return null;
+  return (
+    <Suspense fallback={null}>
+      {stages.map((s) => (
+        <StageTestRows key={s.stage.id} track={course.track} stage={s.stage.id} course={course.id} />
+      ))}
+    </Suspense>
   );
 }
 
@@ -553,10 +367,7 @@ function About({ body, faq, lang }: { readonly body: string; readonly faq: reado
   const id = useId();
   if (body.trim() === "" && faq.length === 0) return null;
   return (
-    <section className="lc-about" aria-labelledby={`${id}-about`}>
-      <h2 className="lcp-h" id={`${id}-about`}>
-        {t(CS.about)}
-      </h2>
+    <Box title={t(CS.about)} id={`${id}-about`} className="lc-about">
       {body.trim() === "" ? null : (
         <div className="ln-md" data-content lang={lang}>
           <Markdown source={body} />
@@ -583,7 +394,7 @@ function About({ body, faq, lang }: { readonly body: string; readonly faq: reado
           </ul>
         </>
       )}
-    </section>
+    </Box>
   );
 }
 

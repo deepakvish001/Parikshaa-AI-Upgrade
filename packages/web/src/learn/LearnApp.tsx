@@ -17,6 +17,7 @@ import { Placeholder } from "./placeholder.tsx";
 import { LegalLinks } from "./legal-links.tsx";
 import { MarkP } from "@parikshaa/brand/react";
 import { Name } from "./logo.tsx";
+import { MOVED } from "./address.ts";
 import { FoldersContext, FoldersPane, type FoldersHead } from "./side-folders.tsx";
 import { FORGOT, isRecoverPath, RESET } from "./reset-link.ts";
 import { screenOn } from "./screen-on.ts";
@@ -320,8 +321,8 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
   const [menuOver, setMenuOver] = useState(false);
   const has = folders !== null;
   useEffect(() => setMenuOver(false), [has]);
-  const drilled = has && !phone && !quiet && !mini && !menuOver;
-  const slot = useMemo(() => ({ host: drilled ? host : null, setHead: setFolders, phone: phone || quiet }), [drilled, host, phone, quiet]);
+  const drilled = has && folders?.shut !== true && !phone && !quiet && !mini && !menuOver;
+  const slot = useMemo(() => ({ host: drilled ? host : null, setHead: setFolders, phone: phone || quiet || mini }), [drilled, host, phone, quiet, mini]);
   const [aiAsked, setAi] = useState(false);
   // While a set's paper is open there is no Sahayak anywhere in the shell: it is closed, and its ways in go.
   const [held, setHeld] = useState(false);
@@ -358,6 +359,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
       // A redirect says nothing of its own: what was just said (an email was sent) stays for the page it leads to.
       if (!replace) setNotice(null);
       setPath(window.location.pathname);
+      window.dispatchEvent(new Event(MOVED));
       window.scrollTo(0, 0);
     },
     [site, older],
@@ -436,7 +438,8 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
     ) : null;
   // A page under another (a course, a lesson, an address below a screen) says where it is.
   // Settings' and Achievements' parts are side by side under one heading: their own list leads between them.
-  const below = screen !== undefined && !TABBED.has(screen.id) && (screen.under !== undefined || (route !== null && route !== screen.id));
+  // A page of folders (folder-page.tsx) has its own line of where it is.
+  const below = screen !== undefined && !TABBED.has(screen.id) && !FOLDERS.has(own?.id ?? "") && (screen.under !== undefined || (route !== null && route !== screen.id));
   // Focus: the menus go, and the learner's plan (else their day) is what is left; the device remembers.
   const focusOn = (on: boolean) => {
     setQuiet(on);
@@ -580,6 +583,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
 const toneOf = (screen: LearnScreen) => `ln-tone ln-t-${screen.tone ?? "blue"}`;
 
 const TABBED: ReadonlySet<string> = new Set(["account", "achievements"]);
+const FOLDERS: ReadonlySet<string> = new Set(["course", "lessons", "sheet"]);
 
 const FOLD_KEY = "parikshaa.learn.folded";
 
@@ -683,9 +687,9 @@ function SideNav({
       </div>
       {drilled && folders !== null ? <FoldersPane head={folders} toMenu={() => setDrilled(false)} setHost={setHost} /> : null}
       {folders !== null && !drilled && !mini ? (
-        <button type="button" className="ln-btn sf-to" onClick={() => setDrilled(true)}>
+        <button type="button" className="ln-btn sf-to" onClick={() => (folders.shut === true ? folders.back?.go() : setDrilled(true))}>
           <FolderTree aria-hidden="true" />
-          <span className="ln-grow">{folders.title}</span>
+          <span className="ln-grow">{folders.shut === true ? (folders.back?.label ?? folders.title) : folders.title}</span>
         </button>
       ) : null}
       <nav className="ln-side-in" aria-label={t(T.nav)} hidden={drilled}>

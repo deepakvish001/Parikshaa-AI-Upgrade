@@ -17,19 +17,22 @@ export interface FoldersHead {
   readonly sub: string;
   /** What the way back does in place of showing the menu (a course goes on to its sheet). */
   readonly back?: { readonly label: string; readonly go: () => void };
+  /** The page shows no folders now: the menu stands, and this is the way to them ("Read with folders"). */
+  readonly shut?: boolean;
 }
 
 export interface FoldersSlot {
   /** Where the folders are drawn; null while the bar is small, shows its menu, or is not there. */
   readonly host: HTMLElement | null;
   readonly setHead: (head: FoldersHead | null) => void;
+  /** There is no side bar to draw them in (a phone, Focus, a bar made small): they open from a button on the page. */
   readonly phone: boolean;
 }
 
 export const FoldersContext = createContext<FoldersSlot | null>(null);
 
-/** The folders of the page on show; one at a time. `children` is the tree: links and buttons. */
-export function SideFolders({ title, sub, back, children }: FoldersHead & { readonly children: ReactNode }) {
+/** The folders of the page on show; one at a time. `children` is the tree: links and buttons (none while `shut`). */
+export function SideFolders({ title, sub, back, shut = false, children }: FoldersHead & { readonly children?: ReactNode }) {
   const { t } = useLearn();
   const slot = useContext(FoldersContext);
   const id = useId();
@@ -38,10 +41,10 @@ export function SideFolders({ title, sub, back, children }: FoldersHead & { read
   const label = back?.label;
   const goBack = back?.go;
   useEffect(() => {
-    setHead?.({ title, sub, ...(label === undefined || goBack === undefined ? {} : { back: { label, go: goBack } }) });
-  }, [setHead, title, sub, label, goBack]);
+    setHead?.({ title, sub, shut, ...(label === undefined || goBack === undefined ? {} : { back: { label, go: goBack } }) });
+  }, [setHead, title, sub, shut, label, goBack]);
   useEffect(() => () => setHead?.(null), [setHead]);
-  if (slot === null) return null;
+  if (slot === null || shut) return null;
   if (!slot.phone) return slot.host === null ? null : createPortal(children, slot.host);
   return (
     <>
