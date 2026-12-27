@@ -6,7 +6,7 @@ import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.ts
 import { refusal, W } from "./LearnAccount.tsx";
 import { PW, strength } from "./password-field.tsx";
 import { ApiError } from "../api.ts";
-import { D } from "./text.ts";
+import { D, T } from "./text.ts";
 
 /**
  * Learn's own sign-in and sign-up (tracker row 140, K2-2) against a fake of
@@ -62,7 +62,7 @@ describe("the form's helpers", () => {
     expect(strength("practice every single day")).toEqual([4, PW.strong, 0]);
   });
 
-  it("shows the password only when asked, and fills the admit card as the learner types", async () => {
+  it("shows the password only when asked, and says how strong it is as it is typed", async () => {
     at("/signup");
     const { container } = renderLearn();
     const box = await screen.findByLabelText(en(W.password));
@@ -73,9 +73,6 @@ describe("the form's helpers", () => {
     await userEvent.click(eye);
     expect(eye).toHaveAttribute("aria-pressed", "true");
     expect(box).toHaveAttribute("type", "text");
-    await userEvent.type(screen.getByLabelText(en(W.name)), "Asha Verma");
-    const card = container.querySelector('[aria-hidden="true"] dl')!;
-    expect(card).toHaveTextContent("CandidateAsha VermaEmailYour email");
     expect(await violations(container)).toEqual([]);
   });
 });
@@ -205,7 +202,7 @@ describe("signing up", () => {
   it("makes the account on the practice site's route, then onboarding, saying a link was sent", async () => {
     at("/signin");
     const { container } = renderLearn();
-    await userEvent.click(await screen.findByRole("link", { name: en(W.makeOne) }));
+    await userEvent.click(await screen.findByRole("link", { name: en(T.makeOne) }));
     expect(await screen.findByRole("heading", { level: 1, name: en(W.upTitle) })).toBeInTheDocument();
     expect(screen.getByLabelText(en(W.password))).toHaveAccessibleDescription(en(PW.hint));
     expect(await violations(container)).toEqual([]);

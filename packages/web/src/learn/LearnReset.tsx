@@ -19,9 +19,8 @@ import "./learn-account.css";
  */
 
 export const R = {
-  /** The blue panel's words. */
+  /** The words over the dots. */
   tag: ["It happens."],
-  tagSub: ["Your plan and your streak stay as they are."],
   /** The browser tab's names. */
   askTab: ["Forgot password"],
   newTab: ["New password"],
@@ -81,7 +80,7 @@ function Heading({ text, moved = false }: { readonly text: string; readonly move
 function Page({ children }: { readonly children: ReactNode }) {
   const { t } = useLearn();
   return (
-    <AuthPage picture="lock" tag={t(R.tag)} line={t(R.tagSub)}>
+    <AuthPage dots={{ beside: ["tick", "code"], above: ["tick"] }} say={t(R.tag)}>
       {children}
     </AuthPage>
   );

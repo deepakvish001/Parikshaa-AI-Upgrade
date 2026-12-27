@@ -59,23 +59,30 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
   landing: {
     seo: {
       title: t("DSA, FAANG interviews and ICPC, from your first program"),
-      description: t("Learn C++ or Java from zero, then DSA for FAANG and MAANG coding interviews and ICPC. Dry runs line by line, and a judge that checks your code on hidden tests."),
+      description: t("Learn to code from zero, then DSA for FAANG and MAANG interviews and ICPC: a plan for your date, timed rounds, and a judge that checks your code on hidden tests."),
     },
     referral: null,
     sections: [
-      section("hero", "Get Accepted.", {
-        body: t("Start with your first program in C++ or Java. Go on to DSA for FAANG and MAANG coding interviews, then to ICPC. The judge runs your code, test by test, until it says Accepted."),
-        buttons: [button("Start learning", "courses"), button("See the sheets", "sheet")],
-        items: [
-          item("Short chapters", "One idea at a time, from printing a line.", { to: "courses" }),
-          item("A real judge", "Your code runs on tests you cannot see.", { to: "courses" }),
-          item("FAANG style rounds", "Short lists and timed sets, like the real ones.", { to: "study-plans" }),
-          item("Dry runs", "See each variable change, step by step.", { to: "courses" }),
-          item("Revision", "Solved problems return on a later day.", { to: "revision" }),
-        ],
+      // The spaces that do not break keep "to final round." on one line.
+      section("hero", "First line to\u00a0final\u00a0round.", {
+        body: t("Win the offer. Reach the ICPC World Finals. Learn DSA in order, solve every day, and sit the round before the real one."),
+        buttons: [button("Start learning", "courses"), button("See the problems", "practice")],
       }),
-      section("proof", "Learning here now"),
+      section("numbers", "What is here"),
+      section("plan", "Know the next problem. Always.", {
+        body: t("Say your goal and your date. You get a plan, day by day, as a board or as a sheet. Tick, star and note as you go."),
+        buttons: [button("Make mine", "plan/ask")],
+      }),
+      section("moves", "Life happens. The plan moves.", { body: t("Tell it about holidays, exams or a longer weekend. It lays the rest out again and shows you the new last day.") }),
+      section("courses", "Start with a blank file.", { body: t("Each chapter is one idea, then problems that grow one step at a time.") }),
+      section("sahayak", "Stuck? Get a hint, not the answer.", { body: t("Sahayak sits beside your code. It asks what you tried, gives one hint, and waits.") }),
+      section("rounds", "Sit the round before the round.", { body: t("Same length, same number of problems, same clock. Written by us in the style of each company.") }),
+      section("subjects", "The half most people skip.", { body: t("Aptitude comes first in campus hiring, and core CS comes right after the code. Both are here, with every answer explained.") }),
+      section("contest", "Then find out where you stand.", { body: t("Everyone gets the same problems and the same clock, and each round has its own board.") }),
+      section("stages", "Zero to ICPC, step by step.", { body: t("Stop at stage 8 for interviews. Keep climbing for the regionals."), buttons: [button("See the roadmap", "roadmap")] }),
+      section("proof", "Learning here now", { on: false }),
       section("features", "What you get in Learn", {
+        on: false,
         body: t("Each part leads to the next: read an idea, trace it, then solve a problem on it."),
         items: [
           item("Chapters with dry runs", "C++ and Java from the first program: input and output, conditions, loops, then arrays, strings and more. A dry run shows what the code does at each line.", { to: "courses" }),
@@ -88,11 +95,13 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
         ],
       }),
       section("demo", "The question, your code and the result together", {
+        on: false,
         body: t("Try the samples first. When they pass, submit to the hidden tests."),
         items: [item("Total of the marks", "Read `n`, then `n` marks. Print their total.", { to: "courses", code: DEMO_CODE })],
       }),
-      section("sheets", "Sheets to work through", { body: t("Pick one and go in order. Your progress stays with your account."), buttons: [button("All sheets", "sheet")] }),
+      section("sheets", "Sheets to work through", { on: false, body: t("Pick one and go in order. Your progress stays with your account."), buttons: [button("All sheets", "sheet")] }),
       section("free", "Free now", {
+        on: false,
         body: t("Everything open here costs nothing to use. Make an account to submit code and keep your progress."),
         buttons: [button("Start learning", "courses")],
       }),
@@ -100,23 +109,21 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
       section("compare", "", { on: false }),
       section("stories", "", { on: false }),
       section("note", "Why we built this", {
+        on: false,
         body: t(
           "We built Learn so that a beginner can go from a first program to harder problems in one place. First the idea in plain words. Then a dry run, so you can see what the code does. Then a problem, so you know whether you understood it.\n\nWe want the explanation to come before the test, and the practice to come right after the explanation.\n\nTeam Parikshaa",
         ),
       }),
-      section("faq", "Questions people ask first", {
+      section("faq", "Before you start", {
         items: [
-          item("Do I need to know programming first?", "No. The first chapters start at printing a line and explain each word. If you know the basics, start at a later chapter."),
-          item("Which language should I pick?", "The courses teach C++ and Java. Pick the one your college uses, or either one if you are free to choose: the ideas are the same in both."),
+          item("I have never written code. Where do I begin?", "At stage 0. The first problem only asks you to print a line, and each one after it adds one new idea.", { to: "courses" }),
+          item("Which languages can I use?", "C, C++, Java, Python and JavaScript, and SQL for database problems.", { to: "practice" }),
           item("Do I have to install anything?", "No. You write, run and submit code in the browser."),
+          item("Are the company rounds real papers?", "No. We write them in the style of each company. The names belong to them.", { to: "interview" }),
           item("What do others see of me?", "Your notes are yours alone, and other learners see your code only if you share it. You are not on the leaderboard unless you join it, under a name you choose for it. A comment says “Learner”, or your username if you made your profile public."),
-          item("What do other people see in a contest?", "A contest you register for shows the name you give when you register, with your score. A practice contest shows your username if your profile is public, and “Learner” if it is not.", { to: "contests" }),
         ],
       }),
-      section("cta", "Hello, World. Hello, MAANG. Hello, World Finals.", {
-        body: t("Your first program is one chapter away. Write it, submit it, and get your first Accepted."),
-        buttons: [button("Start learning", "courses")],
-      }),
+      section("cta", "The offer. The World Finals. Go get both.", { buttons: [button("Make my plan", "plan/ask"), button("Start learning", "courses")] }),
     ],
   },
   blog: {

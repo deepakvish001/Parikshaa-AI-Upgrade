@@ -44,6 +44,8 @@ COPY --from=build /app/packages/verify/dist         ./packages/verify/dist
 COPY --from=build /app/packages/verify/package.json ./packages/verify/package.json
 COPY --from=build /app/packages/runner/dist         ./packages/runner/dist
 COPY --from=build /app/packages/runner/package.json ./packages/runner/package.json
+COPY --from=build /app/packages/brand/package.json ./packages/brand/package.json
+COPY --from=build /app/packages/brand/fonts      ./packages/brand/fonts
 COPY --from=build /app/packages/web/dist         ./packages/web/dist
 COPY --from=build /app/packages/console/dist     ./packages/console/dist
 

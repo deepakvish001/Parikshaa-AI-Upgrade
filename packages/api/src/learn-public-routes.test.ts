@@ -141,7 +141,7 @@ describe("the landing page", () => {
     expect(page.statusCode).toBe(200);
     expect(page.headers["content-type"]).toBe("text/html; charset=utf-8");
     expect(page.headers["cache-control"]).toBe("public, max-age=0, s-maxage=60");
-    expect(page.payload).toContain("<h1>Get Accepted.</h1>");
+    expect(page.payload).toContain("<h1>First line to\u00a0final\u00a0round.</h1>");
     expect(page.payload.match(/<h1/g)).toHaveLength(1);
     expect(page.payload).not.toContain('<script>alert("x")');
     expect(page.payload).toContain('<link rel="canonical" href="https://exam.test/">');
@@ -150,13 +150,13 @@ describe("the landing page", () => {
     expect(page.payload).toContain('<a href="/exam">I have an exam code</a>');
     expect(page.payload).toContain('<script src="/exam-return.js"></script>');
     // Sections that have nothing real to show are not there: no numbers below the floor, no company claims.
-    for (const id of ["proof", "companies", "compare", "stories"]) expect(page.payload).not.toContain(`<section id="${id}"`);
+    for (const id of ["numbers", "plan", "courses", "rounds", "subjects", "contest", "stages", "proof", "companies", "compare", "stories"]) expect(page.payload).not.toContain(`<section id="${id}"`);
     expect((await call("GET", null, "/", undefined, { "if-none-match": page.headers["etag"] as string })).statusCode).toBe(304);
     // Hinglish has no address of its own: on a page the query changes nothing, and at the root it is not the page's.
     expect((await html(`/site/${SITE}?lang=hg`)).payload).toBe((await html(`/site/${SITE}`)).payload);
-    expect((await html("/?lang=hg")).payload).not.toContain("<h1>Get Accepted.");
+    expect((await html("/?lang=hg")).payload).not.toContain("<h1>First line");
     // A link to an exam is the exam app's, whatever is on.
-    expect((await html("/?invite=a.b.c")).payload).not.toContain("<h1>Get Accepted.");
+    expect((await html("/?invite=a.b.c")).payload).not.toContain("<h1>First line");
     expect(["/", "/?utm_source=x"].map(landsHere)).toEqual([true, true]);
     expect(["/?invite=1", "/?demo", "/?lang=hg"].map(landsHere)).toEqual([false, false, false]);
     // The same page from Vercel's root; and the other site cannot take the address.
@@ -202,7 +202,7 @@ describe("the landing page", () => {
     }
     // The other pages do, as before.
     expect(await links("/blog")).toEqual(expect.arrayContaining(["/pricing", "/hall-of-fame"]));
-    const own = landing({ sections: landing().sections.map((s) => (s.id === "free" ? { ...s, buttons: [{ label: { en: "See the plans" }, to: "/pricing" }] } : s)) });
+    const own = landing({ sections: landing().sections.map((s) => (s.id === "free" ? { ...s, on: true, buttons: [{ label: { en: "See the plans" }, to: "/pricing" }] } : s)) });
     const version = await put(own);
     expect((await html("/")).payload).toContain('<a class="btn main" href="/pricing">See the plans</a>');
     await ok("POST", owner, "/practice-admin/public/pages/landing/live", { live: false, version });
@@ -212,14 +212,14 @@ describe("the landing page", () => {
   it("serves its typefaces from one address, for good, and nothing else there", async () => {
     const page = await ok("POST", editor, "/practice-admin/public/preview", { kind: "landing", draft: landing() });
     const fonts = [...new Set([...(page.html as string).matchAll(/\/site\/-\/fonts\/[\w.-]+/g)].map((m) => m[0]))];
-    expect(fonts).toHaveLength(3);
+    expect(fonts).toHaveLength(4);
     for (const path of fonts) {
       const res = await call("GET", null, path);
       expect([res.statusCode, res.headers["content-type"], res.headers["cache-control"]], path).toEqual([200, "font/woff2", "public, max-age=31536000, immutable"]);
       expect(res.rawPayload.subarray(0, 4).toString()).toBe("wOF2");
       expect(Number(res.headers["content-length"])).toBe(res.rawPayload.length);
     }
-    expect((await call("GET", null, "/site/-/fonts/jakarta-sans.000000000000.woff2")).statusCode).toBe(404);
+    expect((await call("GET", null, "/site/-/fonts/instrument-sans.000000000000.woff2")).statusCode).toBe(404);
   });
 
   it("previews a draft without saving it", async () => {

@@ -7,7 +7,7 @@ import { expect, test, type APIRequestContext, type Browser, type Page } from "@
 import { hashPassword } from "@parikshaa/api/passwords";
 import { appUrl, seedPrepOrganisation } from "../src/database.js";
 import { hallStories } from "../src/hall-stories.js";
-import { consoleSignIn, inJakarta, turnOnTwoStep, visitAgain } from "./support.js";
+import { consoleSignIn, inInstrument, turnOnTwoStep, visitAgain } from "./support.js";
 
 /**
  * Lane H end to end on a real Postgres: with every switch off nothing opens; an owner writes and publishes the landing
@@ -108,15 +108,16 @@ test("the landing page and a post: drafted, previewed and published in the conso
 
   // Anyone, on a browser with scripts off. The kept copies are up to 30 s old: ask until this one is in.
   await expect.poll(async () => (await request.get(`/site/${site.slug}/blog/two-pointers`)).status(), { timeout: 45_000 }).toBe(200);
+  // Without a script a page is dark, whatever the browser prefers; the learner's own choice of light needs one.
   for (const colorScheme of ["light", "dark"] as const) {
     const context = await browser.newContext({ javaScriptEnabled: false, colorScheme, baseURL: test.info().project.use.baseURL! });
     const visitor = await context.newPage();
     await visitor.goto(`/site/${site.slug}`);
     await expect(visitor.getByRole("heading", { level: 1 })).toHaveText("Learn it here");
-    await visitor.getByText("Do I need to know programming first?").click();
-    await expect(visitor.getByText("The first chapters start at printing a line", { exact: false })).toBeVisible();
+    await visitor.getByText("I have never written code. Where do I begin?").click();
+    await expect(visitor.getByText("The first problem only asks you to print a line", { exact: false })).toBeVisible();
     await expect(visitor.getByRole("link", { name: /Hinglish/ })).toHaveCount(0);
-    await visitor.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Blog" }).click();
+    await visitor.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Articles" }).click();
     await visitor.getByRole("link", { name: "Two pointers" }).click();
     await expect(visitor.getByRole("cell", { name: "10" }).first()).toBeVisible();
     // The kinds of feature on the pricing page, from the keyboard: the chosen kind's rows take the place of all.
@@ -127,7 +128,7 @@ test("the landing page and a post: drafted, previewed and published in the conso
     await expect(visitor.getByRole("rowheader", { name: "A study plan around your date" })).toBeHidden();
     await context.close();
     // Axe needs scripts: the same pages again, at each width.
-    const checked = await browser.newContext({ colorScheme, baseURL: test.info().project.use.baseURL! });
+    const checked = await chose(browser, colorScheme);
     const look = await checked.newPage();
     for (const path of ["", "/blog", "/blog/two-pointers", "/pricing", "/hall-of-fame"]) {
       await look.goto(`/site/${site.slug}${path}`);
@@ -240,21 +241,24 @@ test("the operator's command puts the starter landing up and takes it off, and l
   const parts = ["courses", "practice", "study-plans", "sheet", "roadmap", "revision", "contests", "plan"];
   const config = { ...read.config, screens: read.config.screens.map((s) => (parts.includes(s.id) ? { ...s, state: "on" } : s)) };
   expect((await request.put("/api/practice-admin/learn-config", { headers: site.headers, data: { config, version: read.version } })).status()).toBe(200);
-  await expect.poll(async () => (await (await request.get(at)).text()).includes("Planner"), { timeout: 45_000 }).toBe(true);
+  await expect.poll(async () => (await (await request.get(at)).text()).includes("Plan it"), { timeout: 45_000 }).toBe(true);
   for (const colorScheme of ["light", "dark"] as const) {
-    const context = await browser.newContext({ colorScheme, baseURL: test.info().project.use.baseURL! });
+    const context = await chose(browser, colorScheme);
     const page = await context.newPage();
     await page.goto(at);
-    await expect(page.getByRole("heading", { level: 1, name: "Get Accepted." })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Why we built this" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "First line to final round." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "The offer. The World Finals. Go get both." })).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), colorScheme).toBe(colorScheme === "light" ? "rgb(243, 245, 249)" : "rgb(0, 0, 0)");
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await clean(page, `the starter, ${width}, ${colorScheme}`);
     }
     await context.close();
   }
+  await moves(browser, at);
   await finish(browser, at);
   await standIns(browser, at);
+  await dryRun(browser, request, site.headers, at);
 
   // Staff write over it: the command says it leaves their words, and does.
   const page = (await (await request.get("/api/practice-admin/public/pages/landing", { headers: site.headers })).json()) as { draft: { sections: { title: { en: string } }[] }; version: number };
@@ -266,6 +270,43 @@ test("the operator's command puts the starter landing up and takes it off, and l
   expect(landingCli("--site", site.slug, "--off", "--confirm")).toMatchObject({ status: 0, said: expect.stringContaining("landing is off now") });
   await expect.poll(off, { timeout: 75_000 }).toBe(302);
 });
+
+/** A visitor who chose light or dark in Learn: the server's pages open as they did. */
+async function chose(browser: Browser, theme: "light" | "dark") {
+  const context = await browser.newContext({ baseURL: test.info().project.use.baseURL!, colorScheme: theme === "light" ? "dark" : "light" });
+  await context.addInitScript((t) => localStorage.setItem("parikshaa.learn.theme", t), theme);
+  return context;
+}
+
+/** What moves on the home page: the plan lays itself out again, the theme turns and is kept, the dots stop when asked. */
+async function moves(browser: Browser, at: string): Promise<void> {
+  const context = await browser.newContext({ baseURL: test.info().project.use.baseURL! });
+  const page = await context.newPage();
+  await page.goto(at);
+  await expect(page.locator("#lastday")).toHaveText("Last day: day 16");
+  await page.getByRole("button", { name: "Exam week" }).click();
+  await expect(page.locator("#lastday")).toHaveText("Last day: day 20");
+  await expect(page.getByRole("button", { name: "Exam week" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "As planned" }).click();
+  await expect(page.locator("#lastday")).toHaveText("Last day: day 16");
+  await page.getByRole("button", { name: "Light or dark" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  const pause = page.getByRole("button", { name: "Pause the animation" });
+  await expect(pause.first()).toBeVisible();
+  await pause.first().click();
+  // One button for all of them.
+  await expect(pause).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Play the animation" }).first()).toBeVisible();
+  await page.getByRole("button", { name: "See it Accepted" }).click();
+  await expect(page.getByRole("button", { name: "See it Accepted" })).toHaveAttribute("aria-pressed", "true");
+  // The goal goes to the plan page as it was typed.
+  await page.getByRole("textbox", { name: "Your goal" }).fill("ICPC in 10 weeks & more");
+  await page.getByRole("button", { name: "Plan it" }).click();
+  await expect(page).toHaveURL(/\/plan\/ask/);
+  await context.close();
+}
 
 /** A font file of the packages here, as an address a page of ours may load it from. */
 const fontFile = (file: string) => readFileSync(createRequire(import.meta.url).resolve(file));
@@ -290,14 +331,14 @@ async function standIns(browser: Browser, at: string): Promise<void> {
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walk.nextNode()) {
       const { fontFamily, fontWeight } = getComputedStyle(walk.currentNode.parentElement!);
-      if (fontFamily.startsWith('"Plus Jakarta Sans"')) out[fontWeight] = `${out[fontWeight] ?? ""} ${walk.currentNode.textContent!.trim()}`;
+      if (fontFamily.startsWith('"Instrument Sans"')) out[Number(fontWeight) < 550 ? "400" : "700"] = `${out[Number(fontWeight) < 550 ? "400" : "700"] ?? ""} ${walk.currentNode.textContent!.trim()}`;
     }
     return out;
   });
   const bench = await context.newPage();
   // At 200 px: a machine that draws each letter on whole pixels rounds its width, at 20 px by enough to move the ratio two points.
   await bench.setContent(
-    `<style>@font-face{font-family:Ours;font-weight:200 800;src:${inPage("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2")}}
+    `<style>@font-face{font-family:Ours;font-weight:400 700;src:${inPage("@parikshaa/brand/fonts/instrument-sans-87-latin.woff2")}}
     @font-face{font-family:Phone;font-weight:400;src:${inPage(ROBOTO[400])}}@font-face{font-family:Phone;font-weight:700;src:${inPage(ROBOTO[700])}}
     @font-face{font-family:Desk;font-weight:400;src:local("Arial"),local("Liberation Sans")}@font-face{font-family:Desk;font-weight:700;src:local("Arial Bold"),local("Liberation Sans Bold")}span{font-size:200px;white-space:nowrap}</style>`,
   );
@@ -309,7 +350,8 @@ async function standIns(browser: Browser, at: string): Promise<void> {
           // Refused when the machine has none: then nothing was measured, and this says so.
           if ((await document.fonts.load(`${w} 200px ${family}`)).length === 0) throw new Error(`no ${family}`);
           const span = document.createElement("span");
-          Object.assign(span.style, { fontFamily: family, fontWeight: w });
+          // Ours at the weight the page has it (450 for words, 600 for names); the others at the nearest they come in.
+          Object.assign(span.style, { fontFamily: family, fontWeight: family === "Ours" ? (w === "400" ? "450" : "600") : w });
           span.textContent = text;
           document.body.append(span);
           out[family] = span.getBoundingClientRect().width;
@@ -329,20 +371,76 @@ async function standIns(browser: Browser, at: string): Promise<void> {
   await phone.route((url) => url.pathname === at, async (route) => {
     const answer = await route.fetch();
     const body = (await answer.text())
-      .replaceAll('"Jakarta near Arial",', "")
+      .replaceAll('"Instrument near Arial",', "")
+      .replaceAll('"Headline near Arial",', "")
       .replace(/local\("Roboto"\)[^;]*/, 'url("/site/-/fonts/stand-in-400.woff2")')
-      .replace(/local\("Roboto Bold"\)[^;]*/, 'url("/site/-/fonts/stand-in-700.woff2")');
+      .replace(/local\("Roboto Bold"\)[^;]*/g, 'url("/site/-/fonts/stand-in-700.woff2")');
     await route.fulfill({ response: answer, body });
   });
   await phone.goto(at);
-  const tall = (on: Page) => on.evaluate(() => ["header.top", "h1", ".hero .lead", ".hero .btns"].map((q) => [q, Math.round(document.querySelector(q)!.getBoundingClientRect().height)]));
+  const tall = (on: Page) => on.evaluate(() => ["header.top", "h1", ".lead1", ".hc"].map((q) => [q, Math.round(document.querySelector(q)!.getBoundingClientRect().height)]));
   for (const p of [page, phone]) await p.evaluate(() => document.fonts.ready.then(() => undefined));
-  expect(await phone.evaluate(() => [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replaceAll('"', "")))).toContain("Jakarta near Roboto");
+  expect(await phone.evaluate(() => [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replaceAll('"', "")))).toContain("Instrument near Roboto");
   for (const width of [360, 375, 384, 393, 412, 430, 768, 1280, 1440]) {
     for (const p of [page, phone]) await p.setViewportSize({ width, height: 900 });
     expect(await tall(phone), `${width}: with Roboto until ours is there`).toEqual(await tall(page));
   }
   await context.close();
+}
+
+/** The dry run, in a section the starter has off: staff's preview of the same page with it on, at the page's own address. */
+async function dryRun(browser: Browser, request: APIRequestContext, headers: Record<string, string>, at: string): Promise<void> {
+  const { draft } = (await (await request.get("/api/practice-admin/public/pages/landing", { headers })).json()) as { draft: { sections: { id: string; on: boolean }[] } };
+  const { html } = (await (await request.post("/api/practice-admin/public/preview", { headers, data: { kind: "landing", draft: { ...draft, sections: draft.sections.map((s) => (s.id === "features" ? { ...s, on: true } : s)) } } })).json()) as { html: string };
+  // What the program prints is not there before the line that prints it: the dry run held at two of its steps, then let go.
+  const run = await browser.newContext({ baseURL: test.info().project.use.baseURL! });
+  const held = await run.newPage();
+  await held.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync("*{animation-play-state:paused!important}");
+      document.adoptedStyleSheets = [sheet];
+    });
+  });
+  await held.route((url) => url.pathname === at, (route) => route.fulfill({ contentType: "text/html", body: html }));
+  await held.goto(at);
+  const hold = (ms: number) => held.evaluate((t) => document.getAnimations().forEach((a) => (a.currentTime = t)), ms);
+  for (const [ms, says] of [[500, "top starts at 42"], [3500, "top is now 48"]] as const) {
+    await hold(ms);
+    await expect(held.getByText(says, { exact: true })).toBeVisible();
+    await expect(held.locator(".scene .said")).toBeHidden();
+    await expect(held.getByText("Sample passed")).toBeHidden();
+  }
+  await held.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+  await expect(held.getByText("Prints 48", { exact: true })).toBeVisible();
+  await expect(held.locator(".scene .said")).toHaveText("48");
+  await expect(held.locator(".scene .said")).toBeVisible();
+  await run.close();
+  const still = await browser.newContext({ baseURL: test.info().project.use.baseURL!, reducedMotion: "reduce" });
+  const page = await still.newPage();
+  await page.route((url) => url.pathname === at, (route) => route.fulfill({ contentType: "text/html", body: html }));
+  await page.goto(at);
+  // With less motion asked for, the last step is there at once.
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await expect(page.getByText("Prints 48", { exact: true })).toBeVisible();
+  // Every row of cards is full at a desktop's width, and a whole card is its link.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const features = page.locator("#features");
+  const [list, rows] = await features.locator("ul").evaluate((ul) => {
+    const box = ul.getBoundingClientRect();
+    const right = new Map<number, number>();
+    for (const li of ul.children) {
+      const r = li.getBoundingClientRect();
+      right.set(Math.round(r.top), Math.max(right.get(Math.round(r.top)) ?? 0, r.right));
+    }
+    return [box.right, [...right.values()]] as const;
+  });
+  for (const right of rows) expect(Math.abs(right - list)).toBeLessThan(1.5);
+  const card = features.getByRole("listitem").last();
+  await card.getByRole("link").focus();
+  await card.click({ position: { x: 12, y: 12 }, trial: true });
+  expect(await card.evaluate((li) => document.elementFromPoint(li.getBoundingClientRect().left + 12, li.getBoundingClientRect().top + 12)?.closest("a")?.className)).toBe("all");
+  await still.close();
 }
 
 /** The starter landing page's finish: Learn's own fonts, nothing that moves when they are late, and room for wider ones. */
@@ -370,12 +468,9 @@ async function finish(browser: Browser, at: string): Promise<void> {
     });
     await page.goto(at);
     // Both files are here now, and too late for this view.
-    await expect.poll(() => page.evaluate(() => ["jakarta-sans.", "jetbrains-mono."].every((f) => performance.getEntriesByType("resource").some((r) => r.name.includes(f) && (r as PerformanceResourceTiming).responseEnd > 0)))).toBe(true);
+    await expect.poll(() => page.evaluate(() => ["instrument-sans.", "headline."].every((f) => performance.getEntriesByType("resource").some((r) => r.name.includes(f) && (r as PerformanceResourceTiming).responseEnd > 0)))).toBe(true);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    expect(await inJakarta(page), `${width}: the stand-in stays`).toBe(false);
-    // The dry run plays once and rests on its last step, with its result.
-    await expect(page.getByText("Sample passed")).toBeVisible();
-    await expect(page.getByText("Prints 48", { exact: true })).toBeVisible();
+    expect(await inInstrument(page), `${width}: the stand-in stays`).toBe(false);
     const seen = await page.evaluate(() => ({ ...(window as unknown as { shift: number; largest: number }), first: performance.getEntriesByName("first-contentful-paint")[0]!.startTime }));
     // Under a thousandth is the browser's rounding of glyph edges, not a move anyone sees.
     expect(seen.shift, `${width}: layout shift`).toBeLessThan(0.001);
@@ -387,29 +482,6 @@ async function finish(browser: Browser, at: string): Promise<void> {
   const second = await again.newPage();
   await visitAgain(second, at);
   await again.close();
-  // What the program prints is not there before the line that prints it: the dry run held at two of its steps, then let go.
-  const run = await browser.newContext({ baseURL });
-  const held = await run.newPage();
-  await held.addInitScript(() => {
-    document.addEventListener("DOMContentLoaded", () => {
-      const sheet = new CSSStyleSheet();
-      sheet.replaceSync("*{animation-play-state:paused!important}");
-      document.adoptedStyleSheets = [sheet];
-    });
-  });
-  await held.goto(at);
-  const hold = (ms: number) => held.evaluate((t) => document.getAnimations().forEach((a) => (a.currentTime = t)), ms);
-  for (const [ms, says] of [[500, "top starts at 42"], [3500, "top is now 48"]] as const) {
-    await hold(ms);
-    await expect(held.getByText(says, { exact: true })).toBeVisible();
-    await expect(held.locator(".scene .said")).toBeHidden();
-    await expect(held.getByText("Sample passed")).toBeHidden();
-  }
-  await held.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
-  await expect(held.getByText("Prints 48", { exact: true })).toBeVisible();
-  await expect(held.locator(".scene .said")).toHaveText("48");
-  await expect(held.locator(".scene .said")).toBeVisible();
-  await run.close();
   // No font of ours comes, and the machine's own is wide: nothing is cut off and nothing spills.
   const context = await browser.newContext({ baseURL, reducedMotion: "reduce" });
   const page = await context.newPage();
@@ -424,27 +496,6 @@ async function finish(browser: Browser, at: string): Promise<void> {
       }
     }
   }
-  await page.goto(at);
-  // With less motion asked for, the last step is there at once.
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-  await expect(page.getByText("Prints 48", { exact: true })).toBeVisible();
-  // Every row of cards is full at a desktop's width, and a whole card is its link.
-  await page.setViewportSize({ width: 1440, height: 900 });
-  const features = page.locator("#features");
-  const [list, rows] = await features.locator("ul").evaluate((ul) => {
-    const box = ul.getBoundingClientRect();
-    const right = new Map<number, number>();
-    for (const li of ul.children) {
-      const r = li.getBoundingClientRect();
-      right.set(Math.round(r.top), Math.max(right.get(Math.round(r.top)) ?? 0, r.right));
-    }
-    return [box.right, [...right.values()]] as const;
-  });
-  for (const right of rows) expect(Math.abs(right - list)).toBeLessThan(1.5);
-  const card = features.getByRole("listitem").last();
-  await card.getByRole("link").focus();
-  await card.click({ position: { x: 12, y: 12 }, trial: true });
-  expect(await card.evaluate((li) => document.elementFromPoint(li.getBoundingClientRect().left + 12, li.getBoundingClientRect().top + 12)?.closest("a")?.className)).toBe("all");
   await context.close();
 }
 

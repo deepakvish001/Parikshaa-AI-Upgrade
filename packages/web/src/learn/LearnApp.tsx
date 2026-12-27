@@ -10,7 +10,7 @@ import { Broken } from "../Broken.tsx";
 import { isPracticeContestPage } from "../practice/contest-path.ts";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
 import { DEFAULT_LEARN_CONFIG, LEARN_FEATURE_IDS, type LearnConfig, type LearnFeatureId } from "@parikshaa/core/browser";
-import { ForcedConfig, LearnDataProvider, learnKey, Loading, SignedOut, SoonTag, useLearnConfig, useLearnData, useMe, useReadingGate, useSettings, useSignInOptions } from "./data.tsx";
+import { ForcedConfig, LearnDataProvider, learnKey, Loading, safeNext, SignedOut, SoonTag, useLearnConfig, useLearnData, useMe, useReadingGate, useSettings, useSignInOptions } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { CodeXml, Search, Sparkles } from "./icons.tsx";
 import { Placeholder } from "./placeholder.tsx";
@@ -514,6 +514,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
               <Name />
             </ScreenLink>
             <span className="ln-grow" />
+            {route === "signin" || route === "signup" ? <OtherWay to={route === "signin" ? "signup" : "signin"} /> : null}
             <ThemeButton />
             <MoreMenu />
           </header>
@@ -721,6 +722,20 @@ function Crumbs({ screen, title }: { readonly screen: LearnScreen; readonly titl
         </li>
       </ol>
     </nav>
+  );
+}
+
+/** Beside signing in, the way to make an account, and the other way round; where the learner set out for goes with them. */
+function OtherWay({ to }: { readonly to: "signin" | "signup" }) {
+  const { t } = useLearn();
+  const next = safeNext(new URLSearchParams(window.location.search).get("next"));
+  return (
+    <p className="ln-bare-other">
+      <span>{t(to === "signup" ? T.newHere : T.haveOne)}</span>
+      <ScreenLink to={next === null ? to : `${to}?next=${encodeURIComponent(next)}`} className="ln-btn">
+        {t(to === "signup" ? T.makeOne : D.signIn)}
+      </ScreenLink>
+    </p>
   );
 }
 

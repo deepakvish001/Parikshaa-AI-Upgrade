@@ -453,6 +453,16 @@ export class LearnCatalog {
     };
   }
 
+  /** How many code problems each of a curriculum's stages has here, in order: the home page's steps. Empty while its track is not published. */
+  async stageCounts(site: PracticeSite, trackSlug: string): Promise<readonly { readonly id: string; readonly problems: number }[]> {
+    const stages = stagesOf(trackSlug);
+    const view = await this.#tracks(site, null, {})(trackSlug);
+    if (view === null) return [];
+    const problems = stages.map(() => 0);
+    for (const m of placeModules(view, stages, null, null, {})) if (m.stage !== null) problems[m.stage]! += m.items.filter(isCodeProblem).length;
+    return stages.map((s, i) => ({ id: s.id, problems: problems[i]! }));
+  }
+
   /** GET /practice/:site/catalog/sheets/:slug: sections (stages) of sub-sections (modules) of items, levels, next. */
   async sheet(site: PracticeSite, slug: string, learner: Learner | null, reading: Reading = {}): Promise<SheetView> {
     const tree = await this.#tree(site);

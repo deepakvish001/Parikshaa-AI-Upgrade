@@ -5,15 +5,31 @@ import { describe, expect, it } from "vitest";
 import { LEARN_SCREEN_IDS, unfilled, type PublicItem, type PublicPage, type PublicSection } from "@parikshaa/core";
 import { DEFAULT_PAGES } from "./learn-public-defaults.js";
 import { codeLines } from "./public-code.js";
-import { CODE_FONT, PUBLIC_FACES, publicFont, TEXT_FONT } from "./public-fonts.js";
+import { CODE_FONT, HEADLINE_FONT, PUBLIC_FACES, publicFont, TEXT_FONT } from "./public-fonts.js";
 import { blogHtml, hallHtml, landingHtml, legalHtml, missingHtml, postHtml, pricingHtml, PUBLIC_CSS, sitemapXml, widths, type LandingLive, type PublicFrame } from "./public-html.js";
+import { EMPTY_HOME, laidOut, MOVE_DAYS, MOVES, SHAPES, type HomeLive } from "./public-home.js";
 import { ICON_PATHS } from "./public-icons.js";
 import { SCENE_CODE, SCENE_CSS, SCENE_MARKS, sceneHtml, sceneSteps } from "./public-scene.js";
 
 /** The outside pages' HTML (public-html.ts): what is drawn only when it is real, what is escaped, and the brand's own colours. */
 
 const f: PublicFrame = { origin: "https://x.test", siteTitle: "A & B", slug: "demo", noindex: false, path: "/", home: "/", nav: [{ label: "Blog", href: "/blog" }], foot: [{ title: "Learn", links: [{ label: "Courses", href: "/practice/demo/courses" }] }, { title: "Practice", links: [] }], examHref: "/exam", opens: (to) => to !== "sheet" };
-const live: LandingLive = { sheets: [], learners: null, problemsSolved: null, stories: [], free: true, now: Date.parse("2026-12-20T06:00:00Z") };
+const live: LandingLive = { sheets: [], learners: null, problemsSolved: null, stories: [], free: true, now: Date.parse("2026-12-20T06:00:00Z"), home: EMPTY_HOME };
+const card1 = { title: "Learn <C++>", sub: "From a line.", href: "/practice/demo/course/learn-cpp", picture: "cpp", tone: "blue" as const, note: "460 problems" };
+/** Everything a site may have for the home page. */
+const full: HomeLive = {
+  numbers: [{ n: 6453, what: "problems, in learning order", tone: "blue" }],
+  plan: { title: "Interview 75", picture: "p75", total: 75, href: "/practice/demo/sheet/interview-75", rows: [{ title: "Pair <sum>", href: "/practice/demo/problems/pair", level: "easy" }] },
+  courses: [card1],
+  rounds: [{ name: "Acme & Co", href: "/practice/demo/interview/acme-co" }],
+  subjects: [{ ...card1, title: "DBMS", href: "/practice/demo/core-cs", picture: "dbms", note: "132 questions" }],
+  contest: { title: "Round 10", startsAt: "2026-12-27T10:00:00Z", endsAt: "2026-12-27T12:00:00Z", problems: 4, href: "/practice/demo/contests" },
+  stages: [{ title: "Getting started", problems: 40 }, { title: "Foundations 1", problems: 520 }],
+  stagesHref: "/practice/demo/roadmap",
+  sahayak: "soon",
+  now: Date.parse("2026-12-20T06:00:00Z"),
+};
+const HOME = ["numbers", "plan", "moves", "courses", "sahayak", "rounds", "subjects", "contest", "stages"];
 const item = (tag: string, title: string, more: Partial<PublicItem> = {}): PublicItem => ({ tag: { en: tag }, title: { en: title }, body: { en: "" }, to: "", code: "", free: "", plus: "", asked: "", ...more });
 /** What the landing page of another site might have: a table and questions under two groups, which the starter has not. */
 const compareItems = DEFAULT_PAGES.pricing.sections.find((s) => s.id === "compare")!.items;
@@ -23,7 +39,7 @@ const allOn = (patch: Partial<Record<string, Partial<PublicSection>>> = {}): Pub
 describe("the landing page", () => {
   it("leaves out a section with nothing real to show, even when it is on", () => {
     const html = landingHtml(f, allOn(), live);
-    for (const id of ["proof", "sheets", "companies", "stories", "note"]) expect(html, id).not.toContain(`<section id="${id}"`);
+    for (const id of ["proof", "sheets", "companies", "stories", "note", ...HOME.filter((id) => id !== "moves" && id !== "sahayak")]) expect(html, id).not.toContain(`<section id="${id}"`);
     // A button to a screen that is off is not drawn; the other stays.
     expect(html).not.toContain('href="/practice/demo/sheet"');
     expect(html).toContain('href="/practice/demo/courses"');
@@ -37,6 +53,7 @@ describe("the landing page", () => {
       learners: 125_000,
       problemsSolved: null,
       free: true,
+      home: EMPTY_HOME,
       stories: [{ name: "Asha", company: "Acme", role: "SDE", story: '"><img src=x>' }],
     });
     expect(html).toContain("<strong>1,25,000</strong>learners have joined");
@@ -51,63 +68,127 @@ describe("the landing page", () => {
   });
 });
 
+describe("the home page's own blocks", () => {
+  const drawn = (home: HomeLive, opens: PublicFrame["opens"] = () => true) => landingHtml({ ...f, opens }, DEFAULT_PAGES.landing, { ...live, home });
+  const between = (html: string, id: string) => html.slice(html.indexOf(`<section id="${id}"`)).split("</section>")[0]!;
+
+  it("draw what the site has, escaped, each a link to it", () => {
+    const html = drawn(full);
+    for (const id of HOME) expect(html, id).toContain(`<section id="${id}"`);
+    expect(between(html, "numbers")).toContain("<dd>6,453</dd>");
+    expect(between(html, "plan")).toContain('<a href="/practice/demo/problems/pair">Pair &lt;sum&gt;</a><span class="lv easy">Easy</span>');
+    expect(between(html, "courses")).toContain('<a class="all" href="/practice/demo/course/learn-cpp">Learn &lt;C++&gt;</a>');
+    expect(between(html, "rounds")).toContain("Acme &amp; Co");
+    expect(between(html, "rounds")).toContain("The names belong to them.");
+    expect(between(html, "stages").match(/<li /g)).toHaveLength(2);
+    // What is not open yet says so.
+    expect(between(html, "sahayak")).toContain("Coming soon");
+    expect(between(drawn({ ...full, sahayak: "on" }), "sahayak")).not.toContain("Coming soon");
+  });
+
+  it("go with their screens", () => {
+    for (const [screen, ids] of [["plan", ["plan", "moves"]], ["courses", ["courses"]], ["interview", ["rounds"]], ["contests", ["contest"]]] as const) {
+      const html = drawn(full, (to) => to.split("/")[0] !== screen);
+      for (const id of ids) expect(html, `${screen}: ${id}`).not.toContain(`<section id="${id}"`);
+    }
+    // Without My Prep the hero has its buttons in place of the form.
+    const none = between(drawn(full, (to) => !to.startsWith("plan")), "hero");
+    expect(none).not.toContain("<form");
+    expect(none).toContain(">Start learning</a>");
+  });
+
+  it("ask for a goal with a plain form that My Prep reads", () => {
+    const hero = between(drawn(full), "hero");
+    expect(hero).toContain('<form class="hq" action="/practice/demo/plan/ask">');
+    expect(hero).toContain('name="say" maxlength="300"');
+    expect(hero).toContain('href="/practice/demo/plan/ask?say=FAANG+interview+in+6+months"');
+  });
+
+  it("count down to a contest, and say when it runs", () => {
+    expect(between(drawn(full), "contest")).toContain("<b>07</b><span>days</span></div><div><b>04</b><span>hours</span>");
+    expect(between(drawn({ ...full, now: Date.parse("2026-12-27T11:00:00Z") }), "contest")).toContain("Running now. 4 problems, 2 hours.");
+  });
+
+  it("lay a plan out again as the script does: nothing on a free day, every task placed", () => {
+    const script = readFileSync(join(__dirname, "../../web/public/home.js"), "utf8");
+    // The same two rules, word for word.
+    expect(script).toContain('(move === "off" && day >= 3 && day <= 5) || (move === "exam" && day >= 7 && day <= 11)');
+    expect(script).toContain('(free(move, day) ? 0 : day % 7 > 4 ? (move === "more" ? 4 : 2) : 1)');
+    const last = Object.fromEntries(MOVES.map(([move]) => [move, laidOut(move).at(-1)![0]]));
+    expect(last).toEqual({ none: 15, off: 19, exam: 19, more: 12 });
+    expect(Math.max(...Object.values(last))).toBeLessThan(MOVE_DAYS);
+    expect(laidOut("off").filter(([day]) => day >= 3 && day <= 5)).toEqual([]);
+  });
+
+  it("name the shapes the dots take as the dots do", async () => {
+    const file = join(__dirname, "../../web/public/dots.js");
+    const { SHAPES: drawnShapes } = (await import(/* @vite-ignore */ file)) as { SHAPES: Record<string, readonly string[]> };
+    expect(Object.entries(drawnShapes).map(([id, words]) => [id, ...words])).toEqual(SHAPES.map(([id, name, line]) => [id, name, line]));
+  });
+});
+
 describe("the starter landing page", () => {
   const starter = DEFAULT_PAGES.landing;
   const drawn = (on: readonly string[], more: Partial<LandingLive> = {}) =>
-    landingHtml({ ...f, nav: [], foot: [], opens: (to) => !(LEARN_SCREEN_IDS as readonly string[]).includes(to) || on.includes(to) }, starter, { ...live, ...more });
-  const all = ["courses", "practice", "sheet", "roadmap", "revision", "contests", "plan"];
+    landingHtml({ ...f, nav: [], foot: [], opens: (to) => !(LEARN_SCREEN_IDS as readonly string[]).includes(to.split("/")[0]!) || on.includes(to.split("/")[0]!) }, starter, { ...live, home: full, ...more });
+  const all = ["courses", "practice", "roadmap", "contests", "plan", "interview"];
 
   it("can go out as it is, and speaks of Learn alone", () => {
     expect(unfilled(starter)).toEqual([]);
     const html = drawn(all);
-    // Not of what is shown later (owner, 24 Dec 2026), nor of anyone or anything we cannot show.
-    expect(html.replace(/<style>[\s\S]*?<\/style>/, "")).not.toMatch(/compan|pric|Plus\b|referr|invite|hall of fame|placement|callback|testimonial|founder|follower|₹|\bbest\b|#1/i);
-    for (const id of ["companies", "compare", "stories"]) expect(html).not.toContain(`<section id="${id}"`);
-    expect(html).toContain("Why we built this");
-    expect(html).toContain("<p>Team Parikshaa</p>");
+    // Nor of anyone or anything we cannot show.
+    expect(html.replace(/<style>[\s\S]*?<\/style>/, "")).not.toMatch(/₹|Plus\b|referr|invite|hall of fame|testimonial|founder|follower|#1/i);
+    for (const id of ["proof", "features", "demo", "sheets", "free", "companies", "compare", "stories", "note"]) expect(html).not.toContain(`<section id="${id}"`);
   });
 
   it("says nothing of a part of Learn that is off", () => {
-    const words: Readonly<Record<string, RegExp>> = { practice: /Practice with a judge/, sheet: /<a[^>]*>Sheets<|See the sheets/, roadmap: /Roadmap/, revision: /revision/i, contests: /contest/i, plan: /Planner/ };
+    const words: Readonly<Record<string, RegExp>> = { practice: /SQL for database problems/, roadmap: /See the roadmap/, contests: /Round 10/, plan: /Plan it|Make my plan/, interview: /company rounds real/ };
     const html = drawn(all);
     for (const [screen, said] of Object.entries(words)) {
       expect(html, screen).toMatch(said);
       expect(drawn(all.filter((s) => s !== screen)).replace(/<style>[\s\S]*?<\/style>/, ""), screen).not.toMatch(said);
     }
-    expect(drawn([])).not.toContain('<section id="features"');
   });
 
-  it("says Learn is free only while nothing is sold", () => {
-    expect(drawn(all)).toContain('<section id="free"');
-    expect(drawn(all, { free: false })).not.toMatch(/free now|costs nothing/i);
+  it("says Learn is free only while nothing is sold, where staff turn that section on", () => {
+    const page = allOn();
+    expect(landingHtml(f, page, live)).toContain('<section id="free"');
+    expect(landingHtml(f, page, { ...live, free: false })).not.toMatch(/free now|costs nothing/i);
   });
 });
 
-describe("the look, v6 (DESIGN-SYSTEM §0)", () => {
+describe("the look, v7 (DESIGN-SYSTEM §0)", () => {
   const art = join(__dirname, "../../web/public");
-  it("asks only for drawings the web app has, each with its size", async () => {
-    const html = landingHtml({ ...f, siteTitle: "Parikshaa" }, DEFAULT_PAGES.landing, live);
+  it("asks only for drawings the web app has, each with its size", () => {
+    const html = landingHtml({ ...f, siteTitle: "Parikshaa" }, DEFAULT_PAGES.landing, { ...live, home: full });
     const asked = new Set([...html.matchAll(/\/art\/[\w.-]+/g)].map((m) => m[0]));
-    expect([...asked].sort()).toEqual(["/art/icpc-1040.webp", "/art/icpc-620.webp", "/art/name-3d.webp"]);
+    expect([...asked].sort()).toEqual(["/art/cpp.webp", "/art/dbms.webp", "/art/icpc.webp", "/art/p75.webp", "/art/sahayak.webp"]);
     for (const file of asked) expect(readFileSync(join(art, file)).length, file).toBeLessThan(110_000);
     for (const [img] of html.matchAll(/<img [^>]*>/g)) expect(img).toMatch(/ width="\d+" height="\d+"/);
   });
 
-  it("puts the mark for the first letter of Parikshaa's own name, and beside any other site's", () => {
+  it("draws Parikshaa's own name, and the mark beside any other site's; the dots write the name on Parikshaa's alone", () => {
     const own = landingHtml({ ...f, siteTitle: "Parikshaa Learn" }, DEFAULT_PAGES.landing, live);
     expect(own).toContain('<span class="vh">Parikshaa</span><span>Learn</span></a>');
     expect(own).toContain('class="nm" aria-hidden="true"');
+    expect(own).toContain('data-dots="name"');
     const other = landingHtml(f, DEFAULT_PAGES.landing, live);
     expect(other).toContain("<span>A &amp; B</span></a>");
-    expect(other).not.toContain("name-3d");
-    expect(landingHtml({ ...f, siteTitle: "Parikshaabc" }, DEFAULT_PAGES.landing, live)).not.toContain("name-3d");
+    expect(other).not.toContain('data-dots="name"');
+    expect(landingHtml({ ...f, siteTitle: "Parikshaabc" }, DEFAULT_PAGES.landing, live)).not.toContain('data-dots="name"');
   });
 
-  it("gives each sentence of the closing line a line, and a few words the largest size", () => {
+  it("opens dark, as Learn does, and has the learner's own choice before anything is drawn", () => {
     const html = landingHtml(f, DEFAULT_PAGES.landing, live);
-    expect(html).toContain('<h2><span class="ln1">Hello, World.</span> <span class="ln1">Hello, MAANG.</span> <span class="ln1">Hello, World Finals.</span></h2>');
-    expect(html).toContain('<div class="say few"><h1>Get Accepted.</h1>');
-    expect(landingHtml(f, allOn({ hero: { title: { en: "Learn to code from zero, in C++ or Java" } } }), live)).toContain('<div class="say"><h1>');
+    expect(html).toContain('<html lang="en" data-theme="dark">');
+    expect(html.indexOf('<script src="/theme.js">')).toBeLessThan(html.indexOf("<style>"));
+    expect(html).toContain('<script type="module" src="/home.js"></script>');
+  });
+
+  it("gives each sentence of the closing line, at the foot, a line", () => {
+    const html = landingHtml(f, DEFAULT_PAGES.landing, live);
+    expect(html.split("<footer>")[1]).toContain('<h2 class="big"><span class="ln1">The offer.</span> <span class="ln1">The World Finals.</span> <span class="ln1">Go get both.</span></h2>');
+    expect(pricingHtml(f, DEFAULT_PAGES.pricing, [], "free")).not.toContain('class="big"');
   });
 });
 
@@ -147,11 +228,8 @@ describe("the dry run beside what Learn has", () => {
   });
 
   it("is not there while the courses are off", () => {
-    expect(landingHtml(f, DEFAULT_PAGES.landing, live)).toContain('class="scene"');
-    const off = landingHtml({ ...f, opens: (to) => to !== "courses" }, DEFAULT_PAGES.landing, live);
-    expect(off).not.toContain('class="scene"');
-    // The scene at the top is a drawing, not a claim: it stays.
-    expect(off).toContain('src="/art/icpc-1040.webp"');
+    expect(landingHtml(f, allOn(), live)).toContain('class="scene"');
+    expect(landingHtml({ ...f, opens: (to) => to !== "courses" }, allOn(), live)).not.toContain('class="scene"');
   });
 });
 
@@ -170,7 +248,7 @@ describe("the cards", () => {
   });
 
   it("have an icon and one link each, over the whole card", () => {
-    const html = landingHtml({ ...f, opens: () => true }, DEFAULT_PAGES.landing, live);
+    const html = landingHtml({ ...f, opens: () => true }, allOn(), live);
     const cards = html.split('<section id="features"')[1]!.split("</section>")[0]!.split("<li ").slice(1);
     expect(cards).toHaveLength(7);
     for (const card of cards) {
@@ -209,7 +287,7 @@ describe("the program beside its question", () => {
   });
 
   it("has its samples and what it printed; of staff's own program no input and no result is made up", () => {
-    const html = landingHtml(f, DEFAULT_PAGES.landing, live);
+    const html = landingHtml(f, allOn(), live);
     expect(html).toContain("<dd>3\n40 35 20</dd>");
     expect(html).toContain("<dd>95</dd>");
     expect(html).toContain("Output <b>95</b>");
@@ -226,7 +304,7 @@ describe("the typefaces", () => {
   it("are the files Learn is built with, in the same ranges, with something of the same size to stand in", () => {
     const learn = ["fonts.css", "learn-look.css"].map((name) => readFileSync(join(__dirname, "../../brand/src", name), "utf8")).join("");
     for (const face of PUBLIC_FACES) {
-      expect(learn).toContain(`url("${face.file}")`);
+      expect(learn).toContain(`url("${face.file.replace("@parikshaa/brand/", "../")}")`);
       expect(learn).toContain(`unicode-range: ${face.range};`);
     }
     const css = PUBLIC_CSS;
@@ -238,14 +316,14 @@ describe("the typefaces", () => {
     for (const [, file] of css.matchAll(/\/site\/-\/fonts\/([\w.-]+)/g)) expect(publicFont(file!)).not.toBeNull();
   });
 
-  it("are asked for early only where they are seen first: the words', on every page", () => {
+  it("are asked for early only where they are seen first: the words' on every page, the headline's on the landing page", () => {
     const early = (html: string) => [...html.matchAll(/<link rel="preload" href="([^"]*)" as="font" type="font\/woff2" crossorigin>/g)].map((m) => m[1]);
-    expect(early(landingHtml(f, DEFAULT_PAGES.landing, live))).toEqual([TEXT_FONT]);
+    expect(early(landingHtml(f, DEFAULT_PAGES.landing, live))).toEqual([TEXT_FONT, HEADLINE_FONT]);
     expect(early(pricingHtml(f, DEFAULT_PAGES.pricing, [], "free"))).toEqual([TEXT_FONT]);
   });
 
   it("leave the landing page under 200 KB as it is sent", () => {
-    const sent = gzipSync(landingHtml(f, DEFAULT_PAGES.landing, live)).length + [TEXT_FONT, CODE_FONT].reduce((sum, at) => sum + publicFont(at.split("/").at(-1)!)!.length, 0);
+    const sent = gzipSync(landingHtml(f, DEFAULT_PAGES.landing, { ...live, home: full })).length + [TEXT_FONT, HEADLINE_FONT, CODE_FONT].reduce((sum, at) => sum + publicFont(at.split("/").at(-1)!)!.length, 0);
     expect(sent).toBeLessThan(110_000);
   });
 });
@@ -270,7 +348,7 @@ describe("the first words", () => {
     const theirs = /learn with clarity|upgrade your plan|compare all plans|discover what more|personali[sz]ed plan|learning experience|video solutions|request a callback|i am confused|start for free|get plus|\d+ features|one-stop|sheets used by|best way to learn|what they actually ask|free to learn|plus to be ready|note before you begin|head over to|signed up|get rewarded|cash reward|your earnings|earning history|no earnings|affiliate|referral link|submit your achievement|goodies|featured blogs|latest blogs|see plans and pricing/i;
     const plans = [{ title: "Plus", days: 30, pricePaise: 49_900 }];
     const all = { ...f, opens: () => true };
-    const drawn = [landingHtml(all, DEFAULT_PAGES.landing, live), pricingHtml(all, DEFAULT_PAGES.pricing, plans, "plans"), pricingHtml(all, DEFAULT_PAGES.pricing, [], "free"), hallHtml(all, DEFAULT_PAGES["hall-of-fame"], [], null), blogHtml(all, DEFAULT_PAGES.blog, { posts: [], tags: [], q: "", tag: null, page: 1, pages: 1 }), JSON.stringify(DEFAULT_PAGES)];
+    const drawn = [landingHtml(all, DEFAULT_PAGES.landing, { ...live, home: full }), pricingHtml(all, DEFAULT_PAGES.pricing, plans, "plans"), pricingHtml(all, DEFAULT_PAGES.pricing, [], "free"), hallHtml(all, DEFAULT_PAGES["hall-of-fame"], [], null), blogHtml(all, DEFAULT_PAGES.blog, { posts: [], tags: [], q: "", tag: null, page: 1, pages: 1 }), JSON.stringify(DEFAULT_PAGES)];
     for (const words of drawn) expect(words.replace(/<style>[\s\S]*?<\/style>/, "")).not.toMatch(theirs);
   });
 });
@@ -314,7 +392,7 @@ describe("headings", () => {
     const text = (en: string) => ({ en });
     const card = { slug: "a", title: text("A"), summary: text("s"), tags: [], author: "T", minutes: 1, featured: false, publishedAt: "2026-12-01T00:00:00Z", updatedAt: "2026-12-01T00:00:00Z", views: null };
     const pages = {
-      landing: landingHtml(f, allOn({ companies: { items: [item("Acme", "Two sum")] } }), { ...live, stories, sheets: [{ title: "S", subtitle: "", href: "/x", group: "a" }] }),
+      landing: landingHtml(f, allOn({ companies: { items: [item("Acme", "Two sum")] } }), { ...live, home: full, stories, sheets: [{ title: "S", subtitle: "", href: "/x", group: "a" }] }),
       pricing: pricingHtml(f, DEFAULT_PAGES.pricing, [{ title: "Plus", days: 30, pricePaise: 49_900 }], "plans"),
       hall: hallHtml(f, DEFAULT_PAGES["hall-of-fame"], stories, null),
       post: postHtml(f, { card, body: text("## One\n\nx\n\n### Two"), seo: { title: text(""), description: text("") }, next: [], blogPath: "/blog" }),
@@ -378,7 +456,7 @@ describe("the other pages", () => {
     const page: PublicPage = { ...DEFAULT_PAGES.landing, sections: [{ ...DEFAULT_PAGES.landing.sections[0]!, title: both("Learn it", "Seekho"), body: both("Words", "Baatein") }] };
     const card = { slug: "a", title: both("A", "Ek"), summary: both("s", "saar"), tags: ["x"], author: "T", minutes: 1, featured: false, publishedAt: "2026-12-01T00:00:00Z", updatedAt: "2026-12-01T00:00:00Z", views: null };
     for (const html of [landingHtml(f, page, live), postHtml(f, { card, body: both("Body", "Dono"), seo: { title: both("", "Khoj"), description: both("", "") }, next: [card], blogPath: "/blog" })]) {
-      expect(html).toContain('<html lang="en">');
+      expect(html).toContain('<html lang="en" ');
       expect(html).not.toMatch(/hreflang|lang=hg|hi-Latn|Hinglish|Seekho|Baatein|Ek<|saar|Dono|Khoj/);
     }
   });

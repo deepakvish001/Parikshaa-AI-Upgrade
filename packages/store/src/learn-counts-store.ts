@@ -44,6 +44,18 @@ export class LearnCountsStore {
     return rows[0]!;
   }
 
+  /** Published quiz questions by section: how many carry each of `tags` (`aptitude-quant`, `cs-dbms`); one with none is left out. */
+  async quizCounts(orgId: OrgId, tags: readonly string[]): Promise<ReadonlyMap<string, number>> {
+    const rows = await learnScoped(this.#sql, { orgId, actor: "staff" }, (tx) =>
+      tx.query<{ tag: string; n: number }>(
+        `SELECT t.tag, count(*)::int AS n FROM practice_problems p CROSS JOIN LATERAL unnest(p.tags) AS t(tag)
+          WHERE p.org_id = $1 AND p.published AND p.question_kind <> 'code' AND t.tag = ANY($2::text[]) GROUP BY t.tag`,
+        [orgId, tags],
+      ),
+    );
+    return new Map(rows.map((r) => [r.tag, r.n]));
+  }
+
   // ---- TP1 L5a ----
   /**
    * Every tag of a published problem, as a slug (lower case, words joined by "-", the way `patternsOfTags` reads
