@@ -728,7 +728,7 @@ function Questions() {
         <div className="lp-paper">
           <h2 className="lp-paper-title" id={`${qid}-side`}>
             <span className="ln-tone">
-              <img src={art("prompt")} alt="" width="48" height="48" />
+              <img src={art("logo")} alt="" width="48" height="48" />
             </span>
             {name === "" ? t(P.mine) : fill(t(P.planFor), { name })}
           </h2>

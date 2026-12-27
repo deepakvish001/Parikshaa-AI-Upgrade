@@ -296,7 +296,7 @@ function Overview() {
     <>
       <Card title={W.plan}>
         <div className="ls-pic">
-          <img src={art("prompt")} alt="" width="112" height="112" />
+          <img src={art("logo")} alt="" width="112" height="112" />
           <div className="ln-grow">
             <p className="le-name">
               {plan} <span className="le-tag le-tag-ok">{W.active}</span>
