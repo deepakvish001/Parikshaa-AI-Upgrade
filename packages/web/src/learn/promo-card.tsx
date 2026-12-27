@@ -1,6 +1,7 @@
 import { useId } from "react";
 import type { LearnConfig, PromoCount, PromoSetting } from "@parikshaa/core/browser";
 import type { PublicCounts } from "../practice/client.ts";
+import { Box } from "./box.tsx";
 import { ScreenLink } from "./context.tsx";
 import { addressOn, screenOn } from "./dash.ts";
 import { useCounts } from "./data.tsx";
@@ -62,11 +63,8 @@ function Promo({ promo, count }: { readonly promo: PromoSetting; readonly count:
   const to = promo.cta?.to ?? promo.screen;
   const label = promo.cta?.label ?? DB.promoOpen;
   return (
-    <section className="ln-card ln-card-pad ld-promo" aria-labelledby={`${id}-h`}>
-      <h2 className="ln-h3" id={`${id}-h`}>
-        {promo.title}
-      </h2>
-      {promo.body === "" ? null : <p className="ln-faint">{promo.body}</p>}
+    <Box id={`${id}-h`} title={promo.title} className="ld-promo">
+      {promo.body === "" ? null : <p className="td-quiet">{promo.body}</p>}
       {count === null ? null : <p className="ld-promo-count">{count}</p>}
       <div>
         <ScreenLink to={to} className="ln-btn ln-btn-sm" label={`${label}: ${promo.title}`}>
@@ -74,6 +72,6 @@ function Promo({ promo, count }: { readonly promo: PromoSetting; readonly count:
           <ArrowRight aria-hidden="true" />
         </ScreenLink>
       </div>
-    </section>
+    </Box>
   );
 }

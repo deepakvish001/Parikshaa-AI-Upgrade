@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { Empty } from "@parikshaa/brand/kit";
 import type { PotdDay, PotdView } from "../practice/client.ts";
+import { Box } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, useHome, useLearnData, useOnline, usePotd, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Flame, Snowflake } from "./icons.tsx";
@@ -105,7 +106,7 @@ const KIND_WORD: Record<DayKind, Tri> = { ok: PD.dOk, late: PD.dLate, miss: PD.d
 function Frame({ children }: { readonly children: ReactNode }) {
   const { t } = useLearn();
   return (
-    <div className="pk-page-body">
+    <div className="vk-stack lpd-page">
       <PageHead title={t(screenById("potd")!.title)} sub={t(PD.sub)} tone="red" />
       {children}
     </div>
@@ -152,8 +153,8 @@ function PotdPage({ view, month, setMonth, loading }: { readonly view: PotdView;
   return (
     <Frame>
       {online ? null : <Offline />}
-      <div className="pk-two">
-        <div>
+      <div className="vk-two">
+        <div className="vk-stack">
           {view.today === null ? (
             <Empty
               title={t(PD.noneToday)}
@@ -170,7 +171,7 @@ function PotdPage({ view, month, setMonth, loading }: { readonly view: PotdView;
           )}
           {earlier.length === 0 ? null : <Earlier days={earlier} title={current ? t(PD.earlier) : fill(t(PD.inMonth), { month: said(`${month}-01`, { month: "long" }) })} />}
         </div>
-        <div className="pk-rail">
+        <div className="vk-stack">
           <Month view={view} month={month} setMonth={setMonth} loading={loading} last={month >= thisMonth} />
           <Streak view={view} />
         </div>
@@ -185,7 +186,7 @@ function Today({ today }: { readonly today: PotdDay }) {
   const { levelNames } = useShownConfig();
   const id = useId();
   return (
-    <section className="lpd-leaf ln-tone ln-t-red" aria-labelledby={id}>
+    <section className="vk-tint lpd-leaf ln-tone ln-t-red" aria-labelledby={id}>
       <p className="lpd-date">
         <span className="ln-sr">{said(today.day, { weekday: "long", day: "numeric", month: "long" })}</span>
         <span className="lpd-date-m" aria-hidden="true">
@@ -220,11 +221,8 @@ function Earlier({ days, title }: { readonly days: readonly PotdDay[]; readonly 
   const { levelNames } = useShownConfig();
   const id = useId();
   return (
-    <section className="lpd-earlier" aria-labelledby={id}>
-      <h2 className="pk-h" id={id}>
-        {title}
-      </h2>
-      <div className="pk-rows-box">
+    <Box id={id} title={title} flush>
+      <div className="lpd-rows">
         <table className="pk-rows" aria-labelledby={id}>
           <thead>
             <tr>
@@ -261,7 +259,7 @@ function Earlier({ days, title }: { readonly days: readonly PotdDay[]; readonly 
           </tbody>
         </table>
       </div>
-    </section>
+    </Box>
   );
 }
 
@@ -271,71 +269,75 @@ function Month({ view, month, setMonth, loading, last }: { readonly view: PotdVi
   const byDay = new Map(view.calendar.map((d) => [d.day, d]));
   const off = new Set(view.daysOff);
   return (
-    <section className="pk-box lpd-cal" aria-labelledby={id} aria-busy={loading}>
-      <div className="lpd-cal-h">
-        <h2 id={id}>{said(`${month}-01`, { month: "long", year: "numeric" })}</h2>
+    <section className="vk-box" aria-labelledby={id} aria-busy={loading}>
+      <header className="vk-bh lpd-cal-h">
+        <h2 className="ln-grow" id={id}>
+          {said(`${month}-01`, { month: "long", year: "numeric" })}
+        </h2>
         <button type="button" className="ln-icon-btn ln-sm" aria-label={t(PD.prevMonth)} title={t(PD.prevMonth)} onClick={() => setMonth(shiftMonth(month, -1))}>
           <ChevronLeft aria-hidden="true" />
         </button>
         <button type="button" className="ln-icon-btn ln-sm" aria-label={t(PD.nextMonth)} title={t(PD.nextMonth)} disabled={last} onClick={() => setMonth(shiftMonth(month, 1))}>
           <ChevronRight aria-hidden="true" />
         </button>
-      </div>
-      <table className="lpd-grid" aria-labelledby={id}>
-        <thead>
-          <tr>
-            {WEEK.map((d) => (
-              <th key={d} scope="col">
-                <span aria-hidden="true">{d[0]}</span>
-                <span className="ln-sr">{d}</span>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {monthGrid(month).map((week, w) => (
-            <tr key={w}>
-              {week.map((day, i) => {
-                if (day === null) return <td key={`e${i}`} />;
-                const potd = byDay.get(day);
-                const kind = dayKind(day, view.date, potd, off);
-                const today = day === view.date;
-                const inner = (
-                  <>
-                    <span>{Number(day.slice(8))}</span>
-                    {kind === "off" ? <Snowflake aria-hidden="true" /> : null}
-                    <span className="ln-sr">
-                      {potd === undefined ? "" : `${potd.title}, `}
-                      {t(KIND_WORD[kind])}
-                    </span>
-                  </>
-                );
-                return (
-                  <td key={day} className={`lpd-d lpd-${kind}${today ? " lpd-now" : ""}`} aria-current={today ? "date" : undefined}>
-                    {potd === undefined ? (
-                      <span className="lpd-cell">{inner}</span>
-                    ) : (
-                      <ScreenLink to={problemPath(potd.slug)} className="lpd-cell" title={potd.title}>
-                        {inner}
-                      </ScreenLink>
-                    )}
-                  </td>
-                );
-              })}
+      </header>
+      <div className="vk-bb">
+        <table className="lpd-grid" aria-labelledby={id}>
+          <thead>
+            <tr>
+              {WEEK.map((d) => (
+                <th key={d} scope="col">
+                  <span aria-hidden="true">{d[0]}</span>
+                  <span className="ln-sr">{d}</span>
+                </th>
+              ))}
             </tr>
+          </thead>
+          <tbody>
+            {monthGrid(month).map((week, w) => (
+              <tr key={w}>
+                {week.map((day, i) => {
+                  if (day === null) return <td key={`e${i}`} />;
+                  const potd = byDay.get(day);
+                  const kind = dayKind(day, view.date, potd, off);
+                  const today = day === view.date;
+                  const inner = (
+                    <>
+                      <span>{Number(day.slice(8))}</span>
+                      {kind === "off" ? <Snowflake aria-hidden="true" /> : null}
+                      <span className="ln-sr">
+                        {potd === undefined ? "" : `${potd.title}, `}
+                        {t(KIND_WORD[kind])}
+                      </span>
+                    </>
+                  );
+                  return (
+                    <td key={day} className={`lpd-d lpd-${kind}${today ? " lpd-now" : ""}`} aria-current={today ? "date" : undefined}>
+                      {potd === undefined ? (
+                        <span className="lpd-cell">{inner}</span>
+                      ) : (
+                        <ScreenLink to={problemPath(potd.slug)} className="lpd-cell" title={potd.title}>
+                          {inner}
+                        </ScreenLink>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <ul className="lpd-legend" aria-label={t(PD.legend)}>
+          {(["ok", "late", "miss", "off"] as const).map((k) => (
+            <li key={k} className={`lpd-${k}`}>
+              <i className="lpd-cell" aria-hidden="true">
+                {k === "off" ? <Snowflake aria-hidden="true" /> : null}
+              </i>
+              {t(KIND_WORD[k])}
+            </li>
           ))}
-        </tbody>
-      </table>
-      <ul className="lpd-legend" aria-label={t(PD.legend)}>
-        {(["ok", "late", "miss", "off"] as const).map((k) => (
-          <li key={k} className={`lpd-${k}`}>
-            <i className="lpd-cell" aria-hidden="true">
-              {k === "off" ? <Snowflake aria-hidden="true" /> : null}
-            </i>
-            {t(KIND_WORD[k])}
-          </li>
-        ))}
-      </ul>
+        </ul>
+      </div>
     </section>
   );
 }
@@ -350,11 +352,10 @@ function Streak({ view }: { readonly view: PotdView }) {
   const onDay = view.calendar.filter((d) => d.solvedThatDay).length;
   const days = (n: number) => (n === 1 ? t(PD.oneDay) : fill(t(PD.days), { n }));
   return (
-    <section className="pk-box" aria-labelledby={id}>
-      <h2 id={id}>{t(PD.mine)}</h2>
+    <Box id={id} title={t(PD.mine)}>
       {h === undefined || !signedIn ? (
         <>
-          <p>{t(PD.signedOut)}</p>
+          <p className="lpd-quiet">{t(PD.signedOut)}</p>
           <ScreenLink to="signin?next=potd" className="ln-btn ln-btn-pri">
             {t(PD.signIn)}
           </ScreenLink>
@@ -382,6 +383,6 @@ function Streak({ view }: { readonly view: PotdView }) {
           </div>
         </dl>
       )}
-    </section>
+    </Box>
   );
 }

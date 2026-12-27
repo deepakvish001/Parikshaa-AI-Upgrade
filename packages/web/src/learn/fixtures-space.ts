@@ -102,6 +102,7 @@ export const SPACE_PROFILE: MyProfile = {
   today: "2026-10-27",
   sections: ["consistency", "badges", "projects", "progress", "topics", "skills", "work", "education", "coding", "social", "other"],
   body: { headline: "Third year, CSE", about: "", cover: "leaf", skills: ["C++"], projects: [], work: [{ place: "Acme", role: "Intern", from: "2026-05", to: null, what: "" }], education: [], coding: [{ label: "Judge", url: "https://judge.example.com/aarav" }], social: [], other: [], keptBack: [] },
+  years: [2026, 2025],
   days: [day("2026-10-25", { problems: 2 }), day("2026-10-26", { problems: 1, contests: 1 }), day("2026-10-27", { lessons: 1 }), day("2026-02-03", { problems: 1 })],
   totals: { contributions: 6, activeDays: 4, bestRun: 14, currentRun: 12, contests: 1 },
   levels: { easy: { solved: 3, of: 40 }, medium: { solved: 1, of: 60 }, hard: { solved: 0, of: 20 } },
@@ -124,6 +125,10 @@ export const SPACE_ROUTES: Readonly<Record<string, Handler>> = {
   "PUT /practice/demo/space/experiences/draft": () => ({ body: { updatedAt: "2026-10-27T10:00:00Z" } }),
   "GET /practice/demo/space/posts": () => ({ body: SPACE_POSTS }),
   "GET /practice/demo/space/profile": () => ({ body: SPACE_PROFILE }),
+  "GET /practice/demo/space/profile/activity": (url) => {
+    const year = Number(url.searchParams.get("year"));
+    return { body: { year, days: year === 2025 ? [day("2025-03-01", { problems: 4 }), day("2025-03-02", { lessons: 1 })] : SPACE_PROFILE.days } };
+  },
 };
 /** The lists' own page: its tests add these, since without them the older page shows (LearnLists.tsx says when). */
 export const SPACE_LIST_ROUTES: Readonly<Record<string, Handler>> = {

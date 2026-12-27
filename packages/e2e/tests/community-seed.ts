@@ -50,7 +50,7 @@ export async function seed(request: APIRequestContext, more: { readonly screens?
   const lesson = (await ok(request.post("/api/practice-admin/lessons", { headers, data: { title: "Reading input", body: "A program reads its input line by line.", estMinutes: 5, published: true } })))["slug"] as string;
   const config = {
     ...DEFAULT_LEARN_CONFIG,
-    screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (s.id === "achievements" || more.screens?.includes(s.id) === true ? { ...s, state: "on" } : s)),
+    screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (["achievements", "leaderboard"].includes(s.id) || more.screens?.includes(s.id) === true ? { ...s, state: "on" } : s)),
     features: { ...DEFAULT_LEARN_CONFIG.features, leaderboard: true, discussion: true, ...more.features },
   };
   await ok(request.put("/api/practice-admin/learn-config", { headers, data: { config, version: 0 } }));

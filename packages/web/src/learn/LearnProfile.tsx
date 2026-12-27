@@ -1,30 +1,33 @@
 import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { CalendarDays, Flame, Lock, Medal, Trophy, Users } from "lucide-react";
 import { lazy } from "../lazy-chunk.ts";
-import { BadgeMark } from "@parikshaa/brand/engage";
-import { Donut } from "@parikshaa/brand/kit";
 import type { ProfileBody, ProfileLink, ProfileSectionId } from "@parikshaa/core/browser";
+import { useContestRating } from "./api-contests.ts";
+import { useRatingBoard } from "./api-social.ts";
 import { useMyProfile, useOpenProfile, type MyProfile, type ProfileBadge, type ProfileView } from "./api-space.ts";
+import { BadgeHex } from "./badge-hex.tsx";
+import { Bar, Box, toneClass, toneFor } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Offline, SignedOut, useLearnData, useOnline, useSettings } from "./data.tsx";
-import { ArrowRight, Bookmark, BookOpen, BriefcaseBusiness, CodeXml, Lock, Target, Users, type LearnIcon } from "./icons.tsx";
+import { Offline, SignedOut, useLearnData, useOnline, useProgress, useSettings } from "./data.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
-import { art, PageHead } from "./page-head.tsx";
-import { Heat } from "./profile-heat.tsx";
+import { Face, RatingLine, SolvedLately, SolvedRing } from "./own-parts.tsx";
+import { PageHead } from "./page-head.tsx";
+import { Year } from "./profile-heat.tsx";
 import { screenOn } from "./screen-on.ts";
-import type { Tone } from "./screens.ts";
-import { count, initials, LinkMark, monthOf, Nothing, Pen, pending, PlusMark } from "./space-parts.tsx";
+import { count, LinkMark, monthOf, Nothing, Pen, pending, PlusMark } from "./space-parts.tsx";
 
 import "@parikshaa/brand/engage.css";
+import "./learn-badges.css";
 import "./learn-profile.css";
 
 const Editor = lazy(() => import("./profile-edit.tsx").then((m) => ({ default: m.ProfileEditor })));
 
 /**
- * The learner's profile (lane D; TUF-PARITY-PLAN §2 items 74 to 77): a cover, who they are, a year of activity with its
- * contests, badges, projects, work and studies, and beside them what they solved by level and topic, skills and
- * links. Their own shows it all, with a way to fill each part; `profile/<username>` is another learner's, only while the
- * site lets profiles open and its owner opened it, and holds only what they show. Numbers are the site's own; what
- * the learner wrote about themselves is marked as theirs.
+ * The learner's profile (lane D; TUF-PARITY-PLAN §2 items 74 to 77), as the approved mock's (docs/learn/mock-v7, pages.js
+ * `Profile`): who they are, what they solved and their badges at the left; a year of days, topics, projects, work and
+ * studies beside it. Their own shows it all, with a way to fill each part; `profile/<username>` is another learner's,
+ * only while the site lets profiles open and its owner opened it, and holds only what they show. Numbers are the site's
+ * own; what the learner wrote about themselves is marked as theirs.
  */
 export function Profile({ sub }: LanePageProps) {
   return sub === null ? <Mine /> : <Theirs key={sub} username={sub.split("/")[0]!} />;
@@ -37,8 +40,8 @@ function Mine() {
   const query = useMyProfile();
   if (!signedIn) {
     return (
-      <div className="ln-stack lds-page lpr-page">
-        <PageHead title="Profile" sub="What you did here, and what you want to say about yourself." tone="violet" />
+      <div className="vk-stack lpr-page">
+        <PageHead title="Profile" sub="What you did here, and what you want to say about yourself." />
         <SignedOut title="Sign in to see your profile" />
       </div>
     );
@@ -52,44 +55,45 @@ function Own({ p }: { readonly p: MyProfile }) {
   const { href } = useLearn();
   const [editing, setEditing] = useState<Editing | null>(null);
   const { open } = p;
+  const address = `profile/${open.username ?? ""}`;
   return (
-    <div className="ln-stack lds-page lpr-page">
+    <div className="vk-stack lpr-page">
       {online ? null : <Offline />}
       {open.closedByStaff === null ? null : <p className="lds-note">Our team closed your profile to others: {open.closedByStaff}</p>}
       {open.under18 ? <p className="lds-note">You told a contest that you are under 18, so your profile stays private.</p> : null}
-      <Card
+      <Whole
         p={p}
-        handle={open.on ? open.username : null}
-        facts={open.on ? [count(open.views, "view", "views")] : ["Only you can see this page"]}
-        actions={
+        username={open.on ? open.username : null}
+        edit={online ? setEditing : null}
+        own
+        card={
           <>
-            <button type="button" className="ln-btn" aria-haspopup="dialog" disabled={!online} onClick={() => setEditing("about")}>
-              <Pen aria-hidden="true" />
-              Edit profile
-            </button>
-            {(open.allowed && !open.under18) || open.on ? (
-              <button type="button" className="ln-btn ln-btn-pri" aria-haspopup="dialog" disabled={!online} onClick={() => setEditing("open")}>
-                <LinkMark aria-hidden="true" />
-                {open.on ? "Sharing" : "Share"}
+            <p className="lpr-quiet lpr-seen">
+              {open.on ? <Users aria-hidden="true" /> : <Lock aria-hidden="true" />}
+              <span>
+                {open.on ? (
+                  <>
+                    Anyone with its address can open your profile: <ScreenLink to={address}>{`${window.location.host}${href(address)}`}</ScreenLink>. {count(open.views, "view", "views")} so far.
+                  </>
+                ) : (
+                  "Only you can see this page"
+                )}
+              </span>
+            </p>
+            <div className="lpr-acts">
+              <button type="button" className="ln-btn" aria-haspopup="dialog" disabled={!online} onClick={() => setEditing("about")}>
+                Edit
               </button>
-            ) : null}
+              {(open.allowed && !open.under18) || open.on ? (
+                <button type="button" className="ln-btn" aria-haspopup="dialog" disabled={!online} onClick={() => setEditing("open")}>
+                  <LinkMark aria-hidden="true" />
+                  {open.on ? "Sharing" : "Share"}
+                </button>
+              ) : null}
+            </div>
           </>
         }
       />
-      {open.on || p.intro !== "" ? (
-        <div className="lds-note">
-          <p>
-            {open.on ? (
-              <>
-                Anyone with its address can open your profile: <ScreenLink to={`profile/${open.username ?? ""}`}>{`${window.location.origin}${href(`profile/${open.username ?? ""}`)}`}</ScreenLink>
-              </>
-            ) : (
-              p.intro
-            )}
-          </p>
-        </div>
-      ) : null}
-      <Sections p={p} edit={online ? setEditing : null} />
       {editing === null ? null : (
         <Suspense fallback={null}>
           <Editor key={editing} what={editing} p={p} onClose={() => setEditing(null)} />
@@ -121,76 +125,133 @@ function Theirs({ username }: { readonly username: string }) {
   });
   if (wait !== null || query.data === undefined) return wait;
   return (
-    <div className="ln-stack lds-page lpr-page">
+    <div className="vk-stack lpr-page">
       {online ? null : <Offline />}
-      <Card p={query.data} handle={query.data.username} facts={[]} />
-      <Sections p={query.data} edit={null} />
+      <Whole p={query.data} username={query.data.username} edit={null} />
     </div>
   );
 }
 
-function Card({ p, handle, facts, actions }: { readonly p: ProfileView; readonly handle: string | null; readonly facts: readonly string[]; readonly actions?: ReactNode }) {
+/** One edits by naming a part; null on another learner's page, and offline. */
+type Edit = ((what: Editing) => void) | null;
+const LEFT: readonly ProfileSectionId[] = ["skills", "coding", "social", "other"];
+const MAIN: readonly ProfileSectionId[] = ["projects", "work", "education"];
+
+/**
+ * The page: at its left who they are, what they solved by level, their badges, skills and links; beside it the year, the
+ * rating and the topics, what they solved lately and the work and studies they wrote. The rating and what was solved last
+ * are the learner's own to see: nobody was asked to show those to others.
+ */
+function Whole({ p, username, edit, own = false, card }: { readonly p: ProfileView; readonly username: string | null; readonly edit: Edit; readonly own?: boolean; readonly card?: ReactNode }) {
+  const settings = useSettings();
+  const shows = (id: ProfileSectionId) => p.sections.includes(id);
+  const written = p.sections.filter(isWritten);
+  const empty = written.filter((id) => p.body[id].length === 0);
+  const rated = own && settings.features.contestRating;
+  const topics = shows("topics") && p.topics.length > 0;
+  const draw = (id: ProfileSectionId) => (shows(id) && isWritten(id) && p.body[id].length > 0 ? <Section key={id} id={id} p={p} edit={edit} /> : null);
   return (
-    <section className="ln-card lpr-card" aria-label={p.name}>
-      <div className={`lds-cover lds-cover-${p.body.cover}`} aria-hidden="true">
-        <img src={art("scene-desk")} alt="" width="520" height="347" />
+    <div className="lpr-two">
+      <div className="vk-stack">
+        <Card p={p} username={username} own={own}>
+          {card}
+        </Card>
+        {shows("progress") && p.levels !== null ? (
+          <Box id="lds-progress" title="Solved">
+            <SolvedRing levels={p.levels} names={settings.levelNames} />
+          </Box>
+        ) : null}
+        {shows("badges") && (p.badges.length > 0 || own) ? <Badges badges={p.badges} own={own} /> : null}
+        {LEFT.map(draw)}
       </div>
-      <div className="lds-who">
-        <span className="lds-face" aria-hidden="true">
-          {initials(p.name)}
-        </span>
-        <div className="lds-who-text">
-          <h1 className="ln-page-h1">{p.name}</h1>
-          {p.body.headline === "" ? null : <p>{p.body.headline}</p>}
-          <ul className="lpr-facts">
-            {facts.map((fact) => (
-              <li key={fact}>
-                {handle === null ? <Lock aria-hidden="true" /> : <Users aria-hidden="true" />}
-                {fact}
-              </li>
-            ))}
-            {handle === null ? null : <li>@{handle}</li>}
-            <li className="ln-dated">Here since {monthOf(p.joinedAt.slice(0, 7))}</li>
-          </ul>
-        </div>
-        {actions === undefined ? null : <div className="lds-acts">{actions}</div>}
+      <div className="vk-stack">
+        {shows("consistency") ? <Year days={p.days} today={p.today} years={p.years ?? []} username={own ? null : username} /> : null}
+        {rated || topics ? (
+          <div className={rated && topics ? "lpr-half" : undefined}>
+            {rated ? <Rating /> : null}
+            {topics ? <Topics p={p} /> : null}
+          </div>
+        ) : null}
+        {own ? <Lately /> : null}
+        {MAIN.map(draw)}
+        {empty.length === 0 || edit === null ? null : <FillIn empty={empty} of={written.length} edit={edit} />}
       </div>
-      {p.body.about === "" ? null : <p className="lpr-about">{p.body.about}</p>}
+    </div>
+  );
+}
+
+function Card({ p, username, own, children }: { readonly p: ProfileView; readonly username: string | null; readonly own: boolean; readonly children?: ReactNode }) {
+  return (
+    <section className="vk-box vk-bb lpr-card" aria-label={p.name}>
+      <Face name={p.name} size="lg" me />
+      <div>
+        <h1>{p.name}</h1>
+        {username === null ? null : <p className="lpr-quiet">@{username}</p>}
+      </div>
+      {p.body.headline === "" ? null : <p>{p.body.headline}</p>}
+      {p.body.about === "" ? null : <p>{p.body.about}</p>}
+      <ul className="lpr-facts">
+        <li>
+          <CalendarDays aria-hidden="true" />
+          <span className="ln-dated">Joined {monthOf(p.joinedAt.slice(0, 7))}</span>
+        </li>
+        {own ? <Place /> : null}
+        {p.totals === null ? null : (
+          <li>
+            <Flame aria-hidden="true" />
+            {p.totals.currentRun} day streak, longest {p.totals.bestRun}
+          </li>
+        )}
+        {p.totals === null || p.totals.contests === 0 ? null : (
+          <li>
+            <Trophy aria-hidden="true" />
+            {count(p.totals.contests, "contest", "contests")} in the last year
+          </li>
+        )}
+      </ul>
+      {children}
     </section>
   );
 }
 
-/** Four numbers of the site's own; one whose part is kept back is not there. */
-function Four({ p }: { readonly p: ProfileView }) {
-  const { totals, levels } = p;
-  const solved = levels === null ? 0 : levels.easy.solved + levels.medium.solved + levels.hard.solved;
-  const tiles: readonly { readonly tone: Tone; readonly picture: string; readonly n: number; readonly what: string; readonly more: string }[] = [
-    ...(totals === null ? [] : [{ tone: "red", picture: "flame", n: totals.currentRun, what: "day streak", more: totals.currentRun > 0 && totals.currentRun >= totals.bestRun ? "Longest yet" : `Longest: ${totals.bestRun}` } as const]),
-    ...(levels === null ? [] : [{ tone: "blue", picture: "target", n: solved, what: solved === 1 ? "problem solved" : "problems solved", more: `${levels.hard.solved} of them hard` } as const]),
-    ...(totals === null ? [] : [{ tone: "violet", picture: "podium", n: totals.contests, what: totals.contests === 1 ? "contest" : "contests", more: "In the last year" } as const]),
-    ...(p.badges.length === 0 ? [] : [{ tone: "gold", picture: "medal", n: p.badges.length, what: p.badges.length === 1 ? "badge" : "badges", more: "Earned here" } as const]),
-  ];
-  if (tiles.length === 0) return null;
+/** The learner's place by contest rating, once they have one on the leaderboard. */
+function Place() {
+  const settings = useSettings();
+  const on = settings.features.contestRating && settings.features.leaderboard && screenOn(settings, "leaderboard");
+  const me = useRatingBoard({ page: 1, q: "", title: "" }, on).data?.me;
+  if (!on || me === undefined || me.rank === null) return null;
   return (
-    <ul className="lpr-four" aria-label="In numbers">
-      {tiles.map((t) => (
-        <li key={t.picture} className={`ln-tone ln-t-${t.tone}`}>
-          <img src={art(t.picture)} alt="" width="66" height="66" />
-          <span>
-            <b>{t.n.toLocaleString("en-IN")}</b> {t.what} <small>{t.more}</small>
-          </span>
-        </li>
-      ))}
-    </ul>
+    <li>
+      <Medal aria-hidden="true" />
+      <ScreenLink to="leaderboard">Global rank {me.rank.toLocaleString("en-IN")}</ScreenLink>
+    </li>
   );
 }
 
-const TITLES: Readonly<Record<ProfileSectionId, string>> = {
-  consistency: "The year",
-  badges: "Trophy shelf",
+function Rating() {
+  const view = useContestRating(true).data;
+  if (view === undefined) return null;
+  return (
+    <Box id="lpr-rating" title="Contest rating" side={view.rating === null ? undefined : <b className="lpr-n">{view.rating}</b>}>
+      {view.history.length === 0 ? <p className="lpr-quiet">Your rating starts with your first rated contest.</p> : <RatingLine history={view.history} />}
+    </Box>
+  );
+}
+
+const LATELY = 6;
+function Lately() {
+  const recent = useProgress().data?.recent ?? [];
+  const names = useSettings().levelNames;
+  if (recent.length === 0) return null;
+  return (
+    <Box id="lpr-lately" title="Solved lately" flush>
+      <SolvedLately rows={recent.slice(0, LATELY)} names={names} />
+    </Box>
+  );
+}
+
+const TITLES: Readonly<Record<Written, string>> = {
   projects: "Projects",
-  progress: "Problems solved",
-  topics: "By topic",
   skills: "Skills",
   work: "Work",
   education: "Studies",
@@ -198,60 +259,19 @@ const TITLES: Readonly<Record<ProfileSectionId, string>> = {
   social: "Social links",
   other: "Other links",
 };
-const MAIN: readonly ProfileSectionId[] = ["badges", "projects", "work", "education"];
-
-function Sections({ p, edit }: { readonly p: ProfileView; readonly edit: ((what: Editing) => void) | null }) {
-  const draw = (id: ProfileSectionId) => <Section key={id} id={id} p={p} edit={edit} />;
-  // The year has the page's whole width; what is still empty is in one card, at the end.
-  const written = p.sections.filter(isWritten);
-  const empty = edit === null ? [] : written.filter((id) => p.body[id].length === 0);
-  const shown = p.sections.filter((id) => id !== "consistency" && !(isWritten(id) && empty.includes(id)));
-  const wide = shown.filter((id) => MAIN.includes(id) && !(id === "badges" && p.badges.length === 0 && edit === null));
-  const fill = empty.length === 0 || edit === null ? null : <FillIn empty={empty} of={written.length} edit={edit} />;
-  return (
-    <>
-      <Four p={p} />
-      {p.sections.includes("consistency") ? draw("consistency") : null}
-      <div className="lds-two">
-        {/* Nothing of theirs for the wide column yet: what they can add stands there. */}
-        <div className="lds-col">{wide.length === 0 ? fill : wide.map(draw)}</div>
-        <div className="lds-col">
-          {shown.filter((id) => !MAIN.includes(id)).map(draw)}
-          {wide.length === 0 ? null : fill}
-        </div>
-      </div>
-    </>
-  );
-}
 
 function FillIn({ empty, of, edit }: { readonly empty: readonly Written[]; readonly of: number; readonly edit: (what: Editing) => void }) {
-  const done = of - empty.length;
   return (
-    <section className="ln-card ln-card-pad lpr-fill" aria-labelledby="lds-fill">
-      <h2 className="ln-h3" id="lds-fill">
-        Fill in the rest
-      </h2>
-      <p className="ln-faint">
-        {done} of {of} done. A full profile says more when you share it.
-      </p>
-      <span className="lpr-done" aria-hidden="true">
-        {Array.from({ length: of }, (_, i) => (
-          <i key={i} className={i < done ? "lpr-on" : undefined} />
-        ))}
-      </span>
-      {empty.map((id) => {
-        const Icon = FILL_ICON[id];
-        return (
-          <button key={id} type="button" className="lds-add" aria-haspopup="dialog" onClick={() => edit(id)}>
-            <span className="lpr-tile ln-tone ln-t-slate" aria-hidden="true">
-              <Icon />
-            </span>
-            {FILL[id]}
+    <Box id="lds-fill" title="Fill in the rest" sub="A full profile says more when you share it." side={<span className="lpr-quiet">{`${of - empty.length} of ${of}`}</span>}>
+      <div className="lpr-fill">
+        {empty.map((id) => (
+          <button key={id} type="button" className="ln-btn" aria-haspopup="dialog" onClick={() => edit(id)}>
             <PlusMark aria-hidden="true" />
+            {FILL[id]}
           </button>
-        );
-      })}
-    </section>
+        ))}
+      </div>
+    </Box>
   );
 }
 
@@ -266,125 +286,90 @@ const FILL: Readonly<Record<Written, string>> = {
   social: "Add a social link",
   other: "Add a link",
 };
-const FILL_ICON: Readonly<Record<Written, LearnIcon>> = { projects: Bookmark, skills: Target, work: BriefcaseBusiness, education: BookOpen, coding: CodeXml, social: Users, other: LinkMark };
-
-function Section({ id, p, edit }: { readonly id: ProfileSectionId; readonly p: ProfileView; readonly edit: ((what: Editing) => void) | null }) {
-  const written = isWritten(id);
-  // What is not there is said once, under "Fill in the rest", and not at all on another learner's page.
-  if (written && p.body[id].length === 0) return null;
-  if (id === "badges" && p.badges.length === 0 && edit === null) return null;
-  if (id === "topics" && p.topics.length === 0) return null;
+function Section({ id, p, edit }: { readonly id: Written; readonly p: ProfileView; readonly edit: Edit }) {
+  const name = TITLES[id];
   return (
-    <section className="ln-card ln-card-pad" aria-labelledby={`lds-${id}`}>
-      <div className="lds-sec-h">
-        <h2 className="ln-h3" id={`lds-${id}`}>
-          {TITLES[id]}
-        </h2>
-        {written && edit !== null ? (
-          <button type="button" className="ln-icon-btn ln-sm" aria-haspopup="dialog" aria-label={`Edit ${TITLES[id].toLowerCase()}`} title={`Edit ${TITLES[id].toLowerCase()}`} onClick={() => edit(id)}>
+    <Box
+      id={`lds-${id}`}
+      title={name}
+      side={
+        edit === null ? undefined : (
+          <button type="button" className="ln-icon-btn ln-sm" aria-haspopup="dialog" aria-label={`Edit ${name.toLowerCase()}`} title={`Edit ${name.toLowerCase()}`} onClick={() => edit(id)}>
             <Pen aria-hidden="true" />
           </button>
-        ) : null}
-      </div>
-      {id === "consistency" ? (
-        <Heat days={p.days} today={p.today} streak={p.totals} />
-      ) : id === "badges" ? (
-        <BadgeRow badges={p.badges} own={edit !== null} />
-      ) : id === "progress" ? (
-        <Levels p={p} />
-      ) : id === "topics" ? (
-        <Topics p={p} />
-      ) : (
-        <Entries id={id} body={p.body} />
-      )}
-    </section>
+        )
+      }
+    >
+      <Entries id={id} body={p.body} />
+    </Box>
   );
 }
 
-/** Shown before "Show all": two rows on a laptop. */
+/** The badges held, as Achievements draws them; on one's own page with the way to all there are. */
 const FIRST_BADGES = 8;
-/** The badges held, as Achievements draws them. */
-function BadgeRow({ badges, own }: { readonly badges: readonly ProfileBadge[]; readonly own: boolean }) {
+function Badges({ badges, own }: { readonly badges: readonly ProfileBadge[]; readonly own: boolean }) {
   const config = useSettings();
   const [all, setAll] = useState(false);
   return (
-    <>
+    <Box
+      id="lds-badges"
+      title="Badges"
+      side={
+        own && screenOn(config, "achievements") ? (
+          <ScreenLink to="achievements" className="ln-btn ln-btn-sm">
+            All
+          </ScreenLink>
+        ) : undefined
+      }
+    >
       {badges.length === 0 ? (
-        <p className="ln-faint">No badge yet. The first is one solved problem away.</p>
+        <p className="lpr-quiet">No badge yet. The first is one solved problem away.</p>
       ) : (
-        <ul className="lds-badges">
+        <ul className="lpr-badges">
           {(all ? badges : badges.slice(0, FIRST_BADGES)).map((b) => (
-            <li key={b.id}>
-              <BadgeMark art={b.art} tone={b.tone} earned size={72} />
-              <b>{b.title}</b>
-              <span className="ln-faint">{b.line}</span>
+            <li key={b.id} title={`${b.title}: ${b.line}`}>
+              <BadgeHex id={b.id} art={b.art} tone={b.tone} earned size={54} />
+              <span>{b.title}</span>
             </li>
           ))}
         </ul>
       )}
       {badges.length <= FIRST_BADGES ? null : (
-        <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" aria-expanded={all} onClick={() => setAll(!all)}>
+        <button type="button" className="ln-btn ln-btn-sm" aria-expanded={all} onClick={() => setAll(!all)}>
           {all ? "Show fewer" : `Show all ${badges.length}`}
         </button>
       )}
-      {own && screenOn(config, "achievements") ? (
-        <ScreenLink to="achievements" className="ln-btn ln-btn-ghost ln-btn-sm">
-          All achievements
-          <ArrowRight aria-hidden="true" />
-        </ScreenLink>
-      ) : null}
-    </>
-  );
-}
-
-function Levels({ p }: { readonly p: ProfileView }) {
-  const names = useSettings().levelNames;
-  if (p.levels === null) return null;
-  const { easy, medium, hard } = p.levels;
-  return (
-    <Donut
-      label="Problems solved by level"
-      max={easy.of + medium.of + hard.of}
-      parts={[
-        { label: names.easy, value: easy.solved, of: easy.of, tone: "tick" },
-        { label: names.medium, value: medium.solved, of: medium.of, tone: "coin" },
-        { label: names.hard, value: hard.solved, of: hard.of, tone: "red" },
-      ]}
-    >
-      <b>{easy.solved + medium.solved + hard.solved}</b>
-    </Donut>
+    </Box>
   );
 }
 
 const FIRST_TOPICS = 6;
-const TOPIC_TONES: readonly Tone[] = ["blue", "red", "sky", "orange", "teal", "violet", "pink", "green"];
 function Topics({ p }: { readonly p: ProfileView }) {
   const [all, setAll] = useState(false);
-  const shown = all ? p.topics : p.topics.slice(0, FIRST_TOPICS);
   return (
-    <>
-      <ul className="lds-entries lpr-topics">
-        {shown.map((t, i) => (
-          <li key={t.tag} className={`lds-topic ln-tone ln-t-${TOPIC_TONES[i % TOPIC_TONES.length]}`}>
-            <span className="lpr-tile" aria-hidden="true">
-              {t.tag.slice(0, 1).toUpperCase()}
-            </span>
-            <span>{t.tag}</span>{" "}
-            <span className="ln-faint">
-              {t.solved} of {t.of}
-            </span>
-            <span className="lds-bar" aria-hidden="true">
-              <i style={{ width: `${t.of === 0 ? 0 : Math.round((t.solved / t.of) * 100)}%` }} />
+    <Box
+      id="lds-topics"
+      title="Topics"
+      side={
+        p.topics.length <= FIRST_TOPICS ? undefined : (
+          <button type="button" className="ln-btn ln-btn-sm" aria-expanded={all} onClick={() => setAll(!all)}>
+            {all ? "Show fewer" : `Show all ${p.topics.length}`}
+          </button>
+        )
+      }
+    >
+      <ul className="lpr-topics">
+        {(all ? p.topics : p.topics.slice(0, FIRST_TOPICS)).map((t) => (
+          <li key={t.tag} className={toneClass(toneFor(t.tag))}>
+            <span>{t.tag}</span>
+            <Bar done={t.solved} of={t.of} />
+            <span className="lpr-quiet">
+              {t.solved}/{t.of}
             </span>
           </li>
         ))}
       </ul>
-      {p.topics.length <= FIRST_TOPICS ? null : (
-        <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? "Show fewer" : `Show all ${p.topics.length}`}
-        </button>
-      )}
-    </>
+    </Box>
   );
 }
 
@@ -397,7 +382,7 @@ const Out = ({ to, children }: { readonly to: string; readonly children: ReactNo
   </a>
 );
 
-function Entries({ id, body }: { readonly id: ProfileSectionId; readonly body: ProfileBody }) {
+function Entries({ id, body }: { readonly id: Written; readonly body: ProfileBody }) {
   if (id === "skills")
     return (
       <ul className="lds-chips">

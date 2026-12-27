@@ -2,6 +2,7 @@ import { useId } from "react";
 import { Skel } from "@parikshaa/brand/kit";
 import type { LearnConfig } from "@parikshaa/core/browser";
 import type { PopularTopic } from "../practice/client.ts";
+import { Box } from "./box.tsx";
 import { ScreenLink } from "./context.tsx";
 import { screenOn } from "./dash.ts";
 import { useOnline, useTopics } from "./data.tsx";
@@ -35,15 +36,15 @@ function Topics() {
   if (topics.isPending && !online) return null;
   if (topics.isSuccess && topics.data.length === 0) return null;
   return (
-    <section className="ln-card ln-card-pad" aria-labelledby={`${id}-h`} aria-busy={topics.isPending}>
-      <div className="ld-sec-h">
-        <h2 className="ln-h3 ln-grow" id={`${id}-h`}>
-          {DB.topics}
-        </h2>
-        <ScreenLink to="practice" className="ln-btn ln-btn-ghost ln-btn-sm">
+    <Box
+      id={`${id}-h`}
+      title={DB.topics}
+      side={
+        <ScreenLink to="practice" className="ln-btn ln-btn-sm">
           {DB.topicsAll}
         </ScreenLink>
-      </div>
+      }
+    >
       {topics.isPending ? (
         <div className="ld-topics-skel" aria-hidden="true">
           <Skel height={64} />
@@ -70,6 +71,6 @@ function Topics() {
           ))}
         </ul>
       )}
-    </section>
+    </Box>
   );
 }

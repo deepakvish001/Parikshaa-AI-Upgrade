@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { useExperiencesCard } from "./api-space.ts";
+import { Box } from "./box.tsx";
 import { ScreenLink } from "./context.tsx";
-import { ArrowRight } from "./icons.tsx";
 import { count, VERDICT } from "./space-parts.tsx";
 
 /**
@@ -15,16 +15,16 @@ export function ExperiencesCard() {
   if (data === undefined || !data.card) return null;
   const { experiences, companies } = data.counts;
   return (
-    <section className="ln-card ln-card-pad lds-home" aria-labelledby={id}>
-      <div className="lds-tablehead lds-flush">
-        <h2 className="ln-h3" id={id}>
-          {data.title}
-        </h2>
-        <ScreenLink to="experiences" className="ln-btn ln-btn-ghost ln-btn-sm">
+    <Box
+      id={id}
+      title={data.title}
+      className="lds-home"
+      side={
+        <ScreenLink to="experiences" className="ln-btn ln-btn-sm">
           Read them
-          <ArrowRight aria-hidden="true" />
         </ScreenLink>
-      </div>
+      }
+    >
       <p className="lds-chips">
         {experiences === null ? null : <span className="lds-chip">{count(experiences, "write-up", "write-ups")}</span>} {companies === null ? null : <span className="lds-chip">{count(companies, "company", "companies")}</span>} <span className="lds-chip">Round by round</span>
       </p>
@@ -44,6 +44,6 @@ export function ExperiencesCard() {
           ))}
         </ul>
       )}
-    </section>
+    </Box>
   );
 }

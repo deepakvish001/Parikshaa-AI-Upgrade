@@ -1,40 +1,39 @@
-import { useMemo, useState, type ReactNode } from "react";
-import { Check, Ticket, Trophy, Zap } from "lucide-react";
-import { Meter, OfflineBanner, PHONE_QUERY, Seg, useMedia } from "@parikshaa/brand/kit";
-import type { ContestKind, ContestWhen, RatingPoint } from "@parikshaa/core/browser";
+import { useState, type ReactNode } from "react";
+import { Check } from "lucide-react";
+import { OfflineBanner, Seg } from "@parikshaa/brand/kit";
+import type { ContestKind, RatingPoint } from "@parikshaa/core/browser";
 import { useServerNow } from "../contest/time.ts";
-import { useContestList, useContestRating, useContestRuns, useProctoredList, type ContestRatingView, type ListedContest, type RunUnderWay } from "./api-contests.ts";
-import { useLearn } from "./context.tsx";
+import { useContestAfter, useContestList, useContestRating, useContestRuns, useProctoredList, type ContestRatingView, type ListedContest, type RunUnderWay } from "./api-contests.ts";
+import { useRatingBoard } from "./api-social.ts";
+import { Box } from "./box.tsx";
+import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
+import { useDifficultyHidden } from "./hidden-tags.ts";
 import { ArrowRight } from "./icons.tsx";
+import { Change, RatingLine } from "./own-parts.tsx";
 import { art, PageHead } from "./page-head.tsx";
-import { Nothing, Section } from "./page-parts.tsx";
+import { Choose, Level } from "./page-kit.tsx";
+import { screenOn } from "./screen-on.ts";
 
 /**
- * The contests' list, as the approved mock's Contests page (docs/learn/mock-v6): the rounds around today on a line, tabs
- * by when with how many are in each, a live one with its clock, the others a row each with the one thing to do next, and
- * the learner's last rounds and rating. `ContestHub` (TP6, `contestOneList`) has proctored and practice contests
- * together; `ProctoredHub`, until a site turns that on, the proctored ones. Nobody else's name or rating is here.
+ * The contests' list, as the approved mock's Contests page (docs/learn/mock-v7, pages.js `Contests`): the round on now or
+ * the next one with the time until it, the rounds to come and past a row each with the one thing to do next, the last
+ * round's problems to warm up on, and beside them the learner's rating and the first five of the leaderboard.
+ * `ContestHub` (TP6, `contestOneList`) has proctored and practice contests together; `ProctoredHub`, until a site turns
+ * that on, the proctored ones. Whose names are in the five is the leaderboard's own rule (LearnLeaderboard.tsx).
  */
-type Tab = ContestWhen | "invited";
+type Tab = "upcoming" | "past" | "invited";
 const TABS: readonly { readonly id: Tab; readonly label: string }[] = [
-  { id: "live", label: "Live" },
   { id: "upcoming", label: "Upcoming" },
   { id: "past", label: "Past" },
   { id: "invited", label: "Invited" },
 ];
 type KindFilter = "all" | ContestKind;
-const KINDS: readonly { readonly id: KindFilter; readonly label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "proctored", label: "Proctored" },
-  { id: "practice", label: "Practice" },
-];
 const LEVEL: Readonly<Record<string, string>> = { standard: "full screen", strict: "camera and screen", maximum: "camera, screen and phone", classroom: "in the room" };
-const NONE: Readonly<Record<Tab, readonly [title: string, body: string]>> = {
-  live: ["No contest is live right now", "When one is scheduled it shows here, with its date and its rules."],
-  upcoming: ["No contest is coming up yet", "When one is scheduled it shows here, with its date and its rules."],
-  past: ["No past contests yet", "Once a contest ends, its results and its practice are here."],
-  invited: ["No contest is by invitation right now", "A round only invited learners can enter, such as a college's own, is marked here."],
+const NONE: Readonly<Record<Tab, string>> = {
+  upcoming: "No contest is coming up yet. When one is scheduled it shows here, with its date and its rules.",
+  past: "No past contests yet. Once a contest ends, its results and its practice are here.",
+  invited: "No contest is by invitation right now.",
 };
 const PAGE = 20;
 const DAY_MS = 86_400_000;
@@ -52,7 +51,6 @@ function length(from: string, to: string): string {
   const [days, hours, rest] = [Math.floor(minutes / 1440), Math.floor((minutes % 1440) / 60), minutes % 60];
   return [days > 0 ? plural(days, "day") : null, hours > 0 ? `${hours} h` : null, rest > 0 ? `${rest} min` : null].filter(Boolean).join(" ");
 }
-const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
 /** "Proctored: camera and screen", or "Practice". */
 const kindOf = (c: ListedContest) => (c.kind === "practice" ? "Practice" : c.preset !== null && LEVEL[c.preset] !== undefined ? `Proctored: ${LEVEL[c.preset]}` : "Proctored");
 
@@ -89,15 +87,32 @@ export function ProctoredHub({ children }: { readonly children?: ReactNode }) {
 function Page({ title, lede, query, contests, runs, children }: { readonly title: string; readonly lede: string; readonly query: ReturnType<typeof useContestList> | ReturnType<typeof useProctoredList>; readonly contests: readonly ListedContest[]; readonly runs: readonly RunUnderWay[]; readonly children?: ReactNode }) {
   const { signedIn } = useLearnData();
   const { features } = useSettings();
+  const settings = useSettings();
   const online = useOnline();
   const rated = features.contestRating && signedIn;
+  const live = contests.filter((c) => c.when === "live");
+  const next = live.length > 0 ? undefined : contests.find((c) => c.when === "upcoming");
+  const board = rated && features.leaderboard && screenOn(settings, "leaderboard");
+  // The last round anyone may practise: its problems warm the next one up.
+  const last = features.contestVirtual ? contests.find((c) => c.when === "past" && c.after.practice && c.after.released) : undefined;
   return (
-    <div className="pp-page lf-page">
-      <PageHead title={title} sub={lede === "" ? undefined : lede} tone="pink" />
+    <div className="vk-stack lf-page">
+      {/* The round at the top says what the page is about; without one, the page's own name does. */}
+      {live.length > 0 || next !== undefined ? <h1 className="ln-sr">{title}</h1> : <PageHead title={title} sub={lede === "" ? undefined : lede} tone="pink" />}
       {online || query.data === undefined ? null : <OfflineBanner title="You are offline.">The list shows what was last loaded.</OfflineBanner>}
       {runs.map((run) => (
         <UnderWay key={run.id} run={run} />
       ))}
+      {live.length === 0 ? null : (
+        <ul className="lf-live-list" aria-label="Live contests">
+          {live.map((c) => (
+            <li key={`${c.kind}-${c.slug}`}>
+              <Top contest={c} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {next === undefined ? null : <Top contest={next} />}
       {waitingForNetwork(query) ? (
         <Offline waiting />
       ) : query.isPending ? (
@@ -105,77 +120,156 @@ function Page({ title, lede, query, contests, runs, children }: { readonly title
       ) : query.isError ? (
         <Failed error={query.error} onRetry={() => void query.refetch()} retrying={query.isFetching} headingLevel={2} />
       ) : (
-        <Rounds contests={contests} rated={rated} />
+        <div className={rated ? "vk-two" : undefined}>
+          <div className="vk-stack">
+            <Rounds contests={contests} rated={rated} sub={live.length > 0 || next !== undefined ? lede : ""} />
+            {last === undefined ? null : <WarmUp contest={last} />}
+            {children}
+          </div>
+          {rated ? (
+            <aside className="vk-stack" aria-label="Your rating and the leaderboard">
+              <RatingCard />
+              {board ? <TopFive /> : null}
+            </aside>
+          ) : null}
+        </div>
       )}
-      {rated ? <RatingCard /> : null}
-      {children}
     </div>
   );
 }
 
-function Rounds({ contests, rated }: { readonly contests: readonly ListedContest[]; readonly rated: boolean }) {
-  const { href } = useLearn();
+const two = (n: number) => String(n).padStart(2, "0");
+/** "01:10:59", with the days before it when there are any. */
+const left = (ms: number) => {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const days = Math.floor(s / 86_400);
+  return `${days > 0 ? `${plural(days, "day")} ` : ""}${two(Math.floor(s / 3600) % 24)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
+};
+/** The time until a round, a box a unit. */
+const until = (ms: number): readonly (readonly [n: string, unit: string])[] => {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return [[two(Math.floor(s / 86_400)), "days"], [two(Math.floor(s / 3600) % 24), "hours"], [two(Math.floor(s / 60) % 60), "min"], [two(s % 60), "sec"]];
+};
+
+/** The round on now, or the next one: what it is, the way in, and its clock. */
+function Top({ contest: c }: { readonly contest: ListedContest }) {
+  const { page } = useAddress();
+  const now = useServerNow();
+  const live = c.when === "live";
+  const starts = Date.parse(c.startsAt);
+  const ends = Date.parse(c.endsAt);
+  const over = live && ends <= now;
+  const into = live && c.kind === "proctored" && c.mine === "registered" ? `${page(c)}/live` : page(c);
+  const facts = `${plural(c.problems, "problem")}, ${c.rated ? "rated" : "unrated"}. ${kindOf(c)}.`;
+  const people = c.people === null || c.people === 0 || (c.kind === "practice" && !live) ? null : `${c.people.toLocaleString("en-IN")} ${c.kind === "practice" && live ? "took part" : "registered"}`;
+  return (
+    <section className="vk-tint lf-top ln-tone ln-t-pink" aria-label={live ? "Live now" : "Next round"}>
+      <img src={art(live ? "podium" : "icpc")} alt="" width="112" height="112" />
+      <div className="lf-top-main">
+        <span className="vk-tag ln-tone ln-t-pink">
+          {live ? <i className="lf-dot" aria-hidden="true" /> : null}
+          {live ? "Live now" : "Next round"}
+        </span>
+        <h2>
+          <a href={page(c)} data-content>
+            {c.title}
+          </a>
+        </h2>
+        <p>
+          {live ? (over ? "This round has ended" : `Until ${TIME.format(ends)} IST`) : `${WEEKDAY.format(starts)}, ${DAY.format(starts)} ${MONTH.format(starts)}, ${TIME.format(starts)} IST. ${length(c.startsAt, c.endsAt)}`}
+          {". "}
+          {facts}
+          {c.invited ? " Invited learners only." : null}
+        </p>
+        <div className="lf-top-acts">
+          {c.mine === "disqualified" ? null : live ? (
+            <a className="ln-btn ln-btn-pri" href={into}>
+              {c.kind === "practice" || c.mine === "registered" ? "Join the round" : "See the round"}
+              <ArrowRight aria-hidden="true" />
+            </a>
+          ) : (
+            <a className={`ln-btn${c.kind === "proctored" && c.mine === null ? " ln-btn-pri" : ""}`} href={page(c)}>
+              {c.kind === "proctored" && c.mine === null ? "Register" : "Details"}
+            </a>
+          )}
+          {live && c.kind === "proctored" ? (
+            <a className="ln-btn" href={`${page(c)}/board`}>
+              See the standings
+            </a>
+          ) : null}
+          {c.mine === null ? null : <Standing contest={c} rated={false} />}
+          {people === null ? null : <span>{people}</span>}
+        </div>
+      </div>
+      {live ? (
+        <p className="lf-clock" role="timer" aria-label="Time left">
+          {left(ends - now)}
+        </p>
+      ) : (
+        <div className="lf-boxes" role="timer" aria-label="Time until it starts">
+          {until(starts - now).map(([n, unit]) => (
+            <span key={unit}>
+              <b>{n}</b> <small>{unit}</small>
+            </span>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+const kinds: readonly (readonly [KindFilter, string])[] = [
+  ["all", "Every kind"],
+  ["proctored", "Proctored"],
+  ["practice", "Practice"],
+];
+
+/** `sub`: the site's own line on its contests, when no page head says it. */
+function Rounds({ contests, rated, sub }: { readonly contests: readonly ListedContest[]; readonly rated: boolean; readonly sub: string }) {
   const [picked, setPicked] = useState<Tab | null>(null);
   const [kind, setKind] = useState<KindFilter>("all");
   const [shown, setShown] = useState(PAGE);
   const ofKind = contests.filter((c) => kind === "all" || c.kind === kind);
   const inTab = (id: Tab) => ofKind.filter((c) => (id === "invited" ? c.invited : c.when === id));
-  const n = (id: Tab) => inTab(id).length;
-  // Where there is something to do now; else what is to come, else what can be practised.
-  const tab = picked ?? (n("live") > 0 ? "live" : n("upcoming") > 0 ? "upcoming" : n("past") > 0 ? "past" : "upcoming");
+  // What is to come; with nothing to come, what can be looked back on.
+  const tab = picked ?? (contests.some((c) => c.when === "upcoming") || !contests.some((c) => c.when === "past") ? "upcoming" : "past");
   const rows = inTab(tab);
-  const next = tab === "live" ? inTab("upcoming").slice(0, 3) : [];
   const both = new Set(contests.map((c) => c.kind)).size > 1;
   const pick = (id: Tab) => {
     setPicked(id);
     setShown(PAGE);
   };
   return (
-    <>
-      <Ruler contests={contests} onPick={pick} />
-      <div className="lf-filters">
-        <Seg
-          className="pp-seg"
-          label="When"
-          value={tab}
-          onChange={pick}
-          items={TABS.map((w) => ({
-            id: w.id,
-            label: (
-              <>
-                {w.id === "live" && n("live") > 0 ? <i className="lf-dot" aria-hidden="true" /> : null}
-                {w.label} <small>{n(w.id)}</small>
-              </>
-            ),
-          }))}
-        />
-        {both ? (
-          <Seg
-            className="pp-seg"
-            label="Kind of contest"
-            value={kind}
-            onChange={(to: KindFilter) => {
-              setKind(to);
-              setShown(PAGE);
-            }}
-            items={KINDS}
-          />
-        ) : null}
-      </div>
+    <Box
+      id="lf-rounds-h"
+      title="Rounds"
+      sub={sub === "" ? undefined : sub}
+      flush
+      side={
+        <>
+          {both ? (
+            <Choose<KindFilter>
+              label="Kind of contest"
+              value={kind}
+              none="all"
+              onChange={(to) => {
+                setKind(to);
+                setShown(PAGE);
+              }}
+              options={kinds}
+            />
+          ) : null}
+          <Seg label="When" value={tab} onChange={pick} items={TABS.filter((w) => w.id !== "invited" || contests.some((c) => c.invited))} />
+        </>
+      }
+    >
       {rows.length === 0 ? (
-        <Nothing
-          picture="podium"
-          title={NONE[tab][0]}
-          body={NONE[tab][1]}
-          action={
-            <a className="ln-btn ln-btn-pri" href={href("")}>
-              Practise meanwhile
-            </a>
-          }
-        />
+        <p className="lf-none">{NONE[tab]}</p>
       ) : (
         <ul className="lf-list" aria-label={`${TABS.find((w) => w.id === tab)!.label} contests`}>
-          {rows.slice(0, shown).map((c) => (c.when === "live" ? <LiveCard key={`${c.kind}-${c.slug}`} contest={c} /> : <Row key={`${c.kind}-${c.slug}`} contest={c} rated={rated} />))}
+          {rows.slice(0, shown).map((c) => (
+            <Row key={`${c.kind}-${c.slug}`} contest={c} rated={rated} />
+          ))}
         </ul>
       )}
       {rows.length > shown ? (
@@ -183,59 +277,7 @@ function Rounds({ contests, rated }: { readonly contests: readonly ListedContest
           Show {Math.min(PAGE, rows.length - shown)} more
         </button>
       ) : null}
-      {next.length === 0 ? null : (
-        <Section id="lf-next" title="Next up">
-          <ul className="lf-list">
-            {next.map((c) => (
-              <Row key={`${c.kind}-${c.slug}`} contest={c} rated={rated} headingLevel={3} />
-            ))}
-          </ul>
-        </Section>
-      )}
-    </>
-  );
-}
-
-/** India's own midnight before a moment (IST is UTC+5:30, all year). */
-const midnight = (at: number) => Math.floor((at + 5.5 * 3_600_000) / DAY_MS) * DAY_MS - 5.5 * 3_600_000;
-
-/** The rounds around today, on a line; nothing where there is none. The list below says each in words, so this is a picture, and a shortcut for a pointer. */
-function Ruler({ contests, onPick }: { readonly contests: readonly ListedContest[]; readonly onPick: (tab: Tab) => void }) {
-  const phone = useMedia(PHONE_QUERY);
-  const today = midnight(useServerNow(60_000));
-  const [before, after] = phone ? [7, 9] : [14, 16];
-  const x = (at: number) => `${((at - today) / DAY_MS + before) * (100 / (before + after))}%`;
-  // A live round is today's, whenever it began.
-  const at = (c: ListedContest) => (c.when === "live" ? today : midnight(Date.parse(c.startsAt)));
-  const near = contests.filter((c) => at(c) >= today - before * DAY_MS && at(c) <= today + after * DAY_MS);
-  if (near.length === 0) return null;
-  const days = Array.from({ length: before + after + 1 }, (_, i) => today + (i - before) * DAY_MS);
-  return (
-    <div className="lf-ruler" aria-hidden="true">
-      <div className="lf-ruler-line">
-        {days.map((day) => {
-          const monday = new Date(day + DAY_MS / 2).getUTCDay() === 1;
-          return (
-            <i key={day} className={monday ? "lf-week" : undefined} style={{ insetInlineStart: x(day) }}>
-              {monday ? (
-                <small>
-                  {DAY.format(day)} {MONTH.format(day)}
-                </small>
-              ) : null}
-            </i>
-          );
-        })}
-        <b style={{ insetInlineStart: x(today) }}>Today</b>
-        {near.map((c) => {
-          const what = c.when !== "past" && c.invited ? "invited" : c.when;
-          return (
-            <span key={`${c.kind}-${c.slug}`} className={`lf-at lf-at-${what}`} style={{ insetInlineStart: x(at(c)) }} title={c.title} onClick={() => onPick(c.when)}>
-              {what === "live" ? <Zap /> : what === "past" ? <Check /> : what === "invited" ? <Ticket /> : <Trophy />}
-            </span>
-          );
-        })}
-      </div>
-    </div>
+    </Box>
   );
 }
 
@@ -251,7 +293,7 @@ function useAddress() {
 function UnderWay({ run }: { readonly run: RunUnderWay }) {
   const { after } = useAddress();
   return (
-    <section className="pp-card lf-run" aria-label="Your contest under way">
+    <section className="vk-box lf-run" aria-label="Your contest under way">
       <p>
         <b data-content>{run.title}</b>: your clock runs until {FULL.format(Date.parse(run.endsAt))} IST.
       </p>
@@ -262,67 +304,7 @@ function UnderWay({ run }: { readonly run: RunUnderWay }) {
   );
 }
 
-const two = (n: number) => String(n).padStart(2, "0");
-/** "01:10:59", with the days before it when there are any. */
-const left = (ms: number) => {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  const days = Math.floor(s / 86_400);
-  return `${days > 0 ? `${plural(days, "day")} ` : ""}${two(Math.floor(s / 3600) % 24)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
-};
-
-/** A live round: its clock, and the way in. */
-function LiveCard({ contest: c }: { readonly contest: ListedContest }) {
-  const { page } = useAddress();
-  const over = Date.parse(c.endsAt) - useServerNow();
-  const into = c.kind === "proctored" && c.mine === "registered" ? `${page(c)}/live` : page(c);
-  return (
-    <li className="lf-live ln-tone ln-t-pink">
-      <div>
-        <p className="lf-now">
-          <i className="lf-dot" aria-hidden="true" />
-          Live now
-        </p>
-        <h2 className="lf-live-title">
-          <a href={page(c)} data-content>
-            {c.title}
-          </a>
-        </h2>
-        <p className="lf-clock" role="timer" aria-label="Time left">
-          {left(over)}
-        </p>
-        <p>
-          {over > 0 ? "left in this round" : "This round has ended"}. {plural(c.problems, "problem")}, {c.rated ? "rated" : "unrated"}. {kindOf(c)}.
-          {c.people === null || c.people === 0 ? null : (
-            <>
-              {" "}
-              <span>{c.people.toLocaleString("en-IN")} {c.kind === "proctored" ? "registered" : "took part"}</span>.
-            </>
-          )}
-          {c.invited ? " Invited learners only." : null}
-        </p>
-        <div className="lf-live-acts">
-          {c.mine === "disqualified" ? (
-            <Standing contest={c} rated={false} />
-          ) : (
-            <a className="ln-btn lf-join" href={into}>
-              {c.kind === "practice" || c.mine === "registered" ? "Join the round" : "See the round"}
-              <ArrowRight aria-hidden="true" />
-            </a>
-          )}
-          {c.kind === "practice" ? null : (
-            <a className="ln-btn lf-standings" href={`${page(c)}/board`}>
-              See the standings
-            </a>
-          )}
-          {c.mine === null || c.mine === "disqualified" ? null : <Standing contest={c} rated={false} />}
-        </div>
-      </div>
-      <img src={art("podium")} alt="" width="190" height="190" />
-    </li>
-  );
-}
-
-/** How the learner stands in a contest, in a word or two; with nothing to say of them, whether it is rated. */
+/** How the learner stands in a contest, in a word or two; with nothing to say of them, nothing (a past one: that they were not in it). */
 function Standing({ contest: c, rated }: { readonly contest: ListedContest; readonly rated: boolean }) {
   const { signedIn } = useLearnData();
   if (c.mine === "disqualified") return <span className="lf-down">Disqualified</span>;
@@ -330,68 +312,70 @@ function Standing({ contest: c, rated }: { readonly contest: ListedContest; read
     return (
       <span className="lf-place">
         <span>
-          <b>{c.result.rank.toLocaleString("en-IN")}</b> of {c.result.field.toLocaleString("en-IN")}
+          Rank {c.result.rank.toLocaleString("en-IN")} of {c.result.field.toLocaleString("en-IN")}
         </span>
-        <span className={c.result.change < 0 ? "lf-down" : "lf-up"}>{signed(c.result.change)} rating</span>
+        <span>
+          <Change by={c.result.change} /> rating
+        </span>
       </span>
     );
-  if (c.mine !== null) return <span className="lf-up">{c.when === "past" ? (c.mine === "took" ? "You took part" : "You registered") : c.mine === "took" ? "Taking part" : "Registered"}</span>;
-  if (c.when === "past" && signedIn) return <span>You did not take part</span>;
-  return <span>{c.rated ? "Rated" : "Unrated"}</span>;
+  if (c.mine !== null)
+    return (
+      <span className="lf-in">
+        <Check aria-hidden="true" />
+        {c.when === "past" ? (c.mine === "took" ? "You took part" : "You registered") : c.mine === "took" ? "Taking part" : "Registered"}
+      </span>
+    );
+  return c.when === "past" && signedIn ? <span>Not taken</span> : null;
 }
 
-function Row({ contest: c, rated, headingLevel = 2 }: { readonly contest: ListedContest; readonly rated: boolean; readonly headingLevel?: 2 | 3 }) {
+function Row({ contest: c, rated }: { readonly contest: ListedContest; readonly rated: boolean }) {
   const { page, after } = useAddress();
-  const { signedIn } = useLearnData();
-  const Heading = headingLevel === 2 ? "h2" : "h3";
   const at = Date.parse(c.startsAt);
   const past = c.when === "past";
   // The leaf has the day and the month: a round far from today says its year too.
   const far = Math.abs(at - Date.now()) > 180 * DAY_MS;
   const main: ReactNode =
-    c.mine === "disqualified" ? null : c.when === "upcoming" ? (
-      <a className="ln-btn" href={page(c)}>
-        {c.kind === "practice" ? "Details" : c.mine === "registered" ? "Rules" : "Register"}
+    c.mine === "disqualified" ? null : !past ? (
+      <a className="ln-btn ln-btn-sm" href={page(c)}>
+        {c.when === "live" ? "Open" : c.kind === "practice" ? "Details" : c.mine === "registered" ? "Rules" : "Register"}
       </a>
     ) : c.after.practice ? (
-      <a className="ln-btn" href={after(c)}>
+      <a className="ln-btn ln-btn-sm" href={after(c)}>
         Practise
       </a>
     ) : null;
   return (
-    <li className="lf-row">
-      <time className="lf-date" dateTime={c.startsAt}>
-        {MONTH.format(at)} <b>{DAY.format(at)}</b>
+    <li className="vk-row lf-row">
+      <time className={`lf-date ln-tone ln-t-${c.kind === "practice" ? "gold" : c.invited ? "violet" : "pink"}`} dateTime={c.startsAt}>
+        <span>{MONTH.format(at)}</span> <b>{DAY.format(at)}</b>
       </time>
       <div className="lf-row-main">
-        <Heading className="lf-row-title">
+        <h3>
           <a href={page(c)} data-content>
             {c.title}
           </a>
-        </Heading>
+        </h3>
         <p>
           {far ? SHORT.format(at) : WEEKDAY.format(at)}, {TIME.format(at)} IST. {length(c.startsAt, c.endsAt)}, {plural(c.problems, "problem")}
-          {c.people === null ? null : (
-            <>
-              , <span>{c.kind === "proctored" ? `${c.people.toLocaleString("en-IN")} registered` : `${c.people.toLocaleString("en-IN")} took part`}</span>
-            </>
-          )}
-        </p>
-        <p className="lf-kind">
-          {kindOf(c)}.{/* Where Standing has nothing to say of the learner, it says this. */}
-          {!c.rated && (c.mine !== null || (past && signedIn)) ? " Unrated." : null}
+          {c.people === null || (c.kind === "practice" && c.when === "upcoming") ? null : <span>, {`${c.people.toLocaleString("en-IN")} ${c.kind === "proctored" ? "registered" : "took part"}`}</span>}. {kindOf(c)}.{c.rated ? null : " Unrated."}
           {c.invited ? " Invited learners only." : null}
           {past && !c.resultsOut ? " Results in review." : null}
         </p>
       </div>
-      <p className="lf-stand">
+      <div className="lf-stand">
         <Standing contest={c} rated={rated} />
-      </p>
+      </div>
       <div className="lf-acts">
         {main}
+        {past && c.kind === "proctored" && c.entered ? (
+          <a className="ln-btn ln-btn-sm" href={`${page(c)}/result`}>
+            Result
+          </a>
+        ) : null}
         {past ? (
-          <a className="ln-btn ln-btn-ghost" href={c.kind === "practice" ? page(c) : c.entered ? `${page(c)}/result` : `${page(c)}/board`}>
-            {c.kind === "proctored" && c.entered ? "Result" : "Scoreboard"}
+          <a className="ln-btn ln-btn-sm" href={c.kind === "practice" ? page(c) : `${page(c)}/board`}>
+            Leaderboard
           </a>
         ) : null}
       </div>
@@ -399,41 +383,50 @@ function Row({ contest: c, rated, headingLevel = 2 }: { readonly contest: Listed
   );
 }
 
-// --- the rating ---------------------------------------------------------------------------------------------------------------
+/** The last round's problems, each on its practice page; its own page has their editorials. */
+function WarmUp({ contest: c }: { readonly contest: ListedContest }) {
+  const { href } = useLearn();
+  const { after } = useAddress();
+  const { levelNames } = useSettings();
+  const noLevel = useDifficultyHidden();
+  const problems = useContestAfter(c.kind, c.slug).data?.problems.filter((p) => p.slug !== null) ?? [];
+  if (problems.length === 0) return null;
+  return (
+    <Box
+      id="lf-warm-h"
+      title="Warm up first"
+      sub="The last round's problems, with their editorials"
+      flush
+      side={
+        <a className="ln-btn ln-btn-sm" href={after(c)}>
+          Editorials
+        </a>
+      }
+    >
+      <ul className="lf-list">
+        {problems.map((p) => (
+          <li key={p.letter}>
+            <a className="vk-row" href={href(`problems/${p.slug!}`)}>
+              <b className="lf-letter">{p.letter}</b>
+              <span className="lf-name" data-content>
+                {p.title}
+              </span>
+              {p.difficulty === null || noLevel ? null : <Level of={p.difficulty} name={levelNames[p.difficulty]} />}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Box>
+  );
+}
+
+// --- beside the rounds ----------------------------------------------------------------------------------------------------------
 
 function RatingCard() {
   const query = useContestRating(true);
   if (query.isPending) return <Loading shape="cards" />;
   if (query.isError) return <Failed error={query.error} onRetry={() => void query.refetch()} retrying={query.isFetching} headingLevel={2} />;
-  return (
-    <>
-      <LastRounds history={query.data.history} />
-      <Rating view={query.data} />
-    </>
-  );
-}
-
-/** The learner's last four rated rounds, newest first, each with what it did to the rating. */
-function LastRounds({ history }: { readonly history: readonly RatingPoint[] }) {
-  if (history.length === 0) return null;
-  return (
-    <Section id="lf-last" title="Your last rounds">
-      <ul className="lf-last">
-        {history
-          .slice(-4)
-          .reverse()
-          .map((h) => (
-            <li key={`${h.kind}-${h.slug}`} className="pp-card">
-              <b data-content>{h.title}</b>
-              <span className={h.after < h.before ? "lf-down" : "lf-up"}>{signed(h.after - h.before)}</span>
-              <p>
-                Rank {h.rank.toLocaleString("en-IN")} of {h.field.toLocaleString("en-IN")}
-              </p>
-            </li>
-          ))}
-      </ul>
-    </Section>
-  );
+  return <Rating view={query.data} />;
 }
 
 function Rating({ view }: { readonly view: ContestRatingView }) {
@@ -441,102 +434,90 @@ function Rating({ view }: { readonly view: ContestRatingView }) {
   const last = view.history.at(-1);
   if (view.rating === null || last === undefined)
     return (
-      <section className="pp-card lf-rating lf-unrated" aria-labelledby="lf-rating-h">
-        <h2 id="lf-rating-h">Your contest rating</h2>
-        <p>You have none yet. Take part in a rated contest and submit at least once: your rating starts from there.</p>
-      </section>
+      <Box id="lf-rating-h" title="Your rating">
+        <p className="lf-quiet">You have none yet. Take part in a rated contest and submit at least once: your rating starts from there.</p>
+      </Box>
     );
-  const from = view.bands.filter((b) => b.from <= view.rating!).at(-1)!;
   return (
-    <section className="pp-card lf-rating" aria-labelledby="lf-rating-h">
-      <div className="lf-rating-now">
-        <h2 id="lf-rating-h">Your contest rating</h2>
+    <Box id="lf-rating-h" title="Your rating" flush>
+      <div className="vk-bb">
         <p className="lf-rating-n">
-          <b>{view.rating}</b>
-          <span className="lf-title">{view.title}</span>
+          <b>{view.rating}</b> <Change by={last.after - last.before} /> <span className="ln-sr">in {last.title}</span>
         </p>
-        <p className={last.after < last.before ? "lf-down" : "lf-up"}>
-          {signed(last.after - last.before)} in {last.title}
+        <p className="lf-quiet">
+          {view.title}
+          {view.next === null ? "." : `. ${view.next.toGo} more to ${view.next.name}.`}
         </p>
-        {view.next === null ? null : (
-          <>
-            <Meter label={`From ${from.name} to ${view.next.name}`} value={view.rating - from.from} max={view.next.from - from.from} />
-            <p className="ln-faint">
-              {view.next.toGo} to {view.next.name}
-            </p>
-          </>
-        )}
+        <RatingLine history={view.history} />
       </div>
-      <Line history={view.history} />
-      <dl className="lf-facts">
+      <dl className="ow-nums">
         <div>
-          <dt>Contests</dt>
+          <dt>{view.contests === 1 ? "round" : "rounds"}</dt>
           <dd>{view.contests}</dd>
         </div>
         <div>
-          <dt>Best rating</dt>
-          <dd>{view.best}</dd>
+          <dt>best rank</dt>
+          <dd>{Math.min(...view.history.map((h) => h.rank)).toLocaleString("en-IN")}</dd>
         </div>
         <div>
-          <dt>Top three</dt>
-          <dd>{view.topThree}</dd>
+          <dt>best rating</dt>
+          <dd>{view.best}</dd>
         </div>
       </dl>
-      <button type="button" className="ln-btn lf-history-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? "Hide every contest" : "See every contest"}
+      <button type="button" className="ln-btn lf-more" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? "Hide every round" : "See every round"}
       </button>
       {open ? <History history={view.history} /> : null}
-    </section>
-  );
-}
-
-/** The rating after each contest, as a line. The table under it says the same in words, so this is a picture only. */
-function Line({ history }: { readonly history: readonly RatingPoint[] }) {
-  const points = useMemo(() => [history[0]!.before, ...history.map((h) => h.after)], [history]);
-  const [low, high] = [Math.min(...points), Math.max(...points)];
-  const span = Math.max(40, high - low);
-  const at = points.map((p, i) => [8 + (i * 304) / (points.length - 1), 88 - ((p - low) * 76) / span] as const);
-  const d = at.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
-  const [x, y] = at.at(-1)!;
-  return (
-    <svg className="lf-line" viewBox="0 0 320 96" role="img" aria-label={`Rating from ${points[0]} to ${points.at(-1)} over ${plural(history.length, "contest")}`} preserveAspectRatio="none">
-      <path d={`${d} L${x.toFixed(1)} 96 L8 96 Z`} className="lf-line-area" />
-      <path d={d} className="lf-line-path" vectorEffect="non-scaling-stroke" />
-      {/* A dot that stays round however wide the picture is drawn. */}
-      <path d={`M${x.toFixed(1)} ${y.toFixed(1)} h0.01`} className="lf-line-dot" vectorEffect="non-scaling-stroke" />
-    </svg>
+    </Box>
   );
 }
 
 function History({ history }: { readonly history: readonly RatingPoint[] }) {
   return (
-    <div className="pp-table lf-table" tabIndex={0} role="region" aria-label="Every rated contest">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Contest</th>
-            <th scope="col">Date</th>
-            <th scope="col">Place</th>
-            <th scope="col">Rating</th>
-            <th scope="col">Change</th>
-          </tr>
-        </thead>
-        <tbody>
-          {[...history].reverse().map((h) => (
-            <tr key={`${h.kind}-${h.slug}`}>
-              <th scope="row" data-content>
-                {h.title}
-              </th>
-              <td>{SHORT.format(Date.parse(h.at))}</td>
-              <td>
-                {h.rank} of {h.field}
-              </td>
-              <td>{h.after}</td>
-              <td className={h.after < h.before ? "lf-down" : "lf-up"}>{signed(h.after - h.before)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <ul className="lf-list lf-history" aria-label="Every rated round">
+      {[...history].reverse().map((h) => (
+        <li key={`${h.kind}-${h.slug}`} className="vk-row">
+          <span className="lf-name">
+            <b data-content>{h.title}</b>{" "}
+            <small>
+              {SHORT.format(Date.parse(h.at))}. Rank {h.rank} of {h.field}
+            </small>
+          </span>
+          <span className="lf-after">
+            <b>{h.after}</b> <Change by={h.after - h.before} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The first five by contest rating, of those who let others see theirs. Nothing until the board names anyone. */
+function TopFive() {
+  const rows = useRatingBoard({ page: 1, q: "", title: "" }).data?.rows.slice(0, 5) ?? [];
+  if (rows.length === 0) return null;
+  return (
+    <Box
+      id="lf-top-h"
+      title="Global top 5"
+      flush
+      side={
+        <ScreenLink to="leaderboard" className="ln-btn ln-btn-sm">
+          Full board
+        </ScreenLink>
+      }
+    >
+      <ol className="lf-list">
+        {rows.map((r) => (
+          <li key={r.name} className="vk-row lf-five">
+            <span className="lf-letter">{r.rank}</span>
+            <span className="lf-name" data-content>
+              {r.name}
+            </span>
+            <b className="lf-after">{r.rating}</b>
+          </li>
+        ))}
+      </ol>
+    </Box>
   );
 }

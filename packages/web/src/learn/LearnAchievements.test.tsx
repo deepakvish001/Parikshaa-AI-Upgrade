@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { configure, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +10,9 @@ import { COIN_STORE, coinItem, coinOrder } from "./fixtures-coins.ts";
 import { FULL_CONFIG } from "./launch.ts";
 import { forgetNews } from "./top-streak.tsx";
 import { forgetOpened } from "./whats-new.tsx";
+
+// The first page of a file loads its chunk, slowly on a busy machine.
+configure({ asyncUtilTimeout: 5_000 });
 
 /** TP2 lane A in Learn: the streak's panel, the badges, the streak path and its claims, "What's new" (TP2-PLAN §11). */
 let api: FakeApi;
@@ -109,18 +112,15 @@ describe("the streak in the top bar", () => {
 });
 
 describe("badges", () => {
-  it("are in their groups with how many are earned, the closest one first, with what is new marked and then seen", async () => {
+  it("are in their groups with how many are earned, the closest one named, with what is new marked and then seen", async () => {
     at("/achievements");
     const { container } = renderLearn();
     const first = await screen.findByRole("region", { name: "Consistency" });
-    expect(screen.getByText("2 of 4 badges earned.")).toBeInTheDocument();
+    expect(screen.getByText("2 of 4 badges")).toBeInTheDocument();
+    // The closest one is said at the head of the page.
+    expect(screen.getByText("2 earned. The next one is close: Three weeks in, 12 of 21 days.")).toBeInTheDocument();
     expect(first).toHaveTextContent("2 of 3");
     expect(within(first).getByRole("button", { name: /Three weeks in/ })).toHaveTextContent("12 of 21 days");
-    const closest = screen.getByRole("region", { name: "Three weeks in" });
-    expect(closest).toHaveTextContent("Closest to you now");
-    expect(within(closest).getByRole("progressbar", { name: "Progress to Three weeks in" })).toHaveAttribute("aria-valuetext", "12 of 21 days");
-    // Days are kept with the problem of the day, a problem or a lesson: the first of their screens that is on.
-    expect(within(closest).getByRole("link")).toHaveAttribute("href", expect.stringMatching(/^\/practice\/demo\/(potd|practice|courses)$/));
     expect(within(screen.getByRole("region", { name: "Problem solving" })).getByRole("button", { name: /First pass/ })).toHaveTextContent("Not earned yet");
     await userEvent.click(screen.getByRole("button", { name: /Warm start.*Earned 1 Oct.*New/ }));
     const dialog = await screen.findByRole("dialog", { name: "Warm start" });

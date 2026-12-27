@@ -1,16 +1,13 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { Meter } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
-import type { BadgeCategory, BadgeUnit, LearnScreenId } from "@parikshaa/core/browser";
+import type { BadgeCategory } from "@parikshaa/core/browser";
 import { BadgesApi, shortDay, useAchievements, type BadgeGroup, type LearnerBadge, progressText } from "./api-badges.ts";
-import { BadgeHex } from "./badge-hex.tsx";
-import { ScreenLink } from "./context.tsx";
-import { Failed, Loading, Offline, SignedOut, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
-import { ArrowRight } from "./icons.tsx";
-import { Section } from "./page-parts.tsx";
-import { screenOn } from "./screen-on.ts";
+import { BadgeHex, badgeTone } from "./badge-hex.tsx";
+import { Bar, toneClass } from "./box.tsx";
+import { Failed, Loading, Offline, SignedOut, useLearnData, useOnline, waitingForNetwork } from "./data.tsx";
 
 const GROUPS: Readonly<Record<BadgeCategory, readonly [string, string]>> = {
   consistency: ["Consistency", "For the days you keep coming back."],
@@ -20,16 +17,7 @@ const GROUPS: Readonly<Record<BadgeCategory, readonly [string, string]>> = {
 };
 const numberOf = (b: LearnerBadge) => (b.need > 1 && b.unit !== "steps" ? b.need : undefined);
 
-/** Where the next one is worked for, by what the badge counts; the first of them that is on. */
-const WAYS: readonly (readonly [units: readonly (BadgeUnit | null)[], to: LearnScreenId, words: string])[] = [
-  [["days"], "potd", "See today's problem"],
-  [["contests", "rating"], "contests", "See contests"],
-  [["experiences"], "experiences", "Share an experience"],
-  [["days", "problems", "patterns"], "practice", "Choose a problem"],
-  [["days", "problems", "patterns", "lessons", "courses"], "courses", "Open your course"],
-];
-
-/** Achievements, first tab: the badge the learner is closest to, then every group with all of its badges, as the approved mock has them. */
+/** Achievements, first tab: every group with all of its badges, a card each on the badge's colour, as the approved mock has them (docs/learn/mock-v7, more.js). */
 export function Badges() {
   const { signedIn, client, site } = useLearnData();
   const online = useOnline();
@@ -50,11 +38,9 @@ export function Badges() {
   if (waitingForNetwork(query)) return <Offline waiting />;
   if (query.data === undefined) return query.isError ? <Failed error={query.error} onRetry={() => void query.refetch()} retrying={query.isFetching} /> : <Loading />;
   const { groups } = query.data;
-  const earned = groups.reduce((n, g) => n + g.earned, 0);
   return (
     <div className="la-badges">
       {online ? null : <Offline />}
-      <Closest groups={groups} first={earned === 0} />
       {groups.map((g) => (
         <Group key={g.id} group={g} onOpen={setOpen} />
       ))}
@@ -63,67 +49,39 @@ export function Badges() {
   );
 }
 
-function Closest({ groups, first }: { readonly groups: readonly BadgeGroup[]; readonly first: boolean }) {
-  const settings = useSettings();
-  const open = groups.flatMap((g) => g.badges).filter((b) => b.state !== "earned");
-  // Nearest by the share of it done; a badge of one problem is the first anyone can have.
-  const near = first ? (open.find((b) => b.unit === "problems" && b.need === 1) ?? open[0]) : [...open].sort((a, b) => b.have / b.need - a.have / a.need)[0];
-  if (near === undefined) return null;
-  const progress = progressText(near);
-  const way = WAYS.find(([units, to]) => units.includes(near.unit) && screenOn(settings, to));
-  return (
-    <section className="la-near ln-tone ln-t-gold" aria-labelledby="la-near-h">
-      <BadgeHex id={near.id} art={near.art} tone={near.tone} number={numberOf(near)} unit={near.unit} earned size={120} />
-      <div>
-        <p>{first ? "Your first badge is one solved problem away." : "Closest to you now"}</p>
-        <h2 id="la-near-h" data-content="">
-          {near.title}
-        </h2>
-        <p>
-          <span data-content="">{near.line}</span>
-          {progress === null || near.have === 0 ? null : `. ${progress}.`}
-        </p>
-        {near.have === 0 ? null : <Meter value={near.have} max={near.need} tone="coin" label={`Progress to ${near.title}`} valueText={progress ?? ""} />}
-      </div>
-      {way === undefined ? null : (
-        <ScreenLink to={way[1]} className="ln-btn ln-btn-pri">
-          {way[2]}
-          <ArrowRight aria-hidden="true" />
-        </ScreenLink>
-      )}
-    </section>
-  );
-}
-
 function Group({ group: g, onOpen }: { readonly group: BadgeGroup; readonly onOpen: (badge: LearnerBadge) => void }) {
   const [title, line] = GROUPS[g.id];
   return (
-    <Section id={`la-${g.id}`} title={title} sub={line} side={`${g.earned} of ${g.total}`}>
-      <ul className="la-stamps">
+    <section className="la-group" aria-labelledby={`la-${g.id}`}>
+      <header>
+        <h2 id={`la-${g.id}`}>{title}</h2>
+        <p>{line}</p>
+        <span>{`${g.earned} of ${g.total}`}</span>
+      </header>
+      <ul className="vk-cards">
         {g.badges.map((b) => {
           const progress = progressText(b);
           return (
             <li key={b.id}>
-              <button type="button" className="la-stamp" onClick={() => onOpen(b)}>
-                <BadgeHex id={b.id} art={b.art} tone={b.tone} number={numberOf(b)} unit={b.unit} earned={b.state === "earned"} />
-                <span className="la-stamp-title" data-content="">
-                  {b.title}
-                </span>
-                <small data-content="">{b.line}</small>
+              <button type="button" className={`vk-tint la-badge ${toneClass(badgeTone(b.tone))}`} onClick={() => onOpen(b)}>
+                <span className="la-badge-top">
+                  <BadgeHex id={b.id} art={b.art} tone={b.tone} number={numberOf(b)} unit={b.unit} earned={b.state === "earned"} size={84} />
+                  <span>
+                    <b data-content="">{b.title}</b> <small data-content="">{b.line}</small>
+                  </span>
+                </span>{" "}
                 {b.state === "earned" ? (
-                  <small className="la-got">
-                    <Check aria-hidden="true" />
+                  <span className="la-got">
+                    <CircleCheck aria-hidden="true" />
                     Earned {shortDay(b.earnedAt!)}
-                  </small>
+                  </span>
                 ) : progress === null || b.have === 0 ? (
                   <small>Not earned yet</small>
                 ) : (
-                  <>
-                    <span className="la-so-far" aria-hidden="true">
-                      <i style={{ inlineSize: `${Math.min(100, (100 * b.have) / b.need)}%` }} />
-                    </span>
+                  <span className="la-so-far">
+                    <Bar done={b.have} of={b.need} />
                     <small>{progress}</small>
-                  </>
+                  </span>
                 )}
                 {b.isNew ? <span className="la-new">New</span> : null}
               </button>
@@ -131,7 +89,7 @@ function Group({ group: g, onOpen }: { readonly group: BadgeGroup; readonly onOp
           );
         })}
       </ul>
-    </Section>
+    </section>
   );
 }
 

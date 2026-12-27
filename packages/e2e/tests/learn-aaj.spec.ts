@@ -39,11 +39,10 @@ for (const [name, viewport] of [
     await page.goto(`/practice/${site}?learn_v2=1&learn_full=1`);
     await home;
 
-    // The heading: the learner's name and what is left of today's plan.
+    // The heading: the date in India, and what is left of today's plan under it.
     const h1 = page.getByRole("heading", { level: 1 });
-    await expect(h1).toContainText("Asha.");
-    await expect(h1).toContainText("left, about");
-    await expect(page.locator(".ln-eyebrow").first()).toContainText("day 1 of 31");
+    await expect(h1).toHaveText(new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${istDay()}T00:00:00Z`)));
+    await expect(page.getByText(/^\d+ left today, about \d+ minutes\.$/)).toBeVisible();
 
     // The task at hand: the problem after the done lesson, with its wrong answer from the judge.
     const now = page.getByRole("region", { name: day.now.title });
@@ -51,18 +50,17 @@ for (const [name, viewport] of [
     // A quiz: one answer, no tests to count.
     await expect(now).toContainText("Wrong answer");
     await expect(now).not.toContainText("tests");
-    await expect(now.getByRole("progressbar", { name: "Today's tasks" })).toHaveAttribute("aria-valuenow", "1");
+    await expect(now).toContainText(/1 of \d+/);
     await expect(now.getByRole("button", { name: "Ask why it fails" })).toBeVisible();
 
-    // Beside it (below it on a phone): the problem of the day with the time left in India (TP1 L5a), the target
-    // company, the streak, and what is coming up.
-    const potd = page.getByRole("region", { name: "Problem of the day" });
-    await expect(potd).toContainText(day.potd.title);
-    await expect(potd).toContainText(/\d+ h \d+ m left|\d+ m left/);
-    await expect(page.getByRole("progressbar", { name: "Ready for Infosys" })).toHaveAttribute("aria-valuenow", "33");
-    const ahead = page.getByRole("region", { name: "Coming up" });
-    await expect(ahead).toContainText("Sprint 1 test");
-    await expect(ahead).toContainText(day.contest);
+    // Beside it (below it on a phone): the week with how ready the plan makes the learner, the next contest, and the
+    // problem of the day among the small extras.
+    const beside = page.getByRole("complementary", { name: "Beside your day" });
+    await expect(beside.getByRole("region", { name: "A small extra" })).toContainText(day.potd.title);
+    const week = beside.getByRole("region", { name: "This week" });
+    await expect(week.getByRole("listitem")).toHaveCount(7);
+    await expect(week).toContainText(/Ready for Infosys\s*1 of 3/);
+    await expect(beside.getByRole("region", { name: day.contest })).toBeVisible();
 
     expect(await seriousOrCritical(page)).toEqual([]);
     await page.getByRole("button", { name: "More options" }).click();
@@ -79,7 +77,7 @@ for (const [name, viewport] of [
     }
 
     // The task's own address opens its workspace in Learn (K2-5).
-    await now.getByRole("link", { name: "Resume" }).click();
+    await now.getByRole("link", { name: "Continue" }).click();
     await expect(page).toHaveURL(new RegExp(`/practice/${site}/problems/${day.now.slug}$`));
     await expect(page.getByRole("heading", { level: 1, name: day.now.title })).toBeVisible();
   });

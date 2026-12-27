@@ -370,7 +370,8 @@ export interface Progress {
   readonly longestStreak: number;
   readonly activeDays: number;
   readonly days: readonly { readonly day: string; readonly accepted: number; readonly submitted: number }[];
-  readonly recent: readonly { readonly slug: string; readonly title: string; readonly at: string }[];
+  /** `difficulty` and `topic` are absent from a server before 27 Dec 2026. */
+  readonly recent: readonly { readonly slug: string; readonly title: string; readonly at: string; readonly difficulty?: Difficulty; readonly topic?: string | null }[];
   readonly rank: number | null;
 }
 
@@ -1463,6 +1464,10 @@ export interface Revision {
   }[];
   readonly later: number;
   readonly upcoming: number;
+  /** The first of the cards that come back on days ahead, soonest first; with `nextDays`, absent from a server before 27 Dec 2026. */
+  readonly ahead?: readonly { readonly slug: string; readonly title: string; readonly difficulty: Difficulty; readonly tags: readonly string[]; readonly dueOn: string }[];
+  /** How many are due on each of the next 14 days, today first. */
+  readonly nextDays?: readonly number[];
 }
 
 export interface ProblemList {

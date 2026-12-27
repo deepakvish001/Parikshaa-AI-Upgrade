@@ -211,6 +211,8 @@ const reviseView = z.object({
     .readonly(),
   later: z.number(),
   upcoming: z.number(),
+  ahead: z.array(z.object({ slug: z.string(), title: z.string(), difficulty, tags: z.array(z.string()).readonly(), dueOn: day })).readonly().describe("The first of the cards that come back on days ahead, soonest first."),
+  nextDays: z.array(z.number()).readonly().describe("How many are due on each of the next 14 days, today first."),
 });
 
 const listView = z.object({

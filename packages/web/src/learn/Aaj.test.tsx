@@ -1,13 +1,16 @@
 import { onlineManager } from "@tanstack/react-query";
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, configure, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { daysBetween, failing, greeting, greetingLine, istDay, longDay, nextContest, nextRegistered, taskScreen } from "./Aaj.tsx";
-import { minutesToIstMidnight } from "./dash.ts";
+import { daysBetween, failing, istDay, longDay, taskScreen } from "./Aaj.tsx";
+import { PROGRESS } from "./fixtures-tp1.ts";
 import { CONTESTS, fakeApi, HOME, renderLearn, SESSION, SITE, TODAY, WRONG, type FakeApi } from "./fake-api.tsx";
-import { leftText } from "./potd-card.tsx";
-import { A, D, DB } from "./text.ts";
+import { D } from "./text.ts";
+import { nextContest, nextRegistered } from "./today-parts.tsx";
+
+// The first page of a file loads its chunk, slowly on a busy machine.
+configure({ asyncUtilTimeout: 5_000 });
 
 /**
  * Aaj on the learner's own day (tracker row 140, K2-1), against a fake of the
@@ -27,16 +30,15 @@ async function violations(container: Element): Promise<string[]> {
 }
 
 let api: FakeApi;
-const en = (tri: readonly [string]) => tri[0];
 const day = () => screen.findByRole("region", { name: "Pair with target sum" });
-const rail = () => screen.getByRole("complementary", { name: "Beside the page" });
+const beside = () => screen.getByRole("complementary", { name: "Beside your day" });
+const todo = () => screen.getByRole("region", { name: "To do today" });
 
 beforeEach(() => {
   localStorage.clear();
   window.history.replaceState(null, "", `/practice/${SITE}`);
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   window.matchMedia = vi.fn((query: string) => ({ matches: false, media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
-  // Seven in the evening, the learner's own time: the greeting reads the device's clock.
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 9, 27, 19, 0));
   localStorage.setItem(SESSION, "pl_good");
@@ -51,19 +53,11 @@ afterEach(() => {
 });
 
 describe("Aaj's arithmetic", () => {
-  it("counts days, finds the day in India, greets by the hour", () => {
+  it("counts days, and finds the day in India", () => {
     expect(daysBetween("2026-09-20", "2026-10-27")).toBe(37);
     expect(daysBetween("2026-12-18", "2026-12-16")).toBe(-2);
     expect(istDay("2026-10-26T19:00:00.000Z")).toBe("2026-10-27");
     expect(istDay("2026-10-26T18:00:00.000Z")).toBe("2026-10-26");
-    expect(greeting(0)).toBe(DB.lateNight);
-    expect(greeting(4)).toBe(DB.lateNight);
-    expect(greeting(5)).toBe(A.morning[0]);
-    expect(greeting(9)).toBe(A.morning[0]);
-    expect(greeting(14)).toBe(A.afternoon[0]);
-    expect(greeting(19)).toBe(A.evening[0]);
-    expect(greetingLine(2)).toBe(DB.lateNightSub);
-    expect(greetingLine(9)).toBeNull();
     expect(longDay("2026-10-27")).toBe("Tuesday, 27 October");
   });
 
@@ -85,13 +79,15 @@ describe("Aaj's arithmetic", () => {
 });
 
 describe("Today, signed in", () => {
-  it("shows the learner's day: the date and plan day, the greeting, what is left, and the pace", async () => {
+  it("has the date for its name, what is left of the day, the pace and the streak", async () => {
     renderLearn();
     await day();
-    expect(screen.getByText("Tuesday, 27 October")).toHaveClass("ln-dated");
-    expect(screen.getByText(/day 38 of 90/)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Good evening, Aarav. 4 things left, about 105 min.");
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1).toHaveTextContent(/^Tuesday, 27 October$/);
+    expect(h1.querySelector(".ln-dated")).not.toBeNull();
+    expect(screen.getByText("4 left today, about 105 minutes.")).toBeInTheDocument();
     expect(screen.getByText("2 days ahead")).toBeInTheDocument();
+    expect(screen.getByText("12 day streak")).toBeInTheDocument();
     expect(document.title).toBe("Today · Parikshaa Learn");
     expect(api.calls.find((c) => c.path === "/practice/demo/home")?.auth).toBe("Bearer pl_good");
   });
@@ -111,15 +107,15 @@ describe("Today, signed in", () => {
     expect(within(now).queryByText(/tests/)).toBeNull();
   });
 
-  it("puts the first open task in front, with its wrong answer from the judge and the way to resume or ask why", async () => {
+  it("puts what the learner was solving in front, with its wrong answer from the judge and the way to go on or ask why", async () => {
     renderLearn();
     const now = await day();
-    expect(within(now).getByText("Now · task 2 of 5")).toBeInTheDocument();
+    expect(await within(now).findByText("You were solving")).toBeInTheDocument();
     expect(within(now).getByText("30 min")).toBeInTheDocument();
-    expect(await within(now).findByText("Wrong answer · 22 of 30 tests")).toBeInTheDocument();
-    expect(within(now).getByText("Problem · Medium")).toBeInTheDocument();
-    expect(within(now).getByRole("link", { name: "Resume" })).toHaveAttribute("href", "/practice/demo/problems/pair-sum");
-    expect(within(now).getByRole("progressbar", { name: "Today's tasks" })).toHaveAttribute("aria-valuetext", "1 of 5 done");
+    expect(within(now).getByText("Wrong answer, 22 of 30 tests")).toBeInTheDocument();
+    expect(within(now).getByText("Medium")).toBeInTheDocument();
+    expect(within(now).getByRole("link", { name: "Continue" })).toHaveAttribute("href", "/practice/demo/problems/pair-sum");
+    expect(within(now).getByText("Today: 1 of 5 done")).toBeInTheDocument();
     await userEvent.click(within(now).getByRole("button", { name: "Ask why it fails" }));
     expect(screen.getByRole("complementary", { name: "Sahayak" })).toBeInTheDocument();
   });
@@ -129,55 +125,89 @@ describe("Today, signed in", () => {
     renderLearn();
     const now = await day();
     expect(await within(now).findByRole("link", { name: "Start" })).toBeInTheDocument();
+    expect(within(now).queryByText("You were solving")).not.toBeInTheDocument();
     expect(within(now).queryByRole("button", { name: "Ask why it fails" })).not.toBeInTheDocument();
     expect(within(now).queryByText(/Wrong answer/)).not.toBeInTheDocument();
   });
 
-  it("lists the rest of today: done ones ticked, each open one a link to where it is done", async () => {
+  it("lists the whole day, each task with its tick and the way to where it is done", async () => {
     renderLearn();
     await day();
-    const then = screen.getByRole("region", { name: "Then" });
-    expect(within(then).getByText("1 of 5 done")).toBeInTheDocument();
-    const items = within(then).getAllByRole("listitem");
-    expect(items.map((li) => li.querySelector("b")?.textContent)).toEqual(["Stack: the LIFO idea", "Valid brackets", "Revise: two pointers", "Update my resume"]);
-    expect(within(items[0]!).getByRole("img", { name: "Done" })).toBeInTheDocument();
-    expect(within(then).getByRole("link", { name: "Open: Valid brackets" })).toHaveAttribute("href", "/practice/demo/problems/valid-brackets");
-    expect(within(then).getByRole("link", { name: "Open: Revise: two pointers" })).toHaveAttribute("href", "/practice/demo/revision");
-    expect(within(then).getByRole("link", { name: "Open: Update my resume" })).toHaveAttribute("href", "/practice/demo/plan");
-    expect(within(items[1]!).getByText("moved from 26 Oct")).toBeInTheDocument();
-    expect(within(then).getByRole("link", { name: "Make lighter" })).toHaveAttribute("href", "/practice/demo/plan");
+    expect(within(todo()).getByText("1 of 5")).toBeInTheDocument();
+    const items = within(todo()).getAllByRole("listitem");
+    expect(items.map((li) => li.querySelector("b")?.textContent)).toEqual(["Stack: the LIFO idea", "Pair with target sum", "Valid brackets", "Revise: two pointers", "Update my resume"]);
+    expect(within(todo()).getByRole("checkbox", { name: "Done: Stack: the LIFO idea" })).toBeChecked();
+    expect(within(todo()).getByRole("link", { name: "Open: Stack: the LIFO idea" })).toHaveAttribute("href", "/practice/demo/lessons/stack-lifo");
+    expect(within(todo()).getByRole("link", { name: "Start: Valid brackets" })).toHaveAttribute("href", "/practice/demo/problems/valid-brackets");
+    expect(within(todo()).getByRole("link", { name: "Start: Revise: two pointers" })).toHaveAttribute("href", "/practice/demo/revision");
+    expect(within(todo()).getByRole("link", { name: "Start: Update my resume" })).toHaveAttribute("href", "/practice/demo/plan");
+    expect(within(items[2]!).getByText("moved from 26 Oct")).toBeInTheDocument();
+    expect(within(todo()).getByRole("link", { name: "My Prep" })).toHaveAttribute("href", "/practice/demo/plan");
   });
 
-  it("has the week and what is coming up beside it, from the targets, the streak, the problem of the day, the sprint and the contests", async () => {
+  it("ticks a task at once, tells the API, and takes the tick back when it refuses", async () => {
+    let answer: { status: number; body: unknown } = { status: 204, body: null };
+    const tasks = TODAY.map((x) => ({ ...x }));
+    api.routes["GET /practice/demo/home"] = () => ({ body: { ...HOME, plan: { ...HOME.plan!, today: tasks } } });
+    api.routes["PUT /practice/demo/plan/tasks/t5"] = () => {
+      if (answer.status < 300) tasks[4] = { ...tasks[4]!, done: true };
+      return answer;
+    };
+    api.routes["PUT /practice/demo/plan/tasks/t3"] = () => answer;
     renderLearn();
     await day();
-    const side = rail();
-    expect(await within(side).findByRole("progressbar", { name: "Ready for Infosys" })).toHaveAttribute("aria-valuenow", "62");
-    expect(within(side).getByText("31 of the 50 problems Infosys asked lately are solved.")).toBeInTheDocument();
-    expect(within(side).getByText("12")).toBeInTheDocument();
-    expect(within(side).getByText("1 days off left")).toBeInTheDocument();
-    // The problem of the day is a card of its own (its screen is on in the full app), with the time left in India.
-    const potd = within(side).getByRole("region", { name: "Problem of the day" });
-    expect(within(potd).getByText("Koko eating bananas")).toBeInTheDocument();
-    expect(within(potd).getByText("Medium")).toBeInTheDocument();
-    // India's midnight is when a new one comes, whatever this device's zone.
-    expect(within(potd).getByText(leftText(minutesToIstMidnight(Date.now())))).toBeInTheDocument();
-    expect(within(potd).getByRole("link", { name: "Solve now: Koko eating bananas" })).toHaveAttribute("href", "/practice/demo/problems/koko");
-    const ahead = within(side).getByRole("region", { name: "Coming up" });
-    expect(within(ahead).queryByText(/Koko eating bananas/)).not.toBeInTheDocument();
-    expect(within(ahead).getByRole("link", { name: "Revise: 6 revision cards due" })).toHaveAttribute("href", "/practice/demo/revision");
-    expect(within(ahead).getByText("Sprint 2 test")).toBeInTheDocument();
-    expect(within(ahead).getByText(/3 of 12 tasks done/)).toBeInTheDocument();
-    expect(await within(ahead).findByText("Weekly Round 13")).toBeInTheDocument();
+    const tick = within(todo()).getByRole("checkbox", { name: "Done: Update my resume" });
+    await userEvent.click(tick);
+    expect(tick).toBeChecked();
+    expect(api.calls.find((c) => c.path === "/practice/demo/plan/tasks/t5")?.body).toEqual({ done: true });
+    expect(await within(todo()).findByText("2 of 5")).toBeInTheDocument();
+    answer = { status: 500, body: { error: "server_error" } };
+    const other = within(todo()).getByRole("checkbox", { name: "Done: Valid brackets" });
+    await userEvent.click(other);
+    expect(await screen.findByText(/That did not go through/)).toBeInTheDocument();
+    await waitFor(() => expect(other).not.toBeChecked());
+  });
+
+  it("names the first problems to see again, with the way to revision; nothing when none are due", async () => {
+    const first = renderLearn();
+    await day();
+    const again = await screen.findByRole("region", { name: "See again before you forget" });
+    expect(within(again).getByRole("link", { name: /Valid brackets/ })).toHaveAttribute("href", "/practice/demo/problems/valid-brackets");
+    expect(within(again).getByRole("link", { name: "Revision" })).toHaveAttribute("href", "/practice/demo/revision");
+    first.unmount();
+    api.routes["GET /practice/demo/revise"] = () => ({ body: { due: [], later: 0, upcoming: 0 } });
+    renderLearn();
+    await day();
+    await waitFor(() => expect(api.calls.filter((c) => c.path === "/practice/demo/revise")).toHaveLength(2));
+    expect(screen.queryByRole("region", { name: "See again before you forget" })).toBeNull();
+  });
+
+  it("has the week, the next contest and a small extra beside it", async () => {
+    api.routes["GET /practice/demo/progress"] = () => ({ body: { ...PROGRESS, days: [{ day: "2026-10-26", submitted: 3, accepted: 1 }] } });
+    renderLearn();
+    await day();
+    const week = within(beside()).getByRole("region", { name: "This week" });
+    await waitFor(() => expect(within(week).getAllByRole("listitem")[0]).toHaveTextContent("Monday 26: 3 submitted"));
+    expect(within(week).getAllByRole("listitem")[1]).toHaveTextContent("Tuesday 27: nothing yet");
+    expect(within(week).getAllByRole("listitem")[1]).toHaveAttribute("aria-current", "date");
+    // A day to come says neither.
+    expect(within(week).getAllByRole("listitem")[2]).toHaveTextContent(/Wednesday 28$/);
+    const fact = (name: string) => within(week).getByText(name).closest("div")!.querySelector("dd")!.textContent;
+    expect(fact("Days to your date")).toBe("52");
+    expect(fact("Prep done")).toBe("33 of 42");
+    expect(fact("Days off left this month")).toBe("1");
+    expect(await within(week).findByText("Ready for Infosys")).toBeInTheDocument();
+    expect(fact("Ready for Infosys")).toBe("31 of 50");
+
+    const contest = await within(beside()).findByRole("region", { name: "Weekly Round 13" });
     // A practice contest's page is the practice site's: the contests screen lists the proctored ones.
-    expect(within(ahead).getByRole("link", { name: "Open: Weekly Round 13" })).toHaveAttribute("href", "/practice/demo/contests/weekly-13");
-    expect(within(ahead).queryByText("Weekly Round 14")).not.toBeInTheDocument();
-    expect(within(ahead).queryByText("Weekly Round 12")).not.toBeInTheDocument();
-    // What has no backend yet is not shown as if it were real (Kadam 3).
+    expect(within(contest).getByRole("link", { name: "Details: Weekly Round 13" })).toHaveAttribute("href", "/practice/demo/contests/weekly-13");
+    const extra = within(beside()).getByRole("region", { name: "A small extra" });
+    expect(within(extra).getByRole("link", { name: /Problem of the day Koko eating bananas, Medium/ })).toHaveAttribute("href", "/practice/demo/problems/koko");
+    expect(within(extra).getByRole("link", { name: /^Core CS/ })).toHaveAttribute("href", "/practice/demo/core-cs");
+    // The state of the day alone: no planning, and nothing that has no backend yet.
     const page = screen.getByRole("main");
-    expect(within(page).queryByText(/Catch the AI/)).not.toBeInTheDocument();
-    expect(within(page).queryByText(/Semester/)).not.toBeInTheDocument();
-    expect(within(page).queryByRole("note")).not.toBeInTheDocument();
+    for (const words of [/Sprint/, /Make lighter/, /Popular topics/, /Catch the AI/, /Semester/]) expect(within(page).queryByText(words)).not.toBeInTheDocument();
   });
 
   it("puts first the proctored contest the learner registered for, live first, linked to its own page (CONTEST.md §8.4 #4)", async () => {
@@ -196,12 +226,19 @@ describe("Today, signed in", () => {
     expect(nextRegistered([card("done", "published", "2026-10-20T14:30:00Z", "registered")])).toBeNull();
 
     api.routes["GET /practice/demo/proctored-contests"] = () => ({ body: { contests: [later, soon] } });
+    const first = renderLearn();
+    await day();
+    const contest = await within(beside()).findByRole("region", { name: "Proctored soon" });
+    expect(within(contest).getByRole("link", { name: "Details: Proctored soon" })).toHaveAttribute("href", "/practice/demo/contest/soon");
+    expect(within(contest).getByText("Registered")).toBeInTheDocument();
+    // One contest: the registered one, not the practice round.
+    expect(within(beside()).queryByText("Weekly Round 13")).not.toBeInTheDocument();
+    first.unmount();
+    // Not registered: whichever of the site's comes first, with the way to register.
+    api.routes["GET /practice/demo/proctored-contests"] = () => ({ body: { contests: [card("open", "scheduled", "2026-10-28T14:30:00Z", null)] } });
     renderLearn();
     await day();
-    const ahead = within(rail()).getByRole("region", { name: "Coming up" });
-    expect(await within(ahead).findByRole("link", { name: "Open: Proctored soon" })).toHaveAttribute("href", "/practice/demo/contest/soon");
-    // One contest in the list: the registered one, not the practice round.
-    expect(within(ahead).queryByText("Weekly Round 13")).not.toBeInTheDocument();
+    expect(await within(beside()).findByRole("link", { name: "Register: Proctored open" })).toHaveAttribute("href", "/practice/demo/contest/open");
   });
 
   it("has the learner's initials in the top bar, on the menu that opens their profile", async () => {
@@ -216,20 +253,18 @@ describe("Today, signed in", () => {
     api.routes["GET /practice/demo/home"] = () => ({ body: { ...HOME, plan: null } });
     renderLearn();
     expect(await screen.findByRole("heading", { level: 2, name: "No plan yet" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/^Good evening, Aarav\.$/);
     expect(screen.getByRole("link", { name: "Make your plan" })).toHaveAttribute("href", "/practice/demo/plan");
-    expect(screen.queryByRole("region", { name: "Then" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "To do today" })).not.toBeInTheDocument();
     expect(screen.queryByText("2 days ahead")).not.toBeInTheDocument();
-    expect(within(rail()).getByText("Koko eating bananas")).toBeInTheDocument();
-    expect(within(rail()).queryByText(/Sprint/)).not.toBeInTheDocument();
+    expect(within(beside()).getByText("Koko eating bananas")).toBeInTheDocument();
+    expect(within(beside()).queryByText("Prep done")).not.toBeInTheDocument();
   });
 
   it("says when the day's work is all done, and the pace when it is behind or a day off", async () => {
     const done = TODAY.map((x) => ({ ...x, done: true }));
     api.routes["GET /practice/demo/home"] = () => ({ body: { ...HOME, plan: { ...HOME.plan!, today: done, finishOn: "2026-12-21" } } });
     const first = renderLearn();
-    expect(await screen.findByRole("heading", { level: 2, name: "Today's work is done" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("All of today's work is done.");
+    expect(await screen.findByText("Today is done. Rest, or go one ahead.")).toBeInTheDocument();
     expect(screen.getByText("3 days behind")).toBeInTheDocument();
     first.unmount();
 
@@ -238,15 +273,23 @@ describe("Today, signed in", () => {
     expect(await screen.findByText("Day off today")).toBeInTheDocument();
   });
 
-  it("speaks English only, whatever the app's language, with the morning's greeting in the morning", async () => {
-    vi.setSystemTime(new Date(2026, 9, 27, 9, 0));
+  it("goes on with the sheet the learner is on when the day has no task left", async () => {
+    api.routes["GET /practice/demo/home"] = () => ({ body: { ...HOME, plan: null, continue: { slug: "dsa", title: "DSA for placements", items: 40, done: 12, next: { kind: "lesson", slug: "heaps", title: "What a heap is" } } } });
+    renderLearn();
+    const now = await screen.findByRole("region", { name: "What a heap is" });
+    expect(within(now).getByText("Next in DSA for placements")).toBeInTheDocument();
+    expect(within(now).getByText("DSA for placements: 12 of 40 done")).toBeInTheDocument();
+    expect(within(now).getByRole("link", { name: "Continue" })).toHaveAttribute("href", "/practice/demo/lessons/heaps");
+  });
+
+  it("speaks English only, whatever the app's language", async () => {
     // An earlier Learn kept Hinglish and the app's Hindi as choices; neither reaches Learn now (tracker row 142u).
     localStorage.setItem("parikshaa.learn.hinglish", "1");
     localStorage.setItem("parikshaa.language", "hi");
     renderLearn();
     await screen.findByRole("region", { name: "Pair with target sum" });
     expect(screen.getByText("Tuesday, 27 October")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Good morning, Aarav. 4 things left, about 105 min.");
+    expect(screen.getByText("4 left today, about 105 minutes.")).toBeInTheDocument();
     expect(screen.getByText("2 days ahead")).toBeInTheDocument();
     expect(screen.getByRole("main").closest("[lang]")).toHaveAttribute("lang", "en");
   });
@@ -254,8 +297,8 @@ describe("Today, signed in", () => {
   it("finds nothing with axe on the day, wide and on a phone", async () => {
     const { container, unmount } = renderLearn();
     await day();
-    await screen.findByText("Wrong answer · 22 of 30 tests");
-    await within(rail()).findByText("Weekly Round 13");
+    await screen.findByText("Wrong answer, 22 of 30 tests");
+    await within(beside()).findByText("Weekly Round 13");
     expect(await violations(container)).toEqual([]);
     unmount();
     window.matchMedia = vi.fn((query: string) => ({ matches: query === "(max-width: 860px)" || query === "(max-width: 1180px)", media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
@@ -294,7 +337,7 @@ describe("Aaj's other states", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Sign in to see your day" })).toBeInTheDocument();
     expect(within(screen.getByRole("main")).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/practice/demo/signin");
-    expect(screen.queryByRole("complementary", { name: "Beside the page" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("complementary", { name: "Beside your day" })).not.toBeInTheDocument();
     const top = screen.getByRole("banner");
     expect(within(top).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/practice/demo/signin");
     expect(within(top).getByRole("link", { name: "Join free" })).toHaveAttribute("href", "/practice/demo/signup");

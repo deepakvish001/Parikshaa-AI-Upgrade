@@ -23,7 +23,6 @@ const discussion = () => import("./discussion.tsx").then((m) => ({ default: m.Di
 const LessonDiscussion = optional(discussion);
 const Discussion = lazy(discussion);
 // ---- Lane C ----
-const PlannerCard = optional(() => import("./planner-card.tsx").then((m) => ({ default: m.PlannerCard })));
 const TaskBar = optional(() => import("./task-bar.tsx").then((m) => ({ default: m.TaskBar })));
 // ---- Lane D ----
 const ExperiencesCard = optional(() => import("./experiences-card.tsx").then((m) => ({ default: m.ExperiencesCard })));
@@ -76,11 +75,10 @@ export function HomeMainSlot(): ReactNode {
   );
 }
 
-/** Home's side column: before the problem of the day. */
+/** Home's side column, after its own cards. */
 export function HomeSideSlot(): ReactNode {
   const c = useSettings();
   return slot(
-    c.features.planWizard && screenOn(c, "plan") ? <PlannerCard key="c" /> : null, // Lane C
     screenOn(c, "achievements") ? <MilestoneCard key="a" /> : null, // Lane A
   );
 }

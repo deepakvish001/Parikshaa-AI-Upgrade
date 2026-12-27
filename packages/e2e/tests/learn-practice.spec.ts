@@ -103,10 +103,10 @@ test("practice views, filters in the address, the company panel and the ring (TP
   await expect(page.getByRole("link", { name: "Shortest paths" })).toHaveCount(0);
   // The learner's progress, DSA only: the code problem, none solved yet (the MCQ solved earlier does not count).
   const progress = page.getByRole("region", { name: "Your progress" });
-  await expect(progress.getByRole("progressbar", { name: "Problems solved" })).toBeVisible();
-  await expect(progress).toContainText("0 of 2 solved");
+  await expect(progress.getByRole("img", { name: /^0 of 2 solved/ })).toBeVisible();
 
   // Views: by company (a section per company), most asked, back to all; each in the address.
+  await page.getByRole("button", { name: "More filters" }).click();
   const views = page.getByRole("radiogroup", { name: "View" });
   await views.getByRole("radio", { name: "By company" }).click();
   await expect(page).toHaveURL(/[?&]view=company/);
@@ -117,8 +117,8 @@ test("practice views, filters in the address, the company panel and the ring (TP
   await views.getByRole("radio", { name: "All" }).click();
 
   // The company panel: Infosys, as a filter.
-  const panel = page.getByRole("complementary", { name: /^Top companies/ });
-  // The rail's search box keeps its own height in the panel's column (no empty box under it).
+  const panel = page.getByRole("region", { name: /^Top companies/ });
+  // Its search box keeps its own height (no empty box under it).
   const box = await panel.locator(".lp-panel-search").boundingBox();
   expect(box?.height ?? 0).toBeLessThanOrEqual(48);
   // A hovered chip keeps the quiet hover, readable (never base.css's primary button fill under ink text).

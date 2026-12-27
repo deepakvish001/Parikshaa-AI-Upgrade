@@ -188,7 +188,7 @@ test("with the other switches off: a past contest's page leads back to Learn, an
   await page.goto(`${S}/contest/${contest.slug}/practice`);
   await expect(page.getByRole("heading", { name: contest.title, level: 1 })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Contest pages" })).toBeVisible();
-  await page.getByRole("link", { name: "All contests" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Contests", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`${S}/contests$`));
   await expect(page.getByRole("heading", { name: "Contests", level: 1 })).toBeVisible();
 

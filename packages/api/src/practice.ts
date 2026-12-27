@@ -31,6 +31,7 @@ import {
   type OrgId,
   type Question,
   type TextLanguage,
+  topicsToRead,
 } from "@parikshaa/core";
 import { isLanguage, RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult, type StopReason, type StopRule } from "@parikshaa/runner";
 import {
@@ -467,7 +468,8 @@ export interface ProgressView {
   readonly longestStreak: number;
   readonly activeDays: number;
   readonly days: readonly { readonly day: string; readonly accepted: number; readonly submitted: number }[];
-  readonly recent: readonly { readonly slug: string; readonly title: string; readonly at: string }[];
+  /** Solved lately, newest first; `topic`: the first thing it is about, where its tags say. */
+  readonly recent: readonly { readonly slug: string; readonly title: string; readonly at: string; readonly difficulty: ProblemBrief["difficulty"]; readonly topic: string | null }[];
   readonly rank: number | null;
 }
 
@@ -1557,7 +1559,7 @@ export class PracticeService {
 
   async progress(site: PracticeSite, learner: Learner): Promise<ProgressView> {
     const scope = practiceLearner(site.orgId, learner.id);
-    const [{ briefs: problems }, progress] = await Promise.all([this.#published.of(site.orgId), this.#store.progress(scope)]);
+    const [{ briefs: problems, patterns }, progress] = await Promise.all([this.#published.of(site.orgId), this.#store.progress(scope)]);
     const bySlug = new Map(problems.map((p) => [p.id, p]));
     const count = (list: readonly ProblemBrief[]) => ({
       easy: list.filter((p) => p.difficulty === "easy").length,
@@ -1583,7 +1585,7 @@ export class PracticeService {
         .slice(0, 10)
         .flatMap((s) => {
           const p = bySlug.get(s.problemId);
-          return p === undefined ? [] : [{ slug: p.slug, title: p.title, at: s.at }];
+          return p === undefined ? [] : [{ slug: p.slug, title: p.title, at: s.at, difficulty: p.difficulty, topic: topicsToRead(p, patterns.get(p.id) ?? [])[0] ?? null }];
         }),
       // Closed with the board it came from: kept in the answer for the older pages.
       rank: null,

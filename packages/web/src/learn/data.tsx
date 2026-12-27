@@ -529,7 +529,7 @@ export const usePotd = (month: string | null): UseQueryResult<PotdView> => useLe
 export const useCompanies = (enabled = true): UseQueryResult<readonly CompanyCard[]> => useLearnQuery(["companies"], (client) => client.companies(), { enabled });
 
 /** Problems due for revision today, 15 at most, with what each grade would set (K2-3). */
-export const useRevision = (): UseQueryResult<Revision> => useLearnQuery(["revise"], (client) => client.revision());
+export const useRevision = (enabled = true): UseQueryResult<Revision> => useLearnQuery(["revise"], (client) => client.revision(), { enabled });
 
 /** The learner's lists of problems, bookmarks first. */
 export const useLists = (): UseQueryResult<readonly ProblemList[]> => useLearnQuery(["lists"], (client) => client.lists());

@@ -314,6 +314,28 @@ describe("the profile", () => {
     expect((await ok("GET", token, `${S}/space/profile`)).body).toEqual(saved);
   });
 
+  it("gives a past year by itself: the years with anything in them, and one of them day by day", async () => {
+    await open(ALL, ["publicProfile"]);
+    const { token, id } = await learner("Asha");
+    await solve(id, "p-1", "2026-12-18T06:00:00Z");
+    // Half past midnight in India on 1 January 2025 is still 2024 in London.
+    await solve(id, "p-2", "2024-12-31T19:00:00Z");
+    await solve(id, "p-1", "2023-03-02T06:00:00Z");
+    await solve(id, "p-1", "2022-03-02T06:00:00Z", "wrong_answer");
+    expect((await ok("GET", token, `${S}/space/profile`)).years).toEqual([2026, 2025, 2023]);
+    const year = async (y: number) => (await ok("GET", token, `${S}/space/profile/activity?year=${y}`)).days.map((d: { day: string }) => d.day);
+    expect([await year(2025), await year(2024), await year(2023)]).toEqual([["2025-01-01"], [], ["2023-03-02"]]);
+    for (const y of ["", "?year=12", "?year=x"]) expect((await call("GET", token, `${S}/space/profile/activity${y}`)).status, y).toBe(400);
+    expect((await call("GET", null, `${S}/space/profile/activity?year=2025`)).status).toBe(401);
+    // Another's year only while they opened their profile and show it.
+    await refused("not_found", "GET", null, `${S}/space/profiles/asha/activity?year=2025`);
+    await ok("PUT", token, `${S}/space/profile/open`, { on: true, username: "asha", adult: true });
+    expect((await ok("GET", null, `${S}/space/profiles/asha/activity?year=2025`)).days).toHaveLength(1);
+    await ok("PUT", token, `${S}/space/profile`, { ...BODY, keptBack: ["consistency"] });
+    await refused("not_found", "GET", null, `${S}/space/profiles/asha/activity?year=2025`);
+    expect((await ok("GET", null, `${S}/space/profiles/asha`)).years).toEqual([]);
+  });
+
   it("says the streak the flame and Achievements say, a day off inside it and all", async () => {
     await open([...ALL, "achievements"], ["streakPanel", "rewards"]);
     const { token, id } = await learner("Asha");

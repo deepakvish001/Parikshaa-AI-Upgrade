@@ -33,7 +33,7 @@ const sent = <T,>(method: string, path: string): T[] => api.calls.filter((c) => 
 const main = () => screen.getByRole("main");
 
 // The planner's lazy chunks, loaded before the first page needs one: a busy machine takes longer than a query waits.
-beforeAll(() => Promise.all([import("./LearnPlanner.tsx"), import("./LearnPlan.tsx"), import("./planner-landing.tsx"), import("./planner-card.tsx"), import("./planner-quiz.tsx"), import("./prep-page.tsx"), import("./prep-list.tsx"), import("./prep-switch.tsx")]), 60_000);
+beforeAll(() => Promise.all([import("./LearnPlanner.tsx"), import("./LearnPlan.tsx"), import("./planner-landing.tsx"), import("./planner-quiz.tsx"), import("./prep-page.tsx"), import("./prep-list.tsx"), import("./prep-switch.tsx")]), 60_000);
 
 let api: FakeApi;
 let still = true;
@@ -875,24 +875,18 @@ describe("a sprint's quiz", () => {
   });
 });
 
-describe("the home card", () => {
-  it("has today's tasks under Ongoing, Completed and Missed; with no plan, the way to one", async () => {
+describe("Today", () => {
+  it("says how many of the plan's tasks are left from earlier days, with the way to them", async () => {
     withPlan({ missed: [plannerTask("late", "A late one", { day: "2026-10-26" })], missedTotal: 1 });
     at("/aaj");
-    const { unmount } = show();
-    const card = await screen.findByRole("region", { name: "Daily planner" });
-    expect(within(card).getByRole("tab", { name: "Ongoing (2)" })).toHaveAttribute("aria-selected", "true");
-    expect(within(card).getByRole("link", { name: "Range sum" })).toBeVisible();
-    await userEvent.click(within(card).getByRole("tab", { name: "Missed (1)" }));
-    expect(within(card).getByRole("link", { name: "A late one" })).toBeVisible();
-    expect(await violations(card)).toEqual([]);
-    unmount();
-    api.routes[`GET ${S}/planner`] = () => ({ body: { mode: null, plan: null } });
     show();
-    expect(await screen.findByRole("link", { name: "Build my plan" })).toHaveAttribute("href", `${S}/plan`);
+    const day = await screen.findByRole("region", { name: "To do today" });
+    expect(await within(day).findByText("1 from earlier days")).toBeVisible();
+    expect(within(day).getByRole("link", { name: "See them" })).toHaveAttribute("href", `${S}/plan`);
+    expect(await violations(day)).toEqual([]);
   });
 
-  it("is not there while the My plan screen is off, and the task bar has no way to it", async () => {
+  it("asks nothing of the planner while the My plan screen is off, and the task bar has no way to it", async () => {
     withPlan();
     api.routes[`GET ${S}/planner/task`] = () => ({ body: { bar: BAR } });
     const screens = DEFAULT_LEARN_CONFIG.screens.map((s) => ({ ...s, state: s.id === "plan" ? ("off" as const) : ("on" as const) }));
@@ -908,11 +902,10 @@ describe("the home card", () => {
     at("/aaj");
     renderLearn(undefined, { launch: "switch" });
     await waitFor(() => expect(api.calls.some((c) => c.path === `${S}/home`)).toBe(true));
-    expect(screen.queryByRole("region", { name: "Daily planner" })).toBeNull();
     expect(api.calls.some((c) => c.path.includes("/planner"))).toBe(false);
   });
 
-  it("is not there while the planner is off", async () => {
+  it("nor while the planner is off", async () => {
     at("/aaj");
     renderLearn();
     await waitFor(() => expect(api.calls.some((c) => c.path === `${S}/home`)).toBe(true));

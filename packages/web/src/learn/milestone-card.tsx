@@ -1,7 +1,8 @@
-import { BadgeMark, EngageGlyph } from "@parikshaa/brand/engage";
 import { Meter } from "@parikshaa/brand/kit";
 import "@parikshaa/brand/engage.css";
 import { daysWord, gives, progressText, useNearestBadge, useStreak } from "./api-badges.ts";
+import { BadgeHex } from "./badge-hex.tsx";
+import { Box } from "./box.tsx";
 import { ScreenLink } from "./context.tsx";
 import { useLearnData } from "./data.tsx";
 import "./learn-badges.css";
@@ -17,11 +18,16 @@ export function MilestoneCard() {
   const next = streak?.next ?? null;
   if (next === null && badge === null) return null;
   return (
-    <section className="ln-card la-next" aria-label="Next goals">
-      <h2>
-        <EngageGlyph art="flame" />
-        Next goals
-      </h2>
+    <Box
+      id="la-next-h"
+      title="Next goals"
+      className="la-next"
+      side={
+        <ScreenLink to="achievements" className="ln-btn ln-btn-sm">
+          See badges
+        </ScreenLink>
+      }
+    >
       {next === null || streak === undefined ? null : (
         <div className="la-goal">
           <p>
@@ -34,7 +40,7 @@ export function MilestoneCard() {
       )}
       {badge === null ? null : (
         <div className="la-goal la-goal-badge">
-          <BadgeMark art={badge.art} tone={badge.tone} number={badge.need > 1 ? badge.need : undefined} earned={false} size={44} />
+          <BadgeHex id={badge.id} art={badge.art} tone={badge.tone} number={badge.need > 1 ? badge.need : undefined} unit={badge.unit} earned={false} size={48} />
           <div className="la-goal">
             <p>
               <b>{badge.title}</b>
@@ -44,9 +50,6 @@ export function MilestoneCard() {
           </div>
         </div>
       )}
-      <p className="la-quiet">
-        <ScreenLink to="achievements">See badges</ScreenLink>
-      </p>
-    </section>
+    </Box>
   );
 }

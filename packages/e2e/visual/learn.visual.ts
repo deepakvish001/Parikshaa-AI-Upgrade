@@ -112,10 +112,10 @@ async function open(page: Page, path: string, theme: "light" | "dark", signedIn 
   if (path === "/lists") await expect(page.getByRole("region", { name: "Bookmarks" })).toContainText("Binary search");
   if (path === "/notes") await expect(page.getByRole("article", { name: "Binary search" }).locator("pre")).toBeVisible();
   if (path === "") {
-    // The day, the verdict on the task at hand, and the rail's reads, all in.
+    // The day, the verdict on the task at hand, and what is beside them, all in.
     await expect(page.getByText("Wrong answer")).toBeVisible();
-    await expect(page.getByRole("progressbar", { name: "Ready for Infosys" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Coming up" })).toContainText("Weekly Round 13");
+    await expect(page.getByRole("region", { name: "This week" })).toContainText("Ready for Infosys");
+    await expect(page.getByRole("region", { name: "Weekly Round 13" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Ask why it fails Soon" })).toBeVisible();
   }
   if (path === "/practice") await expect(page.getByRole("status")).toHaveText("3 of 3 problems");

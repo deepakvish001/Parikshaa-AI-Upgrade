@@ -187,6 +187,8 @@ export interface ProfileView {
   readonly sections: readonly ProfileSectionId[];
   readonly body: ProfileBody;
   readonly days: readonly ActivityDay[];
+  /** The years with anything in them, newest first; absent from a server before 27 Dec 2026. */
+  readonly years?: readonly number[];
   readonly totals: ProfileTotals | null;
   readonly levels: Readonly<Record<Difficulty, LevelShare>> | null;
   readonly topics: readonly { readonly tag: string; readonly solved: number; readonly of: number }[];
@@ -239,6 +241,7 @@ export class SpaceApi {
   profile = () => this.client.request<MyProfile>("/space/profile");
   saveProfile = (body: ProfileBody) => this.client.request<ProfileBody>("/space/profile", send("PUT", body));
   setOpen = (to: { readonly on: false } | { readonly on: true; readonly username: string; readonly adult: true }) => this.client.request<OpenState>("/space/profile/open", send("PUT", to));
+  year = (username: string | null, year: number) => this.client.request<{ readonly year: number; readonly days: readonly ActivityDay[] }>(`/space/${username === null ? "profile" : `profiles/${enc(username)}`}/activity?year=${year}`);
   openProfile = (username: string) => this.client.request<OpenProfile>(`/space/profiles/${enc(username)}`);
 }
 
@@ -259,4 +262,7 @@ export const useExperience = (id: string): UseQueryResult<ExperienceView> => use
 export const useExperiencesCard = (): UseQueryResult<ExperiencesCardView> => useLearnQuery(["space", "experiences-card"], (c) => new SpaceApi(c).card(), { session: false, staleTime: 5 * 60_000 });
 export const usePosts = (kind: PostKind | null, page: number): UseQueryResult<PostsPage> => useLearnQuery(["space", "posts", kind, page], (c) => new SpaceApi(c).posts(kind, page, 20), { keepAt: 2 });
 export const useMyProfile = (): UseQueryResult<MyProfile> => useLearnQuery(["space", "profile"], (c) => new SpaceApi(c).profile());
+/** One calendar year of activity: the learner's own, or an open profile's. Kept while the page is open: a past year does not change. */
+export const useYear = (username: string | null, year: number | null): UseQueryResult<{ readonly year: number; readonly days: readonly ActivityDay[] }> =>
+  useLearnQuery(["space", "year", username, year], (c) => new SpaceApi(c).year(username, year!), { session: username === null, enabled: year !== null, staleTime: 5 * 60_000 });
 export const useOpenProfile = (username: string): UseQueryResult<OpenProfile> => useLearnQuery(["space", "open-profile", username], (c) => new SpaceApi(c).openProfile(username), { session: false });

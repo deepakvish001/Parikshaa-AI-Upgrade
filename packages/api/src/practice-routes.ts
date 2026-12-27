@@ -207,7 +207,7 @@ const progress = z.object({
   longestStreak: z.number(),
   activeDays: z.number(),
   days: z.array(z.object({ day: z.string(), accepted: z.number(), submitted: z.number() })).readonly(),
-  recent: z.array(z.object({ slug: z.string(), title: z.string(), at: z.string() })).readonly(),
+  recent: z.array(z.object({ slug: z.string(), title: z.string(), at: z.string(), difficulty: z.enum(["easy", "medium", "hard"]), topic: z.string().nullable().describe("The first thing it is about, where its tags say.") })).readonly(),
   rank: z.number().nullable(),
 });
 

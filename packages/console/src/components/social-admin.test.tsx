@@ -25,7 +25,7 @@ async function violations(container: Element): Promise<string[]> {
   return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-const SETTINGS = { minMembers: 10, readOnly: false, houseRules: "Be kind.", version: 2, updatedBy: "Mo", updatedAt: "2026-12-20T00:00:00Z", leaderboardOn: true, achievementsOn: true, discussionOn: false, site: "nit" };
+const SETTINGS = { minMembers: 10, readOnly: false, houseRules: "Be kind.", version: 2, updatedBy: "Mo", updatedAt: "2026-12-20T00:00:00Z", leaderboardOn: true, pageOn: true, discussionOn: false, site: "nit" };
 const member = (learnerId: string, name: string, change: Partial<BoardMemberRow> = {}): BoardMemberRow => ({ learnerId, name, learner: "Asha Rao", points: 41, joinedAt: "2026-12-10T10:00:00.000Z", state: "shown", hiddenBy: null, hiddenReason: null, renameAsked: false, ...change });
 const POST: ModeratedPost = {
   id: "p1", kind: "problem", slug: "two-sum", title: "Two sum", threadId: "p1", isReply: false, author: { learnerId: "l1", name: "Asha Rao", team: false }, body: "<b>Call</b> me **now**", state: "held", spoiler: false,
@@ -171,9 +171,9 @@ describe("what else learners share", () => {
 });
 
 describe("LeaderboardAdmin", () => {
-  it("says that learners cannot open it while the Achievements page is off", async () => {
-    show(LeaderboardAdmin, stub({ "GET /practice-admin/social/settings": () => ({ ...SETTINGS, achievementsOn: false }) }).client);
-    expect(await screen.findByText(/Learners cannot open it yet: the Achievements page is off/)).toBeInTheDocument();
+  it("says that learners cannot open it while its screen is off", async () => {
+    show(LeaderboardAdmin, stub({ "GET /practice-admin/social/settings": () => ({ ...SETTINGS, pageOn: false }) }).client);
+    expect(await screen.findByText(/Learners cannot open it yet: its screen, Leaderboard, is off/)).toBeInTheDocument();
   });
 
   it("lists members by both names, finds one, and hides, shows and asks for a name", async () => {

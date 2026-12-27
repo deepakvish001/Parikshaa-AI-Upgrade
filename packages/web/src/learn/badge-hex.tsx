@@ -6,7 +6,9 @@ import type { Tone } from "./screens.ts";
 /** The badges the mock has a 3D drawing of (`/art/b-*.webp`), by what the site calls them; a count's by what it counts. */
 const BY_ID: Readonly<Record<string, string>> = { "first-pass": "b-first", "first-hard-one": "b-hard", "course-closed": "b-course", "on-the-day": "b-potd", "first-contest": "b-contest", "rated-1600": "b-rate" };
 const BY_COUNT: Readonly<Record<string, string>> = { "days-7": "b-7", "days-30": "b-30", "problems-50": "b-50", "problems-100": "b-100" };
-const TONES: Readonly<Record<EngageTone, Tone>> = { pen: "violet", tick: "blue", coin: "red", ink: "teal" };
+const TONES: Readonly<Record<EngageTone, Tone>> = { pen: "violet", tick: "green", coin: "orange", ink: "teal" };
+/** A badge's own colour, for the card it stands on. */
+export const badgeTone = (tone: EngageTone): Tone => TONES[tone];
 
 /**
  * A badge as the approved mock draws it: a hexagon in a metal rim, with its number or our drawing on it, grey until it is

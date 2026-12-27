@@ -4,7 +4,7 @@ import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DiscussionPage } from "@parikshaa/core/browser";
 import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
-import { BOARD, BOARD_ME, DISCUSSION, NO_DISCUSSION, NOT_JOINED, post, THREADS } from "./fixtures-social.ts";
+import { BOARD, BOARD_ME, DISCUSSION, NO_DISCUSSION, NOT_JOINED, post, THREADS, RATING_BOARD } from "./fixtures-social.ts";
 
 /** The leaderboard tab and the discussion on a problem and a lesson (TP2-PLAN §11.2, §11.5): each state, the keyboard, axe. */
 
@@ -30,22 +30,23 @@ afterEach(() => vi.unstubAllGlobals());
 
 const refuse = (error: string, message = "No") => () => ({ status: 403, body: { error, message } });
 
-describe("the leaderboard tab", () => {
-  const board = (path = "/achievements/leaderboard") => {
+describe("the leaderboard, by points", () => {
+  const board = (path = "/leaderboard") => {
     at(path);
     return renderLearn(undefined, { features: ["leaderboard"] });
   };
 
   it("has the top three, everyone's place, and the learner's own place", async () => {
     const { container } = board();
-    const top = await screen.findByRole("region", { name: "Top three" });
+    const top = await screen.findByRole("list", { name: "Top three" });
     expect(within(top).getAllByRole("listitem").map((li) => li.textContent)).toEqual([expect.stringContaining("Quiet Cat"), expect.stringContaining("Blue Fox"), expect.stringContaining("Red Kite")]);
-    expect(within(top).getAllByRole("listitem")[2]!.className).toContain("lb-step-2");
+    // Two of the same points share a place.
+    expect(within(top).getAllByRole("listitem")[2]).toHaveTextContent("Rank 2 Red Kite63 points");
     const table = screen.getByRole("table", { name: "Places on the leaderboard" });
     // Everyone on the page, the top three too.
     expect(within(table).getAllByRole("row").slice(1).map((r) => r.textContent)).toEqual(["1QCQuiet Cat804", "2BFBlue Fox634", "2RKRed Kite634", "4LTLime Tree443", "5NONight OwlYou414"]);
     expect(screen.getByRole("region", { name: "Your place" })).toHaveTextContent("Your place5Night Owl, 41 points, 4 days");
-    expect(screen.getByText(/21 Dec to 27 Dec/)).toBeInTheDocument();
+    expect(screen.getAllByText(/21 Dec to 27 Dec/)[0]).toBeInTheDocument();
     expect(await serious(container)).toEqual([]);
   });
 
@@ -54,9 +55,9 @@ describe("the leaderboard tab", () => {
     board();
     await userEvent.click(await screen.findByRole("radio", { name: "This month" }));
     await userEvent.click(await screen.findByRole("button", { name: "Next" }));
-    expect(await screen.findByText("Page 2 of 3")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("navigation", { name: "Pages of the leaderboard" })).toHaveTextContent("Page 2 / 3"));
     // Past the first page there is no top three.
-    expect(screen.queryByRole("region", { name: "Top three" })).toBeNull();
+    expect(screen.queryByRole("list", { name: "Top three" })).toBeNull();
   });
 
   it("names nobody while few have joined, and says so when nobody has points", async () => {
@@ -95,7 +96,7 @@ describe("the leaderboard tab", () => {
     await userEvent.type(name, "Day Owl");
     await userEvent.click(screen.getByRole("button", { name: "Join" }));
     expect(await screen.findByRole("region", { name: "Your board name" })).toHaveTextContent("You appear as Day Owl");
-    expect(api.calls.filter((c) => c.method === "PUT").at(-1)!.body).toEqual({ name: "Day Owl", adult: true, noticeVersion: 1 });
+    expect(api.calls.filter((c) => c.method === "PUT").at(-1)!.body).toEqual({ name: "Day Owl", adult: true, noticeVersion: 2 });
   });
 
   it("says when a place is past the last one, and holds one who left to their name for its days", async () => {
@@ -137,14 +138,97 @@ describe("the leaderboard tab", () => {
     expect(await screen.findByRole("heading", { name: "Sign in to see the leaderboard" })).toBeInTheDocument();
   });
 
-  it("offers another try when it does not load, and is not a tab while it is off", async () => {
+  it("offers another try when it does not load, and has no place in the menu while it is off", async () => {
     api.routes["GET /practice/demo/board"] = () => ({ status: 500, body: { error: "internal" } });
     const { unmount } = board();
     expect(await screen.findByRole("button", { name: /Try again/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Leaderboard" })).toHaveAttribute("aria-current", "page");
     unmount();
-    at("/achievements/leaderboard");
+    at("/notes");
     renderLearn();
-    await waitFor(() => expect(screen.queryByRole("tab", { name: "Leaderboard" })).toBeNull());
+    expect(await screen.findByRole("link", { name: "Contests" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Leaderboard" })).toBeNull();
+  });
+
+  it("is where its old address, a tab of Achievements, leads", async () => {
+    board("/achievements/leaderboard");
+    expect(await screen.findByRole("heading", { level: 1, name: "Leaderboard" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/practice/demo/leaderboard");
+  });
+});
+
+describe("the leaderboard, by contest rating", () => {
+  const open = () => {
+    at("/leaderboard");
+    return renderLearn(undefined, { features: ["leaderboard", "contestRating"] });
+  };
+  const asked = () => api.calls.filter((c) => c.path.endsWith("/board/rating")).length;
+
+  it("has the first three, everyone with their title, my rank and how many hold each title", async () => {
+    const { container } = open();
+    const top = await screen.findByRole("list", { name: "Top three" });
+    expect(within(top).getAllByRole("listitem").map((li) => li.textContent)).toEqual([expect.stringContaining("Quiet Cat"), expect.stringContaining("Blue Fox"), expect.stringContaining("Red Kite")]);
+    const table = screen.getByRole("table", { name: "Learners by contest rating" });
+    expect(within(table).getAllByRole("columnheader").map((th) => th.textContent)).toEqual(["Rank", "Name", "Title", "Rating", "Last round", "Rounds"]);
+    expect(within(table).getAllByRole("row").at(-1)).toHaveTextContent(/Night OwlYouCoder1533.*41.*2$/);
+    const mine = screen.getByRole("region", { name: "Your rank" });
+    expect(mine).toHaveTextContent("5of 5 people. Rating 1533.");
+    expect(mine).toHaveTextContent("Coder, 67 more to Expert");
+    const titles = within(screen.getByRole("region", { name: "Titles" })).getAllByRole("listitem");
+    expect(titles[0]).toHaveTextContent("Grandmaster2200+1 here");
+    expect(titles.at(-1)).toHaveTextContent("Newbieto 11990 here");
+    // The other board is a press away.
+    await userEvent.click(screen.getByRole("radio", { name: "Points" }));
+    expect(await screen.findByRole("table", { name: "Places on the leaderboard" })).toBeInTheDocument();
+    expect(await serious(container)).toEqual([]);
+  });
+
+  it("is searched by name and title, and goes to my own row", async () => {
+    const seen: string[] = [];
+    api.routes["GET /practice/demo/board/rating"] = (url) => {
+      seen.push(`${url.searchParams.get("page")}|${url.searchParams.get("q") ?? ""}|${url.searchParams.get("title") ?? ""}`);
+      const q = url.searchParams.get("q") ?? "";
+      const rows = q === "zzz" ? [] : RATING_BOARD.rows;
+      return { body: { ...RATING_BOARD, rows, found: rows.length, page: Number(url.searchParams.get("page") ?? 1), pages: 3, me: { ...RATING_BOARD.me, page: 3 } } };
+    };
+    const scrolled = vi.fn();
+    Element.prototype.scrollIntoView = scrolled;
+    open();
+    await userEvent.type(await screen.findByRole("searchbox", { name: "Search a name" }), "zzz");
+    expect(await screen.findByText("No one here by that name or title.")).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Title" }), "Expert");
+    await waitFor(() => expect(seen).toContain("1|zzz|Expert"));
+    await userEvent.click(screen.getByRole("button", { name: "Go to me" }));
+    await waitFor(() => expect(scrolled).toHaveBeenCalled());
+    expect(seen.at(-1)).toBe("3||");
+    expect(screen.getByRole("navigation", { name: "Pages of the leaderboard" })).toHaveTextContent("Page 3 / 3");
+  });
+
+  it("asks one who joined before ratings were on the board first, and shows theirs once they say yes", async () => {
+    let me = { ...BOARD_ME, ratingShown: false };
+    api.routes["GET /practice/demo/board"] = () => ({ body: { ...BOARD, me } });
+    api.routes["GET /practice/demo/board/rating"] = () => ({ body: { ...RATING_BOARD, me: { ...RATING_BOARD.me, shown: me.ratingShown, rank: me.ratingShown ? 5 : null, page: me.ratingShown ? 1 : null } } });
+    api.routes["PUT /practice/demo/board/me"] = () => {
+      me = BOARD_ME;
+      return { body: { ...BOARD, me } };
+    };
+    open();
+    const mine = await screen.findByRole("region", { name: "Your rating" });
+    expect(mine).toHaveTextContent("Others do not see your rating.");
+    expect(screen.queryByRole("button", { name: "Go to me" })).toBeNull();
+    await userEvent.click(await screen.findByRole("button", { name: "Show my contest rating" }));
+    expect(await screen.findByRole("region", { name: "Your rank" })).toBeInTheDocument();
+    expect(api.calls.filter((c) => c.method === "PUT").map((c) => c.body)).toEqual([{ name: "Night Owl", adult: true, noticeVersion: 2 }]);
+    expect(screen.queryByRole("button", { name: "Show my contest rating" })).toBeNull();
+    expect(asked()).toBeGreaterThan(1);
+  });
+
+  it("names nobody while few are on it, and says how one gets a rating", async () => {
+    api.routes["GET /practice/demo/board/rating"] = () => ({ body: { ...RATING_BOARD, open: false, people: 2, top: [], rows: [], found: 0, titles: [], me: { ...RATING_BOARD.me, rating: null, title: "Unrated", contests: 0, rank: null, page: null, next: null } } });
+    open();
+    expect(await screen.findByText(/^The board opens when more learners join/)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Your rank" })).toHaveTextContent("You have no rating yet.");
+    expect(screen.queryByRole("table")).toBeNull();
   });
 });
 
