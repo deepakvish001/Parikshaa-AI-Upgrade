@@ -29,7 +29,7 @@ const PAGES: readonly Listed[] = [
   page("achievements", "Achievements"),
   page("achievements", "Achievements", { path: "achievements/rewards", feature: "rewards" }),
   page("achievements", "Achievements", { path: "achievements/rewards/coins", feature: "rewards" }),
-  page("achievements", "Achievements", { path: "achievements/leaderboard", feature: "leaderboard" }),
+  page("leaderboard", "Leaderboard", { feature: "leaderboard" }),
   page("aptitude", "Aptitude"),
   page("contests", "Contests"),
   page("study-plans", "Study plans"),

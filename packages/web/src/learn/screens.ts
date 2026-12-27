@@ -24,7 +24,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Award, Bookmark, BookOpen, BriefcaseBusiness, Building2, CodeXml, Database, FileText, Flag, ListChecks, Medal, MessagesSquare, Tag, Timer, Users, type LearnIcon } from "./icons.tsx";
-import { LEARN_SCREEN_IDS, type LearnConfig } from "@parikshaa/core/browser";
+import { LEARN_SCREEN_IDS, type LearnConfig, type LearnScreenSetting } from "@parikshaa/core/browser";
 
 /**
  * Learn v2's screens in the learner's side bar: the mock's registry
@@ -87,13 +87,14 @@ export const LEARN_SCREENS: readonly LearnScreen[] = [
   s({ id: "aptitude", group: "main", icon: Sigma, tone: "pink", title: ["Aptitude"], desc: ["Quant, logical, verbal, mocks"] }),
   s({ id: "core-cs", group: "main", icon: Cpu, tone: "teal", title: ["Core CS"], desc: ["Operating systems, databases, networks, OOP"] }),
   s({ id: "interview", group: "main", icon: Timer, tone: "orange", title: ["Mock Interview"], desc: ["Without AI or with AI; rubric with evidence"] }),
-  s({ id: "contests", group: "main", icon: Trophy, tone: "gold", title: ["Contests"], desc: ["Proctored contests, rating"] }),
+  s({ id: "contests", group: "main", icon: Trophy, tone: "pink", title: ["Contests"], desc: ["Proctored contests, rating"] }),
+  s({ id: "leaderboard", group: "main", icon: Medal, tone: "gold", title: ["Leaderboard"], desc: ["Everyone who joined, by contest rating and by points"] }),
   // more
   s({ id: "roadmap", group: "more", icon: MapIcon, tone: "green", title: ["Roadmap"], desc: ["Role roadmap you can follow"] }),
   s({ id: "blog", group: "more", icon: Newspaper, tone: "violet", title: ["Articles"], desc: ["Articles on interviews, topics and how to prepare"] }),
   s({ id: "build", group: "more", icon: Box, tone: "sky", title: ["Projects"], desc: ["Projects and labs you ship"] }),
   s({ id: "revision", group: "more", icon: RotateCcw, tone: "gold", title: ["Revision"], desc: ["Cards due today and mistake notebook"] }),
-  s({ id: "achievements", group: "more", icon: Award, tone: "pink", title: ["Achievements"], desc: ["Badges, rewards and the leaderboard"] }),
+  s({ id: "achievements", group: "more", icon: Award, tone: "pink", title: ["Achievements"], desc: ["Badges and rewards"] }),
   s({ id: "profile", group: "more", icon: UserRound, title: ["Profile"], desc: ["Verified vs self-declared"] }),
   s({ id: "potd", group: "more", icon: CalendarDays, tone: "red", title: ["Problem of the day"], desc: ["One problem a day, streak calendar"] }),
   s({ id: "daily", group: "more", icon: Zap, tone: "red", title: ["Daily 10"], desc: ["Ten one-minute questions on the phone"] }),
@@ -173,6 +174,9 @@ function inOwnOrder(ids: readonly string[]): boolean {
   return rising(ids) || (end !== -1 && ids.slice(end).every((id) => CAME_LATER.has(id)) && rising(ids.slice(0, end)) && rising(ids.slice(end)));
 }
 
+/** What a screen's setting comes to: the leaderboard's page is nothing while the site has not opened the board (`features.leaderboard`). */
+export const shownState = (config: LearnConfig, setting: LearnScreenSetting): LearnScreenSetting["state"] => (setting.id === "leaderboard" && !config.features.leaderboard ? "off" : setting.state);
+
 /**
  * The screens the side bar, the phone's "More" sheet and Ctrl+K offer: those Learn's settings have on or "Soon"
  * (launch.ts). In this file's order, the mock's, until staff move a screen in the settings: then in theirs (the side bar
@@ -180,8 +184,9 @@ function inOwnOrder(ids: readonly string[]): boolean {
  */
 export const navScreens = (config: LearnConfig): readonly LearnScreen[] => {
   const listed = config.screens.flatMap((setting) => {
-    const screen = setting.state === "off" ? undefined : LEARN_SCREENS.find((s) => s.id === setting.id);
-    return screen === undefined ? [] : [setting.state === "soon" ? { ...screen, soon: true } : screen];
+    const state = shownState(config, setting);
+    const screen = state === "off" ? undefined : LEARN_SCREENS.find((s) => s.id === setting.id);
+    return screen === undefined ? [] : [state === "soon" ? { ...screen, soon: true } : screen];
   });
   const untouched = inOwnOrder(config.screens.map((setting) => setting.id));
   const place = (screen: LearnScreen) => LEARN_SCREENS.findIndex((s) => s.id === screen.id);

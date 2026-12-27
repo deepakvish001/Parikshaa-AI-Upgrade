@@ -28,6 +28,18 @@ export interface BoardMember {
   /** They left: `name` is then no name of theirs, and the row is kept for the hide or for the date of their last name. */
   readonly left: boolean;
   readonly hiddenReason: string | null;
+  /** The version of the words they agreed to. */
+  readonly noticeVersion: number;
+}
+
+/** A place on the board by contest rating; the learner's id is for the server alone. */
+export interface RatingPlace {
+  readonly learnerId: string;
+  readonly rank: number;
+  readonly name: string;
+  readonly rating: number;
+  readonly change: number;
+  readonly contests: number;
 }
 
 /** A place on the board: the learner's id for the server alone, to mark their own row. */
@@ -111,13 +123,13 @@ export class LearnSocialStore {
 
   member(orgId: OrgId, learnerId: string): Promise<BoardMember | null> {
     return this.#staff(orgId, async (tx) => {
-      const [r] = await tx.query<{ name: string; name_changed_at: string | Date; rename_asked_at: string | Date | null; joined_at: string | Date; left_at: string | Date | null; hidden_reason: string | null }>(
-        `SELECT name, name_changed_at, rename_asked_at, joined_at, left_at, hidden_reason FROM learn_board_members WHERE org_id = $1 AND learner_id = $2`,
+      const [r] = await tx.query<{ name: string; name_changed_at: string | Date; rename_asked_at: string | Date | null; joined_at: string | Date; left_at: string | Date | null; hidden_reason: string | null; notice_version: number }>(
+        `SELECT name, name_changed_at, rename_asked_at, joined_at, left_at, hidden_reason, notice_version FROM learn_board_members WHERE org_id = $1 AND learner_id = $2`,
         [orgId, learnerId],
       );
       return r === undefined
         ? null
-        : { name: r.name, nameChangedAt: iso(r.name_changed_at), renameAsked: r.rename_asked_at !== null, joinedAt: iso(r.joined_at), left: r.left_at !== null, hiddenReason: r.hidden_reason };
+        : { name: r.name, nameChangedAt: iso(r.name_changed_at), renameAsked: r.rename_asked_at !== null, joinedAt: iso(r.joined_at), left: r.left_at !== null, hiddenReason: r.hidden_reason, noticeVersion: Number(r.notice_version) };
     });
   }
 
@@ -159,9 +171,13 @@ export class LearnSocialStore {
           );
           return "joined";
         }
-        if (was.name === name) return "same";
+        if (was.name === name) {
+          // The same name with newer words agreed to: what others may see of them follows.
+          await tx.query(`UPDATE learn_board_members SET notice_version = $3 WHERE org_id = $1 AND learner_id = $2 AND notice_version < $3`, [orgId, learnerId, noticeVersion]);
+          return "same";
+        }
         if (soon) return "too_soon";
-        await tx.query(`UPDATE learn_board_members SET name = $3, name_key = $4, name_changed_at = $5, rename_asked_at = NULL WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId, name, key, now.toISOString()]);
+        await tx.query(`UPDATE learn_board_members SET name = $3, name_key = $4, name_changed_at = $5, rename_asked_at = NULL, notice_version = greatest(notice_version, $6) WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId, name, key, now.toISOString(), noticeVersion]);
         return "renamed";
       });
     } catch (error) {
@@ -263,6 +279,30 @@ export class LearnSocialStore {
         [orgId, from, to],
       );
       return { members: n?.n ?? 0, places: rows.map((r) => ({ learnerId: r.learner_id, rank: r.rank, name: r.name, points: r.points, days: r.days })) };
+    });
+  }
+
+  /** The places by contest rating, best first, and how many are on it: members who agreed to words of at least `notice` and have a rating. */
+  ratingPlaces(orgId: OrgId, notice: number): Promise<{ readonly people: number; readonly places: readonly RatingPlace[] }> {
+    return this.#staff(orgId, async (tx) => {
+      // The count is over every place, before the limit cuts the list.
+      const rows = await tx.query<{ learner_id: string; name: string; rating: number; change: number; contests: string; rank: string; people: string }>(
+        `SELECT m.learner_id, m.name, r.rating, r.change, r.contests, rank() OVER (ORDER BY r.rating DESC) AS rank, count(*) OVER () AS people
+           FROM ${FROM_MEMBERS} CROSS JOIN LATERAL (
+             SELECT x.after AS rating, x.after - x.before AS change, count(*) OVER () AS contests FROM prep_ratings x
+              WHERE x.org_id = m.org_id AND x.learner_id = m.learner_id ORDER BY x.rated_at DESC, x.contest_id DESC LIMIT 1) r
+          WHERE m.org_id = $1 AND m.notice_version >= $2 AND ${SHOWN} ORDER BY rank, m.name_key LIMIT ${BOARD_PLACES}`,
+        [orgId, notice],
+      );
+      return { people: Number(rows[0]?.people ?? 0), places: rows.map((r) => ({ learnerId: r.learner_id, rank: Number(r.rank), name: r.name, rating: Number(r.rating), change: Number(r.change), contests: Number(r.contests) })) };
+    });
+  }
+
+  /** A learner's own rating, the last contest's; null before their first. */
+  ownRating(orgId: OrgId, learnerId: string): Promise<{ readonly rating: number; readonly contests: number } | null> {
+    return this.#staff(orgId, async (tx) => {
+      const [r] = await tx.query<{ rating: number; contests: string }>(`SELECT after AS rating, count(*) OVER () AS contests FROM prep_ratings WHERE org_id = $1 AND learner_id = $2 ORDER BY rated_at DESC, contest_id DESC LIMIT 1`, [orgId, learnerId]);
+      return r === undefined ? null : { rating: Number(r.rating), contests: Number(r.contests) };
     });
   }
 

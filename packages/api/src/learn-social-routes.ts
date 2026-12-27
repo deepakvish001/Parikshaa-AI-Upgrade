@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { BOARD_PERIODS, MODERATION_VIEWS, MUTE_DAYS, POST_LIMITS, POST_SORTS, REPORT_REASONS, SOCIAL_LIMITS } from "@parikshaa/core";
+import { BOARD_PERIODS, leaderboardShows, MODERATION_VIEWS, MUTE_DAYS, POST_LIMITS, POST_SORTS, RATING_BANDS, REPORT_REASONS, SOCIAL_LIMITS } from "@parikshaa/core";
 import type { LearnSocial } from "./learn-social.js";
 import { LANE_ADMIN, LANE_LEARNER, LANE_PRACTICE, LANE_STAFF, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
 import { socialRefusals } from "./learn-social-error.js";
@@ -30,8 +30,31 @@ const boardPage = z.object({
     hiddenReason: z.string().nullable(),
     ageLocked: z.boolean(),
     renameFrom: z.string().nullable().describe("When the name may change again; null: now. After leaving: until then they may join only under the name they had."),
+    ratingShown: z.boolean().describe("They agreed that others here see their contest rating."),
   }),
   noticeVersion: z.number(),
+});
+const ratingRow = z.object({ rank: z.number(), name: z.string(), rating: z.number(), title: z.string(), change: z.number().describe("What their last rated contest did to it."), contests: z.number(), you: z.boolean() });
+const ratingBoard = z.object({
+  open: z.boolean().describe("False while fewer learners than the site's smallest group are on it: no names then."),
+  people: z.number(),
+  top: z.array(ratingRow).readonly(),
+  rows: z.array(ratingRow).readonly(),
+  found: z.number(),
+  page: z.number(),
+  pages: z.number(),
+  titles: z.array(z.object({ name: z.string(), from: z.number(), learners: z.number() })).readonly(),
+  me: z.object({
+    joined: z.boolean(),
+    shown: z.boolean(),
+    rating: z.number().nullable(),
+    title: z.string(),
+    contests: z.number(),
+    rank: z.number().nullable(),
+    page: z.number().nullable().describe("The page of the whole list my row is on."),
+    from: z.number(),
+    next: z.object({ name: z.string(), from: z.number(), toGo: z.number() }).nullable(),
+  }),
 });
 const joinBody = z.object({ name: z.string().min(1).max(120), adult: z.literal(true).describe("I am 18 or older."), noticeVersion: z.number().int().min(1) });
 const memberRow = z.object({
@@ -141,6 +164,27 @@ export function registerLearnSocialRoutes(routes: LaneRoutes, deps: LaneRouteDep
       const who = await learner(request, reply, "leaderboard");
       if (who === null) return;
       const page = await socialRefusals(reply, () => board.page(who.site, who.learner, request.query.period, request.query.page));
+      return page === null ? undefined : reply.send(page);
+    },
+  );
+
+  routes.get(
+    "/practice/:site/board/rating",
+    {
+      schema: {
+        tags: LANE_PRACTICE,
+        summary: "The leaderboard by contest rating, and my own place",
+        description: "Only learners who joined the leaderboard and agreed that others see their contest rating, under the name they chose. 25 places a page. Open while contest ratings are on.",
+        security: LANE_LEARNER,
+        params: laneSite,
+        querystring: z.object({ page: z.coerce.number().int().min(1).max(1000).default(1), q: search, title: z.enum(RATING_BANDS.map((b) => b.name) as [string, ...string[]]).optional() }),
+        response: { 200: ratingBoard, ...laneRefusals },
+      },
+    },
+    async (request, reply) => {
+      const who = await learner(request, reply, "leaderboard");
+      if (who === null || !(await guard.feature(who.site.orgId, "contestRating", reply))) return;
+      const page = await socialRefusals(reply, () => board.rating(who.site, who.learner, request.query));
       return page === null ? undefined : reply.send(page);
     },
   );
@@ -292,12 +336,12 @@ export function registerLearnSocialRoutes(routes: LaneRoutes, deps: LaneRouteDep
 
   routes.get(
     "/practice-admin/social/settings",
-    { schema: { tags: LANE_ADMIN, summary: "The leaderboard's and the discussion's settings", security: LANE_STAFF, response: { 200: storedSettings.extend({ leaderboardOn: z.boolean(), achievementsOn: z.boolean().describe("Whether learners can open the page the leaderboard is on."), discussionOn: z.boolean(), site: z.string().nullable().describe("The site's address, for links to its pages.") }), ...laneRefusals } } },
+    { schema: { tags: LANE_ADMIN, summary: "The leaderboard's and the discussion's settings", security: LANE_STAFF, response: { 200: storedSettings.extend({ leaderboardOn: z.boolean(), pageOn: z.boolean().describe("Whether learners can open the leaderboard's page: its screen is on too."), discussionOn: z.boolean(), site: z.string().nullable().describe("The site's address, for links to its pages.") }), ...laneRefusals } } },
     async (request, reply) => {
       const actor = await moderator(request, reply);
       if (actor === null) return;
       const [stored, config, site] = await Promise.all([lane.staffSettings(actor.orgId), lane.base.settings(actor.orgId), lane.base.practice.siteFor(actor.orgId)]);
-      return reply.send({ ...stored, leaderboardOn: config.features.leaderboard, achievementsOn: config.screens.some((s) => s.id === "achievements" && s.state === "on"), discussionOn: config.features.discussion, site: site?.slug ?? null });
+      return reply.send({ ...stored, leaderboardOn: config.features.leaderboard, pageOn: leaderboardShows(config), discussionOn: config.features.discussion, site: site?.slug ?? null });
     },
   );
 

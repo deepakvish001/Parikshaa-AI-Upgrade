@@ -410,10 +410,10 @@ export class LearnSpaceStore {
   // --- the profile ---------------------------------------------------------------------------------
 
   /**
-   * What the learner did each day since `since` (India's days): problems and quizzes passed (each once a day), lessons
+   * What the learner did each day since `since` and, when given, before `until` (India's days): problems and quizzes passed (each once a day), lessons
    * finished, and contests taken: a practice contest's first submission, a proctored one once its attempt was made.
    */
-  async activity(orgId: OrgId, learnerId: string, since: Date): Promise<readonly ActivityDay[]> {
+  async activity(orgId: OrgId, learnerId: string, since: Date, until: Date | null = null): Promise<readonly ActivityDay[]> {
     // The staff scope, for the contest attempt; every line names the learner.
     const rows = await learnScoped(this.sql, staff(orgId), (tx) =>
       tx.query<{ day: string; problems: string; quizzes: string; lessons: string; contests: string }>(
@@ -421,25 +421,42 @@ export class LearnSpaceStore {
            SELECT to_char(created_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD') AS day,
                   count(DISTINCT problem_id) FILTER (WHERE status = 'passed' AND language IS NOT NULL) AS problems,
                   count(DISTINCT problem_id) FILTER (WHERE status = 'passed' AND language IS NULL) AS quizzes, 0 AS lessons, 0 AS contests
-             FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND created_at >= $3 GROUP BY 1
+             FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND created_at >= $3 AND ($4::timestamptz IS NULL OR created_at < $4) GROUP BY 1
            UNION ALL
            SELECT to_char(done_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD'), 0, 0, count(*), 0
-             FROM prep_lessons_done WHERE org_id = $1 AND learner_id = $2 AND done_at >= $3 GROUP BY 1
+             FROM prep_lessons_done WHERE org_id = $1 AND learner_id = $2 AND done_at >= $3 AND ($4::timestamptz IS NULL OR done_at < $4) GROUP BY 1
            UNION ALL
            SELECT to_char(first_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD'), 0, 0, 0, count(*)
              FROM (SELECT contest_id, min(created_at) AS first_at FROM practice_submissions
-                    WHERE org_id = $1 AND learner_id = $2 AND contest_id IS NOT NULL GROUP BY contest_id) c WHERE first_at >= $3 GROUP BY 1
+                    WHERE org_id = $1 AND learner_id = $2 AND contest_id IS NOT NULL GROUP BY contest_id) c WHERE first_at >= $3 AND ($4::timestamptz IS NULL OR first_at < $4) GROUP BY 1
            UNION ALL
            SELECT to_char(x.starts_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD'), 0, 0, 0, count(*)
              FROM contest_registrations r JOIN exam_contests x ON x.org_id = r.org_id AND x.id = r.contest_id
-            WHERE r.org_id = $1 AND r.learner_id = $2 AND r.attempt_id IS NOT NULL AND r.state <> 'disqualified' AND x.starts_at >= $3 AND x.starts_at <= now() GROUP BY 1
+            WHERE r.org_id = $1 AND r.learner_id = $2 AND r.attempt_id IS NOT NULL AND r.state <> 'disqualified' AND x.starts_at >= $3 AND x.starts_at <= now() AND ($4::timestamptz IS NULL OR x.starts_at < $4) GROUP BY 1
          ) t GROUP BY day ORDER BY day`,
-        [orgId, learnerId, since],
+        [orgId, learnerId, since, until],
       ),
     );
     return rows
       .map((r) => ({ day: r.day, problems: Number(r.problems), quizzes: Number(r.quizzes), lessons: Number(r.lessons), contests: Number(r.contests) }))
       .filter((d) => d.problems + d.quizzes + d.lessons + d.contests > 0);
+  }
+
+  /** The years (India's) in which the learner did anything `activity` counts, newest first. */
+  async activeYears(orgId: OrgId, learnerId: string): Promise<readonly number[]> {
+    const year = (at: string) => `extract(year FROM ${at} AT TIME ZONE 'Asia/Kolkata')::int`;
+    const rows = await learnScoped(this.sql, staff(orgId), (tx) =>
+      tx.query<{ year: number }>(
+        `SELECT DISTINCT year FROM (
+           SELECT ${year("created_at")} AS year FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND (status = 'passed' OR contest_id IS NOT NULL)
+           UNION SELECT ${year("done_at")} FROM prep_lessons_done WHERE org_id = $1 AND learner_id = $2
+           UNION SELECT ${year("x.starts_at")} FROM contest_registrations r JOIN exam_contests x ON x.org_id = r.org_id AND x.id = r.contest_id
+            WHERE r.org_id = $1 AND r.learner_id = $2 AND r.attempt_id IS NOT NULL AND r.state <> 'disqualified' AND x.starts_at <= now()) y
+          ORDER BY year DESC`,
+        [orgId, learnerId],
+      ),
+    );
+    return rows.map((r) => Number(r.year));
   }
 
   async profile(orgId: OrgId, learnerId: string): Promise<StoredProfile | null> {

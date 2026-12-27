@@ -37,6 +37,7 @@ const SCREENS: Readonly<Record<LearnScreenId, readonly [name: string, group: str
   potd: ["Problem of the day", "Practice"],
   "ai-drill": ["Catch the AI", "Practice"],
   contests: ["Contests", "Practice"],
+  leaderboard: ["Leaderboard", "Practice"],
   companies: ["Companies", "Career"],
   experiences: ["Interview experiences", "Career"],
   build: ["Build", "Career"],

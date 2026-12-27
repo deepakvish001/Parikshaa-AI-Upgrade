@@ -127,7 +127,7 @@ export function ProgressBox({ levels, config, next, children }: { readonly level
     <Box
       title={PR.progress}
       className="lp-progress"
-      side={config.features.leaderboard && screenOn(config, "achievements") ? <ScreenLink to="achievements/leaderboard">{PR.leaderboard}</ScreenLink> : undefined}
+      side={config.features.leaderboard && screenOn(config, "leaderboard") ? <ScreenLink to="leaderboard">{PR.leaderboard}</ScreenLink> : undefined}
     >
       {signedIn ? (
         <Solved levels={levels} subject={next === "sql" ? "sql" : "dsa"} />

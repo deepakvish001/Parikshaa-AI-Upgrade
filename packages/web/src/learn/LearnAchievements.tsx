@@ -28,15 +28,9 @@ interface AchievementsTab {
 const Badges = lazy(() => import("./achievements-badges.tsx").then((m) => ({ default: m.Badges })));
 const Rewards = lazy(() => import("./achievements-rewards.tsx").then((m) => ({ default: m.Rewards })));
 // ---- end lane A ----
-// ---- Lane B ----
-const Leaderboard = lazy(() => import("./LearnLeaderboard.tsx").then((m) => ({ default: m.Leaderboard })));
-// ---- end lane B ----
 
 // Badges is the page an address without a tab opens, whatever its place in the row.
 const TABS: readonly AchievementsTab[] = [
-  // ---- Lane B ----
-  { id: "leaderboard", label: "Leaderboard", on: (c) => c.features.leaderboard, panel: () => <Leaderboard /> },
-  // ---- end lane B ----
   // ---- Lane A ----
   { id: "badges", label: "Badges", on: () => true, panel: () => <Badges /> },
   { id: "rewards", label: "Rewards", on: (c) => c.features.rewards, panel: (part) => <Rewards part={part} /> },

@@ -370,7 +370,8 @@ export interface Progress {
   readonly longestStreak: number;
   readonly activeDays: number;
   readonly days: readonly { readonly day: string; readonly accepted: number; readonly submitted: number }[];
-  readonly recent: readonly { readonly slug: string; readonly title: string; readonly at: string }[];
+  /** `difficulty` and `topic` are absent from a server before 27 Dec 2026. */
+  readonly recent: readonly { readonly slug: string; readonly title: string; readonly at: string; readonly difficulty?: Difficulty; readonly topic?: string | null }[];
   readonly rank: number | null;
 }
 

@@ -11,7 +11,7 @@ export interface StaffSocialSettings extends SocialSettings {
   readonly updatedAt: string | null;
   readonly leaderboardOn: boolean;
   /** Whether learners can open the page the leaderboard is on. */
-  readonly achievementsOn: boolean;
+  readonly pageOn: boolean;
   readonly discussionOn: boolean;
   /** The practice site's address, for links to Learn. */
   readonly site: string | null;
