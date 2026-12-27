@@ -74,7 +74,7 @@ test("on a laptop: Fail kyun in the workspace, a review and a doubt, credits goi
   await expect(page.getByRole("heading", { name: "Why did it fail?" })).toBeVisible();
   // The judge stops at the first failing test (test 1), so none of the 4 count as passed.
   await expect(page.getByText("Your last submission: Wrong answer · 0 of 4 tests")).toBeVisible();
-  await expect(page.getByText(`Problem · ${day.code!.title}`)).toBeVisible();
+  await expect(page.getByText(`On: ${day.code!.title}`)).toBeVisible();
   await expect(page.getByText("100 credits left")).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
 
@@ -106,7 +106,7 @@ test("on a phone, on paper: Aaj's Fail kyun and a lesson open Sahayak's sheet, a
   await page.getByRole("button", { name: "Ask why it fails" }).click();
   const sheet = page.getByRole("dialog", { name: "Sahayak" });
   await expect(sheet.getByRole("heading", { name: "Why did it fail?" })).toBeVisible();
-  await expect(sheet.getByText(`Problem · ${day.now.title}`)).toBeVisible();
+  await expect(sheet.getByText(`On: ${day.now.title}`)).toBeVisible();
   await ask(page, sheet, "Which option did I miss?");
   await expect(sheet.getByRole("article", { name: "Answer" })).toContainText("Which type");
   await expect(sheet.getByText("85 credits left")).toBeVisible();
@@ -118,7 +118,7 @@ test("on a phone, on paper: Aaj's Fail kyun and a lesson open Sahayak's sheet, a
   const lesson = day.lessons[0]!;
   await page.goto(`/practice/${site}/lessons/${lesson.slug}?learn_v2=1&learn_full=1`);
   await askOnLesson(page);
-  await expect(sheet.getByText(`Lesson · ${lesson.title}`)).toBeVisible();
+  await expect(sheet.getByText(`On: ${lesson.title}`)).toBeVisible();
   await ask(page, sheet, "Why does this matter?");
   await expect(sheet.getByText("70 credits left")).toBeVisible();
   await page.reload();

@@ -154,7 +154,8 @@ describe("design tokens", () => {
     ["dark", new Map([...light, ...learnLight, ...darkAttr, ...learnDarkAttr, ...lookLight, ...lookDark])],
   ] as const) {
     it(`meet WCAG AA in Learn's look, ${name}`, () => {
-      const failing = [...PAIRS, ...LEARN_PAIRS].map(([fg, bg]) => [fg, bg, contrast(colour(theme, fg, theme), colour(theme, bg, theme))] as const).filter(([, , ratio]) => ratio < 4.5);
+      // Submit's green (`.ln-btn-go`) is this look's own.
+      const failing = [...PAIRS, ...LEARN_PAIRS, ["--on-pen", "--go"] as const].map(([fg, bg]) => [fg, bg, contrast(colour(theme, fg, theme), colour(theme, bg, theme))] as const).filter(([, , ratio]) => ratio < 4.5);
       expect(failing.map(([fg, bg, r]) => `${fg} on ${bg}: ${r.toFixed(2)}`)).toEqual([]);
     });
 

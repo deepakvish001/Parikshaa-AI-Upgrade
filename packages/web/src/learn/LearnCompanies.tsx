@@ -108,7 +108,7 @@ function Directory({ page }: { readonly page: CompaniesPage }) {
               {found.slice(here * SHOWN, (here + 1) * SHOWN).map((c) => (
                 <li key={c.slug}>
                   <ScreenLink to={`companies/${c.slug}`} className={`lds-co ln-tone ln-t-${toneOf(c.name)}`}>
-                    <Logo name={c.name} logo={c.logo} size={64} />
+                    <Logo name={c.name} logo={c.logo} size={42} />
                     <b>{c.name}</b>
                     <span className="lds-co-n">
                       <span>{count(asked(c), "problem", "problems")}</span> {c.experiences === 0 ? null : <span>{count(c.experiences, "write-up", "write-ups")}</span>}
