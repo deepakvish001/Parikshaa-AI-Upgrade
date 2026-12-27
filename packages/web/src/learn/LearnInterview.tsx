@@ -3,7 +3,7 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { Empty, Ring, Seg } from "@parikshaa/brand/kit";
 import type { StageTestRow } from "@parikshaa/core/browser";
 import { attemptPath, isOff, leftWords, plural, testPath, useStageTests, type TestList } from "./api-stage-tests.ts";
-import { Box, toneClass, TONES } from "./box.tsx";
+import { Box, RowLink, toneClass, TONES } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, useSettings, waitingForNetwork } from "./data.tsx";
 import { companiesOf, type CompanyMocks } from "./LearnStudyPlans.tsx";
@@ -287,20 +287,14 @@ function One({ of, tone, running }: { readonly of: CompanyMocks; readonly tone: 
           {plans || prep ? (
             <Box title={IV.more} id="iv-more" flush>
               {plans ? (
-                <ScreenLink to="study-plans" className={`vk-row ${toneClass("violet")}`}>
-                  <span className="ph-tile iv-tile">
-                    <Target aria-hidden="true" />
-                  </span>
+                <RowLink to="study-plans" tone="violet" icon={<Target />}>
                   {IV.notReady}
-                </ScreenLink>
+                </RowLink>
               ) : null}
               {prep ? (
-                <ScreenLink to="plan" className={`vk-row ${toneClass("blue")}`}>
-                  <span className="ph-tile iv-tile">
-                    <CalendarCheck aria-hidden="true" />
-                  </span>
+                <RowLink to="plan" tone="blue" icon={<CalendarCheck />}>
                   {fill(IV.prep, { company: of.company })}
-                </ScreenLink>
+                </RowLink>
               ) : null}
             </Box>
           ) : null}

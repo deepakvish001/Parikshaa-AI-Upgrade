@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
-import { Empty } from "@parikshaa/brand/kit";
+import { Moon, Sun } from "lucide-react";
+import { Empty, Seg } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import type { LearnerPreferences, SignInEnd, SignInMethod } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
 import { Chevron, Coins, Dated, Download, Info, Monitor, Sliders, Switch, User } from "./account-parts.tsx";
 import { AccountApi, useOverview, usePreferences, useSessions, type SavedPreferences, type Sessions } from "./api-account.ts";
+import { Box } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, knownLearner, learnKey, Loading, Offline, SignedOut, useAiSoon, useCredits, useLearnData, useLearnQuery, useMe, useOnline, usePlus, useSettings, waitingForNetwork } from "./data.tsx";
 import { applyPreferences, deviceSettings } from "./device-prefs.ts";
@@ -179,7 +181,6 @@ const REASON = { monthly: "Monthly credits", purchase: "Bought", grant: "From th
 
 type PageId = keyof typeof W.pages;
 const ICONS: Record<PageId, LearnIcon> = { "": User, preferences: Sliders, devices: Monitor, privacy: Lock, credits: Coins };
-const TONES: Record<PageId, Tone> = { "": "blue", preferences: "violet", devices: "teal", privacy: "green", credits: "gold" };
 const isPage = (id: string): id is PageId => Object.hasOwn(W.pages, id);
 
 /** What a failed save says: the few refusals with words of their own, else that it may be tried again. */
@@ -210,25 +211,25 @@ export function MyAccount({ sub }: LanePageProps) {
       {!signedIn ? (
         <SignedOut title={W.signIn} />
       ) : (
-        <div className="le-cols">
+        <>
           <nav className="le-nav" aria-label={W.menu} ref={menu}>
             {pages.map((id) => {
               const Icon = ICONS[id];
               return (
-                <ScreenLink key={id} to={id === "" ? "account" : `account/${id}`} current={id === page} className={`le-nav-a ln-tone ln-t-${TONES[id]}`}>
+                <ScreenLink key={id} to={id === "" ? "account" : `account/${id}`} current={id === page} className="le-nav-a">
                   <Icon aria-hidden="true" />
                   {W.pages[id]}
                 </ScreenLink>
               );
             })}
-            <button type="button" className="le-nav-a ln-tone ln-t-slate" onClick={leave}>
+            <button type="button" className="le-nav-a" onClick={leave}>
               <LogOut aria-hidden="true" />
               {W.out}
             </button>
           </nav>
           {dialog}
           <div className="le-main">{!known ? <Empty title={W.missing} body={W.missingBody} /> : page === "" ? <Overview /> : page === "preferences" ? <Preferences /> : page === "devices" ? <Devices /> : page === "privacy" ? <Privacy /> : <AiCredits />}</div>
-        </div>
+        </>
       )}
     </div>
   );
@@ -245,13 +246,9 @@ function before(query: UseQueryResult<unknown>): ReactNode {
 function Card({ title, note, children, tone }: { readonly title: string; readonly note?: ReactNode; readonly children: ReactNode; readonly tone?: "red" }) {
   const id = useId();
   return (
-    <section className={`le-sec${tone === undefined ? "" : " le-danger"}`} aria-labelledby={id}>
-      <h2 className="ln-h3" id={id}>
-        {title}
-      </h2>
-      {note === undefined ? null : <p className="le-note">{note}</p>}
+    <Box title={title} sub={note} id={id} className={`le-sec${tone === undefined ? "" : " le-danger"}`} flush>
       {children}
-    </section>
+    </Box>
   );
 }
 
@@ -521,21 +518,18 @@ function PreferencesForm({ at, start }: { readonly at: string | null; readonly s
       <fieldset className="le-fields" disabled={!online}>
         <Card title={W.look}>
           <div className="ln-card le-sets">
-            <fieldset className="ls-looks" aria-label={W.theme}>
-              {(["dark", "light"] as const).map((id) => (
-                <label key={id} className="ls-look">
-                  <input type="radio" name="ls-theme" checked={(now.theme ?? "dark") === id} onChange={() => change({ theme: id })} />
-                  <span className="ls-mini" data-theme={id} aria-hidden="true">
-                    <i />
-                    <i className="ln-tone" />
-                    <i className="ln-tone ln-t-teal" />
-                    <i className="ln-tone ln-t-gold" />
-                    <i className="ln-tone ln-t-violet" />
-                  </span>
-                  <span>{W[id]}</span>
-                </label>
-              ))}
-            </fieldset>
+            <div className="le-set">
+              <b className="ln-grow">{W.theme}</b>
+              <Seg<"dark" | "light">
+                label={W.theme}
+                value={now.theme ?? "dark"}
+                onChange={(id) => change({ theme: id })}
+                items={[
+                  { id: "dark", label: W.dark, icon: <Moon aria-hidden="true" /> },
+                  { id: "light", label: W.light, icon: <Sun aria-hidden="true" /> },
+                ]}
+              />
+            </div>
             <Switch label={W.hideDifficulty} hint={W.hideDifficultyHint} checked={now.hideDifficulty} onChange={(hideDifficulty) => change({ hideDifficulty })} />
             <Switch label={W.hideCompanies} hint={W.hideCompaniesHint} checked={now.hideCompanies} onChange={(hideCompanies) => change({ hideCompanies })} />
           </div>

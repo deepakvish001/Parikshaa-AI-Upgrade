@@ -1,9 +1,10 @@
 import { useId, useState, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { Empty } from "@parikshaa/brand/kit";
-import { Markdown } from "@parikshaa/brand/markdown";
+import { inline, Markdown } from "@parikshaa/brand/markdown";
 import type { LearnConfig, LearnScreenId, PublicButton, PublicItem, PublicPage, PublicSection, PublicSectionId, PublicText } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
+import { Box } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 import { icon } from "./icons.tsx";
@@ -72,7 +73,8 @@ export function useStart(): string {
 /** A page's section colour and drawing, for its top. */
 export interface Look {
   readonly tone: Tone;
-  readonly picture: string;
+  /** Left out, a plain top, as most of the mock's pages have. */
+  readonly picture?: string;
 }
 
 /** The page's top: the words staff wrote, on its section's colour; `title` where they wrote none. */
@@ -81,8 +83,7 @@ export function PublicHead({ title, section = null, look, children }: { readonly
   const eyebrow = section === null ? "" : inWords(section.eyebrow);
   const body = section === null ? "" : inWords(section.body);
   return (
-    <PageHead title={own === "" ? title : own} content={own !== ""} {...(eyebrow === "" ? {} : { eyebrow })} {...look}>
-      {body === "" ? null : <Markdown source={body} className="lh-lead" />}
+    <PageHead title={own === "" ? title : own} content={own !== ""} {...(eyebrow === "" ? {} : { eyebrow })} {...(body === "" ? {} : { sub: inline(body.replace(/\s*\n+\s*/g, " "), "lead") })} {...look}>
       {children}
     </PageHead>
   );
@@ -270,12 +271,9 @@ export function PublicFrame({ children }: { readonly children: ReactNode }) {
 export function Panel({ title, children, className }: { readonly title: string; readonly children: ReactNode; readonly className?: string }) {
   const id = useId();
   return (
-    <section className={`pp-card lh-panel${className === undefined ? "" : ` ${className}`}`} aria-labelledby={id}>
-      <h2 className="lh-panel-t" id={id}>
-        {title}
-      </h2>
-      {children}
-    </section>
+    <Box title={title} id={id} className={`lh-panel-box${className === undefined ? "" : ` ${className}`}`} flush>
+      <div className="vk-bb lh-panel">{children}</div>
+    </Box>
   );
 }
 

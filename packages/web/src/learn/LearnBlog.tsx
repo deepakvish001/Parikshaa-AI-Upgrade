@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type MouseEvent } from "react";
-import { ArrowLeft, Newspaper } from "lucide-react";
+import { Newspaper } from "lucide-react";
 import { Markdown } from "@parikshaa/brand/markdown";
 import type { BlogCard } from "@parikshaa/core/browser";
 import { useBlog, useBlogPost } from "./api-public.ts";
@@ -23,7 +23,7 @@ import { goTo, useReading } from "./toc.tsx";
  */
 
 const PER_PAGE = 20;
-const LOOK: Look = { tone: "sky", picture: "bulb" };
+const LOOK: Look = { tone: "sky" };
 /** The title a site starts with (api learn-public-defaults.ts), and what the side bar calls this page. */
 const STARTED_AS = "Blog";
 const TITLE = "Articles";
@@ -303,9 +303,6 @@ function Post({ slug }: { readonly slug: string }) {
       </SideFolders>
       <article className={`vk-box lh-read ${toneClass(tone)}`}>
         <header className="lh-read-h">
-          <ScreenLink to="blog" className="ln-icon-btn" label="Every article" title="Every article">
-            <ArrowLeft aria-hidden="true" />
-          </ScreenLink>
           <div className="ln-grow">
             <Meta card={card} />
             <h1 className="ln-page-h1" id="lh-top" data-content>

@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { BookOpen, Check, Play, Target, User } from "lucide-react";
-import { Bar, Box, Tag, toneClass } from "./box.tsx";
+import { Bar, Box, RowLink, Tag, toneClass } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { useSettings } from "./data.tsx";
 import { art, PageHead } from "./page-head.tsx";
@@ -121,7 +121,7 @@ function One({ project }: { readonly project: Project }) {
                 <li key={step}>
                   <label className={done.has(i) ? "vk-row pj-ok" : "vk-row"}>
                     <input type="checkbox" checked={done.has(i)} onChange={() => flip(i)} />
-                    <span className="pj-n" aria-hidden="true">
+                    <span className="vk-tile" aria-hidden="true">
                       {i + 1}
                     </span>
                     <span className="ln-grow">{step}</span>
@@ -145,21 +145,15 @@ function One({ project }: { readonly project: Project }) {
           </Box>
           <Box title={PJ.learnFirst} id="pj-first" flush>
             {project.first.map(([slug, name]) => (
-              <ScreenLink key={slug} to={`lessons/${slug}`} className={`vk-row ${toneClass("violet")}`}>
-                <span className="ph-tile pj-tile">
-                  <BookOpen aria-hidden="true" />
-                </span>
-                <span className="ln-grow">{name}</span>
-              </ScreenLink>
+              <RowLink key={slug} to={`lessons/${slug}`} tone="violet" icon={<BookOpen />}>
+                {name}
+              </RowLink>
             ))}
           </Box>
           <Box title={PJ.after} id="pj-after" flush>
-            <ScreenLink to={`build/${next.id}`} className={`vk-row ${toneClass(next.tone)}`}>
-              <span className="ph-tile pj-tile">
-                <Hammer />
-              </span>
-              <span className="ln-grow">{next.title}</span>
-            </ScreenLink>
+            <RowLink to={`build/${next.id}`} tone={next.tone} icon={<Hammer />}>
+              {next.title}
+            </RowLink>
           </Box>
         </aside>
       </div>
