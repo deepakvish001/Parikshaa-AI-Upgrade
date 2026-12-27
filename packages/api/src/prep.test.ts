@@ -204,6 +204,10 @@ describe("a learner's day", () => {
     const asha = await signUp();
     expect(await ok("POST", asha, `${S}/lessons/what-an-array-is/done`, undefined, 200)).toEqual({ coins: 5, reasons: ["lesson"] });
     expect(await ok("POST", asha, `${S}/lessons/what-an-array-is/done`, undefined, 200)).toEqual({ coins: 0, reasons: [] });
+    // The track says the day it was done, to them alone.
+    const lessonOf = async (token: string | null) => (await ok("GET", token, `${S}/tracks/dsa-basics`)).modules.flatMap((m: { items: { slug: string }[] }) => m.items).find((i: { slug: string }) => i.slug === "what-an-array-is");
+    expect((await lessonOf(asha)).doneOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(await lessonOf(null)).not.toHaveProperty("doneOn");
     expect((await ok("GET", asha, `${S}/tracks/dsa-basics`)).done).toBe(1);
   });
 
