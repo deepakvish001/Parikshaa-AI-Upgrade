@@ -223,7 +223,7 @@ function offOn(plan: PlannerDashboard, day: string) {
 function Card({ task, tools }: { readonly task: PlannerTask; readonly tools: TaskTools }) {
   const [held, setHeld] = useState(false);
   const to = tools.address(task);
-  const name = to === null ? <span className="mb-title">{task.title}</span> : <ScreenLink to={to} className="mb-title">{task.title}</ScreenLink>;
+  const name = to === null ? <span className="mb-title">{task.title}</span> : <ScreenLink to={to} className="mb-title" draggable={false}>{task.title}</ScreenLink>;
   if (task.done) {
     return (
       <div className="mb-done">

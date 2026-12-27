@@ -126,10 +126,13 @@ for (const [name, viewport] of [
     await expect(move).toBeHidden();
     await expect(page.getByRole("status").filter({ hasText: /^Moved to / })).toBeVisible();
     if (viewport.width > 1180) {
+      // Both ends of the way in view: a page that scrolls under a held card starts no drag.
+      await page.setViewportSize({ width: viewport.width, height: 2000 });
       const card = page.getByRole("article").filter({ hasText: title });
       const today = page.locator('.mb-day[aria-current="date"]');
       await card.dragTo(today);
       await expect(today.getByRole("article").filter({ hasText: title })).toBeVisible();
+      await page.setViewportSize(viewport);
     }
 
     // The history has each change; the latest is taken back.
@@ -162,7 +165,7 @@ for (const [name, viewport] of [
     await expect(page.getByRole("article")).toHaveCount(2);
     await sound(page, "every prep");
     await page.getByRole("button", { name: "Open Campus placement" }).click();
-    await page.getByRole("button", { name: "Campus placement" }).click();
+    await page.getByRole("button", { name: "Campus placement", exact: true }).click();
     await sound(page, "the other preps");
     await page.getByRole("group", { name: "My preps" }).getByRole("button", { name: /^GATE CS/ }).click();
     await expect(page.getByRole("heading", { level: 1, name: "GATE CS" })).toBeVisible();
