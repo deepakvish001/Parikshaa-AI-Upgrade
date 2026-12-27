@@ -481,6 +481,8 @@ describe("a question in the reading language (tracker row 142q, H5/H6)", () => {
   afterEach(() => chooseTextLang("en"));
 
   it("has the switch in the card's head, EN | HG, and turns the question to Hinglish keeping the chosen option", async () => {
+    // A site with no written topics (its screen off): that read fails in each language, and takes nothing off the page.
+    api.routes["GET /practice/demo/aptitude"] = () => ({ status: 403, body: { error: "feature_off" } });
     at("/aptitude/aptitude-quant-percentages");
     const { container } = renderLearn();
     const reading = await screen.findByRole("radiogroup", { name: en(TL.label) });

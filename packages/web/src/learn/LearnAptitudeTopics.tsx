@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { lazy } from "../lazy-chunk.ts";
 import { Empty } from "@parikshaa/brand/kit";
 import type { CheatSection, SetCard, TopicCard, TopicPage } from "@parikshaa/core/browser";
@@ -81,6 +81,9 @@ export function AptitudeHome({ sub }: { readonly sub: string | null }) {
   const sections = useMemo(() => aptitudeOf(problems.data ?? []), [problems.data]);
   const [first = "", second] = (sub ?? "").split("/") as [string | undefined, string | undefined];
   const topics = hub.data?.topics ?? [];
+  // Heard from once is enough for the questions below: a read of it in the other language takes no question off the page.
+  const heard = useRef(false);
+  if (hub.data !== undefined || hub.isError) heard.current = true;
   const known = topics.find((t) => t.slug === first);
   if (known !== undefined) return <TopicScreen key={first} topic={known} part={second ?? "theory"} />;
   if (second !== undefined && hub.data !== undefined) return <Missing />;
@@ -91,7 +94,7 @@ export function AptitudeHome({ sub }: { readonly sub: string | null }) {
   // An address that is no section is a topic's questions, the misses or ten at random, once the list says there is no such section.
   if (first !== "" && first !== "questions" && asked === undefined && second === undefined && (problems.data !== undefined || first === "misses" || first === "quick")) {
     // Not while the hub may still name it: a topic staff wrote opens on its theory.
-    if (hub.data !== undefined || hub.isError || first === "misses" || first === "quick") {
+    if (heard.current || first === "misses" || first === "quick") {
       return (
         <Suspense fallback={<Loading shape="list" />}>
           <Questions key={first} topic={first} home={HOME} />
@@ -100,8 +103,8 @@ export function AptitudeHome({ sub }: { readonly sub: string | null }) {
     }
   }
   const title = hub.data?.title === undefined || hub.data.title === "" ? AT.eyebrow : hub.data.title;
-  const waiting = waitingForNetwork(problems) || (hub.data === undefined && waitingForNetwork(hub));
-  if (problems.data === undefined || (hub.data === undefined && !hub.isError)) {
+  const waiting = waitingForNetwork(problems) || (!heard.current && waitingForNetwork(hub));
+  if (problems.data === undefined || !heard.current) {
     return (
       <div className="fo-page">
         <PageHead title={title} tone="pink" />

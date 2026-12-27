@@ -235,10 +235,10 @@ describe("the road of a course of every stage", () => {
     const road = await screen.findByRole("list", { name: en(RR.label) });
     const pins = within(road).getAllByRole("button");
     expect(pins).toHaveLength(14);
-    expect(pins[0]).toHaveAccessibleName(/^Stage 0: Getting started, /);
-    expect(pins[1]).toHaveAccessibleName("Stage 1: Foundations 1, 2 problems, you are here");
+    expect(pins[0]).toHaveAccessibleName(/^Stage 0 Getting started, /);
+    expect(pins[1]).toHaveAccessibleName("Stage 1 Foundations 1, 2 problems, you are here");
     // A name of two ends is said by its start under its number, whole in its name.
-    expect(pins[9]).toHaveAccessibleName(/^Stage 9: Pupil to Specialist/);
+    expect(pins[9]).toHaveAccessibleName(/^Stage 9 Pupil to Specialist/);
     expect(pins[9]).toHaveTextContent(/Pupil$/);
     expect(pins.map((b) => b.getAttribute("aria-pressed")).indexOf("true")).toBe(1);
     const main = within(screen.getByRole("main"));

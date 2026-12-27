@@ -35,7 +35,7 @@ export const RR = {
   problemN: ["{n} problem"],
   problems: ["{n} problems"],
   stage: ["Stage {n}"],
-  stageName: ["Stage {n}: {name}"],
+  stageName: ["Stage {n} {name}"],
   progress: ["{done} of {total} done"],
   open: ["Open the sheet"],
   chapterN: ["{n} chapter"],
@@ -131,7 +131,7 @@ function RoadOf({ course, laid }: { readonly course: CourseDef; readonly laid: C
           return (
             <li key={`${i}-${s.stage.id}`} className={`${toneClass(lookAt(course, i)[1])}${past ? " rr-done" : i === here ? " rr-now" : ""}`}>
               <button type="button" aria-pressed={i === shown} onClick={() => pick(String(i))} aria-label={`${fill(t(RR.stageName), { n: i, name })}, ${sizeOf(s)}${i === here ? `, ${t(RR.here)}` : done ? `, ${t(RR.done)}` : ""}`}>
-                <i>{past ? <Check aria-hidden="true" /> : i}</i>
+                <i>{past ? <Check aria-hidden="true" /> : i}</i>{" "}
                 <span data-content lang={lang}>
                   {name.split(" to ")[0]}
                 </span>

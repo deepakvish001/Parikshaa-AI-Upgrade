@@ -39,7 +39,7 @@ for (const [name, viewport] of [
     await page.goto(`/practice/${SITE}/roadmap?learn_v2=1&learn_full=1`);
     await expect(page.getByRole("heading", { level: 1, name: "Roadmap" })).toBeVisible();
     const steps = page.getByRole("list", { name: "Steps" }).locator(":scope > li");
-    await expect(steps.locator("h2")).toHaveText(["Step 1: Start with a language", "Step 2: Learn DSA", "Step 3: Compete", "Step 4: Everything in one"]);
+    await expect(steps.locator("h3")).toHaveText(["Step 1: Start with a language", "Step 2: Learn DSA", "Step 3: Compete", "Step 4: Everything in one"]);
     // One roadmap: no tabs.
     await expect(page.getByRole("tablist")).toHaveCount(0);
     // S0 and S1 are published: the language courses open, the learner is at the first step.
