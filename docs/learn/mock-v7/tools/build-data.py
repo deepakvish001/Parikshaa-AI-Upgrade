@@ -7,7 +7,7 @@ P = json.load(open(os.path.join(V6, 'problems.json'))); by = {p[0]: p for p in P
 for p in P: ch.setdefault(p[6], []).append(p[0])
 used, idx = [], {}
 def pid(s):
-    if s not in idx: idx[s] = len(used); used.append([s, by[s][1], by[s][3], by[s][2]])
+    if s not in idx: idx[s] = len(used); used.append([s, by[s][1], by[s][3], by[s][2], by[s][4]])
     return idx[s]
 short = lambda t: t.split(':')[0].split(' (')[0]
 def stages(a, b):
@@ -55,10 +55,36 @@ plans = [[x['slug'], x['title'], x['line'], x['group'].replace('plan-', ''), fla
 det = {}
 for f in glob.glob(os.path.join(V6, 'details', '*.json')): det.update(json.load(open(f)))
 iv = [used[i][0] for m in sheets['prep'] for i in m[1][0][1]]; keep = 's i o k x h c'.split()
-json.dump({s: {k: det[s][k] for k in keep if k in det[s]} for s in iv if s in det}, open(os.path.join(V7, 'solve.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+os.makedirs(os.path.join(V7, 'solve'), exist_ok=True)
+for n in range(8): json.dump({s: {k: v[k] for k in keep if k in v} for s, v in det.items() if sum(map(ord, s)) % 8 == n}, open(os.path.join(V7, 'solve', f'{n}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(P, open(os.path.join(V7, 'problems.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-stg = [[x['id'], x['name'], sum(len(ch.get(c[0], [])) for m in x['modules'] for c in m[1]), [m[0] for m in x['modules']]] for x in D['stages']]
-out = {'total': D['total'], 'topics': D['topics'], 'p': used, 'sheets': sheets, 'first': first, 'cs': cs, 'apt': apt, 'plans': plans, 'stages': stg, 'companies': [[c['slug'], c['name'], c['kind'], c['tests'], c.get('d', '')] for c in D['companies']]}
+# editorial (75) aur har chapter ka lesson, English
+def rd(f): return open(f, encoding='utf-8').read()
+ed = {}
+for q in iv:
+    f = glob.glob(os.path.join(L, '*', '*', 'problems', q, 'editorial.md'))
+    if f: ed[q] = re.sub(r'\n{3,}', '\n\n', re.sub(r'```java\n.*?```\n?', '', rd(f[0]), flags=re.S))
+json.dump(ed, open(os.path.join(V7, 'editorial.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+PATH = [['zero', 'Getting started', 'Set up, write a line, and see it run.', [0]], ['first', 'First steps in code', 'Variables, decisions and loops.', [1]], ['arrays', 'Functions, arrays and strings', 'The first structures, from scratch.', [2]], ['library', 'Complexity and the library', 'How fast is fast enough, and the tools that come with the language.', [3]], ['search', 'Arrays, hashing and searching', 'The patterns most first rounds are built on.', [4]], ['stack', 'Recursion, lists and heaps', 'Functions that call themselves, and what they build.', [5]]]
+os.makedirs(os.path.join(V7, 'read'), exist_ok=True); paths = []
+for k, t, l, ss in PATH:
+    book = {}; toc = []
+    for i in ss:
+        for m, chs in D["stages"][i]['modules']:
+            row = []
+            for c in chs:
+                f = glob.glob(os.path.join(L, '*', c[0], 'lesson', 'item.json'))
+                if not f: continue
+                it = json.load(open(f[0])); d = os.path.dirname(f[0]); sec = []
+                for x in it.get('sections', []):
+                    b = x.get('body'); b = rd(os.path.join(d, b['$file'])) if isinstance(b, dict) and '$file' in b else b
+                    cd = next((z['src'] for z in x.get('code', []) if z.get('lang') == 'cpp' and isinstance(z.get('src'), str)), None)
+                    if isinstance(b, str): sec.append([x.get('heading', ''), b] + ([cd] if cd else []))
+                if sec: book[c[0]] = {'t': c[1], 'o': it.get('outcomes', [])[:4], 's': sec}; row.append([c[0], short(c[1]), it.get('est_minutes', 25), len(ch.get(c[0], []))])
+            if row: toc.append([m, row])
+    json.dump(book, open(os.path.join(V7, 'read', k + '.json'), 'w'), ensure_ascii=False, separators=(',', ':')); paths.append([k, t, l, toc])
+stg = [[x['id'], x['name'], sum(len(ch.get(c[0], [])) for m in x['modules'] for c in m[1]), [[m[0], [[c[0], short(c[1]), len(ch.get(c[0], []))] for c in m[1]]] for m in x['modules']], x['cf']] for x in D['stages']]
+out = {'total': D['total'], 'topics': D['topics'], 'p': used, 'sheets': sheets, 'first': first, 'cs': cs, 'apt': apt, 'plans': plans, 'paths': paths, 'stages': stg, 'companies': [[c['slug'], c['name'], c['kind'], c['tests'], c.get('d', '')] for c in D['companies']]}
 open(os.path.join(V7, 'data.js'), 'w').write('window.DATA=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
 cnt = lambda a: [(c[1], sum(len(t[1]) for u in c[3] for t in u[1])) for c in a]
 print(len(used), 'problems;', cnt(cs), cnt(apt), len(plans), 'plans')

@@ -1,8 +1,24 @@
 # Design v7: saaf line wale dabbe, sheet wala dhaancha (27 Dec 2026)
 
-Status: **doosra daur taiyaar, owner ki haan ka intezaar.** Product (`packages/`) ka roop abhi nahi badla (tracker 167).
+Status: **teesra daur taiyaar, owner ki haan ka intezaar.** Product (`packages/`) ka roop abhi nahi badla (tracker 167).
 
-Chalana: `cd docs/learn && npx serve -l 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 593+ jaanch). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`.
+Chalana: `cd docs/learn && npx serve -l 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 644 jaanch, kareeb 35 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
+
+## Teesra daur (owner, 27 Dec)
+| Baat | Mock me |
+|---|---|
+| Poori website rangeen; neela mukhya, jahan jo rang theek | Neela = button, link, khula hua. **Hara = ho gaya, Easy, sahi, On track aur GitHub jaisa saal.** Har topic, module aur side bar ke icon ka apna rang (`.t0` se `.t8`; likhai `--t`, bharaai `--f`). Doosre daur ka "hara kahin nahi" hat gaya |
+| Problems, Study Plans, Articles, Mock, Revision, Roadmap, Projects aur achhe | Rang wale card, 3D chitra, asli ginti. Problems: 6,453 me topic, bhasha, status, level se chhaantna. Articles: 120 asli lesson, chitra ke saath. Roadmap: 14 stage, folder se |
+| Python from zero ka naya 3D logo | Neela "Py" tile, peela saanp (`mock-v6/tools/art.html` se bana) |
+| Problem page pehle jaisa hi, sab details | Poora alag page (`work.js`): upar timer, Problem / Code / Sahayak kholna-band karna, pehla / agla; Problem, Editorial, Discussion, Submissions, My note; code ke rang, 4 file, bhasha, size; Testcase, Result, Tests; Guide me, Run, Submit; beech ki lakeer kheenchna. 785 problem ka poora text, 75 ki editorial |
+| Today: kya karna hai, kya kar raha tha | "You were solving" + Continue, aaj ke kaam, dobara dekhne wale, hafta, agla contest, chhota extra |
+| Prep ke sawaalon me custom bhi | Goal, Date, Time, Days: taiyaar chunav aur **apna likho**. Baat-cheet me bhi "Custom" |
+| Sheet ko aur refine; daayin taraf ka hatao; column; folder baayein | Baayein folder, poori chaudai ki table: number, topic, level, rating, time, lesson + editorial, note, revise, done on. **Columns** se chuno. Ek jaise column khud chhup jaate hain. Folder ki patti par apni progress |
+| Prep ke Board aur Sheet me sab match | Ek hi khoj, status, level, Revise, Random; har card par wahi tick, lesson, note, revise. Board me yeh hafta aur agla hafta |
+| Khaali jagah na rahe | Side bar, table aur card poori chaudai lete hain; prep me do hafte ek saath |
+| Login / signup alag page | Bina side bar ke, apna 3D chitra |
+| Sahayak AI, khule-band, page khud adjust | Daayin taraf ka khaana (`ai.js`), har page par; page ki chaudai usi waqt simat jaati hai (container query). Isi page ke hisaab se sawaal; problem par asli hint |
+| Home, hero, footer tagda | Bada "First line to final round.", neecha manch: ICPC scene, chalta code, round ka board. Footer neela, 3D naam |
 
 ## Doosra daur (owner, 27 Dec)
 | Baat | Mock me |
@@ -28,6 +44,9 @@ Course, prep aur Core CS ka ek sheet dhaancha (`sheet.js`); prep me Board ya She
 - Timed test (30 sawaal) naya hai: server par sawaal chunna aur ghadi chahiye. Quick 10 aur Your mistakes aaj ke set/misses se.
 - Naya prep: aaj ka `planner-ask.tsx` yahi kaam karta hai; "Your prep" wala khaana hata kar beech me lana hai.
 - Workspace aur editor ka dhaancha waisa hi; sirf font, line aur rang.
+- Sahayak abhi sirf problem par hai; har page par laane ke liye server ko page ka haal (lesson, plan) bhejna hoga. Mock ke jawab likhe hue hain.
+- Apna goal (jaise "GATE CSE") mock me sirf naam badalta hai, topic DSA ke hi aate hain. Product me Core CS aur Aptitude bhi plan me aane chahiye.
+- Sheet ka "Done on", column ka chunav aur Board ke naye button (note, lesson) server/preference me rakhne honge.
 - Learner, leaderboard ke naam aur number namoona hain; sawaal, plan aur statement hamare asli. Mock code nahi chalata, Submit ka nateeja namoona hai.
 
 Fonts: Instrument Sans, JetBrains Mono (OFL). Icons: Lucide (ISC).
