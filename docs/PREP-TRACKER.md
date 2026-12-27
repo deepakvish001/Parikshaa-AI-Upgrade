@@ -1292,6 +1292,7 @@ Naya sabse upar.
 
 | Tareekh | PR | Kya bana |
 |---|---|---|
+| 27 Dec 2026 | [#203](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/203) | **Design v7 ka chalta mock** (row 167): course, prep aur Core CS ka sheet view, Board / Sheet, saaf dhaar wale dabbe, patla font, naya Today, Aptitude, MCQ, Contests, Profile, neela home hero ([mock-v7](learn/mock-v7/README.md)). Sirf mock, owner ki haan baaki |
 | 26 Dec 2026 | [#188](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/188) | **Design v6 staging par** (row 166): #186 merge aur deploy; side bar un sites par bhi mock ke kram me jinki setting purani hai; Projects aur Mock Interview owner ki review list me. Merge aur deploy ke baad `open-for-review` chala, dono khule; staging acceptance 348 pass (lesson pages ke 5 rang wale failure gaye) |
 | 26 Dec 2026 | [#186](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/186) | **Design v6 product me, tukda 3: poora Learn mock jaisa** (row 166): har page ka sar, rang, card aur khaas cheez mock ki; naye page Projects (chhe chalte namoone) aur Mock Interview (site ke company mocks). Data asli hi, API waisa hi |
 | 26 Dec 2026 | [#186](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/186) | **Design v6 product me, tukda 2** (row 166): asli home page naye roop me (ICPC 3D, "Get Accepted.", FAANG/MAANG, "Hello, World. Hello, MAANG. Hello, World Finals."), blog, plans, hall of fame aur legal pages bhi; Terminal P exam app, console, tab aur app icons par |
