@@ -127,6 +127,22 @@ test("on a phone, on paper: Aaj's Fail kyun and a lesson open Sahayak's sheet, a
   expect(await seriousOrCritical(page)).toEqual([]);
 });
 
+test("on a page with nothing to read, it says what it answers on and leads there", async ({ page, request }) => {
+  const { site } = await seeded(page, request, "dark", false);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
+  await page.getByRole("banner").getByRole("button", { name: "Sahayak" }).click();
+  const pane = page.getByRole("complementary", { name: "Sahayak" });
+  await expect(pane.getByRole("heading", { name: "Sahayak answers on a problem or a lesson" })).toBeVisible();
+  // The page beside it gives way: nothing of it is under the pane.
+  const [main, side] = await Promise.all([page.getByRole("main").boundingBox(), pane.boundingBox()]);
+  expect(main!.x + main!.width).toBeLessThanOrEqual(side!.x + 1);
+  expect(await seriousOrCritical(page)).toEqual([]);
+  await expect(pane.getByRole("link", { name: "Pick a problem" })).toBeVisible();
+  await pane.getByRole("link", { name: "Pick a lesson" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Courses" })).toBeVisible();
+});
+
 /**
  * Opens Sahayak on a lesson once the page has settled. The lesson's way back to its track and its note arrive after the
  * lesson and push the button down; a click while the page moves can press on the button and let go on the article
