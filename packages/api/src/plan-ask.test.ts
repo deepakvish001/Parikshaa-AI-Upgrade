@@ -86,10 +86,20 @@ describe("the plan page", () => {
     expect(sent).toEqual([]);
   });
 
+  it("takes what the chips say over the text: a goal in the learner's own words, each day's time, days off and a language", async () => {
+    const days = [0, 60, 60, 60, 60, 60, 180];
+    const spans = [{ from: "2027-01-12", to: "2027-01-13", minutes: 0, kind: "off", reason: "Pongal" }];
+    const { draft, missing } = await ok("POST", null, `${S}/planner/ask`, { text: "2 hours a day", picks: { name: "GATE CS", dayMinutes: days, spans, codeLang: "java" } });
+    expect(draft).toMatchObject({ name: "GATE CS", dayMinutes: days, spans, codeLang: "java" });
+    for (const said of ["goal", "minutes", "days", "language"]) expect(missing).not.toContain(said);
+    // Seven days without any time, or days that end before they begin, are no answer.
+    for (const picks of [{ dayMinutes: [0, 0, 0, 0, 0, 0, 0] }, { dayMinutes: [60, 60] }, { dayMinutes: [5, 60, 60, 60, 60, 60, 60] }, { spans: [{ ...spans[0], to: "2027-01-01" }] }]) expect((await call("POST", null, `${S}/planner/ask`, { text: "x", picks })).statusCode, JSON.stringify(picks)).toBe(400);
+  });
+
   it("previews the plan for a visitor, honestly when the time is too short, and makes it with the planner's own routes", async () => {
     const { draft } = await ask(null, "campus placement by 14 January, 1 hour a day, every day");
     const preview = await ok<PlanPreview>("POST", null, `${S}/planner/ask/preview`, { draft });
-    expect(preview.subjects).toEqual([{ id: "dsa", name: dsa.name, level: expect.any(String), minutes: 600, done: 0, sections: [{ title: "Arrays", minutes: 300 }, { title: "Trees", minutes: 300 }] }]);
+    expect(preview.subjects).toEqual([{ id: "dsa", name: dsa.name, level: expect.any(String), minutes: 600, done: 0, sections: [{ title: "Arrays", minutes: 300, tasks: 5 }, { title: "Trees", minutes: 300, tasks: 5 }] }]);
     expect(preview.estimate).toMatchObject({ fits: true, tasks: 10, minutes: 600 });
     const short = await ok<PlanPreview>("POST", null, `${S}/planner/ask/preview`, { draft: { ...draft, deadline: "2027-01-10", dailyMinutes: 30 } });
     expect(short.estimate.fits).toBe(false);

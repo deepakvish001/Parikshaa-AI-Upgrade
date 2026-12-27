@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CODE_LANGS, DEFAULT_PLAN_ASK, DEFAULT_PLANNER_CONFIG, DEMO_STEPS, PLAN_ASK_LIMITS as A, PLAN_STEPS, PLANNER_LIMITS as L, plannerConfigProblems, type PlanDraft, type PlannerConfig } from "@parikshaa/core";
+import { CODE_LANGS, DEFAULT_PLAN_ASK, DEFAULT_PLANNER_CONFIG, DEMO_STEPS, PLAN_ASK_LIMITS as A, PLAN_STEPS, PLANNER_LIMITS as L, plannerConfigProblems, SPAN_KINDS, type PlanDraft, type PlannerConfig } from "@parikshaa/core";
 
 /** The planner's shapes as the API checks them (TP3; core learn-planner.ts has what each part means). */
 
@@ -11,6 +11,14 @@ const difficulty = z.enum(["easy", "medium", "hard"]);
 const minutes = z.number().int().min(15).max(720);
 const offDays = z.array(z.number().int().min(0).max(6)).max(6).readonly();
 const pick = z.strictObject({ subject: slugId, level: slugId });
+/** Minutes of each day of the week, Sunday first; 0 is a day off, and one day has some. */
+export const dayMinutes = z
+  .array(z.union([z.literal(0), minutes]))
+  .length(7)
+  .refine((days) => days.some((m) => m > 0), "Give at least one day some time")
+  .readonly();
+export const planSpan = z.strictObject({ from: isoDay, to: isoDay, minutes: z.number().int().min(0).max(720), kind: z.enum(SPAN_KINDS), reason: text(L.reason) }).refine((s) => s.from <= s.to, "The last of these days is before the first");
+export const planName = words(L.name);
 
 export const levelSchema = z.strictObject({
   id: slugId,
@@ -86,6 +94,10 @@ export const planDraftSchema = z.strictObject({
   offDays,
   removed: z.array(z.string().regex(/^(lesson|problem|module):[a-z0-9][A-Za-z0-9:._+-]{0,180}$/)).max(L.removed).readonly(),
   onlyFits: z.boolean(),
+  // Later than the rest: a draft saved without them is whole.
+  name: planName.optional(),
+  dayMinutes: dayMinutes.optional(),
+  spans: z.array(planSpan).max(L.spans).readonly().optional(),
 });
 
 export const planStep = z.enum(PLAN_STEPS);

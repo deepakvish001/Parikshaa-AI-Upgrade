@@ -400,7 +400,7 @@ describe("a day that did not go to plan", () => {
     expect(late).toMatchObject({ missedTotal: 4, onTrack: false });
     const first = late.missed[0]!;
     const look = await ok("POST", asha, `${S}/planner/adjust`, { preview: true });
-    expect(look).toEqual({ was: plan.finishOn, finishOn: "2027-01-11", moved: 4, added: 0 });
+    expect(look).toEqual({ was: plan.finishOn, finishOn: "2027-01-11", moved: 4, added: 0, shifted: 8, moreMinutes: 0 });
     expect((await dashboard(asha)).missedTotal).toBe(4);
     await ok("POST", asha, `${S}/planner/adjust`, { preview: false });
     const now = await dashboard(asha);
@@ -634,12 +634,12 @@ describe("a learner's own data", () => {
     const me = await ok("GET", asha, `${S}/me`);
     await db.exec(`RESET ROLE`);
     const read = () => pgliteExecutor(db).transaction((tx) => readLearnerData(tx, org, me.id), {});
-    expect(await read()).toMatchObject({ planner: { draft: { step: "goal" }, plans: [{ name: "Campus placement", breaks: [{ from: "2027-01-04", to: "2027-01-04" }] }] } });
+    expect(await read()).toMatchObject({ planner: { draft: { step: "goal" }, plans: [{ name: "Campus placement", breaks: [{ from: "2027-01-04", to: "2027-01-04" }], changes: [{ what: "break" }] }] } });
     await db.exec(`SET ROLE parikshaa_app`);
     await ok("DELETE", asha, `${S}/me`);
     await db.exec(`RESET ROLE`);
     expect(await read()).toEqual({});
-    for (const table of ["learn_plan_drafts", "learn_plan_breaks", "learn_plan_sprints", "prep_tasks", "prep_plans"]) expect((await db.query(`SELECT 1 FROM ${table}`)).rows, table).toEqual([]);
+    for (const table of ["learn_plan_drafts", "learn_plan_breaks", "learn_plan_changes", "learn_plan_sprints", "prep_tasks", "prep_plans"]) expect((await db.query(`SELECT 1 FROM ${table}`)).rows, table).toEqual([]);
   });
 
   it("forgets a wizard left alone for half a year", async () => {

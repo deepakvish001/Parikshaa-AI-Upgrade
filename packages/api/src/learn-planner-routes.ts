@@ -1,11 +1,11 @@
 import type { FastifyReply } from "fastify";
 import { z } from "zod";
-import { CODE_LANGS, type OrgId } from "@parikshaa/core";
+import { CHANGE_KINDS, CODE_LANGS, type OrgId } from "@parikshaa/core";
 import { textLang } from "./content-view.js";
 import { LearnSettingsChanged } from "@parikshaa/store";
 import type { LearnPlanner } from "./learn-planner.js";
 import { registerPlanAskRoutes } from "./plan-ask-routes.js";
-import { isoDay, planAskWords, planDraftSchema, plannerConfigSchema, planStep } from "./learn-planner-config.js";
+import { dayMinutes, isoDay, planAskWords, planName, planSpan, planDraftSchema, plannerConfigSchema, planStep } from "./learn-planner-config.js";
 import { LANE_ADMIN, LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, LANE_STAFF, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
 import * as S from "./schemas.js";
 import { LoginThrottle } from "./staff-auth.js";
@@ -158,6 +158,7 @@ const sprintView = z.object({
 });
 
 const dashboardView = z.object({
+  id: z.string(),
   name: z.string(),
   startedOn: z.string(),
   deadline: z.string(),
@@ -166,6 +167,8 @@ const dashboardView = z.object({
   dailyMinutes: z.number(),
   weekendMinutes: z.number().nullable(),
   offDays: z.array(z.number()).readonly(),
+  dayMinutes: z.array(z.number()).readonly().describe("Minutes of each day of the week, Sunday first, 0 for a day off."),
+  spans: z.array(planSpan).readonly().describe("Days with a time of their own; the last one that covers a day counts."),
   finished: z.boolean(),
   overall: z.object({ percent: z.number(), sprintsDone: z.number(), sprints: z.number(), done: z.number(), total: z.number(), spentMinutes: z.number(), plannedMinutes: z.number() }),
   sprint: z.number(),
@@ -194,6 +197,42 @@ const changeView = z.object({
   finishOn: z.string().describe("Its last day after."),
   moved: z.number().describe("Missed tasks that have a day again."),
   added: z.number().describe("Problems of the learner's target companies the plan takes in."),
+  shifted: z.number().describe("Open tasks on another day than before."),
+  moreMinutes: z.number().describe("Minutes more on a study day, on average, to keep the last day."),
+});
+
+const cardView = z.object({
+  id: z.string(),
+  name: z.string(),
+  open: z.boolean().describe("The one Today, the reminders and the task bar follow."),
+  mode: z.enum(["sprints", "track"]),
+  startedOn: z.string(),
+  deadline: z.string(),
+  finishOn: z.string(),
+  done: z.number(),
+  total: z.number(),
+  missed: z.number(),
+  weeks: z.array(z.object({ from: z.string(), done: z.number(), total: z.number() })).readonly().describe("Its calendar weeks that have tasks, by their Monday."),
+  next: z.string().nullable(),
+});
+
+const historyView = z.object({
+  changes: z
+    .array(
+      z.object({
+        id: z.string(),
+        on: z.string(),
+        kind: z.enum(CHANGE_KINDS),
+        span: z.object({ from: z.string(), to: z.string(), minutes: z.number(), reason: z.string() }).nullable(),
+        dayMinutes: z.array(z.number()).readonly().nullable(),
+        task: z.object({ title: z.string(), day: z.string() }).nullable(),
+        moved: z.number(),
+        lastDayWas: z.string(),
+        lastDay: z.string(),
+        undo: z.boolean().describe("The latest change, while what it takes to go back is kept."),
+      }),
+    )
+    .readonly(),
 });
 
 const quizView = z.object({
@@ -223,6 +262,7 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
   // Laying a plan out reads a whole sheet: so many a learner in ten minutes, far past anyone's wizard.
   const heavy = new LoginThrottle({ limit: 120, windowMs: 10 * 60_000, now: base.now });
   const starts = new LoginThrottle({ limit: 20, windowMs: 60 * 60_000, now: base.now });
+  const moves = new LoginThrottle({ limit: 300, windowMs: 10 * 60_000, now: base.now });
   const quizzes = new LoginThrottle({ limit: 30, windowMs: 60 * 60_000, now: base.now });
   const within = async (throttle: LoginThrottle, learnerId: string, reply: FastifyReply, message = "That is a lot of plans at once. Try again in a few minutes."): Promise<boolean> => {
     if (throttle.blocked(learnerId, "planner")) {
@@ -335,7 +375,7 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
       schema: {
         tags: LANE_PRACTICE,
         summary: "Make the plan of my saved draft",
-        description: "`draft` is the saved draft's id. A plan already running is set aside. Sent again, it answers with the plan it made (200).",
+        description: "`draft` is the saved draft's id. The new plan is the open one; one that was open stays in the learner's list. Sent again, it answers with the plan it made (200).",
         security: LANE_LEARNER,
         params: laneSite,
         querystring: reading,
@@ -348,6 +388,113 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
       if (who === null || !(await open(who.site.orgId, reply)) || !(await within(starts, who.learner.id, reply))) return;
       const { plan, created } = await planner.create(who.site, who.learner, request.body.draft, request.query.textLang);
       return reply.code(created ? 201 : 200).send({ plan });
+    },
+  );
+
+  // --- several plans ------------------------------------------------------------------------------
+
+  const planParams = laneSite.extend({ plan: z.string().min(1).max(80) });
+  routes.get(
+    "/practice/:site/planner/plans",
+    { schema: { tags: LANE_PRACTICE, summary: "Every plan I keep, the open one first", security: LANE_LEARNER, params: laneSite, querystring: reading, response: { 200: z.object({ plans: z.array(cardView).readonly() }), ...refusals } } },
+    async (request, reply) => {
+      const who = await guards.signedIn(request, reply);
+      if (who === null || !(await open(who.site.orgId, reply))) return;
+      return reply.send({ plans: await planner.plans(who.site, who.learner, request.query.textLang) });
+    },
+  );
+
+  routes.post(
+    "/practice/:site/planner/plans/:plan/open",
+    { schema: { tags: LANE_PRACTICE, summary: "Open one of my plans", description: "It takes the place of the open one, which stays in the list.", security: LANE_LEARNER, params: planParams, response: { 200: S.okResponse, ...refusals } } },
+    async (request, reply) => {
+      const who = await guards.signedIn(request, reply);
+      if (who === null || !(await open(who.site.orgId, reply))) return;
+      await planner.open(who.site, who.learner, request.params.plan);
+      return reply.send({ ok: true });
+    },
+  );
+
+  routes.patch(
+    "/practice/:site/planner/plans/:plan",
+    { schema: { tags: LANE_PRACTICE, summary: "Rename one of my plans", security: LANE_LEARNER, params: planParams, body: z.strictObject({ name: planName }), response: { 200: S.okResponse, ...refusals } } },
+    async (request, reply) => {
+      const who = await guards.signedIn(request, reply);
+      if (who === null || !(await open(who.site.orgId, reply))) return;
+      await planner.rename(who.site, who.learner, request.params.plan, request.body.name);
+      return reply.send({ ok: true });
+    },
+  );
+
+  routes.delete(
+    "/practice/:site/planner/plans/:plan",
+    { schema: { tags: LANE_PRACTICE, summary: "Delete one of my plans", description: "Its open tasks and its history go; what was finished stays finished. When it was the open one, the newest of the others opens.", security: LANE_LEARNER, params: planParams, response: { 200: S.okResponse, ...refusals } } },
+    async (request, reply) => {
+      const who = await guards.signedIn(request, reply);
+      if (who === null || !(await open(who.site.orgId, reply))) return;
+      await planner.remove(who.site, who.learner, request.params.plan);
+      return reply.send({ ok: true });
+    },
+  );
+
+  routes.get(
+    "/practice/:site/planner/tasks",
+    { schema: { tags: LANE_PRACTICE, summary: "Every task of my open plan, in order", security: LANE_LEARNER, params: laneSite, querystring: reading, response: { 200: z.object({ plan: z.string(), today: z.string(), tasks: z.array(taskView).readonly() }), ...refusals } } },
+    async (request, reply) => {
+      const who = await guards.signedIn(request, reply);
+      if (who === null || !(await open(who.site.orgId, reply))) return;
+      return reply.send(await planner.tasks(who.site, who.learner, request.query.textLang));
+    },
+  );
+
+  routes.post(
+    "/practice/:site/planner/tasks/:task/move",
+    {
+      schema: {
+        tags: LANE_PRACTICE,
+        summary: "Move a task of my plan to another day",
+        description: "An open task, to today or a day to come; it goes last on that day and nothing else moves.",
+        security: LANE_LEARNER,
+        params: laneSite.extend({ task: z.string().min(1).max(80) }),
+        body: z.strictObject({ day: isoDay }),
+        response: { 200: z.object({ day: z.string(), finishOn: z.string() }), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const who = await guards.signedIn(request, reply);
+      if (who === null || !(await open(who.site.orgId, reply)) || !(await within(moves, who.learner.id, reply, "That is a lot of moves at once. Try again in a few minutes."))) return;
+      return reply.send(await planner.moveTask(who.site, who.learner, request.params.task, request.body.day));
+    },
+  );
+
+  routes.get(
+    "/practice/:site/planner/history",
+    { schema: { tags: LANE_PRACTICE, summary: "What changed my plan, latest first", security: LANE_LEARNER, params: laneSite, response: { 200: historyView, ...refusals } } },
+    async (request, reply) => {
+      const who = await guards.signedIn(request, reply);
+      if (who === null || !(await open(who.site.orgId, reply))) return;
+      return reply.send({ changes: await planner.history(who.site, who.learner) });
+    },
+  );
+
+  routes.post(
+    "/practice/:site/planner/history/undo",
+    {
+      schema: {
+        tags: LANE_PRACTICE,
+        summary: "Take back the latest change of my plan",
+        description: "`change` names it, so a page left open takes back no other. The week, the breaks and the open tasks' days are what they were; what was finished since stays finished.",
+        security: LANE_LEARNER,
+        params: laneSite,
+        body: z.strictObject({ change: z.string().min(1).max(80) }),
+        response: { 200: S.okResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const who = await guards.signedIn(request, reply);
+      if (who === null || !(await open(who.site.orgId, reply))) return;
+      await planner.undo(who.site, who.learner, request.body.change);
+      return reply.send({ ok: true });
     },
   );
 
@@ -410,7 +557,8 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
       schema: {
         tags: LANE_PRACTICE,
         summary: "Lay my open tasks out again from today",
-        description: "Missed ones first, in the order they had; with new hours, days off or a finish date when given. With `preview`, nothing changes.",
+        description:
+          "Missed ones first, in the order they had; with a new week (`dayMinutes`, or the older three), some days with a time of their own (`span`) or a finish date when given. `fit`: `move` lets the last day move, and the finish date with it; `keep` holds the last day and gives each study day the least more that takes. With `preview`, nothing changes.",
         security: LANE_LEARNER,
         params: laneSite,
         body: z.strictObject({
@@ -419,6 +567,10 @@ export function registerLearnPlannerRoutes(routes: LaneRoutes, deps: LaneRouteDe
           weekendMinutes: z.number().int().min(15).max(720).nullable().optional(),
           offDays: z.array(z.number().int().min(0).max(6)).max(6).optional(),
           deadline: isoDay.optional(),
+          plan: z.string().min(1).max(80).optional().describe("The plan the page showed: refused when another is open now."),
+          dayMinutes: dayMinutes.optional(),
+          span: planSpan.optional(),
+          fit: z.enum(["move", "keep"]).optional(),
         }),
         response: { 200: changeView, ...refusals },
       },

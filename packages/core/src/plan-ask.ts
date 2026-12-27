@@ -1,5 +1,5 @@
 import type { CatalogCodeLang } from "./learn-catalog.js";
-import type { PlanDraft, PlanEstimate } from "./learn-planner.js";
+import type { PlanDraft, PlanEstimate, PlanSpan } from "./learn-planner.js";
 
 /**
  * The plan page, "What are you preparing for?" (owner, 24 Dec 2026): a learner writes their goal in their own words,
@@ -33,6 +33,12 @@ export interface PlanPicks {
   readonly deadline?: string | undefined;
   readonly dailyMinutes?: number | undefined;
   readonly offDays?: readonly number[] | undefined;
+  /** The learner's own name for what they prepare for, in place of one of the goals. */
+  readonly name?: string | undefined;
+  readonly codeLang?: CatalogCodeLang | undefined;
+  /** Minutes of each day of the week, Sunday first, 0 for a day off: in place of `dailyMinutes` and `offDays`. */
+  readonly dayMinutes?: readonly number[] | undefined;
+  readonly spans?: readonly PlanSpan[] | undefined;
 }
 
 /** What a reader found in the text. Null: not said, or not clear enough to say it was. */
@@ -78,5 +84,5 @@ export interface PlanUnderstanding {
 export interface PlanPreview {
   readonly estimate: PlanEstimate;
   /** What it covers: each subject's sections that have work in the plan. */
-  readonly subjects: readonly { readonly id: string; readonly name: string; readonly level: string; readonly minutes: number; readonly done: number; readonly sections: readonly { readonly title: string; readonly minutes: number }[] }[];
+  readonly subjects: readonly { readonly id: string; readonly name: string; readonly level: string; readonly minutes: number; readonly done: number; readonly sections: readonly { readonly title: string; readonly minutes: number; readonly tasks: number }[] }[];
 }
