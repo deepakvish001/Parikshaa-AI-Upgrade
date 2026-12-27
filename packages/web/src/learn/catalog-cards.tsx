@@ -17,6 +17,7 @@ import "./catalog-cards.css";
 
 export const CC = {
   progress: ["{done} of {size}"],
+  progressBoth: ["{done} of {total} done"],
   soon: ["Coming soon"],
   outlined: ["Lessons coming soon"],
   popular: ["Most popular"],
@@ -38,7 +39,7 @@ export function sizeOf(stats: CatalogStats, t: (tri: Tri) => string): string {
 }
 
 /** The cards of one part of a page, as a list. `label`: its name when no heading names it. `small`: the four after a course: a smaller drawing, no line. */
-export function CardGrid({ cards, small = false, heading = "h3", labelledBy, label }: { readonly cards: readonly (CourseCard | SheetCard)[]; readonly small?: boolean; readonly heading?: "h2" | "h3"; readonly labelledBy?: string; readonly label?: string }) {
+export function CardGrid({ cards, small = false, heading = "h3", labelledBy, label }: { readonly cards: readonly (CourseCard | SheetCard)[]; readonly small?: boolean; readonly heading?: "h2" | "h3" | "h4"; readonly labelledBy?: string; readonly label?: string }) {
   return (
     <ul className={`vk-cards cat-grid${small ? " cat-small" : ""}`} aria-labelledby={labelledBy} aria-label={label}>
       {cards.map((card) => (
@@ -73,7 +74,7 @@ export function CatalogSection({ title, about, right, children, content = false 
  * One card; the whole of it is a link. One with nothing published yet is dashed and says so, and is no link; a course
  * whose chapters say what they will teach opens on them.
  */
-export function CatalogCard({ card, heading: H = "h3", small = false }: { readonly card: CourseCard | SheetCard; readonly heading?: "h2" | "h3"; readonly small?: boolean }) {
+export function CatalogCard({ card, heading: H = "h3", small = false }: { readonly card: CourseCard | SheetCard; readonly heading?: "h2" | "h3" | "h4"; readonly small?: boolean }) {
   const { t } = useLearn();
   const lang = langOf(card.textLanguage);
   const { picture, tone } = lookOf(card);
@@ -81,6 +82,8 @@ export function CatalogCard({ card, heading: H = "h3", small = false }: { readon
   const badge = !card.live ? (outlined ? CC.outlined : CC.soon) : card.badge === "popular" ? CC.popular : card.badge === "new" ? CC.fresh : null;
   const progress = card.live && card.progress !== null && card.progress.done > 0 && card.progress.total > 0 ? card.progress : null;
   const size = sizeOf(card.stats, t);
+  // Done counts lessons and problems alike, so where a card has both it is of all of them.
+  const both = card.stats.lessons > 0 && card.stats.problems > 0;
   // The spaces between the parts are for the link's name, read as one line.
   const body = (
     <>
@@ -102,7 +105,7 @@ export function CatalogCard({ card, heading: H = "h3", small = false }: { readon
           {progress === null ? null : <Bar done={progress.done} of={progress.total} />}
           <span className="cat-size">
             <BookOpen aria-hidden="true" />
-            {progress === null ? size : progress.done >= progress.total ? `${t(CC.done)}: ${size}` : fill(t(CC.progress), { done: progress.done.toLocaleString("en-IN"), size })}
+            {progress === null ? size : progress.done >= progress.total ? `${t(CC.done)}: ${size}` : both ? fill(t(CC.progressBoth), { done: progress.done.toLocaleString("en-IN"), total: progress.total.toLocaleString("en-IN") }) : fill(t(CC.progress), { done: progress.done.toLocaleString("en-IN"), size })}
           </span>{" "}
           {badge === null ? null : <span className="cat-tag">{t(badge)}</span>}
         </span>

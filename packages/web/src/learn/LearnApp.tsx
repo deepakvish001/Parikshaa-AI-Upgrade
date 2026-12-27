@@ -583,7 +583,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
 const toneOf = (screen: LearnScreen) => `ln-tone ln-t-${screen.tone ?? "blue"}`;
 
 const TABBED: ReadonlySet<string> = new Set(["account", "achievements"]);
-const FOLDERS: ReadonlySet<string> = new Set(["course", "lessons", "sheet"]);
+const FOLDERS: ReadonlySet<string> = new Set(["course", "lessons", "sheet", "aptitude", "core-cs"]);
 
 const FOLD_KEY = "parikshaa.learn.folded";
 

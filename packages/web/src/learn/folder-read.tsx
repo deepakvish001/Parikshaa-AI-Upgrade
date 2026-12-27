@@ -28,6 +28,8 @@ export const FR = {
   problems: "{n} problems",
   questionN: "1 question",
   questions: "{n} questions",
+  chapterN: "1 chapter",
+  chapters: "{n} chapters",
   solve: "Solve it",
   again: "Solve it again",
   answer: "Answer it",
@@ -81,7 +83,7 @@ export function FolderCards({ cards, heading: H = "h2", icon, onOpen, label }: {
               </H>{" "}
               <small>
                 {card.line}
-                {card.note === undefined ? null : ` · ${card.note}`}
+                {card.note === undefined ? null : card.line === "" ? card.note : ` · ${card.note}`}
               </small>
             </span>
           </>
@@ -107,7 +109,7 @@ export function FolderCards({ cards, heading: H = "h2", icon, onOpen, label }: {
 
 /** The cards of a page's folders, or of one group's. */
 export function cardsOf(groups: readonly FolderGroup[], group: { readonly of: FolderGroup; readonly at: number } | null): readonly FolderCard[] {
-  if (group === null) return groups.map((g, i) => ({ key: g.key, art: g.name, name: g.name, line: sizeWords(rowsOf(g)), tone: folderTone(i), lang: g.lang }));
+  if (group === null) return groups.map((g, i) => ({ key: g.key, art: g.name, name: g.name, line: sizeWords(rowsOf(g)) || fill(g.subs.length === 1 ? FR.chapterN : FR.chapters, { n: g.subs.length }), tone: folderTone(i), lang: g.lang }));
   return group.of.subs.map((s, i) => ({ key: s.key, art: s.key, name: s.name ?? group.of.name, line: sizeWords(s.rows), tone: folderTone(group.at + i), lang: group.of.lang, to: s.to, note: s.note }));
 }
 

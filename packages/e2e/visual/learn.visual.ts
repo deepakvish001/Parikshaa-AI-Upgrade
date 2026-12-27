@@ -120,7 +120,7 @@ async function open(page: Page, path: string, theme: "light" | "dark", signedIn 
   }
   if (path === "/practice") await expect(page.getByRole("status")).toHaveText("3 of 3 problems");
   if (path === "/sql") await expect(page.getByRole("status")).toHaveText("8 of 8 problems");
-  if (path === "/aptitude") await expect(page.getByText("1 of 10 right · 1 still wrong")).toBeVisible();
+  if (path === "/aptitude") await expect(page.getByRole("link", { name: "1 mistake" })).toBeVisible();
   if (path === APT_SET) {
     await expect(page.getByText("or after 3 wrong tries (1/3)", { exact: false })).toBeVisible();
     await expect(page.getByRole("region", { name: "Your earlier answers" })).toBeVisible();
@@ -129,9 +129,9 @@ async function open(page: Page, path: string, theme: "light" | "dark", signedIn 
     await expect(page.getByRole("table").locator('[aria-current="date"]')).toBeVisible();
     await expect(page.getByText("Current streak")).toBeVisible();
   }
-  if (path === "/sheet") await expect(page.getByRole("region", { name: "Up next" })).toBeVisible();
+  if (path === "/sheet") await expect(page.getByRole("link", { name: /^Next: / })).toBeVisible();
   if (path.startsWith("/lessons/")) {
-    await expect(page.getByText("Module 2 · item 1 of 2").first()).toBeVisible();
+    await expect(page.getByText("DSA for placements").first()).toBeVisible();
     await expect(page.getByRole("region", { name: "My note" }).getByText("No note on this lesson yet", { exact: false })).toBeVisible();
   }
   if (path === "/plan") await expect(page.getByRole("region", { name: "Target companies" })).toContainText("Infosys");
@@ -398,7 +398,7 @@ for (const theme of ["dark", "light"] as const) {
     });
 
     test("a whole track: C++, DSA and CP", async ({ page }) => {
-      await openLaunch(page, "/course/track-cpp", theme);
+      await openLaunch(page, "/course/track-cpp", theme, "First program and first mistakes");
       await expectWhole(page, `learn-launch-course-1440-${theme}.png`, { mask: masks(page) });
     });
   });
@@ -413,7 +413,7 @@ test.describe("learn · launch · 390 · dark", () => {
   });
 
   test("a whole track: C++, DSA and CP", async ({ page }) => {
-    await openLaunch(page, "/course/track-cpp", "dark");
+    await openLaunch(page, "/course/track-cpp", "dark", "First program and first mistakes");
     await expectWhole(page, "learn-launch-course-390-dark.png", { mask: masks(page) });
   });
 });
@@ -431,7 +431,7 @@ test.describe("learn · launch · 1440 · dark · a stage-range course", () => {
   test.use({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
 
   test("C++ from zero", async ({ page }) => {
-    await openLaunch(page, "/course/cpp", "dark");
+    await openLaunch(page, "/course/cpp", "dark", "First program and first mistakes");
     await expectWhole(page, "learn-launch-course-cpp-1440-dark.png", { mask: masks(page) });
   });
 });
