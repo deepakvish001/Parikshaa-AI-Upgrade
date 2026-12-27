@@ -85,6 +85,21 @@ for k, t, l, ss in PATH:
     json.dump(book, open(os.path.join(V7, 'read', k + '.json'), 'w'), ensure_ascii=False, separators=(',', ':')); paths.append([k, t, l, toc])
 stg = [[x['id'], x['name'], sum(len(ch.get(c[0], [])) for m in x['modules'] for c in m[1]), [[m[0], [[c[0], short(c[1]), len(ch.get(c[0], []))] for c in m[1]]] for m in x['modules']], x['cf']] for x in D['stages']]
 out = {'total': D['total'], 'topics': D['topics'], 'p': used, 'sheets': sheets, 'first': first, 'cs': cs, 'apt': apt, 'plans': plans, 'paths': paths, 'stages': stg, 'companies': [[c['slug'], c['name'], c['kind'], c['tests'], c.get('d', '')] for c in D['companies']]}
+# Bhasha ke course: module ke andar chapter ka folder
+nm = {}
+def walk(o):
+    if isinstance(o, dict):
+        if 'slug' in o and (o.get('title') or o.get('name')): nm.setdefault(o['slug'], o.get('title') or o['name'])
+        for v in o.values(): walk(v)
+    elif isinstance(o, list):
+        for v in o: walk(v)
+for f in sorted(glob.glob(os.path.join(V7, '..', '..', 'content', 'curriculum', '*.json'))): walk(json.load(open(f)))
+nm.update({c[0]: c[1] for p in paths for m in p[3] for c in m[1]})
+def inside(ids):
+    out = {}
+    for i in ids: out.setdefault(by[used[i][0]][6], []).append(i)
+    return [[short(nm[c]), v] for c, v in out.items()]
+for k in ('cpp', 'java', 'python', 'javascript'): sheets[k] = [[m, inside(x[0][1])] for m, x in sheets[k]]
 open(os.path.join(V7, 'data.js'), 'w').write('window.DATA=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
 cnt = lambda a: [(c[1], sum(len(t[1]) for u in c[3] for t in u[1])) for c in a]
 print(len(used), 'problems;', cnt(cs), cnt(apt), len(plans), 'plans')

@@ -1,8 +1,18 @@
 # Design v7: saaf line wale dabbe, sheet wala dhaancha (27 Dec 2026)
 
-Status: **teesra daur taiyaar, owner ki haan ka intezaar.** Product (`packages/`) ka roop abhi nahi badla (tracker 167).
+Status: **chautha daur taiyaar, owner ki haan ka intezaar.** Product (`packages/`) ka roop abhi nahi badla (tracker 167).
 
-Chalana: `cd docs/learn && npx serve -l 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 644 jaanch, kareeb 35 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
+Chalana: `cd docs/learn && npx serve -l 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 666 jaanch, kareeb 35 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
+
+## Chautha daur (owner, 27 Dec)
+Sirf yeh paanch cheezein badli; baaki sab final hai.
+| Baat | Mock me |
+|---|---|
+| Hero poori screen, pehli nazar me best; image kaam ki na ho to hatao | 3D image hata di. Badi ek line, aur ek editor jo khud likhta hai: Line one, Two pointers, Graphs, Dynamic programming, Final round (`hero.js`). Hamare asli sawaal; rok sakte hain, kisi padaav par ja sakte hain. "Kam harkat" wale ko thehra hua |
+| Prep: har din ka samay, weekday / weekend alag, chhutti, exam, plan khiske, history | Naye prep me **Time** (weekday, weekend, ya har din alag) aur **Days off**. Prep par **Adjust**: Holidays, Exams, More time, Daily time. Badalne se pehle dikhta hai kitne sawaal hilenge aur aakhri din kya hoga. "Move my last day" ya "Keep my last day". **History** me har badlav, aur aakhri badlav Undo. Hisaab sach me hota hai (`prep.js`) |
+| Folder side bar me, folder ke andar folder, line ke saath, back se menu, sab band | Folder wale har page par (courses, plans, prep ki sheet, Core CS, Aptitude, lesson, Roadmap) side bar ki jagah folder. Back se menu. Sheet ke folder band; ek kholo to baaki band. Side bar band karo to folder page ke andar (purana tareeka): dono dekh sakte hain. Bhasha ke course me ab chapter ke andar ke folder bhi |
+| Problem page scroll ho to daayan hissa sthir | Problems ki list par daayan khaana ruka rehta hai aur poora dikhta hai. Sawaal ke page par code pehle se sthir hai |
+| Login / signup best karo | Naya 3D: poora saal hare khaanon ki seedhi, learner chadhte hue, upar jhanda. Signup par pehla khaana. Password dikhana, Google ka logo |
 
 ## Teesra daur (owner, 27 Dec)
 | Baat | Mock me |
@@ -45,6 +55,8 @@ Course, prep aur Core CS ka ek sheet dhaancha (`sheet.js`); prep me Board ya She
 - Naya prep: aaj ka `planner-ask.tsx` yahi kaam karta hai; "Your prep" wala khaana hata kar beech me lana hai.
 - Workspace aur editor ka dhaancha waisa hi; sirf font, line aur rang.
 - Sahayak abhi sirf problem par hai; har page par laane ke liye server ko page ka haal (lesson, plan) bhejna hoga. Mock ke jawab likhe hue hain.
+- Adjust: server par har din ka samay, chhutti ke din aur plan ki history rakhni hogi (aaj planner sirf `mins` aur `days` jaanta hai). Undo ke liye purani tareekhein bhi.
+- Folder ab ek hi jagah se side bar aur sheet dono me khulte hain; product me side bar ko page se folder lena hoga.
 - Apna goal (jaise "GATE CSE") mock me sirf naam badalta hai, topic DSA ke hi aate hain. Product me Core CS aur Aptitude bhi plan me aane chahiye.
 - Sheet ka "Done on", column ka chunav aur Board ke naye button (note, lesson) server/preference me rakhne honge.
 - Learner, leaderboard ke naam aur number namoona hain; sawaal, plan aur statement hamare asli. Mock code nahi chalata, Submit ka nateeja namoona hai.

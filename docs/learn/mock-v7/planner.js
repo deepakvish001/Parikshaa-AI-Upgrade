@@ -43,32 +43,37 @@ const WORDS = [['icpc', /icpc|regional/i], ['cp', /codeforces|rating|competitive
 const TWORDS = { graph: /graph/i, path: /shortest|dijkstra|union|dsu/i, dp1: /\bdp\b|dynamic/i, dp2: /knapsack|\bdp\b|dynamic/i, tree: /\btrees?\b/i, rec: /recursion|backtrack/i, bits: /\bbits?\b|xor/i, list: /linked/i, stack: /stack|queue/i, heap: /heap|priority/i, bs: /binary search|sorting/i, hash: /hash|string/i, win: /two pointer|window/i, greedy: /greedy|interval/i, design: /design|lru/i, rq: /segment|fenwick|range quer/i, flow: /flow|matching/i, geo: /geometry/i, str2: /kmp|string algo/i, arr: /arrays?|prefix/i, bst: /\bbst\b|tries?\b/i, ncr: /counting|combinator/i, nt: /number theory/i };
 /** Likhi hui baat se: goal, date, mins, days, lang aur topics ke badlav. Jo nahi kaha, wo nahi lautata. English aur Hinglish. */
 function read(t, now = {}) {
+  const tail = () => { o.mins = Math.max(...o.wk); o.days = o.wk.flatMap((x, d) => x ? [d] : []); return rest() };
   const o = {}, low = t.toLowerCase(); let m;
   const g = WORDS.find(([, r]) => r.test(low)); if (g && !now.goal) o.goal = g[0];
   const n = w => ({ a: 1, an: 1, one: 1, ek: 1, two: 2, do: 2, three: 3, teen: 3, four: 4, chaar: 4, six: 6 }[w] ?? parseFloat(w));
   if (m = low.match(/(\d+|a|one|ek|two|do|three|teen|four|chaar|six)\s*(weeks?|hafte|hafta|months?|mahine|mahina|days?|din)\b(?!\s*(a|per) )/)) { const k = n(m[1]) * (/^(w|h)/.test(m[2]) ? 7 : /^m/.test(m[2]) ? 30 : 1); if (k >= 3 && k < 900) o.date = iso(add(today(), k)) }
   if (m = low.match(/(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/)) { const mo = MON.findIndex(x => x.toLowerCase().startsWith(m[2])); let d = new Date(today().getFullYear(), mo, +m[1]); if (d <= today()) d = new Date(d.getFullYear() + 1, mo, +m[1]); o.date = iso(d) }
   if (m = low.match(/(\d+(?:\.\d+)?|an?|one|ek|two|do|three|teen)\s*(hours?|hrs?|hr|ghante|ghanta|minutes?|mins?|min)\b/)) { const k = n(m[1]) * (/^m/.test(m[2]) ? 1 : 60); if (k >= 15 && k <= 720) o.mins = Math.round(k / 15) * 15 }
+  if (m = low.match(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?)?\b[^\d]*?weekdays?[^\d]*(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?)\b[^\d]*weekends?/)) { const u = (v, x) => Math.min(720, Math.max(0, Math.round(v * (/^m/.test(x) ? 1 : 60) / 15) * 15)), a = u(+m[1], m[2] ?? m[4]), z = u(+m[3], m[4]); if (a + z) { o.wk = [z, a, a, a, a, a, z]; return tail() } }
   if (/weekday|mon(day)?\s*(to|-)\s*fri/.test(low)) o.days = [1, 2, 3, 4, 5]; else if (/weekend/.test(low)) o.days = [0, 6]; else if (/every ?day|daily|roz|har din/.test(low)) o.days = [0, 1, 2, 3, 4, 5, 6]; else if (/sundays? off/.test(low)) o.days = [1, 2, 3, 4, 5, 6];
+  return rest();
+  function rest() {
   o.lang = /c\+\+|\bcpp\b/.test(low) ? 'cpp' : /javascript|\bjs\b/.test(low) ? 'javascript' : /\bjava\b/.test(low) ? 'java' : /python/.test(low) ? 'python' : /\bin c\b/.test(low) ? 'c' : undefined; if (!o.lang) delete o.lang;
   const about = Object.keys(TWORDS).filter(k => TWORDS[k].test(t)); if (about.length) { const lv = /remove|drop|hata|skip|without/.test(low) ? 'out' : /new to|weak|kamzor|nahi aat|struggl/.test(low) ? 0 : /strong|comfortable|good at|aata hai/.test(low) ? 2 : /add|jod|include/.test(low) ? 'in' : null; if (lv !== null) o.topics = about.map(k => [k, lv]) }
   if (/lighter|halka|less|kam kar/.test(low)) o.lighter = 1;
   return o;
+  }
 }
 const missing = p => ['goal', 'date', 'mins', 'days', 'lang'].find(k => p[k] === undefined);
 const topicsOf = p => p.topics ?? GOALS[p.goal].topics.map(k => [k, 1]);
 const COST = [25, 40, 60];
 /** Date tak jitna samay hai, utne sawaal: har topic se bari-bari, level ke hisaab se mushkil, phir din par baante. */
 function build(p, problems, done = new Set()) {
-  const start = today(), end = from(p.date), dates = [];
-  for (let d = start; d < end; d = add(d, 1)) if (p.days.includes(d.getDay())) dates.push(iso(d));
-  const goal = GOALS[p.goal], mask = MASK[p.lang]; let budget = dates.length * p.mins; const mock = goal.mock && dates.length > 5 && p.mins >= 45; if (mock) budget -= p.mins;
+  const start = today(), end = from(p.date), dates = [], minsOn = s => { const o = (p.off ?? []).find(o => s >= o.from && s <= o.to), w = from(s).getDay(), m = p.wk ? p.wk[w] : p.days.includes(w) ? p.mins : 0; return o ? Math.min(o.mins, Math.max(m, o.mins)) : m };
+  for (let d = start; d < end; d = add(d, 1)) if (minsOn(iso(d)) > 0) dates.push(iso(d)); if (!dates.length) dates.push(iso(start));
+  const goal = GOALS[p.goal], mask = MASK[p.lang]; let budget = dates.reduce((n, d) => n + minsOn(d), 0); const mock = goal.mock && dates.length > 5 && p.mins >= 45; if (mock) budget -= minsOn(dates.at(-1));
   const pools = topicsOf(p).map(([k, lv]) => { const ch = new Set(TOPICS[k][1].split(' ')); const all = problems.filter(r => ch.has(r[6]) && (r[5] & mask)); const want = [[0, 0, 1, 0, 1, 2], [0, 1, 1, 0, 1, 2], [1, 2, 1, 2]][lv], by = [0, 1, 2].map(d => all.filter(r => r[3] === d).sort((a, b) => b[8] - a[8] || a[4] - b[4])); let i = 0; return { k, lv, size: all.length, got: [], next() { const t = want[i++ % want.length]; const o = [t, 1, 0, 2].map(d => by[d]); return (o.find(b => b[0]?.[8]) ?? o.find(b => b.length))?.shift() } } });
   const total = pools.reduce((s, x) => s + x.size, 0); let left = budget, on = true, count = 0; const used = new Set();
   while (on && count < 600) { on = false; for (const q of pools) for (let r = 0; r < (q.lv === 0 ? 2 : 1); r++) { const x = q.next(); if (!x || used.has(x[0]) || left < COST[x[3]] * .6) continue; used.add(x[0]); q.got.push(x); left -= COST[x[3]]; count++; on = true } }
   const tasks = pools.flatMap(q => q.got.sort((a, b) => a[3] - b[3] || a[4] - b[4]).map(x => ({ id: x[0], t: x[1], k: q.k, d: x[3], done: done.has(x[0]) })));
-  const slots = mock ? dates.slice(0, -1) : dates, per = tasks.reduce((s, x) => s + COST[x.d], 0) / Math.max(1, slots.length); let i = 0, acc = 0;
-  for (const x of tasks) { while (acc >= per * (i + 1) - 1 && i < slots.length - 1) i++; x.on = slots[i] ?? iso(start); acc += COST[x.d] }
+  const slots = mock ? dates.slice(0, -1) : dates, sum = tasks.reduce((s, x) => s + COST[x.d], 0), room = slots.reduce((n, d) => n + minsOn(d), 0) || 1, upto = []; slots.reduce((n, d) => { const v = n + minsOn(d); upto.push(sum * v / room); return v }, 0); let i = 0, acc = 0;
+  for (const x of tasks) { while (acc >= upto[i] - 1 && i < slots.length - 1) i++; x.on = slots[i] ?? iso(start); acc += COST[x.d] }
   if (mock) tasks.push({ id: 'mock', t: p.goal === 'campus' ? 'Timed mock: campus coding round' : 'Timed mock: online assessment', k: 'mock', d: 1, on: dates.at(-1), done: false, mock: 1 });
   return { id: 'p' + Date.now().toString(36), picks: { ...p, topics: topicsOf(p) }, title: goal.name, kind: goal.kind, start: iso(start), date: p.date, mins: p.mins, tasks, total, topics: pools.map(q => [q.k, q.got.length]), last: tasks.at(-1)?.on };
 }
