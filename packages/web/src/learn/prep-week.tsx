@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Seg } from "@parikshaa/brand/kit";
+import { Seg, useMedia } from "@parikshaa/brand/kit";
 import type { PlannerDashboard, PlannerTask } from "@parikshaa/core/browser";
 import { Coffee } from "lucide-react";
 import { Bar } from "./box.tsx";
@@ -132,6 +132,8 @@ function Weeks({ all, first, count, current, chosen, onChoose }: { readonly all:
 
 function Week({ plan, monday, all, shown, now, tools, onDrop }: { readonly plan: PlannerDashboard; readonly monday: string; readonly all: readonly PlannerTask[]; readonly shown: readonly PlannerTask[]; readonly now: string; readonly tools: TaskTools; readonly onDrop: (task: PlannerTask, day: string) => void }) {
   const box = useRef<HTMLOListElement>(null);
+  // Where the days may run past the edge, the arrow keys can move along them.
+  const narrow = useMedia("(max-width: 1300px)");
   const [over, setOver] = useState<string | null>(null);
   const days = Array.from({ length: 7 }, (_, i) => plusDays(monday, i));
   const at = days.indexOf(now);
@@ -145,7 +147,7 @@ function Week({ plan, monday, all, shown, now, tools, onDrop }: { readonly plan:
   // A day with nothing on it is narrow, so the others have the room.
   const columns = busy.some(Boolean) ? busy.map((b) => (b ? "minmax(0, 1fr)" : "minmax(74px, 0.42fr)")).join(" ") : "repeat(7, minmax(0, 1fr))";
   return (
-    <ol className="mb-days" ref={box} style={{ "--cols": columns } as CSSProperties} tabIndex={0} aria-label={`Days from ${shortDay(monday)}`}>
+    <ol className="mb-days" ref={box} style={{ "--cols": columns } as CSSProperties} {...(narrow ? { tabIndex: 0 } : {})} aria-label={`Days from ${shortDay(monday)}`}>
       {days.map((day) => {
         const own = all.filter((t) => t.day === day);
         const mine = shown.filter((t) => t.day === day);
