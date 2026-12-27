@@ -186,7 +186,7 @@ export function earlyReads(site: string, pathname: string, search: string, signe
       return [index, track(trackOf(at)), course(at), ...shell, ...(setting("practice")?.["state"] === "on" ? ["/topics"] : [])];
     }
     case "courses":
-      return [index, "/counts", ...shell];
+      return [index, ...shell];
     case "course":
       return slug === null ? [index, ...shell] : [course(slug), track(trackOf(slug)), index, ...shell];
     case "sheet": {

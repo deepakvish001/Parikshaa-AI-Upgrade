@@ -74,14 +74,14 @@ export function courseFromAddress(search: string = window.location.search): stri
 
 /**
  * The part of an address's query a way back to it keeps: the sheet
- * (`?track=`) and the course (`?course=`) a page is read in. Never the staff
+ * (`?track=`) and the course (`?course=`) a page is read in, and the folder open on it (`?at=`). Never the staff
  * flags (`?learn_v2=`, `?learn_full=`), which the device keeps (flag.ts,
  * learnFullOn), nor anything else the address carried.
  */
 export function placeQuery(search: string): string {
   const query = new URLSearchParams(search);
   const kept = new URLSearchParams();
-  for (const name of ["track", COURSE_PARAM]) {
+  for (const name of ["track", COURSE_PARAM, "at"]) {
     const value = query.get(name);
     if (value !== null) kept.set(name, value);
   }

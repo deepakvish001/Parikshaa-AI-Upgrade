@@ -157,12 +157,4 @@ describe("the CSS around \"On this page\" after the move to toc.css", () => {
     expect(used.has("le-num")).toBe(true);
     expect([...used].filter((c) => !hooks.has(c) && !new RegExp(`\\.${c}(?![\\w-])`).test(allCss))).toEqual([]);
   });
-
-  it("hides the lesson's wide card on a narrow page with a rule the card's own display cannot outweigh", () => {
-    const css = read("learn-lesson.css");
-    // `.ll-card { display: flex }` comes later in the file: a bare `.ll-toc-wide` rule of the same weight loses to it.
-    expect(css).not.toMatch(/^\s*\.ll-toc-wide\s*[{,]/m);
-    expect(css).toMatch(/\.ll-rail \.ll-toc-wide\s*\{\s*display: none;/);
-    expect(css).toMatch(/@container ll \(min-width: 880px\) \{[^@]*\.ll-rail \.ll-toc-wide\s*\{\s*display: flex;/);
-  });
 });

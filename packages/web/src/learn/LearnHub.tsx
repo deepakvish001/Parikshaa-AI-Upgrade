@@ -363,10 +363,10 @@ function Widget({ widget, lang }: { readonly widget: CatalogWidget; readonly lan
   if (widget.type === "topics") {
     return (
       <section className="ln-card lh-widget" aria-labelledby={`${id}-h`}>
-        <h3 className="lh-widget-h" id={`${id}-h`}>
+        <h4 className="lh-widget-h" id={`${id}-h`}>
           <Target aria-hidden="true" />
           {t(HB.topics)}
-        </h3>
+        </h4>
         <ul className="lh-chips">
           {widget.tags.map((tag) => (
             <li key={tag}>

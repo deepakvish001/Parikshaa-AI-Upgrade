@@ -10,6 +10,7 @@ import { useDifficultyHidden } from "./hidden-tags.ts";
 import { toneClass } from "./box.tsx";
 import { art } from "./page-head.tsx";
 import { count } from "./page-kit.tsx";
+import { T } from "./text.ts";
 import "./folders.css";
 
 /**
@@ -21,7 +22,6 @@ export const FP = {
   read: "Read",
   practise: "Practise",
   mode: "Read or practise",
-  crumb: "Breadcrumb",
   toPractise: "Back to the menu",
   toRead: "Read with folders",
   done: "{done} of {total} done",
@@ -149,8 +149,9 @@ export interface CrumbPart {
 
 /** Where the learner is: the screen, the page, the folder, the folder in it. All but the last can be gone back to. */
 export function Crumb({ parts }: { readonly parts: readonly CrumbPart[] }) {
+  const { t } = useLearn();
   return (
-    <nav className="fo-crumb" aria-label={FP.crumb}>
+    <nav className="fo-crumb" aria-label={t(T.breadcrumb)}>
       <ol>
         {parts.map((p, i) => (
           <li key={`${i}-${p.name}`} data-content lang={p.lang} aria-current={i === parts.length - 1 ? "page" : undefined}>
@@ -214,7 +215,7 @@ export function FolderTree({
         <li key={`${row.kind}-${row.slug}`}>
           <ScreenLink to={rowTo(row)} className={`sf-row fo-file${row.kind === "lesson" ? " fo-lesson" : ""}${row.status === "done" ? " fo-is-done" : ""}`} current={current?.kind === row.kind && current.slug === row.slug}>
             <RowMark row={row} />
-            <span className="ln-sr">{`${KIND[row.kind]}: `}</span>
+            <span className="ln-sr">{`${KIND[row.kind]}:`}</span>{" "}
             <span data-content lang={row.lang}>
               {row.title}
             </span>
