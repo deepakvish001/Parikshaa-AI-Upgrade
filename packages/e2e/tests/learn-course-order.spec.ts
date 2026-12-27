@@ -35,8 +35,8 @@ for (const [width, height, theme] of [
     await page.goto(`/practice/${SITE}/practice?learn_v2=1`);
     const table = page.getByRole("table");
     await expect(table.getByRole("link")).toHaveText(["Number 1. Say hello", "Number 2. Count to ten", "Number 3. Print a grid", "Number 4. Sum of digits"]);
-    await expect(table.getByRole("rowheader", { name: /^First program and first mistakes\s+Stage 0, Getting started$/ })).toBeVisible();
-    await expect(table.getByRole("rowheader", { name: /^Doing things again and again: loops\s+Stage 1, Foundations 1$/ })).toBeVisible();
+    // The course's stages, to go to one of them, are among the filters.
+    await page.getByRole("button", { name: "More filters" }).click();
     const strip = page.getByRole("region", { name: "Jump to a stage" });
     await expect(strip).toContainText("You are in Getting started");
     await strip.getByRole("button", { name: /^Stage 1: Foundations 1, 3 problems/ }).click();

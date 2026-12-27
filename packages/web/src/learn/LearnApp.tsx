@@ -193,18 +193,17 @@ const FOCUS = /^problems\/([a-z0-9][a-z0-9-]{0,120})$/;
 /** A page's box is new with its address, but not between Achievements' tabs: the arrow keys that move there keep their place. */
 const pageOf = (route: string | null): string => (route === null ? "none" : /^achievements(\/|$)/.test(route) ? "achievements" : route);
 
-/** What coins buy: also where the older site's coin store and coins pages were (`store`, `coins`). */
+/** What coins buy, and the leaderboard: also where the older site's coin store and coins pages were, and the tab of Achievements the board was. */
 const SPEND = "achievements/rewards/coins";
-/** The leaderboard was a tab of Achievements until it had a page of its own. */
-const OLD_BOARD = "achievements/leaderboard";
+const MOVED: Readonly<Partial<Record<string, string>>> = { store: SPEND, coins: SPEND, "achievements/leaderboard": "leaderboard" };
 /** The screen an address shows: "aaj" for the site's root, null for one Learn does not have. */
 export function routeOf(site: string, pathname: string): string | null {
   const base = `/practice/${site}`;
   if (pathname !== base && !pathname.startsWith(`${base}/`)) return null;
   const rest = pathname.slice(base.length).replace(/^\/+|\/+$/g, "");
   if (rest === "") return "aaj";
-  if (rest === "store" || rest === "coins") return SPEND;
-  if (rest === OLD_BOARD) return "leaderboard";
+  const moved = MOVED[rest];
+  if (moved !== undefined) return moved;
   if (SUB_ROUTE.test(rest) || EDITORIAL_ROUTE.test(rest) || LANE_ROUTE.test(rest) || TEST_WORK_ROUTE.test(rest)) return rest;
   return screenById(rest) === undefined && !isBare(rest) ? null : rest;
 }
@@ -230,18 +229,16 @@ export function LearnApp({ site, launch, features = [], older = false }: { reado
   );
 }
 
-const OLD_PLACES: readonly (readonly [was: RegExp, now: string])[] = [
-  [/^\/practice\/[^/]+\/(store|coins)\/*$/, SPEND],
-  [/^\/practice\/[^/]+\/achievements\/leaderboard\/*$/, "leaderboard"],
-];
-
 /**
  * Where Learn opens: a failed Google sign-in goes back to signing in (with
  * why), and a Google sign-in that set out from another screen comes back to it. The old addresses of the coin pages and
  * of the leaderboard become the new pages'.
  */
 function openingPath(site: string, arrived: ReturnType<typeof useLearnData>["arrived"], signedIn: boolean): string {
-  const to = arrived.signinError !== null && !signedIn ? "signin" : (arrived.next ?? OLD_PLACES.find(([was]) => was.test(window.location.pathname))?.[1] ?? null);
+  const { pathname } = window.location;
+  const here = routeOf(site, pathname);
+  const moved = here === "leaderboard" || here === SPEND ? here : null;
+  const to = arrived.signinError !== null && !signedIn ? "signin" : (arrived.next ?? moved);
   if (to !== null) window.history.replaceState(null, "", `/practice/${site}/${to}${window.location.search}`);
   return window.location.pathname;
 }

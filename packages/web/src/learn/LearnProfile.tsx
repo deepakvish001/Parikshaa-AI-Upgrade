@@ -73,7 +73,7 @@ function Own({ p }: { readonly p: MyProfile }) {
               <span>
                 {open.on ? (
                   <>
-                    {count(open.views, "view", "views")} of <ScreenLink to={address}>{`${window.location.host}${href(address)}`}</ScreenLink>
+                    Anyone with its address can open your profile: <ScreenLink to={address}>{`${window.location.host}${href(address)}`}</ScreenLink>. {count(open.views, "view", "views")} so far.
                   </>
                 ) : (
                   "Only you can see this page"

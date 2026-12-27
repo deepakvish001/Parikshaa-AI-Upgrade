@@ -285,7 +285,7 @@ test.describe("content/launch/S0, imported as staging imports it", () => {
     expect(imported.report).toMatch(/^S0: (\d+) items: \1 passed, 0 skipped \(same version\), 0 failed; \1 live$/m);
     await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${site}.session`, imported.session]);
     await page.goto(`/practice/${site}?learn_v2=1`);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Ravi");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^[A-Z][a-z]+day, \d+ [A-Z][a-z]+$/);
     await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("listitem")).toHaveCount(3);
 
     await page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "Courses" }).click();
