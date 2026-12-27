@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Donut, Empty, Seg } from "@parikshaa/brand/kit";
 import type { CompanyWindow } from "@parikshaa/core/browser";
 import { refusal, SpaceApi, useSpaceCompanies, useSpaceCompany, type CompaniesPage, type CompanyItem, type CompanyView } from "./api-space.ts";
+import { Box } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Offline, SignedOut, useLearnData, useOnline, useSettings } from "./data.tsx";
 import { ArrowRight, MessagesSquare, Target } from "./icons.tsx";
@@ -107,7 +108,7 @@ function Directory({ page }: { readonly page: CompaniesPage }) {
               {found.slice(here * SHOWN, (here + 1) * SHOWN).map((c) => (
                 <li key={c.slug}>
                   <ScreenLink to={`companies/${c.slug}`} className={`lds-co ln-tone ln-t-${toneOf(c.name)}`}>
-                    <Logo name={c.name} logo={c.logo} size={64} />
+                    <Logo name={c.name} logo={c.logo} size={42} />
                     <b>{c.name}</b>
                     <span className="lds-co-n">
                       <span>{count(asked(c), "problem", "problems")}</span> {c.experiences === 0 ? null : <span>{count(c.experiences, "write-up", "write-ups")}</span>}
@@ -221,12 +222,7 @@ function Company({ c, window, setWindow }: { readonly c: CompanyView; readonly w
         </div>
         <aside className="lds-col" aria-label="At a glance">
           {total === 0 ? null : (
-            <section className="pk-box" aria-labelledby="lds-levels">
-              <div className="lds-sec-h">
-                <h2 className="ln-h3" id="lds-levels">
-                  By level
-                </h2>
-              </div>
+            <Box title="By level" id="lds-levels">
               <Donut
                 label="Problems by level"
                 parts={[
@@ -237,15 +233,10 @@ function Company({ c, window, setWindow }: { readonly c: CompanyView; readonly w
               >
                 <b>{total}</b>
               </Donut>
-            </section>
+            </Box>
           )}
           {c.topics.length === 0 ? null : (
-            <section className="pk-box" aria-labelledby="lds-topics">
-              <div className="lds-sec-h">
-                <h2 className="ln-h3" id="lds-topics">
-                  By topic
-                </h2>
-              </div>
+            <Box title="By topic" id="lds-topics">
               <ul className="lds-entries">
                 {c.topics.map((t) => (
                   <li key={t.tag} className="lds-topic">
@@ -256,7 +247,7 @@ function Company({ c, window, setWindow }: { readonly c: CompanyView; readonly w
                   </li>
                 ))}
               </ul>
-            </section>
+            </Box>
           )}
         </aside>
       </div>

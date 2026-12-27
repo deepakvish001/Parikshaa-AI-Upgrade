@@ -74,7 +74,7 @@ test("on a laptop: Fail kyun in the workspace, a review and a doubt, credits goi
   await expect(page.getByRole("heading", { name: "Why did it fail?" })).toBeVisible();
   // The judge stops at the first failing test (test 1), so none of the 4 count as passed.
   await expect(page.getByText("Your last submission: Wrong answer · 0 of 4 tests")).toBeVisible();
-  await expect(page.getByText(`Problem · ${day.code!.title}`)).toBeVisible();
+  await expect(page.getByText(`On: ${day.code!.title}`)).toBeVisible();
   await expect(page.getByText("100 credits left")).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
 
@@ -106,7 +106,7 @@ test("on a phone, on paper: Aaj's Fail kyun and a lesson open Sahayak's sheet, a
   await page.getByRole("button", { name: "Ask why it fails" }).click();
   const sheet = page.getByRole("dialog", { name: "Sahayak" });
   await expect(sheet.getByRole("heading", { name: "Why did it fail?" })).toBeVisible();
-  await expect(sheet.getByText(`Problem · ${day.now.title}`)).toBeVisible();
+  await expect(sheet.getByText(`On: ${day.now.title}`)).toBeVisible();
   await ask(page, sheet, "Which option did I miss?");
   await expect(sheet.getByRole("article", { name: "Answer" })).toContainText("Which type");
   await expect(sheet.getByText("85 credits left")).toBeVisible();
@@ -118,13 +118,29 @@ test("on a phone, on paper: Aaj's Fail kyun and a lesson open Sahayak's sheet, a
   const lesson = day.lessons[0]!;
   await page.goto(`/practice/${site}/lessons/${lesson.slug}?learn_v2=1&learn_full=1`);
   await askOnLesson(page);
-  await expect(sheet.getByText(`Lesson · ${lesson.title}`)).toBeVisible();
+  await expect(sheet.getByText(`On: ${lesson.title}`)).toBeVisible();
   await ask(page, sheet, "Why does this matter?");
   await expect(sheet.getByText("70 credits left")).toBeVisible();
   await page.reload();
   await askOnLesson(page);
   await expect(sheet.getByRole("log", { name: "Conversation with Sahayak" }).getByText("Why does this matter?")).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
+});
+
+test("on a page with nothing to read, it says what it answers on and leads there", async ({ page, request }) => {
+  const { site } = await seeded(page, request, "dark", false);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
+  await page.getByRole("banner").getByRole("button", { name: "Sahayak" }).click();
+  const pane = page.getByRole("complementary", { name: "Sahayak" });
+  await expect(pane.getByRole("heading", { name: "Sahayak answers on a problem or a lesson" })).toBeVisible();
+  // The page beside it gives way: nothing of it is under the pane.
+  const [main, side] = await Promise.all([page.getByRole("main").boundingBox(), pane.boundingBox()]);
+  expect(main!.x + main!.width).toBeLessThanOrEqual(side!.x + 1);
+  expect(await seriousOrCritical(page)).toEqual([]);
+  await expect(pane.getByRole("link", { name: "Pick a problem" })).toBeVisible();
+  await pane.getByRole("link", { name: "Pick a lesson" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Courses" })).toBeVisible();
 });
 
 /**

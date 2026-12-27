@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { ChevronRight } from "lucide-react";
+import { ScreenLink } from "./context.tsx";
 import type { Tone } from "./screens.ts";
 import "./box.css";
 
@@ -63,4 +65,23 @@ export const Bar = ({ done, of, className }: { readonly done: number; readonly o
   <span className={`vk-bar${className === undefined ? "" : ` ${className}`}`} aria-hidden="true">
     <i style={{ width: `${of === 0 ? 0 : Math.min(100, (done / of) * 100)}%` }} />
   </span>
+);
+
+/** A row of a flush box that leads somewhere: a small tile in its colour, its name (and a line), an arrow. */
+export const RowLink = ({ to, tone, icon, sub, children }: { readonly to: string; readonly tone: Tone; readonly icon: ReactNode; readonly sub?: ReactNode; readonly children: ReactNode }) => (
+  <ScreenLink to={to} className={`vk-row ${toneClass(tone)}`}>
+    <span className="vk-tile" aria-hidden="true">
+      {icon}
+    </span>
+    <span className="ln-grow">
+      {children}
+      {sub === undefined ? null : (
+        <>
+          {" "}
+          <small>{sub}</small>
+        </>
+      )}
+    </span>
+    <ChevronRight aria-hidden="true" />
+  </ScreenLink>
 );

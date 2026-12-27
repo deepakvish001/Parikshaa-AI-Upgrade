@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useId, useMemo, useRef, useState, type ComponentProps, type ComponentType, type KeyboardEvent, type ReactNode } from "react";
+import { Suspense, useEffect, useId, useMemo, useRef, useState, type ComponentProps, type ComponentType, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { lazy } from "../lazy-chunk.ts";
 import type { EditorView } from "@codemirror/view";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -11,16 +11,18 @@ import type { CodeEditor as TheEditor } from "../components/CodeEditor.tsx";
 import { Broken } from "../Broken.tsx";
 import { PlainCode } from "../components/PlainCode.tsx";
 import type { Problem, Submission, TutorAnswer, Verdict } from "../practice/client.ts";
+import { Tag, toneFor } from "./box.tsx";
 import { ChoiceField, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, SoonTag, useAiSoon, useLearnConfig, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
 import { useDifficultyHidden } from "./hidden-tags.ts";
-import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2, Users } from "./icons.tsx";
+import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, MessagesSquare, Sparkles, Table2, Users } from "./icons.tsx";
 import { chosenCodeLang, type CodeLang } from "./code-language.ts";
 import { codeLangOf } from "./catalog-id.ts";
 import { courseFromAddress } from "./launch.ts";
 import { problemReturnPath, sequenceFromAddress } from "./sequence.ts";
 import { useProblemTabs, WorkTopSlot, type ProblemTab } from "./lane-slots.tsx";
+import { art } from "./page-head.tsx";
 import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
@@ -28,7 +30,7 @@ import { useOwnCodeLang } from "./own-code-lang.tsx";
 import { draftOf, submitKey, useTestWork, type TestWork } from "./test-work.ts";
 import { AI, fill, T } from "./text.ts";
 import { QuestionFigures, RichSourcesProvider, RichText, sourcesOf } from "./visuals.tsx";
-import { CodeTabStrip, CopyButton, ED, EditorSettingsButton, FullscreenButton, indentOf, ReindentButton, TestsPanel, useCodeTabs, useEditorSettings, type CodeTabs } from "./editor-tools.tsx";
+import { CodeTabStrip, CopyButton, ED, EditorSettingsButton, FullscreenButton, indentOf, ReindentButton, RowDivider, TESTS_SHARE, TestsPanel, useCodeTabs, useEditorSettings, type CodeTabs } from "./editor-tools.tsx";
 import "./learn-workspace.css";
 
 /**
@@ -92,7 +94,6 @@ export const LW = {
   answer: ["Answer"],
   panesTabs: ["Workspace panes"],
   show: ["Show {pane}"],
-  hide: ["Hide {pane}"],
   resize: ["Resize {a} and {b}"],
   paneToggles: ["Panes"],
   tabStatement: ["Problem"],
@@ -137,12 +138,15 @@ export const LW = {
   tutorInSet: ["Hints are closed while your timed set runs. Hand it in first, or wait for its time to end."],
   tutorClosed: ["Hints are closed while a contest with this problem runs."],
   tutorOff: ["Hints are not available on this site."],
+  editorialShut: ["The editorial is closed for now"],
   editorialLocked: ["The editorial opens once you solve this problem, or after {n} wrong submissions."],
   editorialTries: ["Wrong submissions so far: {done} of {n}."],
   editorialContest: ["The editorial is closed while the contest runs."],
   noEditorial: ["This problem has no editorial yet."],
   copy: ["Copy"],
   copied: ["Copied"],
+  copyInput: ["Copy input {n}"],
+  copyOutput: ["Copy output {n}"],
   noSubs: ["No submissions yet. Yours show here, newest first."],
   subsSignIn: ["Sign in to see your submissions"],
   subN: ["Submission {n}"],
@@ -264,6 +268,26 @@ const X = icon(
     <path d="m6 6 12 12" />
   </>,
 );
+const History = icon(
+  "history",
+  <>
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+    <path d="M3 3v5h5" />
+    <path d="M12 7v5l4 2" />
+  </>,
+);
+const NotebookPen = icon(
+  "notebook-pen",
+  <>
+    <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" />
+    <path d="M2 6h4" />
+    <path d="M2 10h4" />
+    <path d="M2 14h4" />
+    <path d="M2 18h4" />
+    <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" />
+  </>,
+);
+const Check = icon("check", <path d="M20 6 9 17l-5-5" />);
 const FileText = icon(
   "file-text",
   <>
@@ -300,6 +324,7 @@ const Predict = lazy(() => extrasChunk().then((m) => ({ default: m.Predict })));
 const AuthoredHints = lazy(() => extrasChunk().then((m) => ({ default: m.AuthoredHints })));
 const ExtrasSections = lazy(() => extrasChunk().then((m) => ({ default: m.ExtrasSections })));
 const StatementFoot = lazy(() => extrasChunk().then((m) => ({ default: m.StatementFoot })));
+const ProblemOrder = lazy(() => extrasChunk().then((m) => ({ default: m.ProblemOrder })));
 const ProblemCenter = lazy(() => extrasChunk().then((m) => ({ default: m.ProblemCenter })));
 const Solutions = lazy(() => extrasChunk().then((m) => ({ default: m.Solutions })));
 const EditorialExtras = lazy(() => extrasChunk().then((m) => ({ default: m.EditorialExtras })));
@@ -373,8 +398,8 @@ export function Workspace({ slug, more, back, ai, setAi }: WorkspaceProps) {
       go(to);
     },
   };
-  const bar = (title: string, sub?: string, right?: ReactNode, center?: ReactNode) => (
-    <FocusBar back={backLink} title={title} {...(sub === undefined ? {} : { sub })} {...(center === undefined ? {} : { center })} right={right} more={more} />
+  const bar = (title: string, sub?: string, right?: ReactNode, center?: ReactNode, after?: ReactNode) => (
+    <FocusBar back={backLink} title={title} {...(sub === undefined ? {} : { sub })} {...(after === undefined ? {} : { after })} {...(center === undefined ? {} : { center })} right={right} more={more} />
   );
   if (problem.data === undefined) {
     let body: ReactNode;
@@ -413,7 +438,7 @@ function Loaded({
 }: {
   readonly problem: Problem;
   readonly refetch: () => unknown;
-  readonly bar: (title: string, sub?: string, right?: ReactNode, center?: ReactNode) => ReactNode;
+  readonly bar: (title: string, sub?: string, right?: ReactNode, center?: ReactNode, after?: ReactNode) => ReactNode;
   readonly ai: boolean;
   readonly setAi: (open: boolean) => void;
 }) {
@@ -506,6 +531,11 @@ function Loaded({
             <ProblemCenter slug={problem.slug} />
           </Suspense>
         ) : undefined,
+        test === null ? (
+          <Suspense fallback={null}>
+            <ProblemOrder slug={problem.slug} />
+          </Suspense>
+        ) : undefined,
       )}
       {test === null ? <WorkTopSlot kind="problem" slug={problem.slug} run={problem.run} /> : test.bar}
       <Panes<Pane>
@@ -524,7 +554,8 @@ function Loaded({
             icon: icons.stmt,
             weight: 0.36,
             min: 300,
-            content: <ProblemPane problem={problem} side={side} setSide={setSide} onClose={() => panes.toggle("stmt")} onLoad={change} />,
+            content: <ProblemPane problem={problem} side={side} setSide={setSide} onLoad={change} />,
+            rail: false,
           },
           {
             id: "code",
@@ -538,14 +569,14 @@ function Loaded({
                 question={problem.question as CandidateCodeQuestion}
                 preferred={preferred}
                 tabs={tabs}
-                onClose={() => panes.toggle("code")}
                 onAskWhy={openAi}
                 onGuide={guide}
                 onEditorial={() => setSide("editorial")}
               />
             ) : (
-              <AnswerPane problem={problem} value={value} onChange={change} onClose={() => panes.toggle("code")} onAskWhy={openAi} onEditorial={() => setSide("editorial")} />
+              <AnswerPane problem={problem} value={value} onChange={change} onAskWhy={openAi} onEditorial={() => setSide("editorial")} />
             ),
+            rail: false,
           },
           ...(test !== null
             ? []
@@ -563,13 +594,11 @@ function ProblemPane({
   problem,
   side,
   setSide,
-  onClose,
   onLoad,
 }: {
   readonly problem: Problem;
   readonly side: Side;
   readonly setSide: (side: Side) => void;
-  readonly onClose: () => void;
   readonly onLoad: (value: string) => void;
 }) {
   const { t } = useLearn();
@@ -589,11 +618,11 @@ function ProblemPane({
   const lane = lanes.find((tab) => tab.id === side);
   const tabs: readonly [Side, Tri, ReactNode][] = [
     ["statement", LW.tabStatement, <FileText key="i" />],
-    ...(test === null || test.over ? [["editorial", LW.tabEditorial, <BookOpen key="i" />] satisfies [Side, Tri, ReactNode]] : []),
+    ...(test === null || test.over ? [["editorial", LW.tabEditorial, <Lightbulb key="i" />] satisfies [Side, Tri, ReactNode]] : []),
     ...(peers ? [["solutions", LW.tabSolutions, <Users key="i" />] satisfies [Side, Tri, ReactNode]] : []),
-    ...lanes.map((tab): [Side, Tri, ReactNode] => [tab.id, [tab.label], null]),
-    ["submissions", LW.tabSubmissions, null],
-    ...(test === null ? [["note", LW.tabNote, null] satisfies [Side, Tri, ReactNode]] : []),
+    ...lanes.map((tab): [Side, Tri, ReactNode] => [tab.id, [tab.label], <MessagesSquare key="i" />]),
+    ["submissions", LW.tabSubmissions, <History key="i" />],
+    ...(test === null ? [["note", LW.tabNote, <NotebookPen key="i" />] satisfies [Side, Tri, ReactNode]] : []),
   ];
   // The site turned them off while the tab was open: back to the statement.
   useEffect(() => {
@@ -616,7 +645,7 @@ function ProblemPane({
   };
   return (
     <>
-      <PaneHead onClose={onClose} closeLabel={fill(t(LW.hide), { pane: t(LW.problem) })}>
+      <PaneHead>
         <div className="lw-tabs" role="tablist" aria-label={t(LW.problem)}>
           {tabs.map(([name, label, glyph], index) => (
             <button
@@ -673,20 +702,20 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
         {problem.title}
       </h2>
       <div className="lw-meta">
-        <span className={`ln-badge lw-lvl lw-lvl-${problem.difficulty}`}>{config.levelNames[problem.difficulty]}</span>
+        <span className={`lw-lvl lw-lvl-${problem.difficulty}`}>{config.levelNames[problem.difficulty]}</span>
+        {problem.tags.map((tag) => (
+          <Tag key={tag} tone={toneFor(tag)}>
+            {tag}
+          </Tag>
+        ))}
         {problem.status === "solved" ? (
-          <span className="ln-badge ln-tone-tick">
+          <Tag tone="green">
             <CircleCheck aria-hidden="true" />
             {t(LW.stSolved)}
-          </span>
+          </Tag>
         ) : problem.status === "attempted" ? (
-          <span className="ln-badge">{t(LW.stTried)}</span>
+          <Tag tone="slate">{t(LW.stTried)}</Tag>
         ) : null}
-        {problem.tags.map((tag) => (
-          <span key={tag} className="ln-badge lw-tag">
-            {tag}
-          </span>
-        ))}
         {test === null ? (
           <span className="ln-faint lw-small">
             {fill(t(LW.solvedBy), { n: problem.solvedBy })}
@@ -758,12 +787,18 @@ function CodeSections({ question }: { readonly question: CandidateCodeQuestion }
       {question.samples.map((sample, i) => (
         <section key={i} className="lw-part">
           <h3 className="lw-part-h">{fill(t(LW.example), { n: i + 1 })}</h3>
-          <dl className="lw-ex">
-            <dt>{t(sql ? LW.tables : LW.input)}</dt>
+          <dl className={sql ? "lw-ex lw-ex-sql" : "lw-ex"}>
+            <dt>
+              {t(sql ? LW.tables : LW.input)}
+              {sql ? null : <CopyButton source={sample.input} label={fill(t(LW.copyInput), { n: i + 1 })} done={t(LW.copied)} />}
+            </dt>
             <dd>
               <Input question={question} input={sample.input} />
             </dd>
-            <dt>{t(sql ? LW.rowsOut : LW.output)}</dt>
+            <dt>
+              {t(sql ? LW.rowsOut : LW.output)}
+              {sql ? null : <CopyButton source={sample.output} label={fill(t(LW.copyOutput), { n: i + 1 })} done={t(LW.copied)} />}
+            </dt>
             <dd>
               {sql ? (
                 <Suspense fallback={<pre tabIndex={0} data-content>{sample.output}</pre>}>
@@ -777,8 +812,8 @@ function CodeSections({ question }: { readonly question: CandidateCodeQuestion }
             </dd>
             {sample.explanation === null || sample.explanation.trim() === "" ? null : (
               <>
-                <dt>{t(LW.why)}</dt>
-                <dd className="ln-md" data-content>
+                <dt className="ln-sr">{t(LW.why)}</dt>
+                <dd className="ln-md lw-ex-why" data-content>
                   <RichText source={sample.explanation} />
                 </dd>
               </>
@@ -930,7 +965,10 @@ function Editorial({ problem, failures }: { readonly problem: Problem; readonly 
     if (!problem.editorialLocked) return <Empty icon={<BookOpen />} title={t(LW.noEditorial)} headingLevel={3} />;
     return (
       <div className="lw-locked">
-        <Lock aria-hidden="true" />
+        <span className="lw-locked-i ln-tone ln-t-gold">
+          <Lock aria-hidden="true" />
+        </span>
+        <h3>{t(LW.editorialShut)}</h3>
         <p>{problem.contest !== null ? t(LW.editorialContest) : fill(t(LW.editorialLocked), { n: 3 })}</p>
         {problem.contest !== null ? null : <p className="ln-faint lw-small">{fill(t(LW.editorialTries), { done: Math.min(failures, 3), n: 3 })}</p>}
       </div>
@@ -1136,7 +1174,6 @@ function CodePane({
   question,
   preferred,
   tabs,
-  onClose,
   onAskWhy,
   onGuide,
   onEditorial,
@@ -1147,7 +1184,6 @@ function CodePane({
   readonly preferred: string | null;
   /** The code tabs; Run and Submit take the one in front. */
   readonly tabs: CodeTabs;
-  readonly onClose: () => void;
   readonly onAskWhy: () => void;
   readonly onGuide: () => void;
   readonly onEditorial: () => void;
@@ -1175,6 +1211,7 @@ function CodePane({
   const [custom, setCustom] = useState(question.samples[0]?.input ?? "");
   const [shown, setShown] = useState<Shown | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+  const [share, setShare] = useState<number>(TESTS_SHARE.start);
   const write = (next: { language: string; source: string }) => onChange(JSON.stringify(next));
 
   const inTest = useInTest(test, problem.slug);
@@ -1231,151 +1268,156 @@ function CodePane({
   ] as const;
   const trouble_ = failed === null ? null : trouble(failed, test !== null && submit.isError);
   return (
-    <>
-      <PaneHead onClose={onClose} closeLabel={fill(t(LW.hide), { pane: t(sql ? LW.query : LW.code) })}>
-        <span className="lw-file">
-          {sql ? <Database aria-hidden="true" /> : <CodeXml aria-hidden="true" />}
-          {t(sql ? LW.query : LW.code)}
-        </span>
-        <span className="ln-grow" />
-        {tl === undefined ? null : (
-          <span className="ln-faint lw-small lw-limit" title={fill(t(LW.tlName), { ms: tl })}>
-            <span aria-hidden="true">{fill(t(LW.tl), { ms: tl })}</span>
-            <span className="ln-sr">{fill(t(LW.tlName), { ms: tl })}</span>
+    <div className="lw-codepane">
+      <div className="lw-box lw-box-code">
+        <PaneHead>
+          <span className="lw-file">
+            {sql ? <Database aria-hidden="true" /> : <CodeXml aria-hidden="true" />}
+            {t(sql ? LW.query : LW.code)}
           </span>
-        )}
-        {question.languages.length > 1 ? (
-          <select className="lw-select" aria-label={t(LW.language)} value={language} onChange={(event) => switchLanguage(event.target.value)}>
-            {question.languages.map((l) => (
-              <option key={l} value={l}>
-                {LANGUAGE_NAMES[l] ?? l}
-              </option>
-            ))}
-          </select>
-        ) : (
-          <span className="ln-faint lw-small">{LANGUAGE_NAMES[language] ?? language}</span>
-        )}
-        <button type="button" className="ln-icon-btn ln-sm" onClick={reset} aria-label={t(LW.reset)} title={t(LW.reset)}>
-          <RotateCcw aria-hidden="true" />
-        </button>
-        <CopyButton source={source} />
-        {sql ? null : <ReindentButton view={editorView} />}
-        <EditorSettingsButton settings={settings} onChange={setSettings} />
-        <FullscreenButton inside={editorBox} />
-      </PaneHead>
-      {/* SQL keeps its one query (K2-7); code gets tabs, each a draft of its own. */}
-      {sql ? null : <CodeTabStrip tabs={tabs} panel={`${id}-editor`} />}
-      <div className={`lw-editor${settings.font === "system" ? " lw-own-font" : ""}`} {...(settings.colours === "dark" ? { "data-theme": "dark" } : {})} data-content ref={editorBox} id={`${id}-editor`} {...(sql ? {} : { role: "tabpanel", "aria-label": fill(ED.tabN, { n: tabs.active + 1 }) })}>
-        <Suspense fallback={plain}>
-          <CodeEditor
-            value={source}
-            language={language}
-            label={t(sql ? LW.queryEditor : LW.editor)}
-            disabled={false}
-            onChange={(next) => write({ language, source: next })}
-            dark={theme === "dark" || settings.colours === "dark"}
-            completion
-            onRunShortcut={doRun}
-            onSubmitShortcut={doSubmit}
-            fontSize={settings.fontSize}
-            tabSize={settings.tabSize ?? indentOf(source)}
-            onReady={(view) => {
-              editorView.current = view;
-            }}
-          />
-        </Suspense>
-      </div>
-      <section className="lw-console" aria-label={t(LW.console)}>
-        <div className="lw-console-tabs" role="tablist" aria-label={t(LW.console)}>
-          {consoleTabs.map(([name, label]) => (
-            <button key={name} type="button" role="tab" id={`${id}-${name}`} aria-selected={tab === name} aria-controls={`${id}-console`} className={tab === name ? "lw-tab lw-on" : "lw-tab"} onClick={() => setTab(name)}>
-              {label}
-            </button>
-          ))}
-        </div>
-        <div className="lw-console-body" role="tabpanel" id={`${id}-console`} aria-labelledby={`${id}-${tab}`} tabIndex={0} ref={resultRef}>
-          {tab === "testcase" ? (
-            <>
-              <div className="lw-chips">
-                {question.samples.map((_s, i) => (
-                  <button key={i} type="button" className="lw-chip" aria-pressed={picked === i} onClick={() => setPicked(i)}>
-                    {fill(t(LW.caseN), { n: i + 1 })}
-                  </button>
-                ))}
-                <button type="button" className="lw-chip" aria-pressed={picked === "custom"} onClick={() => setPicked("custom")}>
-                  {t(sql ? LW.customTables : LW.custom)}
-                </button>
-              </div>
-              {picked === "custom" ? (
-                <label className="ln-field">
-                  <span>{t(sql ? LW.customSql : LW.customStdin)}</span>
-                  <textarea className="ln-input lw-mono" rows={4} spellCheck={false} value={custom} onChange={(event) => setCustom(event.target.value)} data-content />
-                </label>
-              ) : (
-                <Input question={question} input={question.samples[picked]?.input ?? ""} />
-              )}
-              <p className="ln-faint lw-small">{t(sql ? LW.sqlRunNote : LW.runNote)}</p>
-            </>
-          ) : tab === "tests" ? (
-            <TestsPanel samples={question.samples.length} run={lastRun} verdict={lastVerdict} word={(status) => t(verdictWord(status, sql))} />
-          ) : busy ? (
-            <p className="ln-faint" role="status">
-              {run.isPending ? t(LW.running) : t(LW.judging)}
-            </p>
-          ) : failed !== null ? (
-            trouble_ === null ? (
-              <Failed error={failed} onRetry={() => (run.isError ? run.mutate() : submit.mutate())} headingLevel={3} />
-            ) : (
-              <p className="ln-notice ln-notice-info" role="status">
-                {fill(t(trouble_), { it: test?.kind ?? "test" })}
-              </p>
-            )
-          ) : shown === null ? (
-            <p className="ln-faint">{t(LW.nothingYet)}</p>
-          ) : shown.kind === "run" ? (
-            <RunView question={question} outcome={shown.outcome} custom={shown.custom} />
+          <span className="ln-grow" />
+          {tl === undefined ? null : (
+            <span className="ln-faint lw-small lw-limit" title={fill(t(LW.tlName), { ms: tl })}>
+              <span aria-hidden="true">{fill(t(LW.tl), { ms: tl })}</span>
+              <span className="ln-sr">{fill(t(LW.tlName), { ms: tl })}</span>
+            </span>
+          )}
+          {question.languages.length > 1 ? (
+            <select className="lw-select" aria-label={t(LW.language)} value={language} onChange={(event) => switchLanguage(event.target.value)}>
+              {question.languages.map((l) => (
+                <option key={l} value={l}>
+                  {LANGUAGE_NAMES[l] ?? l}
+                </option>
+              ))}
+            </select>
           ) : (
-            <VerdictView question={question} verdict={shown.verdict} onAskWhy={onAskWhy} onEditorial={onEditorial} />
+            <span className="ln-faint lw-small">{LANGUAGE_NAMES[language] ?? language}</span>
+          )}
+          <button type="button" className="ln-icon-btn ln-sm" onClick={reset} aria-label={t(LW.reset)} title={t(LW.reset)}>
+            <RotateCcw aria-hidden="true" />
+          </button>
+          <CopyButton source={source} />
+          {sql ? null : <ReindentButton view={editorView} />}
+          <EditorSettingsButton settings={settings} onChange={setSettings} />
+          <FullscreenButton inside={editorBox} />
+        </PaneHead>
+        {/* SQL keeps its one query (K2-7); code gets tabs, each a draft of its own. */}
+        {sql ? null : <CodeTabStrip tabs={tabs} panel={`${id}-editor`} />}
+        <div className={`lw-editor${settings.font === "system" ? " lw-own-font" : ""}`} {...(settings.colours === "dark" ? { "data-theme": "dark" } : {})} data-content ref={editorBox} id={`${id}-editor`} {...(sql ? {} : { role: "tabpanel", "aria-label": fill(ED.tabN, { n: tabs.active + 1 }) })}>
+          <Suspense fallback={plain}>
+            <CodeEditor
+              value={source}
+              language={language}
+              label={t(sql ? LW.queryEditor : LW.editor)}
+              disabled={false}
+              onChange={(next) => write({ language, source: next })}
+              dark={theme === "dark" || settings.colours === "dark"}
+              completion
+              onRunShortcut={doRun}
+              onSubmitShortcut={doSubmit}
+              fontSize={settings.fontSize}
+              tabSize={settings.tabSize ?? indentOf(source)}
+              onReady={(view) => {
+                editorView.current = view;
+              }}
+            />
+          </Suspense>
+        </div>
+      </div>
+      <RowDivider share={share} onChange={setShare} controls={`${id}-box`} />
+      <div className="lw-box lw-box-tests" id={`${id}-box`} style={{ "--share": `${share}%` } as CSSProperties}>
+        <section className="lw-console" aria-label={t(LW.console)}>
+          <div className="lw-console-tabs" role="tablist" aria-label={t(LW.console)}>
+            {consoleTabs.map(([name, label]) => (
+              <button key={name} type="button" role="tab" id={`${id}-${name}`} aria-selected={tab === name} aria-controls={`${id}-console`} className={tab === name ? "lw-tab lw-on" : "lw-tab"} onClick={() => setTab(name)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="lw-console-body" role="tabpanel" id={`${id}-console`} aria-labelledby={`${id}-${tab}`} tabIndex={0} ref={resultRef}>
+            {tab === "testcase" ? (
+              <>
+                <div className="lw-chips">
+                  {question.samples.map((_s, i) => (
+                    <button key={i} type="button" className="lw-chip" aria-pressed={picked === i} onClick={() => setPicked(i)}>
+                      {fill(t(LW.caseN), { n: i + 1 })}
+                    </button>
+                  ))}
+                  <button type="button" className="lw-chip" aria-pressed={picked === "custom"} onClick={() => setPicked("custom")}>
+                    {t(sql ? LW.customTables : LW.custom)}
+                  </button>
+                </div>
+                {picked === "custom" ? (
+                  <label className="ln-field">
+                    <span>{t(sql ? LW.customSql : LW.customStdin)}</span>
+                    <textarea className="ln-input lw-mono" rows={4} spellCheck={false} value={custom} onChange={(event) => setCustom(event.target.value)} data-content />
+                  </label>
+                ) : (
+                  <Input question={question} input={question.samples[picked]?.input ?? ""} />
+                )}
+                <p className="ln-faint lw-small">{t(sql ? LW.sqlRunNote : LW.runNote)}</p>
+              </>
+            ) : tab === "tests" ? (
+              <TestsPanel samples={question.samples.length} run={lastRun} verdict={lastVerdict} word={(status) => t(verdictWord(status, sql))} />
+            ) : busy ? (
+              <p className="ln-faint" role="status">
+                {run.isPending ? t(LW.running) : t(LW.judging)}
+              </p>
+            ) : failed !== null ? (
+              trouble_ === null ? (
+                <Failed error={failed} onRetry={() => (run.isError ? run.mutate() : submit.mutate())} headingLevel={3} />
+              ) : (
+                <p className="ln-notice ln-notice-info" role="status">
+                  {fill(t(trouble_), { it: test?.kind ?? "test" })}
+                </p>
+              )
+            ) : shown === null ? (
+              <p className="ln-faint">{t(LW.nothingYet)}</p>
+            ) : shown.kind === "run" ? (
+              <RunView question={question} outcome={shown.outcome} custom={shown.custom} />
+            ) : (
+              <VerdictView question={question} verdict={shown.verdict} onAskWhy={onAskWhy} onEditorial={onEditorial} />
+            )}
+          </div>
+        </section>
+        <div className="lw-status">
+          {online ? (
+            <span className="ln-faint lw-small lw-aside">{t(LW.saved)}</span>
+          ) : (
+            <span className="lw-small lw-off" role="status">
+              {t(LW.offline)}
+            </span>
+          )}
+          <span className="ln-grow" />
+          {test?.over === true ? (
+            <span className="ln-faint lw-small">{fill(t(LW.testOver), { it: test.kind })}</span>
+          ) : signedIn ? (
+            <>
+              <span className="ln-faint lw-small lw-aside lw-keys">{t(LW.shortcuts)}</span>
+              {test === null ? (
+                <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={onGuide} aria-keyshortcuts="Control+J">
+                  <Sparkles aria-hidden="true" />
+                  {ED.guide}
+                  <SoonTag />
+                </button>
+              ) : null}
+              <button type="button" className="ln-btn ln-btn-sm" disabled={!canAct} onClick={doRun} aria-keyshortcuts="Control+Enter">
+                <Play aria-hidden="true" />
+                {run.isPending ? t(LW.running) : t(LW.run)}
+              </button>
+              <button type="button" className="ln-btn ln-btn-sm ln-btn-go" disabled={!canAct} onClick={doSubmit} aria-keyshortcuts="Control+'">
+                <Send aria-hidden="true" />
+                {submit.isPending ? t(LW.judging) : t(LW.submit)}
+              </button>
+            </>
+          ) : (
+            <ScreenLink to={`signin?next=${encodeURIComponent(problemReturnPath(problem.slug))}`} className="ln-btn ln-btn-sm ln-btn-pri">
+              {t(LW.signInToRun)}
+            </ScreenLink>
           )}
         </div>
-      </section>
-      <div className="lw-status">
-        {online ? (
-          <span className="ln-faint lw-small">{t(LW.saved)}</span>
-        ) : (
-          <span className="lw-small lw-off" role="status">
-            {t(LW.offline)}
-          </span>
-        )}
-        <span className="ln-grow" />
-        {test?.over === true ? (
-          <span className="ln-faint lw-small">{fill(t(LW.testOver), { it: test.kind })}</span>
-        ) : signedIn ? (
-          <>
-            <span className="ln-faint lw-small lw-keys">{t(LW.shortcuts)}</span>
-            {test === null ? (
-              <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={onGuide} aria-keyshortcuts="Control+J">
-                <Sparkles aria-hidden="true" />
-                {ED.guide}
-                <SoonTag />
-              </button>
-            ) : null}
-            <button type="button" className="ln-btn ln-btn-sm" disabled={!canAct} onClick={doRun} aria-keyshortcuts="Control+Enter">
-              <Play aria-hidden="true" />
-              {run.isPending ? t(LW.running) : t(LW.run)}
-            </button>
-            <button type="button" className="ln-btn ln-btn-sm ln-btn-pri" disabled={!canAct} onClick={doSubmit} aria-keyshortcuts="Control+'">
-              <Send aria-hidden="true" />
-              {submit.isPending ? t(LW.judging) : t(LW.submit)}
-            </button>
-          </>
-        ) : (
-          <ScreenLink to={`signin?next=${encodeURIComponent(problemReturnPath(problem.slug))}`} className="ln-btn ln-btn-sm ln-btn-pri">
-            {t(LW.signInToRun)}
-          </ScreenLink>
-        )}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -1505,6 +1547,7 @@ function VerdictView({ question, verdict, onAskWhy, onEditorial }: { readonly qu
             <ol className="lw-testbar" aria-label={fill(t(LW.passedOf), { passed: verdict.passed, total: verdict.total })}>
               {verdict.cases.map((c) => (
                 <li key={c.number} className={c.status === "passed" ? "lw-ok" : "lw-bad"} title={`${fill(t(c.visible ? LW.testN : LW.hiddenTestN), { n: c.number })}: ${t(verdictWord(c.status, sql))}`}>
+                  {c.status === "passed" ? <Check aria-hidden="true" /> : <X aria-hidden="true" />}
                   <span className="ln-sr">
                     {fill(t(c.visible ? LW.testN : LW.hiddenTestN), { n: c.number })}: {t(verdictWord(c.status, sql))}
                   </span>
@@ -1572,14 +1615,12 @@ function AnswerPane({
   problem,
   value,
   onChange,
-  onClose,
   onAskWhy,
   onEditorial,
 }: {
   readonly problem: Problem;
   readonly value: string;
   readonly onChange: (value: string) => void;
-  readonly onClose: () => void;
   readonly onAskWhy: () => void;
   readonly onEditorial: () => void;
 }) {
@@ -1603,7 +1644,7 @@ function AnswerPane({
   const why = submit.isError ? trouble(submit.error, test !== null) : null;
   return (
     <>
-      <PaneHead onClose={onClose} closeLabel={fill(t(LW.hide), { pane: t(LW.answer) })}>
+      <PaneHead>
         <span className="lw-file">{t(LW.yourAnswer)}</span>
       </PaneHead>
       <div className="lw-body lw-answer" tabIndex={0} aria-labelledby={`${id}-h`}>
@@ -1655,7 +1696,7 @@ function AnswerPane({
         {test?.over === true ? (
           <span className="ln-faint lw-small">{fill(t(LW.testOver), { it: test.kind })}</span>
         ) : signedIn ? (
-          <button type="button" className="ln-btn ln-btn-sm ln-btn-pri" disabled={!online || submit.isPending || value.trim() === ""} onClick={() => submit.mutate(value)}>
+          <button type="button" className="ln-btn ln-btn-sm ln-btn-go" disabled={!online || submit.isPending || value.trim() === ""} onClick={() => submit.mutate(value)}>
             <Send aria-hidden="true" />
             {submit.isPending ? t(LW.judging) : t(LW.submit)}
           </button>
@@ -1690,7 +1731,7 @@ function SahayakPane({
   return (
     <>
       <div className="kit-pane-h lw-ai-h">
-        <Sparkles aria-hidden="true" />
+        {open ? <img src={art("sahayak")} alt="" width="30" height="30" /> : null}
         <h2 className="ln-h3 ln-grow">{t(T.sahayak)}</h2>
         <button ref={closer} type="button" className="ln-icon-btn ln-sm" onClick={onClose} aria-label={t(T.close)} title={t(T.close)}>
           <X aria-hidden="true" />

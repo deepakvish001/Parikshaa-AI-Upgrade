@@ -1,132 +1,161 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
-import { BookOpen, Play, Target, User } from "lucide-react";
+import { BookOpen, Check, Play, Target, User } from "lucide-react";
+import { Bar, Box, RowLink, Tag, toneClass } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { useSettings } from "./data.tsx";
-import { ArrowRight } from "./icons.tsx";
-import { art, PageHead, Way } from "./page-head.tsx";
+import { art, PageHead } from "./page-head.tsx";
 import { askCache, bfs, bucketOf, bucketsOf, CACHE_SIZE, collisions, GRID, NOTEBOOK, PROJECTS, QUERIES, SOLUTIONS, TESTS, type Cache, type Found, type Project, type ProjectId } from "./project-demos.ts";
 import { screenOn } from "./screen-on.ts";
 import { screenById } from "./screens.ts";
+import { fill } from "./text.ts";
 import "./learn-projects.css";
 
 /**
  * Projects (`build`): six things to build after the course, each with its finished self in small to play with
- * (project-demos.ts), and its steps. From the approved mock (docs/learn/mock-v6/fine.js); no server part, nothing kept.
+ * (project-demos.ts), and its steps to tick off, which this device keeps. From the approved mock (docs/learn/mock-v7
+ * `projects`, `j-…`); no server part.
  */
 
 const PJ = {
   title: "Projects",
-  sub: "Six things to build after the course. Play with each one here, then build it yourself. The step-by-step guides are being written now.",
-  tryFirst: "Try the first one",
-  itsSteps: "See its six steps",
-  tryIt: "Try it",
-  steps: "6 steps",
+  sub: "Build something you can open and explain in an interview.",
+  steps: "{n} steps",
   next: "What should come next?",
   nextBody: "Tell us what you would like to build.",
   write: "Write to us",
-  soon: "Guide being written",
-  how: "How you build it",
-  learnFirst: "Learn this first",
+  tryIt: "Try it",
+  how: "Steps",
+  soon: "A guide to each step is being written.",
+  now: "Next",
+  done: "{n} of {of} steps",
+  show: "What you show",
+  learnFirst: "Read before",
   after: "After this",
 } as const;
+
+/** What a finished one is, for an interview. */
+const SHOW = ["A page or a program anyone can run", "Its code, with a short README", "One hard part, explained in your words"] as const;
 
 export function Projects({ sub }: { readonly sub: string | null }) {
   const project = PROJECTS.find((p) => p.id === sub);
   return project === undefined ? <List /> : <One key={project.id} project={project} />;
 }
 
-const toneOf = (p: Project) => `ln-tone ln-t-${p.tone}`;
-
 function List() {
   const config = useSettings();
-  const [first, ...rest] = PROJECTS;
   return (
-    <div className="pj-page">
-      <PageHead title={PJ.title} sub={PJ.sub} tone="teal" />
-      <section className={`pj-lead ${toneOf(first!)}`} aria-labelledby="pj-lead">
-        <div className="pj-lead-w">
-          <p className="pj-small">{PJ.tryFirst}</p>
-          <h2 id="pj-lead">{first!.title}</h2>
-          <p>{first!.say}</p>
-          <ScreenLink to={`build/${first!.id}`} className="ln-btn ln-btn-pri">
-            {PJ.itsSteps}
-            <ArrowRight aria-hidden="true" />
-          </ScreenLink>
-        </div>
-        <Demo id={first!.id} />
-      </section>
-      <ul className="pj-grid">
-        {rest.map((p) => (
+    <div className="vk-stack">
+      <PageHead title={PJ.title} sub={PJ.sub} />
+      <ul className="vk-cards pj-grid">
+        {PROJECTS.map((p) => (
           <li key={p.id}>
-            <ScreenLink to={`build/${p.id}`} className={`pj-card ${toneOf(p)}`}>
-              <span className="pj-art">
-                <img src={art(p.art)} alt="" width="172" height="172" loading="lazy" />
+            <ScreenLink to={`build/${p.id}`} className={`vk-tint pj-card ${toneClass(p.tone)}`}>
+              <span>
+                <h2>{p.title}</h2> <span className="pj-line">{p.line}</span>{" "}
+                <span className="pj-tags">
+                  <Tag tone={p.tone}>{p.topic}</Tag> <span className="pj-mini">{p.level}</span> <span className="pj-mini">{fill(PJ.steps, { n: p.steps.length })}</span>
+                </span>
               </span>
-              <h2>{p.title}</h2> <span className="pj-line">{p.line}</span>{" "}
-              <span className="pj-foot">
-                <Play aria-hidden="true" />
-                {PJ.tryIt}
-                <span className="ln-grow" /> <span>{PJ.steps}</span>
-              </span>
+              <img src={art(p.art)} alt="" width="150" height="150" loading="lazy" />
             </ScreenLink>
           </li>
         ))}
-        {screenOn(config, "help") ? (
-          <li className="pj-card pj-ask">
-            <h2>{PJ.next}</h2>
-            <p className="pj-line">{PJ.nextBody}</p>
-            <ScreenLink to="help" className="ln-btn">
-              {PJ.write}
-            </ScreenLink>
-          </li>
-        ) : null}
       </ul>
+      {screenOn(config, "help") ? (
+        <Box title={PJ.next} sub={PJ.nextBody} side={<ScreenLink to="help" className="ln-btn ln-btn-sm">{PJ.write}</ScreenLink>} flush>
+          {null}
+        </Box>
+      ) : null}
     </div>
   );
+}
+
+const stepsKey = (site: string, id: ProjectId) => `parikshaa.learn.${site}.project.${id}`;
+
+/** The steps the learner ticked, kept on this device: a project is built on their own machine, so nobody else can say. */
+function useSteps(project: Project): readonly [ReadonlySet<number>, (step: number) => void] {
+  const { site } = useLearn();
+  const [done, setDone] = useState<ReadonlySet<number>>(() => {
+    try {
+      return new Set((localStorage.getItem(stepsKey(site, project.id)) ?? "").split(",").filter((n) => n !== "").map(Number).filter((n) => n >= 0 && n < project.steps.length));
+    } catch {
+      return new Set<number>();
+    }
+  });
+  const flip = (step: number) => {
+    const next = new Set(done);
+    if (!next.delete(step)) next.add(step);
+    setDone(next);
+    try {
+      localStorage.setItem(stepsKey(site, project.id), [...next].sort((a, b) => a - b).join(","));
+    } catch {
+      // A private window: for this page only.
+    }
+  };
+  return [done, flip];
 }
 
 function One({ project }: { readonly project: Project }) {
   const { setTitle } = useLearn();
   useEffect(() => setTitle?.(project.title), [setTitle, project]);
+  const [done, flip] = useSteps(project);
   const next = PROJECTS[(PROJECTS.indexOf(project) + 1) % PROJECTS.length]!;
+  const now = project.steps.findIndex((_, i) => !done.has(i));
+  const of = project.steps.length;
   return (
-    <div className="pj-page">
-      <section className={`pj-lead ${toneOf(project)}`} aria-labelledby="pj-title">
-        <div className="pj-lead-w">
-          <img src={art(project.art)} alt="" width="130" height="130" />
-          <h1 id="pj-title">{project.title}</h1>
-          <p>
-            {project.line} {project.say}
-          </p>
-          <span className="pj-tag">{PJ.soon}</span>
+    <div className="vk-stack">
+      <PageHead title={project.title} sub={project.line} tone={project.tone} picture={project.art}>
+        <div className="pj-done">
+          <Bar done={done.size} of={of} />
+          <p>{fill(PJ.done, { n: done.size, of })}</p>
         </div>
-        <Demo id={project.id} />
-      </section>
-      <div className="pj-two">
-        <section aria-labelledby="pj-how">
-          <h2 id="pj-how" className="ph-h2">{PJ.how}</h2>
-          <ol className={`pj-steps ${toneOf(project)}`}>
-            {project.steps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-        </section>
-        <div>
-          <section aria-labelledby="pj-first">
-            <h2 id="pj-first" className="ph-h2">{PJ.learnFirst}</h2>
+      </PageHead>
+      <div className="vk-two">
+        <div className="vk-stack">
+          <Box title={PJ.tryIt} sub={project.say} id="pj-try">
+            <Demo id={project.id} />
+          </Box>
+          <Box title={PJ.how} sub={PJ.soon} id="pj-how" className={toneClass(project.tone)} flush>
+            <ol className="pj-steps">
+              {project.steps.map((step, i) => (
+                <li key={step}>
+                  <label className={done.has(i) ? "vk-row pj-ok" : "vk-row"}>
+                    <input type="checkbox" checked={done.has(i)} onChange={() => flip(i)} />
+                    <span className="vk-tile" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <span className="ln-grow">{step}</span>
+                    {i === now ? <Tag tone="blue">{PJ.now}</Tag> : null}
+                  </label>
+                </li>
+              ))}
+            </ol>
+          </Box>
+        </div>
+        <aside className="vk-stack">
+          <Box title={PJ.show} id="pj-show">
+            <ul className="pj-show">
+              {SHOW.map((line) => (
+                <li key={line}>
+                  <Check aria-hidden="true" />
+                  {line}
+                </li>
+              ))}
+            </ul>
+          </Box>
+          <Box title={PJ.learnFirst} id="pj-first" flush>
             {project.first.map(([slug, name]) => (
-              <Way key={slug} to={`lessons/${slug}`} tone={project.tone} icon={<BookOpen aria-hidden="true" />}>
+              <RowLink key={slug} to={`lessons/${slug}`} tone="violet" icon={<BookOpen />}>
                 {name}
-              </Way>
+              </RowLink>
             ))}
-          </section>
-          <section aria-labelledby="pj-after">
-            <h2 id="pj-after" className="ph-h2">{PJ.after}</h2>
-            <Way to={`build/${next.id}`} tone={next.tone} icon={<Hammer />}>
+          </Box>
+          <Box title={PJ.after} id="pj-after" flush>
+            <RowLink to={`build/${next.id}`} tone={next.tone} icon={<Hammer />}>
               {next.title}
-            </Way>
-          </section>
-        </div>
+            </RowLink>
+          </Box>
+        </aside>
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ import { keep, kept, LANGUAGE, MAX_TABS, type Desk, type Tab } from "./ide-tabs.
 import { useIdeOffer, useSavedCode, useSavedFile, useTools, type IdeOffer } from "./api-tools.ts";
 import { lazyEditor, readsInput } from "./CodeRun.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
+import { CodeXml } from "./icons.tsx";
 import { Failed, isNotFound, learnKey, Loading, Offline, useLearnData, useMe, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
 import { CopyButton, EditorSettingsButton, FullscreenButton, indentOf, ReindentButton, useEditorSettings } from "./editor-tools.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
@@ -42,16 +43,17 @@ export const ID = {
   editor: "Your code",
   run: "Run",
   running: "Running…",
+  code: "Code",
   input: "Input",
-  inputHint: "What your program reads, as it would be typed",
-  inputNeeded: "This code reads input: type it here, or it gets nothing.",
+  inputHint: "Read by your program",
+  inputType: "Type what your program should read",
+  inputNeeded: "This code reads input: type it here.",
   upload: "Input from a file",
   tooBig: "That file is too large: {n} KB at most.",
   clear: "Clear the input",
   output: "Output",
   download: "Download the output",
-  ready: "Ready to run",
-  readyBody: "Press Run, or Ctrl+Enter in the editor. What your program prints shows here.",
+  readyBody: "Press Run, or Ctrl Enter.",
   nothing: "(it printed nothing)",
   errors: "Errors",
   signIn: "Sign in to run code",
@@ -272,6 +274,31 @@ function Bench({ offer, file, learner }: { readonly offer: IdeOffer; readonly fi
       ) : null}
       {file !== null && opened.isError ? isNotFound(opened.error) ? <p className="ln-notice ln-notice-info">{ID.gone}</p> : <Failed error={opened.error} onRetry={() => void opened.refetch()} retrying={opened.isFetching} /> : null}
       <section className="lg-code" aria-label={ID.editor}>
+        <div className="lg-tools">
+          <span className="lg-what">
+            <CodeXml aria-hidden="true" />
+            {ID.code}
+          </span>
+          <span className="ln-grow" />
+          <label>
+            <span className="ln-sr">{ID.language}</span>
+            <select className="lg-select" value={tab.language} onChange={(event) => pick(event.target.value as IdeLanguage)}>
+              {offered ? null : <option value={tab.language}>{LANGUAGE[tab.language].name}</option>}
+              {offer.languages.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {LANGUAGE[l.id].name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" className="ln-icon-btn ln-sm" aria-label={ID.reset} title={ID.reset} onClick={reset}>
+            <ResetIcon aria-hidden="true" />
+          </button>
+          <ReindentButton view={editor} />
+          <CopyButton source={tab.source} />
+          <EditorSettingsButton settings={view} onChange={setView} />
+          <FullscreenButton inside={bench} />
+        </div>
         <div className="lg-tabs-row">
           <div role="tablist" aria-label={ID.tabs} className="lg-tabs">
             {desk.tabs.map((t, i) => (
@@ -297,32 +324,6 @@ function Bench({ offer, file, learner }: { readonly offer: IdeOffer; readonly fi
           </button>
           <button type="button" className="ln-icon-btn ln-sm" aria-label={ID.add} title={ID.add} onClick={add}>
             <PlusIcon aria-hidden="true" />
-          </button>
-          <span className="ln-grow" />
-          <EditorSettingsButton settings={view} onChange={setView} />
-          <FullscreenButton inside={bench} />
-        </div>
-        <div className="lg-tools">
-          <label>
-            <span className="ln-sr">{ID.language}</span>
-            <select className="lg-select" value={tab.language} onChange={(event) => pick(event.target.value as IdeLanguage)}>
-              {offered ? null : <option value={tab.language}>{LANGUAGE[tab.language].name}</option>}
-              {offer.languages.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {LANGUAGE[l.id].name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <span className="ln-grow" />
-          <button type="button" className="ln-icon-btn ln-sm" aria-label={ID.reset} title={ID.reset} onClick={reset}>
-            <ResetIcon aria-hidden="true" />
-          </button>
-          <ReindentButton view={editor} />
-          <CopyButton source={tab.source} />
-          <button type="button" className="ln-btn ln-btn-pri ln-btn-sm" disabled={!canRun} onClick={doRun} aria-keyshortcuts="Control+Enter">
-            <PlayIcon aria-hidden="true" />
-            {run.isPending ? ID.running : ID.run}
           </button>
         </div>
         <div id={`${ids}-panel`} role="tabpanel" aria-labelledby={`${ids}-t-${tab.id}`} className={`lg-editor${view.font === "system" ? " lg-own-font" : ""}`} {...(view.colours === "dark" ? { "data-theme": "dark" } : {})} data-content onKeyUp={where} onPointerUp={where} onFocus={where}>
@@ -384,6 +385,10 @@ function Bench({ offer, file, learner }: { readonly offer: IdeOffer; readonly fi
                 <CopyButton source={printed(outcome)} />
               </>
             )}
+            <button type="button" className="ln-btn ln-btn-pri ln-btn-sm" disabled={!canRun} onClick={doRun} aria-keyshortcuts="Control+Enter">
+              <PlayIcon aria-hidden="true" />
+              {run.isPending ? ID.running : ID.run}
+            </button>
           </div>
           <div className="lg-out">
             <p className={`lg-out-status${outcome !== undefined && statusOf(outcome) !== "ran" ? " lg-bad" : ""}`} role="status">
@@ -403,11 +408,12 @@ function Bench({ offer, file, learner }: { readonly offer: IdeOffer; readonly fi
                 }
               />
             ) : outcome === undefined ? (
-              run.isPending || run.isError ? null : <Empty icon={<TerminalIcon />} title={ID.ready} body={`${ID.readyBody} ${fill(ID.limits, offer.limits)}`} headingLevel={3} />
+              run.isPending || run.isError ? null : <p className="lg-idle">{ID.readyBody}</p>
             ) : (
               <Printed outcome={outcome} />
             )}
           </div>
+          <p className="ln-faint lg-small lg-pane-foot">{fill(ID.limits, offer.limits)}</p>
         </section>
       </div>
       {saving ? (
@@ -478,6 +484,9 @@ function InputPane({ value, hint, onChange }: { readonly value: string; readonly
       <div className="lg-pane-h">
         <h2 id={`${id}-h`}>{ID.input}</h2>
         <span className="ln-grow" />
+        <span className={value === "" && hint !== ID.inputHint ? "lg-hint lg-need" : "lg-hint"} id={`${id}-hint`}>
+          {hint}
+        </span>
         <button type="button" className="ln-icon-btn ln-sm" aria-label={ID.upload} title={ID.upload} onClick={() => file.current?.click()}>
           <UploadIcon aria-hidden="true" />
         </button>
@@ -487,10 +496,7 @@ function InputPane({ value, hint, onChange }: { readonly value: string; readonly
           <ResetIcon aria-hidden="true" />
         </button>
       </div>
-      <textarea className="lg-input" aria-labelledby={`${id}-h`} aria-describedby={`${id}-hint`} spellCheck={false} maxLength={MAX_INPUT_KB * 1000} value={value} data-content onChange={(event) => onChange(event.target.value)} />
-      <p className="ln-faint lg-small lg-pane-foot" id={`${id}-hint`}>
-        {hint}
-      </p>
+      <textarea className="lg-input" aria-labelledby={`${id}-h`} aria-describedby={`${id}-hint`} spellCheck={false} placeholder={ID.inputType} maxLength={MAX_INPUT_KB * 1000} value={value} data-content onChange={(event) => onChange(event.target.value)} />
     </section>
   );
 }

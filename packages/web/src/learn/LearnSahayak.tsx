@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
-import { Empty } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
 import { ApiError } from "../api.ts";
 import type { LessonTutorHistory, Problem, TutorAnswer, TutorCosts, TutorHistory } from "../practice/client.ts";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, useAiSoon, useCredits, useLearnData, useLearnQuery, useLessonTutor, useOnline, usePlus, useSubmissions, useTutor } from "./data.tsx";
-import { BookOpen, CodeXml, Lightbulb, Lock, MessagesSquare, ScanSearch, Sparkles } from "./icons.tsx";
+import { ArrowRight, ArrowUp, BookOpen, CodeXml, Lightbulb, Lock, MessagesSquare, ScanSearch, Sparkles } from "./icons.tsx";
+import { art } from "./page-head.tsx";
+import { screenOn, useShownConfig } from "./screen-on.ts";
 import type { Tri } from "./screens.ts";
 import { A, AI, fill } from "./text.ts";
 import "./learn-sahayak.css";
@@ -46,8 +47,8 @@ import "./learn-sahayak.css";
 export const LS = {
   credits: ["{n} credits left"],
   getCredits: ["Get credits"],
-  aboutProblem: ["Problem · {title}"],
-  aboutLesson: ["Lesson · {title}"],
+  aboutProblem: ["On: {title}"],
+  aboutLesson: ["On: {title}"],
   talk: ["Conversation with Sahayak"],
   learnMode: ["Hints and questions, not the full solution. The last hint, the worked solution, opens after 3 wrong submissions."],
   lessonMode: ["Ask anything about this lesson: Sahayak reads it with your question."],
@@ -59,6 +60,7 @@ export const LS = {
   send: ["Ask · {n} credits"],
   thinking: ["Sahayak is thinking…"],
   you: ["You"],
+  hey: ["What are you stuck on?"],
   empty: ["Nothing asked here yet. Every ask shows its cost before you spend."],
   hintN: ["Hint {n}"],
   review: ["Review of your last submission"],
@@ -105,7 +107,9 @@ export const LS = {
   notFoundBody: ["Sahayak has nothing to read here: this problem or lesson is not on the site."],
   generalTitle: ["Sahayak answers on a problem or a lesson"],
   generalBody: ["Open one and ask here: Sahayak reads it with your question. Hints, a review of your code and doubts each show their cost first."],
-  toPractice: ["Open Practice"],
+  toPractice: ["Pick a problem"],
+  toCourses: ["Pick a lesson"],
+  waysOn: ["Where Sahayak can help"],
   broke: ["{n} credits left: not enough to ask. {m} free credits come each month."],
   noCredits: ["Not enough credits for that. This month's free credits come back next month, or get more."],
   tooMany: ["That is a lot of questions for one sitting. Try again in a little while."],
@@ -177,18 +181,21 @@ export function SahayakPanel({ about, code }: { readonly about: SahayakAbout | n
   return <Talk key={`${about.kind}:${about.slug}`} about={about} {...(code === undefined ? {} : { code })} />;
 }
 
+/** The robot, drawn by us as every picture of Learn. */
+export const SahayakPicture = ({ size }: { readonly size: number }) => <img className="ls-robot" src={art("sahayak")} alt="" width={size} height={size} />;
+
 /** While AI comes with the paid plan: what Sahayak will do, and that the rest is free. */
 function Soon() {
   const { t } = useLearn();
   return (
-    <div className="ls ls-state">
-      <div className="ls-locked ls-soon">
-        <span className="ls-mark ls-mark-ai" aria-hidden="true">
-          <Sparkles />
-        </span>
-        <h3 className="ln-h3">{t(AI.title)}</h3>
-        <p className="ln-faint">{t(AI.what)}</p>
-        <p className="ls-free">{t(AI.free)}</p>
+    <div className="ls">
+      <div className="ls-body" tabIndex={0} role="group" aria-label={t(AI.title)}>
+        <div className="ls-hey">
+          <SahayakPicture size={112} />
+          <h3>{t(AI.title)}</h3>
+          <p>{t(AI.what)}</p>
+          <p className="ls-free">{t(AI.free)}</p>
+        </div>
       </div>
     </div>
   );
@@ -229,23 +236,33 @@ function Bar({ label, icon }: { readonly label: string | null; readonly icon?: R
   );
 }
 
+/** On a page with nothing Sahayak can read (the API answers about a problem or a lesson only): that, said plainly, and the way to each. */
 function General() {
   const { t } = useLearn();
+  const config = useShownConfig();
   return (
     <div className="ls">
       <Bar label={null} />
-      <div className="ls-state">
-        <Empty
-          icon={<Sparkles />}
-          title={t(LS.generalTitle)}
-          body={t(LS.generalBody)}
-          headingLevel={3}
-          action={
-            <ScreenLink to="practice" className="ln-btn ln-btn-pri">
-              {t(LS.toPractice)}
+      <div className="ls-body">
+        <div className="ls-hey">
+          <SahayakPicture size={112} />
+          <h3>{t(LS.generalTitle)}</h3>
+          <p>{t(LS.generalBody)}</p>
+          <nav className="ls-sug" aria-label={t(LS.waysOn)}>
+            {screenOn(config, "practice") ? (
+              <ScreenLink to="practice">
+                <CodeXml aria-hidden="true" />
+                <span className="ln-grow">{t(LS.toPractice)}</span>
+                <ArrowRight aria-hidden="true" />
+              </ScreenLink>
+            ) : null}
+            <ScreenLink to="courses">
+              <BookOpen aria-hidden="true" />
+              <span className="ln-grow">{t(LS.toCourses)}</span>
+              <ArrowRight aria-hidden="true" />
             </ScreenLink>
-          }
-        />
+          </nav>
+        </div>
       </div>
     </div>
   );
@@ -378,13 +395,61 @@ function Talk({ about, code }: { readonly about: SahayakAbout; readonly code?: C
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) send(event);
   };
 
+  // Until something is said here, the panel opens on what may be asked; after that the same asks stand over the box.
+  const begun = entries.length > 0 || busy || (isProblem && about.kind === "problem" && about.why === true);
+  const acts = (
+    <div className={begun ? "ls-acts" : "ls-sug"} role="group" aria-label={t(LS.actions)}>
+      {isProblem ? (
+        next === null ? (
+          <span className="ln-faint ls-small">{t(LS.hintsDone)}</span>
+        ) : next.available ? (
+          <button type="button" className={begun ? "ls-chip" : undefined} disabled={!can(next.credits)} onClick={() => ask.mutate({ kind: "hint" })}>
+            <Lightbulb aria-hidden="true" />
+            {fill(t(next.level === 4 ? LS.actSolution : LS.actHint), { n: next.level, cost: costWord(next.credits) })}
+          </button>
+        ) : (
+          <span className="ln-faint ls-small">
+            <Lock aria-hidden="true" /> {fill(t(LS.solutionLater), { n: 3, done: failures })}
+          </span>
+        )
+      ) : null}
+      {isProblem && submitted && about.why !== true ? (
+        <button type="button" className={begun ? "ls-chip" : undefined} disabled={!can(costs.review)} onClick={() => ask.mutate({ kind: "review" })}>
+          <ScanSearch aria-hidden="true" />
+          {fill(t(LS.actReview), { cost: costWord(costs.review) })}
+        </button>
+      ) : null}
+      {isProblem && solved && costs.followup !== undefined ? (
+        <button type="button" className={begun ? "ls-chip" : undefined} disabled={!can(costs.followup)} onClick={() => ask.mutate({ kind: "followups" })}>
+          <MessagesSquare aria-hidden="true" />
+          {fill(t(LS.actFollowups), { cost: costWord(costs.followup) })}
+        </button>
+      ) : null}
+      {(!isProblem || solved) && costs.notes !== undefined ? (
+        <button type="button" className={begun ? "ls-chip" : undefined} disabled={!can(costs.notes)} onClick={() => ask.mutate({ kind: "notes" })}>
+          <BookOpen aria-hidden="true" />
+          {fill(t(LS.actNotes), { cost: costWord(costs.notes) })}
+        </button>
+      ) : null}
+      {isProblem && codeQuestion && !submitted && submissions.data !== undefined ? <span className="ln-faint ls-small">{t(LS.needSubmit)}</span> : null}
+      {isProblem && !solved && problem.data !== undefined ? <span className="ln-faint ls-small">{t(LS.needSolve)}</span> : null}
+    </div>
+  );
   return (
     <div className="ls">
       {bar}
       <div className="ls-body" ref={body} role="log" aria-label={t(LS.talk)} tabIndex={0}>
-        <p className="ls-note">
-          {t(isProblem ? LS.learnMode : LS.lessonMode)}
-        </p>
+        {begun ? (
+          <p className="ls-note">{t(isProblem ? LS.learnMode : LS.lessonMode)}</p>
+        ) : (
+          <div className="ls-hey">
+            <SahayakPicture size={112} />
+            <h3>{t(LS.hey)}</h3>
+            <p>{t(isProblem ? LS.learnMode : LS.lessonMode)}</p>
+            <p className="ln-faint ls-small">{t(LS.empty)}</p>
+            {acts}
+          </div>
+        )}
 
         {isProblem && about.kind === "problem" && about.why === true ? (
           <section className="ls-why" aria-labelledby={`${id}-why`}>
@@ -413,8 +478,7 @@ function Talk({ about, code }: { readonly about: SahayakAbout; readonly code?: C
           </section>
         ) : null}
 
-        {entries.length === 0 && !busy ? <p className="ln-faint ls-small">{t(LS.empty)}</p> : null}
-        <ol className="ls-talk">
+        <ol className="ls-talk" hidden={entries.length === 0 && !busy}>
           {entries.map((entry) => (
             <li key={entry.id}>
               <Said entry={entry} busy={busy} can={can} costs={costs} onReply={(a) => ask.mutate(a)} onNote={(draft) => toNote.mutate(draft)} noting={toNote.isPending || !online} />
@@ -470,66 +534,34 @@ function Talk({ about, code }: { readonly about: SahayakAbout; readonly code?: C
         </p>
       ) : null}
 
-      <div className="ls-acts" role="group" aria-label={t(LS.actions)}>
-        {isProblem ? (
-          next === null ? (
-            <span className="ln-faint ls-small">{t(LS.hintsDone)}</span>
-          ) : next.available ? (
-            <button type="button" className="ls-chip" disabled={!can(next.credits)} onClick={() => ask.mutate({ kind: "hint" })}>
-              <Lightbulb aria-hidden="true" />
-              {fill(t(next.level === 4 ? LS.actSolution : LS.actHint), { n: next.level, cost: costWord(next.credits) })}
-            </button>
-          ) : (
-            <span className="ln-faint ls-small">
-              <Lock aria-hidden="true" /> {fill(t(LS.solutionLater), { n: 3, done: failures })}
-            </span>
-          )
-        ) : null}
-        {isProblem && submitted && about.why !== true ? (
-          <button type="button" className="ls-chip" disabled={!can(costs.review)} onClick={() => ask.mutate({ kind: "review" })}>
-            <ScanSearch aria-hidden="true" />
-            {fill(t(LS.actReview), { cost: costWord(costs.review) })}
-          </button>
-        ) : null}
-        {isProblem && solved && costs.followup !== undefined ? (
-          <button type="button" className="ls-chip" disabled={!can(costs.followup)} onClick={() => ask.mutate({ kind: "followups" })}>
-            <MessagesSquare aria-hidden="true" />
-            {fill(t(LS.actFollowups), { cost: costWord(costs.followup) })}
-          </button>
-        ) : null}
-        {(!isProblem || solved) && costs.notes !== undefined ? (
-          <button type="button" className="ls-chip" disabled={!can(costs.notes)} onClick={() => ask.mutate({ kind: "notes" })}>
-            <BookOpen aria-hidden="true" />
-            {fill(t(LS.actNotes), { cost: costWord(costs.notes) })}
-          </button>
-        ) : null}
-        {isProblem && codeQuestion && !submitted && submissions.data !== undefined ? <span className="ln-faint ls-small">{t(LS.needSubmit)}</span> : null}
-        {isProblem && !solved && problem.data !== undefined ? <span className="ln-faint ls-small">{t(LS.needSolve)}</span> : null}
-      </div>
+      {begun ? acts : null}
 
       <form className="ls-compose" onSubmit={send}>
-        <label className="ln-sr" htmlFor={`${id}-q`}>
-          {t(LS.ask)}
-        </label>
-        <textarea
-          id={`${id}-q`}
-          rows={2}
-          maxLength={2000}
-          value={question}
-          placeholder={t(isProblem ? LS.askProblem : LS.askLesson)}
-          onChange={(event) => setQuestion(event.target.value)}
-          onKeyDown={sendOnKey}
-          aria-describedby={`${id}-wrong`}
-          aria-keyshortcuts="Control+Enter"
-        />
-        <div className="ls-compose-foot">
-          <span className="ln-faint ls-small ln-grow" id={`${id}-wrong`}>
-            {t(isProblem ? LS.wrong : LS.lessonWrong)}
+        <div className="ls-inp">
+          <label className="ln-sr" htmlFor={`${id}-q`}>
+            {t(LS.ask)}
+          </label>
+          <textarea
+            id={`${id}-q`}
+            rows={1}
+            maxLength={2000}
+            value={question}
+            placeholder={t(isProblem ? LS.askProblem : LS.askLesson)}
+            onChange={(event) => setQuestion(event.target.value)}
+            onKeyDown={sendOnKey}
+            aria-describedby={`${id}-wrong`}
+            aria-keyshortcuts="Control+Enter"
+          />
+          <span className="ls-cost" aria-hidden="true">
+            {costWord(costs.doubt)}
           </span>
-          <button type="submit" className="ln-btn ln-btn-sm ln-btn-ai" disabled={question.trim().length < 3 || !can(costs.doubt)}>
-            {fill(t(LS.send), { n: costs.doubt })}
+          <button type="submit" className="ls-go" aria-label={fill(t(LS.send), { n: costs.doubt })} title={fill(t(LS.send), { n: costs.doubt })} disabled={question.trim().length < 3 || !can(costs.doubt)}>
+            <ArrowUp aria-hidden="true" />
           </button>
         </div>
+        <p className="ln-faint ls-small" id={`${id}-wrong`}>
+          {t(isProblem ? LS.wrong : LS.lessonWrong)}
+        </p>
       </form>
 
       <div className="ls-foot">
