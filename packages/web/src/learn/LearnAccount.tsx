@@ -42,7 +42,7 @@ export const W = {
   emailLike: ["you@college.edu"],
   signIn: ["Sign in"],
   signUp: ["Make my account"],
-  forgot: ["Forgot it?"],
+  forgot: ["Forgot password?"],
   forgotHelp: ["Forgot your password? Write to"],
   wrong: ["That email and password do not match an account here."],
   taken: ["There is already an account with this email."],

@@ -33,7 +33,7 @@ test("a learner signs up in Learn, makes a plan on the API, changes it, and sign
   const email = `asha.${unique()}@learners.e2e.test`;
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/practice/${site}/signup?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Make your account." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Start with line one." })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
   await page.getByLabel("Your name").fill("Asha Verma");
   await page.getByLabel("Email").fill(email);
@@ -109,7 +109,7 @@ test("on a phone, signing in and the seeded learner's plan read well, dark and o
   const day = await seedLearnDay(request, { org: `e2e-learn-${unique()}`, site, learner: { name: "Asha Verma", email: `asha.${unique()}@learners.e2e.test` } });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/practice/${site}/signin?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Your plan is waiting." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Welcome back." })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
   await paper(page);
   expect(await seriousOrCritical(page)).toEqual([]);
