@@ -275,7 +275,7 @@ function Bench({ offer, file, learner }: { readonly offer: IdeOffer; readonly fi
       {file !== null && opened.isError ? isNotFound(opened.error) ? <p className="ln-notice ln-notice-info">{ID.gone}</p> : <Failed error={opened.error} onRetry={() => void opened.refetch()} retrying={opened.isFetching} /> : null}
       <section className="lg-code" aria-label={ID.editor}>
         <div className="lg-tools">
-          <span className="lg-name">
+          <span className="lg-what">
             <CodeXml aria-hidden="true" />
             {ID.code}
           </span>

@@ -188,12 +188,14 @@ export const SahayakPicture = ({ size }: { readonly size: number }) => <img clas
 function Soon() {
   const { t } = useLearn();
   return (
-    <div className="ls ls-state">
-      <div className="ls-locked ls-soon">
-        <SahayakPicture size={112} />
-        <h3 className="ln-h3">{t(AI.title)}</h3>
-        <p className="ln-faint">{t(AI.what)}</p>
-        <p className="ls-free">{t(AI.free)}</p>
+    <div className="ls">
+      <div className="ls-body" tabIndex={0} role="group" aria-label={t(AI.title)}>
+        <div className="ls-hey">
+          <SahayakPicture size={112} />
+          <h3>{t(AI.title)}</h3>
+          <p>{t(AI.what)}</p>
+          <p className="ls-free">{t(AI.free)}</p>
+        </div>
       </div>
     </div>
   );

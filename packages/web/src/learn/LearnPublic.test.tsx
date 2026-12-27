@@ -37,8 +37,10 @@ describe("the blog", () => {
     at("/blog");
     const { container } = renderLearn();
     await h1("Articles");
-    expect(within(await screen.findByRole("region", { name: "Start with this one" })).getByRole("link", { name: "Two pointers" })).toHaveAttribute("href", "/practice/demo/blog/two-pointers");
-    expect(within(screen.getByRole("region", { name: "Newest articles" })).getByRole("link", { name: "Prefix sums" })).toBeInTheDocument();
+    // The one staff feature is first, and says so.
+    const cards = (await screen.findAllByRole("heading", { level: 2 })).map((h) => h.textContent);
+    expect(cards.slice(0, 2)).toEqual(["Two pointersStart here", "Prefix sums"]);
+    expect(screen.getByRole("link", { name: "Two pointers" })).toHaveAttribute("href", "/practice/demo/blog/two-pointers");
     // A real count from the server shows; one below the floor (null) is not made up.
     expect(screen.getAllByText(/reads/)).toHaveLength(1);
     expect(await violations(container)).toEqual([]);
