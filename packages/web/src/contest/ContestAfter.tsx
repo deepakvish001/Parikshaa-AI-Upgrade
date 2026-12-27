@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, Circle, CircleCheck, Clock, Trophy, Users } from "lucide-react";
+import { BookOpen, Circle, CircleCheck, Clock, Trophy } from "lucide-react";
 import { Empty, Seg } from "@parikshaa/brand/kit";
 import type { ContestKind } from "@parikshaa/core/browser";
 import { lazy } from "../lazy-chunk.ts";
@@ -8,7 +8,9 @@ import { finishRun, openRunOf, readEditorial, startRun, useAfter, type AfterEdit
 import { useDifficultyHidden } from "../learn/hidden-tags.ts";
 import { langOf, useReadingOn, useTextLang } from "../learn/text-lang.ts";
 import { contestKey, useContest } from "./context.tsx";
+import { BoardView, practiceBoard } from "./ContestBoard.tsx";
 import { Badge, codeOf, count, Failed, Frame, Loading, plural } from "./parts.tsx";
+import { AllContests, RoundHead, RoundTabs } from "./RoundHead.tsx";
 import { clockOf, lengthOf, rangeOf, useServerNow, whenOf } from "./time.ts";
 import "./contest-after.css";
 
@@ -20,16 +22,6 @@ import "./contest-after.css";
 
 const practicePath = (kind: ContestKind, slug: string): string => (kind === "proctored" ? `contest/${slug}/practice` : `contest/practice/${slug}`);
 const minuteText = (minute: number): string => `${Math.floor(minute / 60)}:${String(minute % 60).padStart(2, "0")}`;
-
-/** To Learn's contests screen: a move inside its shell, a load from the contest app's own page (which has no such address). */
-function AllContests({ className }: { readonly className: string }) {
-  const { href, follow, embedded } = useContest();
-  return (
-    <a className={className} href={href("contests")} {...(embedded ? { onClick: follow("contests") } : {})}>
-      All contests
-    </a>
-  );
-}
 
 export function ContestAfter({ kind, slug }: { readonly kind: ContestKind; readonly slug: string }) {
   const query = useAfter(kind, slug);
@@ -65,47 +57,28 @@ function Body({ view }: { readonly view: ContestAfterView }) {
   const solved = view.problems.filter((p) => p.status === "solved").length;
   return (
     <div className="ct-page">
-      <header className="ct-head">
-        <AllContests className="ct-small" />
-        <h1 className="ct-title" data-content>
-          {view.title}
-        </h1>
-        <p className="ct-row-meta">
-          <span>
-            <Clock aria-hidden="true" />
-            {rangeOf(view.startsAt, view.endsAt)}
-          </span>
-          <span>
-            {lengthOf(Date.parse(view.startsAt), Date.parse(view.endsAt))} · {plural(view.problems.length, "problem")}
-          </span>
-          {view.people === null ? null : (
-            <span>
-              <Users aria-hidden="true" />
-              {count(view.people)} took part
-            </span>
-          )}
-        </p>
-        <p className="ct-row-badges">
-          <Badge tone={proctored ? "pen" : "plain"}>{proctored ? "Proctored" : "Practice"}</Badge>
-          {view.took ? (
-            <Badge tone="tick" icon={<CircleCheck aria-hidden="true" />}>
-              You took part
-            </Badge>
-          ) : null}
-        </p>
-        {proctored ? (
-          <nav className="ct-actions-row" aria-label="This contest">
+      <RoundHead
+        about={{ kind: view.kind, slug: view.slug, title: view.title, startsAt: view.startsAt, endsAt: view.endsAt, problems: view.problems.length, people: view.people }}
+        side={
+          <p className="ct-row-badges">
+            <Badge tone={proctored ? "pen" : "plain"}>{proctored ? "Proctored" : "Practice"}</Badge>
             {view.took ? (
-              <a className="ct-btn ct-btn-sm" href={href(`contest/${view.slug}/result`)} onClick={follow(`contest/${view.slug}/result`)}>
-                Your result
-              </a>
+              <Badge tone="tick" icon={<CircleCheck aria-hidden="true" />}>
+                You took part
+              </Badge>
             ) : null}
-            <a className="ct-btn ct-btn-sm" href={href(`contest/${view.slug}/board`)} onClick={follow(`contest/${view.slug}/board`)}>
-              Scoreboard
+          </p>
+        }
+      />
+      {proctored ? (
+        <RoundTabs at="problems" board={`contest/${view.slug}/board`} problems={`contest/${view.slug}/practice`}>
+          {view.took ? (
+            <a className="ct-btn" href={href(`contest/${view.slug}/result`)} onClick={follow(`contest/${view.slug}/result`)}>
+              Your result
             </a>
-          </nav>
-        ) : null}
-      </header>
+          ) : null}
+        </RoundTabs>
+      ) : null}
 
       {running === undefined ? <StartRun view={view} /> : <Running view={view} run={running} />}
 
@@ -130,7 +103,24 @@ function Body({ view }: { readonly view: ContestAfterView }) {
       {reading === null || running !== undefined ? null : <Editorial key={reading} kind={view.kind} slug={view.slug} letter={reading} />}
 
       <Past runs={view.runs.mine.filter((r) => r.finishedAt !== null)} />
+      {proctored ? null : <PracticeBoard view={view} />}
     </div>
+  );
+}
+
+/** A practice contest's own leaderboard, under its problems: it has no page of its own in the contest app. Nothing while it cannot be read. */
+function PracticeBoard({ view }: { readonly view: ContestAfterView }) {
+  const { site, practice, token } = useContest();
+  const [page, setPage] = useState(1);
+  const places = useQuery({ queryKey: contestKey(site, "practice-board", view.slug, token), queryFn: () => practice.contest(view.slug), staleTime: 60_000 }).data?.scoreboard ?? [];
+  if (places.length === 0) return null;
+  return (
+    <section className="ct-after-board" aria-labelledby="ct-after-board-h">
+      <h2 className="ct-card-title" id="ct-after-board-h">
+        Leaderboard
+      </h2>
+      <BoardView board={practiceBoard(places, view.problems.map((p) => p.letter), page)} onPage={setPage} caption="Leaderboard" />
+    </section>
   );
 }
 

@@ -1,29 +1,31 @@
-import type { ReactNode } from "react";
-import { Empty, Meter } from "@parikshaa/brand/kit";
-import { greeting, greetingLine, istDay, longDay } from "./Aaj.tsx";
+import { type ReactNode } from "react";
+import { Empty } from "@parikshaa/brand/kit";
+import { Flame } from "lucide-react";
+import { Facts, istDay, longDay, Pace, ToDo } from "./Aaj.tsx";
+import { Bar, Box } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { C, Before, isDone, kindWord, LEVEL_WORD, SignedOutLine, Standing, useCourse, whereOf } from "./course-parts.tsx";
 import { chapterPath, courseById, courseOf, DEFAULT_COURSE, isCodeProblem, itemPath, lastStage, liveCourses, pickCourse, rememberedCourse, type CourseDef, type CourseModule, type CourseNext } from "./courses.ts";
-import { Offline, useLearnData, useMe, useOnline } from "./data.tsx";
+import { Offline, useHome, useLearnData, useOnline, usePotd } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
-import { useShownConfig } from "./dash.ts";
+import { screenOn, useShownConfig } from "./dash.ts";
 import { useDifficultyHidden } from "./hidden-tags.ts";
 import { ArrowRight } from "./icons.tsx";
 import { HomeMainSlot, HomeSideSlot } from "./lane-slots.tsx";
-import { LevelDonut } from "./level-donut.tsx";
+import { PageHead } from "./page-head.tsx";
+import { Level } from "./page-kit.tsx";
 import { PinnedCards } from "./pinned-cards.tsx";
 import { PopularTopics } from "./popular-topics.tsx";
-import { TodayPotdCard } from "./potd-card.tsx";
 import { PromoCards } from "./promo-card.tsx";
 import { COURSE_SCREEN, screenById } from "./screens.ts";
 import { fill } from "./text.ts";
 import { langOf } from "./text-lang.ts";
+import { AtHand, NextContest, SeeAgain, SmallExtra, TD, Week } from "./today-parts.tsx";
 
 /**
- * Aaj in launch mode (moved from LearnCourse.tsx in TP1 S0c): on the course this device follows, where the learner
- * is, the next lesson or problem, the chapters of the module at hand and every stage's progress; then the pinned
- * courses and the popular topics (TP1 L5a). Beside it (launch mode has no shell rail), a column of its own: the
- * problem of the day, the learner's levels and staff's promos, each shown only while the settings allow it.
+ * Today in the launch shell (moved from LearnCourse.tsx in TP1 S0c), on the same page as the full app's (Aaj.tsx): the
+ * course this device follows says what is at hand and, for a learner without a plan, what the day's list is (the chapters
+ * of the module they are in). A visitor sees the course's; the week and what is theirs come with signing in.
  */
 
 export function LaunchToday() {
@@ -36,169 +38,136 @@ export function LaunchToday() {
   return <Today course={course} laid={live.find((l) => l.course === course)?.view ?? courseOf(read.view, course)} />;
 }
 
-/** The course's day, the dashboard's cards under it, and the side column (TP1 L5a). */
 function Today({ course, laid }: { readonly course: CourseDef; readonly laid: ReturnType<typeof courseOf> }) {
+  const { t } = useLearn();
   const config = useShownConfig();
+  const { signedIn } = useLearnData();
+  const online = useOnline();
+  const noLevel = useDifficultyHidden();
+  const home = useHome(signedIn).data;
+  const potdOn = screenOn(config, "potd");
+  const next = laid.next;
+  // The module at hand: the next thing's, else the last with anything published.
+  const module = next?.module ?? lastStage(laid)?.modules.filter((m) => m.total > 0).at(-1) ?? null;
+  const today = home?.today ?? istDay(new Date().toISOString());
+  const started = laid.done > 0;
+  const plan = screenOn(config, "plan") ? (home?.plan ?? null) : null;
+  const left = plan?.today.filter((task) => !task.done) ?? [];
+  const sub =
+    plan !== null && plan.today.length > 0
+      ? left.length === 0
+        ? TD.allDone
+        : fill(TD.left, { n: left.length, m: left.reduce((n, task) => n + task.estMinutes, 0) })
+      : signedIn && laid.total > 0
+        ? fill(t(C.soFar), { done: laid.done, items: laid.total })
+        : undefined;
   return (
-    <div className="ld-today">
-      <div className="ln-stack ld-today-main">
-        <CourseDay course={course} laid={laid} />
-        <PinnedCards config={config} />
-        <PopularTopics config={config} />
-        <HomeMainSlot />
-      </div>
-      <div className="ld-today-side">
-        <HomeSideSlot />
-        <TodayPotdCard config={config} />
-        <LevelDonut config={config} />
-        <PromoCards config={config} />
+    <div className="vk-stack td-page">
+      {online ? null : <Offline />}
+      <PageHead title={<span className="ln-dated">{longDay(today)}</span>} sub={sub}>
+        {home === undefined || plan === null ? null : <Pace home={home} />}
+        {home === undefined || home.streak === 0 ? null : (
+          <span className="vk-tag td-streak ln-tone ln-t-gold">
+            <Flame aria-hidden="true" />
+            {fill(TD.streak, { n: home.streak })}
+          </span>
+        )}
+      </PageHead>
+      {signedIn ? null : <SignedOutLine next="aaj" />}
+      <div className="vk-two">
+        <div className="vk-stack">
+          {laid.total === 0 ? (
+            <Empty icon={<COURSE_SCREEN.icon />} title={t(C.emptyTitle)} body={t(C.emptyBody)} headingLevel={2} />
+          ) : next === null ? (
+            <p className="ln-notice ln-notice-ok">{t(C.allDone)}</p>
+          ) : (
+            <AtHand
+              id="lc-now-title"
+              before={fill(t(started ? C.where : C.startHere), { where: whereOf(next) })}
+              title={next.item.title}
+              tags={
+                <>
+                  <span>{t(kindWord(next.item))}</span>
+                  {next.item.difficulty === null || noLevel ? null : <Level of={next.item.difficulty} name={t(LEVEL_WORD[next.item.difficulty])} />}
+                  <span>{fill(t(C.minutes), { n: next.item.estMinutes })}</span>
+                </>
+              }
+              {...(next.module.total === 0 ? {} : { bar: { done: next.module.done, of: next.module.total, text: fill(t(C.partProgress), { title: next.module.title, done: next.module.done, total: next.module.total }) } })}
+              action={
+                <ScreenLink to={itemPath(next.item, course.id, course.track)} className="ln-btn ln-btn-pri ln-btn-lg">
+                  {t(next.item.status === "attempted" || started ? C.resume : C.start)}
+                  <ArrowRight aria-hidden="true" />
+                </ScreenLink>
+              }
+            />
+          )}
+          {plan === null ? null : <ToDo tasks={plan.today} />}
+          {module === null || (plan !== null && plan.today.length > 0) ? null : <Chapters module={module} next={next} at={course.id} track={course.track} />}
+          {signedIn ? <SeeAgain config={config} /> : null}
+          <PinnedCards config={config} />
+          {config.popularTopics.length === 0 ? null : <PopularTopics config={config} />}
+          <HomeMainSlot />
+        </div>
+        <aside className="vk-stack" aria-label={TD.beside}>
+          {signedIn ? <Week today={today}>{home === undefined || plan === null ? null : <Facts home={home} />}</Week> : null}
+          <Course course={course} laid={laid} />
+          {screenOn(config, "contests") ? <NextContest /> : null}
+          {signedIn ? <SmallExtra config={config} potd={home?.potd} /> : potdOn ? <VisitorExtra /> : <SmallExtra config={config} potd={null} />}
+          <HomeSideSlot />
+          <PromoCards config={config} />
+        </aside>
       </div>
     </div>
   );
 }
 
-function CourseDay({ course, laid }: { readonly course: CourseDef; readonly laid: ReturnType<typeof courseOf> }) {
-  const noLevel = useDifficultyHidden();
+/** A visitor's problem of the day comes from its own open read. */
+function VisitorExtra() {
+  return <SmallExtra config={useShownConfig()} potd={usePotd(null).data?.today} />;
+}
+
+/** The course followed: how much of it is done, and the ways to its page and to another. */
+function Course({ course, laid }: { readonly course: CourseDef; readonly laid: ReturnType<typeof courseOf> }) {
   const { t } = useLearn();
-  const { signedIn } = useLearnData();
-  const me = useMe();
-  const online = useOnline();
-  const next = laid.next;
-  // The stage and module at hand: the next thing's, else the last with anything published.
-  const stage = next?.stage ?? lastStage(laid);
-  const module = next?.module ?? stage?.modules.filter((m) => m.total > 0).at(-1) ?? null;
-  const name = me.data?.name.split(" ")[0] ?? null;
-  const today = istDay(new Date().toISOString());
-  const hour = new Date().getHours();
-  const started = laid.done > 0;
   return (
-    <div className="ln-stack lc-today">
-      {online ? null : <Offline />}
-      <div className="ln-aaj-head">
-        <div className="ln-grow">
-          <p className="ln-eyebrow">
-            <span className="ln-dated">{longDay(today)}</span>
-          </p>
-          <h1 className="ln-aaj-h1">
-            {signedIn && name !== null ? fill(greeting(hour), { name }) : t(screenById("aaj")!.title)}
-            {signedIn && laid.total > 0 ? (
-              <>
-                {" "}
-                <span className="ln-aaj-sub">{fill(t(C.soFar), { done: laid.done, items: laid.total })}</span>
-              </>
-            ) : null}
-          </h1>
-          {signedIn && name !== null && greetingLine(hour) !== null ? <p className="ln-faint ld-late">{greetingLine(hour)}</p> : null}
-        </div>
+    <Box id="lc-your-course" title={<CourseIs course={course} />}>
+      <p className="td-quiet">{fill(t(C.progress), { done: laid.done, items: laid.total })}</p>
+      <Bar done={laid.done} of={laid.total} className="td-course-bar" />
+      <div className="td-contest-acts">
+        <ScreenLink to={`course/${course.id}`} className="ln-btn ln-btn-sm">
+          {t(C.openCourse)}
+        </ScreenLink>
+        <ScreenLink to="courses" className="ln-btn ln-btn-sm">
+          {t(C.change)}
+        </ScreenLink>
       </div>
-
-      {signedIn ? null : <SignedOutLine next="aaj" />}
-
-      {laid.total === 0 ? (
-        <Empty icon={<COURSE_SCREEN.icon />} title={t(C.emptyTitle)} body={t(C.emptyBody)} headingLevel={2} />
-      ) : next === null ? (
-        <p className="ln-notice ln-notice-ok">{t(C.allDone)}</p>
-      ) : (
-        <section className="ln-now ln-tone ln-t-blue" aria-labelledby="lc-now-title">
-          <div className="ln-now-top">
-            <span className="ln-eyebrow">{fill(t(started ? C.where : C.startHere), { where: whereOf(next) })}</span>
-            <span className="ln-faint">{fill(t(C.minutes), { n: next.item.estMinutes })}</span>
-          </div>
-          <div className="ln-now-main">
-            <div className="ln-grow">
-              <h2 className="ln-now-title" id="lc-now-title">
-                {next.item.title}
-              </h2>
-              <p className="ln-now-why">
-                <span>
-                  {t(kindWord(next.item))}
-                  {next.item.difficulty === null || noLevel ? "" : ` · ${t(LEVEL_WORD[next.item.difficulty])}`}
-                </span>
-              </p>
-            </div>
-            <div className="ln-now-act">
-              <ScreenLink to={itemPath(next.item, course.id, course.track)} className="ln-btn ln-btn-pri ln-btn-lg">
-                <ArrowRight aria-hidden="true" />
-                {t(next.item.status === "attempted" || started ? C.resume : C.start)}
-              </ScreenLink>
-            </div>
-          </div>
-          {next.module.total === 0 ? null : (
-            <Meter label={fill(t(C.partProgress), { title: next.module.title, done: next.module.done, total: next.module.total })} value={next.module.done} max={next.module.total} tone="pen" size="thin" />
-          )}
-        </section>
-      )}
-
-      {module === null ? null : <ChaptersCard module={module} next={next} at={course.id} track={course.track} />}
-
-      <section className="ln-card" aria-labelledby="lc-your-course">
-        <div className="ln-card-h">
-          <h2 className="ln-h3" id="lc-your-course">
-            <CourseIs course={course} />
-          </h2>
-          <span className="ln-faint">{fill(t(C.progress), { done: laid.done, items: laid.total })}</span>
-        </div>
-        <ol className="lc-strip">
-          {laid.stages.map((s) => (
-            <li key={s.stage.id} className={`lc-strip-row${s === stage ? " lc-here" : ""}`}>
-              <span className="lc-stage-id">{s.stage.id}</span>{" "}
-              <span className="ln-grow lc-strip-title">{t(s.stage.title)}</span>{" "}
-              {s.state === "soon" ? (
-                <span className="ln-badge">{t(C.soon)}</span>
-              ) : s.total === 0 ? null : (
-                <>
-                  <Meter className="lc-strip-meter" label={fill(t(C.partProgress), { title: `${s.stage.id} ${t(s.stage.title)}`, done: s.done, total: s.total })} value={s.done} max={s.total} size="thin" tone={s.done === s.total ? "tick" : "pen"} />
-                  <span className="lc-num ln-faint">
-                    {s.done} / {s.total}
-                  </span>
-                </>
-              )}
-            </li>
-          ))}
-        </ol>
-        <div className="ln-card-f">
-          <ScreenLink to="courses" className="ln-btn ln-btn-ghost">
-            {t(C.change)}
-          </ScreenLink>
-          <span className="ln-grow" />
-          <ScreenLink to={`course/${course.id}`} className="ln-btn ln-btn-ghost">
-            {t(C.openCourse)}
-            <ArrowRight aria-hidden="true" />
-          </ScreenLink>
-        </div>
-      </section>
-    </div>
+    </Box>
   );
 }
 
 /** The chapters of the module at hand, each with its lesson's standing and how many of its problems are done. */
-function ChaptersCard({ module, next, at, track }: { readonly module: CourseModule; readonly next: CourseNext | null; readonly at: string; readonly track: string }): ReactNode {
+function Chapters({ module, next, at, track }: { readonly module: CourseModule; readonly next: CourseNext | null; readonly at: string; readonly track: string }): ReactNode {
   const { t } = useLearn();
   return (
-    <section className="ln-card" aria-labelledby="lc-chapters-h">
-      <div className="ln-card-h">
-        <h2 className="ln-h3" id="lc-chapters-h">
-          {fill(t(C.chaptersOf), { module: module.title })}
-        </h2>
-        {module.total === 0 ? null : <span className="ln-faint">{fill(t(C.progress), { done: module.done, items: module.total })}</span>}
-      </div>
-      <ol className="lc-today-chapters">
+    <Box id="lc-chapters-h" title={fill(t(C.chaptersOf), { module: module.title })} flush side={module.total === 0 ? null : <span className="td-side">{fill(t(C.progress), { done: module.done, items: module.total })}</span>}>
+      <ol className="td-list">
         {module.chapters.map((chapter, i) => {
           const first = chapter.lesson ?? chapter.toCome ?? chapter.problems[0]!;
           const problems = chapter.problems.filter(isCodeProblem);
+          const whole = chapter.total > 0 && chapter.done === chapter.total;
           return (
-            <li key={`${i}-${first.slug}`} className={`lc-row${chapter.total > 0 && chapter.done === chapter.total ? " lc-is-done" : ""}${next?.chapter === chapter ? " lc-here" : ""}`}>
+            <li key={`${i}-${first.slug}`} className={`vk-row${whole ? " td-is-done" : ""}`} aria-current={next?.chapter === chapter ? "step" : undefined}>
               <Standing item={chapter.lesson ?? { status: chapter.problems.length > 0 && chapter.problems.every(isDone) ? "done" : chapter.problems.some(isDone) ? "attempted" : null, locked: false }} />
-              <ScreenLink to={chapter.lesson === null && chapter.toCome !== null ? chapterPath(first.slug, at, track) : itemPath(chapter.lesson ?? chapter.problems[0]!, at, track)} className="lc-link ln-grow">
+              <ScreenLink to={chapter.lesson === null && chapter.toCome !== null ? chapterPath(first.slug, at, track) : itemPath(chapter.lesson ?? chapter.problems[0]!, at, track)} className="td-name">
                 {first.title}
               </ScreenLink>
-              {chapter.lesson === null && chapter.toCome !== null ? <span className="lc-tag-soon">{t(C.lessonSoon)}</span> : null}
-              {problems.length === 0 ? null : <span className="lc-num ln-faint">{fill(t(C.chapterProblems), { done: problems.filter(isDone).length, n: problems.length })}</span>}
+              {chapter.lesson === null && chapter.toCome !== null ? <span className="td-side">{t(C.lessonSoon)}</span> : null}
+              {problems.length === 0 ? null : <span className="td-side">{fill(t(C.chapterProblems), { done: problems.filter(isDone).length, n: problems.length })}</span>}
             </li>
           );
         })}
       </ol>
-    </section>
+    </Box>
   );
 }
 

@@ -1,5 +1,6 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ContestKind, ContestWhen, RatingPoint } from "@parikshaa/core/browser";
+import type { ContestAfterView } from "../contest/after-api.ts";
 import { ContestClient, type ContestCard } from "../contest/client.ts";
 import type { PracticeClient } from "../practice/client.ts";
 import { useLearnData, useLearnQuery } from "./data.tsx";
@@ -63,6 +64,7 @@ export class ContestsApi {
   readonly list = (): Promise<ContestListView> => this.client.request("/contest-list");
   readonly runs = (): Promise<{ readonly runs: readonly RunUnderWay[] }> => this.client.request("/contest-runs");
   readonly rating = (): Promise<ContestRatingView> => this.client.request("/contest-rating");
+  readonly after = (kind: ContestKind, slug: string): Promise<ContestAfterView> => this.client.request(`/contest-after/${kind}/${encodeURIComponent(slug)}`);
 }
 
 /** Every contest in one list (`contestOneList`); signed in, with my own standing. */
@@ -71,6 +73,9 @@ export const useContestList = (): UseQueryResult<ContestListView> => useLearnQue
 export const useContestRuns = (enabled: boolean): UseQueryResult<{ readonly runs: readonly RunUnderWay[] }> => useLearnQuery(["contest-runs"], (client) => new ContestsApi(client).runs(), { enabled, staleTime: 30_000 });
 /** My contest rating (`contestRating`); signed in only. */
 export const useContestRating = (enabled: boolean): UseQueryResult<ContestRatingView> => useLearnQuery(["contest-rating"], (client) => new ContestsApi(client).rating(), { enabled, staleTime: 60_000 });
+
+/** A past contest's problems, for the ones to warm up on (`contestVirtual`). */
+export const useContestAfter = (kind: ContestKind, slug: string): UseQueryResult<ContestAfterView> => useLearnQuery(["contest-after", kind, slug], (client) => new ContestsApi(client).after(kind, slug), { session: false, staleTime: 5 * 60_000 });
 
 /** A proctored contest as the one list has it: its own list says nothing of a place, nor of who went in, so its result is offered to anyone, as the contest app does. */
 const asListed = (c: ContestCard, practice: boolean): ListedContest => ({

@@ -2,7 +2,7 @@ import { COMPANY_MOCKS_TRACK } from "@parikshaa/core/browser";
 import { useStageTests } from "./api-stage-tests.ts";
 import { ScreenLink } from "./context.tsx";
 import { useSettings } from "./data.tsx";
-import { Section } from "./page-parts.tsx";
+import { Box } from "./box.tsx";
 import { screenOn } from "./screen-on.ts";
 import { ContestRow } from "./stage-test-parts.tsx";
 
@@ -20,7 +20,7 @@ export function PracticeContests() {
   const mocks = contests.length < list.contests.length && screenOn(settings, "study-plans");
   if (contests.length === 0 && !mocks) return null;
   return (
-    <Section
+    <Box
       id="lpc-h"
       className="lpc"
       title="Practice contests"
@@ -51,6 +51,6 @@ export function PracticeContests() {
           </section>
         );
       })}
-    </Section>
+    </Box>
   );
 }

@@ -37,7 +37,6 @@ import "./learn.css";
 // fetches them: the address's with the shell, a link's when the pointer comes to it.
 // Aaj, the learner's own day, is the full app's (launch mode's Aaj is the course's, LaunchToday): off the shell's chunk.
 const AajBody = fromChunk(CHUNKS.aaj, (m) => m.AajBody);
-const AajRail = fromChunk(CHUNKS.aaj, (m) => m.AajRail);
 const AccountPage = fromChunk(CHUNKS.account, (m) => m.AccountPage);
 const ForgotPage = fromChunk(CHUNKS.reset, (m) => m.ForgotPage);
 const ResetPage = fromChunk(CHUNKS.reset, (m) => m.ResetPage);
@@ -107,7 +106,6 @@ const LAZY: Readonly<Record<string, () => ReactNode>> = {
  *   the Sahayak button; Sahayak opens as a pane that pushes the page (while AI
  *   comes with the paid plan, every way into it says "Soon" and the pane says
  *   so: LearnSahayak.tsx);
- * - a right rail beside the page for the screens that have one (Aaj);
  * - on a phone (860 px and below) five tabs at the bottom instead of the side bar;
  * - Ctrl+K to search the screens and go to one.
  *
@@ -433,15 +431,6 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
     }),
     [site, lang, t, theme, setTheme, launch, go, setTitle, holdSahayak],
   );
-  // Aaj's rail is the learner's own week; signed out there is none, and in launch mode Aaj is the course's, without one.
-  const rail =
-    route === "aaj" && signedIn && !launch ? (
-      <Broken quiet at={path}>
-        <Suspense fallback={null}>
-          <AajRail />
-        </Suspense>
-      </Broken>
-    ) : null;
   // A page under another (a course, a lesson, an address below a screen) says where it is.
   // Settings' and Achievements' parts are side by side under one heading: their own list leads between them.
   const below = screen !== undefined && !TABBED.has(screen.id) && (screen.under !== undefined || (route !== null && route !== screen.id));
@@ -553,7 +542,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
         <TopBar phone={phone} quiet={quiet} setQuiet={focusOn} mini={mini} flipSide={flipSide} ai={ai} {...toggle} openMore={() => setMore(true)} openSearch={() => setSearch(true)} />
         <div className="ln-col">
           <FoldersContext value={slot}>
-          <main id="ln-main" ref={main} tabIndex={-1} className={`ln-main${rail === null ? "" : " ln-has-rail"}`}>
+          <main id="ln-main" ref={main} tabIndex={-1} className="ln-main">
             <div className="ln-page" key={pageOf(route)}>
               {noticeLine}
               {below ? <Crumbs screen={screen} title={title} /> : null}
@@ -564,11 +553,6 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
               </Suspense>
               <Broken at={path}>{waiting ? <Loading /> : <Page route={route} path={path} config={config} />}</Broken>
             </div>
-            {rail === null ? null : (
-              <aside className="ln-rail" aria-label={t(T.rail)}>
-                {rail}
-              </aside>
-            )}
           </main>
           </FoldersContext>
           {route === "ide" ? null : <PageFoot />}
