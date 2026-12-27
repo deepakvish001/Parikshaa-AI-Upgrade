@@ -1,8 +1,21 @@
 # Design v7: saaf line wale dabbe, sheet wala dhaancha (27 Dec 2026)
 
-Status: **paanchva daur taiyaar, owner ki haan ka intezaar.** Product (`packages/`) ka roop abhi nahi badla (tracker 167).
+Status: **chhatha daur taiyaar, owner ki haan ka intezaar.** Product (`packages/`) ka roop abhi nahi badla (tracker 167).
 
-Chalana: `cd docs/learn && npx serve -l 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 676 jaanch, kareeb 35 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
+Chalana: `cd docs/learn && npx serve -l 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 724 jaanch, kareeb 35 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
+
+## Chhatha daur (owner, 28 Dec)
+| Baat | Mock me |
+|---|---|
+| Hero, footer, login, signup: kuch alag, cool pehla asar | **Teen look, neeche ke chhote switch se badlo** (`looks.js`, sirf mock me). 1 **Flow** (salah): behta rang (WebGL), upar product ke asli khaane tairte hue, mouse par jhukte hain. 2 **Dots**: 6,453 bindu, har ek ek problem; globe, 14 stage ki seedhi, hara saal, aur P ka tick bante hain. 3 **Blocks**: pichhla daur. Chuna hua hi product me jaayega, baaki do hatenge |
+| Prep: kai plan, chuno, naya banao | **My Prep** ab sab plan ka page: har ek ka hafto wala chart, din, agla sawaal, Rename, Delete. Prep ke naam par dabao to wahin se doosra plan. Har plan ki apni tareekh, Adjust aur history |
+| Board aur behtar | Upar sab hafte ki patti. Har din ka samay aur progress. Ho chuka sawaal patli hari patti; baaki rang wala card. Card **kheench kar** doosre din, ya "Move" button se (phone, keyboard). Khaali din patle. Status bhi naye roop me |
+| Logo: P me tick, abhi ke font me, vector | `logo/*.svg` (rang, ek rang, safed, naam ke saath, app icon). P ka **paanv** hi tick hai. Naam Instrument Sans ke path se (OFL, logo me theek). Poori site par laga |
+
+### Logo: kya dekha, kya nahi
+- Web khoj me P + tick wala koi jaana-pehchana brand nahi mila. US me ek arzi (98909062, Dec 2024) hai jisme tick P ke **gol hisse ko kaat kar** jaata hai; isliye hamara tick gol hisse ko chhoota bhi nahi.
+- Register seedhe nahi khule (is machine ka network), isliye yeh **kanooni manzoori nahi hai**. Banne se pehle owner ya vakeel IP India par Vienna code (tick) aur class 9, 41, 42 me dekhe.
+- Naam par dhyaan: khoj me class 41 me **"PARIKSHA DESK"** (5127200) registered dikha. "Parikshaa" naam ke liye vakeel se poochna zaroori.
 
 ## Paanchva daur (owner, 28 Dec)
 | Baat | Mock me |
@@ -64,6 +77,7 @@ Course, prep aur Core CS ka ek sheet dhaancha (`sheet.js`); prep me Board ya She
 - Naya prep: aaj ka `planner-ask.tsx` yahi kaam karta hai; "Your prep" wala khaana hata kar beech me lana hai.
 - Workspace aur editor ka dhaancha waisa hi; sirf font, line aur rang.
 - Sahayak abhi sirf problem par hai; har page par laane ke liye server ko page ka haal (lesson, plan) bhejna hoga. Mock ke jawab likhe hue hain.
+- Kai prep: server par ek se zyada plan pehle se hain ya nahi, dekhna hai; "khula hua" plan aur haath se khiskana (tareekh badalna) API me chahiye.
 - Read: lesson sirf S0 se S5 tak hain (120). Python / Java / JS ke apne chapter, trees, graphs, DP aur poore Core CS / Aptitude ke lesson likhne hain; tab tak statement aur samjhaye hue sawaal.
 - Blocks: hero ke 1,168 block ek frame me kareeb 4 ms (yahan ki machine par). Product me ise alag chunk me rakhna hai taaki pehla page halka rahe.
 - Adjust: server par har din ka samay, chhutti ke din aur plan ki history rakhni hogi (aaj planner sirf `mins` aur `days` jaanta hai). Undo ke liye purani tareekhein bhi.
