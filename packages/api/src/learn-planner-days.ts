@@ -1,4 +1,4 @@
-import { addDays, dayCapacity, daysBetween, minutesOn, SPRINT_DAYS, weekday } from "./prep-plan.js";
+import { addDays, dayCapacity, daysBetween, SPRINT_DAYS, weekday } from "./prep-plan.js";
 
 /**
  * The planner's calendar (TP3), pure so it can be tested exactly: which day belongs to which sprint, and how work is
@@ -16,7 +16,31 @@ export interface Week {
   readonly offDays: readonly number[];
   readonly dailyMinutes: number;
   readonly weekendMinutes: number | null;
+  /** Minutes of each day of the week, Sunday first, when the three above cannot say them; 0 is a day off. */
+  readonly dayMinutes?: readonly number[] | null;
+  /** Days with a time of their own; the last one that covers a day counts. */
+  readonly spans?: readonly (Span & { readonly minutes: number })[];
 }
+
+/** A week's seven days in minutes, Sunday first, 0 for a day off. */
+export const weekMinutes = (week: Omit<Week, "spans">): readonly number[] =>
+  week.dayMinutes ?? Array.from({ length: 7 }, (_, d) => (week.offDays.includes(d) ? 0 : d === 0 || d === 6 ? (week.weekendMinutes ?? week.dailyMinutes) : week.dailyMinutes));
+
+/** The same week said as a plan keeps it: by weekdays and weekends where that says it, else day by day beside the nearest to it. */
+export function weekOf(days: readonly number[]): Required<Omit<Week, "spans">> {
+  const offDays = days.flatMap((m, d) => (m === 0 ? [d] : []));
+  const some = (list: readonly number[]) => list.map((d) => days[d]!).filter((m) => m > 0);
+  const [weekdays, weekend] = [some([1, 2, 3, 4, 5]), some([6, 0])];
+  const even = (list: readonly number[]) => new Set(list).size <= 1;
+  const mean = (list: readonly number[]) => Math.max(15, Math.round(list.reduce((n, m) => n + m, 0) / list.length));
+  const daily = mean(weekdays.length > 0 ? weekdays : weekend);
+  const rest = weekdays.length === 0 || weekend.length === 0 || mean(weekend) === daily ? null : mean(weekend);
+  return { offDays, dailyMinutes: daily, weekendMinutes: rest, dayMinutes: even(weekdays) && even(weekend) ? null : [...days] };
+}
+
+const spanOn = (day: string, week: Pick<Week, "spans">) => week.spans?.filter((s) => s.from <= day && day <= s.to).at(-1);
+/** The minutes of one day: a stretch's own, else the day of the week's; 0 when there is no work. */
+export const minutesFor = (day: string, week: Week): number => spanOn(day, week)?.minutes ?? weekMinutes(week)[weekday(day)]!;
 
 /** Minutes of the revision that closes a sprint. */
 export const REVISION_MINUTES = 30;
@@ -56,8 +80,8 @@ export function sprintDays(start: string, breaks: readonly Span[], sprint: numbe
   return out;
 }
 
-/** Whether work may be put on a day: not a day off, not on a break. */
-export const works = (day: string, week: Pick<Week, "offDays">, breaks: readonly Span[]): boolean => !week.offDays.includes(weekday(day)) && onBreak(day, breaks) === null;
+/** Whether work may be put on a day: it has some time, and is not on a break. */
+export const works = (day: string, week: Week, breaks: readonly Span[]): boolean => minutesFor(day, week) > 0 && onBreak(day, breaks) === null;
 
 export interface Laid<T> {
   readonly item: T;
@@ -88,7 +112,7 @@ export function layOut<T extends { readonly minutes: number }>(input: {
   readonly revised?: ReadonlySet<number>;
 }): Layout<T> {
   const { items, start, from, week, breaks, kept = [], revised = new Set<number>() } = input;
-  if (new Set(week.offDays).size >= 7) throw new Error("No day to study");
+  if (!weekMinutes(week).some((m) => m > 0)) throw new Error("No day to study");
   const used = new Map<string, number>();
   const last = new Map<string, number>();
   for (const k of kept) {
@@ -107,9 +131,17 @@ export function layOut<T extends { readonly minutes: number }>(input: {
     return position;
   };
   let day = next(from);
+  const room = (d: string) => dayCapacity(minutesFor(d, week));
   for (const item of items) {
-    const room = (d: string) => dayCapacity(minutesOn(d, week.dailyMinutes, week.weekendMinutes));
-    while ((used.get(day) ?? 0) > 0 && (used.get(day) ?? 0) + item.minutes > room(day)) day = next(addDays(day, 1));
+    // Days with little time of their own (exams): an item too big for one waits until the free time of a few adds up to it.
+    let saved = 0;
+    for (;;) {
+      const taken = used.get(day) ?? 0;
+      const little = taken === 0 && spanOn(day, week) !== undefined && minutesFor(day, week) + saved < item.minutes;
+      if (!little && !(taken > 0 && taken + item.minutes > room(day))) break;
+      saved = little ? saved + minutesFor(day, week) : 0;
+      day = next(addDays(day, 1));
+    }
     used.set(day, (used.get(day) ?? 0) + item.minutes);
     laid.push({ item, day, sprint: placeOf(start, breaks, day).sprint, position: put(day) });
   }
@@ -201,7 +233,7 @@ const MOST_MINUTES = 720;
  */
 export function minutesToFinish<T extends { readonly minutes: number }>(items: readonly T[], from: string, deadline: string, week: Week, breaks: readonly Span[]): number | null {
   const ends = (dailyMinutes: number) => {
-    const { finishOn } = layOut({ items, start: from, from, week: { ...week, dailyMinutes, weekendMinutes: null }, breaks });
+    const { finishOn } = layOut({ items, start: from, from, week: { ...week, dailyMinutes, weekendMinutes: null, dayMinutes: null }, breaks });
     return finishOn === null || finishOn <= deadline;
   };
   if (!ends(MOST_MINUTES)) return null;
@@ -213,4 +245,21 @@ export function minutesToFinish<T extends { readonly minutes: number }>(items: r
     else low = middle + 1;
   }
   return high * 5;
+}
+
+/** Each day's minutes made `percent` as much, in fives, never past the longest day the planner offers. */
+export const stretched = (days: readonly number[], percent: number): readonly number[] => days.map((m) => (m === 0 ? 0 : Math.min(MOST_MINUTES, Math.max(m, Math.round((m * percent) / 500) * 5))));
+
+/** The least a week must be stretched, in percent, for its work to end by `lastDay`, up to four times as much; null when even that is not enough. */
+export function stretchToFit(endsOn: (percent: number) => string, lastDay: string): number | null {
+  const ok = (step: number) => endsOn(100 + step * 5) <= lastDay;
+  if (!ok(60)) return null;
+  let low = 0;
+  let high = 60;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (ok(middle)) high = middle;
+    else low = middle + 1;
+  }
+  return 100 + high * 5;
 }

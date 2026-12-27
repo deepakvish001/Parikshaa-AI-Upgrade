@@ -18,6 +18,8 @@ export function toneFor(name: string): Tone {
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
   return TONES[h % TONES.length]!;
 }
+/** The nth colour, for a list whose neighbours differ. */
+export const toneAt = (n: number): Tone => TONES[Math.max(0, n) % TONES.length]!;
 export const toneClass = (tone: Tone): string => `ln-tone ln-t-${tone}`;
 
 export function Box({

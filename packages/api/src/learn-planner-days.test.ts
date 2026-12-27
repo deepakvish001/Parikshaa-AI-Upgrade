@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addWhatFits, halfOfLastPart, interleave, intoLastPart, layOut, minutesToFinish, placeOf, sprintDays } from "./learn-planner-days.js";
+import { addWhatFits, halfOfLastPart, interleave, intoLastPart, layOut, minutesFor, minutesToFinish, placeOf, sprintDays, stretched, stretchToFit, weekMinutes, weekOf } from "./learn-planner-days.js";
 import { addDays, daysBetween } from "./prep-plan.js";
 
 const start = "2027-01-04"; // a Monday
@@ -118,5 +118,43 @@ describe("problems for the last part", () => {
     // 800 minutes: a last part of 240, half of it 120.
     expect(halfOfLastPart(items(20), extra(9))).toHaveLength(3);
     expect(halfOfLastPart(items(1), extra(9))).toEqual([]);
+  });
+});
+
+describe("a week with its own time for each day", () => {
+  it("is said by weekdays and weekends where they say it, else day by day beside the nearest to it", () => {
+    for (const days of [[180, 60, 60, 60, 60, 60, 180], [0, 60, 60, 60, 60, 60, 60], [60, 0, 0, 0, 0, 0, 60], [0, 90, 0, 90, 0, 90, 0]]) {
+      const said = weekOf(days);
+      expect(said.dayMinutes, days.join()).toBeNull();
+      expect(weekMinutes(said), days.join()).toEqual(days);
+    }
+    const own = weekOf([0, 30, 60, 60, 60, 60, 240]);
+    expect(own).toEqual({ offDays: [0], dailyMinutes: 54, weekendMinutes: 240, dayMinutes: [0, 30, 60, 60, 60, 60, 240] });
+    expect(weekMinutes(own)).toEqual([0, 30, 60, 60, 60, 60, 240]);
+  });
+
+  it("has days with a time of their own: none, less, or more, a day off too; the last that covers a day counts", () => {
+    const own = { ...weekOf([0, 50, 50, 50, 50, 50, 50]), spans: [{ from: "2027-01-05", to: "2027-01-07", minutes: 0 }, { from: "2027-01-07", to: "2027-01-07", minutes: 50 }, { from: "2027-01-10", to: "2027-01-10", minutes: 100 }] };
+    expect(minutesFor("2027-01-05", own)).toBe(0);
+    expect(minutesFor("2027-01-07", own)).toBe(50);
+    expect(minutesFor("2027-01-10", own)).toBe(100); // a Sunday
+    const { laid } = layOut({ items: items(6), start, from: start, week: own, breaks: [] });
+    expect(laid.map((l) => l.day)).toEqual(["2027-01-04", "2027-01-07", "2027-01-08", "2027-01-09", "2027-01-10", "2027-01-10"]);
+  });
+
+  it("puts an item too big for a day of little time where the free time of a few adds up to it", () => {
+    const exams = { ...weekOf([50, 50, 50, 50, 50, 50, 50]), spans: [{ from: "2027-01-05", to: "2027-01-10", minutes: 15 }] };
+    const { laid } = layOut({ items: items(4), start, from: start, week: exams, breaks: [] });
+    expect(laid.map((l) => l.day)).toEqual(["2027-01-04", "2027-01-07", "2027-01-10", "2027-01-11"]);
+  });
+
+  it("is stretched as little as the last day takes", () => {
+    expect(stretched([0, 45, 60, 700, 60, 60, 60], 110)).toEqual([0, 50, 65, 720, 65, 65, 65]);
+    const ends = (percent: number) => layOut({ items: items(10), start, from: start, week: weekOf(stretched([50, 50, 50, 50, 50, 50, 50], percent)), breaks: [] }).finishOn!;
+    expect(ends(100)).toBe("2027-01-13");
+    expect(stretchToFit(ends, "2027-01-13")).toBe(100);
+    const percent = stretchToFit(ends, "2027-01-08")!;
+    expect(ends(percent) <= "2027-01-08" && ends(percent - 5) > "2027-01-08").toBe(true);
+    expect(stretchToFit(ends, "2027-01-04")).toBeNull();
   });
 });

@@ -1,10 +1,10 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { PLAN_ASK_LIMITS, PLAN_FIELDS, PLAN_NOTES, type OrgId } from "@parikshaa/core";
+import { CODE_LANGS, PLAN_ASK_LIMITS, PLAN_FIELDS, PLAN_NOTES, PLANNER_LIMITS, type OrgId } from "@parikshaa/core";
 import type { Learner } from "@parikshaa/store";
 import { textLang } from "./content-view.js";
 import { LANE_OPEN, LANE_PRACTICE, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
-import { isoDay, planDraftSchema, slugId } from "./learn-planner-config.js";
+import { dayMinutes, isoDay, planDraftSchema, planName, planSpan, slugId } from "./learn-planner-config.js";
 import { estimateView } from "./learn-planner-routes.js";
 import type { PlanAsk } from "./plan-ask.js";
 import { settleDate } from "./plan-rules.js";
@@ -66,7 +66,7 @@ export function registerPlanAskRoutes(routes: LaneRoutes, deps: LaneRouteDeps, a
         params: laneSite,
         body: z.strictObject({
           text: z.string().max(PLAN_ASK_LIMITS.text),
-          picks: z.strictObject({ template: slugId.optional(), deadline: isoDay.optional(), dailyMinutes: z.number().int().min(15).max(720).optional(), offDays: z.array(z.number().int().min(0).max(6)).max(6).optional() }).default({}),
+          picks: z.strictObject({ template: slugId.optional(), deadline: isoDay.optional(), dailyMinutes: z.number().int().min(15).max(720).optional(), offDays: z.array(z.number().int().min(0).max(6)).max(6).optional(), name: planName.optional(), codeLang: z.enum(CODE_LANGS).optional(), subjects: z.array(z.strictObject({ subject: slugId, level: slugId })).max(PLANNER_LIMITS.subjects).optional(), dayMinutes: dayMinutes.optional(), spans: z.array(planSpan).max(PLANNER_LIMITS.spans).optional() }).default({}),
           ai: z.boolean().default(false),
         }),
         response: {
@@ -108,7 +108,7 @@ export function registerPlanAskRoutes(routes: LaneRoutes, deps: LaneRouteDeps, a
           200: z.object({
             estimate: estimateView,
             subjects: z
-              .array(z.object({ id: z.string(), name: z.string(), level: z.string(), minutes: z.number(), done: z.number().describe("Finished already, so not planned."), sections: z.array(z.object({ title: z.string(), minutes: z.number() })).readonly() }))
+              .array(z.object({ id: z.string(), name: z.string(), level: z.string(), minutes: z.number(), done: z.number().describe("Finished already, so not planned."), sections: z.array(z.object({ title: z.string(), minutes: z.number(), tasks: z.number() })).readonly() }))
               .readonly(),
           }),
           ...laneRefusals,

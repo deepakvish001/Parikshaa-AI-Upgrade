@@ -28,7 +28,7 @@ import { courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launc
 import { dropScreenEarly } from "./early.ts";
 import { CHUNKS, fromChunk } from "./screen-chunks.tsx";
 import { NewCount, useNews } from "./news.tsx";
-import { EDITORIAL_ROUTE, LANE_ROUTE, LEARN_GROUPS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, TEST_WORK_ROUTE, type LearnScreen, type Tri } from "./screens.ts";
+import { EDITORIAL_ROUTE, LANE_ROUTE, LEARN_GROUPS, navScreens, opensAt, screenById, screenOfRoute, SUB_ROUTE, tabOf, TEST_WORK_ROUTE, type LearnScreen, type Tri } from "./screens.ts";
 import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
 import { TopStreak } from "./top-streak.tsx";
 import "./learn.css";
@@ -436,7 +436,8 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
     ) : null;
   // A page under another (a course, a lesson, an address below a screen) says where it is.
   // Settings' and Achievements' parts are side by side under one heading: their own list leads between them.
-  const below = screen !== undefined && !TABBED.has(screen.id) && (screen.under !== undefined || (route !== null && route !== screen.id));
+  // Every prep, and a new one, are pages the side bar's My Prep opens as they are.
+  const below = screen !== undefined && !TABBED.has(screen.id) && route !== "plan/all" && route !== "plan/ask" && (screen.under !== undefined || (route !== null && route !== screen.id));
   // Focus: the menus go, and the learner's plan (else their day) is what is left; the device remembers.
   const focusOn = (on: boolean) => {
     setQuiet(on);
@@ -627,6 +628,7 @@ function SideNav({
   readonly setHost: (host: HTMLElement | null) => void;
 }) {
   const { t } = useLearn();
+  const config = useSettings();
   const id = useId();
   const [folded, fold] = useFolded();
   const news = useNews();
@@ -658,7 +660,7 @@ function SideNav({
         <ul hidden={shut} {...(group.folds === true ? { "aria-labelledby": labelId } : { "aria-label": t(group.name) })}>
           {screens.map((screen) => (
             <li key={screen.id}>
-              <ScreenLink to={screen.id} className={`ln-side-item ${toneOf(screen)}`} current={route === screen.id}>
+              <ScreenLink to={opensAt(screen.id, config)} className={`ln-side-item ${toneOf(screen)}`} current={route === screen.id}>
                 <screen.icon aria-hidden="true" />
                 <span className="ln-side-name">{t(screen.title)}</span>
                 {screen.soon === true ? (
@@ -1180,6 +1182,7 @@ function BottomTabs({
   readonly openMore: () => void;
 }) {
   const { t } = useLearn();
+  const config = useSettings();
   const news = useNews();
   const tab = route === null ? null : tabOf(route);
   // The mock's five: the plan, the problems, the plans to follow, the mocks and the contests, each while it is on and the
@@ -1204,7 +1207,7 @@ function BottomTabs({
     })
     .slice(0, 4)
     .map(({ id, icon, label, soon }) => (
-      <ScreenLink key={id} to={id} className={`ln-tab${tab === id ? " ln-on" : ""}`} current={route === id}>
+      <ScreenLink key={id} to={opensAt(id, config)} className={`ln-tab${tab === id ? " ln-on" : ""}`} current={route === id}>
         {icon}
         <span className={soon ? "ln-soon-pair" : undefined}>
           {t(label)}

@@ -4,9 +4,10 @@ import { setupOnce } from "./setup-once.js";
 import { expectWhole } from "./whole.js";
 
 /**
- * The planner (TP3) held to its images: the landing signed out, the wizard's subjects, the dashboard and the whole
- * plan, at 1440 and 390, dark (Learn's default) and light. Less motion is asked for, so the landing's demo stands
- * still on its first step. What the date changes is masked.
+ * The planner held to its images: the landing signed out, the wizard's subjects, the open prep as a board and as a
+ * sheet, every prep the learner keeps, "Adjust my prep", the history, and the whole prep, at 1440 and 390, dark (Learn's
+ * default) and light. Less motion is asked for, so the landing's demo stands still on its first step. What the date
+ * changes is masked.
  */
 const SITE = "visual-learn-planner";
 let token = "";
@@ -19,6 +20,16 @@ test.beforeAll(async ({ request }, info) => {
     const draft = { answers: { aim: "first-job", experience: "student", companies: "campus", region: "india" }, template: "campus", codeLang: "cpp", deadline, subjects: [{ subject: "dsa", level: "basics" }], dailyMinutes: 120, weekendMinutes: null, offDays: [], removed: [], onlyFits: false };
     const { id } = await ok(request, "put", `/practice/${SITE}/planner/draft`, { step: "subjects", draft }, token);
     await ok(request, "post", `/practice/${SITE}/planner`, { draft: id }, token);
+    // One kept beside it, then this one: some of it done, a holiday ahead.
+    const second = await ok(request, "put", `/practice/${SITE}/planner/draft`, { step: "review", draft: { ...draft, name: "Coding contests", dailyMinutes: 60 } }, token);
+    await ok(request, "post", `/practice/${SITE}/planner`, { draft: second["id"] }, token);
+    const headers = { authorization: `Bearer ${token}` };
+    const { plans } = (await (await request.get(`/api/practice/${SITE}/planner/plans`, { headers })).json()) as { plans: { id: string; name: string }[] };
+    await ok(request, "post", `/practice/${SITE}/planner/plans/${plans.find((p) => p.name === "Campus placement")!.id}/open`, {}, token);
+    const { tasks } = (await (await request.get(`/api/practice/${SITE}/planner/tasks`, { headers })).json()) as { tasks: { id: string }[] };
+    await ok(request, "put", `/practice/${SITE}/plan/tasks/${tasks[0]!.id}`, { done: true }, token);
+    const day = (n: number) => new Date(Date.now() + n * 86_400_000 + 5.5 * 3_600_000).toISOString().slice(0, 10);
+    await ok(request, "post", `/practice/${SITE}/planner/adjust`, { preview: false, span: { from: day(1), to: day(1), minutes: 0, kind: "off", reason: "Going home" }, fit: "move" }, token);
     // Another draft, for the wizard's page.
     await ok(request, "put", `/practice/${SITE}/planner/draft`, { step: "subjects", draft }, token);
     return token;
@@ -48,8 +59,26 @@ for (const theme of ["dark", "light"] as const) {
       await expect(page.getByRole("heading", { level: 1, name: "Choose your subjects" })).toBeVisible();
       await expectWhole(page, `learn-planner-subjects-${width}-${theme}.png`);
       await page.goto(`/practice/${SITE}/plan`);
-      await expect(page.getByRole("progressbar", { name: "Plan done" })).toBeVisible();
-      await expectWhole(page, `learn-planner-dashboard-${width}-${theme}.png`, { mask: await dated(page) });
+      await expect(page.getByRole("progressbar", { name: "Prep done" })).toBeVisible();
+      await expect(page.getByRole("list", { name: /^Days from/ }).first()).toBeVisible();
+      await expectWhole(page, `learn-planner-board-${width}-${theme}.png`, { mask: [...(await dated(page)), page.getByRole("list", { name: /^Days from/ }), page.getByRole("navigation", { name: "Weeks of this prep" })] });
+      await page.getByRole("button", { name: "Adjust" }).click();
+      const adjust = page.getByRole("dialog", { name: "Adjust my prep" });
+      await expect(adjust.getByText(/to a new day/)).toBeVisible();
+      await expect(adjust).toHaveScreenshot(`learn-planner-adjust-${width}-${theme}.png`, { mask: [adjust.locator('input[type="date"]'), adjust.getByText(/^Your last day/)] });
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "History" }).click();
+      const history = page.getByRole("dialog", { name: "History" });
+      await expect(history.getByRole("button", { name: "Undo this change" })).toBeVisible();
+      await expect(history).toHaveScreenshot(`learn-planner-history-${width}-${theme}.png`, { mask: [history.locator(".ln-dated"), history.locator("p:not(.mx-entry)")] });
+      await page.keyboard.press("Escape");
+      await page.getByRole("radio", { name: "Sheet" }).click();
+      await expect(page.getByRole("table", { name: "Sorting" })).toBeVisible();
+      await expectWhole(page, `learn-planner-sheet-${width}-${theme}.png`, { mask: await dated(page) });
+      await page.getByRole("radio", { name: "Board", exact: true }).click();
+      await page.goto(`/practice/${SITE}/plan/all`);
+      await expect(page.getByRole("heading", { level: 2, name: "Coding contests" })).toBeVisible();
+      await expectWhole(page, `learn-planner-all-${width}-${theme}.png`, { mask: await dated(page) });
       await page.goto(`/practice/${SITE}/plan/sprints/1`);
       await expect(page.getByRole("heading", { name: "Close this sprint" })).toBeVisible();
       await expectWhole(page, `learn-planner-sprint-${width}-${theme}.png`, { mask: await dated(page) });

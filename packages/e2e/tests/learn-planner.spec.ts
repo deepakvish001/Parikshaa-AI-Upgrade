@@ -6,7 +6,8 @@ import { ok, seedPlanner } from "./learn-planner-seed.js";
 /**
  * The planner (TP3; packages/web/src/learn/LearnPlanner.tsx) on the real API and database: staff set what it offers and
  * turn it on; a learner comes from the landing through the wizard's steps to a plan, sees it on the dashboard and on
- * home, times a task on its lesson, finishes it, adjusts the plan and takes a break. At a laptop's width and a phone's
+ * home, times a task on its lesson, finishes it, adjusts the plan, moves a task by hand, takes a change back, reads the
+ * same tasks as a sheet, and keeps a second prep beside it. At a laptop's width and a phone's
  * nothing runs past the page's edge and axe finds nothing serious or critical.
  */
 const PASSWORD = "Practice-pass-1";
@@ -31,7 +32,7 @@ for (const [name, viewport] of [
   ["a phone (390 px)", { width: 390, height: 844 }],
   ["a small phone (320 px)", { width: 320, height: 640 }],
 ] as const) {
-  test(`from the landing to a plan, a timed task, an adjusted week and a break, on ${name}`, async ({ page, request }) => {
+  test(`from the landing to a plan, a timed task, an adjusted week, a moved task and a second prep, on ${name}`, async ({ page, request }) => {
     test.setTimeout(120_000);
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -80,9 +81,9 @@ for (const [name, viewport] of [
 
     // One lesson of 45 minutes a day: four days, and the sprint's revision.
     await expect(page.getByRole("heading", { level: 1, name: "Campus placement" })).toBeVisible();
-    await expect(page.getByRole("progressbar", { name: "Plan done" })).toHaveAttribute("aria-valuenow", "0");
+    await expect(page.getByRole("progressbar", { name: "Prep done" })).toHaveAttribute("aria-valuenow", "0");
     await sound(page, "dashboard");
-    await page.getByRole("link", { name: /^Start: / }).click();
+    await page.getByRole("link", { name: "Sorting: the idea", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/lessons/sorting-the-idea$`));
     const bar = page.getByRole("region", { name: "Your plan's task" });
     await expect(bar.getByRole("timer")).toHaveText(/0:0[2-9]/, { timeout: 15_000 });
@@ -95,29 +96,91 @@ for (const [name, viewport] of [
     // The task's tick on the dashboard, and the day on home.
     await page.goto(`/practice/${SITE}/plan`);
     await page.getByRole("checkbox", { name: "Done: Sorting: the idea" }).click();
-    await expect(page.getByRole("progressbar", { name: "Plan done" })).not.toHaveAttribute("aria-valuenow", "0");
+    await expect(page.getByRole("progressbar", { name: "Prep done" })).not.toHaveAttribute("aria-valuenow", "0");
     await page.goto(`/practice/${SITE}/plan/sprints/1`);
     await expect(page.getByRole("button", { name: "Close sprint" })).toBeDisabled();
     await sound(page, "the whole plan");
 
     await page.goto(`/practice/${SITE}/plan`);
-    await page.getByRole("button", { name: "Plan options" }).click();
-    await page.getByRole("menuitem", { name: "Adjust plan" }).click();
-    const adjust = page.getByRole("dialog", { name: "Adjust plan" });
-    await adjust.getByRole("group", { name: "Time on a study day" }).getByRole("radio", { name: "4h", exact: true }).check();
-    await adjust.getByRole("button", { name: "Check the date" }).click();
-    await expect(adjust.getByRole("status")).toContainText("sooner than now");
+    // Four hours a day in place of one: the outcome is shown before anything moves.
+    await page.getByRole("button", { name: "Adjust", exact: true }).click();
+    const adjust = page.getByRole("dialog", { name: "Adjust my prep" });
+    await adjust.getByRole("button", { name: /^Daily time/ }).click();
+    for (const part of ["Weekdays", "Weekends"]) for (let i = 0; i < 12; i++) await adjust.getByRole("button", { name: `${part}: 15 minutes more` }).click();
+    await expect(adjust.getByText(/to a new day/)).toBeVisible();
+    await expect(adjust.getByText(/^Your last day/)).toBeVisible();
     await sound(page, "adjust");
-    await adjust.getByRole("button", { name: "Adjust plan" }).click();
+    const last = await adjust.getByText(/^Your last day/).textContent();
+    await adjust.getByRole("button", { name: "Update my prep" }).click();
     await expect(adjust).toBeHidden();
-    await page.getByRole("button", { name: "Plan options" }).click();
-    await page.getByRole("menuitem", { name: "Take a break" }).click();
-    const rest = page.getByRole("dialog", { name: "Take a break" });
-    await sound(page, "break");
-    await rest.getByRole("button", { name: "Take a break" }).click();
-    await expect(page.getByRole("heading", { name: /^You are on a break until/ })).toBeVisible();
-    await page.getByRole("button", { name: "Resume now" }).click();
-    await expect(page.getByRole("heading", { name: /^You are on a break until/ })).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: "Your prep is updated." })).toBeVisible();
+    expect(last).toMatch(/^Your last day: .+ to .+/);
+
+    // A task sent to another day by its button; on the laptop, dragged there too.
+    const movable = page.getByRole("button", { name: /^Move .* to another day$/ });
+    await movable.first().click();
+    const move = page.getByRole("dialog", { name: "Move to another day" });
+    const title = (await move.locator("p").first().textContent())!;
+    await sound(page, "move");
+    await move.locator(".mx-kinds button").nth(5).click();
+    await expect(move).toBeHidden();
+    await expect(page.getByRole("status").filter({ hasText: /^Moved to / })).toBeVisible();
+    if (viewport.width > 1180) {
+      // Both ends of the way in view: a page that scrolls under a held card starts no drag.
+      await page.setViewportSize({ width: viewport.width, height: 2000 });
+      const card = page.getByRole("article").filter({ hasText: title });
+      const today = page.locator('.mb-day[aria-current="date"]');
+      await card.dragTo(today);
+      await expect(today.getByRole("article").filter({ hasText: title })).toBeVisible();
+      await page.setViewportSize(viewport);
+    }
+
+    // The history has each change; the latest is taken back.
+    await page.getByRole("button", { name: "History" }).click();
+    const history = page.getByRole("dialog", { name: "History" });
+    const changes = history.getByRole("listitem");
+    const count = viewport.width > 1180 ? 4 : 3;
+    await expect(changes).toHaveCount(count);
+    await expect(history.getByRole("button", { name: "Undo this change" })).toHaveCount(1);
+    await sound(page, "history");
+    await history.getByRole("button", { name: "Undo this change" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "That change is undone." })).toBeVisible();
+    await page.getByRole("button", { name: "History" }).click();
+    await expect(changes).toHaveCount(count - 1);
+    await page.keyboard.press("Escape");
+
+    // The same tasks as a sheet, which the page remembers.
+    await page.getByRole("radio", { name: "Sheet" }).click();
+    await expect(page.getByRole("region", { name: "Topics of this prep" })).toBeVisible();
+    await sound(page, "sheet");
+    await page.reload();
+    await expect(page.getByRole("region", { name: "Topics of this prep" })).toBeVisible();
+    await page.getByRole("radio", { name: "Board", exact: true }).click();
+
+    // A second prep beside it: made by the API, found on My prep, opened, renamed, and deleted.
+    const draft = { answers: {}, template: null, codeLang: "cpp", deadline: new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10), subjects: [{ subject: "dsa", level: "basics" }], dailyMinutes: 60, weekendMinutes: null, offDays: [], removed: [], onlyFits: false, name: "GATE CS" };
+    const { id } = await ok(request, "put", `/practice/${SITE}/planner/draft`, { step: "review", draft }, token as string);
+    await ok(request, "post", `/practice/${SITE}/planner`, { draft: id }, token as string);
+    await page.goto(`/practice/${SITE}/plan/all`);
+    await expect(page.getByRole("article")).toHaveCount(2);
+    await sound(page, "every prep");
+    await page.getByRole("button", { name: "Open Campus placement" }).click();
+    await page.getByRole("button", { name: "Campus placement", exact: true }).click();
+    await sound(page, "the other preps");
+    await page.getByRole("group", { name: "My preps" }).getByRole("button", { name: /^GATE CS/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "GATE CS" })).toBeVisible();
+    await page.goto(`/practice/${SITE}/plan/all`);
+    await page.getByRole("button", { name: "More for GATE CS" }).click();
+    await page.getByRole("menuitem", { name: "Rename" }).click();
+    await page.getByRole("textbox", { name: "Name of this prep" }).fill("GATE 2028");
+    await page.getByRole("button", { name: "Save" }).click();
+    await page.getByRole("button", { name: "More for GATE 2028" }).click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
+    await sound(page, "delete");
+    await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+    await expect(page.getByRole("article")).toHaveCount(1);
+    await page.goto(`/practice/${SITE}/plan`);
+    await expect(page.getByRole("heading", { level: 1, name: "Campus placement" })).toBeVisible();
 
     await page.goto(`/practice/${SITE}/aaj`);
     if (viewport.width > 1180) {

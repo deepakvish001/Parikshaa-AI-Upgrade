@@ -298,7 +298,7 @@ describe("My plan", () => {
     act(() => chooseTextLang("en"));
   });
 
-  it("shows the running plan: its finish, sprints, the next seven days and what decides it", async () => {
+  it("shows the running plan: its finish, its part and the next seven days", async () => {
     at("/plan");
     const { container } = renderLearn();
     const h1 = await screen.findByRole("heading", { level: 1, name: /DSA for placements/ });
@@ -310,14 +310,14 @@ describe("My plan", () => {
     // What to start now, and how much of today is left.
     expect(screen.getByRole("link", { name: "Start: Pair with target sum" })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
     expect(screen.getByText("2 days before the deadline")).toBeInTheDocument();
-    expect(screen.getByText("Sprint 2: 1 of 12 done")).toBeInTheDocument();
     const week = screen.getByRole("region", { name: /Seven days/ });
     expect(within(week).getAllByRole("listitem").length).toBeGreaterThan(7);
     expect(within(week).getByText("Next greater element")).toBeInTheDocument();
     expect(within(week).getByText(en(P.rest))).toBeInTheDocument();
     expect(within(week).getByRole("link", { name: "Pair with target sum" })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
     expect(screen.getByText(/1 tasks moved on from missed days/)).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: en(P.rules) })).toHaveTextContent(en(P.rule2));
+    // What the owner took off this page: only the days, the settings and the learner's own task are left.
+    for (const gone of ["Sprints", "Daily time", "Target companies", "How the plan decides"]) expect(screen.queryByRole("region", { name: gone })).toBeNull();
     expect(await violations(container)).toEqual([]);
     // The next seven days, and back.
     await userEvent.click(screen.getByRole("button", { name: en(P.nextWeek) }));

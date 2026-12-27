@@ -30,6 +30,12 @@ export const PLANNER_LIMITS = {
   /** A finish date is at least a week away, and within three years. */
   minDays: 6,
   maxDays: 1_095,
+  /** Plans a learner may keep at once, the open one among them. */
+  plans: 12,
+  name: 60,
+  /** Stretches of days with a time of their own that one plan may have. */
+  spans: 60,
+  reason: 40,
 } as const;
 
 /** The demo's screens (web planner-landing.tsx): one name and line each. */
@@ -121,6 +127,20 @@ export interface PlannerConfig {
   readonly sprintQuiz: boolean;
 }
 
+/** Why some days of a plan have a time of their own: days off, exams, or more time than usual. */
+export const SPAN_KINDS = ["off", "exam", "free"] as const;
+export type SpanKind = (typeof SPAN_KINDS)[number];
+
+/** Days, the first and the last among them, with a time of their own; 0 minutes is no work. */
+export interface PlanSpan {
+  readonly from: string;
+  readonly to: string;
+  readonly minutes: number;
+  readonly kind: SpanKind;
+  /** The learner's own word for it; may be empty. */
+  readonly reason: string;
+}
+
 /** What a learner has chosen so far; every step saves it. */
 export interface PlanDraft {
   readonly answers: Readonly<Record<string, string>>;
@@ -135,6 +155,11 @@ export interface PlanDraft {
   readonly removed: readonly string[];
   /** Plan only what fits before the finish date. */
   readonly onlyFits: boolean;
+  /** The learner's own name for it; without one, the goal's. */
+  readonly name?: string | undefined;
+  /** Minutes of each day of the week, Sunday first, 0 for a day off: when given, it says the week in place of the three above. */
+  readonly dayMinutes?: readonly number[] | undefined;
+  readonly spans?: readonly PlanSpan[] | undefined;
 }
 
 /** What the wizard offers: the site's goals and subjects that have content, each level with its hours. */
@@ -265,6 +290,7 @@ export interface SprintSummary {
 }
 
 export interface PlannerDashboard {
+  readonly id: string;
   readonly name: string;
   readonly startedOn: string;
   readonly deadline: string;
@@ -273,6 +299,10 @@ export interface PlannerDashboard {
   readonly dailyMinutes: number;
   readonly weekendMinutes: number | null;
   readonly offDays: readonly number[];
+  /** Minutes of each day of the week, Sunday first, 0 for a day off: the week as it is, however it was said. */
+  readonly dayMinutes: readonly number[];
+  /** Days with a time of their own. */
+  readonly spans: readonly PlanSpan[];
   readonly finished: boolean;
   readonly overall: { readonly percent: number; readonly sprintsDone: number; readonly sprints: number; readonly done: number; readonly total: number; readonly spentMinutes: number; readonly plannedMinutes: number };
   readonly sprint: number;
@@ -284,6 +314,49 @@ export interface PlannerDashboard {
   readonly onBreak: { readonly from: string; readonly to: string } | null;
   readonly breaks: { readonly on: boolean; readonly left: number; readonly maxDays: number };
   readonly next: PlannerTask | null;
+}
+
+/** One of the learner's plans, as their list shows it. */
+export interface PlanCard {
+  readonly id: string;
+  readonly name: string;
+  /** The one Today, the reminders and the task bar follow. */
+  readonly open: boolean;
+  /** `track`: made before the planner. */
+  readonly mode: "sprints" | "track";
+  readonly startedOn: string;
+  readonly deadline: string;
+  readonly finishOn: string;
+  readonly done: number;
+  readonly total: number;
+  /** Open tasks of days gone by. */
+  readonly missed: number;
+  /** Its calendar weeks in order, from its first with a task: how many tasks, how many done. */
+  readonly weeks: readonly { readonly from: string; readonly done: number; readonly total: number }[];
+  /** The title of what comes next; null when everything is done. */
+  readonly next: string | null;
+}
+
+export const CHANGE_KINDS = ["off", "exam", "free", "time", "move", "order", "break", "resume"] as const;
+export type ChangeKind = (typeof CHANGE_KINDS)[number];
+
+/** One change of a plan's days, as its history shows it. */
+export interface PlanHistoryEntry {
+  readonly id: string;
+  readonly on: string;
+  readonly kind: ChangeKind;
+  /** The days a span or a break covers. */
+  readonly span: { readonly from: string; readonly to: string; readonly minutes: number; readonly reason: string } | null;
+  /** The week's time it set, Sunday first. */
+  readonly dayMinutes: readonly number[] | null;
+  /** The task moved by hand, and where to. */
+  readonly task: { readonly title: string; readonly day: string } | null;
+  /** Open tasks that changed their day. */
+  readonly moved: number;
+  readonly lastDayWas: string;
+  readonly lastDay: string;
+  /** The latest change, whose undo is still kept. */
+  readonly undo: boolean;
 }
 
 /** A sprint's quiz, as its closing card shows it. */

@@ -80,7 +80,7 @@ const s = (screen: LearnScreen) => screen;
 export const LEARN_SCREENS: readonly LearnScreen[] = [
   // main
   s({ id: "aaj", group: "main", icon: House, tone: "red", title: ["Today"], desc: ["What to do now"] }),
-  s({ id: "plan", group: "main", icon: CalendarCheck, title: ["My Prep"], desc: ["Sprints, days, missed days"] }),
+  s({ id: "plan", group: "main", icon: CalendarCheck, title: ["My Prep"], desc: ["Your preps, day by day"] }),
   s({ id: "practice", group: "main", icon: CodeXml, tone: "sky", title: ["Problems"], desc: ["Tracks, sheets, today's problem"] }),
   s({ id: "courses", group: "main", icon: GraduationCap, tone: "green", title: ["Courses"], desc: ["Every course by goal and subject"] }),
   s({ id: "study-plans", group: "main", icon: Layers, tone: "violet", title: ["Study Plans"], desc: ["Short lists to follow, and company-style mocks"] }),
@@ -151,6 +151,9 @@ export const STAGE_TESTS_SCREEN: LearnScreen = {
 
 /** Screens with a page of their own that are not in the side bar, by their addresses. */
 const OFF_THE_BAR: readonly LearnScreen[] = [COURSE_SCREEN, STAGE_TESTS_SCREEN];
+
+/** Where a screen's entry in the side bar and the phone's bar leads: My Prep to every prep the learner keeps, where the site has the planner. */
+export const opensAt = (id: string, config: { readonly features: { readonly planWizard: boolean } }): string => (id === "plan" && config.features.planWizard ? "plan/all" : id);
 
 export const screenById = (id: string): LearnScreen | undefined => [...OFF_THE_BAR, ...LEARN_SCREENS].find((screen) => screen.id === id);
 

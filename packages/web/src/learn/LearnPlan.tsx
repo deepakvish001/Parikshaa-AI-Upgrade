@@ -164,7 +164,6 @@ export const P = {
   ahead: ["{n} days before the deadline"],
   onTime: ["On the deadline"],
   behind: ["{n} days after the deadline"],
-  sprintLine: ["Sprint {n}: {done} of {tasks} done"],
   today: ["Today"],
   days7: ["Seven days"],
   prevWeek: ["The seven days before"],
@@ -176,17 +175,8 @@ export const P = {
   nothing: ["Nothing planned"],
   markDone: ["Done: {title}"],
   moved: ["{n} tasks moved on from missed days. Missed work moves forward by itself; the finish date shows where it lands."],
-  dailyTime: ["Daily time"],
-  dailyHint: ["Change the minutes any time; the finish date moves with them."],
-  targets: ["Target companies"],
-  noTargets: ["None yet. Their recent problems come at the end of the plan."],
   ready: ["{percent}% ready"],
   editTargets: ["Change companies"],
-  rules: ["How the plan decides"],
-  rule1: ["Tasks follow the track's order; your job's topics come first in each module."],
-  rule2: ["Every 7th study day closes a sprint with revision."],
-  rule3: ["A fifth of each day stays free for revision and running over."],
-  rule4: ["Missed work moves to the next free days when you open the app."],
   own: ["Add your own task"],
   ownTitle: ["Task"],
   ownPlaceholder: ["e.g. Update my resume"],
@@ -853,16 +843,11 @@ function PlanPage({ plan, offline }: { readonly plan: Plan; readonly offline: bo
       notify({ tone: "ok", text: t(P.stopped) });
     },
   });
-  const targets = useTargets();
   const spare = daysBetween(plan.finishOn, plan.deadline);
   const { levelNames } = useSettings();
   const from = addDays(today, offset * 7);
   const days = sevenDays(plan, from);
   const first = plan.sprints[0];
-  const lastSprint = plan.sprints.at(-1);
-  const span = first === undefined || lastSprint === undefined ? 0 : daysBetween(first.from, lastSprint.to) + 1;
-  const mark = first === undefined || span === 0 ? null : Math.min(100, Math.max(0, ((daysBetween(first.from, today) + 0.5) / span) * 100));
-  const most = Math.max(plan.dailyMinutes, plan.weekendMinutes ?? 0, 1);
   const upcomingLast = plan.upcoming.at(-1)?.day ?? plan.finishOn;
   const lastDay = upcomingLast > plan.finishOn ? upcomingLast : plan.finishOn;
   const wordOf = (task: PlanTask) => t(task.quiz === true ? P.quiz : KIND_WORD[task.kind]);
@@ -1031,100 +1016,15 @@ function PlanPage({ plan, offline }: { readonly plan: Plan; readonly offline: bo
         ) : null}
       </section>
 
-      <section className="ln-card" aria-labelledby={`${id}-sprints`}>
-        <div className="ln-card-h">
-          <h2 className="ln-h3" id={`${id}-sprints`}>
-            {t(P.sprints).replace(/^./, (c) => c.toUpperCase())}
-          </h2>
-        </div>
-        <div className="lp-sprints-wrap">
-          <ol className="lp-sprints">
-            {plan.sprints.map((s) => (
-              <li key={s.sprint} className={s.sprint === plan.sprint ? "lp-now" : s.tasks > 0 && s.done === s.tasks ? "lp-full" : undefined} style={{ flexGrow: Math.max(1, s.tasks) }}>
-                <span className="lp-bar" aria-hidden="true">
-                  <i style={{ width: `${s.tasks === 0 ? 0 : Math.round((s.done / s.tasks) * 100)}%` }} />
-                </span>
-                <span className="ln-sr">{fill(t(P.sprintLine), { n: s.sprint, done: s.done, tasks: s.tasks })}</span>
-                <b aria-hidden="true">S{s.sprint}</b>
-                <span className="ln-faint">
-                  <Dated day={s.from} />
-                </span>
-              </li>
-            ))}
-          </ol>
-          {mark === null ? null : (
-            <span className="lp-today" style={{ left: `${mark}%` }} aria-hidden="true">
-              <span>{t(P.today)}</span>
-            </span>
-          )}
-        </div>
-      </section>
-
-      <div className="lp-cards">
-        <section className="ln-card ln-card-pad" aria-labelledby={`${id}-time`}>
-          <h2 className="ln-h3" id={`${id}-time`}>
-            {t(P.dailyTime)}
-          </h2>
-          <ol className="lp-bars">
-            {WEEK_ORDER.map((d) => {
-              const minutes = plan.offDays.includes(d) ? 0 : d === 0 || d === 6 ? (plan.weekendMinutes ?? plan.dailyMinutes) : plan.dailyMinutes;
-              return (
-                <li key={d}>
-                  <i style={{ height: `${Math.round((minutes / most) * 100)}%` }} aria-hidden="true" />
-                  <span className="ln-faint">
-                    <span aria-hidden="true">{weekdayName(d).slice(0, 2)}</span>
-                    <span className="ln-sr">
-                      {weekdayName(d, "long")}: {minutes}
-                    </span>
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-          <p className="ln-faint">{t(P.dailyHint)}</p>
-        </section>
-        <section className="ln-card ln-card-pad" aria-labelledby={`${id}-targets`}>
-          <h2 className="ln-h3" id={`${id}-targets`}>
-            {t(P.targets)}
-          </h2>
-          {targets.data === undefined || targets.data.length === 0 ? (
-            <p className="ln-faint">{t(P.noTargets)}</p>
-          ) : (
-            <ul className="lp-targets">
-              {targets.data.map((x) => (
-                <li key={x.slug}>
-                  <Building2 aria-hidden="true" />
-                  <span className="ln-grow">{x.name}</span>
-                  <span className="ln-faint">{fill(t(P.ready), { percent: x.readiness.percent })}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <div>
-            <button type="button" className="ln-btn ln-btn-sm" onClick={() => setDialog("targets")} aria-haspopup="dialog">
-              {t(P.editTargets)}
-            </button>
-          </div>
-        </section>
-        <section className="ln-card ln-card-pad" aria-labelledby={`${id}-rules`}>
-          <h2 className="ln-h3" id={`${id}-rules`}>
-            {t(P.rules)}
-          </h2>
-          <ul className="lp-rules">
-            <li>{t(P.rule1)}</li>
-            <li>{t(P.rule2)}</li>
-            <li>{t(P.rule3)}</li>
-            <li>{t(P.rule4)}</li>
-          </ul>
-        </section>
-      </div>
-
       <OwnTask today={today} />
 
       <div className="lp-row lp-end">
         <ScreenLink to="onboarding" className="ln-btn ln-btn-ghost">
           {t(P.newPlan)}
         </ScreenLink>
+        <button type="button" className="ln-btn ln-btn-ghost" onClick={() => setDialog("targets")} aria-haspopup="dialog">
+          {t(P.editTargets)}
+        </button>
         <button type="button" className="ln-btn ln-btn-ghost lp-danger" onClick={() => setDialog("stop")} aria-haspopup="dialog">
           {t(P.stop)}
         </button>

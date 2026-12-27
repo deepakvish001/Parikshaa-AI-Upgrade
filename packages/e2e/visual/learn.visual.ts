@@ -134,7 +134,6 @@ async function open(page: Page, path: string, theme: "light" | "dark", signedIn 
     await expect(page.getByText("Module 2 · item 1 of 2").first()).toBeVisible();
     await expect(page.getByRole("region", { name: "My note" }).getByText("No note on this lesson yet", { exact: false })).toBeVisible();
   }
-  if (path === "/plan") await expect(page.getByRole("region", { name: "Target companies" })).toContainText("Infosys");
   if (path === "/onboarding") await expect(page.getByRole("button", { name: /^DSA for placements/ })).toBeVisible();
   // A problem's workspace (not its editorial's own page, which has no editor: lane 2F checks that page itself).
   if (path.startsWith("/problems/") && !path.endsWith("/editorial")) {
