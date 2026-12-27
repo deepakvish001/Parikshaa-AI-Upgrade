@@ -27,6 +27,7 @@ import { D, fill } from "./text.ts";
 import { langOf, useTextLang } from "./text-lang.ts";
 import { TextLangSwitch, useReadingGate } from "./TextLang.tsx";
 import { Reactions } from "./reactions.tsx";
+import { fromTrack, sheetItemPath } from "./sheet-model.ts";
 import { sequenceFromAddress, sheetStepPath, useSequence } from "./sequence.ts";
 import { useOwnCodeLang } from "./own-code-lang.tsx";
 import { scan } from "./toc.tsx";
@@ -308,6 +309,9 @@ export function reportHref(email: string, lesson: Pick<Lesson, "slug" | "title">
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+/** The folders do not name a level; the sheet's own page does. */
+const NAMES = { easy: "", medium: "", hard: "" };
+
 /** What the lesson is read in: the sheet of its Focus mode (`?seq=`), its course, the course this device follows on the same track, else the track. */
 function useReadIn(course: CourseDef | null, courseId: string | null, trackSlug: string | null): ReadIn | null {
   const { t, site, launch = false } = useLearn();
@@ -326,8 +330,12 @@ function useReadIn(course: CourseDef | null, courseId: string | null, trackSlug:
     }
     if (track.data === undefined) return null;
     const own = course ?? (followed !== null && followed.track === track.data.slug ? followed : null);
+    // No course at all: the track as its sheet has it, so the folder is the same one there.
+    if (own === null) {
+      const groups = sheetGroups(fromTrack(track.data, NAMES).sections, (item) => sheetItemPath(item, track.data.slug), () => null, langOf(track.data.textLanguage));
+      return { name: track.data.title, lang: langOf(track.data.textLanguage), picture: lookOf({ slug: track.data.slug, group: "sheet", codeLang: null }).picture, home: `sheet/${encodeURIComponent(track.data.slug)}`, groups };
+    }
     const groups = courseGroups(courseOf(track.data, own), course, track.data.slug, langOf(track.data.textLanguage));
-    if (own === null) return { name: track.data.title, lang: langOf(track.data.textLanguage), picture: lookOf({ slug: track.data.slug, group: "sheet", codeLang: null }).picture, home: `sheet/${encodeURIComponent(track.data.slug)}`, groups };
     return { name: t(own.title), lang: own.textLanguage, line: lineOf(t(own.sub)), picture: lookOf({ slug: own.id, group: own.kind, codeLang: own.lang }).picture, home: `course/${own.id}`, up: { name: t(screenById(LAUNCH_HOME)!.title), to: LAUNCH_HOME }, groups };
   }, [seq, sheet.data, track.data, course, followed, t, launch]);
 }

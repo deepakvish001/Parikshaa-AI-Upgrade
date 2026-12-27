@@ -219,7 +219,12 @@ export function FolderTree({
             <span data-content lang={row.lang}>
               {row.title}
             </span>
-            {row.status === null ? null : <span className="ln-sr">{` (${row.kind === "question" && row.status === "done" ? "right" : STATE[row.status]})`}</span>}
+            {row.status === null ? null : (
+              <>
+                {" "}
+                <span className="ln-sr">{`(${row.kind === "question" && row.status === "done" ? "right" : STATE[row.status]})`}</span>
+              </>
+            )}
           </ScreenLink>
         </li>
       ))}
