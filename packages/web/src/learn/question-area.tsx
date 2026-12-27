@@ -103,7 +103,12 @@ function Papers({ card }: { readonly card: TopicCard }) {
         <ScreenLink key={to} to={to} className={`ln-btn ln-btn-sm${done ? " qa-taken" : ""}`}>
           {mark}
           {name}
-          {done ? <span className="ln-sr"> (done)</span> : null}
+          {done ? (
+            <>
+              {" "}
+              <span className="ln-sr">(done)</span>
+            </>
+          ) : null}
         </ScreenLink>
       ))}
     </nav>

@@ -214,7 +214,7 @@ export interface FolderSheetProps {
   readonly tools?: ReactNode;
   /** The button at a folder's end: read it, or practise all of it. None: no button. */
   readonly folderTo?: (key: string, name: string) => ReactNode;
-  /** Under an open folder's name, above its rows. */
+  /** Under an open folder's name, above its rows; null for a folder with nothing but rows. */
   readonly folderTop?: (folder: Folder) => ReactNode;
 }
 
@@ -305,7 +305,8 @@ export function FolderSheet({ groups, asks = false, lead, tools, folderTo, folde
         {on ? (found === 1 ? FS.match : fill(FS.matches, { n: found })) : ""}
       </p>
       <div className="fo-sheet">
-        {rows.length === 0 ? (
+        {/* A folder can have more than rows (a topic's theory and sets): then the folders stand without any. */}
+        {rows.length === 0 && folderTop === undefined ? (
           <p className="vk-box fo-none">{FS.empty}</p>
         ) : on ? (
           <section className="vk-box" aria-label={FS.matches.replace("{n} ", "")}>
@@ -353,7 +354,7 @@ export function FolderSheet({ groups, asks = false, lead, tools, folderTo, folde
                             {isIn ? (
                               <>
                                 {folderTop?.(folder)}
-                                {folder.rows.length === 0 ? <p className="fo-none">{FS.empty}</p> : table(folder.rows)}
+                                {folder.rows.length > 0 ? table(folder.rows) : (folderTop?.(folder) ?? null) === null ? <p className="fo-none">{FS.empty}</p> : null}
                               </>
                             ) : null}
                           </section>
