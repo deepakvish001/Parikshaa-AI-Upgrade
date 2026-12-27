@@ -20,6 +20,9 @@ import { PAIR_SOLUTION, seedLearnDay, type LearnDay } from "./learn-day.js";
 const unique = () => Math.random().toString(36).slice(2, 8);
 
 async function seriousOrCritical(page: Page): Promise<string[]> {
+  // From the top of the page: a jump to a heading leaves the links above it part way under the sticky top bar, and axe
+  // measures only the strip still showing (32px links read as too small a target when the scroll stops there).
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
   return result.violations
