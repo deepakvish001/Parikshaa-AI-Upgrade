@@ -1,0 +1,451 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-dials-worth-a-turn",
+  "version": 1,
+  "title": "Which of the dials is worth a turn",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2360,
+  "tags": {
+    "topics": [
+      "numpy",
+      "implicit-differentiation",
+      "regularization"
+    ],
+    "patterns": [
+      "adjoint-solve",
+      "chain-rule",
+      "normal-equations"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of differentiating a fitted model through its optimality condition with one adjoint solve.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 29
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `m`, `d`, then a line with the `d` dials `k`. Then come `n` lines, each with the `d` values of a row of `X` and its load. Then `m` lines in the same form for `X2` and `y2`.",
+  "output_format": "For every case one line: the mark, then the `d` slopes in the order of the columns, all with 6 decimals. An absolute or relative difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 2000`\n- `1 ≤ d ≤ 800, the sum of d ≤ 1600`\n- `the sum of (n + m) · (d + 1) ≤ 120000`\n- `-3 ≤ k[j] ≤ 3, at most 2 decimals`\n- `values of X, X2 from -9 to 9 and loads from -100 to 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 800,
+      "note": "the sum over all cases is at most 1600"
+    },
+    {
+      "name": "dial",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -9,
+      "max": 9
+    },
+    {
+      "name": "load",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row in each table and one column. The smallest choice of w and b is always the only one, because every weight is charged.",
+    "floating": "Every number is compared with an absolute or relative tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slope-in-the-charge-not-the-dial.py"
+      },
+      "expect": "WA",
+      "why": "Gives the slope for the charge itself; the dial sits in an exponent, so a factor is missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-charges-the-base-too.py"
+      },
+      "expect": "WA",
+      "why": "Puts a charge of 1 on the base as well, although the base is free."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-other-weights-stand-still.py"
+      },
+      "expect": "WA",
+      "why": "Lets only the dial's own weight move and forgets that all the others and the base answer too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sum-in-place-of-the-mean.py"
+      },
+      "expect": "WA",
+      "why": "Fits with the sum of the squared errors, so the charges count too little against many rows."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 1 1\n0\n1 2\n-1 -2\n1 2\n2 1 1\n0\n3 12\n1 8\n0 4\n",
+          "expected": "1.000000 1.000000\n16.000000 8.000000\n",
+          "explanation": "Case 1: the base is 0 and the charge is 1, so w = 2 / (1 + 1) = 1. The new row is guessed 1, not 2. The mark is 1. Turning the dial moves w at the speed -1 · 1 / 2, and the mark by 2 · (-1) · (-0.5) = 1. Case 2: around the middle row the values are 1 and -1 and the loads 2 and -2, so w = 1 again and b = 10 - 2 = 8. The error at 0 is 4, the mark 16. When the dial turns, w moves at the speed -0.5 and b at the speed 1, and 2 · 4 · 1 = 8."
+        },
+        {
+          "input": "1\n3 2 2\n0.5 -1\n1 0 3\n0 2 5\n-1 1 1\n1 1 4\n2 -1 2\n",
+          "expected": "0.212314 0.077110 0.149480\n",
+          "explanation": "Both slopes are positive, so turning either dial down a little lowers the mark, and dial 2 does it about twice as fast."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0\n5 7\n3 9\n",
+          "note": "one row in each table: the weight is 0 and only the base works"
+        },
+        {
+          "input": "1\n2 1 2\n1 -1\n1 2 0\n3 4 0\n5 6 0\n",
+          "note": "every load is 0: mark 0 and slopes 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2\n-3 3\n9 -9 100\n-9 9 -100\n9 9 40\n1 2 3\n-4 5 60\n",
+          "note": "the dials at both ends"
+        },
+        {
+          "input": "1\n2 1 6\n0 1 2 3 -3 -2\n1 2 3 4 5 6 10\n6 5 4 3 2 1 -10\n1 0 1 0 1 0 5\n",
+          "note": "many columns, two rows"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2\n0 0\n5 1 10\n5 2 14\n5 3 15\n5 7 30\n5 4 20\n2 4 28\n",
+          "note": "a column that never changes: its weight is 0, its slope is 0"
+        },
+        {
+          "input": "1\n4 3 2\n-2 2\n1 1 3\n2 2 5\n4 4 10\n7 7 15\n3 3 20\n5 5 1\n0 0 9\n",
+          "note": "two equal columns with different dials"
+        },
+        {
+          "input": "1\n5 2 1\n-1\n1 99\n2 97\n3 95\n4 96\n5 92\n6 90\n0 100\n",
+          "note": "loads far from 0: a charged base would show"
+        },
+        {
+          "input": "1\n8 1 1\n2\n1 5\n2 9\n3 16\n4 19\n5 26\n6 29\n7 36\n8 40\n9 60\n",
+          "note": "many rows against few: the mean, not the sum"
+        },
+        {
+          "input": "1\n2 1 1\n0\n2 10\n-2 2\n4 0\n",
+          "note": "one dial at 0, one new row, whole numbers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          5,
+          5,
+          "shift"
+        ],
+        [
+          13,
+          30,
+          9,
+          4,
+          4,
+          "copy"
+        ],
+        [
+          14,
+          30,
+          9,
+          4,
+          4,
+          "still"
+        ],
+        [
+          15,
+          40,
+          9,
+          5,
+          1,
+          "narrow"
+        ],
+        [
+          16,
+          30,
+          5,
+          5,
+          6,
+          "loose"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          110,
+          38,
+          800,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1500,
+          500,
+          55,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          60,
+          85,
+          800,
+          "wide"
+        ],
+        [
+          32,
+          2,
+          45,
+          25,
+          800,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "At the machine's choice something equals zero, for every weight and for the base. When a dial turns a little, that must stay zero: what does this say about how the weights move?",
+    "Turning dial $j$ pushes only on weight $j$, with the force $e^{k_j} w_j$; one and the same matrix turns every push into a movement of all weights.",
+    "You do not need the movements, only their product with the mark's slope in the weights. Move the matrix to the other side of that product: solve once with the mark's slope, then read off every dial."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d · (d^3 + n · d^2))",
+      "space": "O(d^2)",
+      "summary": "For each dial give it a tiny imaginary turn, solve for the weights again from the start and read the slope from the imaginary part of the mark."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d^2 + d^3)",
+      "space": "O(d^2)",
+      "summary": "Fit once, solve once more with the slope of the mark in the weights as the right side, and multiply entry by entry with the weight and its charge."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One dial turns from low to high. On the left the mark on new rows is a curve over the dial, with a straight line that touches it at the dial's place. On the right three bars show all the weights answering, not only the dial's own.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"which","kind":"choice","label":{"en":"Dial of column","hi-Latn":"Kis column ka dial"},"values":["1","2","3"],"start":0}],"marks":[{"type":"line","points":[[-4,8.506],[-3.8,8.284],[-3.6,8.02],[-3.4,7.71],[-3.2,7.349],[-3,6.932],[-2.8,6.457],[-2.6,5.924],[-2.4,5.336],[-2.2,4.703],[-2,4.039],[-1.8,3.367],[-1.6,2.718],[-1.4,2.128],[-1.2,1.637],[-1,1.285],[-0.8,1.109],[-0.6,1.133],[-0.4,1.369],[-0.2,1.811],[0,2.439],[0.2,3.217],[0.4,4.105],[0.6,5.057],[0.8,6.029],[1,6.987],[1.2,7.9],[1.4,8.748],[1.6,9.52],[1.8,10.21],[2,10.82],[2.2,11.34],[2.4,11.8],[2.6,12.18],[2.8,12.51],[3,12.78],[3.2,13.01],[3.4,13.21],[3.6,13.37],[3.8,13.5],[4,13.61]],"tone":"mute"},{"type":"segments","pairs":[[-4,9.16,-2,4.704]],"tone":"second"},{"type":"dots","points":[[-3,6.932]],"tone":"main","big":true},{"type":"segments","pairs":[[-3.5,8.578,-1.5,2.695]],"tone":"second"},{"type":"dots","points":[[-2.5,5.636]],"tone":"main","big":true},{"type":"segments","pairs":[[-3,7.399,-1,0.6786]],"tone":"second"},{"type":"dots","points":[[-2,4.039]],"tone":"main","big":true},{"type":"segments","pairs":[[-2.5,5.373,-0.5,-0.5472]],"tone":"second"},{"type":"dots","points":[[-1.5,2.413]],"tone":"main","big":true},{"type":"segments","pairs":[[-2,2.631,0,-0.06113]],"tone":"second"},{"type":"dots","points":[[-1,1.285]],"tone":"main","big":true},{"type":"segments","pairs":[[-1.5,0.04358,0.5,2.405]],"tone":"second"},{"type":"dots","points":[[-0.5,1.224]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,-1.11,1,5.987]],"tone":"second"},{"type":"dots","points":[[0,2.439]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.5,-0.1912,1.5,9.342]],"tone":"second"},{"type":"dots","points":[[0.5,4.576]],"tone":"main","big":true},{"type":"segments","pairs":[[0,2.29,2,11.68]],"tone":"second"},{"type":"dots","points":[[1,6.987]],"tone":"main","big":true},{"type":"segments","pairs":[[0.5,5.285,2.5,13]],"tone":"second"},{"type":"dots","points":[[1.5,9.144]],"tone":"main","big":true},{"type":"segments","pairs":[[1,7.986,3,13.65]],"tone":"second"},{"type":"dots","points":[[2,10.82]],"tone":"main","big":true},{"type":"segments","pairs":[[1.5,10.07,3.5,13.93]],"tone":"second"},{"type":"dots","points":[[2.5,12]],"tone":"main","big":true},{"type":"segments","pairs":[[2,11.53,4,14.04]],"tone":"second"},{"type":"dots","points":[[3,12.78]],"tone":"main","big":true},{"type":"line","points":[[-4,1.4],[-3.8,1.398],[-3.6,1.395],[-3.4,1.391],[-3.2,1.387],[-3,1.383],[-2.8,1.377],[-2.6,1.371],[-2.4,1.364],[-2.2,1.355],[-2,1.346],[-1.8,1.335],[-1.6,1.324],[-1.4,1.311],[-1.2,1.298],[-1,1.285],[-0.8,1.272],[-0.6,1.258],[-0.4,1.246],[-0.2,1.234],[0,1.223],[0.2,1.214],[0.4,1.205],[0.6,1.198],[0.8,1.192],[1,1.186],[1.2,1.182],[1.4,1.178],[1.6,1.175],[1.8,1.173],[2,1.171],[2.2,1.169],[2.4,1.168],[2.6,1.167],[2.8,1.166],[3,1.165],[3.2,1.165],[3.4,1.164],[3.6,1.164],[3.8,1.164],[4,1.163]],"tone":"mute"},{"type":"segments","pairs":[[-4,1.408,-2,1.357]],"tone":"second"},{"type":"dots","points":[[-3,1.383]],"tone":"main","big":true},{"type":"segments","pairs":[[-3.5,1.404,-1.5,1.33]],"tone":"second"},{"type":"dots","points":[[-2.5,1.367]],"tone":"main","big":true},{"type":"segments","pairs":[[-3,1.396,-1,1.296]],"tone":"second"},{"type":"dots","points":[[-2,1.346]],"tone":"main","big":true},{"type":"segments","pairs":[[-2.5,1.379,-0.5,1.256]],"tone":"second"},{"type":"dots","points":[[-1.5,1.318]],"tone":"main","big":true},{"type":"segments","pairs":[[-2,1.352,0,1.218]],"tone":"second"},{"type":"segments","pairs":[[-1.5,1.315,0.5,1.189]],"tone":"second"},{"type":"dots","points":[[-0.5,1.252]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,1.275,1,1.172]],"tone":"second"},{"type":"dots","points":[[0,1.223]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.5,1.238,1.5,1.165]],"tone":"second"},{"type":"dots","points":[[0.5,1.201]],"tone":"main","big":true},{"type":"segments","pairs":[[0,1.21,2,1.162]],"tone":"second"},{"type":"dots","points":[[1,1.186]],"tone":"main","big":true},{"type":"segments","pairs":[[0.5,1.192,2.5,1.162]],"tone":"second"},{"type":"dots","points":[[1.5,1.177]],"tone":"main","big":true},{"type":"segments","pairs":[[1,1.18,3,1.162]],"tone":"second"},{"type":"dots","points":[[2,1.171]],"tone":"main","big":true},{"type":"segments","pairs":[[1.5,1.173,3.5,1.162]],"tone":"second"},{"type":"dots","points":[[2.5,1.167]],"tone":"main","big":true},{"type":"segments","pairs":[[2,1.165,4,1.165]],"tone":"second"},{"type":"dots","points":[[3,1.165]],"tone":"main","big":true},{"type":"line","points":[[-4,1.448],[-3.8,1.445],[-3.6,1.442],[-3.4,1.437],[-3.2,1.432],[-3,1.426],[-2.8,1.419],[-2.6,1.411],[-2.4,1.401],[-2.2,1.39],[-2,1.377],[-1.8,1.362],[-1.6,1.345],[-1.4,1.326],[-1.2,1.306],[-1,1.285],[-0.8,1.263],[-0.6,1.241],[-0.4,1.22],[-0.2,1.2],[0,1.182],[0.2,1.166],[0.4,1.154],[0.6,1.145],[0.8,1.139],[1,1.135],[1.2,1.134],[1.4,1.135],[1.6,1.137],[1.8,1.14],[2,1.143],[2.2,1.146],[2.4,1.15],[2.6,1.153],[2.8,1.156],[3,1.159],[3.2,1.161],[3.4,1.163],[3.6,1.165],[3.8,1.166],[4,1.168]],"tone":"mute"},{"type":"segments","pairs":[[-4,1.459,-2,1.394]],"tone":"second"},{"type":"dots","points":[[-3,1.426]],"tone":"main","big":true},{"type":"segments","pairs":[[-3.5,1.455,-1.5,1.357]],"tone":"second"},{"type":"dots","points":[[-2.5,1.406]],"tone":"main","big":true},{"type":"segments","pairs":[[-3,1.447,-1,1.306]],"tone":"second"},{"type":"dots","points":[[-2,1.377]],"tone":"main","big":true},{"type":"segments","pairs":[[-2.5,1.429,-0.5,1.243]],"tone":"second"},{"type":"dots","points":[[-1.5,1.336]],"tone":"main","big":true},{"type":"segments","pairs":[[-2,1.394,0,1.176]],"tone":"second"},{"type":"segments","pairs":[[-1.5,1.337,0.5,1.123]],"tone":"second"},{"type":"dots","points":[[-0.5,1.23]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,1.265,1,1.098]],"tone":"second"},{"type":"dots","points":[[0,1.182]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.5,1.195,1.5,1.103]],"tone":"second"},{"type":"dots","points":[[0.5,1.149]],"tone":"main","big":true},{"type":"segments","pairs":[[0,1.146,2,1.124]],"tone":"second"},{"type":"dots","points":[[1,1.135]],"tone":"main","big":true},{"type":"segments","pairs":[[0.5,1.126,2.5,1.146]],"tone":"second"},{"type":"dots","points":[[1.5,1.136]],"tone":"main","big":true},{"type":"segments","pairs":[[1,1.126,3,1.16]],"tone":"second"},{"type":"dots","points":[[2,1.143]],"tone":"main","big":true},{"type":"segments","pairs":[[1.5,1.135,3.5,1.168]],"tone":"second"},{"type":"dots","points":[[2.5,1.151]],"tone":"main","big":true},{"type":"segments","pairs":[[2,1.146,4,1.171]],"tone":"second"},{"type":"dots","points":[[3,1.159]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Dial 1 at -3.0: mark 6.93, slope -2.23, so turn it up.","hi-Latn":"Dial 1 -3.0 par: mark 6.93, slope -2.23, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.7664,15.48],"marks":[0,1,2],"xLabel":"dial 1","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[3.759,-1.126,0.2285],"range":[-1.5,3],"tones":["main","mute","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"6.93","tone":"main"},{"label":"Slope","value":"-2.23","tone":"second"}]},{"caption":{"en":"Dial 1 at -2.5: mark 5.64, slope -2.94, so turn it up.","hi-Latn":"Dial 1 -2.5 par: mark 5.64, slope -2.94, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.7664,15.48],"marks":[0,3,4],"xLabel":"dial 1","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[3.581,-0.9828,0.2494],"range":[-1.5,3],"tones":["main","mute","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"5.64","tone":"main"},{"label":"Slope","value":"-2.94","tone":"second"}]},{"caption":{"en":"Dial 1 at -2.0: mark 4.04, slope -3.36, so turn it up.","hi-Latn":"Dial 1 -2.0 par: mark 4.04, slope -3.36, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.7664,15.48],"marks":[0,5,6],"xLabel":"dial 1","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[3.322,-0.7744,0.2799],"range":[-1.5,3],"tones":["main","mute","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"4.04","tone":"main"},{"label":"Slope","value":"-3.36","tone":"second"}]},{"caption":{"en":"Dial 1 at -1.5: mark 2.41, slope -2.96, so turn it up.","hi-Latn":"Dial 1 -1.5 par: mark 2.41, slope -2.96, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.7664,15.48],"marks":[0,7,8],"xLabel":"dial 1","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.968,-0.4895,0.3216],"range":[-1.5,3],"tones":["main","mute","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"2.41","tone":"main"},{"label":"Slope","value":"-2.96","tone":"second"}]},{"caption":{"en":"Dial 1 at -1.0: mark 1.29, slope -1.35, so turn it up.","hi-Latn":"Dial 1 -1.0 par: mark 1.29, slope -1.35, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.7664,15.48],"marks":[0,9,10],"xLabel":"dial 1","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.525,-0.1326,0.3738],"range":[-1.5,3],"tones":["main","mute","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.29","tone":"main"},{"label":"Slope","value":"-1.35","tone":"second"}]},{"caption":{"en":"Dial 1 at -0.5: mark 1.22, slope 1.18, so turn it down.","hi-Latn":"Dial 1 -0.5 par: mark 1.22, slope 1.18, isliye kam karo."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.7664,15.48],"marks":[0,11,12],"xLabel":"dial 1","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.026,0.2689,0.4325],"range":[-1.5,3],"tones":["main","mute","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.22","tone":"main"},{"label":"Slope","value":"1.18","tone":"second"}]},{"caption":{"en":"Dial 1 at 0.0: mark 2.44, slope 3.55, so turn it down.","hi-Latn":"Dial 1 0.0 par: mark 2.44, slope 3.55, isliye kam karo."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.7664,15.48],"marks":[0,13,14],"xLabel":"dial 1","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[1.528,0.6696,0.4911],"range":[-1.5,3],"tones":["main","mute","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"2.44","tone":"main"},{"label":"Slope","value":"3.55","tone":"second"}]},{"caption":{"en":"Dial 1 at 0.5: mark 4.58, slope 4.77, so turn it down.","hi-Latn":"Dial 1 0.5 par: mark 4.58, slope 4.77, isliye kam karo."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.7664,15.48],"marks":[0,15,16],"xLabel":"dial 1","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[1.087,1.024,0.543],"range":[-1.5,3],"tones":["main","mute","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"4.58","tone":"main"},{"label":"Slope","value":"4.77","tone":"second"}]},{"caption":{"en":"Dial 1 at 1.0: mark 6.99, slope 4.70, so turn it down.","hi-Latn":"Dial 1 1.0 par: mark 6.99, slope 4.70, isliye kam karo."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.7664,15.48],"marks":[0,17,18],"xLabel":"dial 1","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[0.7369,1.306,0.5843],"range":[-1.5,3],"tones":["main","mute","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"6.99","tone":"main"},{"label":"Slope","value":"4.70","tone":"second"}]},{"caption":{"en":"Dial 1 at 1.5: mark 9.14, slope 3.86, so turn it down.","hi-Latn":"Dial 1 1.5 par: mark 9.14, slope 3.86, isliye kam karo."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.7664,15.48],"marks":[0,19,20],"xLabel":"dial 1","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[0.4812,1.512,0.6144],"range":[-1.5,3],"tones":["main","mute","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"9.14","tone":"main"},{"label":"Slope","value":"3.86","tone":"second"}]},{"caption":{"en":"Dial 1 at 2.0: mark 10.82, slope 2.83, so turn it down.","hi-Latn":"Dial 1 2.0 par: mark 10.82, slope 2.83, isliye kam karo."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.7664,15.48],"marks":[0,21,22],"xLabel":"dial 1","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[0.3061,1.653,0.635],"range":[-1.5,3],"tones":["main","mute","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"10.82","tone":"main"},{"label":"Slope","value":"2.83","tone":"second"}]},{"caption":{"en":"Dial 1 at 2.5: mark 12.00, slope 1.93, so turn it down.","hi-Latn":"Dial 1 2.5 par: mark 12.00, slope 1.93, isliye kam karo."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.7664,15.48],"marks":[0,23,24],"xLabel":"dial 1","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[0.1913,1.745,0.6485],"range":[-1.5,3],"tones":["main","mute","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"12.00","tone":"main"},{"label":"Slope","value":"1.93","tone":"second"}]},{"caption":{"en":"Dial 1 at 3.0: mark 12.78, slope 1.26, so turn it down.","hi-Latn":"Dial 1 3.0 par: mark 12.78, slope 1.26, isliye kam karo."},"panels":[{"type":"plot","x":[-4,4],"y":[-0.7664,15.48],"marks":[0,25,26],"xLabel":"dial 1","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[0.1182,1.804,0.6571],"range":[-1.5,3],"tones":["main","mute","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"12.78","tone":"main"},{"label":"Slope","value":"1.26","tone":"second"}]}]},{"frames":[{"caption":{"en":"Dial 2 at -3.0: mark 1.38, slope -0.03, so turn it up.","hi-Latn":"Dial 2 -3.0 par: mark 1.38, slope -0.03, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.128,1.435],"marks":[27,28,29],"xLabel":"dial 2","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.576,-0.1942,0.3545],"range":[-1.5,3],"tones":["mute","main","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.38","tone":"main"},{"label":"Slope","value":"-0.03","tone":"second"}]},{"caption":{"en":"Dial 2 at -2.5: mark 1.37, slope -0.04, so turn it up.","hi-Latn":"Dial 2 -2.5 par: mark 1.37, slope -0.04, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.128,1.435],"marks":[27,30,31],"xLabel":"dial 2","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.569,-0.1854,0.3572],"range":[-1.5,3],"tones":["mute","main","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.37","tone":"main"},{"label":"Slope","value":"-0.04","tone":"second"}]},{"caption":{"en":"Dial 2 at -2.0: mark 1.35, slope -0.05, so turn it up.","hi-Latn":"Dial 2 -2.0 par: mark 1.35, slope -0.05, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.128,1.435],"marks":[27,32,33],"xLabel":"dial 2","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.558,-0.1726,0.3612],"range":[-1.5,3],"tones":["mute","main","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.35","tone":"main"},{"label":"Slope","value":"-0.05","tone":"second"}]},{"caption":{"en":"Dial 2 at -1.5: mark 1.32, slope -0.06, so turn it up.","hi-Latn":"Dial 2 -1.5 par: mark 1.32, slope -0.06, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.128,1.435],"marks":[27,34,35],"xLabel":"dial 2","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.543,-0.155,0.3668],"range":[-1.5,3],"tones":["mute","main","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.32","tone":"main"},{"label":"Slope","value":"-0.06","tone":"second"}]},{"caption":{"en":"Dial 2 at -1.0: mark 1.29, slope -0.07, so turn it up.","hi-Latn":"Dial 2 -1.0 par: mark 1.29, slope -0.07, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.128,1.435],"marks":[27,36,10],"xLabel":"dial 2","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.525,-0.1326,0.3738],"range":[-1.5,3],"tones":["mute","main","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.29","tone":"main"},{"label":"Slope","value":"-0.07","tone":"second"}]},{"caption":{"en":"Dial 2 at -0.5: mark 1.25, slope -0.06, so turn it up.","hi-Latn":"Dial 2 -0.5 par: mark 1.25, slope -0.06, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.128,1.435],"marks":[27,37,38],"xLabel":"dial 2","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.504,-0.1072,0.3818],"range":[-1.5,3],"tones":["mute","main","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.25","tone":"main"},{"label":"Slope","value":"-0.06","tone":"second"}]},{"caption":{"en":"Dial 2 at 0.0: mark 1.22, slope -0.05, so turn it up.","hi-Latn":"Dial 2 0.0 par: mark 1.22, slope -0.05, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.128,1.435],"marks":[27,39,40],"xLabel":"dial 2","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.482,-0.08138,0.3899],"range":[-1.5,3],"tones":["mute","main","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.22","tone":"main"},{"label":"Slope","value":"-0.05","tone":"second"}]},{"caption":{"en":"Dial 2 at 0.5: mark 1.20, slope -0.04, so turn it up.","hi-Latn":"Dial 2 0.5 par: mark 1.20, slope -0.04, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.128,1.435],"marks":[27,41,42],"xLabel":"dial 2","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.463,-0.05827,0.3971],"range":[-1.5,3],"tones":["mute","main","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.20","tone":"main"},{"label":"Slope","value":"-0.04","tone":"second"}]},{"caption":{"en":"Dial 2 at 1.0: mark 1.19, slope -0.02, so turn it up.","hi-Latn":"Dial 2 1.0 par: mark 1.19, slope -0.02, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.128,1.435],"marks":[27,43,44],"xLabel":"dial 2","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.447,-0.03969,0.4029],"range":[-1.5,3],"tones":["mute","main","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.19","tone":"main"},{"label":"Slope","value":"-0.02","tone":"second"}]},{"caption":{"en":"Dial 2 at 1.5: mark 1.18, slope -0.01, so turning it hardly matters.","hi-Latn":"Dial 2 1.5 par: mark 1.18, slope -0.01, isliye ghumane se kam farq."},"panels":[{"type":"plot","x":[-4,4],"y":[1.128,1.435],"marks":[27,45,46],"xLabel":"dial 2","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.436,-0.02601,0.4072],"range":[-1.5,3],"tones":["mute","main","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.18","tone":"main"},{"label":"Slope","value":"-0.01","tone":"second"}]},{"caption":{"en":"Dial 2 at 2.0: mark 1.17, slope -0.01, so turning it hardly matters.","hi-Latn":"Dial 2 2.0 par: mark 1.17, slope -0.01, isliye ghumane se kam farq."},"panels":[{"type":"plot","x":[-4,4],"y":[1.128,1.435],"marks":[27,47,48],"xLabel":"dial 2","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.428,-0.01659,0.4102],"range":[-1.5,3],"tones":["mute","main","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.17","tone":"main"},{"label":"Slope","value":"-0.01","tone":"second"}]},{"caption":{"en":"Dial 2 at 2.5: mark 1.17, slope -0.01, so turning it hardly matters.","hi-Latn":"Dial 2 2.5 par: mark 1.17, slope -0.01, isliye ghumane se kam farq."},"panels":[{"type":"plot","x":[-4,4],"y":[1.128,1.435],"marks":[27,49,50],"xLabel":"dial 2","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.423,-0.01039,0.4121],"range":[-1.5,3],"tones":["mute","main","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.17","tone":"main"},{"label":"Slope","value":"-0.01","tone":"second"}]},{"caption":{"en":"Dial 2 at 3.0: mark 1.17, slope 0.00, so turning it hardly matters.","hi-Latn":"Dial 2 3.0 par: mark 1.17, slope 0.00, isliye ghumane se kam farq."},"panels":[{"type":"plot","x":[-4,4],"y":[1.128,1.435],"marks":[27,51,52],"xLabel":"dial 2","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.42,-0.006425,0.4134],"range":[-1.5,3],"tones":["mute","main","mute"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.17","tone":"main"},{"label":"Slope","value":"0.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"Dial 3 at -3.0: mark 1.43, slope -0.03, so turn it up.","hi-Latn":"Dial 3 -3.0 par: mark 1.43, slope -0.03, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.087,1.495],"marks":[53,54,55],"xLabel":"dial 3","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.507,-0.08583,0.4706],"range":[-1.5,3],"tones":["mute","mute","main"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.43","tone":"main"},{"label":"Slope","value":"-0.03","tone":"second"}]},{"caption":{"en":"Dial 3 at -2.5: mark 1.41, slope -0.05, so turn it up.","hi-Latn":"Dial 3 -2.5 par: mark 1.41, slope -0.05, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.087,1.495],"marks":[53,56,57],"xLabel":"dial 3","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.509,-0.09166,0.4585],"range":[-1.5,3],"tones":["mute","mute","main"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.41","tone":"main"},{"label":"Slope","value":"-0.05","tone":"second"}]},{"caption":{"en":"Dial 3 at -2.0: mark 1.38, slope -0.07, so turn it up.","hi-Latn":"Dial 3 -2.0 par: mark 1.38, slope -0.07, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.087,1.495],"marks":[53,58,59],"xLabel":"dial 3","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.512,-0.1006,0.4399],"range":[-1.5,3],"tones":["mute","mute","main"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.38","tone":"main"},{"label":"Slope","value":"-0.07","tone":"second"}]},{"caption":{"en":"Dial 3 at -1.5: mark 1.34, slope -0.09, so turn it up.","hi-Latn":"Dial 3 -1.5 par: mark 1.34, slope -0.09, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.087,1.495],"marks":[53,60,61],"xLabel":"dial 3","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.518,-0.114,0.4124],"range":[-1.5,3],"tones":["mute","mute","main"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.34","tone":"main"},{"label":"Slope","value":"-0.09","tone":"second"}]},{"caption":{"en":"Dial 3 at -1.0: mark 1.29, slope -0.11, so turn it up.","hi-Latn":"Dial 3 -1.0 par: mark 1.29, slope -0.11, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.087,1.495],"marks":[53,62,10],"xLabel":"dial 3","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.525,-0.1326,0.3738],"range":[-1.5,3],"tones":["mute","mute","main"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.29","tone":"main"},{"label":"Slope","value":"-0.11","tone":"second"}]},{"caption":{"en":"Dial 3 at -0.5: mark 1.23, slope -0.11, so turn it up.","hi-Latn":"Dial 3 -0.5 par: mark 1.23, slope -0.11, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.087,1.495],"marks":[53,63,64],"xLabel":"dial 3","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.534,-0.1568,0.3238],"range":[-1.5,3],"tones":["mute","mute","main"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.23","tone":"main"},{"label":"Slope","value":"-0.11","tone":"second"}]},{"caption":{"en":"Dial 3 at 0.0: mark 1.18, slope -0.08, so turn it up.","hi-Latn":"Dial 3 0.0 par: mark 1.18, slope -0.08, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.087,1.495],"marks":[53,65,66],"xLabel":"dial 3","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.545,-0.1851,0.2653],"range":[-1.5,3],"tones":["mute","mute","main"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.18","tone":"main"},{"label":"Slope","value":"-0.08","tone":"second"}]},{"caption":{"en":"Dial 3 at 0.5: mark 1.15, slope -0.05, so turn it up.","hi-Latn":"Dial 3 0.5 par: mark 1.15, slope -0.05, isliye badhao."},"panels":[{"type":"plot","x":[-4,4],"y":[1.087,1.495],"marks":[53,67,68],"xLabel":"dial 3","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.557,-0.2145,0.2044],"range":[-1.5,3],"tones":["mute","mute","main"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.15","tone":"main"},{"label":"Slope","value":"-0.05","tone":"second"}]},{"caption":{"en":"Dial 3 at 1.0: mark 1.14, slope -0.01, so turning it hardly matters.","hi-Latn":"Dial 3 1.0 par: mark 1.14, slope -0.01, isliye ghumane se kam farq."},"panels":[{"type":"plot","x":[-4,4],"y":[1.087,1.495],"marks":[53,69,70],"xLabel":"dial 3","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.567,-0.2416,0.1483],"range":[-1.5,3],"tones":["mute","mute","main"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.14","tone":"main"},{"label":"Slope","value":"-0.01","tone":"second"}]},{"caption":{"en":"Dial 3 at 1.5: mark 1.14, slope 0.01, so turning it hardly matters.","hi-Latn":"Dial 3 1.5 par: mark 1.14, slope 0.01, isliye ghumane se kam farq."},"panels":[{"type":"plot","x":[-4,4],"y":[1.087,1.495],"marks":[53,71,72],"xLabel":"dial 3","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.576,-0.264,0.1021],"range":[-1.5,3],"tones":["mute","mute","main"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.14","tone":"main"},{"label":"Slope","value":"0.01","tone":"second"}]},{"caption":{"en":"Dial 3 at 2.0: mark 1.14, slope 0.02, so turning it hardly matters.","hi-Latn":"Dial 3 2.0 par: mark 1.14, slope 0.02, isliye ghumane se kam farq."},"panels":[{"type":"plot","x":[-4,4],"y":[1.087,1.495],"marks":[53,73,74],"xLabel":"dial 3","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.582,-0.2807,0.06747],"range":[-1.5,3],"tones":["mute","mute","main"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.14","tone":"main"},{"label":"Slope","value":"0.02","tone":"second"}]},{"caption":{"en":"Dial 3 at 2.5: mark 1.15, slope 0.02, so turning it hardly matters.","hi-Latn":"Dial 3 2.5 par: mark 1.15, slope 0.02, isliye ghumane se kam farq."},"panels":[{"type":"plot","x":[-4,4],"y":[1.087,1.495],"marks":[53,75,76],"xLabel":"dial 3","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.587,-0.2925,0.04326],"range":[-1.5,3],"tones":["mute","mute","main"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.15","tone":"main"},{"label":"Slope","value":"0.02","tone":"second"}]},{"caption":{"en":"Dial 3 at 3.0: mark 1.16, slope 0.01, so turning it hardly matters.","hi-Latn":"Dial 3 3.0 par: mark 1.16, slope 0.01, isliye ghumane se kam farq."},"panels":[{"type":"plot","x":[-4,4],"y":[1.087,1.495],"marks":[53,77,78],"xLabel":"dial 3","yLabel":"mark"},{"type":"bars","names":["w1","w2","w3"],"values":[2.59,-0.3002,0.02718],"range":[-1.5,3],"tones":["mute","mute","main"],"title":{"en":"All the weights answer","hi-Latn":"Saare weights jawab dete hain"}}],"readouts":[{"label":"Mark","value":"1.16","tone":"main"},{"label":"Slope","value":"0.01","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A model is refitted after every change of its settings. How do you get the slope of its score for thousands of settings at once?",
+    "back": "Differentiate the condition that the fit satisfies. Solve one linear system with the score's slope as the right side; every setting's slope is then a product of that answer with the setting's own push."
+  },
+  "related": [
+    "ml-boat-hidden-by-fog",
+    "ml-rent-shared-among-reasons"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsa dial ghumane layak hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `m`, `d` wali line se shuru hota hai, phir `d` dials `k` ki line. Phir `n` lines, har ek mein `X` ki ek row ki `d` values aur uska load. Phir `X2` aur `y2` ke liye isi roop mein `m` lines.",
+      "output_format": "Har case ke liye ek line: mark, phir columns ke kram mein `d` slopes, sab 6 decimals ke saath. `0.000001` tak ka absolute ya relative farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 2000`\n- `1 ≤ d ≤ 800, the sum of d ≤ 1600`\n- `the sum of (n + m) · (d + 1) ≤ 120000`\n- `-3 ≤ k[j] ≤ 3, at most 2 decimals`\n- `values of X, X2 from -9 to 9 and loads from -100 to 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Har table mein kam se kam ek row aur ek column hamesha hota hai. Sabse chhota karne wale w aur b hamesha ek hi hote hain, kyunki har weight par charge hai.",
+        "floating": "Har number 0.000001 ki absolute ya relative chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Machine ke chunaav par har weight aur base ke liye kuch zero hota hai. Dial zara sa ghoome to wo zero hi rehna chahiye: isse weights ki chaal ke baare mein kya pata chalta hai?",
+        "Dial $j$ ghumana sirf weight $j$ ko dhakka deta hai, $e^{k_j} w_j$ ke zor se; ek hi matrix har dhakke ko saare weights ki chaal mein badalta hai.",
+        "Tumhe chaal nahi chahiye, sirf weights mein mark ke slope ke saath uska product. Us product mein matrix ko doosri taraf le jao: mark ke slope ke saath ek baar solve karo, phir har dial padh lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har dial ko ek nanha imaginary ghumaav do, weights ko shuru se dobara solve karo aur mark ke imaginary hisse se slope padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar fit karo, mark ke weights wale slope ko right side rakh kar ek baar aur solve karo, aur weight aur uske charge ke saath entry by entry guna karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: base 0 hai aur charge 1, isliye w = 2 / (1 + 1) = 1. Nayi row ka guess 1 hai, 2 nahi: mark 1 hai. Dial ghumane se w ki raftaar -1 · 1 / 2 hai, aur mark ki 2 · (-1) · (-0.5) = 1. Case 2: beech ki row ke aas paas values 1 aur -1 hain aur loads 2 aur -2, isliye phir w = 1 aur b = 10 - 2 = 8. 0 par error 4 hai, mark 16. Dial ghoome to w ki raftaar -0.5 aur b ki 1 hai, aur 2 · 4 · 1 = 8."
+            },
+            {
+              "explanation": "Dono slopes positive hain, isliye koi bhi dial zara kam karne se mark ghatta hai, aur dial 2 ye kareeb doguni tezi se karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek dial kam se zyada ki taraf ghoomta hai. Baayein nayi rows ka mark dial ke upar ek curve hai, aur ek seedhi line use dial ki jagah par chhooti hai. Daayein teen bars dikhate hain ki saare weights jawab dete hain, sirf us dial ka nahi."
+        }
+      ],
+      "revision_card": {
+        "front": "Settings badalne par model har baar dobara fit hota hai. Hazaaron settings ke liye score ka slope ek saath kaise niklega?",
+        "back": "Fit jis condition ko poora karta hai use differentiate karo. Score ke slope ko right side rakh kar ek linear system solve karo; phir har setting ka slope us jawab aur setting ke apne dhakke ka product hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,452 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-helpline-hours-past-midnight",
+  "version": 1,
+  "title": "Moving the helpline's people, later or earlier",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2270,
+  "tags": {
+    "topics": [
+      "numpy",
+      "optimal-transport",
+      "quantiles"
+    ],
+    "patterns": [
+      "prefix-sums",
+      "weighted-quantile",
+      "circular-shift"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of transport on a circle by a median of running differences, here with two prices and uneven gaps.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 28
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `n`, `day`, `later` and `earlier`; then the `n` values of `times`; then of `old`; then of `new`.",
+  "output_format": "For every case one line: the two payments, as whole numbers.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000, the sum of n ≤ 50000`\n- `n ≤ day ≤ 100000`\n- `1 ≤ later, earlier ≤ 1000`\n- `0 ≤ times[i] < day, all different`\n- `0 ≤ old[i], new[i] ≤ 1000, with equal sums`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "later",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "earlier",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 0,
+      "max": 99999
+    },
+    {
+      "name": "old",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "new",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "payment",
+      "type": "int64",
+      "min": 0,
+      "max": 5000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one time. When the plans are equal both payments are 0.",
+    "floating": "Both answers are whole numbers and must be exact; they stay below 9 · 10^15."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-gaps-weigh-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Takes the place by counting the gaps and not their minutes, so a long quiet stretch weighs as much as a short one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-plain-middle.py"
+      },
+      "expect": "WA",
+      "why": "Uses the middle of the weight, which is right only when later and earlier cost the same."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-order-of-the-times.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the differences in the order they came, although the times are not sorted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-night-gap-is-free.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that crossing midnight takes minutes too, so the gap from the last time to the first one costs nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 1440 2 5\n1430 5\n3 0\n0 3\n3 100 1 1\n10 50 90\n2 0 0\n0 1 1\n",
+          "expected": "90 21375\n60 120\n",
+          "explanation": "Case 1: three people start 15 minutes later, over midnight: 3 · 15 · 2 = 90. Without crossing they go 1425 minutes earlier: 3 · 1425 · 5 = 21375. Case 2: one goes from 10 to 50 (40 later), the other from 10 to 90, 20 minutes earlier round the clock: 60. Without crossing it is 40 + 80 = 120."
+        },
+        {
+          "input": "1\n3 60 1 4\n30 0 20\n1 1 1\n2 0 1\n",
+          "expected": "30 30\n",
+          "explanation": "One person must leave minute 0 and one more is wanted at minute 30. Going 30 minutes later costs 30, in one go or in two hops through minute 20; going 30 minutes earlier over midnight would cost 120."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n0\n5\n5\n",
+          "note": "one time only, nothing to do"
+        },
+        {
+          "input": "1\n2 2 3 7\n1 0\n4 0\n4 0\n",
+          "note": "two times, equal plans"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 100000 1000 1000\n99999 0\n1000 0\n0 1000\n",
+          "note": "the largest prices on a full day, one step over midnight"
+        },
+        {
+          "input": "1\n5 5 1 1000\n4 3 2 1 0\n0 0 0 0 9\n9 0 0 0 0\n",
+          "note": "every minute of a short day is used"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 100 1 1000\n0 1\n0 7\n7 0\n",
+          "note": "later is nearly free: everybody goes the long way round"
+        },
+        {
+          "input": "1\n5 1000 3 3\n0 1 2 3 500\n5 0 0 0 0\n0 0 0 0 5\n",
+          "note": "one very long gap against many short ones"
+        },
+        {
+          "input": "1\n2 100 1 1\n0 50\n4 0\n0 4\n",
+          "note": "both ways round cost the same"
+        },
+        {
+          "input": "1\n6 24 2 1\n22 1 4 9 13 18\n2 0 0 1 0 3\n0 0 4 0 2 0\n",
+          "note": "the best number of crossings is neither zero nor all of them"
+        },
+        {
+          "input": "1\n4 40 2 3\n39 20 10 1\n3 0 2 0\n0 1 0 4\n",
+          "note": "the times come in falling order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          6,
+          "tilt"
+        ],
+        [
+          13,
+          40,
+          6,
+          6,
+          "even"
+        ],
+        [
+          14,
+          40,
+          7,
+          6,
+          "tilt"
+        ],
+        [
+          15,
+          40,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          9,
+          6,
+          "tilt"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          0,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          0,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          50000,
+          0,
+          "night"
+        ],
+        [
+          32,
+          1,
+          50000,
+          0,
+          "packed"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not follow single people. Look at the gap between two neighbouring times: how many people must pass it, if nobody crosses midnight?",
+    "Now let some number of people cross midnight. What does that do to the number passing every other gap?",
+    "So one unknown number shifts all the passing counts together. Each gap's cost bends once, at its own count, and the wide gaps weigh more; with two different prices the best place is not the middle but the share `later / (later + earlier)` of the weight."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p! · p) for p people",
+      "space": "O(p)",
+      "summary": "Write every person on their own and try every way to give the old starts to the new starts, each person in the cheaper allowed direction."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort by time and add up the differences: that is the flow over each gap when nobody crosses midnight. The number crossing midnight shifts all flows alike, and the best shift is a quantile of the flows, weighted by the gap lengths."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six times on a round 24-hour clock with arrows for the people who pass from one to the next. A step changes how many people pass midnight, all arrows change with it, and a cost curve beside the clock falls and rises.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"earlier","kind":"choice","label":{"en":"Rs an hour earlier","hi-Latn":"Ek ghanta jaldi ka Rs"},"values":["1","2","6"],"start":1}],"marks":[{"type":"line","points":[[0,1],[0.1305,0.9914],[0.2588,0.9659],[0.3827,0.9239],[0.5,0.866],[0.6088,0.7934],[0.7071,0.7071],[0.7934,0.6088],[0.866,0.5],[0.9239,0.3827],[0.9659,0.2588],[0.9914,0.1305],[1,6.123e-17],[0.9914,-0.1305],[0.9659,-0.2588],[0.9239,-0.3827],[0.866,-0.5],[0.7934,-0.6088],[0.7071,-0.7071],[0.6088,-0.7934],[0.5,-0.866],[0.3827,-0.9239],[0.2588,-0.9659],[0.1305,-0.9914],[1.225e-16,-1],[-0.1305,-0.9914],[-0.2588,-0.9659],[-0.3827,-0.9239],[-0.5,-0.866],[-0.6088,-0.7934],[-0.7071,-0.7071],[-0.7934,-0.6088],[-0.866,-0.5],[-0.9239,-0.3827],[-0.9659,-0.2588],[-0.9914,-0.1305],[-1,-1.837e-16],[-0.9914,0.1305],[-0.9659,0.2588],[-0.9239,0.3827],[-0.866,0.5],[-0.7934,0.6088],[-0.7071,0.7071],[-0.6088,0.7934],[-0.5,0.866],[-0.3827,0.9239],[-0.2588,0.9659],[-0.1305,0.9914],[-2.449e-16,1]],"tone":"mute"},{"type":"dots","points":[[0.2588,0.9659],[0.866,0.5],[0.7071,-0.7071],[-0.2588,-0.9659],[-1,-1.837e-16],[-0.5,0.866]],"tone":"second","big":true},{"type":"words","at":[0.3365,1.256],"text":{"en":"1 h"},"tone":"mute"},{"type":"words","at":[1.126,0.65],"text":{"en":"4 h"},"tone":"mute"},{"type":"words","at":[0.9192,-0.9192],"text":{"en":"9 h"},"tone":"mute"},{"type":"words","at":[-0.3365,-1.256],"text":{"en":"13 h"},"tone":"mute"},{"type":"words","at":[-1.3,-2.388e-16],"text":{"en":"18 h"},"tone":"mute"},{"type":"words","at":[-0.65,1.126],"text":{"en":"22 h"},"tone":"mute"},{"type":"segments","pairs":[[0,0.85,0,1.15]],"tone":"third"},{"type":"words","at":[0.3774,0.4919],"text":{"en":"8"},"tone":"bad"},{"type":"words","at":[0.6147,-0.08093],"text":{"en":"11"},"tone":"bad"},{"type":"words","at":[0.1605,-0.5989],"text":{"en":"7"},"tone":"bad"},{"type":"words","at":[-0.4919,-0.3774],"text":{"en":"8"},"tone":"bad"},{"type":"words","at":[-0.5369,0.31],"text":{"en":"7"},"tone":"bad"},{"type":"words","at":[-0.08093,0.6147],"text":{"en":"2"},"tone":"bad"},{"type":"arrows","pairs":[[0.6689,0.5245,0.3335,0.7818],[0.7247,-0.4441,0.815,0.2414],[-0.06225,-0.8477,0.4778,-0.703],[-0.8265,-0.1984,-0.4056,-0.747],[-0.5554,0.6434,-0.8349,0.1593],[0.1021,0.8438,-0.317,0.7887]],"tone":"bad","dashed":true},{"type":"line","points":[[-2,181],[-1,157],[0,133],[1,118],[2,103],[3,88],[4,73],[5,58],[6,67],[7,100],[8,133],[9,166]],"tone":"mute"},{"type":"dots","points":[[-2,181]],"tone":"main","big":true},{"type":"words","at":[0.3774,0.4919],"text":{"en":"7"},"tone":"bad"},{"type":"words","at":[0.6147,-0.08093],"text":{"en":"10"},"tone":"bad"},{"type":"words","at":[0.1605,-0.5989],"text":{"en":"6"},"tone":"bad"},{"type":"words","at":[-0.4919,-0.3774],"text":{"en":"7"},"tone":"bad"},{"type":"words","at":[-0.5369,0.31],"text":{"en":"6"},"tone":"bad"},{"type":"words","at":[-0.08093,0.6147],"text":{"en":"1"},"tone":"bad"},{"type":"dots","points":[[-1,157]],"tone":"main","big":true},{"type":"words","at":[0.3774,0.4919],"text":{"en":"6"},"tone":"bad"},{"type":"words","at":[0.6147,-0.08093],"text":{"en":"9"},"tone":"bad"},{"type":"words","at":[0.1605,-0.5989],"text":{"en":"5"},"tone":"bad"},{"type":"words","at":[-0.4919,-0.3774],"text":{"en":"6"},"tone":"bad"},{"type":"words","at":[-0.5369,0.31],"text":{"en":"5"},"tone":"bad"},{"type":"words","at":[-0.08093,0.6147],"text":{"en":"0"},"tone":"mute"},{"type":"arrows","pairs":[[0.6689,0.5245,0.3335,0.7818],[0.7247,-0.4441,0.815,0.2414],[-0.06225,-0.8477,0.4778,-0.703],[-0.8265,-0.1984,-0.4056,-0.747],[-0.5554,0.6434,-0.8349,0.1593]],"tone":"bad","dashed":true},{"type":"dots","points":[[0,133]],"tone":"main","big":true},{"type":"words","at":[0.3774,0.4919],"text":{"en":"5"},"tone":"bad"},{"type":"words","at":[0.6147,-0.08093],"text":{"en":"8"},"tone":"bad"},{"type":"words","at":[0.1605,-0.5989],"text":{"en":"4"},"tone":"bad"},{"type":"words","at":[-0.4919,-0.3774],"text":{"en":"5"},"tone":"bad"},{"type":"words","at":[-0.5369,0.31],"text":{"en":"4"},"tone":"bad"},{"type":"words","at":[-0.08093,0.6147],"text":{"en":"1"},"tone":"main"},{"type":"arrows","pairs":[[-0.317,0.7887,0.1021,0.8438]],"tone":"main"},{"type":"dots","points":[[1,118]],"tone":"main","big":true},{"type":"words","at":[0.3774,0.4919],"text":{"en":"4"},"tone":"bad"},{"type":"words","at":[0.6147,-0.08093],"text":{"en":"7"},"tone":"bad"},{"type":"words","at":[0.1605,-0.5989],"text":{"en":"3"},"tone":"bad"},{"type":"words","at":[-0.4919,-0.3774],"text":{"en":"4"},"tone":"bad"},{"type":"words","at":[-0.5369,0.31],"text":{"en":"3"},"tone":"bad"},{"type":"words","at":[-0.08093,0.6147],"text":{"en":"2"},"tone":"main"},{"type":"dots","points":[[2,103]],"tone":"main","big":true},{"type":"words","at":[0.3774,0.4919],"text":{"en":"3"},"tone":"bad"},{"type":"words","at":[0.6147,-0.08093],"text":{"en":"6"},"tone":"bad"},{"type":"words","at":[0.1605,-0.5989],"text":{"en":"2"},"tone":"bad"},{"type":"words","at":[-0.4919,-0.3774],"text":{"en":"3"},"tone":"bad"},{"type":"words","at":[-0.5369,0.31],"text":{"en":"2"},"tone":"bad"},{"type":"words","at":[-0.08093,0.6147],"text":{"en":"3"},"tone":"main"},{"type":"dots","points":[[3,88]],"tone":"main","big":true},{"type":"words","at":[0.3774,0.4919],"text":{"en":"2"},"tone":"bad"},{"type":"words","at":[0.6147,-0.08093],"text":{"en":"5"},"tone":"bad"},{"type":"words","at":[0.1605,-0.5989],"text":{"en":"1"},"tone":"bad"},{"type":"words","at":[-0.4919,-0.3774],"text":{"en":"2"},"tone":"bad"},{"type":"words","at":[-0.5369,0.31],"text":{"en":"1"},"tone":"bad"},{"type":"words","at":[-0.08093,0.6147],"text":{"en":"4"},"tone":"main"},{"type":"dots","points":[[4,73]],"tone":"main","big":true},{"type":"words","at":[0.3774,0.4919],"text":{"en":"1"},"tone":"bad"},{"type":"words","at":[0.6147,-0.08093],"text":{"en":"4"},"tone":"bad"},{"type":"words","at":[0.1605,-0.5989],"text":{"en":"0"},"tone":"mute"},{"type":"words","at":[-0.4919,-0.3774],"text":{"en":"1"},"tone":"bad"},{"type":"words","at":[-0.5369,0.31],"text":{"en":"0"},"tone":"mute"},{"type":"words","at":[-0.08093,0.6147],"text":{"en":"5"},"tone":"main"},{"type":"arrows","pairs":[[0.6689,0.5245,0.3335,0.7818],[0.7247,-0.4441,0.815,0.2414],[-0.8265,-0.1984,-0.4056,-0.747]],"tone":"bad","dashed":true},{"type":"dots","points":[[5,58]],"tone":"good","big":true},{"type":"words","at":[0.3774,0.4919],"text":{"en":"0"},"tone":"mute"},{"type":"words","at":[0.6147,-0.08093],"text":{"en":"3"},"tone":"bad"},{"type":"words","at":[0.1605,-0.5989],"text":{"en":"1"},"tone":"main"},{"type":"words","at":[-0.4919,-0.3774],"text":{"en":"0"},"tone":"mute"},{"type":"words","at":[-0.5369,0.31],"text":{"en":"1"},"tone":"main"},{"type":"words","at":[-0.08093,0.6147],"text":{"en":"6"},"tone":"main"},{"type":"arrows","pairs":[[0.4778,-0.703,-0.06225,-0.8477],[-0.8349,0.1593,-0.5554,0.6434],[-0.317,0.7887,0.1021,0.8438]],"tone":"main"},{"type":"arrows","pairs":[[0.7247,-0.4441,0.815,0.2414]],"tone":"bad","dashed":true},{"type":"dots","points":[[6,67]],"tone":"main","big":true},{"type":"words","at":[0.3774,0.4919],"text":{"en":"1"},"tone":"main"},{"type":"words","at":[0.6147,-0.08093],"text":{"en":"2"},"tone":"bad"},{"type":"words","at":[0.1605,-0.5989],"text":{"en":"2"},"tone":"main"},{"type":"words","at":[-0.4919,-0.3774],"text":{"en":"1"},"tone":"main"},{"type":"words","at":[-0.5369,0.31],"text":{"en":"2"},"tone":"main"},{"type":"words","at":[-0.08093,0.6147],"text":{"en":"7"},"tone":"main"},{"type":"arrows","pairs":[[0.3335,0.7818,0.6689,0.5245],[0.4778,-0.703,-0.06225,-0.8477],[-0.4056,-0.747,-0.8265,-0.1984],[-0.8349,0.1593,-0.5554,0.6434],[-0.317,0.7887,0.1021,0.8438]],"tone":"main"},{"type":"dots","points":[[7,100]],"tone":"main","big":true},{"type":"words","at":[0.3774,0.4919],"text":{"en":"2"},"tone":"main"},{"type":"words","at":[0.6147,-0.08093],"text":{"en":"1"},"tone":"bad"},{"type":"words","at":[0.1605,-0.5989],"text":{"en":"3"},"tone":"main"},{"type":"words","at":[-0.4919,-0.3774],"text":{"en":"2"},"tone":"main"},{"type":"words","at":[-0.5369,0.31],"text":{"en":"3"},"tone":"main"},{"type":"words","at":[-0.08093,0.6147],"text":{"en":"8"},"tone":"main"},{"type":"dots","points":[[8,133]],"tone":"main","big":true},{"type":"words","at":[0.3774,0.4919],"text":{"en":"3"},"tone":"main"},{"type":"words","at":[0.6147,-0.08093],"text":{"en":"0"},"tone":"mute"},{"type":"words","at":[0.1605,-0.5989],"text":{"en":"4"},"tone":"main"},{"type":"words","at":[-0.4919,-0.3774],"text":{"en":"3"},"tone":"main"},{"type":"words","at":[-0.5369,0.31],"text":{"en":"4"},"tone":"main"},{"type":"words","at":[-0.08093,0.6147],"text":{"en":"9"},"tone":"main"},{"type":"dots","points":[[9,166]],"tone":"main","big":true},{"type":"line","points":[[-2,362],[-1,314],[0,266],[1,230],[2,194],[3,158],[4,122],[5,86],[6,82],[7,110],[8,138],[9,166]],"tone":"mute"},{"type":"dots","points":[[-2,362]],"tone":"main","big":true},{"type":"dots","points":[[-1,314]],"tone":"main","big":true},{"type":"dots","points":[[0,266]],"tone":"main","big":true},{"type":"dots","points":[[1,230]],"tone":"main","big":true},{"type":"dots","points":[[2,194]],"tone":"main","big":true},{"type":"dots","points":[[3,158]],"tone":"main","big":true},{"type":"dots","points":[[4,122]],"tone":"main","big":true},{"type":"dots","points":[[5,86]],"tone":"main","big":true},{"type":"dots","points":[[6,82]],"tone":"good","big":true},{"type":"dots","points":[[7,110]],"tone":"main","big":true},{"type":"dots","points":[[8,138]],"tone":"main","big":true},{"type":"line","points":[[-2,1086],[-1,942],[0,798],[1,678],[2,558],[3,438],[4,318],[5,198],[6,142],[7,150],[8,158],[9,166]],"tone":"mute"},{"type":"dots","points":[[-2,1086]],"tone":"main","big":true},{"type":"dots","points":[[-1,942]],"tone":"main","big":true},{"type":"dots","points":[[0,798]],"tone":"main","big":true},{"type":"dots","points":[[1,678]],"tone":"main","big":true},{"type":"dots","points":[[2,558]],"tone":"main","big":true},{"type":"dots","points":[[3,438]],"tone":"main","big":true},{"type":"dots","points":[[4,318]],"tone":"main","big":true},{"type":"dots","points":[[5,198]],"tone":"main","big":true},{"type":"dots","points":[[6,142]],"tone":"good","big":true},{"type":"dots","points":[[7,150]],"tone":"main","big":true},{"type":"dots","points":[[8,158]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"2 pass midnight going earlier: the whole change costs Rs 181.","hi-Latn":"2 log jaldi ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 181 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,9,10,11,12,13,14,15],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,199.1],"marks":[16,17],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 181","tone":"main"},{"label":"Least","value":"Rs 58","tone":"good"}]},{"caption":{"en":"1 pass midnight going earlier: the whole change costs Rs 157.","hi-Latn":"1 log jaldi ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 157 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,18,19,20,21,22,23,15],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,199.1],"marks":[16,24],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 157","tone":"main"},{"label":"Least","value":"Rs 58","tone":"good"}]},{"caption":{"en":"Nobody passes midnight: the whole change costs Rs 133.","hi-Latn":"Koi midnight paar nahi karta: poora badlaav Rs 133 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,25,26,27,28,29,30,31],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,199.1],"marks":[16,32],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 133","tone":"main"},{"label":"Least","value":"Rs 58","tone":"good"}]},{"caption":{"en":"1 pass midnight going later: the whole change costs Rs 118.","hi-Latn":"1 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 118 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,33,34,35,36,37,38,39,31],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,199.1],"marks":[16,40],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 118","tone":"main"},{"label":"Least","value":"Rs 58","tone":"good"}]},{"caption":{"en":"2 pass midnight going later: the whole change costs Rs 103.","hi-Latn":"2 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 103 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,41,42,43,44,45,46,39,31],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,199.1],"marks":[16,47],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 103","tone":"main"},{"label":"Least","value":"Rs 58","tone":"good"}]},{"caption":{"en":"3 pass midnight going later: the whole change costs Rs 88.","hi-Latn":"3 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 88 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,48,49,50,51,52,53,39,31],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,199.1],"marks":[16,54],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 88","tone":"main"},{"label":"Least","value":"Rs 58","tone":"good"}]},{"caption":{"en":"4 pass midnight going later: the whole change costs Rs 73.","hi-Latn":"4 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 73 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,55,56,57,58,59,60,39,31],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,199.1],"marks":[16,61],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 73","tone":"main"},{"label":"Least","value":"Rs 58","tone":"good"}]},{"caption":{"en":"5 pass midnight going later: the whole change costs Rs 58, the least.","hi-Latn":"5 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 58 ka hai, sabse kam."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,62,63,64,65,66,67,39,68],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,199.1],"marks":[16,69],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 58","tone":"good"},{"label":"Least","value":"Rs 58","tone":"good"}]},{"caption":{"en":"6 pass midnight going later: the whole change costs Rs 67.","hi-Latn":"6 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 67 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,70,71,72,73,74,75,76,77],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,199.1],"marks":[16,78],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 67","tone":"main"},{"label":"Least","value":"Rs 58","tone":"good"}]},{"caption":{"en":"7 pass midnight going later: the whole change costs Rs 100.","hi-Latn":"7 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 100 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,79,80,81,82,83,84,85,77],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,199.1],"marks":[16,86],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 100","tone":"main"},{"label":"Least","value":"Rs 58","tone":"good"}]},{"caption":{"en":"8 pass midnight going later: the whole change costs Rs 133.","hi-Latn":"8 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 133 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,87,88,89,90,91,92,85,77],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,199.1],"marks":[16,93],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 133","tone":"main"},{"label":"Least","value":"Rs 58","tone":"good"}]},{"caption":{"en":"9 pass midnight going later: the whole change costs Rs 166.","hi-Latn":"9 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 166 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,94,95,96,97,98,99,85],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,199.1],"marks":[16,100],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 166","tone":"main"},{"label":"Least","value":"Rs 58","tone":"good"}]}]},{"frames":[{"caption":{"en":"2 pass midnight going earlier: the whole change costs Rs 362.","hi-Latn":"2 log jaldi ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 362 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,9,10,11,12,13,14,15],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,398.2],"marks":[101,102],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 362","tone":"main"},{"label":"Least","value":"Rs 82","tone":"good"}]},{"caption":{"en":"1 pass midnight going earlier: the whole change costs Rs 314.","hi-Latn":"1 log jaldi ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 314 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,18,19,20,21,22,23,15],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,398.2],"marks":[101,103],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 314","tone":"main"},{"label":"Least","value":"Rs 82","tone":"good"}]},{"caption":{"en":"Nobody passes midnight: the whole change costs Rs 266.","hi-Latn":"Koi midnight paar nahi karta: poora badlaav Rs 266 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,25,26,27,28,29,30,31],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,398.2],"marks":[101,104],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 266","tone":"main"},{"label":"Least","value":"Rs 82","tone":"good"}]},{"caption":{"en":"1 pass midnight going later: the whole change costs Rs 230.","hi-Latn":"1 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 230 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,33,34,35,36,37,38,39,31],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,398.2],"marks":[101,105],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 230","tone":"main"},{"label":"Least","value":"Rs 82","tone":"good"}]},{"caption":{"en":"2 pass midnight going later: the whole change costs Rs 194.","hi-Latn":"2 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 194 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,41,42,43,44,45,46,39,31],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,398.2],"marks":[101,106],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 194","tone":"main"},{"label":"Least","value":"Rs 82","tone":"good"}]},{"caption":{"en":"3 pass midnight going later: the whole change costs Rs 158.","hi-Latn":"3 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 158 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,48,49,50,51,52,53,39,31],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,398.2],"marks":[101,107],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 158","tone":"main"},{"label":"Least","value":"Rs 82","tone":"good"}]},{"caption":{"en":"4 pass midnight going later: the whole change costs Rs 122.","hi-Latn":"4 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 122 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,55,56,57,58,59,60,39,31],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,398.2],"marks":[101,108],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 122","tone":"main"},{"label":"Least","value":"Rs 82","tone":"good"}]},{"caption":{"en":"5 pass midnight going later: the whole change costs Rs 86.","hi-Latn":"5 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 86 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,62,63,64,65,66,67,39,68],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,398.2],"marks":[101,109],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 86","tone":"main"},{"label":"Least","value":"Rs 82","tone":"good"}]},{"caption":{"en":"6 pass midnight going later: the whole change costs Rs 82, the least.","hi-Latn":"6 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 82 ka hai, sabse kam."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,70,71,72,73,74,75,76,77],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,398.2],"marks":[101,110],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 82","tone":"good"},{"label":"Least","value":"Rs 82","tone":"good"}]},{"caption":{"en":"7 pass midnight going later: the whole change costs Rs 110.","hi-Latn":"7 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 110 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,79,80,81,82,83,84,85,77],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,398.2],"marks":[101,111],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 110","tone":"main"},{"label":"Least","value":"Rs 82","tone":"good"}]},{"caption":{"en":"8 pass midnight going later: the whole change costs Rs 138.","hi-Latn":"8 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 138 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,87,88,89,90,91,92,85,77],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,398.2],"marks":[101,112],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 138","tone":"main"},{"label":"Least","value":"Rs 82","tone":"good"}]},{"caption":{"en":"9 pass midnight going later: the whole change costs Rs 166.","hi-Latn":"9 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 166 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,94,95,96,97,98,99,85],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,398.2],"marks":[101,100],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 166","tone":"main"},{"label":"Least","value":"Rs 82","tone":"good"}]}]},{"frames":[{"caption":{"en":"2 pass midnight going earlier: the whole change costs Rs 1086.","hi-Latn":"2 log jaldi ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 1086 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,9,10,11,12,13,14,15],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,1195],"marks":[113,114],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 1086","tone":"main"},{"label":"Least","value":"Rs 142","tone":"good"}]},{"caption":{"en":"1 pass midnight going earlier: the whole change costs Rs 942.","hi-Latn":"1 log jaldi ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 942 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,18,19,20,21,22,23,15],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,1195],"marks":[113,115],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 942","tone":"main"},{"label":"Least","value":"Rs 142","tone":"good"}]},{"caption":{"en":"Nobody passes midnight: the whole change costs Rs 798.","hi-Latn":"Koi midnight paar nahi karta: poora badlaav Rs 798 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,25,26,27,28,29,30,31],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,1195],"marks":[113,116],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 798","tone":"main"},{"label":"Least","value":"Rs 142","tone":"good"}]},{"caption":{"en":"1 pass midnight going later: the whole change costs Rs 678.","hi-Latn":"1 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 678 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,33,34,35,36,37,38,39,31],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,1195],"marks":[113,117],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 678","tone":"main"},{"label":"Least","value":"Rs 142","tone":"good"}]},{"caption":{"en":"2 pass midnight going later: the whole change costs Rs 558.","hi-Latn":"2 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 558 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,41,42,43,44,45,46,39,31],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,1195],"marks":[113,118],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 558","tone":"main"},{"label":"Least","value":"Rs 142","tone":"good"}]},{"caption":{"en":"3 pass midnight going later: the whole change costs Rs 438.","hi-Latn":"3 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 438 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,48,49,50,51,52,53,39,31],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,1195],"marks":[113,119],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 438","tone":"main"},{"label":"Least","value":"Rs 142","tone":"good"}]},{"caption":{"en":"4 pass midnight going later: the whole change costs Rs 318.","hi-Latn":"4 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 318 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,55,56,57,58,59,60,39,31],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,1195],"marks":[113,120],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 318","tone":"main"},{"label":"Least","value":"Rs 142","tone":"good"}]},{"caption":{"en":"5 pass midnight going later: the whole change costs Rs 198.","hi-Latn":"5 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 198 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,62,63,64,65,66,67,39,68],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,1195],"marks":[113,121],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 198","tone":"main"},{"label":"Least","value":"Rs 142","tone":"good"}]},{"caption":{"en":"6 pass midnight going later: the whole change costs Rs 142, the least.","hi-Latn":"6 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 142 ka hai, sabse kam."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,70,71,72,73,74,75,76,77],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,1195],"marks":[113,122],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 142","tone":"good"},{"label":"Least","value":"Rs 142","tone":"good"}]},{"caption":{"en":"7 pass midnight going later: the whole change costs Rs 150.","hi-Latn":"7 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 150 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,79,80,81,82,83,84,85,77],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,1195],"marks":[113,123],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 150","tone":"main"},{"label":"Least","value":"Rs 142","tone":"good"}]},{"caption":{"en":"8 pass midnight going later: the whole change costs Rs 158.","hi-Latn":"8 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 158 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,87,88,89,90,91,92,85,77],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,1195],"marks":[113,124],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 158","tone":"main"},{"label":"Least","value":"Rs 142","tone":"good"}]},{"caption":{"en":"9 pass midnight going later: the whole change costs Rs 166.","hi-Latn":"9 log der ki taraf jaate hue midnight paar karte hain: poora badlaav Rs 166 ka hai."},"panels":[{"type":"plot","x":[-1.5,1.5],"y":[-1.5,1.5],"marks":[0,8,1,2,3,4,5,6,7,94,95,96,97,98,99,85],"equal":true,"title":{"en":"People passing each gap","hi-Latn":"Har gap se guzarte log"}},{"type":"plot","x":[-2.5,9.5],"y":[0,1195],"marks":[113,100],"xLabel":"people passing midnight","yLabel":"Rs"}],"readouts":[{"label":"Cost","value":"Rs 166","tone":"main"},{"label":"Least","value":"Rs 142","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Counts sit round a ring and must become other counts at the least moving cost. What is the one free number?",
+    "back": "The amount passing one chosen gap. It shifts the running differences of all gaps together, so the best value is a quantile of them, weighted by gap length; the share is `later / (later + earlier)`."
+  },
+  "related": [
+    "ml-turmeric-one-buyer-daily",
+    "ml-rent-shared-among-reasons"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Helpline ke log, thoda der se ya thoda jaldi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `n`, `day`, `later` aur `earlier`; phir `times` ki `n` values; phir `old` ki; phir `new` ki.",
+      "output_format": "Har case ke liye ek line: dono payments, poore numbers mein.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000, the sum of n ≤ 50000`\n- `n ≤ day ≤ 100000`\n- `1 ≤ later, earlier ≤ 1000`\n- `0 ≤ times[i] < day, all different`\n- `0 ≤ old[i], new[i] ≤ 1000, with equal sums`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek time hamesha hota hai. Dono plans barabar ho to dono payments 0 hain.",
+        "floating": "Dono jawab poore numbers hain aur bilkul sahi hone chahiye; wo 9 · 10^15 se kam rehte hain."
+      },
+      "hints": [
+        "Ek ek insaan ke peeche mat jao. Do padosi times ke beech ka gap dekho: agar koi midnight paar na kare, to us gap se kitne log guzarne chahiye?",
+        "Ab kuch logon ko midnight paar karne do. Baaki har gap se guzarne walon ki ginti ka kya hota hai?",
+        "To ek anjaan number saari gintiyon ko ek saath khiskata hai. Har gap ki cost ek hi baar mudti hai, apni ginti par, aur chaude gap ka wazan zyada hai; do alag prices ho to sabse achhi jagah beech mein nahi, wazan ke `later / (later + earlier)` hisse par hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har insaan ko alag likho aur purane starts ko naye starts dene ka har tareeka aazmao, har insaan sasti allowed disha mein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Time se sort karo aur farq jodte jao: midnight paar na ho to har gap ka flow yahi hai. Midnight paar karne walon ki ginti saare flows ko ek jaisa khiskati hai, aur sabse achha shift flows ka quantile hai, gap ki lambai ke wazan se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: teen log 15 minute der se shuru karte hain, midnight ke paar: 3 · 15 · 2 = 90. Bina paar kiye wo 1425 minute jaldi jaate hain: 3 · 1425 · 5 = 21375. Case 2: ek 10 se 50 jaata hai (40 der), doosra 10 se 90, ghadi ke ulte 20 minute jaldi: 60. Bina paar kiye 40 + 80 = 120."
+            },
+            {
+              "explanation": "Ek insaan ko minute 0 chhodna hai aur minute 30 par ek aur chahiye. 30 minute der se jaane ka kharch 30 hai, ek baar mein ya minute 20 hokar do kadam mein; midnight ke paar 30 minute jaldi jaane ka 120 hota."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "24 ghante ki gol ghadi par chhe times, aur ek se agle tak jaane wale logon ke arrows. Har step mein midnight paar karne walon ki ginti badalti hai, saare arrows saath badalte hain, aur paas mein cost ka curve girta aur chadhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek gol ghere par gintiyan hain aur unhe sabse kam khisakne ke kharch mein doosri gintiyan banna hai. Ek azaad number kaunsa hai?",
+        "back": "Ek chune hue gap se guzarne walon ki ginti. Wo saare gaps ke running farq ko ek saath khiskati hai, isliye sabse achhi value unka quantile hai, gap ki lambai ke wazan se; hissa `later / (later + earlier)` hai."
+      }
+    }
+  }
+}

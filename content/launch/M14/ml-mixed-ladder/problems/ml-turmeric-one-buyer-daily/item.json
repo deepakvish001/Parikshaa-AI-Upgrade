@@ -1,0 +1,454 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-turmeric-one-buyer-daily",
+  "version": 1,
+  "title": "One buyer a day, and a store that charges rent",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "dynamic-programming",
+      "expected-value"
+    ],
+    "patterns": [
+      "backward-induction",
+      "marginal-value",
+      "sorted-suffix-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of selling a stock against random offers by working back from the last day.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 26
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `k`, `sacks`, `days`, `fee` and `scrap`; then the `k` prices of `offers`.",
+  "output_format": "For every case one line: the expected total and the line of the first day, both with 6 decimals. An absolute or relative difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 5000, the sum of k ≤ 20000`\n- `1 ≤ sacks, days ≤ 3000`\n- `the sum of days ≤ 6000`\n- `the sum of sacks · days ≤ 9000000`\n- `0 ≤ offer, scrap ≤ 1000, whole numbers`\n- `0 ≤ fee ≤ 50, a whole number`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "sacks",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum over all cases is at most 6000"
+    },
+    {
+      "name": "offer",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "fee",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    },
+    {
+      "name": "scrap",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one price, one sack and one day.",
+    "ties": "At a price equal to the line both choices are worth the same, so the answer does not depend on which is taken.",
+    "floating": "Both numbers are compared with an absolute or relative tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-decides-by-the-average-price.py"
+      },
+      "expect": "WA",
+      "why": "Decides before hearing the price, with the average offer, so the freedom to refuse a bad price is worth nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sold-sack-still-pays-the-night.py"
+      },
+      "expect": "WA",
+      "why": "Charges tonight's fee before the sale, so the line does not feel that a sold sack saves its rent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-sack-has-its-own-buyer.py"
+      },
+      "expect": "WA",
+      "why": "Solves one sack alone and multiplies, as if each sack met its own buyer every day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-fee-on-the-last-night.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the sacks also pay for the night after the last day."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 1 2 2 5\n30 10 20\n2 2 1 1 3\n4 8\n",
+          "expected": "22.666667 18.000000\n8.000000 2.000000\n",
+          "explanation": "Case 1: on day 2 keeping the sack is worth 5 - 2 = 3, so every price is taken and the day is worth 20. On day 1 refusing is worth 20 - 2 = 18: that is the line. Prices 20 and 30 are taken, 10 is not: (18 + 20 + 30) / 3. Case 2: refusing is worth 6 - 2 = 4, selling is worth the price + 3 - 1, so the line is 2."
+        },
+        {
+          "input": "1\n2 2 2 0 0\n10 20\n",
+          "expected": "30.000000 0.000000\n",
+          "explanation": "Two sacks, two days: every day may sell one sack and nothing is gained by waiting, so both prices are taken on both days. The average is 15 a day, and the line of day 1 is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0 0\n0\n",
+          "note": "one price, one sack, one day"
+        },
+        {
+          "input": "1\n1 1 1 5 10\n6\n",
+          "note": "the price is under the mill's money but saves the night fee"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3000 1 50 0\n0\n",
+          "note": "the largest fee and nothing to gain: the total is negative"
+        },
+        {
+          "input": "1\n4 1 1 0 1000\n1000 1000 0 1000\n",
+          "note": "the largest prices and one day for one sack"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 4 1 900\n10 20 30\n",
+          "note": "the mill pays more than every buyer"
+        },
+        {
+          "input": "1\n5 1 60 0 0\n1 2 3 4 100\n",
+          "note": "many more days than sacks: only the best prices are taken"
+        },
+        {
+          "input": "1\n3 40 3 2 0\n5 50 25\n",
+          "note": "many more sacks than days"
+        },
+        {
+          "input": "1\n6 2 5 1 4\n10 10 10 10 10 90\n",
+          "note": "the same price written many times"
+        },
+        {
+          "input": "1\n3 5 9 50 0\n0 1 2\n",
+          "note": "a fee so high that every price is taken"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          6,
+          8,
+          "dear"
+        ],
+        [
+          13,
+          40,
+          6,
+          6,
+          8,
+          "free"
+        ],
+        [
+          14,
+          40,
+          5,
+          9,
+          9,
+          "glut"
+        ],
+        [
+          15,
+          40,
+          5,
+          5,
+          8,
+          "one"
+        ],
+        [
+          16,
+          40,
+          6,
+          4,
+          12,
+          "rare"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          3000,
+          3000,
+          "full"
+        ],
+        [
+          22,
+          9,
+          2000,
+          1000,
+          600,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          5000,
+          3000,
+          3000,
+          "rare"
+        ],
+        [
+          32,
+          2,
+          5000,
+          1400,
+          3000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is a store with `j` sacks worth after the last night? Knowing that, can you say which prices are good on the last day?",
+    "With `j` sacks today, selling is better exactly when the price is above the difference of two worths: tomorrow with `j` sacks and tomorrow with `j - 1`, each after tonight's fees.",
+    "The day's worth is the worth of refusing plus the average of how far the price rises above the line. With sorted prices and their sums from the right, one search per sack count gives that average, and all sack counts can be searched together."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sacks · days · k)",
+      "space": "O(sacks)",
+      "summary": "Work back from the last day; for every sack count go through every price and take the better of selling and refusing."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k log k + sacks · days · log k)",
+      "space": "O(sacks + k)",
+      "summary": "Go back day by day with one array over the sack counts; the line of every count is a difference of neighbours, and a search in the sorted prices with sums from the right gives the average gain above the line."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of first-day lines grows one column at a time: rows are the number of sacks, columns the days still to come. Under it the five possible prices are marked as sell or refuse for a farmer with two sacks.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"fee","kind":"choice","label":{"en":"Fee for a night","hi-Latn":"Ek raat ki fee"},"values":["0","3","10"],"start":1}],"marks":[{"type":"segments","pairs":[[10,0,10,1]],"tone":"main"},{"type":"dots","points":[[20,0.5],[35,0.5],[50,0.5],[65,0.5],[80,0.5]],"tone":"good","big":true},{"type":"segments","pairs":[[41,0,41,1]],"tone":"main"},{"type":"dots","points":[[50,0.5],[65,0.5],[80,0.5]],"tone":"good","big":true},{"type":"dots","points":[[20,0.5],[35,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[50,0,50,1]],"tone":"main"},{"type":"segments","pairs":[[55.76,0,55.76,1]],"tone":"main"},{"type":"dots","points":[[65,0.5],[80,0.5]],"tone":"good","big":true},{"type":"dots","points":[[20,0.5],[35,0.5],[50,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[59.98,0,59.98,1]],"tone":"main"},{"type":"segments","pairs":[[63.01,0,63.01,1]],"tone":"main"},{"type":"segments","pairs":[[65.23,0,65.23,1]],"tone":"main"},{"type":"dots","points":[[80,0.5]],"tone":"good","big":true},{"type":"dots","points":[[20,0.5],[35,0.5],[50,0.5],[65,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[7,0,7,1]],"tone":"main"},{"type":"segments","pairs":[[4,0,4,1]],"tone":"main"},{"type":"segments","pairs":[[36.2,0,36.2,1]],"tone":"main"},{"type":"segments","pairs":[[43.4,0,43.4,1]],"tone":"main"},{"type":"segments","pairs":[[47.91,0,47.91,1]],"tone":"main"},{"type":"segments","pairs":[[50.7,0,50.7,1]],"tone":"main"},{"type":"segments","pairs":[[52.54,0,52.54,1]],"tone":"main"},{"type":"segments","pairs":[[53.99,0,53.99,1]],"tone":"main"},{"type":"segments","pairs":[[0,0,0,1]],"tone":"main"},{"type":"segments","pairs":[[-10,0,-10,1]],"tone":"main"},{"type":"segments","pairs":[[25,0,25,1]],"tone":"main"},{"type":"dots","points":[[35,0.5],[50,0.5],[65,0.5],[80,0.5]],"tone":"good","big":true},{"type":"dots","points":[[20,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[29,0,29,1]],"tone":"main"},{"type":"segments","pairs":[[31,0,31,1]],"tone":"main"},{"type":"segments","pairs":[[31.88,0,31.88,1]],"tone":"main"},{"type":"segments","pairs":[[32.25,0,32.25,1]],"tone":"main"},{"type":"segments","pairs":[[32.4,0,32.4,1]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"1 day to go, 2 sacks: the line is at Rs 10.0, so 5 of the 5 prices are taken.","hi-Latn":"1 din baaki, 2 boriyan: line Rs 10.0 par hai, isliye 5 mein se 5 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["10.0",null,null,null,null,null,null,null],["10.0",null,null,null,null,null,null,null],["10.0",null,null,null,null,null,null,null],["10.0",null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[0,1],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 10.0","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 60.0","tone":"good"}]},{"caption":{"en":"2 days to go, 2 sacks: the line is at Rs 10.0, so 5 of the 5 prices are taken.","hi-Latn":"2 din baaki, 2 boriyan: line Rs 10.0 par hai, isliye 5 mein se 5 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["10.0","50.0",null,null,null,null,null,null],["10.0","10.0",null,null,null,null,null,null],["10.0","10.0",null,null,null,null,null,null],["10.0","10.0",null,null,null,null,null,null]],"tones":[[null,"main",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[0,1],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 10.0","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 100.0","tone":"good"}]},{"caption":{"en":"3 days to go, 2 sacks: the line is at Rs 41.0, so 3 of the 5 prices are taken.","hi-Latn":"3 din baaki, 2 boriyan: line Rs 41.0 par hai, isliye 5 mein se 3 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["10.0","50.0","59.0",null,null,null,null,null],["10.0","10.0","41.0",null,null,null,null,null],["10.0","10.0","10.0",null,null,null,null,null],["10.0","10.0","10.0",null,null,null,null,null]],"tones":[[null,null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[2,3,4],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 41.0","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 114.4","tone":"good"}]},{"caption":{"en":"4 days to go, 2 sacks: the line is at Rs 50.0, so 3 of the 5 prices are taken.","hi-Latn":"4 din baaki, 2 boriyan: line Rs 50.0 par hai, isliye 5 mein se 3 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["10.0","50.0","59.0","64.4",null,null,null,null],["10.0","10.0","41.0","50.0",null,null,null,null],["10.0","10.0","10.0","35.6",null,null,null,null],["10.0","10.0","10.0","10.0",null,null,null,null]],"tones":[[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[5,3,4],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 50.0","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 123.4","tone":"good"}]},{"caption":{"en":"5 days to go, 2 sacks: the line is at Rs 55.8, so 2 of the 5 prices are taken.","hi-Latn":"5 din baaki, 2 boriyan: line Rs 55.8 par hai, isliye 5 mein se 2 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["10.0","50.0","59.0","64.4","67.6",null,null,null],["10.0","10.0","41.0","50.0","55.8",null,null,null],["10.0","10.0","10.0","35.6","44.2",null,null,null],["10.0","10.0","10.0","10.0","32.4",null,null,null]],"tones":[[null,null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[6,7,8],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 55.8","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 130.1","tone":"good"}]},{"caption":{"en":"6 days to go, 2 sacks: the line is at Rs 60.0, so 2 of the 5 prices are taken.","hi-Latn":"6 din baaki, 2 boriyan: line Rs 60.0 par hai, isliye 5 mein se 2 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["10.0","50.0","59.0","64.4","67.6","70.1",null,null],["10.0","10.0","41.0","50.0","55.8","60.0",null,null],["10.0","10.0","10.0","35.6","44.2","50.0",null,null],["10.0","10.0","10.0","10.0","32.4","40.0",null,null]],"tones":[[null,null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[9,7,8],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 60.0","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 135.1","tone":"good"}]},{"caption":{"en":"7 days to go, 2 sacks: the line is at Rs 63.0, so 2 of the 5 prices are taken.","hi-Latn":"7 din baaki, 2 boriyan: line Rs 63.0 par hai, isliye 5 mein se 2 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["10.0","50.0","59.0","64.4","67.6","70.1","72.1",null],["10.0","10.0","41.0","50.0","55.8","60.0","63.0",null],["10.0","10.0","10.0","35.6","44.2","50.0","54.0",null],["10.0","10.0","10.0","10.0","32.4","40.0","46.0",null]],"tones":[[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main",null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[10,7,8],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 63.0","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 138.9","tone":"good"}]},{"caption":{"en":"8 days to go, 2 sacks: the line is at Rs 65.2, so 1 of the 5 prices are taken.","hi-Latn":"8 din baaki, 2 boriyan: line Rs 65.2 par hai, isliye 5 mein se 1 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["10.0","50.0","59.0","64.4","67.6","70.1","72.1","73.7"],["10.0","10.0","41.0","50.0","55.8","60.0","63.0","65.2"],["10.0","10.0","10.0","35.6","44.2","50.0","54.0","57.6"],["10.0","10.0","10.0","10.0","32.4","40.0","46.0","50.0"]],"tones":[[null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,"main"]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[11,12,13],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 65.2","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 141.9","tone":"good"}]}]},{"frames":[{"caption":{"en":"1 day to go, 2 sacks: the line is at Rs 7.0, so 5 of the 5 prices are taken.","hi-Latn":"1 din baaki, 2 boriyan: line Rs 7.0 par hai, isliye 5 mein se 5 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["7.0",null,null,null,null,null,null,null],["7.0",null,null,null,null,null,null,null],["7.0",null,null,null,null,null,null,null],["7.0",null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[14,1],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 7.0","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 57.0","tone":"good"}]},{"caption":{"en":"2 days to go, 2 sacks: the line is at Rs 4.0, so 5 of the 5 prices are taken.","hi-Latn":"2 din baaki, 2 boriyan: line Rs 4.0 par hai, isliye 5 mein se 5 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["7.0","47.0",null,null,null,null,null,null],["7.0","4.0",null,null,null,null,null,null],["7.0","4.0",null,null,null,null,null,null],["7.0","4.0",null,null,null,null,null,null]],"tones":[[null,"main",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[15,1],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 4.0","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 97.0","tone":"good"}]},{"caption":{"en":"3 days to go, 2 sacks: the line is at Rs 36.2, so 3 of the 5 prices are taken.","hi-Latn":"3 din baaki, 2 boriyan: line Rs 36.2 par hai, isliye 5 mein se 3 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["7.0","47.0","54.8",null,null,null,null,null],["7.0","4.0","36.2",null,null,null,null,null],["7.0","4.0","1.0",null,null,null,null,null],["7.0","4.0","1.0",null,null,null,null,null]],"tones":[[null,null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[16,3,4],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 36.2","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 108.3","tone":"good"}]},{"caption":{"en":"4 days to go, 2 sacks: the line is at Rs 43.4, so 3 of the 5 prices are taken.","hi-Latn":"4 din baaki, 2 boriyan: line Rs 43.4 par hai, isliye 5 mein se 3 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["7.0","47.0","54.8","58.9",null,null,null,null],["7.0","4.0","36.2","43.4",null,null,null,null],["7.0","4.0","1.0","29.7",null,null,null,null],["7.0","4.0","1.0","-2.0",null,null,null,null]],"tones":[[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[17,3,4],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 43.4","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 115.2","tone":"good"}]},{"caption":{"en":"5 days to go, 2 sacks: the line is at Rs 47.9, so 3 of the 5 prices are taken.","hi-Latn":"5 din baaki, 2 boriyan: line Rs 47.9 par hai, isliye 5 mein se 3 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["7.0","47.0","54.8","58.9","61.3",null,null,null],["7.0","4.0","36.2","43.4","47.9",null,null,null],["7.0","4.0","1.0","29.7","36.0",null,null,null],["7.0","4.0","1.0","-2.0","24.8",null,null,null]],"tones":[[null,null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[18,3,4],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 47.9","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 119.5","tone":"good"}]},{"caption":{"en":"6 days to go, 2 sacks: the line is at Rs 50.7, so 2 of the 5 prices are taken.","hi-Latn":"6 din baaki, 2 boriyan: line Rs 50.7 par hai, isliye 5 mein se 2 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["7.0","47.0","54.8","58.9","61.3","62.8",null,null],["7.0","4.0","36.2","43.4","47.9","50.7",null,null],["7.0","4.0","1.0","29.7","36.0","40.1",null,null],["7.0","4.0","1.0","-2.0","24.8","30.5",null,null]],"tones":[[null,null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[19,7,8],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 50.7","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 122.2","tone":"good"}]},{"caption":{"en":"7 days to go, 2 sacks: the line is at Rs 52.5, so 2 of the 5 prices are taken.","hi-Latn":"7 din baaki, 2 boriyan: line Rs 52.5 par hai, isliye 5 mein se 2 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["7.0","47.0","54.8","58.9","61.3","62.8","63.7",null],["7.0","4.0","36.2","43.4","47.9","50.7","52.5",null],["7.0","4.0","1.0","29.7","36.0","40.1","43.3",null],["7.0","4.0","1.0","-2.0","24.8","30.5","34.2",null]],"tones":[[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main",null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[20,7,8],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 52.5","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 124.2","tone":"good"}]},{"caption":{"en":"8 days to go, 2 sacks: the line is at Rs 54.0, so 2 of the 5 prices are taken.","hi-Latn":"8 din baaki, 2 boriyan: line Rs 54.0 par hai, isliye 5 mein se 2 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["7.0","47.0","54.8","58.9","61.3","62.8","63.7","64.2"],["7.0","4.0","36.2","43.4","47.9","50.7","52.5","54.0"],["7.0","4.0","1.0","29.7","36.0","40.1","43.3","45.3"],["7.0","4.0","1.0","-2.0","24.8","30.5","34.2","36.8"]],"tones":[[null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,"main"]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[21,7,8],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 54.0","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 125.6","tone":"good"}]}]},{"frames":[{"caption":{"en":"1 day to go, 2 sacks: the line is at Rs 0.0, so 5 of the 5 prices are taken.","hi-Latn":"1 din baaki, 2 boriyan: line Rs 0.0 par hai, isliye 5 mein se 5 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["0.0",null,null,null,null,null,null,null],["0.0",null,null,null,null,null,null,null],["0.0",null,null,null,null,null,null,null],["0.0",null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[22,1],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 0.0","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 50.0","tone":"good"}]},{"caption":{"en":"2 days to go, 2 sacks: the line is at Rs -10.0, so 5 of the 5 prices are taken.","hi-Latn":"2 din baaki, 2 boriyan: line Rs -10.0 par hai, isliye 5 mein se 5 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["0.0","40.0",null,null,null,null,null,null],["0.0","-10.0",null,null,null,null,null,null],["0.0","-10.0",null,null,null,null,null,null],["0.0","-10.0",null,null,null,null,null,null]],"tones":[[null,"main",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[23,1],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs -10.0","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 90.0","tone":"good"}]},{"caption":{"en":"3 days to go, 2 sacks: the line is at Rs 25.0, so 4 of the 5 prices are taken.","hi-Latn":"3 din baaki, 2 boriyan: line Rs 25.0 par hai, isliye 5 mein se 4 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["0.0","40.0","45.0",null,null,null,null,null],["0.0","-10.0","25.0",null,null,null,null,null],["0.0","-10.0","-20.0",null,null,null,null,null],["0.0","-10.0","-20.0",null,null,null,null,null]],"tones":[[null,null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[24,25,26],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 25.0","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 96.0","tone":"good"}]},{"caption":{"en":"4 days to go, 2 sacks: the line is at Rs 29.0, so 4 of the 5 prices are taken.","hi-Latn":"4 din baaki, 2 boriyan: line Rs 29.0 par hai, isliye 5 mein se 4 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["0.0","40.0","45.0","47.0",null,null,null,null],["0.0","-10.0","25.0","29.0",null,null,null,null],["0.0","-10.0","-20.0","14.0",null,null,null,null],["0.0","-10.0","-20.0","-30.0",null,null,null,null]],"tones":[[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[27,25,26],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 29.0","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 98.8","tone":"good"}]},{"caption":{"en":"5 days to go, 2 sacks: the line is at Rs 31.0, so 4 of the 5 prices are taken.","hi-Latn":"5 din baaki, 2 boriyan: line Rs 31.0 par hai, isliye 5 mein se 4 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["0.0","40.0","45.0","47.0","47.8",null,null,null],["0.0","-10.0","25.0","29.0","31.0",null,null,null],["0.0","-10.0","-20.0","14.0","17.2",null,null,null],["0.0","-10.0","-20.0","-30.0","4.0",null,null,null]],"tones":[[null,null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[28,25,26],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 31.0","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 100.0","tone":"good"}]},{"caption":{"en":"6 days to go, 2 sacks: the line is at Rs 31.9, so 4 of the 5 prices are taken.","hi-Latn":"6 din baaki, 2 boriyan: line Rs 31.9 par hai, isliye 5 mein se 4 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["0.0","40.0","45.0","47.0","47.8","48.1",null,null],["0.0","-10.0","25.0","29.0","31.0","31.9",null,null],["0.0","-10.0","-20.0","14.0","17.2","18.8",null,null],["0.0","-10.0","-20.0","-30.0","4.0","7.2",null,null]],"tones":[[null,null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null,null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[29,25,26],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 31.9","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 100.5","tone":"good"}]},{"caption":{"en":"7 days to go, 2 sacks: the line is at Rs 32.2, so 4 of the 5 prices are taken.","hi-Latn":"7 din baaki, 2 boriyan: line Rs 32.2 par hai, isliye 5 mein se 4 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["0.0","40.0","45.0","47.0","47.8","48.1","48.2",null],["0.0","-10.0","25.0","29.0","31.0","31.9","32.2",null],["0.0","-10.0","-20.0","14.0","17.2","18.8","19.5",null],["0.0","-10.0","-20.0","-30.0","4.0","7.2","8.8",null]],"tones":[[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main",null]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[30,25,26],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 32.2","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 100.7","tone":"good"}]},{"caption":{"en":"8 days to go, 2 sacks: the line is at Rs 32.4, so 4 of the 5 prices are taken.","hi-Latn":"8 din baaki, 2 boriyan: line Rs 32.4 par hai, isliye 5 mein se 4 daam par bikri hogi."},"panels":[{"type":"cells","rows":[["0.0","40.0","45.0","47.0","47.8","48.1","48.2","48.3"],["0.0","-10.0","25.0","29.0","31.0","31.9","32.2","32.4"],["0.0","-10.0","-20.0","14.0","17.2","18.8","19.5","19.8"],["0.0","-10.0","-20.0","-30.0","4.0","7.2","8.8","9.5"]],"tones":[[null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,"main"]],"rowNames":["1 sack","2 sacks","3 sacks","4 sacks"],"colNames":["1 d","2 d","3 d","4 d","5 d","6 d","7 d","8 d"],"title":{"en":"Line, by sacks and days to go","hi-Latn":"Line, boriyon aur bache dinon se"}},{"type":"plot","x":[0,100],"y":[0,1],"marks":[31,25,26],"xLabel":"price","title":{"en":"2 sacks: dot = sell, cross = refuse","hi-Latn":"2 boriyan: dot = becho, cross = mana"}}],"readouts":[{"label":"Line, 2 sacks","value":"Rs 32.4","tone":"main"},{"label":"Worth of 2 sacks","value":"Rs 100.8","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "You hold several equal things and one random offer comes at a time. When do you accept?",
+    "back": "Work back from the last day. Accept when the offer beats the difference between keeping `j` things and keeping `j - 1`, costs included. The worth is refusing plus the average gain above that line."
+  },
+  "related": [
+    "ml-boat-hidden-by-fog",
+    "ml-helpline-hours-past-midnight"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Roz ek kharidaar, aur godown ka kiraya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `k`, `sacks`, `days`, `fee` aur `scrap`; phir `offers` ke `k` daam.",
+      "output_format": "Har case ke liye ek line: expected total aur pehle din ki line, dono 6 decimals ke saath. `0.000001` tak ka absolute ya relative farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 5000, the sum of k ≤ 20000`\n- `1 ≤ sacks, days ≤ 3000`\n- `the sum of days ≤ 6000`\n- `the sum of sacks · days ≤ 9000000`\n- `0 ≤ offer, scrap ≤ 1000, whole numbers`\n- `0 ≤ fee ≤ 50, a whole number`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek daam, ek bori aur ek din hamesha hota hai.",
+        "ties": "Line ke barabar daam par dono faisle barabar hain, isliye jawab is par nirbhar nahi ki kaunsa liya.",
+        "floating": "Dono numbers 0.000001 ki absolute ya relative chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Aakhri raat ke baad `j` boriyon wala godown kitne ka hai? Ye pata ho to kya bata sakte ho ki aakhri din kaunse daam achhe hain?",
+        "Aaj `j` boriyan hain to bechna tabhi behtar hai jab daam do keematon ke farq se upar ho: kal `j` boriyon ke saath aur kal `j - 1` ke saath, dono aaj raat ki fees ke baad.",
+        "Din ki keemat hai mana karne ki keemat plus ye average ki daam line se kitna upar jaata hai. Sorted daam aur daayein se unke sum ho, to har bori ginti ke liye ek search se ye average milta hai, aur saari gintiyan ek saath search ho sakti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Aakhri din se peeche chalo; har bori ginti ke liye har daam dekho aur bechne ya mana karne mein se behtar lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Din ba din peeche chalo, bori gintiyon ke ek array ke saath; har ginti ki line padosiyon ka farq hai, aur sorted daam mein search aur daayein se sum line ke upar ka average faayda deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: day 2 par bori rakhna 5 - 2 = 3 ka hai, isliye har daam par bikri hoti hai aur din 20 ka hai. Day 1 par mana karna 20 - 2 = 18 ka hai: yahi line hai. 20 aur 30 par bikri, 10 par nahi: (18 + 20 + 30) / 3. Case 2: mana karna 6 - 2 = 4 ka hai, bechna daam + 3 - 1 ka, isliye line 2 hai."
+            },
+            {
+              "explanation": "Do boriyan, do din: har din ek bori bik sakti hai aur rukne ka koi faayda nahi, isliye dono din dono daam par bikri hoti hai. Average 15 rupaye roz hai, aur day 1 ki line 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Lines ki table ek ek column karke badhti hai: rows boriyon ki ginti hain, columns bache hue din. Neeche paanch mumkin daam do boriyon wale kisaan ke liye becho ya mana karo mein bante hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Tumhare paas kai ek jaisi cheezein hain aur ek baar mein ek random offer aata hai. Kab haan karoge?",
+        "back": "Aakhri din se peeche chalo. Haan tab karo jab offer `j` cheezein rakhne aur `j - 1` rakhne ke farq se bada ho, kharch jod kar. Keemat hai mana karne ki keemat plus line ke upar ka average faayda."
+      }
+    }
+  }
+}

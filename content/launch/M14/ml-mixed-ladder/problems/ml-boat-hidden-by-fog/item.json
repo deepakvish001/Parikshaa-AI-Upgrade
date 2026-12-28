@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-boat-hidden-by-fog",
+  "version": 1,
+  "title": "The boat that the fog kept hiding",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2190,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gaussian",
+      "time-series"
+    ],
+    "patterns": [
+      "forward-backward-pass",
+      "recursive-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of Kalman filtering with a backward smoothing pass (Rauch, Tung and Striebel, 1965).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 27
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `x0`, `v0`, `px`, `pv`, `q` and `r`; then the `n` readings of `z`, with the word `nan` on a day without a sighting.",
+  "output_format": "For every case one line: the `n` expected positions in the order of the days, then the logarithm, all with 6 decimals. An absolute or relative difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, the sum of n ≤ 20000`\n- `-1000 ≤ x0 ≤ 1000, -50 ≤ v0 ≤ 50`\n- `0.01 ≤ px, pv, q, r ≤ 100`\n- `-10000000 ≤ reading ≤ 10000000`\n- `at most 60 days in a row have no sighting`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "x0",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "v0",
+      "type": "float",
+      "min": -50,
+      "max": 50
+    },
+    {
+      "name": "px",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "pv",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "q",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "r",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.01"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day. With no sighting at all the logarithm is 0 and the positions follow x0 and v0.",
+    "floating": "Every number is compared with an absolute or relative tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-uses-only-the-days-before.py"
+      },
+      "expect": "WA",
+      "why": "Stops after the forward pass, so a day never learns from the sightings that came later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-foggy-day-read-as-zero.py"
+      },
+      "expect": "WA",
+      "why": "Puts 0 on the days without a sighting, as if the boat had been seen at kilometre 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-next-days-first-guess.py"
+      },
+      "expect": "WA",
+      "why": "On the way back it compares with the next day's forward answer and not with its final one, so only one later day is used."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-chance-without-the-reading-error.py"
+      },
+      "expect": "WA",
+      "why": "Scores a reading by the spread of the boat's position alone and leaves out the error of the man's eye."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 10 3 4 1 1 4\n14\n2 5 2 1 1 1 1\nnan nan\n",
+          "expected": "12.000000 -2.958659\n5.000000 7.000000 0.000000\n",
+          "explanation": "Case 1: before the sighting the boat is at 10 with variance 4, and the reading 14 has the same variance 4, so the answer is half way, 12. The reading had variance 4 + 4 = 8 around 10: -0.5 · (ln(16π) + 16 / 8). Case 2: nothing was seen, so the boat goes 5, 7 and the logarithm is 0."
+        },
+        {
+          "input": "1\n3 0 1 1 1 1 1\n1 nan 6\n",
+          "expected": "0.769231 2.846154 5.461538 -4.312659\n",
+          "explanation": "The reading 6 on day 3 is far ahead of the plan 0, 1, 2. It pulls all three days forward, even day 1, and most of all day 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 7 -3 0.5 0.5 0.5 0.5\nnan\n",
+          "note": "one day, no sighting"
+        },
+        {
+          "input": "1\n1 0 0 0.01 0.01 0.01 0.01\n0\n",
+          "note": "one day, the reading is exactly the plan"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1000 50 100 100 100 100\n10000 nan -10000 0\n",
+          "note": "every variance at its largest and readings far from the plan"
+        },
+        {
+          "input": "1\n5 -1000 -50 0.01 0.01 0.01 0.01\n-1000 -1050.1 nan nan -1200\n",
+          "note": "very good readings, very steady boat"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 0 0 1 4 0.5 1\nnan nan nan nan nan 30\n",
+          "note": "only the last day has a sighting: it must reach back to day 1"
+        },
+        {
+          "input": "1\n5 0 2 25 1 1 1\n10 nan nan nan nan\n",
+          "note": "only the first day has a sighting"
+        },
+        {
+          "input": "1\n6 0 5 1 0.01 0.01 100\n12 -9 nan 31 2 40\n",
+          "note": "bad readings of a steady boat"
+        },
+        {
+          "input": "1\n8 0 6 1 1 9 0.1\n0 6 12 nan nan 12 6 0\n",
+          "note": "the boat turns round in a gap"
+        },
+        {
+          "input": "1\n4 50 0 0.01 100 0.01 2\n50 nan 90 110\n",
+          "note": "the position is known well, the speed is not"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          "foggy"
+        ],
+        [
+          13,
+          40,
+          8,
+          "clear"
+        ],
+        [
+          14,
+          40,
+          8,
+          "late"
+        ],
+        [
+          15,
+          30,
+          14,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          14,
+          "foggy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "foggy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          "calm"
+        ],
+        [
+          32,
+          1,
+          20000,
+          "wild"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go forward first. Keep what is believed about position and speed together: two centres, two variances, and how the two move with each other. What does one quiet day do to them, and what does one sighting do?",
+    "Before each sighting your belief says how likely each reading is. These chances, one day after another, multiply into the chance of the whole diary.",
+    "Then walk back from the last day. The last belief already knows everything; each earlier day is corrected by how much the next day's final answer differs from what this day had predicted for it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "Write the covariance of every pair of days, solve one linear system over all sightings and condition every position on them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "One pass forward updates the belief about position and speed and adds the log chance of each reading; one pass backward carries what the later days taught to every earlier day."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A plot of kilometres against days with the sightings as dots and gaps on foggy days. An estimate first grows from left to right, then a second line is drawn from right to left and bends the first one, most of all inside the gaps.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"r","kind":"choice","label":{"en":"Variance of a reading","hi-Latn":"Reading ka variance"},"values":["1","9","40"],"start":1}],"marks":[{"type":"dots","points":[[1,2],[2,5.5],[6,13],[7,21],[10,35]],"tone":"second","big":true},{"type":"segments","pairs":[[1,-0.1,1,3.7]],"tone":"main"},{"type":"dots","points":[[1,1.8]],"tone":"main","big":true},{"type":"segments","pairs":[[2,3.6,2,7.2]],"tone":"main"},{"type":"dots","points":[[2,5.4]],"tone":"main","big":true},{"type":"line","points":[[1,1.8],[2,5.4]],"tone":"main"},{"type":"segments","pairs":[[3,4.7,3,13.1]],"tone":"main"},{"type":"dots","points":[[3,8.9]],"tone":"main","big":true},{"type":"line","points":[[1,1.8],[2,5.4],[3,8.9]],"tone":"main"},{"type":"segments","pairs":[[4,4.9,4,19.7]],"tone":"main"},{"type":"dots","points":[[4,12.3]],"tone":"main","big":true},{"type":"line","points":[[1,1.8],[2,5.4],[3,8.9],[4,12.3]],"tone":"main"},{"type":"segments","pairs":[[5,4.8,5,26.8]],"tone":"main"},{"type":"dots","points":[[5,15.8]],"tone":"main","big":true},{"type":"line","points":[[1,1.8],[2,5.4],[3,8.9],[4,12.3],[5,15.8]],"tone":"main"},{"type":"segments","pairs":[[6,11.1,6,15.1]],"tone":"main"},{"type":"dots","points":[[6,13.1]],"tone":"main","big":true},{"type":"line","points":[[1,1.8],[2,5.4],[3,8.9],[4,12.3],[5,15.8],[6,13.1]],"tone":"main"},{"type":"segments","pairs":[[7,17.8,7,21.4]],"tone":"main"},{"type":"dots","points":[[7,19.6]],"tone":"main","big":true},{"type":"line","points":[[1,1.8],[2,5.4],[3,8.9],[4,12.3],[5,15.8],[6,13.1],[7,19.6]],"tone":"main"},{"type":"segments","pairs":[[8,20.6,8,28.2]],"tone":"main"},{"type":"dots","points":[[8,24.4]],"tone":"main","big":true},{"type":"line","points":[[1,1.8],[2,5.4],[3,8.9],[4,12.3],[5,15.8],[6,13.1],[7,19.6],[8,24.4]],"tone":"main"},{"type":"segments","pairs":[[9,22.5,9,35.9]],"tone":"main"},{"type":"dots","points":[[9,29.2]],"tone":"main","big":true},{"type":"line","points":[[1,1.8],[2,5.4],[3,8.9],[4,12.3],[5,15.8],[6,13.1],[7,19.6],[8,24.4],[9,29.2]],"tone":"main"},{"type":"segments","pairs":[[10,33,10,37]],"tone":"main"},{"type":"dots","points":[[10,35]],"tone":"main","big":true},{"type":"line","points":[[1,1.8],[2,5.4],[3,8.9],[4,12.3],[5,15.8],[6,13.1],[7,19.6],[8,24.4],[9,29.2],[10,35]],"tone":"main"},{"type":"line","points":[[1,1.8],[2,5.4],[3,8.9],[4,12.3],[5,15.8],[6,13.1],[7,19.6],[8,24.4],[9,29.2],[10,35]],"tone":"main","dashed":true},{"type":"line","points":[[9,29.8],[10,35]],"tone":"good"},{"type":"dots","points":[[9,29.8]],"tone":"good","big":true},{"type":"line","points":[[8,24.7],[9,29.8],[10,35]],"tone":"good"},{"type":"dots","points":[[8,24.7]],"tone":"good","big":true},{"type":"line","points":[[7,19.7],[8,24.7],[9,29.8],[10,35]],"tone":"good"},{"type":"dots","points":[[7,19.7]],"tone":"good","big":true},{"type":"line","points":[[6,14.8],[7,19.7],[8,24.7],[9,29.8],[10,35]],"tone":"good"},{"type":"dots","points":[[6,14.8]],"tone":"good","big":true},{"type":"line","points":[[5,11.3],[6,14.8],[7,19.7],[8,24.7],[9,29.8],[10,35]],"tone":"good"},{"type":"dots","points":[[5,11.3]],"tone":"good","big":true},{"type":"line","points":[[4,8.8],[5,11.3],[6,14.8],[7,19.7],[8,24.7],[9,29.8],[10,35]],"tone":"good"},{"type":"dots","points":[[4,8.8]],"tone":"good","big":true},{"type":"line","points":[[3,6.7],[4,8.8],[5,11.3],[6,14.8],[7,19.7],[8,24.7],[9,29.8],[10,35]],"tone":"good"},{"type":"dots","points":[[3,6.7]],"tone":"good","big":true},{"type":"line","points":[[2,4.7],[3,6.7],[4,8.8],[5,11.3],[6,14.8],[7,19.7],[8,24.7],[9,29.8],[10,35]],"tone":"good"},{"type":"dots","points":[[2,4.7]],"tone":"good","big":true},{"type":"line","points":[[1,2.1],[2,4.7],[3,6.7],[4,8.8],[5,11.3],[6,14.8],[7,19.7],[8,24.7],[9,29.8],[10,35]],"tone":"good"},{"type":"dots","points":[[1,2.1]],"tone":"good","big":true},{"type":"segments","pairs":[[1,-3.2,1,5.2]],"tone":"main"},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"segments","pairs":[[2,0.5,2,8.9]],"tone":"main"},{"type":"dots","points":[[2,4.7]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,4.7]],"tone":"main"},{"type":"segments","pairs":[[3,1,3,15.2]],"tone":"main"},{"type":"dots","points":[[3,8.1]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,4.7],[3,8.1]],"tone":"main"},{"type":"segments","pairs":[[4,0.5,4,22.3]],"tone":"main"},{"type":"dots","points":[[4,11.4]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,4.7],[3,8.1],[4,11.4]],"tone":"main"},{"type":"segments","pairs":[[5,-0.5,5,30.1]],"tone":"main"},{"type":"dots","points":[[5,14.8]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,4.7],[3,8.1],[4,11.4],[5,14.8]],"tone":"main"},{"type":"segments","pairs":[[6,7.7,6,19.1]],"tone":"main"},{"type":"dots","points":[[6,13.4]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,4.7],[3,8.1],[4,11.4],[5,14.8],[6,13.4]],"tone":"main"},{"type":"segments","pairs":[[7,14.3,7,23.7]],"tone":"main"},{"type":"dots","points":[[7,19]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,4.7],[3,8.1],[4,11.4],[5,14.8],[6,13.4],[7,19]],"tone":"main"},{"type":"segments","pairs":[[8,15.3,8,29.1]],"tone":"main"},{"type":"dots","points":[[8,22.2]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,4.7],[3,8.1],[4,11.4],[5,14.8],[6,13.4],[7,19],[8,22.2]],"tone":"main"},{"type":"segments","pairs":[[9,15.6,9,35.4]],"tone":"main"},{"type":"dots","points":[[9,25.5]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,4.7],[3,8.1],[4,11.4],[5,14.8],[6,13.4],[7,19],[8,22.2],[9,25.5]],"tone":"main"},{"type":"segments","pairs":[[10,28.5,10,39.5]],"tone":"main"},{"type":"dots","points":[[10,34]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,4.7],[3,8.1],[4,11.4],[5,14.8],[6,13.4],[7,19],[8,22.2],[9,25.5],[10,34]],"tone":"main"},{"type":"line","points":[[1,1],[2,4.7],[3,8.1],[4,11.4],[5,14.8],[6,13.4],[7,19],[8,22.2],[9,25.5],[10,34]],"tone":"main","dashed":true},{"type":"line","points":[[9,29.2],[10,34]],"tone":"good"},{"type":"dots","points":[[9,29.2]],"tone":"good","big":true},{"type":"line","points":[[8,24.6],[9,29.2],[10,34]],"tone":"good"},{"type":"dots","points":[[8,24.6]],"tone":"good","big":true},{"type":"line","points":[[7,20.2],[8,24.6],[9,29.2],[10,34]],"tone":"good"},{"type":"dots","points":[[7,20.2]],"tone":"good","big":true},{"type":"line","points":[[6,16.2],[7,20.2],[8,24.6],[9,29.2],[10,34]],"tone":"good"},{"type":"dots","points":[[6,16.2]],"tone":"good","big":true},{"type":"line","points":[[5,12.7],[6,16.2],[7,20.2],[8,24.6],[9,29.2],[10,34]],"tone":"good"},{"type":"dots","points":[[5,12.7]],"tone":"good","big":true},{"type":"line","points":[[4,9.6],[5,12.7],[6,16.2],[7,20.2],[8,24.6],[9,29.2],[10,34]],"tone":"good"},{"type":"dots","points":[[4,9.6]],"tone":"good","big":true},{"type":"line","points":[[3,6.7],[4,9.6],[5,12.7],[6,16.2],[7,20.2],[8,24.6],[9,29.2],[10,34]],"tone":"good"},{"type":"line","points":[[2,3.9],[3,6.7],[4,9.6],[5,12.7],[6,16.2],[7,20.2],[8,24.6],[9,29.2],[10,34]],"tone":"good"},{"type":"dots","points":[[2,3.9]],"tone":"good","big":true},{"type":"line","points":[[1,1.1],[2,3.9],[3,6.7],[4,9.6],[5,12.7],[6,16.2],[7,20.2],[8,24.6],[9,29.2],[10,34]],"tone":"good"},{"type":"dots","points":[[1,1.1]],"tone":"good","big":true},{"type":"segments","pairs":[[1,-5,1,5.8]],"tone":"main"},{"type":"dots","points":[[1,0.4]],"tone":"main","big":true},{"type":"segments","pairs":[[2,-2.1,2,9.7]],"tone":"main"},{"type":"dots","points":[[2,3.8]],"tone":"main","big":true},{"type":"line","points":[[1,0.4],[2,3.8]],"tone":"main"},{"type":"segments","pairs":[[3,-1.9,3,15.9]],"tone":"main"},{"type":"dots","points":[[3,7]],"tone":"main","big":true},{"type":"line","points":[[1,0.4],[2,3.8],[3,7]],"tone":"main"},{"type":"segments","pairs":[[4,-2.6,4,23]],"tone":"main"},{"type":"dots","points":[[4,10.2]],"tone":"main","big":true},{"type":"line","points":[[1,0.4],[2,3.8],[3,7],[4,10.2]],"tone":"main"},{"type":"segments","pairs":[[5,-4,5,30.6]],"tone":"main"},{"type":"dots","points":[[5,13.3]],"tone":"main","big":true},{"type":"line","points":[[1,0.4],[2,3.8],[3,7],[4,10.2],[5,13.3]],"tone":"main"},{"type":"segments","pairs":[[6,2.9,6,24.9]],"tone":"main"},{"type":"dots","points":[[6,13.9]],"tone":"main","big":true},{"type":"line","points":[[1,0.4],[2,3.8],[3,7],[4,10.2],[5,13.3],[6,13.9]],"tone":"main"},{"type":"segments","pairs":[[7,9.6,7,28.2]],"tone":"main"},{"type":"dots","points":[[7,18.9]],"tone":"main","big":true},{"type":"line","points":[[1,0.4],[2,3.8],[3,7],[4,10.2],[5,13.3],[6,13.9],[7,18.9]],"tone":"main"},{"type":"segments","pairs":[[8,10.1,8,33.9]],"tone":"main"},{"type":"dots","points":[[8,22]],"tone":"main","big":true},{"type":"line","points":[[1,0.4],[2,3.8],[3,7],[4,10.2],[5,13.3],[6,13.9],[7,18.9],[8,22]],"tone":"main"},{"type":"segments","pairs":[[9,10.1,9,40.3]],"tone":"main"},{"type":"dots","points":[[9,25.2]],"tone":"main","big":true},{"type":"line","points":[[1,0.4],[2,3.8],[3,7],[4,10.2],[5,13.3],[6,13.9],[7,18.9],[8,22],[9,25.2]],"tone":"main"},{"type":"segments","pairs":[[10,22.4,10,43.4]],"tone":"main"},{"type":"dots","points":[[10,32.9]],"tone":"main","big":true},{"type":"line","points":[[1,0.4],[2,3.8],[3,7],[4,10.2],[5,13.3],[6,13.9],[7,18.9],[8,22],[9,25.2],[10,32.9]],"tone":"main"},{"type":"line","points":[[1,0.4],[2,3.8],[3,7],[4,10.2],[5,13.3],[6,13.9],[7,18.9],[8,22],[9,25.2],[10,32.9]],"tone":"main","dashed":true},{"type":"line","points":[[9,28.8],[10,32.9]],"tone":"good"},{"type":"dots","points":[[9,28.8]],"tone":"good","big":true},{"type":"line","points":[[8,24.8],[9,28.8],[10,32.9]],"tone":"good"},{"type":"dots","points":[[8,24.8]],"tone":"good","big":true},{"type":"line","points":[[7,20.8],[8,24.8],[9,28.8],[10,32.9]],"tone":"good"},{"type":"dots","points":[[7,20.8]],"tone":"good","big":true},{"type":"line","points":[[6,17],[7,20.8],[8,24.8],[9,28.8],[10,32.9]],"tone":"good"},{"type":"dots","points":[[6,17]],"tone":"good","big":true},{"type":"line","points":[[5,13.5],[6,17],[7,20.8],[8,24.8],[9,28.8],[10,32.9]],"tone":"good"},{"type":"dots","points":[[5,13.5]],"tone":"good","big":true},{"type":"line","points":[[4,10],[5,13.5],[6,17],[7,20.8],[8,24.8],[9,28.8],[10,32.9]],"tone":"good"},{"type":"dots","points":[[4,10]],"tone":"good","big":true},{"type":"line","points":[[3,6.8],[4,10],[5,13.5],[6,17],[7,20.8],[8,24.8],[9,28.8],[10,32.9]],"tone":"good"},{"type":"dots","points":[[3,6.8]],"tone":"good","big":true},{"type":"line","points":[[2,3.6],[3,6.8],[4,10],[5,13.5],[6,17],[7,20.8],[8,24.8],[9,28.8],[10,32.9]],"tone":"good"},{"type":"dots","points":[[2,3.6]],"tone":"good","big":true},{"type":"line","points":[[1,0.4],[2,3.6],[3,6.8],[4,10],[5,13.5],[6,17],[7,20.8],[8,24.8],[9,28.8],[10,32.9]],"tone":"good"},{"type":"dots","points":[[1,0.4]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Day 1, seen at km 2.0. Looking only at the past: km 1.8, give or take 1.9.","hi-Latn":"Day 1, km 2.0 par dikhi. Sirf pichhle din dekh kar: km 1.8, 1.9 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,1,2],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"1.8","tone":"main"},{"label":"Give or take","value":"1.9"}]},{"caption":{"en":"Day 2, seen at km 5.5. Looking only at the past: km 5.4, give or take 1.8.","hi-Latn":"Day 2, km 5.5 par dikhi. Sirf pichhle din dekh kar: km 5.4, 1.8 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,5,3,4],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"5.4","tone":"main"},{"label":"Give or take","value":"1.8"}]},{"caption":{"en":"Day 3, fog. Looking only at the past: km 8.9, give or take 4.2.","hi-Latn":"Day 3, kohra. Sirf pichhle din dekh kar: km 8.9, 4.2 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,8,6,7],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"8.9","tone":"main"},{"label":"Give or take","value":"4.2"}]},{"caption":{"en":"Day 4, fog. Looking only at the past: km 12.3, give or take 7.4.","hi-Latn":"Day 4, kohra. Sirf pichhle din dekh kar: km 12.3, 7.4 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,11,9,10],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"12.3","tone":"main"},{"label":"Give or take","value":"7.4"}]},{"caption":{"en":"Day 5, fog. Looking only at the past: km 15.8, give or take 11.0.","hi-Latn":"Day 5, kohra. Sirf pichhle din dekh kar: km 15.8, 11.0 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,14,12,13],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"15.8","tone":"main"},{"label":"Give or take","value":"11.0"}]},{"caption":{"en":"Day 6, seen at km 13.0. Looking only at the past: km 13.1, give or take 2.0.","hi-Latn":"Day 6, km 13.0 par dikhi. Sirf pichhle din dekh kar: km 13.1, 2.0 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,17,15,16],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"13.1","tone":"main"},{"label":"Give or take","value":"2.0"}]},{"caption":{"en":"Day 7, seen at km 21.0. Looking only at the past: km 19.6, give or take 1.8.","hi-Latn":"Day 7, km 21.0 par dikhi. Sirf pichhle din dekh kar: km 19.6, 1.8 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,20,18,19],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"19.6","tone":"main"},{"label":"Give or take","value":"1.8"}]},{"caption":{"en":"Day 8, fog. Looking only at the past: km 24.4, give or take 3.8.","hi-Latn":"Day 8, kohra. Sirf pichhle din dekh kar: km 24.4, 3.8 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,23,21,22],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"24.4","tone":"main"},{"label":"Give or take","value":"3.8"}]},{"caption":{"en":"Day 9, fog. Looking only at the past: km 29.2, give or take 6.7.","hi-Latn":"Day 9, kohra. Sirf pichhle din dekh kar: km 29.2, 6.7 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,26,24,25],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"29.2","tone":"main"},{"label":"Give or take","value":"6.7"}]},{"caption":{"en":"Day 10, seen at km 35.0. Looking only at the past: km 35.0, give or take 2.0.","hi-Latn":"Day 10, km 35.0 par dikhi. Sirf pichhle din dekh kar: km 35.0, 2.0 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,29,27,28],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"35.0","tone":"main"},{"label":"Give or take","value":"2.0"}]},{"caption":{"en":"Back to day 9: the later sightings move it from km 29.2 to km 29.8.","hi-Latn":"Wapas day 9 par: baad ki sightings ise km 29.2 se km 29.8 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,30,31,32],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"29.2","tone":"main"},{"label":"Whole diary","value":"29.8","tone":"good"}]},{"caption":{"en":"Back to day 8: the later sightings move it from km 24.4 to km 24.7.","hi-Latn":"Wapas day 8 par: baad ki sightings ise km 24.4 se km 24.7 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,30,33,34],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"24.4","tone":"main"},{"label":"Whole diary","value":"24.7","tone":"good"}]},{"caption":{"en":"Back to day 7: the later sightings move it from km 19.6 to km 19.7.","hi-Latn":"Wapas day 7 par: baad ki sightings ise km 19.6 se km 19.7 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,30,35,36],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"19.6","tone":"main"},{"label":"Whole diary","value":"19.7","tone":"good"}]},{"caption":{"en":"Back to day 6: the later sightings move it from km 13.1 to km 14.8.","hi-Latn":"Wapas day 6 par: baad ki sightings ise km 13.1 se km 14.8 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,30,37,38],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"13.1","tone":"main"},{"label":"Whole diary","value":"14.8","tone":"good"}]},{"caption":{"en":"Back to day 5: the later sightings move it from km 15.8 to km 11.3.","hi-Latn":"Wapas day 5 par: baad ki sightings ise km 15.8 se km 11.3 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,30,39,40],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"15.8","tone":"main"},{"label":"Whole diary","value":"11.3","tone":"good"}]},{"caption":{"en":"Back to day 4: the later sightings move it from km 12.3 to km 8.8.","hi-Latn":"Wapas day 4 par: baad ki sightings ise km 12.3 se km 8.8 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,30,41,42],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"12.3","tone":"main"},{"label":"Whole diary","value":"8.8","tone":"good"}]},{"caption":{"en":"Back to day 3: the later sightings move it from km 8.9 to km 6.7.","hi-Latn":"Wapas day 3 par: baad ki sightings ise km 8.9 se km 6.7 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,30,43,44],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"8.9","tone":"main"},{"label":"Whole diary","value":"6.7","tone":"good"}]},{"caption":{"en":"Back to day 2: the later sightings move it from km 5.4 to km 4.7.","hi-Latn":"Wapas day 2 par: baad ki sightings ise km 5.4 se km 4.7 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,30,45,46],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"5.4","tone":"main"},{"label":"Whole diary","value":"4.7","tone":"good"}]},{"caption":{"en":"Back to day 1: the later sightings move it from km 1.8 to km 2.1.","hi-Latn":"Wapas day 1 par: baad ki sightings ise km 1.8 se km 2.1 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,30,47,48],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"1.8","tone":"main"},{"label":"Whole diary","value":"2.1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 1, seen at km 2.0. Looking only at the past: km 1.0, give or take 4.2.","hi-Latn":"Day 1, km 2.0 par dikhi. Sirf pichhle din dekh kar: km 1.0, 4.2 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,49,50],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"1.0","tone":"main"},{"label":"Give or take","value":"4.2"}]},{"caption":{"en":"Day 2, seen at km 5.5. Looking only at the past: km 4.7, give or take 4.2.","hi-Latn":"Day 2, km 5.5 par dikhi. Sirf pichhle din dekh kar: km 4.7, 4.2 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,53,51,52],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"4.7","tone":"main"},{"label":"Give or take","value":"4.2"}]},{"caption":{"en":"Day 3, fog. Looking only at the past: km 8.1, give or take 7.1.","hi-Latn":"Day 3, kohra. Sirf pichhle din dekh kar: km 8.1, 7.1 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,56,54,55],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"8.1","tone":"main"},{"label":"Give or take","value":"7.1"}]},{"caption":{"en":"Day 4, fog. Looking only at the past: km 11.4, give or take 10.9.","hi-Latn":"Day 4, kohra. Sirf pichhle din dekh kar: km 11.4, 10.9 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,59,57,58],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"11.4","tone":"main"},{"label":"Give or take","value":"10.9"}]},{"caption":{"en":"Day 5, fog. Looking only at the past: km 14.8, give or take 15.3.","hi-Latn":"Day 5, kohra. Sirf pichhle din dekh kar: km 14.8, 15.3 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,62,60,61],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"14.8","tone":"main"},{"label":"Give or take","value":"15.3"}]},{"caption":{"en":"Day 6, seen at km 13.0. Looking only at the past: km 13.4, give or take 5.7.","hi-Latn":"Day 6, km 13.0 par dikhi. Sirf pichhle din dekh kar: km 13.4, 5.7 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,65,63,64],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"13.4","tone":"main"},{"label":"Give or take","value":"5.7"}]},{"caption":{"en":"Day 7, seen at km 21.0. Looking only at the past: km 19.0, give or take 4.7.","hi-Latn":"Day 7, km 21.0 par dikhi. Sirf pichhle din dekh kar: km 19.0, 4.7 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,68,66,67],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"19.0","tone":"main"},{"label":"Give or take","value":"4.7"}]},{"caption":{"en":"Day 8, fog. Looking only at the past: km 22.2, give or take 6.9.","hi-Latn":"Day 8, kohra. Sirf pichhle din dekh kar: km 22.2, 6.9 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,71,69,70],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"22.2","tone":"main"},{"label":"Give or take","value":"6.9"}]},{"caption":{"en":"Day 9, fog. Looking only at the past: km 25.5, give or take 9.9.","hi-Latn":"Day 9, kohra. Sirf pichhle din dekh kar: km 25.5, 9.9 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,74,72,73],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"25.5","tone":"main"},{"label":"Give or take","value":"9.9"}]},{"caption":{"en":"Day 10, seen at km 35.0. Looking only at the past: km 34.0, give or take 5.5.","hi-Latn":"Day 10, km 35.0 par dikhi. Sirf pichhle din dekh kar: km 34.0, 5.5 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,77,75,76],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"34.0","tone":"main"},{"label":"Give or take","value":"5.5"}]},{"caption":{"en":"Back to day 9: the later sightings move it from km 25.5 to km 29.2.","hi-Latn":"Wapas day 9 par: baad ki sightings ise km 25.5 se km 29.2 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,78,79,80],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"25.5","tone":"main"},{"label":"Whole diary","value":"29.2","tone":"good"}]},{"caption":{"en":"Back to day 8: the later sightings move it from km 22.2 to km 24.6.","hi-Latn":"Wapas day 8 par: baad ki sightings ise km 22.2 se km 24.6 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,78,81,82],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"22.2","tone":"main"},{"label":"Whole diary","value":"24.6","tone":"good"}]},{"caption":{"en":"Back to day 7: the later sightings move it from km 19.0 to km 20.2.","hi-Latn":"Wapas day 7 par: baad ki sightings ise km 19.0 se km 20.2 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,78,83,84],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"19.0","tone":"main"},{"label":"Whole diary","value":"20.2","tone":"good"}]},{"caption":{"en":"Back to day 6: the later sightings move it from km 13.4 to km 16.2.","hi-Latn":"Wapas day 6 par: baad ki sightings ise km 13.4 se km 16.2 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,78,85,86],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"13.4","tone":"main"},{"label":"Whole diary","value":"16.2","tone":"good"}]},{"caption":{"en":"Back to day 5: the later sightings move it from km 14.8 to km 12.7.","hi-Latn":"Wapas day 5 par: baad ki sightings ise km 14.8 se km 12.7 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,78,87,88],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"14.8","tone":"main"},{"label":"Whole diary","value":"12.7","tone":"good"}]},{"caption":{"en":"Back to day 4: the later sightings move it from km 11.4 to km 9.6.","hi-Latn":"Wapas day 4 par: baad ki sightings ise km 11.4 se km 9.6 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,78,89,90],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"11.4","tone":"main"},{"label":"Whole diary","value":"9.6","tone":"good"}]},{"caption":{"en":"Back to day 3: the later sightings move it from km 8.1 to km 6.7.","hi-Latn":"Wapas day 3 par: baad ki sightings ise km 8.1 se km 6.7 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,78,91,44],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"8.1","tone":"main"},{"label":"Whole diary","value":"6.7","tone":"good"}]},{"caption":{"en":"Back to day 2: the later sightings move it from km 4.7 to km 3.9.","hi-Latn":"Wapas day 2 par: baad ki sightings ise km 4.7 se km 3.9 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,78,92,93],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"4.7","tone":"main"},{"label":"Whole diary","value":"3.9","tone":"good"}]},{"caption":{"en":"Back to day 1: the later sightings move it from km 1.0 to km 1.1.","hi-Latn":"Wapas day 1 par: baad ki sightings ise km 1.0 se km 1.1 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,78,94,95],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"1.0","tone":"main"},{"label":"Whole diary","value":"1.1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 1, seen at km 2.0. Looking only at the past: km 0.4, give or take 5.4.","hi-Latn":"Day 1, km 2.0 par dikhi. Sirf pichhle din dekh kar: km 0.4, 5.4 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,96,97],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"0.4","tone":"main"},{"label":"Give or take","value":"5.4"}]},{"caption":{"en":"Day 2, seen at km 5.5. Looking only at the past: km 3.8, give or take 5.9.","hi-Latn":"Day 2, km 5.5 par dikhi. Sirf pichhle din dekh kar: km 3.8, 5.9 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,100,98,99],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"3.8","tone":"main"},{"label":"Give or take","value":"5.9"}]},{"caption":{"en":"Day 3, fog. Looking only at the past: km 7.0, give or take 8.9.","hi-Latn":"Day 3, kohra. Sirf pichhle din dekh kar: km 7.0, 8.9 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,103,101,102],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"7.0","tone":"main"},{"label":"Give or take","value":"8.9"}]},{"caption":{"en":"Day 4, fog. Looking only at the past: km 10.2, give or take 12.8.","hi-Latn":"Day 4, kohra. Sirf pichhle din dekh kar: km 10.2, 12.8 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,106,104,105],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"10.2","tone":"main"},{"label":"Give or take","value":"12.8"}]},{"caption":{"en":"Day 5, fog. Looking only at the past: km 13.3, give or take 17.3.","hi-Latn":"Day 5, kohra. Sirf pichhle din dekh kar: km 13.3, 17.3 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,109,107,108],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"13.3","tone":"main"},{"label":"Give or take","value":"17.3"}]},{"caption":{"en":"Day 6, seen at km 13.0. Looking only at the past: km 13.9, give or take 11.0.","hi-Latn":"Day 6, km 13.0 par dikhi. Sirf pichhle din dekh kar: km 13.9, 11.0 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,112,110,111],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"13.9","tone":"main"},{"label":"Give or take","value":"11.0"}]},{"caption":{"en":"Day 7, seen at km 21.0. Looking only at the past: km 18.9, give or take 9.3.","hi-Latn":"Day 7, km 21.0 par dikhi. Sirf pichhle din dekh kar: km 18.9, 9.3 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,115,113,114],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"18.9","tone":"main"},{"label":"Give or take","value":"9.3"}]},{"caption":{"en":"Day 8, fog. Looking only at the past: km 22.0, give or take 11.9.","hi-Latn":"Day 8, kohra. Sirf pichhle din dekh kar: km 22.0, 11.9 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,118,116,117],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"22.0","tone":"main"},{"label":"Give or take","value":"11.9"}]},{"caption":{"en":"Day 9, fog. Looking only at the past: km 25.2, give or take 15.1.","hi-Latn":"Day 9, kohra. Sirf pichhle din dekh kar: km 25.2, 15.1 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,121,119,120],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"25.2","tone":"main"},{"label":"Give or take","value":"15.1"}]},{"caption":{"en":"Day 10, seen at km 35.0. Looking only at the past: km 32.9, give or take 10.5.","hi-Latn":"Day 10, km 35.0 par dikhi. Sirf pichhle din dekh kar: km 32.9, 10.5 upar neeche."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,124,122,123],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"32.9","tone":"main"},{"label":"Give or take","value":"10.5"}]},{"caption":{"en":"Back to day 9: the later sightings move it from km 25.2 to km 28.8.","hi-Latn":"Wapas day 9 par: baad ki sightings ise km 25.2 se km 28.8 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,125,126,127],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"25.2","tone":"main"},{"label":"Whole diary","value":"28.8","tone":"good"}]},{"caption":{"en":"Back to day 8: the later sightings move it from km 22.0 to km 24.8.","hi-Latn":"Wapas day 8 par: baad ki sightings ise km 22.0 se km 24.8 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,125,128,129],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"22.0","tone":"main"},{"label":"Whole diary","value":"24.8","tone":"good"}]},{"caption":{"en":"Back to day 7: the later sightings move it from km 18.9 to km 20.8.","hi-Latn":"Wapas day 7 par: baad ki sightings ise km 18.9 se km 20.8 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,125,130,131],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"18.9","tone":"main"},{"label":"Whole diary","value":"20.8","tone":"good"}]},{"caption":{"en":"Back to day 6: the later sightings move it from km 13.9 to km 17.0.","hi-Latn":"Wapas day 6 par: baad ki sightings ise km 13.9 se km 17.0 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,125,132,133],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"13.9","tone":"main"},{"label":"Whole diary","value":"17.0","tone":"good"}]},{"caption":{"en":"Back to day 5: the later sightings move it from km 13.3 to km 13.5.","hi-Latn":"Wapas day 5 par: baad ki sightings ise km 13.3 se km 13.5 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,125,134,135],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"13.3","tone":"main"},{"label":"Whole diary","value":"13.5","tone":"good"}]},{"caption":{"en":"Back to day 4: the later sightings move it from km 10.2 to km 10.0.","hi-Latn":"Wapas day 4 par: baad ki sightings ise km 10.2 se km 10.0 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,125,136,137],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"10.2","tone":"main"},{"label":"Whole diary","value":"10.0","tone":"good"}]},{"caption":{"en":"Back to day 3: the later sightings move it from km 7.0 to km 6.8.","hi-Latn":"Wapas day 3 par: baad ki sightings ise km 7.0 se km 6.8 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,125,138,139],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"7.0","tone":"main"},{"label":"Whole diary","value":"6.8","tone":"good"}]},{"caption":{"en":"Back to day 2: the later sightings move it from km 3.8 to km 3.6.","hi-Latn":"Wapas day 2 par: baad ki sightings ise km 3.8 se km 3.6 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,125,140,141],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"3.8","tone":"main"},{"label":"Whole diary","value":"3.6","tone":"good"}]},{"caption":{"en":"Back to day 1: the later sightings move it from km 0.4 to km 0.4.","hi-Latn":"Wapas day 1 par: baad ki sightings ise km 0.4 se km 0.4 par le jaati hain."},"panels":[{"type":"plot","x":[0.5,10.5],"y":[-5,50],"marks":[0,125,142,143],"xLabel":"day","yLabel":"km"}],"readouts":[{"label":"Past only","value":"0.4","tone":"main"},{"label":"Whole diary","value":"0.4","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Readings are rough and some are missing. How do you get the best position of every day from the whole diary in linear time?",
+    "back": "Go forward with a belief (centre and spread of position and speed), then go back and correct each day by how far the next day's final answer is from its prediction. A missing day only spreads the belief."
+  },
+  "related": [
+    "ml-turmeric-one-buyer-daily",
+    "ml-dials-worth-a-turn"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo naav jise kohra chhupata raha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `x0`, `v0`, `px`, `pv`, `q` aur `r`; phir `z` ki `n` readings, aur bina sighting wale din par `nan` shabd.",
+      "output_format": "Har case ke liye ek line: dinon ke kram mein `n` expected positions, phir logarithm, sab 6 decimals ke saath. `0.000001` tak ka absolute ya relative farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, the sum of n ≤ 20000`\n- `-1000 ≤ x0 ≤ 1000, -50 ≤ v0 ≤ 50`\n- `0.01 ≤ px, pv, q, r ≤ 100`\n- `-10000000 ≤ reading ≤ 10000000`\n- `at most 60 days in a row have no sighting`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din hamesha hota hai. Ek bhi sighting na ho to logarithm 0 hai aur positions x0 aur v0 se chalti hain.",
+        "floating": "Har number 0.000001 ki absolute ya relative chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle aage chalo. Position aur speed ke baare mein jo maante ho use saath rakho: do centre, do variance, aur dono ek saath kaise hilte hain. Ek chup din unhe kaise badalta hai, aur ek sighting kaise?",
+        "Har sighting se pehle tumhara andaza batata hai ki kaunsi reading kitni mumkin hai. Ye chances, ek din ke baad ek, multiply hokar poori diary ka chance bante hain.",
+        "Phir aakhri din se peeche chalo. Aakhri andaze ko sab pata hai; har pehle wala din is baat se sudharta hai ki agle din ka final jawab us din ki prediction se kitna alag nikla."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har do dinon ka covariance likho, saari sightings par ek linear system solve karo aur har position ko un par condition karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pass aage position aur speed ka andaza sudhaarta hai aur har reading ka log chance jodta hai; ek pass peeche baad ke dinon ki seekh har pehle din tak le jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: sighting se pehle naav 10 par hai, variance 4 ke saath, aur reading 14 ka variance bhi 4 hai, isliye jawab beech mein hai, 12. Reading ka variance 10 ke aas paas 4 + 4 = 8 tha: -0.5 · (ln(16π) + 16 / 8). Case 2: kuch nahi dikha, isliye naav 5, 7 par hai aur logarithm 0 hai."
+            },
+            {
+              "explanation": "Day 3 ki reading 6 plan 0, 1, 2 se kaafi aage hai. Wo teeno dinon ko aage kheenchti hai, day 1 ko bhi, aur sabse zyada day 3 ko."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Dinon ke saamne kilometre ka plot, sightings dots hain aur kohre wale dinon par khaali jagah. Pehle ek andaza baayein se daayein banta hai, phir doosri line daayein se baayein banti hai aur pehli ko modti hai, sabse zyada khaali jagahon mein."
+        }
+      ],
+      "revision_card": {
+        "front": "Readings moti hain aur kuch hain hi nahi. Poori diary se har din ki sabse achhi position linear time mein kaise nikaloge?",
+        "back": "Ek andaza (position aur speed ka centre aur phailaav) lekar aage chalo, phir peeche aakar har din ko is baat se sudharo ki agle din ka final jawab uski prediction se kitna alag hai. Khaali din andaze ko sirf phailata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rent-shared-among-reasons",
+  "version": 1,
+  "title": "Why does this flat cost so much more",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "explainability",
+      "numerical-integration"
+    ],
+    "patterns": [
+      "shapley-value",
+      "exact-quadrature",
+      "prefix-suffix-products"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of Shapley values, computed exactly for a product through one integral over a polynomial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 30
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `f`, `n` and `base`, then a line with the `n` numbers of `usual`, then `f` lines with the `n` multipliers of a flat.",
+  "output_format": "For every flat one line with its `n` shares, with 6 decimals, in the order of the columns. An absolute or relative difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 60`\n- `1 ≤ f ≤ 5000, the sum of f · n ≤ 40000`\n- `1 ≤ base ≤ 1000, a whole number`\n- `0 ≤ multiplier ≤ 5, at most 3 decimals`\n- `for every flat, base times the larger of usual[j] and x[j] over all j is at most 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum of f times n over all cases is at most 40000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "base",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "multiplier",
+      "type": "float",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one flat and one reason. With one reason its share is the whole gap.",
+    "floating": "Every share is compared with an absolute or relative tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-changes-one-reason-alone.py"
+      },
+      "expect": "WA",
+      "why": "Changes each multiplier alone from the usual flat; those changes do not add up to the gap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-given-order.py"
+      },
+      "expect": "WA",
+      "why": "Draws the slips in the order of the columns only, so the early reasons are always measured on a cheap flat."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-by-the-logarithm.py"
+      },
+      "expect": "WA",
+      "why": "Splits the gap in proportion to the logarithms of the ratios, which is another rule and breaks at a multiplier 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-few-points-are-enough.py"
+      },
+      "expect": "WA",
+      "why": "Uses three points for the area, whatever the number of reasons; that is exact only for a short product."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 2 100\n1 1\n2 3\n2 1 50\n2\n3\n0\n",
+          "expected": "200.000000 300.000000\n50.000000\n-100.000000\n",
+          "explanation": "Case 1: the gap is 600 - 100 = 500. First reason first: +100, then +400. Second first: +200, then the first adds +300. The averages are (100 + 300) / 2 and (400 + 200) / 2. Case 2: with one reason the share is the whole gap, 50 · 3 - 100 and 0 - 100."
+        },
+        {
+          "input": "1\n1 3 60\n1 0 1\n2 1 1\n",
+          "expected": "30.000000 90.000000 0.000000\n",
+          "explanation": "The usual rent is 0 because of the second multiplier, and this flat costs 120. The first reason adds 60 only when the second came before it, half of the orders: 30. The second adds 60 or 120, on average 90. The third never changes anything."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1\n1\n",
+          "note": "one reason that does not change"
+        },
+        {
+          "input": "1\n1 1 1000\n5\n0\n",
+          "note": "one reason that goes to 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 60 1000\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "sixty reasons from 0 to 1: every share is one sixtieth"
+        },
+        {
+          "input": "1\n2 5 320\n1 1 1 1 1\n5 5 5 5 5\n5 0 5 0 5\n",
+          "note": "the largest multipliers and a rent near the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 700\n1.2 0.8 1.1\n1.2 0.8 1.1\n1.2 0.8 2\n",
+          "note": "a flat equal to the usual one: all shares 0"
+        },
+        {
+          "input": "1\n1 2 300\n2 1\n1 2\n",
+          "note": "the gap is 0 but the shares are not"
+        },
+        {
+          "input": "1\n1 4 240\n0 0 1 1\n1 1 2 3\n",
+          "note": "two zeros in the usual flat: only orders with both changes matter"
+        },
+        {
+          "input": "1\n2 3 90\n0 2 1\n3 0 2\n0 1 4\n",
+          "note": "a zero in the flat and a zero in the usual one"
+        },
+        {
+          "input": "1\n3 3 500\n1 1 1\n1.5 0.5 1\n0.9 1.1 1\n1 1 1\n",
+          "note": "one up, one down, one the same, several flats"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          3,
+          6,
+          "zeros"
+        ],
+        [
+          13,
+          30,
+          3,
+          6,
+          "ones"
+        ],
+        [
+          14,
+          30,
+          3,
+          7,
+          "wide"
+        ],
+        [
+          15,
+          25,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          25,
+          2,
+          8,
+          "zeros"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          660,
+          60,
+          "full"
+        ],
+        [
+          22,
+          6,
+          300,
+          22,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          660,
+          60,
+          "zero60"
+        ],
+        [
+          32,
+          1,
+          5000,
+          8,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When slip $j$ is drawn, the change is $x_j$ minus `usual[j]`, times the other multipliers as they are at that moment. So only who came before $j$ matters. How can you get a random order without listing orders?",
+    "Give every slip its own random moment between 0 and 1, and draw them in the order of time. If slip $j$ comes at moment $s$, each other slip has already come with chance $s$, independent of the rest: what is the average of the product then?",
+    "That average is a product of $n - 1$ straight lines in $s$, and the share needs its area from 0 to 1. For such a polynomial a sum over about $n / 2$ well chosen points is exact. Leave out one factor without dividing: a multiplier may be 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f · n · 2^n)",
+      "space": "O(n)",
+      "summary": "For every reason go through every set of the others that may have come before it, with the share of orders in which exactly that set comes first."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f · n^2)",
+      "space": "O(f · n^2)",
+      "summary": "A random moment for each slip turns the average over orders into the area under a product of straight lines; Gauss points make that area exact, and products from the left and from the right leave out one factor without dividing."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four reasons change a rent one after another, and each step is a block between the rent before and after it. Every frame shows another order of the four, and the bars beside it are the averages over the orders seen so far, which settle.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"metro","kind":"choice","label":{"en":"Metro multiplier","hi-Latn":"Metro ka multiplier"},"values":["1.2","2"],"start":1}],"marks":[{"type":"segments","pairs":[[0,10,4,10]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0,13.5,4,13.5]],"tone":"third","dashed":true},{"type":"rects","boxes":[[0.1,10,0.9,15],[1.1,15,1.9,18.8],[2.1,18.8,2.9,22.5]],"tone":"main","labels":["Lift","View","Metro"]},{"type":"rects","boxes":[[3.1,13.5,3.9,22.5]],"tone":"bad","labels":["Old"]},{"type":"rects","boxes":[[1.1,6,1.9,7.2],[2.1,7.2,2.9,9],[3.1,9,3.9,13.5]],"tone":"main","labels":["Metro","View","Lift"]},{"type":"rects","boxes":[[0.1,6,0.9,10]],"tone":"bad","labels":["Old"]},{"type":"rects","boxes":[[0.1,10,0.9,12.5],[1.1,12.5,1.9,15],[2.1,15,2.9,22.5]],"tone":"main","labels":["View","Metro","Lift"]},{"type":"rects","boxes":[[0.1,10,0.9,15],[1.1,15,1.9,18],[3.1,10.8,3.9,13.5]],"tone":"main","labels":["Lift","Metro","View"]},{"type":"rects","boxes":[[2.1,10.8,2.9,18]],"tone":"bad","labels":["Old"]},{"type":"rects","boxes":[[0.1,10,0.9,12],[1.1,12,1.9,18],[2.1,18,2.9,22.5]],"tone":"main","labels":["Metro","Lift","View"]},{"type":"rects","boxes":[[1.1,6,1.9,7.5],[2.1,7.5,2.9,9],[3.1,9,3.9,13.5]],"tone":"main","labels":["View","Metro","Lift"]},{"type":"rects","boxes":[[0.1,10,0.9,12],[1.1,12,1.9,18],[3.1,10.8,3.9,13.5]],"tone":"main","labels":["Metro","Lift","View"]},{"type":"rects","boxes":[[1.1,6,1.9,7.5],[2.1,7.5,2.9,11.2],[3.1,11.2,3.9,13.5]],"tone":"main","labels":["View","Lift","Metro"]},{"type":"rects","boxes":[[0.1,10,0.9,12.5],[2.1,7.5,2.9,9],[3.1,9,3.9,13.5]],"tone":"main","labels":["View","Metro","Lift"]},{"type":"rects","boxes":[[1.1,7.5,1.9,12.5]],"tone":"bad","labels":["Old"]},{"type":"rects","boxes":[[0.1,10,0.9,15],[2.1,9,2.9,11.2],[3.1,11.2,3.9,13.5]],"tone":"main","labels":["Lift","View","Metro"]},{"type":"rects","boxes":[[1.1,9,1.9,15]],"tone":"bad","labels":["Old"]},{"type":"rects","boxes":[[0.1,10,0.9,12],[2.1,7.2,2.9,10.8],[3.1,10.8,3.9,13.5]],"tone":"main","labels":["Metro","Lift","View"]},{"type":"rects","boxes":[[1.1,7.2,1.9,12]],"tone":"bad","labels":["Old"]},{"type":"rects","boxes":[[0.1,10,0.9,12.5],[1.1,12.5,1.9,18.8],[3.1,11.2,3.9,13.5]],"tone":"main","labels":["View","Lift","Metro"]},{"type":"rects","boxes":[[2.1,11.2,2.9,18.8]],"tone":"bad","labels":["Old"]},{"type":"rects","boxes":[[0.1,10,0.9,12],[1.1,12,1.9,15],[3.1,9,3.9,13.5]],"tone":"main","labels":["Metro","View","Lift"]},{"type":"rects","boxes":[[2.1,9,2.9,15]],"tone":"bad","labels":["Old"]},{"type":"rects","boxes":[[0.1,10,0.9,12.5],[2.1,7.5,2.9,11.2],[3.1,11.2,3.9,13.5]],"tone":"main","labels":["View","Lift","Metro"]},{"type":"rects","boxes":[[1.1,6,1.9,7.2],[2.1,7.2,2.9,10.8],[3.1,10.8,3.9,13.5]],"tone":"main","labels":["Metro","Lift","View"]},{"type":"rects","boxes":[[0.1,10,0.9,12.5],[1.1,12.5,1.9,18.8],[2.1,18.8,2.9,22.5]],"tone":"main","labels":["View","Lift","Metro"]},{"type":"rects","boxes":[[0.1,10,0.9,15],[2.1,9,2.9,10.8],[3.1,10.8,3.9,13.5]],"tone":"main","labels":["Lift","Metro","View"]},{"type":"rects","boxes":[[1.1,6,1.9,9],[2.1,9,2.9,11.2],[3.1,11.2,3.9,13.5]],"tone":"main","labels":["Lift","View","Metro"]},{"type":"rects","boxes":[[0.1,10,0.9,12],[1.1,12,1.9,15],[2.1,15,2.9,22.5]],"tone":"main","labels":["Metro","View","Lift"]},{"type":"rects","boxes":[[0.1,10,0.9,12.5],[1.1,12.5,1.9,15],[3.1,9,3.9,13.5]],"tone":"main","labels":["View","Metro","Lift"]},{"type":"rects","boxes":[[0.1,10,0.9,15],[1.1,15,1.9,18.8],[3.1,11.2,3.9,13.5]],"tone":"main","labels":["Lift","View","Metro"]},{"type":"rects","boxes":[[0.1,10,0.9,12],[2.1,7.2,2.9,9],[3.1,9,3.9,13.5]],"tone":"main","labels":["Metro","View","Lift"]},{"type":"rects","boxes":[[0.1,10,0.9,15],[1.1,15,1.9,18],[2.1,18,2.9,22.5]],"tone":"main","labels":["Lift","Metro","View"]},{"type":"rects","boxes":[[1.1,6,1.9,9],[2.1,9,2.9,10.8],[3.1,10.8,3.9,13.5]],"tone":"main","labels":["Lift","Metro","View"]},{"type":"segments","pairs":[[0,22.5,4,22.5]],"tone":"third","dashed":true},{"type":"rects","boxes":[[0.1,10,0.9,15],[1.1,15,1.9,18.8],[2.1,18.8,2.9,37.5]],"tone":"main","labels":["Lift","View","Metro"]},{"type":"rects","boxes":[[3.1,22.5,3.9,37.5]],"tone":"bad","labels":["Old"]},{"type":"rects","boxes":[[1.1,6,1.9,12],[2.1,12,2.9,15],[3.1,15,3.9,22.5]],"tone":"main","labels":["Metro","View","Lift"]},{"type":"rects","boxes":[[0.1,10,0.9,12.5],[1.1,12.5,1.9,25],[2.1,25,2.9,37.5]],"tone":"main","labels":["View","Metro","Lift"]},{"type":"rects","boxes":[[0.1,10,0.9,15],[1.1,15,1.9,30],[3.1,18,3.9,22.5]],"tone":"main","labels":["Lift","Metro","View"]},{"type":"rects","boxes":[[2.1,18,2.9,30]],"tone":"bad","labels":["Old"]},{"type":"rects","boxes":[[0.1,10,0.9,20],[1.1,20,1.9,30],[2.1,30,2.9,37.5]],"tone":"main","labels":["Metro","Lift","View"]},{"type":"rects","boxes":[[1.1,6,1.9,7.5],[2.1,7.5,2.9,15],[3.1,15,3.9,22.5]],"tone":"main","labels":["View","Metro","Lift"]},{"type":"rects","boxes":[[0.1,10,0.9,20],[1.1,20,1.9,30],[3.1,18,3.9,22.5]],"tone":"main","labels":["Metro","Lift","View"]},{"type":"rects","boxes":[[1.1,6,1.9,7.5],[2.1,7.5,2.9,11.2],[3.1,11.2,3.9,22.5]],"tone":"main","labels":["View","Lift","Metro"]},{"type":"rects","boxes":[[0.1,10,0.9,12.5],[2.1,7.5,2.9,15],[3.1,15,3.9,22.5]],"tone":"main","labels":["View","Metro","Lift"]},{"type":"rects","boxes":[[0.1,10,0.9,15],[2.1,9,2.9,11.2],[3.1,11.2,3.9,22.5]],"tone":"main","labels":["Lift","View","Metro"]},{"type":"rects","boxes":[[0.1,10,0.9,20],[2.1,12,2.9,18],[3.1,18,3.9,22.5]],"tone":"main","labels":["Metro","Lift","View"]},{"type":"rects","boxes":[[1.1,12,1.9,20]],"tone":"bad","labels":["Old"]},{"type":"rects","boxes":[[0.1,10,0.9,12.5],[1.1,12.5,1.9,18.8],[3.1,11.2,3.9,22.5]],"tone":"main","labels":["View","Lift","Metro"]},{"type":"rects","boxes":[[0.1,10,0.9,20],[1.1,20,1.9,25],[3.1,15,3.9,22.5]],"tone":"main","labels":["Metro","View","Lift"]},{"type":"rects","boxes":[[2.1,15,2.9,25]],"tone":"bad","labels":["Old"]},{"type":"rects","boxes":[[0.1,10,0.9,12.5],[2.1,7.5,2.9,11.2],[3.1,11.2,3.9,22.5]],"tone":"main","labels":["View","Lift","Metro"]},{"type":"rects","boxes":[[1.1,6,1.9,12],[2.1,12,2.9,18],[3.1,18,3.9,22.5]],"tone":"main","labels":["Metro","Lift","View"]},{"type":"rects","boxes":[[0.1,10,0.9,12.5],[1.1,12.5,1.9,18.8],[2.1,18.8,2.9,37.5]],"tone":"main","labels":["View","Lift","Metro"]},{"type":"rects","boxes":[[0.1,10,0.9,15],[2.1,9,2.9,18],[3.1,18,3.9,22.5]],"tone":"main","labels":["Lift","Metro","View"]},{"type":"rects","boxes":[[1.1,6,1.9,9],[2.1,9,2.9,11.2],[3.1,11.2,3.9,22.5]],"tone":"main","labels":["Lift","View","Metro"]},{"type":"rects","boxes":[[0.1,10,0.9,20],[1.1,20,1.9,25],[2.1,25,2.9,37.5]],"tone":"main","labels":["Metro","View","Lift"]},{"type":"rects","boxes":[[0.1,10,0.9,12.5],[1.1,12.5,1.9,25],[3.1,15,3.9,22.5]],"tone":"main","labels":["View","Metro","Lift"]},{"type":"rects","boxes":[[0.1,10,0.9,15],[1.1,15,1.9,18.8],[3.1,11.2,3.9,22.5]],"tone":"main","labels":["Lift","View","Metro"]},{"type":"rects","boxes":[[0.1,10,0.9,20],[2.1,12,2.9,15],[3.1,15,3.9,22.5]],"tone":"main","labels":["Metro","View","Lift"]},{"type":"rects","boxes":[[0.1,10,0.9,15],[1.1,15,1.9,30],[2.1,30,2.9,37.5]],"tone":"main","labels":["Lift","Metro","View"]},{"type":"rects","boxes":[[1.1,6,1.9,9],[2.1,9,2.9,18],[3.1,18,3.9,22.5]],"tone":"main","labels":["Lift","Metro","View"]}],"scenes":[{"frames":[{"caption":{"en":"Order 1 of 24: Metro adds 3.8. Average so far: 3.75.","hi-Latn":"Order 1 (24 mein se): Metro 3.8 jodta hai. Ab tak average: 3.75."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,2,3],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5,3.8,-9,3.8],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 2 of 24: Metro adds 1.2. Average so far: 2.47.","hi-Latn":"Order 2 (24 mein se): Metro 1.2 jodta hai. Ab tak average: 2.47."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,4,5],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[4.8,2.5,-6.5,2.8],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 3 of 24: Metro adds 2.5. Average so far: 2.48.","hi-Latn":"Order 3 (24 mein se): Metro 2.5 jodta hai. Ab tak average: 2.48."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,6,3],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5.7,2.5,-7.3,2.7],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 4 of 24: Metro adds 3.0. Average so far: 2.61.","hi-Latn":"Order 4 (24 mein se): Metro 3.0 jodta hai. Ab tak average: 2.61."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,7,8],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5.5,2.6,-7.3,2.7],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 5 of 24: Metro adds 2.0. Average so far: 2.49.","hi-Latn":"Order 5 (24 mein se): Metro 2.0 jodta hai. Ab tak average: 2.49."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,9,3],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5.6,2.5,-7.6,3],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 6 of 24: Metro adds 1.5. Average so far: 2.32.","hi-Latn":"Order 6 (24 mein se): Metro 1.5 jodta hai. Ab tak average: 2.32."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,10,5],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5.4,2.3,-7,2.8],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 7 of 24: Metro adds 2.0. Average so far: 2.28.","hi-Latn":"Order 7 (24 mein se): Metro 2.0 jodta hai. Ab tak average: 2.28."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,11,8],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5.5,2.3,-7.1,2.8],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 8 of 24: Metro adds 2.2. Average so far: 2.27.","hi-Latn":"Order 8 (24 mein se): Metro 2.2 jodta hai. Ab tak average: 2.27."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,12,5],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5.3,2.3,-6.7,2.6],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 9 of 24: Metro adds 1.5. Average so far: 2.19.","hi-Latn":"Order 9 (24 mein se): Metro 1.5 jodta hai. Ab tak average: 2.19."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,13,14],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5.2,2.2,-6.5,2.6],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 10 of 24: Metro adds 2.2. Average so far: 2.19.","hi-Latn":"Order 10 (24 mein se): Metro 2.2 jodta hai. Ab tak average: 2.19."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,15,16],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5.2,2.2,-6.4,2.6],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 11 of 24: Metro adds 2.0. Average so far: 2.18.","hi-Latn":"Order 11 (24 mein se): Metro 2.0 jodta hai. Ab tak average: 2.18."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,17,18],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5,2.2,-6.3,2.6],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 12 of 24: Metro adds 2.2. Average so far: 2.18.","hi-Latn":"Order 12 (24 mein se): Metro 2.2 jodta hai. Ab tak average: 2.18."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,19,20],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5.1,2.2,-6.4,2.6],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 13 of 24: Metro adds 2.0. Average so far: 2.17.","hi-Latn":"Order 13 (24 mein se): Metro 2.0 jodta hai. Ab tak average: 2.17."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,21,22],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5.1,2.2,-6.4,2.6],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 14 of 24: Metro adds 2.2. Average so far: 2.17.","hi-Latn":"Order 14 (24 mein se): Metro 2.2 jodta hai. Ab tak average: 2.17."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,23,14],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5,2.2,-6.3,2.6],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 15 of 24: Metro adds 1.2. Average so far: 2.11.","hi-Latn":"Order 15 (24 mein se): Metro 1.2 jodta hai. Ab tak average: 2.11."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,24,5],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[4.9,2.1,-6.1,2.6],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 16 of 24: Metro adds 3.8. Average so far: 2.21.","hi-Latn":"Order 16 (24 mein se): Metro 3.8 jodta hai. Ab tak average: 2.21."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,25,3],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5,2.2,-6.3,2.6],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 17 of 24: Metro adds 1.8. Average so far: 2.19.","hi-Latn":"Order 17 (24 mein se): Metro 1.8 jodta hai. Ab tak average: 2.19."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,26,16],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5,2.2,-6.3,2.6],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 18 of 24: Metro adds 2.2. Average so far: 2.19.","hi-Latn":"Order 18 (24 mein se): Metro 2.2 jodta hai. Ab tak average: 2.19."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,27,5],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[4.9,2.2,-6.2,2.6],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 19 of 24: Metro adds 2.0. Average so far: 2.18.","hi-Latn":"Order 19 (24 mein se): Metro 2.0 jodta hai. Ab tak average: 2.18."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,28,3],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5,2.2,-6.3,2.6],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 20 of 24: Metro adds 2.5. Average so far: 2.20.","hi-Latn":"Order 20 (24 mein se): Metro 2.5 jodta hai. Ab tak average: 2.20."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,29,22],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5,2.2,-6.3,2.6],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 21 of 24: Metro adds 2.2. Average so far: 2.20.","hi-Latn":"Order 21 (24 mein se): Metro 2.2 jodta hai. Ab tak average: 2.20."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,30,20],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5,2.2,-6.3,2.7],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 22 of 24: Metro adds 2.0. Average so far: 2.19.","hi-Latn":"Order 22 (24 mein se): Metro 2.0 jodta hai. Ab tak average: 2.19."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,31,18],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5,2.2,-6.3,2.6],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 23 of 24: Metro adds 3.0. Average so far: 2.23.","hi-Latn":"Order 23 (24 mein se): Metro 3.0 jodta hai. Ab tak average: 2.23."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,32,3],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5,2.2,-6.4,2.7],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]},{"caption":{"en":"Order 24 of 24: Metro adds 1.8. Average so far: 2.21.","hi-Latn":"Order 24 (24 mein se): Metro 1.8 jodta hai. Ab tak average: 2.21."},"panels":[{"type":"plot","x":[0,4],"y":[0,25.2],"marks":[0,1,33,5],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[4.9,2.2,-6.3,2.7],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"3.5","tone":"third"},{"label":"Averages, sum","value":"3.5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Order 1 of 24: Metro adds 18.8. Average so far: 18.75.","hi-Latn":"Order 1 (24 mein se): Metro 18.8 jodta hai. Ab tak average: 18.75."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,35,36],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[5,18.8,-15,3.8],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 2 of 24: Metro adds 6.0. Average so far: 12.38.","hi-Latn":"Order 2 (24 mein se): Metro 6.0 jodta hai. Ab tak average: 12.38."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,37,5],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[6.2,12.4,-9.5,3.4],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 3 of 24: Metro adds 12.5. Average so far: 12.42.","hi-Latn":"Order 3 (24 mein se): Metro 12.5 jodta hai. Ab tak average: 12.42."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,38,36],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[8.3,12.4,-11.3,3.1],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 4 of 24: Metro adds 15.0. Average so far: 13.06.","hi-Latn":"Order 4 (24 mein se): Metro 15.0 jodta hai. Ab tak average: 13.06."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,39,40],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[7.5,13.1,-11.5,3.4],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 5 of 24: Metro adds 10.0. Average so far: 12.45.","hi-Latn":"Order 5 (24 mein se): Metro 10.0 jodta hai. Ab tak average: 12.45."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,41,36],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[8,12.4,-12.2,4.2],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 6 of 24: Metro adds 7.5. Average so far: 11.62.","hi-Latn":"Order 6 (24 mein se): Metro 7.5 jodta hai. Ab tak average: 11.62."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,42,5],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[7.9,11.6,-10.8,3.8],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 7 of 24: Metro adds 10.0. Average so far: 11.39.","hi-Latn":"Order 7 (24 mein se): Metro 10.0 jodta hai. Ab tak average: 11.39."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,43,40],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[8.2,11.4,-11,3.9],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 8 of 24: Metro adds 11.2. Average so far: 11.38.","hi-Latn":"Order 8 (24 mein se): Metro 11.2 jodta hai. Ab tak average: 11.38."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,44,5],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[7.7,11.4,-10.1,3.6],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 9 of 24: Metro adds 7.5. Average so far: 10.94.","hi-Latn":"Order 9 (24 mein se): Metro 7.5 jodta hai. Ab tak average: 10.94."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,45,14],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[7.6,10.9,-9.6,3.5],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 10 of 24: Metro adds 11.2. Average so far: 10.97.","hi-Latn":"Order 10 (24 mein se): Metro 11.2 jodta hai. Ab tak average: 10.97."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,46,16],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[7.4,11,-9.2,3.4],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 11 of 24: Metro adds 10.0. Average so far: 10.89.","hi-Latn":"Order 11 (24 mein se): Metro 10.0 jodta hai. Ab tak average: 10.89."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,47,48],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[7.2,10.9,-9.1,3.5],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 12 of 24: Metro adds 11.2. Average so far: 10.92.","hi-Latn":"Order 12 (24 mein se): Metro 11.2 jodta hai. Ab tak average: 10.92."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,49,20],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[7.2,10.9,-9,3.4],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 13 of 24: Metro adds 10.0. Average so far: 10.85.","hi-Latn":"Order 13 (24 mein se): Metro 10.0 jodta hai. Ab tak average: 10.85."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,50,51],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[7.2,10.8,-9,3.5],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 14 of 24: Metro adds 11.2. Average so far: 10.88.","hi-Latn":"Order 14 (24 mein se): Metro 11.2 jodta hai. Ab tak average: 10.88."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,52,14],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[6.9,10.9,-8.8,3.4],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 15 of 24: Metro adds 6.0. Average so far: 10.55.","hi-Latn":"Order 15 (24 mein se): Metro 6.0 jodta hai. Ab tak average: 10.55."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,53,5],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[6.9,10.6,-8.4,3.5],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 16 of 24: Metro adds 18.8. Average so far: 11.06.","hi-Latn":"Order 16 (24 mein se): Metro 18.8 jodta hai. Ab tak average: 11.06."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,54,36],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[6.8,11.1,-8.8,3.4],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 17 of 24: Metro adds 9.0. Average so far: 10.94.","hi-Latn":"Order 17 (24 mein se): Metro 9.0 jodta hai. Ab tak average: 10.94."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,55,16],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[6.7,10.9,-8.7,3.5],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 18 of 24: Metro adds 11.2. Average so far: 10.96.","hi-Latn":"Order 18 (24 mein se): Metro 11.2 jodta hai. Ab tak average: 10.96."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,56,5],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[6.5,11,-8.4,3.4],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 19 of 24: Metro adds 10.0. Average so far: 10.91.","hi-Latn":"Order 19 (24 mein se): Metro 10.0 jodta hai. Ab tak average: 10.91."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,57,36],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[6.8,10.9,-8.8,3.5],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 20 of 24: Metro adds 12.5. Average so far: 10.99.","hi-Latn":"Order 20 (24 mein se): Metro 12.5 jodta hai. Ab tak average: 10.99."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,58,51],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[6.9,11,-8.8,3.5],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 21 of 24: Metro adds 11.2. Average so far: 11.00.","hi-Latn":"Order 21 (24 mein se): Metro 11.2 jodta hai. Ab tak average: 11.00."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,59,20],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[6.8,11,-8.8,3.5],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 22 of 24: Metro adds 10.0. Average so far: 10.95.","hi-Latn":"Order 22 (24 mein se): Metro 10.0 jodta hai. Ab tak average: 10.95."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,60,48],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[6.8,11,-8.7,3.5],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 23 of 24: Metro adds 15.0. Average so far: 11.13.","hi-Latn":"Order 23 (24 mein se): Metro 15.0 jodta hai. Ab tak average: 11.13."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,61,36],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[6.7,11.1,-9,3.6],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]},{"caption":{"en":"Order 24 of 24: Metro adds 9.0. Average so far: 11.04.","hi-Latn":"Order 24 (24 mein se): Metro 9.0 jodta hai. Ab tak average: 11.04."},"panels":[{"type":"plot","x":[0,4],"y":[0,42],"marks":[0,34,62,5],"yLabel":"Rs 1000"},{"type":"bars","names":["Lift","Metro","Old","View"],"values":[6.6,11,-8.8,3.7],"range":[-12,16],"tones":["good","good","bad","good"],"title":{"en":"Average so far","hi-Latn":"Ab tak ka average"}}],"readouts":[{"label":"Gap","value":"12.5","tone":"third"},{"label":"Averages, sum","value":"12.5","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you average over all n! orders when a price is a product of n factors?",
+    "back": "Give each factor a random moment in [0, 1]. At moment `s` every other factor stands at usual + `s` · change on average, so a share is the change times the area under a product of straight lines. About n / 2 Gauss points give the area exactly."
+  },
+  "related": [
+    "ml-dials-worth-a-turn",
+    "ml-helpline-hours-past-midnight"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ye flat itna mehnga kyun hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `f`, `n` aur `base` wali line se shuru hota hai, phir `usual` ke `n` numbers ki line, phir `f` lines mein ek ek flat ke `n` multipliers.",
+      "output_format": "Har flat ke liye ek line jisme uske `n` shares ho, 6 decimals ke saath, columns ke kram mein. `0.000001` tak ka absolute ya relative farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 60`\n- `1 ≤ f ≤ 5000, the sum of f · n ≤ 40000`\n- `1 ≤ base ≤ 1000, a whole number`\n- `0 ≤ multiplier ≤ 5, at most 3 decimals`\n- `for every flat, base times the larger of usual[j] and x[j] over all j is at most 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek flat aur ek wajah hamesha hoti hai. Ek hi wajah ho to uska share poora farq hai.",
+        "floating": "Har share 0.000001 ki absolute ya relative chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Jab parchi $j$ nikalti hai, badlaav hai $x_j$ minus `usual[j]`, guna baaki multipliers jaise wo us pal hain. To sirf ye maayne rakhta hai ki $j$ se pehle kaun aaya. Orders likhe bina random order kaise paoge?",
+        "Har parchi ko 0 aur 1 ke beech apna random pal do, aur time ke kram mein nikaalo. Agar parchi $j$ pal $s$ par aati hai, to har doosri parchi $s$ chance se aa chuki hai, baaki se independent: tab product ka average kya hai?",
+        "Wo average $s$ mein $n - 1$ seedhi lines ka product hai, aur share ko 0 se 1 tak uska area chahiye. Aise polynomial ke liye kareeb $n / 2$ achhe chune points par sum bilkul exact hai. Ek factor ko divide kiye bina chhodo: multiplier 0 ho sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har wajah ke liye baakiyon ke har us set ko dekho jo pehle aa sakta hai, aur un orders ke hisse ke saath jinme theek wahi set pehle aata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har parchi ka random pal orders ke average ko seedhi lines ke product ke neeche ka area bana deta hai; Gauss points us area ko exact dete hain, aur baayein aur daayein se products ek factor ko divide kiye bina chhodte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: farq 600 - 100 = 500 hai. Pehli wajah pehle: +100, phir +400. Doosri pehle: +200, phir pehli +300 jodti hai. Average (100 + 300) / 2 aur (400 + 200) / 2 hain. Case 2: ek hi wajah ho to share poora farq hai, 50 · 3 - 100 aur 0 - 100."
+            },
+            {
+              "explanation": "Doosre multiplier ki wajah se aam kiraya 0 hai, aur ye flat 120 ka hai. Pehli wajah 60 tabhi jodti hai jab doosri usse pehle aayi ho, aadhe orders mein: 30. Doosri 60 ya 120 jodti hai, average 90. Teesri kabhi kuch nahi badalti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar wajah ek ke baad ek kiraya badalti hain, aur har kadam pehle aur baad ke kiraye ke beech ka block hai. Har frame chaaron ka doosra order dikhata hai, aur paas ke bars ab tak dekhe orders ke average hain, jo thehar jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab daam n factors ka product ho, to saare n! orders ka average kaise loge?",
+        "back": "Har factor ko [0, 1] mein ek random pal do. Pal `s` par har doosra factor average mein usual + `s` · change par hai, isliye share hai change guna seedhi lines ke product ke neeche ka area. Kareeb n / 2 Gauss points ye area exact dete hain."
+      }
+    }
+  }
+}
