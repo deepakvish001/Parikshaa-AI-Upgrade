@@ -15,4 +15,6 @@ $$B > 0 \quad \text{and} \quad 100 \cdot W_j \le p \cdot B$$
 
 **Write `column_scores(table, late, p)`.** `table` is a 2-D integer array, one row for each home, and `late` a 1-D array of 0 and 1. Return `base`, a 1-D array with the score of every column, and the numbers of the suspicious columns in rising order (columns are numbered from 0). Do not change the inputs.
 
+A column can have 50000 different values, so going through all homes again for every cut is too slow.
+
 The program around your function reads the cases and prints the results.
