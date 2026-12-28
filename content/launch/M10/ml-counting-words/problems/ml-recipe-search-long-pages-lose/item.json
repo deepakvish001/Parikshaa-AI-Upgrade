@@ -1,0 +1,442 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-recipe-search-long-pages-lose",
+  "version": 1,
+  "title": "Recipe search where long pages do not win by size",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text",
+      "search"
+    ],
+    "patterns": [
+      "bm25",
+      "term-weighting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of BM25 ranking (Robertson and Sparck Jones), with the +1 inside the logarithm.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Counting words",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `N`, `V`, `q` (the number of queries), `top`, `k1` and `b`. Then come `N` lines, one a page, and `q` lines, one a query. Each of these lines holds the number of words and then the words.",
+  "output_format": "For every query one line: the number of pages found, then for each page its number and its score with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ N ≤ 1000, 1 ≤ V ≤ 2000`\n- `the sum of N · V over all cases ≤ 2000000`\n- `all pages of a test together have at most 100000 words; a page may be empty`\n- `1 ≤ q ≤ 50, a query has 1 to 8 words`\n- `1 ≤ top ≤ 20`\n- `0 ≤ k1 ≤ 5, 0 ≤ b ≤ 1, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "top",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "k1",
+      "type": "float",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no page has a word of the query, both arrays are empty and the program prints 0.",
+    "ties": "Scores are rounded to 9 decimals; equal ones go by the smaller page number.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-query-word-once.py"
+      },
+      "expect": "WA",
+      "why": "Turns the query into a set, so a word written twice is added only once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-without-empty-pages.py"
+      },
+      "expect": "WA",
+      "why": "Leaves empty pages out of the mean length, which makes every page look shorter than it is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nan-when-k1-is-zero.py"
+      },
+      "expect": "WA",
+      "why": "Divides everywhere, so with k1 = 0 a missing word gives 0 / 0 and the nan wipes out the page's whole score."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 5 2 3 1 1\n2 0 1\n6 0 0 2 3 3 4\n4 2 4 1 1\n1 0\n2 4 3\n",
+          "expected": "2 0 0.626672 1 0.537147\n2 1 1.496951 2 0.470004\n",
+          "explanation": "The mean length is 4. For word 0, rare = ln(1.6) = 0.470004. Page 0 (2 words) gains 0.470004 · 2 / 1.5; page 1 has the word twice but holds 6 words and gains 0.470004 · 4 / 3.5. Page 2 has score 0 and is left out."
+        },
+        {
+          "input": "1\n3 4 2 2 1.5 0\n2 1 1\n2 1 2\n2 2 1\n1 2\n1 3\n",
+          "expected": "2 1 0.470004 2 0.470004\n0\n",
+          "explanation": "With b = 0 the length does not matter, so pages 1 and 2 are equal and the smaller number comes first. No page has word 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1.2 0.75\n1 0\n1 0\n",
+          "note": "one page, one word"
+        },
+        {
+          "input": "1\n1 2 1 3 1.2 0.75\n0\n1 1\n",
+          "note": "one empty page"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 2 0 0.5\n2 0 1\n3 1 1 2\n2 0 1\n2 2 0\n",
+          "note": "k1 = 0 with a word that is on only one page"
+        },
+        {
+          "input": "1\n3 2 1 3 5 1\n1 0\n4 0 0 0 1\n2 1 1\n2 0 1\n",
+          "note": "the largest k1 and b = 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 2 4 1.2 0.75\n0\n3 0 1 2\n0\n5 0 0 0 1 1\n1 0\n2 1 2\n",
+          "note": "empty pages pull the mean length down"
+        },
+        {
+          "input": "1\n3 3 2 3 1.5 0.5\n3 0 0 1\n3 2 1 0\n4 2 2 2 1\n4 0 0 0 2\n2 0 2\n",
+          "note": "a query word written three times beside a rarer one"
+        },
+        {
+          "input": "1\n3 2 2 2 2 1\n0\n0\n0\n1 0\n2 1 1\n",
+          "note": "all pages are empty"
+        },
+        {
+          "input": "1\n4 2 1 4 1 0.3\n1 0\n2 0 0\n3 0 0 0\n4 0 0 0 1\n1 0\n",
+          "note": "a word on every page still gains a little"
+        },
+        {
+          "input": "1\n6 2 1 3 1.2 0.9\n2 0 1\n2 1 0\n2 0 1\n2 1 1\n2 0 1\n2 1 0\n2 0 1\n",
+          "note": "many equal pages, top cuts them"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          6,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          5,
+          8,
+          "gaps"
+        ],
+        [
+          13,
+          40,
+          6,
+          5,
+          8,
+          "zero"
+        ],
+        [
+          14,
+          40,
+          8,
+          4,
+          5,
+          "tie"
+        ],
+        [
+          15,
+          40,
+          6,
+          5,
+          10,
+          "twice"
+        ],
+        [
+          16,
+          30,
+          12,
+          12,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          2000,
+          95,
+          "full"
+        ],
+        [
+          22,
+          4,
+          250,
+          1000,
+          95,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          60,
+          30,
+          60,
+          "twice"
+        ],
+        [
+          32,
+          40,
+          60,
+          30,
+          60,
+          "gaps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which parts of the formula depend only on the word, which only on the page, and which on both?",
+    "The gain of a word on a page never depends on the query. A table of pages by words, filled once, serves all queries.",
+    "Count the table with `bincount` on page number times `V` plus word. Divide only where the count is above 0, and pick the query's columns with their repeats before adding along each row."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · 8 · W)",
+      "space": "O(W)",
+      "summary": "For every query word and every page count the word on the page again and put the numbers into the formula."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N · V + q · N log N)",
+      "space": "O(N · V)",
+      "summary": "Fill one table with the gain of every word on every page, then each query adds a few columns and sorts the pages."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Curves of the gain against how often a word is on the page, for a short, an average and a long page. The sliders change k1 and b: k1 decides how soon the curve flattens, b how far apart the three pages are.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"k1","kind":"slider","label":{"en":"k1","hi-Latn":"k1"},"values":["0.3","1.2","2","4"],"start":1},{"id":"b","kind":"slider","label":{"en":"b","hi-Latn":"b"},"values":["0","0.25","0.5","0.75","1"],"start":3}],"marks":[{"type":"line","points":[[0,0],[0.5,0.8125],[1,1],[1.5,1.083],[2,1.13],[2.5,1.161],[3,1.182],[3.5,1.197],[4,1.209],[4.5,1.219],[5,1.226],[5.5,1.233],[6,1.238],[6.5,1.243],[7,1.247],[7.5,1.25],[8,1.253],[8.5,1.256],[9,1.258],[9.5,1.26],[10,1.262],[10.5,1.264],[11,1.265],[11.5,1.267],[12,1.268]],"tone":"good"},{"type":"dots","points":[[3,1.182]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.8125],[1,1],[1.5,1.083],[2,1.13],[2.5,1.161],[3,1.182],[3.5,1.197],[4,1.209],[4.5,1.219],[5,1.226],[5.5,1.233],[6,1.238],[6.5,1.243],[7,1.247],[7.5,1.25],[8,1.253],[8.5,1.256],[9,1.258],[9.5,1.26],[10,1.262],[10.5,1.264],[11,1.265],[11.5,1.267],[12,1.268]],"tone":"main"},{"type":"dots","points":[[3,1.182]],"tone":"main","big":true},{"type":"line","points":[[0,0],[0.5,0.8125],[1,1],[1.5,1.083],[2,1.13],[2.5,1.161],[3,1.182],[3.5,1.197],[4,1.209],[4.5,1.219],[5,1.226],[5.5,1.233],[6,1.238],[6.5,1.243],[7,1.247],[7.5,1.25],[8,1.253],[8.5,1.256],[9,1.258],[9.5,1.26],[10,1.262],[10.5,1.264],[11,1.265],[11.5,1.267],[12,1.268]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.182]],"tone":"bad","big":true},{"type":"segments","pairs":[[0,1.3,12,1.3]],"tone":"mute","dashed":true},{"type":"words","at":[1.6,1.395],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[6.5,1.543],"text":{"en":"average","hi-Latn":"average"},"tone":"main"},{"type":"words","at":[11,0.9155],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,0.8609],[1,1.036],[1.5,1.111],[2,1.153],[2.5,1.18],[3,1.198],[3.5,1.212],[4,1.222],[4.5,1.23],[5,1.237],[5.5,1.242],[6,1.247],[6.5,1.251],[7,1.254],[7.5,1.257],[8,1.26],[8.5,1.262],[9,1.264],[9.5,1.266],[10,1.268],[10.5,1.269],[11,1.271],[11.5,1.272],[12,1.273]],"tone":"good"},{"type":"dots","points":[[3,1.198]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.7123],[1,0.9204],[1.5,1.02],[2,1.078],[2.5,1.116],[3,1.143],[3.5,1.163],[4,1.178],[4.5,1.191],[5,1.201],[5.5,1.209],[6,1.216],[6.5,1.222],[7,1.228],[7.5,1.232],[8,1.236],[8.5,1.24],[9,1.243],[9.5,1.246],[10,1.248],[10.5,1.251],[11,1.253],[11.5,1.255],[12,1.257]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.143]],"tone":"bad","big":true},{"type":"words","at":[1.6,1.421],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[11,0.903],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,0.9155],[1,1.074],[1.5,1.14],[2,1.176],[2.5,1.199],[3,1.215],[3.5,1.226],[4,1.235],[4.5,1.242],[5,1.248],[5.5,1.252],[6,1.256],[6.5,1.259],[7,1.262],[7.5,1.265],[8,1.267],[8.5,1.269],[9,1.27],[9.5,1.272],[10,1.273],[10.5,1.275],[11,1.276],[11.5,1.277],[12,1.278]],"tone":"good"},{"type":"dots","points":[[3,1.215]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.6341],[1,0.8525],[1.5,0.963],[2,1.03],[2.5,1.074],[3,1.106],[3.5,1.13],[4,1.149],[4.5,1.164],[5,1.176],[5.5,1.187],[6,1.195],[6.5,1.203],[7,1.209],[7.5,1.215],[8,1.22],[8.5,1.224],[9,1.228],[9.5,1.232],[10,1.235],[10.5,1.238],[11,1.241],[11.5,1.243],[12,1.246]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.106]],"tone":"bad","big":true},{"type":"words","at":[1.6,1.449],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[11,0.8908],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,0.9774],[1,1.116],[1.5,1.171],[2,1.201],[2.5,1.22],[3,1.232],[3.5,1.241],[4,1.248],[4.5,1.254],[5,1.258],[5.5,1.262],[6,1.265],[6.5,1.268],[7,1.27],[7.5,1.272],[8,1.274],[8.5,1.275],[9,1.277],[9.5,1.278],[10,1.279],[10.5,1.28],[11,1.281],[11.5,1.282],[12,1.282]],"tone":"good"},{"type":"dots","points":[[3,1.232]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.5714],[1,0.7939],[1.5,0.9123],[2,0.9858],[2.5,1.036],[3,1.072],[3.5,1.1],[4,1.121],[4.5,1.139],[5,1.153],[5.5,1.165],[6,1.175],[6.5,1.184],[7,1.191],[7.5,1.198],[8,1.204],[8.5,1.209],[9,1.214],[9.5,1.218],[10,1.222],[10.5,1.226],[11,1.229],[11.5,1.232],[12,1.234]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.072]],"tone":"bad","big":true},{"type":"words","at":[1.6,1.478],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[11,0.8788],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,1.048],[1,1.161],[1.5,1.204],[2,1.226],[2.5,1.24],[3,1.25],[3.5,1.257],[4,1.262],[4.5,1.266],[5,1.27],[5.5,1.272],[6,1.275],[6.5,1.276],[7,1.278],[7.5,1.28],[8,1.281],[8.5,1.282],[9,1.283],[9.5,1.284],[10,1.285],[10.5,1.285],[11,1.286],[11.5,1.287],[12,1.287]],"tone":"good"},{"type":"dots","points":[[3,1.25]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.52],[1,0.7429],[1.5,0.8667],[2,0.9455],[2.5,1],[3,1.04],[3.5,1.071],[4,1.095],[4.5,1.114],[5,1.13],[5.5,1.144],[6,1.156],[6.5,1.166],[7,1.174],[7.5,1.182],[8,1.189],[8.5,1.195],[9,1.2],[9.5,1.205],[10,1.209],[10.5,1.213],[11,1.217],[11.5,1.22],[12,1.224]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.04]],"tone":"bad","big":true},{"type":"words","at":[1.6,1.509],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[11,0.867],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,0.6471],[1,1],[1.5,1.222],[2,1.375],[2.5,1.486],[3,1.571],[3.5,1.638],[4,1.692],[4.5,1.737],[5,1.774],[5.5,1.806],[6,1.833],[6.5,1.857],[7,1.878],[7.5,1.897],[8,1.913],[8.5,1.928],[9,1.941],[9.5,1.953],[10,1.964],[10.5,1.974],[11,1.984],[11.5,1.992],[12,2]],"tone":"good"},{"type":"dots","points":[[3,1.571]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.6471],[1,1],[1.5,1.222],[2,1.375],[2.5,1.486],[3,1.571],[3.5,1.638],[4,1.692],[4.5,1.737],[5,1.774],[5.5,1.806],[6,1.833],[6.5,1.857],[7,1.878],[7.5,1.897],[8,1.913],[8.5,1.928],[9,1.941],[9.5,1.953],[10,1.964],[10.5,1.974],[11,1.984],[11.5,1.992],[12,2]],"tone":"main"},{"type":"dots","points":[[3,1.571]],"tone":"main","big":true},{"type":"line","points":[[0,0],[0.5,0.6471],[1,1],[1.5,1.222],[2,1.375],[2.5,1.486],[3,1.571],[3.5,1.638],[4,1.692],[4.5,1.737],[5,1.774],[5.5,1.806],[6,1.833],[6.5,1.857],[7,1.878],[7.5,1.897],[8,1.913],[8.5,1.928],[9,1.941],[9.5,1.953],[10,1.964],[10.5,1.974],[11,1.984],[11.5,1.992],[12,2]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.571]],"tone":"bad","big":true},{"type":"segments","pairs":[[0,2.2,12,2.2]],"tone":"mute","dashed":true},{"type":"words","at":[1.6,1.557],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[6.5,2.157],"text":{"en":"average","hi-Latn":"average"},"tone":"main"},{"type":"words","at":[11,1.634],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,0.7237],[1,1.089],[1.5,1.31],[2,1.457],[2.5,1.562],[3,1.642],[3.5,1.704],[4,1.753],[4.5,1.793],[5,1.827],[5.5,1.856],[6,1.88],[6.5,1.902],[7,1.92],[7.5,1.937],[8,1.951],[8.5,1.964],[9,1.976],[9.5,1.987],[10,1.996],[10.5,2.005],[11,2.013],[11.5,2.021],[12,2.028]],"tone":"good"},{"type":"dots","points":[[3,1.642]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.5116],[1,0.8302],[1.5,1.048],[2,1.205],[2.5,1.325],[3,1.419],[3.5,1.495],[4,1.558],[4.5,1.61],[5,1.654],[5.5,1.692],[6,1.725],[6.5,1.755],[7,1.78],[7.5,1.803],[8,1.824],[8.5,1.842],[9,1.859],[9.5,1.874],[10,1.888],[10.5,1.901],[11,1.913],[11.5,1.924],[12,1.934]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.419]],"tone":"bad","big":true},{"type":"words","at":[1.6,1.644],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[11,1.563],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,0.8209],[1,1.196],[1.5,1.41],[2,1.549],[2.5,1.647],[3,1.719],[3.5,1.774],[4,1.818],[4.5,1.854],[5,1.884],[5.5,1.909],[6,1.93],[6.5,1.948],[7,1.964],[7.5,1.978],[8,1.991],[8.5,2.002],[9,2.012],[9.5,2.021],[10,2.03],[10.5,2.037],[11,2.044],[11.5,2.05],[12,2.056]],"tone":"good"},{"type":"dots","points":[[3,1.719]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.4231],[1,0.7097],[1.5,0.9167],[2,1.073],[2.5,1.196],[3,1.294],[3.5,1.375],[4,1.443],[4.5,1.5],[5,1.549],[5.5,1.592],[6,1.63],[6.5,1.663],[7,1.692],[7.5,1.719],[8,1.743],[8.5,1.764],[9,1.784],[9.5,1.802],[10,1.818],[10.5,1.833],[11,1.847],[11.5,1.86],[12,1.872]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.294]],"tone":"bad","big":true},{"type":"words","at":[1.6,1.743],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[11,1.497],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,0.9483],[1,1.325],[1.5,1.528],[2,1.654],[2.5,1.741],[3,1.803],[3.5,1.851],[4,1.888],[4.5,1.919],[5,1.943],[5.5,1.964],[6,1.982],[6.5,1.997],[7,2.01],[7.5,2.022],[8,2.032],[8.5,2.041],[9,2.05],[9.5,2.057],[10,2.064],[10.5,2.07],[11,2.075],[11.5,2.081],[12,2.085]],"tone":"good"},{"type":"dots","points":[[3,1.803]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.3607],[1,0.6197],[1.5,0.8148],[2,0.967],[2.5,1.089],[3,1.189],[3.5,1.273],[4,1.344],[4.5,1.404],[5,1.457],[5.5,1.503],[6,1.544],[6.5,1.58],[7,1.613],[7.5,1.642],[8,1.668],[8.5,1.692],[9,1.714],[9.5,1.734],[10,1.753],[10.5,1.77],[11,1.786],[11.5,1.801],[12,1.814]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.189]],"tone":"bad","big":true},{"type":"words","at":[1.6,1.858],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[11,1.436],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,1.122],[1,1.486],[1.5,1.667],[2,1.774],[2.5,1.846],[3,1.897],[3.5,1.935],[4,1.964],[4.5,1.988],[5,2.007],[5.5,2.023],[6,2.037],[6.5,2.049],[7,2.059],[7.5,2.068],[8,2.075],[8.5,2.082],[9,2.089],[9.5,2.094],[10,2.099],[10.5,2.104],[11,2.108],[11.5,2.112],[12,2.115]],"tone":"good"},{"type":"dots","points":[[3,1.897]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.3143],[1,0.55],[1.5,0.7333],[2,0.88],[2.5,1],[3,1.1],[3.5,1.185],[4,1.257],[4.5,1.32],[5,1.375],[5.5,1.424],[6,1.467],[6.5,1.505],[7,1.54],[7.5,1.571],[8,1.6],[8.5,1.626],[9,1.65],[9.5,1.672],[10,1.692],[10.5,1.711],[11,1.729],[11.5,1.745],[12,1.76]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.1]],"tone":"bad","big":true},{"type":"words","at":[1.6,1.992],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[11,1.379],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,0.6],[1,1],[1.5,1.286],[2,1.5],[2.5,1.667],[3,1.8],[3.5,1.909],[4,2],[4.5,2.077],[5,2.143],[5.5,2.2],[6,2.25],[6.5,2.294],[7,2.333],[7.5,2.368],[8,2.4],[8.5,2.429],[9,2.455],[9.5,2.478],[10,2.5],[10.5,2.52],[11,2.538],[11.5,2.556],[12,2.571]],"tone":"good"},{"type":"dots","points":[[3,1.8]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.6],[1,1],[1.5,1.286],[2,1.5],[2.5,1.667],[3,1.8],[3.5,1.909],[4,2],[4.5,2.077],[5,2.143],[5.5,2.2],[6,2.25],[6.5,2.294],[7,2.333],[7.5,2.368],[8,2.4],[8.5,2.429],[9,2.455],[9.5,2.478],[10,2.5],[10.5,2.52],[11,2.538],[11.5,2.556],[12,2.571]],"tone":"main"},{"type":"dots","points":[[3,1.8]],"tone":"main","big":true},{"type":"line","points":[[0,0],[0.5,0.6],[1,1],[1.5,1.286],[2,1.5],[2.5,1.667],[3,1.8],[3.5,1.909],[4,2],[4.5,2.077],[5,2.143],[5.5,2.2],[6,2.25],[6.5,2.294],[7,2.333],[7.5,2.368],[8,2.4],[8.5,2.429],[9,2.455],[9.5,2.478],[10,2.5],[10.5,2.52],[11,2.538],[11.5,2.556],[12,2.571]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.8]],"tone":"bad","big":true},{"type":"segments","pairs":[[0,3,12,3]],"tone":"mute","dashed":true},{"type":"words","at":[1.6,1.633],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[6.5,2.594],"text":{"en":"average","hi-Latn":"average"},"tone":"main"},{"type":"words","at":[11,2.188],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,0.6818],[1,1.111],[1.5,1.406],[2,1.622],[2.5,1.786],[3,1.915],[3.5,2.019],[4,2.105],[4.5,2.177],[5,2.239],[5.5,2.292],[6,2.338],[6.5,2.378],[7,2.414],[7.5,2.446],[8,2.474],[8.5,2.5],[9,2.523],[9.5,2.545],[10,2.564],[10.5,2.582],[11,2.598],[11.5,2.614],[12,2.628]],"tone":"good"},{"type":"dots","points":[[3,1.915]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.4615],[1,0.8],[1.5,1.059],[2,1.263],[2.5,1.429],[3,1.565],[3.5,1.68],[4,1.778],[4.5,1.862],[5,1.935],[5.5,2],[6,2.057],[6.5,2.108],[7,2.154],[7.5,2.195],[8,2.233],[8.5,2.267],[9,2.298],[9.5,2.327],[10,2.353],[10.5,2.377],[11,2.4],[11.5,2.421],[12,2.441]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.565]],"tone":"bad","big":true},{"type":"words","at":[1.6,1.755],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[11,2.05],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,0.7895],[1,1.25],[1.5,1.552],[2,1.765],[2.5,1.923],[3,2.045],[3.5,2.143],[4,2.222],[4.5,2.288],[5,2.344],[5.5,2.391],[6,2.432],[6.5,2.468],[7,2.5],[7.5,2.528],[8,2.553],[8.5,2.576],[9,2.596],[9.5,2.615],[10,2.632],[10.5,2.647],[11,2.661],[11.5,2.674],[12,2.687]],"tone":"good"},{"type":"dots","points":[[3,2.045]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.375],[1,0.6667],[1.5,0.9],[2,1.091],[2.5,1.25],[3,1.385],[3.5,1.5],[4,1.6],[4.5,1.688],[5,1.765],[5.5,1.833],[6,1.895],[6.5,1.95],[7,2],[7.5,2.045],[8,2.087],[8.5,2.125],[9,2.16],[9.5,2.192],[10,2.222],[10.5,2.25],[11,2.276],[11.5,2.3],[12,2.323]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.385]],"tone":"bad","big":true},{"type":"words","at":[1.6,1.9],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[11,1.926],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,0.9375],[1,1.429],[1.5,1.731],[2,1.935],[2.5,2.083],[3,2.195],[3.5,2.283],[4,2.353],[4.5,2.411],[5,2.459],[5.5,2.5],[6,2.535],[6.5,2.566],[7,2.593],[7.5,2.616],[8,2.637],[8.5,2.656],[9,2.673],[9.5,2.689],[10,2.703],[10.5,2.716],[11,2.727],[11.5,2.738],[12,2.748]],"tone":"good"},{"type":"dots","points":[[3,2.195]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.3158],[1,0.5714],[1.5,0.7826],[2,0.96],[2.5,1.111],[3,1.241],[3.5,1.355],[4,1.455],[4.5,1.543],[5,1.622],[5.5,1.692],[6,1.756],[6.5,1.814],[7,1.867],[7.5,1.915],[8,1.959],[8.5,2],[9,2.038],[9.5,2.073],[10,2.105],[10.5,2.136],[11,2.164],[11.5,2.19],[12,2.215]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.241]],"tone":"bad","big":true},{"type":"words","at":[1.6,2.078],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[11,1.814],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,1.154],[1,1.667],[1.5,1.957],[2,2.143],[2.5,2.273],[3,2.368],[3.5,2.442],[4,2.5],[4.5,2.547],[5,2.586],[5.5,2.619],[6,2.647],[6.5,2.671],[7,2.692],[7.5,2.711],[8,2.727],[8.5,2.742],[9,2.755],[9.5,2.767],[10,2.778],[10.5,2.788],[11,2.797],[11.5,2.805],[12,2.812]],"tone":"good"},{"type":"dots","points":[[3,2.368]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.2727],[1,0.5],[1.5,0.6923],[2,0.8571],[2.5,1],[3,1.125],[3.5,1.235],[4,1.333],[4.5,1.421],[5,1.5],[5.5,1.571],[6,1.636],[6.5,1.696],[7,1.75],[7.5,1.8],[8,1.846],[8.5,1.889],[9,1.929],[9.5,1.966],[10,2],[10.5,2.032],[11,2.062],[11.5,2.091],[12,2.118]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.125]],"tone":"bad","big":true},{"type":"words","at":[1.6,2.3],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[11,1.712],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,0.5556],[1,1],[1.5,1.364],[2,1.667],[2.5,1.923],[3,2.143],[3.5,2.333],[4,2.5],[4.5,2.647],[5,2.778],[5.5,2.895],[6,3],[6.5,3.095],[7,3.182],[7.5,3.261],[8,3.333],[8.5,3.4],[9,3.462],[9.5,3.519],[10,3.571],[10.5,3.621],[11,3.667],[11.5,3.71],[12,3.75]],"tone":"good"},{"type":"dots","points":[[3,2.143]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.5556],[1,1],[1.5,1.364],[2,1.667],[2.5,1.923],[3,2.143],[3.5,2.333],[4,2.5],[4.5,2.647],[5,2.778],[5.5,2.895],[6,3],[6.5,3.095],[7,3.182],[7.5,3.261],[8,3.333],[8.5,3.4],[9,3.462],[9.5,3.519],[10,3.571],[10.5,3.621],[11,3.667],[11.5,3.71],[12,3.75]],"tone":"main"},{"type":"dots","points":[[3,2.143]],"tone":"main","big":true},{"type":"line","points":[[0,0],[0.5,0.5556],[1,1],[1.5,1.364],[2,1.667],[2.5,1.923],[3,2.143],[3.5,2.333],[4,2.5],[4.5,2.647],[5,2.778],[5.5,2.895],[6,3],[6.5,3.095],[7,3.182],[7.5,3.261],[8,3.333],[8.5,3.4],[9,3.462],[9.5,3.519],[10,3.571],[10.5,3.621],[11,3.667],[11.5,3.71],[12,3.75]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,2.143]],"tone":"bad","big":true},{"type":"segments","pairs":[[0,5,12,5]],"tone":"mute","dashed":true},{"type":"words","at":[1.6,1.729],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[6.5,3.395],"text":{"en":"average","hi-Latn":"average"},"tone":"main"},{"type":"words","at":[11,3.317],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,0.641],[1,1.136],[1.5,1.531],[2,1.852],[2.5,2.119],[3,2.344],[3.5,2.536],[4,2.703],[4.5,2.848],[5,2.976],[5.5,3.09],[6,3.191],[6.5,3.283],[7,3.365],[7.5,3.44],[8,3.509],[8.5,3.571],[9,3.629],[9.5,3.682],[10,3.731],[10.5,3.777],[11,3.819],[11.5,3.859],[12,3.896]],"tone":"good"},{"type":"dots","points":[[3,2.344]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.4167],[1,0.7692],[1.5,1.071],[2,1.333],[2.5,1.562],[3,1.765],[3.5,1.944],[4,2.105],[4.5,2.25],[5,2.381],[5.5,2.5],[6,2.609],[6.5,2.708],[7,2.8],[7.5,2.885],[8,2.963],[8.5,3.036],[9,3.103],[9.5,3.167],[10,3.226],[10.5,3.281],[11,3.333],[11.5,3.382],[12,3.429]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.765]],"tone":"bad","big":true},{"type":"words","at":[11,2.983],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,0.7576],[1,1.316],[1.5,1.744],[2,2.083],[2.5,2.358],[3,2.586],[3.5,2.778],[4,2.941],[4.5,3.082],[5,3.205],[5.5,3.313],[6,3.409],[6.5,3.495],[7,3.571],[7.5,3.641],[8,3.704],[8.5,3.761],[9,3.814],[9.5,3.862],[10,3.906],[10.5,3.947],[11,3.986],[11.5,4.021],[12,4.054]],"tone":"good"},{"type":"dots","points":[[3,2.586]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.3333],[1,0.625],[1.5,0.8824],[2,1.111],[2.5,1.316],[3,1.5],[3.5,1.667],[4,1.818],[4.5,1.957],[5,2.083],[5.5,2.2],[6,2.308],[6.5,2.407],[7,2.5],[7.5,2.586],[8,2.667],[8.5,2.742],[9,2.812],[9.5,2.879],[10,2.941],[10.5,3],[11,3.056],[11.5,3.108],[12,3.158]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.5]],"tone":"bad","big":true},{"type":"words","at":[1.6,2.118],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[11,2.706],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,0.9259],[1,1.562],[1.5,2.027],[2,2.381],[2.5,2.66],[3,2.885],[3.5,3.07],[4,3.226],[4.5,3.358],[5,3.472],[5.5,3.571],[6,3.659],[6.5,3.736],[7,3.804],[7.5,3.866],[8,3.922],[8.5,3.972],[9,4.018],[9.5,4.06],[10,4.098],[10.5,4.134],[11,4.167],[11.5,4.197],[12,4.225]],"tone":"good"},{"type":"dots","points":[[3,2.885]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.2778],[1,0.5263],[1.5,0.75],[2,0.9524],[2.5,1.136],[3,1.304],[3.5,1.458],[4,1.6],[4.5,1.731],[5,1.852],[5.5,1.964],[6,2.069],[6.5,2.167],[7,2.258],[7.5,2.344],[8,2.424],[8.5,2.5],[9,2.571],[9.5,2.639],[10,2.703],[10.5,2.763],[11,2.821],[11.5,2.875],[12,2.927]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.304]],"tone":"bad","big":true},{"type":"words","at":[1.6,2.405],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[11,2.471],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"},{"type":"line","points":[[0,0],[0.5,1.19],[1,1.923],[1.5,2.419],[2,2.778],[2.5,3.049],[3,3.261],[3.5,3.431],[4,3.571],[4.5,3.689],[5,3.788],[5.5,3.873],[6,3.947],[6.5,4.012],[7,4.07],[7.5,4.121],[8,4.167],[8.5,4.208],[9,4.245],[9.5,4.279],[10,4.31],[10.5,4.339],[11,4.365],[11.5,4.389],[12,4.412]],"tone":"good"},{"type":"dots","points":[[3,3.261]],"tone":"good","big":true},{"type":"line","points":[[0,0],[0.5,0.2381],[1,0.4545],[1.5,0.6522],[2,0.8333],[2.5,1],[3,1.154],[3.5,1.296],[4,1.429],[4.5,1.552],[5,1.667],[5.5,1.774],[6,1.875],[6.5,1.97],[7,2.059],[7.5,2.143],[8,2.222],[8.5,2.297],[9,2.368],[9.5,2.436],[10,2.5],[10.5,2.561],[11,2.619],[11.5,2.674],[12,2.727]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,1.154]],"tone":"bad","big":true},{"type":"words","at":[1.6,2.8],"text":{"en":"short","hi-Latn":"chhota"},"tone":"good"},{"type":"words","at":[11,2.269],"text":{"en":"long","hi-Latn":"lamba"},"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"k1 = 0.3, b = 0: length does not count. With the word 3 times, all pages gain 1.18.","hi-Latn":"k1 = 0.3, b = 0: length nahi gini jaati. Word 3 baar ho to sab pages ka gain 1.18 hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[0,1,2,3,4,5,6,7,8,9],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"1.18","tone":"good"},{"label":"average, 100 words","value":"1.18","tone":"main"},{"label":"long, 250 words","value":"1.18","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 0.3, b = 0.25: with the word 3 times, the short page gains 1.20 and the long one 1.14. No curve passes 1.3.","hi-Latn":"k1 = 0.3, b = 0.25: word 3 baar ho to chhote page ka gain 1.20 aur lambe ka 1.14. Koi curve 1.3 paar nahi karta."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[10,11,2,3,12,13,6,14,8,15],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"1.20","tone":"good"},{"label":"average, 100 words","value":"1.18","tone":"main"},{"label":"long, 250 words","value":"1.14","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 0.3, b = 0.5: with the word 3 times, the short page gains 1.21 and the long one 1.11. No curve passes 1.3.","hi-Latn":"k1 = 0.3, b = 0.5: word 3 baar ho to chhote page ka gain 1.21 aur lambe ka 1.11. Koi curve 1.3 paar nahi karta."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[16,17,2,3,18,19,6,20,8,21],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"1.21","tone":"good"},{"label":"average, 100 words","value":"1.18","tone":"main"},{"label":"long, 250 words","value":"1.11","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 0.3, b = 0.75: with the word 3 times, the short page gains 1.23 and the long one 1.07. No curve passes 1.3.","hi-Latn":"k1 = 0.3, b = 0.75: word 3 baar ho to chhote page ka gain 1.23 aur lambe ka 1.07. Koi curve 1.3 paar nahi karta."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[22,23,2,3,24,25,6,26,8,27],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"1.23","tone":"good"},{"label":"average, 100 words","value":"1.18","tone":"main"},{"label":"long, 250 words","value":"1.07","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 0.3, b = 1: with the word 3 times, the short page gains 1.25 and the long one 1.04. No curve passes 1.3.","hi-Latn":"k1 = 0.3, b = 1: word 3 baar ho to chhote page ka gain 1.25 aur lambe ka 1.04. Koi curve 1.3 paar nahi karta."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[28,29,2,3,30,31,6,32,8,33],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"1.25","tone":"good"},{"label":"average, 100 words","value":"1.18","tone":"main"},{"label":"long, 250 words","value":"1.04","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 1.2, b = 0: length does not count. With the word 3 times, all pages gain 1.57.","hi-Latn":"k1 = 1.2, b = 0: length nahi gini jaati. Word 3 baar ho to sab pages ka gain 1.57 hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[34,35,36,37,38,39,40,41,42,43],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"1.57","tone":"good"},{"label":"average, 100 words","value":"1.57","tone":"main"},{"label":"long, 250 words","value":"1.57","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 1.2, b = 0.25: with the word 3 times, the short page gains 1.64 and the long one 1.42. No curve passes 2.2.","hi-Latn":"k1 = 1.2, b = 0.25: word 3 baar ho to chhote page ka gain 1.64 aur lambe ka 1.42. Koi curve 2.2 paar nahi karta."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[44,45,36,37,46,47,40,48,42,49],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"1.64","tone":"good"},{"label":"average, 100 words","value":"1.57","tone":"main"},{"label":"long, 250 words","value":"1.42","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 1.2, b = 0.5: with the word 3 times, the short page gains 1.72 and the long one 1.29. No curve passes 2.2.","hi-Latn":"k1 = 1.2, b = 0.5: word 3 baar ho to chhote page ka gain 1.72 aur lambe ka 1.29. Koi curve 2.2 paar nahi karta."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[50,51,36,37,52,53,40,54,42,55],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"1.72","tone":"good"},{"label":"average, 100 words","value":"1.57","tone":"main"},{"label":"long, 250 words","value":"1.29","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 1.2, b = 0.75: with the word 3 times, the short page gains 1.80 and the long one 1.19. No curve passes 2.2.","hi-Latn":"k1 = 1.2, b = 0.75: word 3 baar ho to chhote page ka gain 1.80 aur lambe ka 1.19. Koi curve 2.2 paar nahi karta."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[56,57,36,37,58,59,40,60,42,61],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"1.80","tone":"good"},{"label":"average, 100 words","value":"1.57","tone":"main"},{"label":"long, 250 words","value":"1.19","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 1.2, b = 1: with the word 3 times, the short page gains 1.90 and the long one 1.10. No curve passes 2.2.","hi-Latn":"k1 = 1.2, b = 1: word 3 baar ho to chhote page ka gain 1.90 aur lambe ka 1.10. Koi curve 2.2 paar nahi karta."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[62,63,36,37,64,65,40,66,42,67],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"1.90","tone":"good"},{"label":"average, 100 words","value":"1.57","tone":"main"},{"label":"long, 250 words","value":"1.10","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 2, b = 0: length does not count. With the word 3 times, all pages gain 1.80.","hi-Latn":"k1 = 2, b = 0: length nahi gini jaati. Word 3 baar ho to sab pages ka gain 1.80 hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[68,69,70,71,72,73,74,75,76,77],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"1.80","tone":"good"},{"label":"average, 100 words","value":"1.80","tone":"main"},{"label":"long, 250 words","value":"1.80","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 2, b = 0.25: with the word 3 times, the short page gains 1.91 and the long one 1.57. No curve passes 3.0.","hi-Latn":"k1 = 2, b = 0.25: word 3 baar ho to chhote page ka gain 1.91 aur lambe ka 1.57. Koi curve 3.0 paar nahi karta."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[78,79,70,71,80,81,74,82,76,83],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"1.91","tone":"good"},{"label":"average, 100 words","value":"1.80","tone":"main"},{"label":"long, 250 words","value":"1.57","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 2, b = 0.5: with the word 3 times, the short page gains 2.05 and the long one 1.38. No curve passes 3.0.","hi-Latn":"k1 = 2, b = 0.5: word 3 baar ho to chhote page ka gain 2.05 aur lambe ka 1.38. Koi curve 3.0 paar nahi karta."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[84,85,70,71,86,87,74,88,76,89],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"2.05","tone":"good"},{"label":"average, 100 words","value":"1.80","tone":"main"},{"label":"long, 250 words","value":"1.38","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 2, b = 0.75: with the word 3 times, the short page gains 2.20 and the long one 1.24. No curve passes 3.0.","hi-Latn":"k1 = 2, b = 0.75: word 3 baar ho to chhote page ka gain 2.20 aur lambe ka 1.24. Koi curve 3.0 paar nahi karta."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[90,91,70,71,92,93,74,94,76,95],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"2.20","tone":"good"},{"label":"average, 100 words","value":"1.80","tone":"main"},{"label":"long, 250 words","value":"1.24","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 2, b = 1: with the word 3 times, the short page gains 2.37 and the long one 1.12. No curve passes 3.0.","hi-Latn":"k1 = 2, b = 1: word 3 baar ho to chhote page ka gain 2.37 aur lambe ka 1.12. Koi curve 3.0 paar nahi karta."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[96,97,70,71,98,99,74,100,76,101],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"2.37","tone":"good"},{"label":"average, 100 words","value":"1.80","tone":"main"},{"label":"long, 250 words","value":"1.12","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 4, b = 0: length does not count. With the word 3 times, all pages gain 2.14.","hi-Latn":"k1 = 4, b = 0: length nahi gini jaati. Word 3 baar ho to sab pages ka gain 2.14 hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[102,103,104,105,106,107,108,109,110,111],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"2.14","tone":"good"},{"label":"average, 100 words","value":"2.14","tone":"main"},{"label":"long, 250 words","value":"2.14","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 4, b = 0.25: with the word 3 times, the short page gains 2.34 and the long one 1.76. No curve passes 5.0.","hi-Latn":"k1 = 4, b = 0.25: word 3 baar ho to chhote page ka gain 2.34 aur lambe ka 1.76. Koi curve 5.0 paar nahi karta."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[112,113,104,105,114,115,108,88,110,116],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"2.34","tone":"good"},{"label":"average, 100 words","value":"2.14","tone":"main"},{"label":"long, 250 words","value":"1.76","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 4, b = 0.5: with the word 3 times, the short page gains 2.59 and the long one 1.50. No curve passes 5.0.","hi-Latn":"k1 = 4, b = 0.5: word 3 baar ho to chhote page ka gain 2.59 aur lambe ka 1.50. Koi curve 5.0 paar nahi karta."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[117,118,104,105,119,120,108,121,110,122],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"2.59","tone":"good"},{"label":"average, 100 words","value":"2.14","tone":"main"},{"label":"long, 250 words","value":"1.50","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 4, b = 0.75: with the word 3 times, the short page gains 2.88 and the long one 1.30. No curve passes 5.0.","hi-Latn":"k1 = 4, b = 0.75: word 3 baar ho to chhote page ka gain 2.88 aur lambe ka 1.30. Koi curve 5.0 paar nahi karta."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[123,124,104,105,125,126,108,127,110,128],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"2.88","tone":"good"},{"label":"average, 100 words","value":"2.14","tone":"main"},{"label":"long, 250 words","value":"1.30","tone":"bad"}]}]},{"frames":[{"caption":{"en":"k1 = 4, b = 1: with the word 3 times, the short page gains 3.26 and the long one 1.15. No curve passes 5.0.","hi-Latn":"k1 = 4, b = 1: word 3 baar ho to chhote page ka gain 3.26 aur lambe ka 1.15. Koi curve 5.0 paar nahi karta."},"panels":[{"type":"plot","x":[0,12],"y":[0,5.5],"marks":[129,130,104,105,131,132,108,133,110,134],"xLabel":"times on the page","yLabel":"gain (rare = 1)"}],"readouts":[{"label":"short, 40 words","value":"3.26","tone":"good"},{"label":"average, 100 words","value":"2.14","tone":"main"},{"label":"long, 250 words","value":"1.15","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In BM25, what do k1 and b do?",
+    "back": "k1 sets how soon more copies of a word stop helping; the count part never passes k1 + 1. b sets how strongly a page longer than the mean is held back: 0 not at all, 1 fully."
+  },
+  "related": [
+    "ml-recipe-search-by-angle",
+    "ml-recipe-index-both-words"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Recipe search jismein lamba page sirf size se na jeete",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `N`, `V`, `q` (queries ki ginti), `top`, `k1` aur `b` se shuru hota hai. Phir `N` lines hain, har page ki ek, aur `q` lines, har query ki ek. In sab lines mein pehle words ki ginti hai aur phir words.",
+      "output_format": "Har query ke liye ek line: mile hue pages ki ginti, phir har page ka number aur uska score 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ N ≤ 1000, 1 ≤ V ≤ 2000`\n- `the sum of N · V over all cases ≤ 2000000`\n- `all pages of a test together have at most 100000 words; a page may be empty`\n- `1 ≤ q ≤ 50, a query has 1 to 8 words`\n- `1 ≤ top ≤ 20`\n- `0 ≤ k1 ≤ 5, 0 ≤ b ≤ 1, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kisi page par query ka koi word na ho to dono arrays khaali hain aur program 0 print karta hai.",
+        "ties": "Scores 9 decimals tak round hote hain; barabar hon to chhota page number pehle.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Formula ke kaunse hisse sirf word par, kaunse sirf page par, aur kaunse dono par nirbhar hain?",
+        "Kisi page par word ka gain query par kabhi nirbhar nahi hota. Pages by words ki ek table, ek baar bhari hui, saari queries ke kaam aati hai.",
+        "Table ko page number guna `V` plus word par `bincount` se gino. Divide sirf wahan karo jahan count 0 se upar hai, aur har row par jodne se pehle query ke columns dohraav ke saath uthao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Query ke har word aur har page ke liye word ko page par dobara gino aur numbers formula mein rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har page par har word ke gain ki ek table bharo, phir har query kuch columns jodti hai aur pages sort karti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Mean length 4 hai. Word 0 ke liye rare = ln(1.6) = 0.470004. Page 0 (2 words) ka gain 0.470004 · 2 / 1.5 hai; page 1 par word do baar hai par usmein 6 words hain, gain 0.470004 · 4 / 3.5. Page 2 ka score 0 hai, isliye wo nahi aata."
+            },
+            {
+              "explanation": "b = 0 par length se farq nahi padta, isliye pages 1 aur 2 barabar hain aur chhota number pehle aata hai. Word 3 kisi page par nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Word page par kitni baar hai, uske saamne gain ke curves, ek chhote, ek average aur ek lambe page ke liye. Sliders k1 aur b badalte hain: k1 tay karta hai ki curve kitni jaldi samtal ho, aur b ki teeno pages kitne door hon."
+        }
+      ],
+      "revision_card": {
+        "front": "BM25 mein k1 aur b kya karte hain?",
+        "back": "k1 tay karta hai ki word ki aur copies kitni jaldi madad karna band karein; count wala hissa k1 + 1 paar nahi karta. b tay karta hai ki mean se lamba page kitna roka jaaye: 0 bilkul nahi, 1 poora."
+      }
+    }
+  }
+}

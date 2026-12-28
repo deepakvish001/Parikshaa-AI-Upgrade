@@ -1,0 +1,443 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-village-typing-slip-fix",
+  "version": 1,
+  "title": "Repairing the names on a bus route",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "spelling-correction",
+      "language-model"
+    ],
+    "patterns": [
+      "noisy-channel",
+      "viterbi"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, names and tests; the classic idea is spelling correction with a noisy channel and a bigram model over the whole line.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "N-gram language models",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `V`, `n`, `slip` and `far`. Then come a line with the `V` names of `vocab`, `V + 1` lines with the rows of `step`, and a line with the `n` typed names.",
+  "output_format": "For every case two lines: the cost, and the names of the chosen villages in order.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V ≤ 200, the sum of (V + 1)^2 over all cases ≤ 45000`\n- `1 ≤ n ≤ 1500, the sum of n over all cases ≤ 1500`\n- `1 ≤ letters in a name ≤ 12, only a to z, the names of vocab are different`\n- `0 ≤ step ≤ 1000 and 0 ≤ slip ≤ 1000, whole numbers`\n- `0 ≤ far ≤ 3`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1500,
+      "note": "the sum over all cases is at most 1500"
+    },
+    {
+      "name": "slip",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "far",
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one typed name and one village.",
+    "ties": "Among the cheapest routes, the smaller id at the first place where they differ."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-one-by-one.py"
+      },
+      "expect": "WA",
+      "why": "Goes from left to right and takes the cheapest next village each time, without looking at what it costs later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the cost of ending the route at the last village."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tie-from-the-back.py"
+      },
+      "expect": "WA",
+      "why": "Fills the table from the front and walks back with the smallest id, so ties are settled at the last place and not the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-near-name-means-any.py"
+      },
+      "expect": "WA",
+      "why": "When no village is near enough it lets every village in, and not only the ones with the fewest slips."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-read-sideways.py"
+      },
+      "expect": "WA",
+      "why": "Reads the table with row and column changed, so it charges the way from the next village back to this one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 30 1\nrampur raipur ranipur\n90 20 50 10\n40 90 10 10\n20 60 90 30\n10 25 60 0\nraipur ranpur\n",
+          "expected": "95\nraipur ranipur\n",
+          "explanation": "`ranpur` is one slip from all three. After `raipur`, going to `ranipur` costs 10: in all 25 + 10 + 30 + 30 = 95. The next best route, `rampur raipur`, costs 100."
+        },
+        {
+          "input": "2\n2 1 7 1\npalam malap\n0 0 3\n0 0 4\n5 4 0\naplam\n3 2 1 0\nab ba cc\n1 0 5 0\n0 1 5 0\n0 0 0 0\n0 0 9 0\nab zzz\n",
+          "expected": "15\npalam\n3\nab ba\n",
+          "explanation": "In case 1 `aplam` has two neighbouring letters changed: one slip from `palam`, and `malap` is too far. In case 2 nothing is within 0 slips of `zzz`, so all three villages, 3 slips away, are candidates."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 5 0\na\n9 3\n2 0\na\n",
+          "note": "one village, one name"
+        },
+        {
+          "input": "1\n1 2 5 0\nab\n1 2\n3 0\nab cdefgh\n",
+          "note": "one village, far from what was typed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1000 3\naaaaaaaaaaaa bbbbbbbbbbbb\n1000 1000 1000\n1000 1000 1000\n1000 1000 1000\naaaaaaaaaaaa a\n",
+          "note": "longest names and largest costs"
+        },
+        {
+          "input": "1\n3 3 0 3\nabc abd xyz\n0 0 0 0\n0 0 0 0\n0 0 0 0\n0 0 0 0\nabd xyz abd\n",
+          "note": "everything is free: the smallest candidates win"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 1\nora ara\n5 5 900\n5 5 0\n1 5 0\nora ora\n",
+          "note": "the end of the route decides"
+        },
+        {
+          "input": "1\n3 3 2 1\npal pat pan\n50 50 50 1\n1 1 1 1\n50 50 50 1\n0 5 9 0\npal pat pan\n",
+          "note": "the first cheap choice is a trap"
+        },
+        {
+          "input": "1\n3 2 0 3\naa ab ac\n9 9 1 0\n1 9 9 0\n9 9 9 0\n1 1 9 0\nab ab\n",
+          "note": "two routes with the same cost: settled at the first place"
+        },
+        {
+          "input": "1\n2 3 10 1\ngaya maya\n50 1 2\n40 50 2\n3 3 0\ngaya maya gaya\n",
+          "note": "the table is not the same both ways"
+        },
+        {
+          "input": "1\n4 3 1 1\nrampur kanpur raj gaya\n0 9 9 9 9\n9 0 9 9 9\n9 9 0 9 9\n0 0 0 0 0\n5 5 5 0 0\nrampur kampurgarh gaya\n",
+          "note": "one name has no near village, only the nearest count"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          4,
+          5,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          5,
+          5,
+          "ab"
+        ],
+        [
+          14,
+          40,
+          5,
+          4,
+          "alien"
+        ],
+        [
+          15,
+          40,
+          5,
+          4,
+          "long"
+        ],
+        [
+          16,
+          50,
+          5,
+          5,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          1500,
+          "full"
+        ],
+        [
+          22,
+          4,
+          100,
+          375,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          200,
+          1500,
+          "tiebig"
+        ],
+        [
+          32,
+          60,
+          26,
+          25,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The best village for one name depends on its neighbours. But if you fix the village at one place, does the best way to go on depend on how you came there?",
+    "Keep, for each place and each candidate, the smallest cost of everything from there to the end. One place needs only the numbers of the place after it.",
+    "Work from the last name back to the first. Then walk forward and always take the smallest id among the best: this settles ties at the first place where routes differ."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(V^n)",
+      "space": "O(n)",
+      "summary": "Count the slips with the rule as it is written, list every route made of candidates and keep the smallest pair of cost and ids."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * V^2)",
+      "space": "O(n * V)",
+      "summary": "For each place keep the smallest cost from every candidate to the end, filled from the last name back; a walk forward that takes the smallest best id then gives the wanted route."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three typed names as columns, with the villages each may mean below one another. Column by column every village gets the cheapest cost to reach it; at the end one path lights up. A bigger price for a slip changes the path.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"price","kind":"choice","label":{"en":"Price of a slip","hi-Latn":"Slip ka daam"},"values":["5","30"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Three typed names, each with the villages it may mean. The lines are the steps between them.","hi-Latn":"Teen typed naam, har ek ke saath wo gaon jo uska matlab ho sakte hain. Lines unke beech ke steps hain."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur","tone":"mute"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur","tone":"mute"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur","tone":"mute"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur","tone":"mute"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur","tone":"mute"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon","tone":"mute"},{"id":"belga","x":0.84,"y":0.53,"text":"belga","tone":"mute"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav","tone":"mute"}],"edges":[{"from":"start","to":"sonpur"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur"},{"from":"sohpur","to":"madhpur"},{"from":"sonpur","to":"madhopur"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur"},{"from":"sohpur","to":"adhpur"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"5","tone":"third"},{"label":"Cost so far","value":"0","tone":"main"}]},{"caption":{"en":"sonpur: start step 20 and 0 slip at 5: 20.","hi-Latn":"sonpur: shuru ka step 20 aur 0 slip, daam 5: 20."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"main"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur","tone":"mute"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur","tone":"mute"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur","tone":"mute"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur","tone":"mute"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon","tone":"mute"},{"id":"belga","x":0.84,"y":0.53,"text":"belga","tone":"mute"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav","tone":"mute"}],"edges":[{"from":"start","to":"sonpur","tone":"main"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur"},{"from":"sohpur","to":"madhpur"},{"from":"sonpur","to":"madhopur"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur"},{"from":"sohpur","to":"adhpur"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"5","tone":"third"},{"label":"Cost so far","value":"20","tone":"main"}]},{"caption":{"en":"sohpur: start step 12 and 1 slip at 5: 17.","hi-Latn":"sohpur: shuru ka step 12 aur 1 slip, daam 5: 17."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"second"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur 17","tone":"main"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur","tone":"mute"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur","tone":"mute"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur","tone":"mute"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon","tone":"mute"},{"id":"belga","x":0.84,"y":0.53,"text":"belga","tone":"mute"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav","tone":"mute"}],"edges":[{"from":"start","to":"sonpur"},{"from":"start","to":"sohpur","tone":"main"},{"from":"sonpur","to":"madhpur"},{"from":"sohpur","to":"madhpur"},{"from":"sonpur","to":"madhopur"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur"},{"from":"sohpur","to":"adhpur"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"5","tone":"third"},{"label":"Cost so far","value":"17","tone":"main"}]},{"caption":{"en":"madhpur: cheapest from sohpur, 17 + 40, and 0 slip at 5: 57.","hi-Latn":"madhpur: sabse sasta sohpur se, 17 + 40, aur 0 slip, daam 5: 57."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"second"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur 17","tone":"second"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur 57","tone":"main"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur","tone":"mute"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur","tone":"mute"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon","tone":"mute"},{"id":"belga","x":0.84,"y":0.53,"text":"belga","tone":"mute"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav","tone":"mute"}],"edges":[{"from":"start","to":"sonpur"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur","text":"60"},{"from":"sohpur","to":"madhpur","text":"40","tone":"main"},{"from":"sonpur","to":"madhopur"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur"},{"from":"sohpur","to":"adhpur"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"5","tone":"third"},{"label":"Cost so far","value":"57","tone":"main"}]},{"caption":{"en":"madhopur: cheapest from sonpur, 20 + 15, and 1 slip at 5: 40.","hi-Latn":"madhopur: sabse sasta sonpur se, 20 + 15, aur 1 slip, daam 5: 40."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"second"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur 17","tone":"second"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur 57","tone":"second"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur 40","tone":"main"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur","tone":"mute"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon","tone":"mute"},{"id":"belga","x":0.84,"y":0.53,"text":"belga","tone":"mute"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav","tone":"mute"}],"edges":[{"from":"start","to":"sonpur"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur"},{"from":"sohpur","to":"madhpur","tone":"second"},{"from":"sonpur","to":"madhopur","text":"15","tone":"main"},{"from":"sohpur","to":"madhopur","text":"35"},{"from":"sonpur","to":"adhpur"},{"from":"sohpur","to":"adhpur"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"5","tone":"third"},{"label":"Cost so far","value":"40","tone":"main"}]},{"caption":{"en":"adhpur: cheapest from sohpur, 17 + 30, and 1 slip at 5: 52.","hi-Latn":"adhpur: sabse sasta sohpur se, 17 + 30, aur 1 slip, daam 5: 52."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"second"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur 17","tone":"second"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur 57","tone":"second"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur 40","tone":"second"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur 52","tone":"main"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon","tone":"mute"},{"id":"belga","x":0.84,"y":0.53,"text":"belga","tone":"mute"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav","tone":"mute"}],"edges":[{"from":"start","to":"sonpur"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur"},{"from":"sohpur","to":"madhpur","tone":"second"},{"from":"sonpur","to":"madhopur","tone":"second"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur","text":"45"},{"from":"sohpur","to":"adhpur","text":"30","tone":"main"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"5","tone":"third"},{"label":"Cost so far","value":"52","tone":"main"}]},{"caption":{"en":"belgaon: cheapest from madhopur, 40 + 8, and 2 slip at 5: 58.","hi-Latn":"belgaon: sabse sasta madhopur se, 40 + 8, aur 2 slip, daam 5: 58."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"second"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur 17","tone":"second"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur 57","tone":"second"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur 40","tone":"second"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur 52","tone":"second"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon 58","tone":"main"},{"id":"belga","x":0.84,"y":0.53,"text":"belga","tone":"mute"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav","tone":"mute"}],"edges":[{"from":"start","to":"sonpur"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur"},{"from":"sohpur","to":"madhpur","tone":"second"},{"from":"sonpur","to":"madhopur","tone":"second"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur"},{"from":"sohpur","to":"adhpur","tone":"second"},{"from":"madhpur","to":"belgaon","text":"30"},{"from":"madhopur","to":"belgaon","text":"8","tone":"main"},{"from":"adhpur","to":"belgaon","text":"40"},{"from":"madhpur","to":"belga"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"5","tone":"third"},{"label":"Cost so far","value":"58","tone":"main"}]},{"caption":{"en":"belga: cheapest from adhpur, 52 + 25, and 1 slip at 5: 82.","hi-Latn":"belga: sabse sasta adhpur se, 52 + 25, aur 1 slip, daam 5: 82."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"second"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur 17","tone":"second"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur 57","tone":"second"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur 40","tone":"second"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur 52","tone":"second"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon 58","tone":"second"},{"id":"belga","x":0.84,"y":0.53,"text":"belga 82","tone":"main"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav","tone":"mute"}],"edges":[{"from":"start","to":"sonpur"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur"},{"from":"sohpur","to":"madhpur","tone":"second"},{"from":"sonpur","to":"madhopur","tone":"second"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur"},{"from":"sohpur","to":"adhpur","tone":"second"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon","tone":"second"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga","text":"22"},{"from":"madhopur","to":"belga","text":"45"},{"from":"adhpur","to":"belga","text":"25","tone":"main"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"5","tone":"third"},{"label":"Cost so far","value":"82","tone":"main"}]},{"caption":{"en":"bilgav: cheapest from adhpur, 52 + 14, and 1 slip at 5: 71.","hi-Latn":"bilgav: sabse sasta adhpur se, 52 + 14, aur 1 slip, daam 5: 71."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"second"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur 17","tone":"second"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur 57","tone":"second"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur 40","tone":"second"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur 52","tone":"second"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon 58","tone":"second"},{"id":"belga","x":0.84,"y":0.53,"text":"belga 82","tone":"second"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav 71","tone":"main"}],"edges":[{"from":"start","to":"sonpur"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur"},{"from":"sohpur","to":"madhpur","tone":"second"},{"from":"sonpur","to":"madhopur","tone":"second"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur"},{"from":"sohpur","to":"adhpur","tone":"second"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon","tone":"second"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga","tone":"second"},{"from":"madhpur","to":"bilgav","text":"40"},{"from":"madhopur","to":"bilgav","text":"50"},{"from":"adhpur","to":"bilgav","text":"14","tone":"main"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"5","tone":"third"},{"label":"Cost so far","value":"71","tone":"main"}]},{"caption":{"en":"Every end is free here, so the smallest last cost wins: 58. The route is sonpur madhopur belgaon.","hi-Latn":"Yahan ant muft hai, isliye sabse chhoti aakhri cost jeetti hai: 58. Route hai sonpur madhopur belgaon."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"good"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur 17","tone":"second"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur 57","tone":"second"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur 40","tone":"good"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur 52","tone":"second"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon 58","tone":"good"},{"id":"belga","x":0.84,"y":0.53,"text":"belga 82","tone":"second"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav 71","tone":"second"}],"edges":[{"from":"start","to":"sonpur","tone":"good"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur"},{"from":"sohpur","to":"madhpur"},{"from":"sonpur","to":"madhopur","tone":"good"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur"},{"from":"sohpur","to":"adhpur"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon","tone":"good"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"5","tone":"third"},{"label":"Cost so far","value":"58","tone":"good"}]}]},{"frames":[{"caption":{"en":"Three typed names, each with the villages it may mean. The lines are the steps between them.","hi-Latn":"Teen typed naam, har ek ke saath wo gaon jo uska matlab ho sakte hain. Lines unke beech ke steps hain."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur","tone":"mute"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur","tone":"mute"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur","tone":"mute"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur","tone":"mute"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur","tone":"mute"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon","tone":"mute"},{"id":"belga","x":0.84,"y":0.53,"text":"belga","tone":"mute"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav","tone":"mute"}],"edges":[{"from":"start","to":"sonpur"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur"},{"from":"sohpur","to":"madhpur"},{"from":"sonpur","to":"madhopur"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur"},{"from":"sohpur","to":"adhpur"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"30","tone":"third"},{"label":"Cost so far","value":"0","tone":"main"}]},{"caption":{"en":"sonpur: start step 20 and 0 slip at 30: 20.","hi-Latn":"sonpur: shuru ka step 20 aur 0 slip, daam 30: 20."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"main"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur","tone":"mute"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur","tone":"mute"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur","tone":"mute"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur","tone":"mute"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon","tone":"mute"},{"id":"belga","x":0.84,"y":0.53,"text":"belga","tone":"mute"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav","tone":"mute"}],"edges":[{"from":"start","to":"sonpur","tone":"main"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur"},{"from":"sohpur","to":"madhpur"},{"from":"sonpur","to":"madhopur"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur"},{"from":"sohpur","to":"adhpur"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"30","tone":"third"},{"label":"Cost so far","value":"20","tone":"main"}]},{"caption":{"en":"sohpur: start step 12 and 1 slip at 30: 42.","hi-Latn":"sohpur: shuru ka step 12 aur 1 slip, daam 30: 42."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"second"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur 42","tone":"main"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur","tone":"mute"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur","tone":"mute"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur","tone":"mute"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon","tone":"mute"},{"id":"belga","x":0.84,"y":0.53,"text":"belga","tone":"mute"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav","tone":"mute"}],"edges":[{"from":"start","to":"sonpur"},{"from":"start","to":"sohpur","tone":"main"},{"from":"sonpur","to":"madhpur"},{"from":"sohpur","to":"madhpur"},{"from":"sonpur","to":"madhopur"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur"},{"from":"sohpur","to":"adhpur"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"30","tone":"third"},{"label":"Cost so far","value":"42","tone":"main"}]},{"caption":{"en":"madhpur: cheapest from sonpur, 20 + 60, and 0 slip at 30: 80.","hi-Latn":"madhpur: sabse sasta sonpur se, 20 + 60, aur 0 slip, daam 30: 80."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"second"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur 42","tone":"second"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur 80","tone":"main"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur","tone":"mute"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur","tone":"mute"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon","tone":"mute"},{"id":"belga","x":0.84,"y":0.53,"text":"belga","tone":"mute"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav","tone":"mute"}],"edges":[{"from":"start","to":"sonpur"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur","text":"60","tone":"main"},{"from":"sohpur","to":"madhpur","text":"40"},{"from":"sonpur","to":"madhopur"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur"},{"from":"sohpur","to":"adhpur"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"30","tone":"third"},{"label":"Cost so far","value":"80","tone":"main"}]},{"caption":{"en":"madhopur: cheapest from sonpur, 20 + 15, and 1 slip at 30: 65.","hi-Latn":"madhopur: sabse sasta sonpur se, 20 + 15, aur 1 slip, daam 30: 65."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"second"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur 42","tone":"second"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur 80","tone":"second"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur 65","tone":"main"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur","tone":"mute"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon","tone":"mute"},{"id":"belga","x":0.84,"y":0.53,"text":"belga","tone":"mute"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav","tone":"mute"}],"edges":[{"from":"start","to":"sonpur"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur","tone":"second"},{"from":"sohpur","to":"madhpur"},{"from":"sonpur","to":"madhopur","text":"15","tone":"main"},{"from":"sohpur","to":"madhopur","text":"35"},{"from":"sonpur","to":"adhpur"},{"from":"sohpur","to":"adhpur"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"30","tone":"third"},{"label":"Cost so far","value":"65","tone":"main"}]},{"caption":{"en":"adhpur: cheapest from sonpur, 20 + 45, and 1 slip at 30: 95.","hi-Latn":"adhpur: sabse sasta sonpur se, 20 + 45, aur 1 slip, daam 30: 95."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"second"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur 42","tone":"second"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur 80","tone":"second"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur 65","tone":"second"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur 95","tone":"main"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon","tone":"mute"},{"id":"belga","x":0.84,"y":0.53,"text":"belga","tone":"mute"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav","tone":"mute"}],"edges":[{"from":"start","to":"sonpur"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur","tone":"second"},{"from":"sohpur","to":"madhpur"},{"from":"sonpur","to":"madhopur","tone":"second"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur","text":"45","tone":"main"},{"from":"sohpur","to":"adhpur","text":"30"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"30","tone":"third"},{"label":"Cost so far","value":"95","tone":"main"}]},{"caption":{"en":"belgaon: cheapest from madhopur, 65 + 8, and 2 slip at 30: 133.","hi-Latn":"belgaon: sabse sasta madhopur se, 65 + 8, aur 2 slip, daam 30: 133."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"second"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur 42","tone":"second"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur 80","tone":"second"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur 65","tone":"second"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur 95","tone":"second"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon 133","tone":"main"},{"id":"belga","x":0.84,"y":0.53,"text":"belga","tone":"mute"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav","tone":"mute"}],"edges":[{"from":"start","to":"sonpur"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur","tone":"second"},{"from":"sohpur","to":"madhpur"},{"from":"sonpur","to":"madhopur","tone":"second"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur","tone":"second"},{"from":"sohpur","to":"adhpur"},{"from":"madhpur","to":"belgaon","text":"30"},{"from":"madhopur","to":"belgaon","text":"8","tone":"main"},{"from":"adhpur","to":"belgaon","text":"40"},{"from":"madhpur","to":"belga"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"30","tone":"third"},{"label":"Cost so far","value":"133","tone":"main"}]},{"caption":{"en":"belga: cheapest from madhpur, 80 + 22, and 1 slip at 30: 132.","hi-Latn":"belga: sabse sasta madhpur se, 80 + 22, aur 1 slip, daam 30: 132."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"second"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur 42","tone":"second"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur 80","tone":"second"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur 65","tone":"second"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur 95","tone":"second"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon 133","tone":"second"},{"id":"belga","x":0.84,"y":0.53,"text":"belga 132","tone":"main"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav","tone":"mute"}],"edges":[{"from":"start","to":"sonpur"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur","tone":"second"},{"from":"sohpur","to":"madhpur"},{"from":"sonpur","to":"madhopur","tone":"second"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur","tone":"second"},{"from":"sohpur","to":"adhpur"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon","tone":"second"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga","text":"22","tone":"main"},{"from":"madhopur","to":"belga","text":"45"},{"from":"adhpur","to":"belga","text":"25"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"30","tone":"third"},{"label":"Cost so far","value":"132","tone":"main"}]},{"caption":{"en":"bilgav: cheapest from adhpur, 95 + 14, and 1 slip at 30: 139.","hi-Latn":"bilgav: sabse sasta adhpur se, 95 + 14, aur 1 slip, daam 30: 139."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"second"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur 42","tone":"second"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur 80","tone":"second"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur 65","tone":"second"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur 95","tone":"second"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon 133","tone":"second"},{"id":"belga","x":0.84,"y":0.53,"text":"belga 132","tone":"second"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav 139","tone":"main"}],"edges":[{"from":"start","to":"sonpur"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur","tone":"second"},{"from":"sohpur","to":"madhpur"},{"from":"sonpur","to":"madhopur","tone":"second"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur","tone":"second"},{"from":"sohpur","to":"adhpur"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon","tone":"second"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga","tone":"second"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav","text":"40"},{"from":"madhopur","to":"bilgav","text":"50"},{"from":"adhpur","to":"bilgav","text":"14","tone":"main"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"30","tone":"third"},{"label":"Cost so far","value":"139","tone":"main"}]},{"caption":{"en":"Every end is free here, so the smallest last cost wins: 132. The route is sonpur madhpur belga.","hi-Latn":"Yahan ant muft hai, isliye sabse chhoti aakhri cost jeetti hai: 132. Route hai sonpur madhpur belga."},"panels":[{"type":"net","nodes":[{"id":"start","x":0.05,"y":0.53,"text":"start","tone":"mute"},{"id":"sonpur","x":0.27,"y":0.84,"text":"sonpur 20","tone":"good"},{"id":"sohpur","x":0.27,"y":0.22,"text":"sohpur 42","tone":"second"},{"id":"madhpur","x":0.55,"y":0.84,"text":"madhpur 80","tone":"good"},{"id":"madhopur","x":0.55,"y":0.53,"text":"madhopur 65","tone":"second"},{"id":"adhpur","x":0.55,"y":0.22,"text":"adhpur 95","tone":"second"},{"id":"belgaon","x":0.84,"y":0.84,"text":"belgaon 133","tone":"second"},{"id":"belga","x":0.84,"y":0.53,"text":"belga 132","tone":"good"},{"id":"bilgav","x":0.84,"y":0.22,"text":"bilgav 139","tone":"second"}],"edges":[{"from":"start","to":"sonpur","tone":"good"},{"from":"start","to":"sohpur"},{"from":"sonpur","to":"madhpur","tone":"good"},{"from":"sohpur","to":"madhpur"},{"from":"sonpur","to":"madhopur"},{"from":"sohpur","to":"madhopur"},{"from":"sonpur","to":"adhpur"},{"from":"sohpur","to":"adhpur"},{"from":"madhpur","to":"belgaon"},{"from":"madhopur","to":"belgaon"},{"from":"adhpur","to":"belgaon"},{"from":"madhpur","to":"belga","tone":"good"},{"from":"madhopur","to":"belga"},{"from":"adhpur","to":"belga"},{"from":"madhpur","to":"bilgav"},{"from":"madhopur","to":"bilgav"},{"from":"adhpur","to":"bilgav"}],"title":{"en":"Typed: sonpur madhpur belgav","hi-Latn":"Type hua: sonpur madhpur belgav"}}],"readouts":[{"label":"Price of a slip","value":"30","tone":"third"},{"label":"Cost so far","value":"132","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you repair a whole line of typed words when each word has several candidates?",
+    "back": "Cost of a word = slips · price + cost of the pair with its neighbour. Keep, for each place and candidate, the cheapest cost of the rest. Filled from the end, a walk from the front settles ties at the first place."
+  },
+  "related": [
+    "ml-village-names-best-k",
+    "ml-chat-surprise-per-word",
+    "ml-chat-fall-back-shorter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus route ke naam theek karna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `V`, `n`, `slip` aur `far` se shuru hota hai. Phir ek line mein `vocab` ke `V` naam, `V + 1` lines mein `step` ki rows, aur ek line mein `n` typed naam.",
+      "output_format": "Har case ke liye do lines: cost, aur chune hue gaon ke naam kram mein.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V ≤ 200, the sum of (V + 1)^2 over all cases ≤ 45000`\n- `1 ≤ n ≤ 1500, the sum of n over all cases ≤ 1500`\n- `1 ≤ letters in a name ≤ 12, only a to z, the names of vocab are different`\n- `0 ≤ step ≤ 1000 and 0 ≤ slip ≤ 1000, whole numbers`\n- `0 ≤ far ≤ 3`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek typed naam aur ek gaon hamesha hota hai.",
+        "ties": "Sabse saste routes mein, pehli alag jagah par chhoti id wala."
+      },
+      "hints": [
+        "Ek naam ke liye sabse achha gaon uske padosiyon par nirbhar hai. Par ek jagah ka gaon tay kar do, to aage ka sabse achha raasta kya is par nirbhar hai ki wahan kaise aaye?",
+        "Har jagah aur har candidate ke liye wahan se ant tak ki sabse chhoti cost rakho. Ek jagah ko sirf agli jagah ke numbers chahiye.",
+        "Aakhri naam se pehle naam tak peeche chalo. Phir aage chalo aur sabse achhon mein hamesha sabse chhoti id lo: isse ties pehli alag jagah par tay hote hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Slips ko likhe hue rule se gino, candidates se bane har route ko dekho aur cost aur ids ka sabse chhota pair rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har jagah ke liye har candidate se ant tak ki sabse chhoti cost rakho, aakhri naam se peeche bharte hue; phir aage chalte hue sabse chhoti best id lene se maanga gaya route milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`ranpur` teeno se ek slip door hai. `raipur` ke baad `ranipur` jaane ki cost 10 hai: kul 25 + 10 + 30 + 30 = 95. Agla sabse achha route, `rampur raipur`, 100 ka hai."
+            },
+            {
+              "explanation": "Case 1 mein `aplam` ke do padosi letters ulte hain: `palam` se ek slip, aur `malap` bahut door hai. Case 2 mein `zzz` se 0 slip par koi nahi, isliye teeno gaon, 3 slips door, candidates hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen typed naam columns mein, har ek ke neeche wo gaon jo uska matlab ho sakte hain. Column ke baad column har gaon ko wahan tak ki sabse sasti cost milti hai; ant mein ek raasta chamakta hai. Slip ka daam badhane se raasta badal jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab har typed shabd ke kai candidates hon to poori line kaise theek karein?",
+        "back": "Shabd ki cost = slips · daam + padosi ke saath pair ki cost. Har jagah aur candidate ke liye baaki ki sabse sasti cost rakho. Ant se bharo, phir aage se chalne par ties pehli jagah par tay hote hain."
+      }
+    }
+  }
+}

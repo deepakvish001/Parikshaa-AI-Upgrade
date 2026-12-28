@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-reviews-to-equal-rows",
+  "version": 1,
+  "title": "Shop reviews in rows of one width",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "vocabulary",
+      "padding"
+    ],
+    "patterns": [
+      "vocabulary",
+      "padding-and-mask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a word list with an unknown id, padding and a mask.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Cleaning text",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `a`, `b`, `min_count`, `max_words` and `width`. Then come `a` lines for `train` and `b` lines for `new`. Each of these lines holds `k`, the number of words, and then the `k` words.",
+  "output_format": "For every case: a line with the number of ids in use (`len(words) + 2`) and the share with 6 decimals; then the `b` rows of `ids`; then the `b` rows of `mask`. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ a, b ≤ 20000`\n- `0 ≤ k ≤ 1000`\n- `1 ≤ min_count, max_words ≤ 50000`\n- `1 ≤ width ≤ 200`\n- `the words of all lines together ≤ 100000`\n- `the sum of b · width over all cases ≤ 60000`\n- `a word has 1 to 12 letters a-z`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "all words together are at most 100000"
+    },
+    {
+      "name": "min_count",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "max_words",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A review with no words is a row of zeros. If no real word is left in any row, the share is 0.",
+    "ties": "Words with the same count go in alphabetical order.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tie-by-first-seen.py"
+      },
+      "expect": "WA",
+      "why": "Sorts by the count alone, so equal counts stay in the order they were first read and not in alphabetical order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-reviews-not-words.py"
+      },
+      "expect": "WA",
+      "why": "Counts in how many reviews a word occurs, so a word said twice in one review counts only once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-before-the-cut.py"
+      },
+      "expect": "WA",
+      "why": "Measures the unknown share over all words of the new reviews, also those that the cut threw away."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 2 2 3\n4 kapda accha rang accha\n4 rang halka kapda accha\n2 silai kharab\n5 bahut accha kapda nahi accha\n1 rang\n",
+          "expected": "4 0.500000\n3 1 2\n1 0 0\n1 1 1\n1 0 0\n",
+          "explanation": "`accha` occurs 3 times, `kapda` and `rang` 2 times each; only two words fit, so `kapda` wins by the alphabet. Of the 4 real words in the rows, `nahi` and `rang` are unknown."
+        },
+        {
+          "input": "1\n2 2 1 10 4\n3 dukaan band hai\n3 dukaan door hai\n0\n3 dukaan khuli hai\n",
+          "expected": "6 0.333333\n0 0 0 0\n2 1 3 0\n0 0 0 0\n1 1 1 0\n",
+          "explanation": "The list is `dukaan`, `hai`, `band`, `door` with ids 2 to 5. The empty review is all padding, and `khuli` is the one unknown among 3 real words."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n1 a\n1 a\n",
+          "note": "one word, known"
+        },
+        {
+          "input": "1\n1 1 1 1 2\n0\n0\n",
+          "note": "nothing anywhere"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 2 3\n3 ab cd ab\n2 cd ef\n3 ab cd ef\n4 ef cd ab cd\n",
+          "note": "exactly min_count, exactly max_words, exactly width"
+        },
+        {
+          "input": "1\n1 1 50000 50000 3\n3 x x y\n2 x y\n",
+          "note": "largest min_count and max_words: no word gets an id"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 2 3\n3 zari resham sooti\n1 kotton\n4 zari sooti resham kotton\n",
+          "note": "equal counts, first seen in the opposite order"
+        },
+        {
+          "input": "1\n3 1 2 1 2\n3 mast mast mast\n1 theek\n1 theek\n2 mast theek\n",
+          "note": "one review repeats a word, another word is in two reviews"
+        },
+        {
+          "input": "1\n1 2 1 5 2\n2 rang pakka\n5 na jaane kyun rang pakka\n2 pakka rang\n",
+          "note": "all unknown words stand in the part that is cut"
+        },
+        {
+          "input": "2\n1 1 1 5 4\n2 rang pakka\n2 rang naya\n2 3 1 5 2\n1 rang\n1 rang\n0\n0\n0\n",
+          "note": "every new review is empty in the second case"
+        },
+        {
+          "input": "1\n1 2 1 3 2\n4 abcdefghijkl abcdefghijk abcdefghijkl abcdefghijk\n2 abcdefghijk abcdefghijkl\n1 abcdefghij\n",
+          "note": "words as long as allowed, one the start of the other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          0,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          0,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          0,
+          "strict"
+        ],
+        [
+          14,
+          40,
+          0,
+          "one"
+        ],
+        [
+          15,
+          60,
+          0,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          0,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60000,
+          "big"
+        ],
+        [
+          22,
+          1,
+          75000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          1000,
+          "big"
+        ],
+        [
+          32,
+          30,
+          1600,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do the three steps apart. Only `train` may decide which words get an id; `new` is looked up and never counted.",
+    "One sort can serve both rules of the order if its key holds two parts: the count, falling, and then the word itself.",
+    "Start with a table of zeros and write each cut review into the left of its row. The mask depends on how many words you wrote, and the share must look only at what stayed after the cut."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(W · V)",
+      "space": "O(W)",
+      "summary": "Count by walking a list of pairs, pick the best remaining word again and again, and find each id by searching the list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(W + V log V + b · width)",
+      "space": "O(W + b · width)",
+      "summary": "Count the old words, sort once by falling count and then by word, turn the list into a dictionary, and write the end of each new review into a table of zeros."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four new reviews are turned into rows of ids one after another. The width of the table can be changed; words that do not fit are cut from the front and empty places on the right become zeros.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"width","kind":"slider","label":{"en":"Width of a row","hi-Latn":"Row ki chaudai"},"values":["1","2","3","4","5","6"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Review 1 has 6 words and the width is 1: 5 cut, 0 unknown, 0 zeros on the right.","hi-Latn":"Review 1 mein 6 words hain aur chaudai 1 hai: 5 kate, 0 unknown, right mein 0 zeros."},"panels":[{"type":"cells","rows":[["saree","mehngi","par","rang","sundar","hai"]],"tones":[["mute","mute","mute","mute","mute","main"]],"title":{"en":"Review 1: grey words are cut","hi-Latn":"Review 1: grey words kat gaye"}},{"type":"cells","rows":[[2],[null],[null],[null]],"tones":[["main"],[null],[null],[null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"5","tone":"mute"},{"label":"Padding","value":"0","tone":"mute"},{"label":"Unknown share","value":"0.00","tone":"bad"}]},{"caption":{"en":"Review 2 has 2 words and the width is 1: 1 cut, 1 unknown, 0 zeros on the right.","hi-Latn":"Review 2 mein 2 words hain aur chaudai 1 hai: 1 kate, 1 unknown, right mein 0 zeros."},"panels":[{"type":"cells","rows":[["delivery","late",null,null,null,null]],"tones":[["mute","bad",null,null,null,null]],"title":{"en":"Review 2: grey words are cut","hi-Latn":"Review 2: grey words kat gaye"}},{"type":"cells","rows":[[2],[1],[null],[null]],"tones":[["main"],["bad"],[null],[null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"6","tone":"mute"},{"label":"Padding","value":"0","tone":"mute"},{"label":"Unknown share","value":"0.50","tone":"bad"}]},{"caption":{"en":"Review 3 has 3 words and the width is 1: 2 cut, 0 unknown, 0 zeros on the right.","hi-Latn":"Review 3 mein 3 words hain aur chaudai 1 hai: 2 kate, 0 unknown, right mein 0 zeros."},"panels":[{"type":"cells","rows":[["rang","pakka","hai",null,null,null]],"tones":[["mute","mute","main",null,null,null]],"title":{"en":"Review 3: grey words are cut","hi-Latn":"Review 3: grey words kat gaye"}},{"type":"cells","rows":[[2],[1],[2],[null]],"tones":[["main"],["bad"],["main"],[null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"8","tone":"mute"},{"label":"Padding","value":"0","tone":"mute"},{"label":"Unknown share","value":"0.33","tone":"bad"}]},{"caption":{"en":"Review 4 has 1 word and the width is 1: 0 cut, 0 unknown, 0 zeros on the right.","hi-Latn":"Review 4 mein 1 words hain aur chaudai 1 hai: 0 kate, 0 unknown, right mein 0 zeros."},"panels":[{"type":"cells","rows":[["sundar",null,null,null,null,null]],"tones":[["main",null,null,null,null,null]],"title":{"en":"Review 4: grey words are cut","hi-Latn":"Review 4: grey words kat gaye"}},{"type":"cells","rows":[[2],[1],[2],[5]],"tones":[["main"],["bad"],["main"],["main"]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"8","tone":"mute"},{"label":"Padding","value":"0","tone":"mute"},{"label":"Unknown share","value":"0.25","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Review 1 has 6 words and the width is 2: 4 cut, 0 unknown, 0 zeros on the right.","hi-Latn":"Review 1 mein 6 words hain aur chaudai 2 hai: 4 kate, 0 unknown, right mein 0 zeros."},"panels":[{"type":"cells","rows":[["saree","mehngi","par","rang","sundar","hai"]],"tones":[["mute","mute","mute","mute","main","main"]],"title":{"en":"Review 1: grey words are cut","hi-Latn":"Review 1: grey words kat gaye"}},{"type":"cells","rows":[[5,2],[null,null],[null,null],[null,null]],"tones":[["main","main"],[null,null],[null,null],[null,null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"4","tone":"mute"},{"label":"Padding","value":"0","tone":"mute"},{"label":"Unknown share","value":"0.00","tone":"bad"}]},{"caption":{"en":"Review 2 has 2 words and the width is 2: 0 cut, 2 unknown, 0 zeros on the right.","hi-Latn":"Review 2 mein 2 words hain aur chaudai 2 hai: 0 kate, 2 unknown, right mein 0 zeros."},"panels":[{"type":"cells","rows":[["delivery","late",null,null,null,null]],"tones":[["bad","bad",null,null,null,null]],"title":{"en":"Review 2: grey words are cut","hi-Latn":"Review 2: grey words kat gaye"}},{"type":"cells","rows":[[5,2],[1,1],[null,null],[null,null]],"tones":[["main","main"],["bad","bad"],[null,null],[null,null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"4","tone":"mute"},{"label":"Padding","value":"0","tone":"mute"},{"label":"Unknown share","value":"0.50","tone":"bad"}]},{"caption":{"en":"Review 3 has 3 words and the width is 2: 1 cut, 1 unknown, 0 zeros on the right.","hi-Latn":"Review 3 mein 3 words hain aur chaudai 2 hai: 1 kate, 1 unknown, right mein 0 zeros."},"panels":[{"type":"cells","rows":[["rang","pakka","hai",null,null,null]],"tones":[["mute","bad","main",null,null,null]],"title":{"en":"Review 3: grey words are cut","hi-Latn":"Review 3: grey words kat gaye"}},{"type":"cells","rows":[[5,2],[1,1],[1,2],[null,null]],"tones":[["main","main"],["bad","bad"],["bad","main"],[null,null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"5","tone":"mute"},{"label":"Padding","value":"0","tone":"mute"},{"label":"Unknown share","value":"0.50","tone":"bad"}]},{"caption":{"en":"Review 4 has 1 word and the width is 2: 0 cut, 0 unknown, 1 zero on the right.","hi-Latn":"Review 4 mein 1 words hain aur chaudai 2 hai: 0 kate, 0 unknown, right mein 1 zeros."},"panels":[{"type":"cells","rows":[["sundar",null,null,null,null,null]],"tones":[["main",null,null,null,null,null]],"title":{"en":"Review 4: grey words are cut","hi-Latn":"Review 4: grey words kat gaye"}},{"type":"cells","rows":[[5,2],[1,1],[1,2],[5,0]],"tones":[["main","main"],["bad","bad"],["bad","main"],["main","mute"]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"5","tone":"mute"},{"label":"Padding","value":"1","tone":"mute"},{"label":"Unknown share","value":"0.43","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Review 1 has 6 words and the width is 3: 3 cut, 0 unknown, 0 zeros on the right.","hi-Latn":"Review 1 mein 6 words hain aur chaudai 3 hai: 3 kate, 0 unknown, right mein 0 zeros."},"panels":[{"type":"cells","rows":[["saree","mehngi","par","rang","sundar","hai"]],"tones":[["mute","mute","mute","main","main","main"]],"title":{"en":"Review 1: grey words are cut","hi-Latn":"Review 1: grey words kat gaye"}},{"type":"cells","rows":[[3,5,2],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2","3"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"3","tone":"mute"},{"label":"Padding","value":"0","tone":"mute"},{"label":"Unknown share","value":"0.00","tone":"bad"}]},{"caption":{"en":"Review 2 has 2 words and the width is 3: 0 cut, 2 unknown, 1 zero on the right.","hi-Latn":"Review 2 mein 2 words hain aur chaudai 3 hai: 0 kate, 2 unknown, right mein 1 zeros."},"panels":[{"type":"cells","rows":[["delivery","late",null,null,null,null]],"tones":[["bad","bad",null,null,null,null]],"title":{"en":"Review 2: grey words are cut","hi-Latn":"Review 2: grey words kat gaye"}},{"type":"cells","rows":[[3,5,2],[1,1,0],[null,null,null],[null,null,null]],"tones":[["main","main","main"],["bad","bad","mute"],[null,null,null],[null,null,null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2","3"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"3","tone":"mute"},{"label":"Padding","value":"1","tone":"mute"},{"label":"Unknown share","value":"0.40","tone":"bad"}]},{"caption":{"en":"Review 3 has 3 words and the width is 3: 0 cut, 1 unknown, 0 zeros on the right.","hi-Latn":"Review 3 mein 3 words hain aur chaudai 3 hai: 0 kate, 1 unknown, right mein 0 zeros."},"panels":[{"type":"cells","rows":[["rang","pakka","hai",null,null,null]],"tones":[["main","bad","main",null,null,null]],"title":{"en":"Review 3: grey words are cut","hi-Latn":"Review 3: grey words kat gaye"}},{"type":"cells","rows":[[3,5,2],[1,1,0],[3,1,2],[null,null,null]],"tones":[["main","main","main"],["bad","bad","mute"],["main","bad","main"],[null,null,null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2","3"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"3","tone":"mute"},{"label":"Padding","value":"1","tone":"mute"},{"label":"Unknown share","value":"0.38","tone":"bad"}]},{"caption":{"en":"Review 4 has 1 word and the width is 3: 0 cut, 0 unknown, 2 zeros on the right.","hi-Latn":"Review 4 mein 1 words hain aur chaudai 3 hai: 0 kate, 0 unknown, right mein 2 zeros."},"panels":[{"type":"cells","rows":[["sundar",null,null,null,null,null]],"tones":[["main",null,null,null,null,null]],"title":{"en":"Review 4: grey words are cut","hi-Latn":"Review 4: grey words kat gaye"}},{"type":"cells","rows":[[3,5,2],[1,1,0],[3,1,2],[5,0,0]],"tones":[["main","main","main"],["bad","bad","mute"],["main","bad","main"],["main","mute","mute"]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2","3"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"3","tone":"mute"},{"label":"Padding","value":"3","tone":"mute"},{"label":"Unknown share","value":"0.33","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Review 1 has 6 words and the width is 4: 2 cut, 1 unknown, 0 zeros on the right.","hi-Latn":"Review 1 mein 6 words hain aur chaudai 4 hai: 2 kate, 1 unknown, right mein 0 zeros."},"panels":[{"type":"cells","rows":[["saree","mehngi","par","rang","sundar","hai"]],"tones":[["mute","mute","bad","main","main","main"]],"title":{"en":"Review 1: grey words are cut","hi-Latn":"Review 1: grey words kat gaye"}},{"type":"cells","rows":[[1,3,5,2],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["bad","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2","3","4"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"2","tone":"mute"},{"label":"Padding","value":"0","tone":"mute"},{"label":"Unknown share","value":"0.25","tone":"bad"}]},{"caption":{"en":"Review 2 has 2 words and the width is 4: 0 cut, 2 unknown, 2 zeros on the right.","hi-Latn":"Review 2 mein 2 words hain aur chaudai 4 hai: 0 kate, 2 unknown, right mein 2 zeros."},"panels":[{"type":"cells","rows":[["delivery","late",null,null,null,null]],"tones":[["bad","bad",null,null,null,null]],"title":{"en":"Review 2: grey words are cut","hi-Latn":"Review 2: grey words kat gaye"}},{"type":"cells","rows":[[1,3,5,2],[1,1,0,0],[null,null,null,null],[null,null,null,null]],"tones":[["bad","main","main","main"],["bad","bad","mute","mute"],[null,null,null,null],[null,null,null,null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2","3","4"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"2","tone":"mute"},{"label":"Padding","value":"2","tone":"mute"},{"label":"Unknown share","value":"0.50","tone":"bad"}]},{"caption":{"en":"Review 3 has 3 words and the width is 4: 0 cut, 1 unknown, 1 zero on the right.","hi-Latn":"Review 3 mein 3 words hain aur chaudai 4 hai: 0 kate, 1 unknown, right mein 1 zeros."},"panels":[{"type":"cells","rows":[["rang","pakka","hai",null,null,null]],"tones":[["main","bad","main",null,null,null]],"title":{"en":"Review 3: grey words are cut","hi-Latn":"Review 3: grey words kat gaye"}},{"type":"cells","rows":[[1,3,5,2],[1,1,0,0],[3,1,2,0],[null,null,null,null]],"tones":[["bad","main","main","main"],["bad","bad","mute","mute"],["main","bad","main","mute"],[null,null,null,null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2","3","4"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"2","tone":"mute"},{"label":"Padding","value":"3","tone":"mute"},{"label":"Unknown share","value":"0.44","tone":"bad"}]},{"caption":{"en":"Review 4 has 1 word and the width is 4: 0 cut, 0 unknown, 3 zeros on the right.","hi-Latn":"Review 4 mein 1 words hain aur chaudai 4 hai: 0 kate, 0 unknown, right mein 3 zeros."},"panels":[{"type":"cells","rows":[["sundar",null,null,null,null,null]],"tones":[["main",null,null,null,null,null]],"title":{"en":"Review 4: grey words are cut","hi-Latn":"Review 4: grey words kat gaye"}},{"type":"cells","rows":[[1,3,5,2],[1,1,0,0],[3,1,2,0],[5,0,0,0]],"tones":[["bad","main","main","main"],["bad","bad","mute","mute"],["main","bad","main","mute"],["main","mute","mute","mute"]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2","3","4"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"2","tone":"mute"},{"label":"Padding","value":"6","tone":"mute"},{"label":"Unknown share","value":"0.40","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Review 1 has 6 words and the width is 5: 1 cut, 2 unknown, 0 zeros on the right.","hi-Latn":"Review 1 mein 6 words hain aur chaudai 5 hai: 1 kate, 2 unknown, right mein 0 zeros."},"panels":[{"type":"cells","rows":[["saree","mehngi","par","rang","sundar","hai"]],"tones":[["mute","bad","bad","main","main","main"]],"title":{"en":"Review 1: grey words are cut","hi-Latn":"Review 1: grey words kat gaye"}},{"type":"cells","rows":[[1,1,3,5,2],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["bad","bad","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2","3","4","5"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"1","tone":"mute"},{"label":"Padding","value":"0","tone":"mute"},{"label":"Unknown share","value":"0.40","tone":"bad"}]},{"caption":{"en":"Review 2 has 2 words and the width is 5: 0 cut, 2 unknown, 3 zeros on the right.","hi-Latn":"Review 2 mein 2 words hain aur chaudai 5 hai: 0 kate, 2 unknown, right mein 3 zeros."},"panels":[{"type":"cells","rows":[["delivery","late",null,null,null,null]],"tones":[["bad","bad",null,null,null,null]],"title":{"en":"Review 2: grey words are cut","hi-Latn":"Review 2: grey words kat gaye"}},{"type":"cells","rows":[[1,1,3,5,2],[1,1,0,0,0],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["bad","bad","main","main","main"],["bad","bad","mute","mute","mute"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2","3","4","5"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"1","tone":"mute"},{"label":"Padding","value":"3","tone":"mute"},{"label":"Unknown share","value":"0.57","tone":"bad"}]},{"caption":{"en":"Review 3 has 3 words and the width is 5: 0 cut, 1 unknown, 2 zeros on the right.","hi-Latn":"Review 3 mein 3 words hain aur chaudai 5 hai: 0 kate, 1 unknown, right mein 2 zeros."},"panels":[{"type":"cells","rows":[["rang","pakka","hai",null,null,null]],"tones":[["main","bad","main",null,null,null]],"title":{"en":"Review 3: grey words are cut","hi-Latn":"Review 3: grey words kat gaye"}},{"type":"cells","rows":[[1,1,3,5,2],[1,1,0,0,0],[3,1,2,0,0],[null,null,null,null,null]],"tones":[["bad","bad","main","main","main"],["bad","bad","mute","mute","mute"],["main","bad","main","mute","mute"],[null,null,null,null,null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2","3","4","5"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"1","tone":"mute"},{"label":"Padding","value":"5","tone":"mute"},{"label":"Unknown share","value":"0.50","tone":"bad"}]},{"caption":{"en":"Review 4 has 1 word and the width is 5: 0 cut, 0 unknown, 4 zeros on the right.","hi-Latn":"Review 4 mein 1 words hain aur chaudai 5 hai: 0 kate, 0 unknown, right mein 4 zeros."},"panels":[{"type":"cells","rows":[["sundar",null,null,null,null,null]],"tones":[["main",null,null,null,null,null]],"title":{"en":"Review 4: grey words are cut","hi-Latn":"Review 4: grey words kat gaye"}},{"type":"cells","rows":[[1,1,3,5,2],[1,1,0,0,0],[3,1,2,0,0],[5,0,0,0,0]],"tones":[["bad","bad","main","main","main"],["bad","bad","mute","mute","mute"],["main","bad","main","mute","mute"],["main","mute","mute","mute","mute"]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2","3","4","5"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"1","tone":"mute"},{"label":"Padding","value":"9","tone":"mute"},{"label":"Unknown share","value":"0.45","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Review 1 has 6 words and the width is 6: 0 cut, 2 unknown, 0 zeros on the right.","hi-Latn":"Review 1 mein 6 words hain aur chaudai 6 hai: 0 kate, 2 unknown, right mein 0 zeros."},"panels":[{"type":"cells","rows":[["saree","mehngi","par","rang","sundar","hai"]],"tones":[["main","bad","bad","main","main","main"]],"title":{"en":"Review 1: grey words are cut","hi-Latn":"Review 1: grey words kat gaye"}},{"type":"cells","rows":[[4,1,1,3,5,2],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["main","bad","bad","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2","3","4","5","6"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"0","tone":"mute"},{"label":"Padding","value":"0","tone":"mute"},{"label":"Unknown share","value":"0.33","tone":"bad"}]},{"caption":{"en":"Review 2 has 2 words and the width is 6: 0 cut, 2 unknown, 4 zeros on the right.","hi-Latn":"Review 2 mein 2 words hain aur chaudai 6 hai: 0 kate, 2 unknown, right mein 4 zeros."},"panels":[{"type":"cells","rows":[["delivery","late",null,null,null,null]],"tones":[["bad","bad",null,null,null,null]],"title":{"en":"Review 2: grey words are cut","hi-Latn":"Review 2: grey words kat gaye"}},{"type":"cells","rows":[[4,1,1,3,5,2],[1,1,0,0,0,0],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["main","bad","bad","main","main","main"],["bad","bad","mute","mute","mute","mute"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2","3","4","5","6"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"0","tone":"mute"},{"label":"Padding","value":"4","tone":"mute"},{"label":"Unknown share","value":"0.50","tone":"bad"}]},{"caption":{"en":"Review 3 has 3 words and the width is 6: 0 cut, 1 unknown, 3 zeros on the right.","hi-Latn":"Review 3 mein 3 words hain aur chaudai 6 hai: 0 kate, 1 unknown, right mein 3 zeros."},"panels":[{"type":"cells","rows":[["rang","pakka","hai",null,null,null]],"tones":[["main","bad","main",null,null,null]],"title":{"en":"Review 3: grey words are cut","hi-Latn":"Review 3: grey words kat gaye"}},{"type":"cells","rows":[[4,1,1,3,5,2],[1,1,0,0,0,0],[3,1,2,0,0,0],[null,null,null,null,null,null]],"tones":[["main","bad","bad","main","main","main"],["bad","bad","mute","mute","mute","mute"],["main","bad","main","mute","mute","mute"],[null,null,null,null,null,null]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2","3","4","5","6"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"0","tone":"mute"},{"label":"Padding","value":"7","tone":"mute"},{"label":"Unknown share","value":"0.45","tone":"bad"}]},{"caption":{"en":"Review 4 has 1 word and the width is 6: 0 cut, 0 unknown, 5 zeros on the right.","hi-Latn":"Review 4 mein 1 words hain aur chaudai 6 hai: 0 kate, 0 unknown, right mein 5 zeros."},"panels":[{"type":"cells","rows":[["sundar",null,null,null,null,null]],"tones":[["main",null,null,null,null,null]],"title":{"en":"Review 4: grey words are cut","hi-Latn":"Review 4: grey words kat gaye"}},{"type":"cells","rows":[[4,1,1,3,5,2],[1,1,0,0,0,0],[3,1,2,0,0,0],[5,0,0,0,0,0]],"tones":[["main","bad","bad","main","main","main"],["bad","bad","mute","mute","mute","mute"],["main","bad","main","mute","mute","mute"],["main","mute","mute","mute","mute","mute"]],"rowNames":["review 1","review 2","review 3","review 4"],"colNames":["1","2","3","4","5","6"],"title":{"en":"ids: 0 padding, 1 unknown","hi-Latn":"ids: 0 padding, 1 unknown"}}],"readouts":[{"label":"Words cut","value":"0","tone":"mute"},{"label":"Padding","value":"12","tone":"mute"},{"label":"Unknown share","value":"0.42","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do ids 0 and 1 and the mask do when texts become rows of one width?",
+    "back": "Id 0 fills empty places and id 1 stands for words outside the list. The mask marks the real words, so padding is not read as text, while an unknown word still counts as one."
+  },
+  "related": [
+    "ml-review-stop-words-out",
+    "ml-recipe-book-sentence-cut",
+    "ml-roman-hindi-one-spelling"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dukaan ke reviews ek hi chaudai ki rows mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `a`, `b`, `min_count`, `max_words` aur `width` se shuru hota hai. Phir `train` ki `a` lines aur `new` ki `b` lines aati hain. Aisi har line mein `k` hai, words ki ginti, aur phir `k` words.",
+      "output_format": "Har case ke liye: ek line jisme kitni ids kaam mein hain (`len(words) + 2`) aur share 6 decimals ke saath; phir `ids` ki `b` rows; phir `mask` ki `b` rows. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ a, b ≤ 20000`\n- `0 ≤ k ≤ 1000`\n- `1 ≤ min_count, max_words ≤ 50000`\n- `1 ≤ width ≤ 200`\n- `the words of all lines together ≤ 100000`\n- `the sum of b · width over all cases ≤ 60000`\n- `a word has 1 to 12 letters a-z`",
+      "statement_rules": {
+        "output_when_empty": "Bina word wala review zeros ki row hai. Agar kisi row mein asli word nahi bacha, to share 0 hai.",
+        "ties": "Barabar count wale words alphabetical order mein.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Teeno steps alag alag karo. Kis word ko id milegi ye sirf `train` tay karta hai; `new` mein sirf dekhte hain, ginte nahi.",
+        "Ek hi sort order ke dono rules sambhal sakta hai agar uski key ke do hisse hon: count, ghatta hua, aur phir word khud.",
+        "Zeros ki table se shuru karo aur har kate hue review ko apni row ke left mein likho. Mask is par tikta hai ki tumne kitne words likhe, aur share sirf wahi dekhe jo katne ke baad bacha."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pairs ki list par chal kar gino, baar baar bacha hua sabse achha word chuno, aur har id list mein dhoondh kar nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Purane words gino, ek baar ghatte count aur phir word se sort karo, list ko dictionary banao, aur har naye review ka ant zeros ki table mein likho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`accha` 3 baar aata hai, `kapda` aur `rang` 2-2 baar; sirf do words ki jagah hai, isliye alphabet se `kapda` jeetta hai. Rows ke 4 asli words mein `nahi` aur `rang` unknown hain."
+            },
+            {
+              "explanation": "List hai `dukaan`, `hai`, `band`, `door`, ids 2 se 5. Khaali review poora padding hai, aur 3 asli words mein ek `khuli` unknown hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar naye reviews ek ek karke ids ki rows bante hain. Table ki chaudai badal sakte ho; jo words nahi samaate wo aage se kat jaate hain aur right ki khaali jagah zero banti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab texts ek chaudai ki rows bante hain, tab ids 0 aur 1 aur mask kya karte hain?",
+        "back": "Id 0 khaali jagah bharti hai aur id 1 list ke bahar ke words ke liye hai. Mask asli words batata hai, taaki padding text na samjhi jaaye; unknown word phir bhi asli gina jaata hai."
+      }
+    }
+  }
+}
