@@ -1,0 +1,810 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-receipt-for-another-student",
+  "version": 1,
+  "title": "The receipt for another student",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "state-shared-by-requests",
+      "race-between-requests"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own app, report, rules, bug, checks and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Lost, doubled and old",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "One counter alone never shows it. Send two payments at the same moment, for two students, and put the two answers side by side: which fields belong to the wrong student?",
+    "Write the steps of one payment on paper, one below the other, and mark each place where it waits for the ledger. Then draw the second payment beside it, starting at the same time.",
+    "While one payment waits, the other goes on. Look for what both of them write into and read from later: how many of it are there in the whole program, and how many should there be?"
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes/fees.js",
+        "content": {
+          "$file": "start/routes/fees.js"
+        }
+      },
+      {
+        "path": "services/receipts.js",
+        "content": {
+          "$file": "start/services/receipts.js"
+        }
+      },
+      {
+        "path": "lib/refused.js",
+        "content": {
+          "$file": "start/lib/refused.js"
+        }
+      },
+      {
+        "path": "data/ledger.js",
+        "content": {
+          "$file": "start/data/ledger.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data/ledger.json",
+        "content": {
+          "$file": "start/data/ledger.json"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/counter.js",
+        "content": {
+          "$file": "start/public/counter.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "services/receipts.js",
+      "content": {
+        "$file": "reference/services/receipts.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "own-name-only",
+      "why": "Gives each request its own name, while roll, amount and balance still go through the shared receipt.",
+      "files": [
+        {
+          "path": "services/receipts.js",
+          "content": {
+            "$file": "wrong/own-name-only/services/receipts.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "copy-at-the-end",
+      "why": "Copies the shared receipt just before it is sent. By then the other counter has written into it.",
+      "files": [
+        {
+          "path": "services/receipts.js",
+          "content": {
+            "$file": "wrong/copy-at-the-end/services/receipts.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay-in-a-queue",
+      "why": "Lets payments wait for each other. Copies of old receipts still go through the same shared receipt.",
+      "files": [
+        {
+          "path": "services/receipts.js",
+          "content": {
+            "$file": "wrong/pay-in-a-queue/services/receipts.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-for-each-roll",
+      "why": "Keeps one receipt for each student. Two payments for the same student, at two counters, still mix.",
+      "files": [
+        {
+          "path": "services/receipts.js",
+          "content": {
+            "$file": "wrong/one-for-each-roll/services/receipts.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "two-counters",
+      "hidden": false,
+      "title": {
+        "en": "Asha and Bilal pay at the same moment",
+        "hg": "Asha aur Bilal ek hi pal me fees dete hain"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/fees",
+              "json": {
+                "roll": 12,
+                "amount": 2000
+              },
+              "save": {
+                "asha": "$.no"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/fees",
+              "json": {
+                "roll": 27,
+                "amount": 1500
+              },
+              "save": {
+                "bilal": "$.no"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "of": 0,
+          "has": {
+            "roll": 12,
+            "name": "Asha Nair",
+            "amount": 2000,
+            "balance": 7000
+          },
+          "say": {
+            "en": "Asha's receipt should say roll 12, Asha Nair, 2000 paid, 7000 left.",
+            "hg": "Asha ki receipt par roll 12, Asha Nair, 2000 paid, 7000 baaki hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "of": 1,
+          "has": {
+            "roll": 27,
+            "name": "Bilal Ahmed",
+            "amount": 1500,
+            "balance": 5000
+          },
+          "say": {
+            "en": "Bilal's receipt should say roll 27, Bilal Ahmed, 1500 paid, 5000 left.",
+            "hg": "Bilal ki receipt par roll 27, Bilal Ahmed, 1500 paid, 5000 baaki hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/fees/{{asha}}"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "{{asha}}",
+            "roll": 12,
+            "name": "Asha Nair",
+            "amount": 2000,
+            "balance": 7000
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/fees/{{bilal}}"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "{{bilal}}",
+            "roll": 27,
+            "name": "Bilal Ahmed",
+            "amount": 1500,
+            "balance": 5000
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-counter",
+      "hidden": false,
+      "title": {
+        "en": "One counter alone, and a copy",
+        "hg": "Akela counter, aur ek copy"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "Fee counter"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/fees",
+          "json": {
+            "roll": 31,
+            "amount": 5000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": 241,
+            "roll": 31,
+            "name": "Gurpreet Singh",
+            "amount": 5000,
+            "balance": 7000
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/fees",
+          "json": {
+            "roll": 19,
+            "amount": 3500
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": 242,
+            "roll": 19,
+            "name": "Devika Rao",
+            "amount": 3500,
+            "balance": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/fees/241"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": 241,
+            "roll": 31,
+            "name": "Gurpreet Singh",
+            "amount": 5000,
+            "balance": 7000
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/fees/239"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": 239,
+            "roll": 44,
+            "name": "Maria Fernandes",
+            "amount": 4500,
+            "balance": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].due",
+          "is": [
+            9000,
+            0,
+            6500,
+            7000,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "refused",
+      "hidden": false,
+      "title": {
+        "en": "What the counter refuses",
+        "hg": "Counter kya mana karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/fees",
+          "json": {
+            "roll": 27,
+            "amount": 7000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/fees",
+          "json": {
+            "roll": 77,
+            "amount": 500
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/fees",
+          "json": {
+            "roll": 27,
+            "amount": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/api/fees/999"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[2]",
+          "is": {
+            "roll": 27,
+            "name": "Bilal Ahmed",
+            "due": 6500
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/fees",
+          "json": {
+            "roll": 27,
+            "amount": 6500
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": 241,
+            "roll": 27,
+            "name": "Bilal Ahmed",
+            "amount": 6500,
+            "balance": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "four-counters",
+      "hidden": true,
+      "title": {
+        "en": "Four counters at once, one of them refused",
+        "hg": "Chaar counter ek saath, ek mana hota hai"
+      },
+      "files": {
+        "data/ledger.json": "{\"students\":[{\"roll\":3,\"name\":\"Tenzin Dolma\",\"due\":8000},{\"roll\":8,\"name\":\"Yusuf Ali\",\"due\":5200},{\"roll\":15,\"name\":\"Ritika Sen\",\"due\":7700},{\"roll\":21,\"name\":\"Harsh Patil\",\"due\":1000}],\"receipts\":[{\"no\":610,\"roll\":15,\"amount\":1300,\"balance\":7700},{\"no\":611,\"roll\":21,\"amount\":2400,\"balance\":1000},{\"no\":612,\"roll\":3,\"amount\":900,\"balance\":8000}]}"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/fees",
+              "json": {
+                "roll": 15,
+                "amount": 700
+              },
+              "save": {
+                "a": "$.no"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/fees",
+              "json": {
+                "roll": 21,
+                "amount": 1500
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/fees",
+              "json": {
+                "roll": 3,
+                "amount": 2500
+              },
+              "save": {
+                "b": "$.no"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/fees",
+              "json": {
+                "roll": 8,
+                "amount": 5200
+              },
+              "save": {
+                "c": "$.no"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 3
+        },
+        {
+          "expect": "status",
+          "of": 1,
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "of": 0,
+          "has": {
+            "roll": 15,
+            "name": "Ritika Sen",
+            "amount": 700,
+            "balance": 7000
+          }
+        },
+        {
+          "expect": "json",
+          "of": 2,
+          "has": {
+            "roll": 3,
+            "name": "Tenzin Dolma",
+            "amount": 2500,
+            "balance": 5500
+          }
+        },
+        {
+          "expect": "json",
+          "of": 3,
+          "has": {
+            "roll": 8,
+            "name": "Yusuf Ali",
+            "amount": 5200,
+            "balance": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/fees/{{a}}"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "{{a}}",
+            "roll": 15,
+            "name": "Ritika Sen",
+            "amount": 700,
+            "balance": 7000
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/fees/{{b}}"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "{{b}}",
+            "roll": 3,
+            "name": "Tenzin Dolma",
+            "amount": 2500,
+            "balance": 5500
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/fees/{{c}}"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "{{c}}",
+            "roll": 8,
+            "name": "Yusuf Ali",
+            "amount": 5200,
+            "balance": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].due",
+          "is": [
+            5500,
+            0,
+            7000,
+            1000
+          ]
+        }
+      ]
+    },
+    {
+      "id": "copies-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Copies at two counters while a third takes a fee",
+        "hg": "Do counters par copy, aur teesre par fees"
+      },
+      "files": {
+        "data/ledger.json": "{\"students\":[{\"roll\":3,\"name\":\"Tenzin Dolma\",\"due\":8000},{\"roll\":8,\"name\":\"Yusuf Ali\",\"due\":5200},{\"roll\":15,\"name\":\"Ritika Sen\",\"due\":7700},{\"roll\":21,\"name\":\"Harsh Patil\",\"due\":1000}],\"receipts\":[{\"no\":610,\"roll\":15,\"amount\":1300,\"balance\":7700},{\"no\":611,\"roll\":21,\"amount\":2400,\"balance\":1000},{\"no\":612,\"roll\":3,\"amount\":900,\"balance\":8000}]}"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/api/fees/610"
+            },
+            {
+              "path": "/api/fees/611"
+            },
+            {
+              "method": "POST",
+              "path": "/api/fees",
+              "json": {
+                "roll": 8,
+                "amount": 1200
+              }
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "of": 0,
+          "is": {
+            "no": 610,
+            "roll": 15,
+            "name": "Ritika Sen",
+            "amount": 1300,
+            "balance": 7700
+          }
+        },
+        {
+          "expect": "json",
+          "of": 1,
+          "is": {
+            "no": 611,
+            "roll": 21,
+            "name": "Harsh Patil",
+            "amount": 2400,
+            "balance": 1000
+          }
+        },
+        {
+          "expect": "json",
+          "of": 2,
+          "is": {
+            "no": 613,
+            "roll": 8,
+            "name": "Yusuf Ali",
+            "amount": 1200,
+            "balance": 4000
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-student-twice",
+      "hidden": true,
+      "title": {
+        "en": "Father and mother pay for one student at two counters",
+        "hg": "Ek hi student ke liye papa aur mummy, do counters par"
+      },
+      "files": {
+        "data/ledger.json": "{\"students\":[{\"roll\":3,\"name\":\"Tenzin Dolma\",\"due\":8000},{\"roll\":8,\"name\":\"Yusuf Ali\",\"due\":5200},{\"roll\":15,\"name\":\"Ritika Sen\",\"due\":7700},{\"roll\":21,\"name\":\"Harsh Patil\",\"due\":1000}],\"receipts\":[{\"no\":610,\"roll\":15,\"amount\":1300,\"balance\":7700},{\"no\":611,\"roll\":21,\"amount\":2400,\"balance\":1000},{\"no\":612,\"roll\":3,\"amount\":900,\"balance\":8000}]}"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/fees",
+              "json": {
+                "roll": 3,
+                "amount": 1000
+              },
+              "save": {
+                "a": "$.no"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/fees",
+              "json": {
+                "roll": 3,
+                "amount": 4000
+              },
+              "save": {
+                "b": "$.no"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "of": 0,
+          "has": {
+            "roll": 3,
+            "name": "Tenzin Dolma",
+            "amount": 1000
+          }
+        },
+        {
+          "expect": "json",
+          "of": 1,
+          "has": {
+            "roll": 3,
+            "name": "Tenzin Dolma",
+            "amount": 4000
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/fees/{{a}}"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "no": "{{a}}",
+            "amount": 1000
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/fees/{{b}}"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "no": "{{b}}",
+            "amount": 4000
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/students"
+        },
+        {
+          "expect": "json",
+          "at": "$[0].due",
+          "is": 3000
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kisi aur student ki receipt",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Akele counter par ye kabhi nahi dikhta. Do students ki fees ek hi pal me bhejo aur dono jawab saath rakho: kaunse fields galat student ke hain?",
+        "Ek payment ke steps kaagaz par likho, ek ke neeche ek, aur har wo jagah mark karo jahan wo ledger ka intezaar karta hai. Phir uske bagal me doosra payment banao, jo usi waqt shuru hota hai.",
+        "Jab ek payment intezaar karta hai, doosra aage chalta hai. Wo cheez dhundho jisme dono likhte hain aur baad me padhte hain: poore program me wo kitni hain, aur kitni honi chahiye?"
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

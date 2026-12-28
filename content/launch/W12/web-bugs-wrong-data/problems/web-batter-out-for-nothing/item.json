@@ -1,0 +1,798 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-batter-out-for-nothing",
+  "version": 1,
+  "title": "The batter who was out for nothing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "zero-and-empty-text",
+      "sorting-in-place"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own app, report, rules, bug, checks and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Right page, wrong data",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two people report, so follow two paths. For each, open the network panel, do what they did, and see whether the wrong thing is already in the server's answer.",
+    "Change Rohan to 4 and then to 0, and follow both numbers from the request to the answer: at which steps do they part? For the announcer, ask which single list both addresses read.",
+    "Some tests in this code ask \"is there anything here?\" where they should ask \"was it sent?\" or \"has he batted?\". And one address that should only read puts the shared list itself into a new order."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes/scorecard.js",
+        "content": {
+          "$file": "start/routes/scorecard.js"
+        }
+      },
+      {
+        "path": "lib/row.js",
+        "content": {
+          "$file": "start/lib/row.js"
+        }
+      },
+      {
+        "path": "data/innings.js",
+        "content": {
+          "$file": "start/data/innings.js"
+        }
+      },
+      {
+        "path": "data/innings.json",
+        "content": {
+          "$file": "start/data/innings.json"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/scorecard.js",
+        "content": {
+          "$file": "start/public/scorecard.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "data/innings.js",
+      "content": {
+        "$file": "reference/data/innings.js"
+      }
+    },
+    {
+      "path": "lib/row.js",
+      "content": {
+        "$file": "reference/lib/row.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "shown-not-kept",
+      "why": "Repairs only the line that is shown. The 0 and the empty remark are still lost when they are saved.",
+      "files": [
+        {
+          "path": "data/innings.js",
+          "content": {
+            "$file": "wrong/shown-not-kept/data/innings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-as-sent",
+      "why": "Takes both fields as they come, so a field that was not sent is wiped out.",
+      "files": [
+        {
+          "path": "data/innings.js",
+          "content": {
+            "$file": "wrong/kept-as-sent/data/innings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "remark-comes-back",
+      "why": "Repairs the runs and the order. The line below, for the remark, has the same fault and is left as it was.",
+      "files": [
+        {
+          "path": "data/innings.js",
+          "content": {
+            "$file": "wrong/remark-comes-back/data/innings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "turned-round",
+      "why": "Works on a copy, but sorts upwards and turns the list round, so equal scores come in the wrong order.",
+      "files": [
+        {
+          "path": "data/innings.js",
+          "content": {
+            "$file": "wrong/turned-round/data/innings.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "rohans-score",
+      "hidden": false,
+      "title": {
+        "en": "Rohan is out for 0",
+        "hg": "Rohan 0 par out"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/players/10",
+          "json": {
+            "runs": 0,
+            "remark": "b Kulkarni"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 10,
+            "name": "Rohan Pawar",
+            "score": "0",
+            "remark": "b Kulkarni"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/scorecard"
+        },
+        {
+          "expect": "json",
+          "at": "$.batters[4]",
+          "is": {
+            "id": 10,
+            "name": "Rohan Pawar",
+            "score": "0",
+            "remark": "b Kulkarni"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.batters[5].score",
+          "is": "Yet to bat"
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 144
+        }
+      ]
+    },
+    {
+      "id": "sahils-remark",
+      "hidden": false,
+      "title": {
+        "en": "Sahil's remark is gone",
+        "hg": "Sahil ka remark hat gaya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/players/7",
+          "json": {
+            "remark": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 7,
+            "name": "Sahil Deshmukh",
+            "score": "12",
+            "remark": ""
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/scorecard"
+        },
+        {
+          "expect": "json",
+          "at": "$.batters[1].remark",
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "after-top-scorers",
+      "hidden": false,
+      "title": {
+        "en": "The batting order after Top scorers",
+        "hg": "Top scorers ke baad batting order"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/top"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "name": "Joseph D'Souza",
+              "runs": 57
+            },
+            {
+              "name": "Imran Shaikh",
+              "runs": 41
+            },
+            {
+              "name": "Aditya Kale",
+              "runs": 34
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/scorecard"
+        },
+        {
+          "expect": "json",
+          "at": "$.batters[*].name",
+          "is": [
+            "Imran Shaikh",
+            "Sahil Deshmukh",
+            "Aditya Kale",
+            "Joseph D'Souza",
+            "Rohan Pawar",
+            "Karan Bhosale",
+            "Nitin Gaikwad",
+            "Farid Pathan",
+            "Omkar Shinde",
+            "Tushar More",
+            "Yash Wagh"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/top"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].runs",
+          "is": [
+            57,
+            41,
+            34
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/scorecard"
+        },
+        {
+          "expect": "json",
+          "at": "$.batters[*].name",
+          "is": [
+            "Imran Shaikh",
+            "Sahil Deshmukh",
+            "Aditya Kale",
+            "Joseph D'Souza",
+            "Rohan Pawar",
+            "Karan Bhosale",
+            "Nitin Gaikwad",
+            "Farid Pathan",
+            "Omkar Shinde",
+            "Tushar More",
+            "Yash Wagh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-usual-over",
+      "hidden": false,
+      "title": {
+        "en": "Runs and remarks change, one at a time",
+        "hg": "Runs aur remark badalte hain, ek-ek karke"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Batting order"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/players/3",
+          "json": {
+            "runs": 63
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "name": "Joseph D'Souza",
+            "score": "63",
+            "remark": "not out"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/players/18",
+          "json": {
+            "remark": "c Naik b Kulkarni"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 18,
+            "name": "Imran Shaikh",
+            "score": "41",
+            "remark": "c Naik b Kulkarni"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/scorecard"
+        },
+        {
+          "expect": "json",
+          "at": "$.match",
+          "is": "Shivaji Ground XI v Panchavati CC"
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 150
+        },
+        {
+          "expect": "json",
+          "at": "$.batters[*].name",
+          "is": [
+            "Imran Shaikh",
+            "Sahil Deshmukh",
+            "Aditya Kale",
+            "Joseph D'Souza",
+            "Rohan Pawar",
+            "Karan Bhosale",
+            "Nitin Gaikwad",
+            "Farid Pathan",
+            "Omkar Shinde",
+            "Tushar More",
+            "Yash Wagh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corrected-to-nothing",
+      "hidden": true,
+      "title": {
+        "en": "A score corrected, in another match",
+        "hg": "Ek score sudhaara gaya, doosre match me"
+      },
+      "files": {
+        "data/innings.json": "{\"match\":\"Shivaji Ground XI v Deolali Gymkhana\",\"batters\":[{\"id\":21,\"name\":\"Vivek Rane\",\"runs\":18,\"remark\":\"run out\"},{\"id\":4,\"name\":\"Sunil Aher\",\"runs\":25,\"remark\":\"lbw\"},{\"id\":90,\"name\":\"Zaid Ansari\",\"runs\":0,\"remark\":\"b Fernandes\"},{\"id\":13,\"name\":\"Prakash Gite\",\"runs\":25,\"remark\":\"c and b Fernandes\"},{\"id\":2,\"name\":\"Harish Nikam\",\"runs\":18,\"remark\":\"not out\"},{\"id\":56,\"name\":\"Mohsin Attar\",\"runs\":25,\"remark\":\"not out\"},{\"id\":9,\"name\":\"Kiran Sonar\",\"runs\":null,\"remark\":\"\"},{\"id\":6,\"name\":\"Ajit Lokhande\",\"runs\":null,\"remark\":\"\"}]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/scorecard"
+        },
+        {
+          "expect": "json",
+          "at": "$.batters[2].score",
+          "is": "0"
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 111
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/players/21",
+          "json": {
+            "runs": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 21,
+            "name": "Vivek Rane",
+            "score": "0",
+            "remark": "run out"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/players/4",
+          "json": {
+            "runs": 0,
+            "remark": ""
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 4,
+            "name": "Sunil Aher",
+            "score": "0",
+            "remark": ""
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/players/9",
+          "json": {
+            "remark": "padded up"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 9,
+            "name": "Kiran Sonar",
+            "score": "Yet to bat",
+            "remark": "padded up"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/scorecard"
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 68
+        },
+        {
+          "expect": "json",
+          "at": "$.batters[*].score",
+          "is": [
+            "0",
+            "0",
+            "0",
+            "25",
+            "18",
+            "25",
+            "Yet to bat",
+            "Yet to bat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equal-scores",
+      "hidden": true,
+      "title": {
+        "en": "Equal scores in Top scorers",
+        "hg": "Top scorers me barabar score"
+      },
+      "files": {
+        "data/innings.json": "{\"match\":\"Shivaji Ground XI v Deolali Gymkhana\",\"batters\":[{\"id\":21,\"name\":\"Vivek Rane\",\"runs\":18,\"remark\":\"run out\"},{\"id\":4,\"name\":\"Sunil Aher\",\"runs\":25,\"remark\":\"lbw\"},{\"id\":90,\"name\":\"Zaid Ansari\",\"runs\":0,\"remark\":\"b Fernandes\"},{\"id\":13,\"name\":\"Prakash Gite\",\"runs\":25,\"remark\":\"c and b Fernandes\"},{\"id\":2,\"name\":\"Harish Nikam\",\"runs\":18,\"remark\":\"not out\"},{\"id\":56,\"name\":\"Mohsin Attar\",\"runs\":25,\"remark\":\"not out\"},{\"id\":9,\"name\":\"Kiran Sonar\",\"runs\":null,\"remark\":\"\"},{\"id\":6,\"name\":\"Ajit Lokhande\",\"runs\":null,\"remark\":\"\"}]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/top"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Sunil Aher",
+            "Prakash Gite",
+            "Mohsin Attar"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/players/13",
+          "json": {
+            "runs": 30
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/top"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "name": "Prakash Gite",
+              "runs": 30
+            },
+            {
+              "name": "Sunil Aher",
+              "runs": 25
+            },
+            {
+              "name": "Mohsin Attar",
+              "runs": 25
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/players/4",
+          "json": {
+            "runs": 18
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/top"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Prakash Gite",
+            "Mohsin Attar",
+            "Vivek Rane"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/scorecard"
+        },
+        {
+          "expect": "json",
+          "at": "$.batters[*].id",
+          "is": [
+            21,
+            4,
+            90,
+            13,
+            2,
+            56,
+            9,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "early-and-refused",
+      "hidden": true,
+      "title": {
+        "en": "Early in the innings, and what is refused",
+        "hg": "Innings ki shuruaat, aur jo mana hota hai"
+      },
+      "files": {
+        "data/innings.json": "{\"match\":\"Shivaji Ground XI v Sinnar Union\",\"batters\":[{\"id\":30,\"name\":\"Devang Joshi\",\"runs\":null,\"remark\":\"\"},{\"id\":5,\"name\":\"Lalit Borse\",\"runs\":0,\"remark\":\"run out\"},{\"id\":17,\"name\":\"Rafiq Mulani\",\"runs\":6,\"remark\":\"not out\"},{\"id\":8,\"name\":\"Sagar Thete\",\"runs\":null,\"remark\":\"\"}]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/top"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "name": "Rafiq Mulani",
+              "runs": 6
+            },
+            {
+              "name": "Lalit Borse",
+              "runs": 0
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/players/99",
+          "json": {
+            "runs": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/players/17",
+          "json": {
+            "runs": -1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/players/17",
+          "json": {
+            "runs": "8",
+            "remark": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/api/scorecard"
+        },
+        {
+          "expect": "json",
+          "at": "$.batters",
+          "is": [
+            {
+              "id": 30,
+              "name": "Devang Joshi",
+              "score": "Yet to bat",
+              "remark": ""
+            },
+            {
+              "id": 5,
+              "name": "Lalit Borse",
+              "score": "0",
+              "remark": "run out"
+            },
+            {
+              "id": 17,
+              "name": "Rafiq Mulani",
+              "score": "6",
+              "remark": "not out"
+            },
+            {
+              "id": 8,
+              "name": "Sagar Thete",
+              "score": "Yet to bat",
+              "remark": ""
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/players/17",
+          "json": {
+            "runs": 8
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.score",
+          "is": "8"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Batter jo bina run ke out hua",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do log bata rahe hain, to do raaste follow karo. Dono ke liye network panel kholo, wahi karo jo unhone kiya, aur dekho ki galat cheez server ke jawab me pehle se hai ya nahi.",
+        "Rohan ko pehle 4 karo, phir 0, aur dono numbers ke saath request se jawab tak chalo: kis step par dono alag hote hain? Announcer ke liye poochho ki dono addresses kaunsi ek hi list padhte hain.",
+        "Is code ke kuch tests poochhte hain \"yahan kuch hai kya?\", jabki poochhna chahiye \"bheja gaya tha kya?\" ya \"batting ki kya?\". Aur ek address, jise sirf padhna chahiye, saajhi list ko hi naye order me laga deta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
