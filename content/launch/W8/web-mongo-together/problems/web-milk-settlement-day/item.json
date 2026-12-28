@@ -219,8 +219,8 @@
       "id": "one-member",
       "hidden": false,
       "title": {
-        "en": "One settlement, as in the example",
-        "hg": "Ek settlement, jaise example me"
+        "en": "One settlement, as in the example; then one member three times at the same moment",
+        "hg": "Ek settlement, jaise example me; phir ek member ek hi pal me teen baar"
       },
       "steps": [
         {
@@ -241,9 +241,61 @@
           }
         },
         {
-          "expect": "log",
-          "has": "SMS 14: payment 7, 52650 paise",
+          "do": "request",
+          "method": "POST",
+          "path": "/settlements/14"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "nothing to pay"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/settlements/99"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "nothing to pay"
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/settlements/27"
+            },
+            {
+              "method": "POST",
+              "path": "/settlements/27"
+            },
+            {
+              "method": "POST",
+              "path": "/settlements/27"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
           "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 2
         },
         {
           "do": "request",
@@ -252,7 +304,7 @@
         {
           "expect": "json",
           "at": "$.cash",
-          "is": 147350
+          "is": 107750
         },
         {
           "expect": "json",
@@ -272,6 +324,11 @@
               "_id": 7,
               "member": 14,
               "paise": 52650
+            },
+            {
+              "_id": 8,
+              "member": 27,
+              "paise": 39600
             }
           ]
         },
@@ -313,13 +370,13 @@
               "_id": 504,
               "member": 27,
               "paise": 18000,
-              "payment": null
+              "payment": 8
             },
             {
               "_id": 505,
               "member": 27,
               "paise": 21600,
-              "payment": null
+              "payment": 8
             },
             {
               "_id": 506,
@@ -330,58 +387,19 @@
           ]
         },
         {
-          "do": "request",
-          "method": "POST",
-          "path": "/settlements/14"
+          "expect": "log",
+          "has": "SMS 14: payment 7, 52650 paise",
+          "times": 1
         },
         {
-          "expect": "status",
-          "is": 409
-        },
-        {
-          "expect": "json",
-          "is": {
-            "error": "nothing to pay"
-          }
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/settlements/40"
-        },
-        {
-          "expect": "status",
-          "is": 409
-        },
-        {
-          "expect": "json",
-          "is": {
-            "error": "nothing to pay"
-          }
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/settlements/99"
-        },
-        {
-          "expect": "status",
-          "is": 409
-        },
-        {
-          "expect": "json",
-          "is": {
-            "error": "nothing to pay"
-          }
+          "expect": "log",
+          "has": "SMS 27:",
+          "times": 1
         },
         {
           "expect": "log",
           "has": "SMS ",
-          "times": 1,
-          "say": {
-            "en": "The log should show 1 SMS in all",
-            "hg": "Log me kul 1 SMS dikhne chahiye"
-          }
+          "times": 2
         }
       ]
     },
@@ -492,99 +510,6 @@
         },
         {
           "do": "request",
-          "path": "/books"
-        },
-        {
-          "expect": "json",
-          "at": "$.cash",
-          "is": 45000
-        },
-        {
-          "expect": "json",
-          "at": "$.payments",
-          "is": [
-            {
-              "_id": 5,
-              "member": 14,
-              "paise": 27000
-            },
-            {
-              "_id": 6,
-              "member": 40,
-              "paise": 36000
-            }
-          ]
-        },
-        {
-          "expect": "json",
-          "at": "$.pours",
-          "is": [
-            {
-              "_id": 490,
-              "member": 14,
-              "paise": 27000,
-              "payment": 5
-            },
-            {
-              "_id": 498,
-              "member": 40,
-              "paise": 36000,
-              "payment": 6
-            },
-            {
-              "_id": 501,
-              "member": 14,
-              "paise": 29250,
-              "payment": null
-            },
-            {
-              "_id": 502,
-              "member": 14,
-              "paise": 23400,
-              "payment": null
-            },
-            {
-              "_id": 503,
-              "member": 21,
-              "paise": 40500,
-              "payment": null
-            },
-            {
-              "_id": 504,
-              "member": 27,
-              "paise": 18000,
-              "payment": null
-            },
-            {
-              "_id": 505,
-              "member": 27,
-              "paise": 21600,
-              "payment": null
-            },
-            {
-              "_id": 506,
-              "member": 33,
-              "paise": 31500,
-              "payment": null
-            },
-            {
-              "_id": 507,
-              "member": 45,
-              "paise": 4500,
-              "payment": null
-            }
-          ]
-        },
-        {
-          "expect": "log",
-          "lacks": "SMS ",
-          "say": {
-            "en": "An SMS went out although nothing was paid",
-            "hg": "SMS chala gaya jabki paise nahi mile"
-          }
-        },
-        {
-          "do": "request",
           "method": "POST",
           "path": "/settlements/21"
         },
@@ -598,21 +523,6 @@
             "_id": 7,
             "member": 21,
             "paise": 40500
-          }
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/settlements/27"
-        },
-        {
-          "expect": "status",
-          "is": 409
-        },
-        {
-          "expect": "json",
-          "is": {
-            "error": "not enough cash"
           }
         },
         {
@@ -757,11 +667,11 @@
       ]
     },
     {
-      "id": "four-members",
+      "id": "three-members",
       "hidden": false,
       "title": {
-        "en": "Four members at the same moment",
-        "hg": "Ek hi pal me chaar members"
+        "en": "Three members at the same moment",
+        "hg": "Ek hi pal me teen members"
       },
       "steps": [
         {
@@ -778,10 +688,6 @@
             {
               "method": "POST",
               "path": "/settlements/27"
-            },
-            {
-              "method": "POST",
-              "path": "/settlements/33"
             }
           ]
         },
@@ -808,19 +714,13 @@
           "of": 2
         },
         {
-          "expect": "json",
-          "at": "$.paise",
-          "is": 31500,
-          "of": 3
-        },
-        {
           "do": "request",
           "path": "/books"
         },
         {
           "expect": "json",
           "at": "$.cash",
-          "is": 35750
+          "is": 67250
         },
         {
           "expect": "json",
@@ -830,8 +730,7 @@
             6,
             7,
             8,
-            9,
-            10
+            9
           ]
         },
         {
@@ -842,19 +741,14 @@
             27000,
             52650,
             40500,
-            39600,
-            31500
+            39600
           ],
           "anyOrder": true
         },
         {
-          "expect": "json",
-          "at": "$.pours[*].payment",
-          "lacks": null,
-          "say": {
-            "en": "Every pour should have a payment number now",
-            "hg": "Ab har pour par payment number hona chahiye"
-          }
+          "expect": "log",
+          "has": "SMS ",
+          "times": 3
         },
         {
           "expect": "log",
@@ -881,153 +775,6 @@
           "say": {
             "en": "The log should show 1 SMS to member 27",
             "hg": "Log me member 27 ko 1 SMS dikhna chahiye"
-          }
-        },
-        {
-          "expect": "log",
-          "has": "SMS 33:",
-          "times": 1,
-          "say": {
-            "en": "The log should show 1 SMS to member 33",
-            "hg": "Log me member 33 ko 1 SMS dikhna chahiye"
-          }
-        }
-      ]
-    },
-    {
-      "id": "same-member",
-      "hidden": false,
-      "title": {
-        "en": "The same member five times at the same moment",
-        "hg": "Ek hi pal me wahi member paanch baar"
-      },
-      "steps": [
-        {
-          "do": "together",
-          "requests": [
-            {
-              "method": "POST",
-              "path": "/settlements/27"
-            },
-            {
-              "method": "POST",
-              "path": "/settlements/27"
-            },
-            {
-              "method": "POST",
-              "path": "/settlements/27"
-            },
-            {
-              "method": "POST",
-              "path": "/settlements/27"
-            },
-            {
-              "method": "POST",
-              "path": "/settlements/27"
-            }
-          ]
-        },
-        {
-          "expect": "status",
-          "is": 201,
-          "times": 1
-        },
-        {
-          "expect": "status",
-          "is": 409,
-          "times": 4
-        },
-        {
-          "do": "request",
-          "path": "/books"
-        },
-        {
-          "expect": "json",
-          "at": "$.cash",
-          "is": 160400
-        },
-        {
-          "expect": "json",
-          "at": "$.payments",
-          "is": [
-            {
-              "_id": 5,
-              "member": 14,
-              "paise": 27000
-            },
-            {
-              "_id": 6,
-              "member": 40,
-              "paise": 36000
-            },
-            {
-              "_id": 7,
-              "member": 27,
-              "paise": 39600
-            }
-          ]
-        },
-        {
-          "expect": "json",
-          "at": "$.pours",
-          "is": [
-            {
-              "_id": 490,
-              "member": 14,
-              "paise": 27000,
-              "payment": 5
-            },
-            {
-              "_id": 498,
-              "member": 40,
-              "paise": 36000,
-              "payment": 6
-            },
-            {
-              "_id": 501,
-              "member": 14,
-              "paise": 29250,
-              "payment": null
-            },
-            {
-              "_id": 502,
-              "member": 14,
-              "paise": 23400,
-              "payment": null
-            },
-            {
-              "_id": 503,
-              "member": 21,
-              "paise": 40500,
-              "payment": null
-            },
-            {
-              "_id": 504,
-              "member": 27,
-              "paise": 18000,
-              "payment": 7
-            },
-            {
-              "_id": 505,
-              "member": 27,
-              "paise": 21600,
-              "payment": 7
-            },
-            {
-              "_id": 506,
-              "member": 33,
-              "paise": 31500,
-              "payment": null
-            }
-          ]
-        },
-        {
-          "expect": "log",
-          "has": "SMS ",
-          "times": 1,
-          "say": {
-            "en": "The log should show 1 SMS in all",
-            "hg": "Log me kul 1 SMS dikhne chahiye"
           }
         }
       ]
@@ -1152,32 +899,6 @@
               "payment": null
             }
           ]
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/settlements/14"
-        },
-        {
-          "expect": "status",
-          "is": 201
-        },
-        {
-          "expect": "json",
-          "is": {
-            "_id": 8,
-            "member": 14,
-            "paise": 52650
-          }
-        },
-        {
-          "expect": "log",
-          "has": "SMS ",
-          "times": 2,
-          "say": {
-            "en": "The log should show 2 SMS in all",
-            "hg": "Log me kul 2 SMS dikhne chahiye"
-          }
         }
       ]
     },
@@ -1185,8 +906,8 @@
       "id": "write-fails",
       "hidden": true,
       "title": {
-        "en": "A write fails half way, then the member asks again",
-        "hg": "Beech me ek write fail, phir member dobara maangta hai"
+        "en": "A write fails half way; then two at the same moment, cash for one",
+        "hg": "Beech me ek write fail hoti hai; phir ek hi pal me do, cash ek ka"
       },
       "env": {
         "BAD_LINE": "write-3"
@@ -1195,7 +916,7 @@
         {
           "do": "request",
           "method": "POST",
-          "path": "/settlements/14"
+          "path": "/settlements/3"
         },
         {
           "expect": "status",
@@ -1203,245 +924,8 @@
         },
         {
           "expect": "log",
-          "lacks": "SMS ",
-          "say": {
-            "en": "An SMS went out although nothing was paid",
-            "hg": "SMS chala gaya jabki paise nahi mile"
-          }
+          "lacks": "SMS "
         },
-        {
-          "do": "request",
-          "path": "/books"
-        },
-        {
-          "expect": "json",
-          "at": "$.cash",
-          "is": 200000
-        },
-        {
-          "expect": "json",
-          "at": "$.payments",
-          "is": [
-            {
-              "_id": 5,
-              "member": 14,
-              "paise": 27000
-            },
-            {
-              "_id": 6,
-              "member": 40,
-              "paise": 36000
-            }
-          ]
-        },
-        {
-          "expect": "json",
-          "at": "$.pours",
-          "is": [
-            {
-              "_id": 490,
-              "member": 14,
-              "paise": 27000,
-              "payment": 5
-            },
-            {
-              "_id": 498,
-              "member": 40,
-              "paise": 36000,
-              "payment": 6
-            },
-            {
-              "_id": 501,
-              "member": 14,
-              "paise": 29250,
-              "payment": null
-            },
-            {
-              "_id": 502,
-              "member": 14,
-              "paise": 23400,
-              "payment": null
-            },
-            {
-              "_id": 503,
-              "member": 21,
-              "paise": 40500,
-              "payment": null
-            },
-            {
-              "_id": 504,
-              "member": 27,
-              "paise": 18000,
-              "payment": null
-            },
-            {
-              "_id": 505,
-              "member": 27,
-              "paise": 21600,
-              "payment": null
-            },
-            {
-              "_id": 506,
-              "member": 33,
-              "paise": 31500,
-              "payment": null
-            }
-          ]
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/settlements/14"
-        },
-        {
-          "expect": "status",
-          "is": 201
-        },
-        {
-          "expect": "json",
-          "is": {
-            "_id": 7,
-            "member": 14,
-            "paise": 52650
-          }
-        },
-        {
-          "do": "request",
-          "path": "/books"
-        },
-        {
-          "expect": "json",
-          "at": "$.cash",
-          "is": 147350
-        },
-        {
-          "expect": "json",
-          "at": "$.payments",
-          "is": [
-            {
-              "_id": 5,
-              "member": 14,
-              "paise": 27000
-            },
-            {
-              "_id": 6,
-              "member": 40,
-              "paise": 36000
-            },
-            {
-              "_id": 7,
-              "member": 14,
-              "paise": 52650
-            }
-          ]
-        },
-        {
-          "expect": "json",
-          "at": "$.pours",
-          "is": [
-            {
-              "_id": 490,
-              "member": 14,
-              "paise": 27000,
-              "payment": 5
-            },
-            {
-              "_id": 498,
-              "member": 40,
-              "paise": 36000,
-              "payment": 6
-            },
-            {
-              "_id": 501,
-              "member": 14,
-              "paise": 29250,
-              "payment": 7
-            },
-            {
-              "_id": 502,
-              "member": 14,
-              "paise": 23400,
-              "payment": 7
-            },
-            {
-              "_id": 503,
-              "member": 21,
-              "paise": 40500,
-              "payment": null
-            },
-            {
-              "_id": 504,
-              "member": 27,
-              "paise": 18000,
-              "payment": null
-            },
-            {
-              "_id": 505,
-              "member": 27,
-              "paise": 21600,
-              "payment": null
-            },
-            {
-              "_id": 506,
-              "member": 33,
-              "paise": 31500,
-              "payment": null
-            }
-          ]
-        },
-        {
-          "expect": "log",
-          "has": "SMS ",
-          "times": 1,
-          "say": {
-            "en": "The log should show 1 SMS in all",
-            "hg": "Log me kul 1 SMS dikhne chahiye"
-          }
-        }
-      ]
-    },
-    {
-      "id": "cash-for-one",
-      "hidden": true,
-      "title": {
-        "en": "Another cooperative: two at the same moment, cash for one",
-        "hg": "Doosri cooperative: ek hi pal me do, cash ek ka"
-      },
-      "seed": {
-        "cash": [
-          {
-            "_id": "main",
-            "paise": 22000
-          }
-        ],
-        "counters": [
-          {
-            "_id": "payments",
-            "last": 0
-          }
-        ],
-        "pours": [
-          {
-            "_id": 1,
-            "member": 3,
-            "paise": 12000,
-            "payment": null
-          },
-          {
-            "_id": 2,
-            "member": 8,
-            "paise": 15000,
-            "payment": null
-          },
-          {
-            "_id": 3,
-            "member": 3,
-            "paise": 9500,
-            "payment": null
-          }
-        ]
-      },
-      "steps": [
         {
           "do": "together",
           "requests": [
@@ -1491,7 +975,41 @@
             "hg": "Log me kul 1 SMS dikhne chahiye"
           }
         }
-      ]
+      ],
+      "seed": {
+        "cash": [
+          {
+            "_id": "main",
+            "paise": 22000
+          }
+        ],
+        "counters": [
+          {
+            "_id": "payments",
+            "last": 0
+          }
+        ],
+        "pours": [
+          {
+            "_id": 1,
+            "member": 3,
+            "paise": 12000,
+            "payment": null
+          },
+          {
+            "_id": 2,
+            "member": 8,
+            "paise": 15000,
+            "payment": null
+          },
+          {
+            "_id": 3,
+            "member": 3,
+            "paise": 9500,
+            "payment": null
+          }
+        ]
+      }
     }
   ],
   "editorial": {

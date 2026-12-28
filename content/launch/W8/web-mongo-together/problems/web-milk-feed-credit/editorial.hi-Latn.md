@@ -30,7 +30,7 @@ Aapki apni machine par transactions ke liye replica set chahiye; akela saada `mo
 
 - **Transaction nahi, pehle paisa nikaala.** Doosra account hai hi nahi to credit gaya. Haath se wapas daalna tabhi tak kaam aata hai jab tak program beech me ruke nahi.
 - **Ek call bina session ke.** Shaant test me entry hamesha sahi dikhti hai. Function doosri baar chale to do entries ho jaati hain.
-- **Balance transaction se pehle padha.** Paanch transfers, sabko kaafi dikhta hai, aur account 0 se neeche chala jaata hai.
+- **Balance transaction se pehle padha.** Chaar transfers, sabko kaafi dikhta hai, aur account 0 se neeche chala jaata hai.
 - **`throw` ki jagah `return`.** Jo function chupchaap khatam ho, wo poora hua maana jaata hai, aur uske writes commit ho jaate hain.
 
 ## Poora solution

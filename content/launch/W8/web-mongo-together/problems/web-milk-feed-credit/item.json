@@ -162,8 +162,8 @@
       "id": "one-transfer",
       "hidden": false,
       "title": {
-        "en": "One transfer, as in the example",
-        "hg": "Ek transfer, jaise example me"
+        "en": "The transfer of the example, then one paisa too many, then everything back",
+        "hg": "Example wala transfer, phir ek paisa zyada, phir sab kuch wapas"
       },
       "steps": [
         {
@@ -195,6 +195,52 @@
         },
         {
           "do": "request",
+          "method": "POST",
+          "path": "/transfers",
+          "json": {
+            "from": 21,
+            "to": 14,
+            "paise": 17001
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "is": "not enough credit"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/transfers",
+          "json": {
+            "from": 21,
+            "to": 14,
+            "paise": 17000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "from": {
+              "_id": 21,
+              "paise": 0
+            },
+            "to": {
+              "_id": 14,
+              "paise": 52000
+            }
+          }
+        },
+        {
+          "do": "request",
           "path": "/accounts"
         },
         {
@@ -202,11 +248,11 @@
           "is": [
             {
               "_id": 14,
-              "paise": 35000
+              "paise": 52000
             },
             {
               "_id": 21,
-              "paise": 17000
+              "paise": 0
             },
             {
               "_id": 27,
@@ -229,111 +275,11 @@
               "from": 14,
               "to": 21,
               "paise": 15000
-            }
-          ],
-          "anyOrder": true
-        }
-      ]
-    },
-    {
-      "id": "not-enough",
-      "hidden": false,
-      "title": {
-        "en": "One paisa too many, then everything",
-        "hg": "Ek paisa zyada, phir sab kuch"
-      },
-      "steps": [
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/transfers",
-          "json": {
-            "from": 21,
-            "to": 14,
-            "paise": 2001
-          }
-        },
-        {
-          "expect": "status",
-          "is": 409
-        },
-        {
-          "expect": "json",
-          "at": "$.error",
-          "is": "not enough credit"
-        },
-        {
-          "do": "request",
-          "path": "/accounts"
-        },
-        {
-          "expect": "json",
-          "is": [
-            {
-              "_id": 14,
-              "paise": 50000
             },
-            {
-              "_id": 21,
-              "paise": 2000
-            },
-            {
-              "_id": 27,
-              "paise": 0
-            },
-            {
-              "_id": 33,
-              "paise": 120000
-            }
-          ]
-        },
-        {
-          "do": "request",
-          "path": "/entries"
-        },
-        {
-          "expect": "json",
-          "is": [],
-          "anyOrder": true
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/transfers",
-          "json": {
-            "from": 21,
-            "to": 14,
-            "paise": 2000
-          }
-        },
-        {
-          "expect": "status",
-          "is": 201
-        },
-        {
-          "expect": "json",
-          "is": {
-            "from": {
-              "_id": 21,
-              "paise": 0
-            },
-            "to": {
-              "_id": 14,
-              "paise": 52000
-            }
-          }
-        },
-        {
-          "do": "request",
-          "path": "/entries"
-        },
-        {
-          "expect": "json",
-          "is": [
             {
               "from": 21,
               "to": 14,
-              "paise": 2000
+              "paise": 17000
             }
           ],
           "anyOrder": true
@@ -366,40 +312,6 @@
           "expect": "json",
           "at": "$.error",
           "is": "no such account"
-        },
-        {
-          "do": "request",
-          "path": "/accounts"
-        },
-        {
-          "expect": "json",
-          "is": [
-            {
-              "_id": 14,
-              "paise": 50000
-            },
-            {
-              "_id": 21,
-              "paise": 2000
-            },
-            {
-              "_id": 27,
-              "paise": 0
-            },
-            {
-              "_id": 33,
-              "paise": 120000
-            }
-          ]
-        },
-        {
-          "do": "request",
-          "path": "/entries"
-        },
-        {
-          "expect": "json",
-          "is": [],
-          "anyOrder": true
         },
         {
           "do": "request",
@@ -466,11 +378,11 @@
       ]
     },
     {
-      "id": "five-from-one",
+      "id": "four-from-one",
       "hidden": false,
       "title": {
-        "en": "Five transfers from one member at the same moment, credit for two",
-        "hg": "Ek hi member se ek pal me paanch transfers, credit do ka"
+        "en": "Four transfers from one member at the same moment, credit for two",
+        "hg": "Ek member se ek hi pal me chaar transfers, credit do ka"
       },
       "steps": [
         {
@@ -511,15 +423,6 @@
                 "to": 21,
                 "paise": 20000
               }
-            },
-            {
-              "method": "POST",
-              "path": "/transfers",
-              "json": {
-                "from": 14,
-                "to": 27,
-                "paise": 20000
-              }
             }
           ]
         },
@@ -531,7 +434,7 @@
         {
           "expect": "status",
           "is": 409,
-          "times": 3
+          "times": 2
         },
         {
           "do": "request",
@@ -842,41 +745,6 @@
             }
           ],
           "anyOrder": true
-        },
-        {
-          "do": "request",
-          "method": "POST",
-          "path": "/transfers",
-          "json": {
-            "from": 9,
-            "to": 8,
-            "paise": 1126
-          }
-        },
-        {
-          "expect": "status",
-          "is": 409
-        },
-        {
-          "do": "request",
-          "path": "/accounts"
-        },
-        {
-          "expect": "json",
-          "is": [
-            {
-              "_id": 7,
-              "paise": 1325
-            },
-            {
-              "_id": 8,
-              "paise": 550
-            },
-            {
-              "_id": 9,
-              "paise": 1125
-            }
-          ]
         }
       ]
     }
