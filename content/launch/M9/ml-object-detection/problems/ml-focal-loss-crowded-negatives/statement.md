@@ -14,7 +14,7 @@ The logarithm is the natural one, a logit of 0 means $p = 0.5$ exactly, and $x^0
 **Write `focal_report(logits, targets, alpha, gamma, easy)`** that returns three numbers:
 
 1. `loss`: the sum of `focal` over all entries that are not ignored, divided by the number of entries with target 1. When there are none, divide by 1.
-2. `focal_share`: the part of the focal sum that comes from **easy negatives**, the entries with target 0 and $p <$ `easy`.
+2. `focal_share`: the part of the focal sum that comes from **easy negatives**, the entries with target 0 and $p < \text{easy}$.
 3. `plain_share`: the same part for the sum of `plain`.
 
 A share is a number from 0 to 1. When the sum below it is smaller than `1e-12`, the share is 0.

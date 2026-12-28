@@ -37,7 +37,7 @@ Slice `[:, 2:3]` sirf width rakhta hai, aur broadcasting chupchaap use y ke liye
 
 ## Code likho
 
-Input padho, `decode` ko call karo, aur jo wo lautaye use print karo.
+Input padho, `encode` aur `decode` ko call karo, aur jo wo lautayein use print karo.
 
 [[code-tabs]]
 

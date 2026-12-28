@@ -37,7 +37,7 @@ The slice `[:, 2:3]` keeps only the width, and broadcasting quietly uses it for 
 
 ## Writing The Solution
 
-Read the input, call `decode`, and print what it returns.
+Read the input, call `encode` and `decode`, and print what they return.
 
 [[code-tabs]]
 

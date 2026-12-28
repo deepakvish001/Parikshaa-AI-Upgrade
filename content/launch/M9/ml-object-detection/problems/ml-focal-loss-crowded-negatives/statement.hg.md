@@ -14,7 +14,7 @@ Logarithm natural wala hai, logit 0 ka matlab theek $p = 0.5$ hai, aur har $x$ k
 **`focal_report(logits, targets, alpha, gamma, easy)` likho** jo teen numbers return kare:
 
 1. `loss`: jo entries ignore nahi hain un sab ke `focal` ka sum, target 1 wali entries ki ginti se divide karke. Aisi koi entry na ho to 1 se divide karo.
-2. `focal_share`: focal sum ka wo hissa jo **aasaan negatives** se aata hai, yaani target 0 aur $p <$ `easy` wali entries se.
+2. `focal_share`: focal sum ka wo hissa jo **aasaan negatives** se aata hai, yaani target 0 aur $p < \text{easy}$ wali entries se.
 3. `plain_share`: `plain` ke sum ke liye wahi hissa.
 
 Share 0 se 1 tak ka number hai. Jab uske neeche wala sum `1e-12` se chhota ho, to share 0 hai.
