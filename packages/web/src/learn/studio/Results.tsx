@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { readWebCheck, type WebCheck, type WebWords } from "@parikshaa/core/web";
+import type { WebCheck, WebWords } from "@parikshaa/core/web";
 import type { BuildError } from "@parikshaa/studio-kit";
 import type { Verdict } from "../../practice/client.ts";
 import { useLearn } from "../context.tsx";
@@ -40,6 +40,16 @@ function CheckRow({ state, title, note }: { readonly state: Row; readonly title:
       </div>
     </li>
   );
+}
+
+/** A shown check as the item has it. The gates have read it whole; only its title is looked at here, so the checks' own reader comes with Run. */
+export function shownCheck(input: string | null): WebCheck | null {
+  try {
+    const check = JSON.parse(input ?? "") as WebCheck | null;
+    return typeof check?.title?.en === "string" && typeof check.title.hg === "string" && Array.isArray(check.steps) ? check : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Run's results: the visible checks, each as it comes. */
@@ -149,7 +159,7 @@ export function VerdictResults({ verdict, words, onEditorial, onOpen }: { readon
   const unbuilt = verdict.status === "compile_error" ? judgeErrors(verdict.compileOutput ?? "") : [];
   let count = 0;
   const all = verdict.cases.map((c) => {
-    const check = c.visible ? readWebCheck(c.input ?? "") : null;
+    const check = c.visible ? shownCheck(c.input) : null;
     if (check === null) count += 1;
     return { c, check, hidden: count };
   });

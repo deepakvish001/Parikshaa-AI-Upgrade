@@ -5,7 +5,7 @@ import { fill } from "../text.ts";
 import type { Building } from "./builder.ts";
 import { openFrame, type PreviewFrame } from "./frame.ts";
 import { Fit, Monitor, Reload, Smartphone, Tablet } from "./glyphs.tsx";
-import type { FromFrame } from "./shim.ts";
+import type { Arrival, FromFrame } from "./shim.ts";
 import { SW } from "./words.ts";
 
 /** How long after the last change the preview is made again. */
@@ -37,6 +37,9 @@ export function Preview({ building, entry, fresh, hear, onProblems }: { readonly
   const holder = useRef<HTMLDivElement>(null);
   const shown = useRef<PreviewFrame | null>(null);
   const making = useRef<PreviewFrame | null>(null);
+  /** What came with the link just followed, for the page it opens; one made afresh begins with nothing. */
+  const arrive = useRef<Arrival | undefined>(undefined);
+  const remake = useRef<() => void>(() => undefined);
   const latest = useRef({ built, page, fresh, hear });
   latest.current = { built, page, fresh, hear };
 
@@ -48,15 +51,22 @@ export function Preview({ building, entry, fresh, hear, onProblems }: { readonly
     making.current?.close();
     latest.current.fresh();
     // The page before it stays until this one is there: no white flash at every key.
+    const brought = arrive.current;
+    arrive.current = undefined;
     const next = openFrame({
       into,
+      arrive: brought,
       ...now,
       entry: Object.hasOwn(now.files, at) ? at : entry,
       title: t(SW.frame),
       hear: (message) => {
         if (making.current !== next && shown.current !== next) return;
         if (message.kind === "log" || message.kind === "crash") latest.current.hear(message);
-        else if (message.kind === "open" && Object.hasOwn(latest.current.built?.files ?? {}, message.path)) setPage(message.path);
+        else if (message.kind === "open" && Object.hasOwn(latest.current.built?.files ?? {}, message.path)) {
+          arrive.current = message.arrive;
+          if (message.path === latest.current.page) remake.current();
+          else setPage(message.path);
+        }
       },
       stuck: () => {
         if (making.current !== next && shown.current !== next) return;
@@ -77,6 +87,7 @@ export function Preview({ building, entry, fresh, hear, onProblems }: { readonly
     setTimeout(show, SHOW_MS);
   }, [entry, t]);
 
+  remake.current = make;
   const first = useRef(true);
   useEffect(() => {
     if (built === null) return;

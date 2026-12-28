@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { openFrame, PageStuck, previewAddress, readMessage, STUCK_MS } from "./frame.ts";
+import { openFrame, PageStuck, previewAddress, readMessage, STUCK_MS, readArrival } from "./frame.ts";
 
 /** What Studio takes from a frame, and when it gives one up. The page itself runs in a real browser (docs/learn/WEB-STUDIO.md). */
 describe("readMessage", () => {
@@ -91,5 +91,17 @@ describe("openFrame", () => {
     expect(el.isConnected).toBe(false);
     await expect(asked).rejects.toBeInstanceOf(PageStuck);
     await expect(frame.ask({ op: "page" })).rejects.toBeInstanceOf(PageStuck);
+  });
+});
+
+describe("readArrival", () => {
+  it("takes an address's end and pairs of text, and nothing else", () => {
+    expect(readArrival({ at: "?q=1#x", local: [["a", "1"], ["b", 2], "c", ["d"]], session: "no" })).toEqual({ at: "?q=1#x", local: [["a", "1"]], session: [] });
+    expect(readArrival({ at: "https://x.example/" })).toEqual({ at: "", local: [], session: [] });
+    expect(readArrival(null)).toEqual({ at: "", local: [], session: [] });
+  });
+  it("holds a page to a size", () => {
+    const big = "x".repeat(150_000);
+    expect(readArrival({ at: "", local: [["a", big], ["b", big]], session: [["c", "1"]] }).local.map(([k]) => k)).toEqual(["a"]);
   });
 });
