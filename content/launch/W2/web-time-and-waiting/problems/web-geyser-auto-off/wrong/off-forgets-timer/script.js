@@ -14,7 +14,7 @@ let timer = null;
 onButton.addEventListener("click", () => {
   if (state.textContent === "On") clearTimeout(timer);
   show(true);
-  timer = setTimeout(() => show(false), 2000);
+  timer = setTimeout(() => show(false), 10000);
 });
 
 offButton.addEventListener("click", () => show(false));

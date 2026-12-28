@@ -11,7 +11,7 @@ function show(isOn) {
 
 onButton.addEventListener("click", () => {
   show(true);
-  setTimeout(() => show(false), 2000);
+  setTimeout(() => show(false), 10000);
 });
 
 offButton.addEventListener("click", () => show(false));

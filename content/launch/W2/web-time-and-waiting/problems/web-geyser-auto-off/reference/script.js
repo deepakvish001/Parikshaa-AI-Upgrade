@@ -9,7 +9,7 @@ function show(isOn) {
   geyser.dataset.state = isOn ? "on" : "off";
 }
 
-const HOT_FOR = 2000;
+const HOT_FOR = 10000;
 let timer;
 
 function switchOff() {

@@ -1,7 +1,7 @@
 const veg = document.querySelector("#veg");
 const refresh = document.querySelector("#refresh");
 
-const QUIET = 1000;
+const QUIET = 2000;
 let typing;
 
 veg.addEventListener("input", () => {

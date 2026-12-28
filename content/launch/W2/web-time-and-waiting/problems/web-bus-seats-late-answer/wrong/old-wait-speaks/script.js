@@ -28,7 +28,7 @@ async function ask(button) {
     givenUp = true;
     show(`No answer from the ${bus} bus`);
     again.hidden = false;
-  }, 2000);
+  }, 10000);
 
   const seats = await askSeats(bus);
   clearTimeout(timer);

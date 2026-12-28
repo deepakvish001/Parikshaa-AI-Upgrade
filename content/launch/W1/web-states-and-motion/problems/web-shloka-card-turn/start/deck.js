@@ -2,7 +2,7 @@
 const verses = [
   {
     verse: "vidyā dadāti vinayaṃ\nvinayād yāti pātratām\npātratvād dhanam āpnoti\ndhanād dharmaṃ tataḥ sukham",
-    meaning: "Learning gives humility, and humility makes us worthy. The worthy find wealth, from wealth comes good work, and from that, happiness.",
+    meaning: "Learning gives humility, and humility makes us worthy. The worthy find wealth, from wealth comes right conduct, and from that, happiness.",
     words: [["vidyā", "learning"], ["vinayaḥ", "humility"], ["sukham", "happiness"]],
   },
   {

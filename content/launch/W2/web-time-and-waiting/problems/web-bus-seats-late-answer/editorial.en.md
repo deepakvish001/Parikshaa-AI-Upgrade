@@ -17,10 +17,10 @@ const mine = ++latest;
 **3. Wait for whichever is first.**
 
 ```js
-const seats = await Promise.race([askSeats(bus), noAnswer(2000)]);
+const seats = await Promise.race([askSeats(bus), noAnswer(10000)]);
 ```
 
-`noAnswer(2000)` is a promise that resolves to `null` after 2 seconds. `Promise.race` takes the first result and ignores the other. So an answer after 3.2 seconds is dropped with no extra code.
+`noAnswer(10000)` is a promise that resolves to `null` after 10 seconds. `Promise.race` takes the first result and ignores the other. So an answer after 14 seconds is dropped with no extra code.
 
 **4. Look at the token, then write.**
 
@@ -34,12 +34,12 @@ This one line stands after the `await` and before **anything** is written. It st
 
 ## A walk through Pune, Pune
 
-The first press gets token 1 and takes 1.8 seconds. The second gets token 2 and answers in 0.3 seconds with 3 seats, as one was sold. When the older list of 4 arrives, 1 is not 2, so it is dropped.
+The first press gets token 1 and takes 6 seconds. The second gets token 2 and answers in 0.3 seconds with 3 seats, as one was sold. When the older list of 4 arrives, 1 is not 2, so it is dropped.
 
 ## Common mistakes
 
 - **Comparing names.** `chosen === bus` looks right for Pune and Bhopal. For Pune, Bhopal, Pune the first Pune answer passes the test and brings back a sold seat.
-- **A timer that nobody asks.** `setTimeout` for the message also needs the token test, or Nagpur's 2 seconds write over Surat.
+- **A timer that nobody asks.** `setTimeout` for the message also needs the token test, or Nagpur's 10 seconds write over Surat.
 - **Testing before the `await`.** At that moment every question is the newest. The test only means something after the wait.
 - **Trusting the slow office.** Not being the newest and being too late are two different cases. Both must end in silence.
 
