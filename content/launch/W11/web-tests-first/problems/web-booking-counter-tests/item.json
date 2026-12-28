@@ -1,0 +1,314 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-booking-counter-tests",
+  "version": 1,
+  "title": "Tests for the booking counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "testing",
+      "node"
+    ],
+    "patterns": [
+      "unit-and-whole-way"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, module, prices, planted bugs, checks and editorial; the common idea of testing small functions and the one that joins them is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "First tests",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "There are five functions, and each has a rule of its own. Which numbers would show that a rule is broken? Look at the exact kilo and at two PIN codes that differ only in the second digit.",
+    "All four small functions can be right and the counter still wrong: `book` may hand on the wrong thing. So `book` needs tests too, with a weight that is not a whole number of kilos, and with an answer that you have worked out by hand.",
+    "Compare only what the table promises. Take out of the booking the fields you know, bring the labels into an order of your own before you compare them, and ask an error for its `code`, not for its words."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "booking-test.js",
+    "start": "node booking-test.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "booking-test.js",
+        "content": {
+          "$file": "start/booking-test.js"
+        }
+      },
+      {
+        "path": "booking.js",
+        "content": {
+          "$file": "start/booking.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "booking-test.js",
+      "content": {
+        "$file": "reference/booking-test.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "pieces-only",
+      "why": "Tests each small function well and book() only for wrong weights, so a fault in the joining is not seen.",
+      "files": [
+        {
+          "path": "booking-test.js",
+          "content": {
+            "$file": "wrong/pieces-only/booking-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-way-only",
+      "why": "Tests only book() with a few easy parcels, so the edges inside the small functions are never tried.",
+      "files": [
+        {
+          "path": "booking-test.js",
+          "content": {
+            "$file": "wrong/whole-way-only/booking-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "round-weight",
+      "why": "Books only a parcel of whole kilos, where charging by the weight and by the kilos gives the same rupees.",
+      "files": [
+        {
+          "path": "booking-test.js",
+          "content": {
+            "$file": "wrong/round-weight/booking-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "how-it-is-written",
+      "why": "Compares the whole booking, the order of the labels and the words of the error, so a right counter written differently turns it red.",
+      "files": [
+        {
+          "path": "booking-test.js",
+          "content": {
+            "$file": "wrong/how-it-is-written/booking-test.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "your-counter",
+      "hidden": false,
+      "title": {
+        "en": "Green on the `booking.js` you see",
+        "hg": "Jo `booking.js` dikhta hai us par green"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red, but this `booking.js` keeps every rule.",
+            "hg": "Tumhare tests red hain, par ye `booking.js` har rule maanta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-counter",
+      "hidden": false,
+      "title": {
+        "en": "Green on a right counter that is written in another way",
+        "hg": "Alag tarike se likhe sahi counter par bhi green"
+      },
+      "files": {
+        "booking.js": "class BookingError extends TypeError {\n  code = \"BAD_WEIGHT\";\n}\n\nlet lastSlip = 117;\n\nexport const zoneOf = (from, to) => (to.startsWith(from.slice(0, 2)) ? \"near\" : \"far\");\n\nexport const chargedKilos = (grams) => {\n  const whole = Math.trunc(grams / 1000);\n  return grams % 1000 === 0 ? whole : whole + 1;\n};\n\nexport const charge = (kilos, zone) => (zone === \"near\" ? 25 + 15 * kilos : 40 + 30 * kilos);\n\nexport const labelsFor = (kilos, fragile) => [\n  ...(kilos > 20 ? [\"TWO PEOPLE\"] : []),\n  ...(fragile ? [\"FRAGILE\"] : []),\n];\n\nexport const book = (parcel) => {\n  const { from, to, grams, fragile } = parcel;\n  if (!(Number.isInteger(grams) && grams > 0)) throw new BookingError(\"Please weigh the parcel again.\");\n  lastSlip += 1;\n  const kilos = chargedKilos(grams);\n  const zone = zoneOf(from, to);\n  return { slip: `CBE-${lastSlip}`, from, to, labels: labelsFor(kilos, fragile), kilos, zone, rupees: charge(kilos, zone) };\n};\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red on a counter that keeps every rule. Which test compares something that the statement does not promise?",
+            "hg": "Jo counter har rule maanta hai, us par tumhare tests red hain. Kaunsa test aisi cheez compare karta hai jiska waada statement nahi karta?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "light-parcel",
+      "hidden": false,
+      "title": {
+        "en": "Red when `book` marks a light parcel `TWO PEOPLE`",
+        "hg": "Red, jab `book` halke parcel par `TWO PEOPLE` laga de"
+      },
+      "files": {
+        "booking.js": "const RATES = {\n  near: { first: 40, next: 15 },\n  far: { first: 70, next: 30 },\n};\n\nexport function chargedKilos(grams) {\n  return Math.ceil(grams / 1000);\n}\n\nexport function zoneOf(from, to) {\n  return from.slice(0, 2) === to.slice(0, 2) ? \"near\" : \"far\";\n}\n\nexport function charge(kilos, zone) {\n  const { first, next } = RATES[zone];\n  return first + (kilos - 1) * next;\n}\n\nexport function labelsFor(kilos, fragile) {\n  const labels = [];\n  if (fragile) labels.push(\"FRAGILE\");\n  if (kilos > 20) labels.push(\"TWO PEOPLE\");\n  return labels;\n}\n\nexport function book({ from, to, grams, fragile = false }) {\n  if (!Number.isInteger(grams) || grams <= 0) {\n    throw Object.assign(new Error(`Weight not possible: ${grams}`), { code: \"BAD_WEIGHT\" });\n  }\n  const zone = zoneOf(from, to);\n  const kilos = chargedKilos(grams);\n  return { zone, kilos, rupees: charge(kilos, zone), labels: labelsFor(grams, fragile) };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green, though this counter wants two people for a light parcel. Every small function in it is right. Who joins them?",
+            "hg": "Tumhare tests green rahe, jabki ye counter halke parcel ke liye do log maangta hai. Isme har chhota function sahi hai. Unhe jodta kaun hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-a",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "booking.js": "const RATES = {\n  near: { first: 40, next: 15 },\n  far: { first: 70, next: 30 },\n};\n\nexport function chargedKilos(grams) {\n  return Math.ceil(grams / 1000);\n}\n\nexport function zoneOf(from, to) {\n  return from.slice(0, 2) === to.slice(0, 2) ? \"near\" : \"far\";\n}\n\nexport function charge(kilos, zone) {\n  const { first, next } = RATES[zone];\n  return first + (kilos - 1) * next;\n}\n\nexport function labelsFor(kilos, fragile) {\n  const labels = [];\n  if (fragile) labels.push(\"FRAGILE\");\n  if (kilos > 20) labels.push(\"TWO PEOPLE\");\n  return labels;\n}\n\nexport function book({ from, to, grams, fragile = false }) {\n  if (!Number.isInteger(grams) || grams <= 0) {\n    throw Object.assign(new Error(`Weight not possible: ${grams}`), { code: \"BAD_WEIGHT\" });\n  }\n  const zone = zoneOf(from, to);\n  const kilos = chargedKilos(grams);\n  return { zone, kilos, rupees: charge(grams / 1000, zone), labels: labelsFor(kilos, fragile) };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at `book`.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? `book` ko dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-b",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "booking.js": "const RATES = {\n  near: { first: 40, next: 15 },\n  far: { first: 70, next: 30 },\n};\n\nexport function chargedKilos(grams) {\n  return Math.floor(grams / 1000) + 1;\n}\n\nexport function zoneOf(from, to) {\n  return from.slice(0, 2) === to.slice(0, 2) ? \"near\" : \"far\";\n}\n\nexport function charge(kilos, zone) {\n  const { first, next } = RATES[zone];\n  return first + (kilos - 1) * next;\n}\n\nexport function labelsFor(kilos, fragile) {\n  const labels = [];\n  if (fragile) labels.push(\"FRAGILE\");\n  if (kilos > 20) labels.push(\"TWO PEOPLE\");\n  return labels;\n}\n\nexport function book({ from, to, grams, fragile = false }) {\n  if (!Number.isInteger(grams) || grams <= 0) {\n    throw Object.assign(new Error(`Weight not possible: ${grams}`), { code: \"BAD_WEIGHT\" });\n  }\n  const zone = zoneOf(from, to);\n  const kilos = chargedKilos(grams);\n  return { zone, kilos, rupees: charge(kilos, zone), labels: labelsFor(kilos, fragile) };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the weight.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Weight ko dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-c",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "booking.js": "const RATES = {\n  near: { first: 40, next: 15 },\n  far: { first: 70, next: 30 },\n};\n\nexport function chargedKilos(grams) {\n  return Math.ceil(grams / 1000);\n}\n\nexport function zoneOf(from, to) {\n  return from[0] === to[0] ? \"near\" : \"far\";\n}\n\nexport function charge(kilos, zone) {\n  const { first, next } = RATES[zone];\n  return first + (kilos - 1) * next;\n}\n\nexport function labelsFor(kilos, fragile) {\n  const labels = [];\n  if (fragile) labels.push(\"FRAGILE\");\n  if (kilos > 20) labels.push(\"TWO PEOPLE\");\n  return labels;\n}\n\nexport function book({ from, to, grams, fragile = false }) {\n  if (!Number.isInteger(grams) || grams <= 0) {\n    throw Object.assign(new Error(`Weight not possible: ${grams}`), { code: \"BAD_WEIGHT\" });\n  }\n  const zone = zoneOf(from, to);\n  const kilos = chargedKilos(grams);\n  return { zone, kilos, rupees: charge(kilos, zone), labels: labelsFor(kilos, fragile) };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the PIN codes.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? PIN codes ko dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-d",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "booking.js": "const RATES = {\n  near: { first: 40, next: 15 },\n  far: { first: 70, next: 30 },\n};\n\nexport function chargedKilos(grams) {\n  return Math.ceil(grams / 1000);\n}\n\nexport function zoneOf(from, to) {\n  return from.slice(0, 2) === to.slice(0, 2) ? \"near\" : \"far\";\n}\n\nexport function charge(kilos, zone) {\n  const { first, next } = RATES[zone];\n  return first + (kilos - 1) * next;\n}\n\nexport function labelsFor(kilos, fragile) {\n  const labels = [];\n  if (fragile) labels.push(\"FRAGILE\");\n  if (kilos > 20) labels.push(\"TWO PEOPLE\");\n  return labels;\n}\n\nexport function book({ from, to, grams, fragile = false }) {\n  if (!Number.isInteger(grams) || grams < 0) {\n    throw Object.assign(new Error(`Weight not possible: ${grams}`), { code: \"BAD_WEIGHT\" });\n  }\n  const zone = zoneOf(from, to);\n  const kilos = chargedKilos(grams);\n  return { zone, kilos, rupees: charge(kilos, zone), labels: labelsFor(kilos, fragile) };\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at what is refused.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Dekho ki kya mana hota hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-parcel-shelf-tests",
+    "web-parcel-charge-tests",
+    "web-pin-code-desk-tests"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Booking counter ke tests",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Paanch functions hain, aur har ek ka apna rule hai. Kaunse numbers dikhayenge ki rule toota hai? Poore kilo ko dekho, aur aise do PIN codes ko jo sirf doosre digit me alag hain.",
+        "Chaaron chhote functions sahi hokar bhi counter galat ho sakta hai: ho sakta hai `book` galat cheez aage de raha ho. Isliye `book` ke bhi tests chahiye, aise weight ke saath jo poore kilo me nahi hai, aur aise jawab ke saath jo tumne khud haath se nikala ho.",
+        "Sirf wahi compare karo jiska waada table karti hai. Booking me se wahi fields nikaalo jo tumhe pata hain, labels ko compare karne se pehle apne order me lagao, aur error se uska `code` poocho, uske shabd nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

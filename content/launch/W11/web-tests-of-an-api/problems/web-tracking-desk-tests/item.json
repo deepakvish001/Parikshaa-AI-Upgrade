@@ -1,0 +1,344 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tracking-desk-tests",
+  "version": 1,
+  "title": "Tests for the tracking desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "testing",
+      "express"
+    ],
+    "patterns": [
+      "api-test"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, planted bugs, checks and editorial; the common idea of testing an Express app through real requests is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Tests of an API",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "An answer has three parts: the status, the headers and the body. The starter looks at none of them closely. Take the table and write down, for each row, what each of the three should be.",
+    "When an `assert` fails, the test ends on that line and the lines below it never run. Put the closing of the server in a place that is reached anyway: `node:test` can run a function after every test.",
+    "Read the id from the answer and use it: the address in the header, the parcel and the slip can all be compared with it. For the type of the slip, look only at how the header begins."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "app-test.js",
+    "start": "node app-test.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "app-test.js",
+        "content": {
+          "$file": "start/app-test.js"
+        }
+      },
+      {
+        "path": "app.js",
+        "content": {
+          "$file": "start/app.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app-test.js",
+      "content": {
+        "$file": "reference/app-test.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "closes-at-the-end",
+      "why": "Closes the server in the last line of each test, so after a red assert it stays open and the program never ends.",
+      "files": [
+        {
+          "path": "app-test.js",
+          "content": {
+            "$file": "wrong/closes-at-the-end/app-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-ok",
+      "why": "Looks at answer.ok for the booking, which is true for 200 as well as for 201.",
+      "files": [
+        {
+          "path": "app-test.js",
+          "content": {
+            "$file": "wrong/only-ok/app-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "status-only",
+      "why": "Tests the statuses and the booking's body, but no header and no body of the other two addresses.",
+      "files": [
+        {
+          "path": "app-test.js",
+          "content": {
+            "$file": "wrong/status-only/app-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pins-the-details",
+      "why": "Expects the id KLM-1 and the whole content-type header, which the statement does not promise.",
+      "files": [
+        {
+          "path": "app-test.js",
+          "content": {
+            "$file": "wrong/pins-the-details/app-test.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "your-desk",
+      "hidden": false,
+      "title": {
+        "en": "Green on the `app.js` you see, and the program ends",
+        "hg": "Jo `app.js` dikhta hai us par green, aur program khatam hota hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "say": {
+            "en": "The program did not end in 10 seconds. A server that still listens keeps it running: who closes it?",
+            "hg": "Program 10 second me khatam nahi hua. Jo server ab bhi sun raha hai wo use chalu rakhta hai: use band kaun karta hai?"
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red, but this `app.js` keeps every rule.",
+            "hg": "Tumhare tests red hain, par ye `app.js` har rule maanta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-desk",
+      "hidden": false,
+      "title": {
+        "en": "Green on a right desk that is written in another way",
+        "hg": "Alag tarike se likhe sahi desk par bhi green"
+      },
+      "files": {
+        "app.js": "import express, { json, Router } from \"express\";\n\nclass Desk {\n  #next = 7031;\n  #parcels = [];\n\n  book({ grams, to }) {\n    const parcel = { status: \"booked\", grams, to, counter: \"Kollam 2\", id: `t${this.#next}` };\n    this.#next += 7;\n    this.#parcels.unshift(parcel);\n    return parcel;\n  }\n\n  find(id) {\n    return this.#parcels.find((parcel) => parcel.id === id);\n  }\n}\n\nexport function createApp() {\n  const desk = new Desk();\n  const parcels = Router();\n\n  parcels.post(\"/\", json(), (req, res) => {\n    const parcel = desk.book(req.body);\n    res.set(\"Location\", `/parcels/${parcel.id}`);\n    res.status(201).send(parcel);\n  });\n\n  parcels.get(\"/:id/slip\", (req, res) => {\n    const parcel = desk.find(req.params.id);\n    if (!parcel) return res.sendStatus(404);\n    res.setHeader(\"content-type\", \"text/plain\");\n    res.end(`${parcel.id} to ${parcel.to}`);\n  });\n\n  parcels.get(\"/:id\", (req, res) => {\n    const parcel = desk.find(req.params.id);\n    if (!parcel) return res.sendStatus(404);\n    res.status(200).json(parcel);\n  });\n\n  return express().disable(\"x-powered-by\").use(\"/parcels\", parcels);\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "say": {
+            "en": "The program did not end in 10 seconds. A server that still listens keeps it running: who closes it?",
+            "hg": "Program 10 second me khatam nahi hua. Jo server ab bhi sun raha hai wo use chalu rakhta hai: use band kaun karta hai?"
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red on a desk that keeps every rule. Its ids look different, and it sends one more field. Which test counts on such a detail?",
+            "hg": "Jo desk har rule maanta hai, us par tumhare tests red hain. Iske ids alag dikhte hain, aur ye ek field zyada bhejta hai. Kaunsa test aisi baat par bharosa karta hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "status-200",
+      "hidden": false,
+      "title": {
+        "en": "Red when a booking answers 200, not 201",
+        "hg": "Red, jab booking ka jawab 201 nahi, 200 ho"
+      },
+      "files": {
+        "app.js": "import express from \"express\";\n\nexport function createApp() {\n  const app = express();\n  const parcels = new Map();\n\n  app.use(express.json());\n\n  app.post(\"/parcels\", (req, res) => {\n    const { to, grams } = req.body;\n    const id = `KLM-${parcels.size + 1}`;\n    const parcel = { id, to, grams, status: \"booked\" };\n    parcels.set(id, parcel);\n    res.location(`/parcels/${id}`).json(parcel);\n  });\n\n  app.param(\"id\", (req, res, next, id) => {\n    req.parcel = parcels.get(id);\n    if (req.parcel === undefined) return res.status(404).json({ error: \"no such parcel\" });\n    next();\n  });\n\n  app.get(\"/parcels/:id\", (req, res) => {\n    res.json(req.parcel);\n  });\n\n  app.get(\"/parcels/:id/slip\", (req, res) => {\n    const { id, to } = req.parcel;\n    res.type(\"text/plain\").send(`${id} to ${to}`);\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "say": {
+            "en": "The program did not end in 10 seconds. Here a test turned red, and its server stayed open. Is it closed then too?",
+            "hg": "Program 10 second me khatam nahi hua. Yahan ek test red hua, aur uska server khula reh gaya. Kya wo tab bhi band hota hai?"
+          }
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green, though this desk answers a booking with 200. `answer.ok` is true for both.",
+            "hg": "Tumhare tests green rahe, jabki ye desk booking ka jawab 200 se deta hai. `answer.ok` dono ke liye true hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-a",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "app.js": "import express from \"express\";\n\nexport function createApp() {\n  const app = express();\n  const parcels = new Map();\n\n  app.use(express.json());\n\n  app.post(\"/parcels\", (req, res) => {\n    const { to, grams } = req.body;\n    const id = `KLM-${parcels.size + 1}`;\n    const parcel = { id, to, grams, status: \"booked\" };\n    parcels.set(id, parcel);\n    res.status(201).location(id).json(parcel);\n  });\n\n  app.param(\"id\", (req, res, next, id) => {\n    req.parcel = parcels.get(id);\n    if (req.parcel === undefined) return res.status(404).json({ error: \"no such parcel\" });\n    next();\n  });\n\n  app.get(\"/parcels/:id\", (req, res) => {\n    res.json(req.parcel);\n  });\n\n  app.get(\"/parcels/:id/slip\", (req, res) => {\n    const { id, to } = req.parcel;\n    res.type(\"text/plain\").send(`${id} to ${to}`);\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "say": {
+            "en": "The program did not end in 10 seconds. Here a test turned red, and its server stayed open. Is it closed then too?",
+            "hg": "Program 10 second me khatam nahi hua. Yahan ek test red hua, aur uska server khula reh gaya. Kya wo tab bhi band hota hai?"
+          }
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the booking.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Booking ko dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-b",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "app.js": "import express from \"express\";\n\nexport function createApp() {\n  const app = express();\n  const parcels = new Map();\n\n  app.use(express.json());\n\n  app.post(\"/parcels\", (req, res) => {\n    const { to, grams } = req.body;\n    const id = `KLM-${parcels.size + 1}`;\n    const parcel = { id, to, grams, status: \"booked\" };\n    parcels.set(id, parcel);\n    res.status(201).location(`/parcels/${id}`).json(parcel);\n  });\n\n  app.param(\"id\", (req, res, next, id) => {\n    req.parcel = parcels.get(id);\n    if (req.parcel === undefined) return res.status(404).json({ error: \"no such parcel\" });\n    next();\n  });\n\n  app.get(\"/parcels/:id\", (req, res) => {\n    const { id, to, grams } = req.parcel;\n    res.json({ id, to, grams });\n  });\n\n  app.get(\"/parcels/:id/slip\", (req, res) => {\n    const { id, to } = req.parcel;\n    res.type(\"text/plain\").send(`${id} to ${to}`);\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "say": {
+            "en": "The program did not end in 10 seconds. Here a test turned red, and its server stayed open. Is it closed then too?",
+            "hg": "Program 10 second me khatam nahi hua. Yahan ek test red hua, aur uska server khula reh gaya. Kya wo tab bhi band hota hai?"
+          }
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at `GET /parcels/:id`.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? `GET /parcels/:id` ko dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-c",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "app.js": "import express from \"express\";\n\nexport function createApp() {\n  const app = express();\n  const parcels = new Map();\n\n  app.use(express.json());\n\n  app.post(\"/parcels\", (req, res) => {\n    const { to, grams } = req.body;\n    const id = `KLM-${parcels.size + 1}`;\n    const parcel = { id, to, grams, status: \"booked\" };\n    parcels.set(id, parcel);\n    res.status(201).location(`/parcels/${id}`).json(parcel);\n  });\n\n  app.param(\"id\", (req, res, next, id) => {\n    req.parcel = parcels.get(id);\n    if (req.parcel === undefined) return res.status(404).json({ error: \"no such parcel\" });\n    next();\n  });\n\n  app.get(\"/parcels/:id\", (req, res) => {\n    res.json(req.parcel);\n  });\n\n  app.get(\"/parcels/:id/slip\", (req, res) => {\n    const { id, to } = req.parcel;\n    res.send(`${id} to ${to}`);\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "say": {
+            "en": "The program did not end in 10 seconds. Here a test turned red, and its server stayed open. Is it closed then too?",
+            "hg": "Program 10 second me khatam nahi hua. Yahan ek test red hua, aur uska server khula reh gaya. Kya wo tab bhi band hota hai?"
+          }
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the slip.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Slip ko dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-d",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "app.js": "import express from \"express\";\n\nexport function createApp() {\n  const app = express();\n  const parcels = new Map();\n\n  app.use(express.json());\n\n  app.post(\"/parcels\", (req, res) => {\n    const { to, grams } = req.body;\n    const id = `KLM-${parcels.size + 1}`;\n    const parcel = { id, to, grams, status: \"booked\" };\n    parcels.set(id, parcel);\n    res.status(201).location(`/parcels/${id}`).json(parcel);\n  });\n\n  app.param(\"id\", (req, res, next, id) => {\n    req.parcel = parcels.get(id);\n    if (req.parcel === undefined) return res.status(404).json({ error: \"no such parcel\" });\n    next();\n  });\n\n  app.get(\"/parcels/:id\", (req, res) => {\n    res.json(req.parcel);\n  });\n\n  app.get(\"/parcels/:id/slip\", (req, res) => {\n    const { id, town } = req.parcel;\n    res.type(\"text/plain\").send(`${id} to ${town}`);\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "say": {
+            "en": "The program did not end in 10 seconds. Here a test turned red, and its server stayed open. Is it closed then too?",
+            "hg": "Program 10 second me khatam nahi hua. Yahan ek test red hua, aur uska server khula reh gaya. Kya wo tab bhi band hota hai?"
+          }
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the slip.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Slip ko dekho."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-parcel-claims-tests",
+    "web-branch-register-tests",
+    "web-delivery-sms-tests"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tracking desk ke tests",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jawab ke teen hisse hote hain: status, headers aur body. Starter kisi ko dhyaan se nahi dekhta. Table lo aur har row ke liye likho ki teeno kya hone chahiye.",
+        "Jab `assert` fail hota hai to test usi line par khatam ho jaata hai aur neeche ki lines kabhi nahi chaltin. Server band karna aisi jagah rakho jo har haal me chale: `node:test` har test ke baad ek function chala sakta hai.",
+        "Id jawab se padho aur wahi use karo: header ka address, parcel aur slip, sab usse compare ho sakte hain. Slip ke type me sirf ye dekho ki header kaise shuru hota hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
