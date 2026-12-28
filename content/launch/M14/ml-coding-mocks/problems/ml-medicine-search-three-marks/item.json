@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-medicine-search-three-marks",
+  "version": 1,
+  "title": "Three marks for the medicine search",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "retrieval",
+      "metrics",
+      "ranking"
+    ],
+    "patterns": [
+      "sorting",
+      "vectorisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, story, numbers and tests; the classic ideas are recall at k, mean reciprocal rank and normalised discounted cumulative gain.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 15
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `q`, `m`, `s` and `k`. Then come `q` lines with `m` grades each, and `q` lines with the `s` shown medicines each.",
+  "output_format": "For every case one line: the three marks with 6 decimals, then the number of counted searches. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ q ≤ 2000, 1 ≤ s ≤ m ≤ 5000`\n- `the sum of q * m over all cases ≤ 100000`\n- `1 ≤ k ≤ 6000`\n- `0 ≤ grade ≤ 5, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum of q * m is at most 100000"
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 6000
+    },
+    {
+      "name": "grade",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no search has a useful medicine, the three marks are -1 and the count is 0.",
+    "floating": "The logarithm has base 2. The marks are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-list-from-the-shown.py"
+      },
+      "expect": "WA",
+      "why": "Builds the best list only from the medicines that were shown, so a useful one that was never shown costs nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-searches-count-as-zero.py"
+      },
+      "expect": "WA",
+      "why": "Divides by all searches, so a search that nobody could have answered pulls the marks down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-hit-only-in-k.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the first useful medicine only among the first k, although the whole shown list counts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-grade-used-as-it-is.py"
+      },
+      "expect": "WA",
+      "why": "Adds the plain grade and not two to the power of the grade minus one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 4 3 2\n0 3 1 0\n0 0 0 0\n0 1 2\n3 2 1\n",
+          "expected": "0.500000 0.500000 0.578764 1\n",
+          "explanation": "Search 1 shows grades 0, 3, 1. The first two places hold one of two useful medicines, at place 2. The sum is 7/1.584963 = 4.416508 and the best is 7 + 1/1.584963 = 7.630930. Search 2 has nothing useful and is left out."
+        },
+        {
+          "input": "2\n2 3 2 5\n0 0 1\n2 0 0\n0 1\n0 2\n1 2 1 1\n0 0\n1\n",
+          "expected": "0.500000 0.500000 0.500000 2\n-1.000000 -1.000000 -1.000000 0\n",
+          "explanation": "In case 1 the first search never shows its only useful medicine, so all its marks are 0; the second shows it first, so all are 1. The means are 0.5. In case 2 there is no search to count."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n5\n0\n",
+          "note": "one medicine, useful"
+        },
+        {
+          "input": "1\n1 1 1 3\n0\n0\n",
+          "note": "one medicine, useless"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 3 6000\n5 0 1\n1 2 3\n1 2 0\n0 1 2\n",
+          "note": "k larger than the list and larger than the shop"
+        },
+        {
+          "input": "1\n3 4 1 1\n0 5 0 1\n4 0 0 0\n1 1 1 1\n3\n0\n2\n",
+          "note": "k = 1 and a list of one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5 5 2\n0 0 0 2 1\n0 1 2 3 4\n",
+          "note": "the first useful medicine comes after place k"
+        },
+        {
+          "input": "1\n4 3 2 2\n0 0 0\n1 0 2\n0 0 0\n0 3 0\n0 1\n2 1\n1 2\n0 1\n",
+          "note": "some searches have nothing useful"
+        },
+        {
+          "input": "1\n1 4 2 2\n1 5 0 1\n0 3\n",
+          "note": "a much better medicine is never shown"
+        },
+        {
+          "input": "1\n2 4 4 3\n2 2 2 2\n5 5 5 5\n3 1 0 2\n0 1 2 3\n",
+          "note": "every grade the same: any order is the best"
+        },
+        {
+          "input": "1\n1 6 6 4\n0 1 2 3 4 5\n0 1 2 3 4 5\n",
+          "note": "the same grades in rising order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          6,
+          9,
+          "rare"
+        ],
+        [
+          13,
+          50,
+          5,
+          7,
+          "deep"
+        ],
+        [
+          14,
+          20,
+          4,
+          5,
+          "none"
+        ],
+        [
+          15,
+          50,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          8,
+          12,
+          "rare"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          50,
+          "full"
+        ],
+        [
+          22,
+          4,
+          5,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          40,
+          40,
+          "rare"
+        ],
+        [
+          32,
+          60,
+          40,
+          40,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Both arrays speak of medicines in different ways: one by number, one by place. Which small table would make all three marks easy to read?",
+    "Look up the grade of every shown medicine, so you have a table with a row for a search and a column for a place. Recall and first hit now only ask where this table is above 0.",
+    "The best list does not come from what was shown. Sort each full row of `grades` from large to small, then use the same weights by place for both sums."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q m log m)",
+      "space": "O(m)",
+      "summary": "Work on one search at a time with plain lists: walk down the shown list, add up the three marks and sort the full row for the best list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q m log m)",
+      "space": "O(q m)",
+      "summary": "Drop the searches with nothing useful, look up the grades of all shown medicines in one step, and get the three marks from that table, a sorted copy of the grades and one row of weights."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table with eight places of a shown list: the grade at each place, its gain, the weight of the place and their product. Play walks down the places, and three bars show recall, first hit and order mark if the list ended there. You choose the list.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"list","kind":"choice","label":{"en":"Shown list","hi-Latn":"Dikhayi gayi list"},"values":["best first","best late","mostly useless"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Place 1 has grade 3: gain 7 times weight 1.00 adds 7.00. Found so far: 1 of 5 useful.","hi-Latn":"Jagah 1 ka grade 3 hai: gain 7 guna weight 1.00 se 7.00 juda. Ab tak 1 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["3","2","0","2","1","0","1","0"],["7","3","0","3","1","0","1","0"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["7.00",null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.2,1,1],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 1 places","hi-Latn":"1 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"7.00"},{"label":"Best sum","value":"7.00","tone":"good"},{"label":"Order mark","value":"1.000","tone":"main"}]},{"caption":{"en":"Place 2 has grade 2: gain 3 times weight 0.63 adds 1.89. Found so far: 2 of 5 useful.","hi-Latn":"Jagah 2 ka grade 2 hai: gain 3 guna weight 0.63 se 1.89 juda. Ab tak 2 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["3","2","0","2","1","0","1","0"],["7","3","0","3","1","0","1","0"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["7.00","1.89",null,null,null,null,null,null]],"tones":[["second","main",null,null,null,null,null,null],["second","main",null,null,null,null,null,null],["second","main",null,null,null,null,null,null],["second","main",null,null,null,null,null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.4,1,1],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 2 places","hi-Latn":"2 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"8.89"},{"label":"Best sum","value":"8.89","tone":"good"},{"label":"Order mark","value":"1.000","tone":"main"}]},{"caption":{"en":"Place 3 has grade 0: gain 0 times weight 0.50 adds 0.00. Found so far: 2 of 5 useful.","hi-Latn":"Jagah 3 ka grade 0 hai: gain 0 guna weight 0.50 se 0.00 juda. Ab tak 2 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["3","2","0","2","1","0","1","0"],["7","3","0","3","1","0","1","0"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["7.00","1.89","0.00",null,null,null,null,null]],"tones":[["second","second","main",null,null,null,null,null],["second","second","main",null,null,null,null,null],["second","second","main",null,null,null,null,null],["second","second","main",null,null,null,null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.4,1,0.8557],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 3 places","hi-Latn":"3 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"8.89"},{"label":"Best sum","value":"10.39","tone":"good"},{"label":"Order mark","value":"0.856","tone":"main"}]},{"caption":{"en":"Place 4 has grade 2: gain 3 times weight 0.43 adds 1.29. Found so far: 3 of 5 useful.","hi-Latn":"Jagah 4 ka grade 2 hai: gain 3 guna weight 0.43 se 1.29 juda. Ab tak 3 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["3","2","0","2","1","0","1","0"],["7","3","0","3","1","0","1","0"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["7.00","1.89","0.00","1.29",null,null,null,null]],"tones":[["second","second","second","main",null,null,null,null],["second","second","second","main",null,null,null,null],["second","second","second","main",null,null,null,null],["second","second","second","main",null,null,null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.6,1,0.941],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 4 places","hi-Latn":"4 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"10.18"},{"label":"Best sum","value":"10.82","tone":"good"},{"label":"Order mark","value":"0.941","tone":"main"}]},{"caption":{"en":"Place 5 has grade 1: gain 1 times weight 0.39 adds 0.39. Found so far: 4 of 5 useful.","hi-Latn":"Jagah 5 ka grade 1 hai: gain 1 guna weight 0.39 se 0.39 juda. Ab tak 4 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["3","2","0","2","1","0","1","0"],["7","3","0","3","1","0","1","0"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["7.00","1.89","0.00","1.29","0.39",null,null,null]],"tones":[["second","second","second","second","main",null,null,null],["second","second","second","second","main",null,null,null],["second","second","second","second","main",null,null,null],["second","second","second","second","main",null,null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.8,1,0.943],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 5 places","hi-Latn":"5 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"10.57"},{"label":"Best sum","value":"11.21","tone":"good"},{"label":"Order mark","value":"0.943","tone":"main"}]},{"caption":{"en":"Place 6 has grade 0: gain 0 times weight 0.36 adds 0.00. Found so far: 4 of 5 useful.","hi-Latn":"Jagah 6 ka grade 0 hai: gain 0 guna weight 0.36 se 0.00 juda. Ab tak 4 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["3","2","0","2","1","0","1","0"],["7","3","0","3","1","0","1","0"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["7.00","1.89","0.00","1.29","0.39","0.00",null,null]],"tones":[["second","second","second","second","second","main",null,null],["second","second","second","second","second","main",null,null],["second","second","second","second","second","main",null,null],["second","second","second","second","second","main",null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.8,1,0.943],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 6 places","hi-Latn":"6 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"10.57"},{"label":"Best sum","value":"11.21","tone":"good"},{"label":"Order mark","value":"0.943","tone":"main"}]},{"caption":{"en":"Place 7 has grade 1: gain 1 times weight 0.33 adds 0.33. Found so far: 5 of 5 useful.","hi-Latn":"Jagah 7 ka grade 1 hai: gain 1 guna weight 0.33 se 0.33 juda. Ab tak 5 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["3","2","0","2","1","0","1","0"],["7","3","0","3","1","0","1","0"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["7.00","1.89","0.00","1.29","0.39","0.00","0.33",null]],"tones":[["second","second","second","second","second","second","main",null],["second","second","second","second","second","second","main",null],["second","second","second","second","second","second","main",null],["second","second","second","second","second","second","main",null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[1,1,0.9728],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 7 places","hi-Latn":"7 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"10.91"},{"label":"Best sum","value":"11.21","tone":"good"},{"label":"Order mark","value":"0.973","tone":"main"}]},{"caption":{"en":"Place 8 has grade 0: gain 0 times weight 0.32 adds 0.00. Found so far: 5 of 5 useful.","hi-Latn":"Jagah 8 ka grade 0 hai: gain 0 guna weight 0.32 se 0.00 juda. Ab tak 5 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["3","2","0","2","1","0","1","0"],["7","3","0","3","1","0","1","0"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["7.00","1.89","0.00","1.29","0.39","0.00","0.33","0.00"]],"tones":[["second","second","second","second","second","second","second","main"],["second","second","second","second","second","second","second","main"],["second","second","second","second","second","second","second","main"],["second","second","second","second","second","second","second","main"]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[1,1,0.9728],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 8 places","hi-Latn":"8 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"10.91"},{"label":"Best sum","value":"11.21","tone":"good"},{"label":"Order mark","value":"0.973","tone":"main"}]}]},{"frames":[{"caption":{"en":"Place 1 has grade 0: gain 0 times weight 1.00 adds 0.00. Found so far: 0 of 5 useful.","hi-Latn":"Jagah 1 ka grade 0 hai: gain 0 guna weight 1.00 se 0.00 juda. Ab tak 0 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["0","1","0","2","1","0","2","3"],["0","1","0","3","1","0","3","7"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["0.00",null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0,0,0],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 1 places","hi-Latn":"1 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"0.00"},{"label":"Best sum","value":"7.00","tone":"good"},{"label":"Order mark","value":"0.000","tone":"main"}]},{"caption":{"en":"Place 2 has grade 1: gain 1 times weight 0.63 adds 0.63. Found so far: 1 of 5 useful.","hi-Latn":"Jagah 2 ka grade 1 hai: gain 1 guna weight 0.63 se 0.63 juda. Ab tak 1 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["0","1","0","2","1","0","2","3"],["0","1","0","3","1","0","3","7"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["0.00","0.63",null,null,null,null,null,null]],"tones":[["second","main",null,null,null,null,null,null],["second","main",null,null,null,null,null,null],["second","main",null,null,null,null,null,null],["second","main",null,null,null,null,null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.2,0.5,0.07095],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 2 places","hi-Latn":"2 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"0.63"},{"label":"Best sum","value":"8.89","tone":"good"},{"label":"Order mark","value":"0.071","tone":"main"}]},{"caption":{"en":"Place 3 has grade 0: gain 0 times weight 0.50 adds 0.00. Found so far: 1 of 5 useful.","hi-Latn":"Jagah 3 ka grade 0 hai: gain 0 guna weight 0.50 se 0.00 juda. Ab tak 1 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["0","1","0","2","1","0","2","3"],["0","1","0","3","1","0","3","7"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["0.00","0.63","0.00",null,null,null,null,null]],"tones":[["second","second","main",null,null,null,null,null],["second","second","main",null,null,null,null,null],["second","second","main",null,null,null,null,null],["second","second","main",null,null,null,null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.2,0.5,0.06071],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 3 places","hi-Latn":"3 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"0.63"},{"label":"Best sum","value":"10.39","tone":"good"},{"label":"Order mark","value":"0.061","tone":"main"}]},{"caption":{"en":"Place 4 has grade 2: gain 3 times weight 0.43 adds 1.29. Found so far: 2 of 5 useful.","hi-Latn":"Jagah 4 ka grade 2 hai: gain 3 guna weight 0.43 se 1.29 juda. Ab tak 2 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["0","1","0","2","1","0","2","3"],["0","1","0","3","1","0","3","7"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["0.00","0.63","0.00","1.29",null,null,null,null]],"tones":[["second","second","second","main",null,null,null,null],["second","second","second","main",null,null,null,null],["second","second","second","main",null,null,null,null],["second","second","second","main",null,null,null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.4,0.5,0.1777],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 4 places","hi-Latn":"4 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"1.92"},{"label":"Best sum","value":"10.82","tone":"good"},{"label":"Order mark","value":"0.178","tone":"main"}]},{"caption":{"en":"Place 5 has grade 1: gain 1 times weight 0.39 adds 0.39. Found so far: 3 of 5 useful.","hi-Latn":"Jagah 5 ka grade 1 hai: gain 1 guna weight 0.39 se 0.39 juda. Ab tak 3 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["0","1","0","2","1","0","2","3"],["0","1","0","3","1","0","3","7"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["0.00","0.63","0.00","1.29","0.39",null,null,null]],"tones":[["second","second","second","second","main",null,null,null],["second","second","second","second","main",null,null,null],["second","second","second","second","main",null,null,null],["second","second","second","second","main",null,null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.6,0.5,0.206],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 5 places","hi-Latn":"5 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"2.31"},{"label":"Best sum","value":"11.21","tone":"good"},{"label":"Order mark","value":"0.206","tone":"main"}]},{"caption":{"en":"Place 6 has grade 0: gain 0 times weight 0.36 adds 0.00. Found so far: 3 of 5 useful.","hi-Latn":"Jagah 6 ka grade 0 hai: gain 0 guna weight 0.36 se 0.00 juda. Ab tak 3 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["0","1","0","2","1","0","2","3"],["0","1","0","3","1","0","3","7"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["0.00","0.63","0.00","1.29","0.39","0.00",null,null]],"tones":[["second","second","second","second","second","main",null,null],["second","second","second","second","second","main",null,null],["second","second","second","second","second","main",null,null],["second","second","second","second","second","main",null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.6,0.5,0.206],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 6 places","hi-Latn":"6 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"2.31"},{"label":"Best sum","value":"11.21","tone":"good"},{"label":"Order mark","value":"0.206","tone":"main"}]},{"caption":{"en":"Place 7 has grade 2: gain 3 times weight 0.33 adds 1.00. Found so far: 4 of 5 useful.","hi-Latn":"Jagah 7 ka grade 2 hai: gain 3 guna weight 0.33 se 1.00 juda. Ab tak 4 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["0","1","0","2","1","0","2","3"],["0","1","0","3","1","0","3","7"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["0.00","0.63","0.00","1.29","0.39","0.00","1.00",null]],"tones":[["second","second","second","second","second","second","main",null],["second","second","second","second","second","second","main",null],["second","second","second","second","second","second","main",null],["second","second","second","second","second","second","main",null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.8,0.5,0.2952],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 7 places","hi-Latn":"7 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"3.31"},{"label":"Best sum","value":"11.21","tone":"good"},{"label":"Order mark","value":"0.295","tone":"main"}]},{"caption":{"en":"Place 8 has grade 3: gain 7 times weight 0.32 adds 2.21. Found so far: 5 of 5 useful.","hi-Latn":"Jagah 8 ka grade 3 hai: gain 7 guna weight 0.32 se 2.21 juda. Ab tak 5 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["0","1","0","2","1","0","2","3"],["0","1","0","3","1","0","3","7"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["0.00","0.63","0.00","1.29","0.39","0.00","1.00","2.21"]],"tones":[["second","second","second","second","second","second","second","main"],["second","second","second","second","second","second","second","main"],["second","second","second","second","second","second","second","main"],["second","second","second","second","second","second","second","main"]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[1,0.5,0.4922],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 8 places","hi-Latn":"8 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"5.52"},{"label":"Best sum","value":"11.21","tone":"good"},{"label":"Order mark","value":"0.492","tone":"main"}]}]},{"frames":[{"caption":{"en":"Place 1 has grade 0: gain 0 times weight 1.00 adds 0.00. Found so far: 0 of 5 useful.","hi-Latn":"Jagah 1 ka grade 0 hai: gain 0 guna weight 1.00 se 0.00 juda. Ab tak 0 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["0","0","2","0","0","1","0","0"],["0","0","3","0","0","1","0","0"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["0.00",null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0,0,0],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 1 places","hi-Latn":"1 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"0.00"},{"label":"Best sum","value":"7.00","tone":"good"},{"label":"Order mark","value":"0.000","tone":"main"}]},{"caption":{"en":"Place 2 has grade 0: gain 0 times weight 0.63 adds 0.00. Found so far: 0 of 5 useful.","hi-Latn":"Jagah 2 ka grade 0 hai: gain 0 guna weight 0.63 se 0.00 juda. Ab tak 0 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["0","0","2","0","0","1","0","0"],["0","0","3","0","0","1","0","0"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["0.00","0.00",null,null,null,null,null,null]],"tones":[["second","main",null,null,null,null,null,null],["second","main",null,null,null,null,null,null],["second","main",null,null,null,null,null,null],["second","main",null,null,null,null,null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0,0,0],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 2 places","hi-Latn":"2 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"0.00"},{"label":"Best sum","value":"8.89","tone":"good"},{"label":"Order mark","value":"0.000","tone":"main"}]},{"caption":{"en":"Place 3 has grade 2: gain 3 times weight 0.50 adds 1.50. Found so far: 1 of 5 useful.","hi-Latn":"Jagah 3 ka grade 2 hai: gain 3 guna weight 0.50 se 1.50 juda. Ab tak 1 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["0","0","2","0","0","1","0","0"],["0","0","3","0","0","1","0","0"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["0.00","0.00","1.50",null,null,null,null,null]],"tones":[["second","second","main",null,null,null,null,null],["second","second","main",null,null,null,null,null],["second","second","main",null,null,null,null,null],["second","second","main",null,null,null,null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.2,0.3333,0.1443],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 3 places","hi-Latn":"3 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"1.50"},{"label":"Best sum","value":"10.39","tone":"good"},{"label":"Order mark","value":"0.144","tone":"main"}]},{"caption":{"en":"Place 4 has grade 0: gain 0 times weight 0.43 adds 0.00. Found so far: 1 of 5 useful.","hi-Latn":"Jagah 4 ka grade 0 hai: gain 0 guna weight 0.43 se 0.00 juda. Ab tak 1 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["0","0","2","0","0","1","0","0"],["0","0","3","0","0","1","0","0"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["0.00","0.00","1.50","0.00",null,null,null,null]],"tones":[["second","second","second","main",null,null,null,null],["second","second","second","main",null,null,null,null],["second","second","second","main",null,null,null,null],["second","second","second","main",null,null,null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.2,0.3333,0.1386],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 4 places","hi-Latn":"4 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"1.50"},{"label":"Best sum","value":"10.82","tone":"good"},{"label":"Order mark","value":"0.139","tone":"main"}]},{"caption":{"en":"Place 5 has grade 0: gain 0 times weight 0.39 adds 0.00. Found so far: 1 of 5 useful.","hi-Latn":"Jagah 5 ka grade 0 hai: gain 0 guna weight 0.39 se 0.00 juda. Ab tak 1 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["0","0","2","0","0","1","0","0"],["0","0","3","0","0","1","0","0"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["0.00","0.00","1.50","0.00","0.00",null,null,null]],"tones":[["second","second","second","second","main",null,null,null],["second","second","second","second","main",null,null,null],["second","second","second","second","main",null,null,null],["second","second","second","second","main",null,null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.2,0.3333,0.1338],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 5 places","hi-Latn":"5 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"1.50"},{"label":"Best sum","value":"11.21","tone":"good"},{"label":"Order mark","value":"0.134","tone":"main"}]},{"caption":{"en":"Place 6 has grade 1: gain 1 times weight 0.36 adds 0.36. Found so far: 2 of 5 useful.","hi-Latn":"Jagah 6 ka grade 1 hai: gain 1 guna weight 0.36 se 0.36 juda. Ab tak 2 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["0","0","2","0","0","1","0","0"],["0","0","3","0","0","1","0","0"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["0.00","0.00","1.50","0.00","0.00","0.36",null,null]],"tones":[["second","second","second","second","second","main",null,null],["second","second","second","second","second","main",null,null],["second","second","second","second","second","main",null,null],["second","second","second","second","second","main",null,null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.4,0.3333,0.1656],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 6 places","hi-Latn":"6 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"1.86"},{"label":"Best sum","value":"11.21","tone":"good"},{"label":"Order mark","value":"0.166","tone":"main"}]},{"caption":{"en":"Place 7 has grade 0: gain 0 times weight 0.33 adds 0.00. Found so far: 2 of 5 useful.","hi-Latn":"Jagah 7 ka grade 0 hai: gain 0 guna weight 0.33 se 0.00 juda. Ab tak 2 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["0","0","2","0","0","1","0","0"],["0","0","3","0","0","1","0","0"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["0.00","0.00","1.50","0.00","0.00","0.36","0.00",null]],"tones":[["second","second","second","second","second","second","main",null],["second","second","second","second","second","second","main",null],["second","second","second","second","second","second","main",null],["second","second","second","second","second","second","main",null]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.4,0.3333,0.1656],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 7 places","hi-Latn":"7 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"1.86"},{"label":"Best sum","value":"11.21","tone":"good"},{"label":"Order mark","value":"0.166","tone":"main"}]},{"caption":{"en":"Place 8 has grade 0: gain 0 times weight 0.32 adds 0.00. Found so far: 2 of 5 useful.","hi-Latn":"Jagah 8 ka grade 0 hai: gain 0 guna weight 0.32 se 0.00 juda. Ab tak 2 mile, kul 5 kaam ki hain."},"panels":[{"type":"cells","rows":[["0","0","2","0","0","1","0","0"],["0","0","3","0","0","1","0","0"],["1.00","0.63","0.50","0.43","0.39","0.36","0.33","0.32"],["0.00","0.00","1.50","0.00","0.00","0.36","0.00","0.00"]],"tones":[["second","second","second","second","second","second","second","main"],["second","second","second","second","second","second","second","main"],["second","second","second","second","second","second","second","main"],["second","second","second","second","second","second","second","main"]],"rowNames":["grade","gain","weight","product"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Places of the shown list","hi-Latn":"Dikhayi gayi list ki jagah"}},{"type":"bars","names":["recall","first hit","order mark"],"values":[0.4,0.3333,0.1656],"range":[0,1],"tones":["second","third","main"],"title":{"en":"Marks after 8 places","hi-Latn":"8 jagah ke baad marks"}}],"readouts":[{"label":"Sum","value":"1.86"},{"label":"Best sum","value":"11.21","tone":"good"},{"label":"Order mark","value":"0.166","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Recall at k, first hit and NDCG at k: what does each one see, and where does the best list come from?",
+    "back": "Recall sees how many useful items are in the first k, first hit sees how early the first one comes, NDCG sees grades and order. The best list is all known grades sorted, not only the shown ones."
+  },
+  "related": [
+    "ml-one-cow-many-boxes",
+    "ml-one-question-tidies-bills",
+    "ml-song-machine-goes-silent"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dawai ki search ke teen marks",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `q`, `m`, `s` aur `k` wali line se shuru hota hai. Phir `q` lines aati hain, har ek mein `m` grades, aur `q` lines, har ek mein dikhayi gayi `s` dawaiyan.",
+      "output_format": "Har case ke liye ek line: teeno marks 6 decimals ke saath, phir gini gayi searches ki ginti. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ q ≤ 2000, 1 ≤ s ≤ m ≤ 5000`\n- `the sum of q * m over all cases ≤ 100000`\n- `1 ≤ k ≤ 6000`\n- `0 ≤ grade ≤ 5, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi search mein kaam ki dawai nahi, to teeno marks -1 hain aur ginti 0.",
+        "floating": "Logarithm ka base 2 hai. Marks 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Dono arrays dawaiyon ki baat alag tareeke se karte hain: ek number se, ek jagah se. Kaunsi chhoti table teeno marks ko aasaan bana degi?",
+        "Har dikhayi gayi dawai ka grade dekh lo, taaki ek table ho jismein row search hai aur column jagah. Ab recall aur first hit sirf ye poochte hain ki ye table kahan 0 se upar hai.",
+        "Sabse achhi list dikhayi gayi dawaiyon se nahi banti. `grades` ki har poori row ko bade se chhote sort karo, phir dono sums ke liye jagah ke wahi weights lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Plain lists ke saath ek ek search par kaam karo: dikhayi gayi list par neeche chalo, teeno marks jodo aur sabse achhi list ke liye poori row sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jin searches mein kuch kaam ka nahi unhe hatao, saari dikhayi gayi dawaiyon ke grades ek step mein dekho, aur teeno marks us table, grades ki sorted copy aur weights ki ek row se nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Search 1 grades 0, 3, 1 dikhata hai. Pehli do jagah mein do mein se ek kaam ki dawai hai, jagah 2 par. Sum 7/1.584963 = 4.416508 hai aur sabse achha 7 + 1/1.584963 = 7.630930. Search 2 mein kuch kaam ka nahi, use chhod diya."
+            },
+            {
+              "explanation": "Case 1 mein pehli search apni ek hi kaam ki dawai kabhi nahi dikhati, isliye uske saare marks 0 hain; doosri use sabse pehle dikhati hai, isliye sab 1. Mean 0.5 hai. Case 2 mein ginne ko koi search nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Table mein dikhayi gayi list ki aath jagah hain: har jagah ka grade, uska gain, jagah ka weight aur dono ka product. Play jagah jagah aage badhta hai, aur teen bars batate hain ki list yahin khatam hoti to recall, first hit aur order mark kya hote. List tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Recall at k, first hit aur NDCG at k: har ek kya dekhta hai, aur sabse achhi list kahan se aati hai?",
+        "back": "Recall dekhta hai ki pehle k mein kitne kaam ke item hain, first hit dekhta hai ki pehla kitni jaldi aaya, NDCG grades aur order dekhta hai. Sabse achhi list saare jaane hue grades ko sort karke banti hai, sirf dikhaye gaye nahi."
+      }
+    }
+  }
+}

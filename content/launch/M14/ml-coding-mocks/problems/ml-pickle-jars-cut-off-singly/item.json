@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-pickle-jars-cut-off-singly",
+  "version": 1,
+  "title": "The tree that cuts off one jar at a time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1525,
+  "tags": {
+    "topics": [
+      "numpy",
+      "decision-trees",
+      "debugging"
+    ],
+    "patterns": [
+      "cumulative-counts",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, story, broken program, numbers and tests; the classic idea is the Gini split of a classification tree.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d` and `kinds`. Then come `n` lines with the `d` numbers of a jar, and one line with the `n` kinds.",
+  "output_format": "For every case one line: the column as a whole number, then the threshold and the score with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000, 1 ≤ d ≤ 20`\n- `the sum of n * d over all cases ≤ 100000`\n- `1 ≤ kinds ≤ 6`\n- `0 ≤ x ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum of n * d is at most 100000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "kinds",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no cut is possible, the answer is -1, 0 and the mix of all the jars.",
+    "ties": "The smallest column, then the smallest threshold.",
+    "floating": "Threshold and score are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-weights-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Weighs the two groups by size but still cuts between jars that have the same value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-equal-values-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Skips cuts between equal values but still takes the plain average of the two mixes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weights-swapped.py"
+      },
+      "expect": "WA",
+      "why": "Weighs each group by the size of the other one, which makes cutting off a single jar look even better."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n5 1 2\n1.00\n2.00\n3.00\n4.00\n5.00\n1 0 1 0 0\n3 1 2\n4.00\n4.00\n4.00\n0 1 1\n",
+          "expected": "0 3.500000 0.266667\n-1 0.000000 0.444444\n",
+          "explanation": "In case 1 the cut at 3.5 has three jars left with mix 4/9 and two of one kind right: 3/5 of 4/9 is 0.266667. In case 2 all values are equal, so there is no cut; the mix of all is 1 - 1/9 - 4/9."
+        },
+        {
+          "input": "1\n4 2 2\n2.00 7.00\n2.00 7.50\n5.00 9.00\n5.00 8.00\n0 1 1 1\n",
+          "expected": "1 7.250000 0.000000\n",
+          "explanation": "In column 0 the first two jars both have 2, so they stay together and the best score there is 0.25. Column 1 at 7.25 parts the only jar of kind 0 from the rest: both groups have mix 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n5.00\n0\n",
+          "note": "one jar"
+        },
+        {
+          "input": "1\n2 1 2\n3.00\n1.00\n0 1\n",
+          "note": "two jars of two kinds"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1 6\n0.00\n1000.00\n500.00\n0.00\n1000.00\n500.00\n0 1 2 3 4 5\n",
+          "note": "the ends of the range and six kinds"
+        },
+        {
+          "input": "1\n4 1 1\n4.00\n1.00\n3.00\n2.00\n0 0 0 0\n",
+          "note": "one kind only: every score is 0 and the smallest threshold wins"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 1 2\n1.00\n2.00\n3.00\n4.00\n5.00\n6.00\n7.00\n8.00\n1 0 0 0 1 1 0 1\n",
+          "note": "a single jar of another kind at the low end, but a better cut in the middle"
+        },
+        {
+          "input": "1\n5 1 2\n2.00\n2.00\n2.00\n2.00\n9.00\n0 0 1 1 1\n",
+          "note": "equal values with different kinds side by side"
+        },
+        {
+          "input": "1\n4 2 3\n6.00 1.00\n6.00 2.00\n6.00 3.00\n6.00 4.00\n2 2 0 0\n",
+          "note": "first column constant"
+        },
+        {
+          "input": "1\n4 2 2\n4.00 1.00\n3.00 2.00\n2.00 3.00\n1.00 4.00\n1 1 0 0\n",
+          "note": "two columns with equally good cuts: the smaller column wins"
+        },
+        {
+          "input": "1\n4 1 4\n1.50\n2.50\n3.50\n9.50\n3 0 3 0\n",
+          "note": "a kind that no jar has"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          7,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          2,
+          "single"
+        ],
+        [
+          13,
+          40,
+          7,
+          3,
+          "same"
+        ],
+        [
+          14,
+          30,
+          6,
+          4,
+          "copy"
+        ],
+        [
+          15,
+          40,
+          12,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          20,
+          4,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          10,
+          "full"
+        ],
+        [
+          22,
+          5,
+          5000,
+          4,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          160,
+          10,
+          "single"
+        ],
+        [
+          32,
+          60,
+          80,
+          10,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take six jars in one column and work out the score of every cut on paper. Print the program's `score` and compare the two lists.",
+    "A group with one jar always has mix 0. How much should that 0 count when the other group holds all the rest?",
+    "Now give two jars the same value but different kinds. Can any threshold send one left and the other right? See whether the program knows that."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 d)",
+      "space": "O(n)",
+      "summary": "For every column and every halfway point between neighbouring different values, part the jars again, count the kinds of both groups and work out the score."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d log n)",
+      "space": "O(n)",
+      "summary": "Keep the running counts of the program, weigh the mix of each side by its number of jars, and rule out every place where the two neighbours have the same value."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight jars in a row, sorted by one number, each marked good or bad. The cut moves one place at a time, the two groups take different colours, and bars show the mix of the left group, of the right group and the score.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"column","kind":"choice","label":{"en":"Sorted by","hi-Latn":"Kis hisaab se sort"},"values":["sun days","salt"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"All 8 jars together: 5 good and 3 bad. Their mix is 0.47. Now try every cut.","hi-Latn":"Saari 8 jars saath: 5 good aur 3 bad. Inka mix 0.47 hai. Ab har cut aazmao."},"panels":[{"type":"cells","rows":[["1","2","3","3","5","6","8","9"],["good","bad","bad","good","bad","good","good","good"]],"rowNames":["sun days","jar"],"title":{"en":"One group","hi-Latn":"Ek group"}},{"type":"bars","names":["left mix","right mix","score"],"values":[0,0,0],"range":[0,0.6],"tones":["mute","mute","mute"]}],"readouts":[{"label":"Mix of all","value":"0.47"}]},{"caption":{"en":"Cut at 1.5: 1 left with mix 0.00, 7 right with mix 0.49. The score is 0.429.","hi-Latn":"Cut 1.5 par: 1 left, mix 0.00, aur 7 right, mix 0.49. Score 0.429 hai."},"panels":[{"type":"cells","rows":[["1","2","3","3","5","6","8","9"],["good","bad","bad","good","bad","good","good","good"]],"tones":[["second","third","third","third","third","third","third","third"],["second","third","third","third","third","third","third","third"]],"rowNames":["sun days","jar"],"title":{"en":"1 left, 7 right","hi-Latn":"1 left mein, 7 right mein"}},{"type":"bars","names":["left mix","right mix","score"],"values":[0,0.4898,0.4286],"range":[0,0.6],"tones":["second","third","main"]}],"readouts":[{"label":"Threshold","value":"1.5"},{"label":"Score","value":"0.429","tone":"main"}]},{"caption":{"en":"Cut at 2.5: 2 left with mix 0.50, 6 right with mix 0.44. The score is 0.458.","hi-Latn":"Cut 2.5 par: 2 left, mix 0.50, aur 6 right, mix 0.44. Score 0.458 hai."},"panels":[{"type":"cells","rows":[["1","2","3","3","5","6","8","9"],["good","bad","bad","good","bad","good","good","good"]],"tones":[["second","second","third","third","third","third","third","third"],["second","second","third","third","third","third","third","third"]],"rowNames":["sun days","jar"],"title":{"en":"2 left, 6 right","hi-Latn":"2 left mein, 6 right mein"}},{"type":"bars","names":["left mix","right mix","score"],"values":[0.5,0.4444,0.4583],"range":[0,0.6],"tones":["second","third","main"]}],"readouts":[{"label":"Threshold","value":"2.5"},{"label":"Score","value":"0.458","tone":"main"}]},{"caption":{"en":"Both neighbours have the value 3, so no threshold can part them. There is no cut here.","hi-Latn":"Dono padosi ki value 3 hai, isliye koi threshold unhe alag nahi kar sakta. Yahan cut nahi hai."},"panels":[{"type":"cells","rows":[["1","2","3","3","5","6","8","9"],["good","bad","bad","good","bad","good","good","good"]],"tones":[["second","second","second","third","third","third","third","third"],["second","second","second","third","third","third","third","third"]],"rowNames":["sun days","jar"],"title":{"en":"3 left, 5 right","hi-Latn":"3 left mein, 5 right mein"}},{"type":"bars","names":["left mix","right mix","score"],"values":[0,0,0],"range":[0,0.6],"tones":["mute","mute","mute"]}],"readouts":[{"label":"Score","value":"none","tone":"mute"}]},{"caption":{"en":"Cut at 4.0: 4 left with mix 0.50, 4 right with mix 0.38. The score is 0.438.","hi-Latn":"Cut 4.0 par: 4 left, mix 0.50, aur 4 right, mix 0.38. Score 0.438 hai."},"panels":[{"type":"cells","rows":[["1","2","3","3","5","6","8","9"],["good","bad","bad","good","bad","good","good","good"]],"tones":[["second","second","second","second","third","third","third","third"],["second","second","second","second","third","third","third","third"]],"rowNames":["sun days","jar"],"title":{"en":"4 left, 4 right","hi-Latn":"4 left mein, 4 right mein"}},{"type":"bars","names":["left mix","right mix","score"],"values":[0.5,0.375,0.4375],"range":[0,0.6],"tones":["second","third","main"]}],"readouts":[{"label":"Threshold","value":"4.0"},{"label":"Score","value":"0.438","tone":"main"}]},{"caption":{"en":"Cut at 5.5: 5 left with mix 0.48, 3 right with mix 0.00. The score is 0.300. The smallest in this column.","hi-Latn":"Cut 5.5 par: 5 left, mix 0.48, aur 3 right, mix 0.00. Score 0.300 hai. Is column mein sabse chhota."},"panels":[{"type":"cells","rows":[["1","2","3","3","5","6","8","9"],["good","bad","bad","good","bad","good","good","good"]],"tones":[["second","second","second","second","second","third","third","third"],["second","second","second","second","second","third","third","third"]],"rowNames":["sun days","jar"],"title":{"en":"5 left, 3 right","hi-Latn":"5 left mein, 3 right mein"}},{"type":"bars","names":["left mix","right mix","score"],"values":[0.48,0,0.3],"range":[0,0.6],"tones":["second","third","good"]}],"readouts":[{"label":"Threshold","value":"5.5"},{"label":"Score","value":"0.300","tone":"good"}]},{"caption":{"en":"Cut at 7.0: 6 left with mix 0.50, 2 right with mix 0.00. The score is 0.375.","hi-Latn":"Cut 7.0 par: 6 left, mix 0.50, aur 2 right, mix 0.00. Score 0.375 hai."},"panels":[{"type":"cells","rows":[["1","2","3","3","5","6","8","9"],["good","bad","bad","good","bad","good","good","good"]],"tones":[["second","second","second","second","second","second","third","third"],["second","second","second","second","second","second","third","third"]],"rowNames":["sun days","jar"],"title":{"en":"6 left, 2 right","hi-Latn":"6 left mein, 2 right mein"}},{"type":"bars","names":["left mix","right mix","score"],"values":[0.5,0,0.375],"range":[0,0.6],"tones":["second","third","main"]}],"readouts":[{"label":"Threshold","value":"7.0"},{"label":"Score","value":"0.375","tone":"main"}]},{"caption":{"en":"Cut at 8.5: 7 left with mix 0.49, 1 right with mix 0.00. The score is 0.429.","hi-Latn":"Cut 8.5 par: 7 left, mix 0.49, aur 1 right, mix 0.00. Score 0.429 hai."},"panels":[{"type":"cells","rows":[["1","2","3","3","5","6","8","9"],["good","bad","bad","good","bad","good","good","good"]],"tones":[["second","second","second","second","second","second","second","third"],["second","second","second","second","second","second","second","third"]],"rowNames":["sun days","jar"],"title":{"en":"7 left, 1 right","hi-Latn":"7 left mein, 1 right mein"}},{"type":"bars","names":["left mix","right mix","score"],"values":[0.4898,0,0.4286],"range":[0,0.6],"tones":["second","third","main"]}],"readouts":[{"label":"Threshold","value":"8.5"},{"label":"Score","value":"0.429","tone":"main"}]}]},{"frames":[{"caption":{"en":"All 8 jars together: 4 good and 4 bad. Their mix is 0.50. Now try every cut.","hi-Latn":"Saari 8 jars saath: 4 good aur 4 bad. Inka mix 0.50 hai. Ab har cut aazmao."},"panels":[{"type":"cells","rows":[["2","2","3","4","5","6","7","9"],["good","bad","good","good","bad","bad","good","bad"]],"rowNames":["salt","jar"],"title":{"en":"One group","hi-Latn":"Ek group"}},{"type":"bars","names":["left mix","right mix","score"],"values":[0,0,0],"range":[0,0.6],"tones":["mute","mute","mute"]}],"readouts":[{"label":"Mix of all","value":"0.50"}]},{"caption":{"en":"Both neighbours have the value 2, so no threshold can part them. There is no cut here.","hi-Latn":"Dono padosi ki value 2 hai, isliye koi threshold unhe alag nahi kar sakta. Yahan cut nahi hai."},"panels":[{"type":"cells","rows":[["2","2","3","4","5","6","7","9"],["good","bad","good","good","bad","bad","good","bad"]],"tones":[["second","third","third","third","third","third","third","third"],["second","third","third","third","third","third","third","third"]],"rowNames":["salt","jar"],"title":{"en":"1 left, 7 right","hi-Latn":"1 left mein, 7 right mein"}},{"type":"bars","names":["left mix","right mix","score"],"values":[0,0,0],"range":[0,0.6],"tones":["mute","mute","mute"]}],"readouts":[{"label":"Score","value":"none","tone":"mute"}]},{"caption":{"en":"Cut at 2.5: 2 left with mix 0.50, 6 right with mix 0.50. The score is 0.500.","hi-Latn":"Cut 2.5 par: 2 left, mix 0.50, aur 6 right, mix 0.50. Score 0.500 hai."},"panels":[{"type":"cells","rows":[["2","2","3","4","5","6","7","9"],["good","bad","good","good","bad","bad","good","bad"]],"tones":[["second","second","third","third","third","third","third","third"],["second","second","third","third","third","third","third","third"]],"rowNames":["salt","jar"],"title":{"en":"2 left, 6 right","hi-Latn":"2 left mein, 6 right mein"}},{"type":"bars","names":["left mix","right mix","score"],"values":[0.5,0.5,0.5],"range":[0,0.6],"tones":["second","third","main"]}],"readouts":[{"label":"Threshold","value":"2.5"},{"label":"Score","value":"0.500","tone":"main"}]},{"caption":{"en":"Cut at 3.5: 3 left with mix 0.44, 5 right with mix 0.48. The score is 0.467.","hi-Latn":"Cut 3.5 par: 3 left, mix 0.44, aur 5 right, mix 0.48. Score 0.467 hai."},"panels":[{"type":"cells","rows":[["2","2","3","4","5","6","7","9"],["good","bad","good","good","bad","bad","good","bad"]],"tones":[["second","second","second","third","third","third","third","third"],["second","second","second","third","third","third","third","third"]],"rowNames":["salt","jar"],"title":{"en":"3 left, 5 right","hi-Latn":"3 left mein, 5 right mein"}},{"type":"bars","names":["left mix","right mix","score"],"values":[0.4444,0.48,0.4667],"range":[0,0.6],"tones":["second","third","main"]}],"readouts":[{"label":"Threshold","value":"3.5"},{"label":"Score","value":"0.467","tone":"main"}]},{"caption":{"en":"Cut at 4.5: 4 left with mix 0.38, 4 right with mix 0.38. The score is 0.375. The smallest in this column.","hi-Latn":"Cut 4.5 par: 4 left, mix 0.38, aur 4 right, mix 0.38. Score 0.375 hai. Is column mein sabse chhota."},"panels":[{"type":"cells","rows":[["2","2","3","4","5","6","7","9"],["good","bad","good","good","bad","bad","good","bad"]],"tones":[["second","second","second","second","third","third","third","third"],["second","second","second","second","third","third","third","third"]],"rowNames":["salt","jar"],"title":{"en":"4 left, 4 right","hi-Latn":"4 left mein, 4 right mein"}},{"type":"bars","names":["left mix","right mix","score"],"values":[0.375,0.375,0.375],"range":[0,0.6],"tones":["second","third","good"]}],"readouts":[{"label":"Threshold","value":"4.5"},{"label":"Score","value":"0.375","tone":"good"}]},{"caption":{"en":"Cut at 5.5: 5 left with mix 0.48, 3 right with mix 0.44. The score is 0.467.","hi-Latn":"Cut 5.5 par: 5 left, mix 0.48, aur 3 right, mix 0.44. Score 0.467 hai."},"panels":[{"type":"cells","rows":[["2","2","3","4","5","6","7","9"],["good","bad","good","good","bad","bad","good","bad"]],"tones":[["second","second","second","second","second","third","third","third"],["second","second","second","second","second","third","third","third"]],"rowNames":["salt","jar"],"title":{"en":"5 left, 3 right","hi-Latn":"5 left mein, 3 right mein"}},{"type":"bars","names":["left mix","right mix","score"],"values":[0.48,0.4444,0.4667],"range":[0,0.6],"tones":["second","third","main"]}],"readouts":[{"label":"Threshold","value":"5.5"},{"label":"Score","value":"0.467","tone":"main"}]},{"caption":{"en":"Cut at 6.5: 6 left with mix 0.50, 2 right with mix 0.50. The score is 0.500.","hi-Latn":"Cut 6.5 par: 6 left, mix 0.50, aur 2 right, mix 0.50. Score 0.500 hai."},"panels":[{"type":"cells","rows":[["2","2","3","4","5","6","7","9"],["good","bad","good","good","bad","bad","good","bad"]],"tones":[["second","second","second","second","second","second","third","third"],["second","second","second","second","second","second","third","third"]],"rowNames":["salt","jar"],"title":{"en":"6 left, 2 right","hi-Latn":"6 left mein, 2 right mein"}},{"type":"bars","names":["left mix","right mix","score"],"values":[0.5,0.5,0.5],"range":[0,0.6],"tones":["second","third","main"]}],"readouts":[{"label":"Threshold","value":"6.5"},{"label":"Score","value":"0.500","tone":"main"}]},{"caption":{"en":"Cut at 8.0: 7 left with mix 0.49, 1 right with mix 0.00. The score is 0.429.","hi-Latn":"Cut 8.0 par: 7 left, mix 0.49, aur 1 right, mix 0.00. Score 0.429 hai."},"panels":[{"type":"cells","rows":[["2","2","3","4","5","6","7","9"],["good","bad","good","good","bad","bad","good","bad"]],"tones":[["second","second","second","second","second","second","second","third"],["second","second","second","second","second","second","second","third"]],"rowNames":["salt","jar"],"title":{"en":"7 left, 1 right","hi-Latn":"7 left mein, 1 right mein"}},{"type":"bars","names":["left mix","right mix","score"],"values":[0.4898,0,0.4286],"range":[0,0.6],"tones":["second","third","main"]}],"readouts":[{"label":"Threshold","value":"8.0"},{"label":"Score","value":"0.429","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why must the Gini mix of the two sides of a split be weighted by their sizes?",
+    "back": "A group of one row always has mix 0. In a plain average that 0 hides a big mixed group, so the tree peels off single rows. With weights every row counts once. And no split may lie between equal values."
+  },
+  "related": [
+    "ml-one-question-tidies-bills",
+    "ml-song-machine-goes-silent",
+    "ml-one-cow-many-boxes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tree jo ek ek jar kaat kar alag karta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d` aur `kinds` wali line se shuru hota hai. Phir `n` lines aati hain, har ek mein ek jar ke `d` numbers, aur ek line mein `n` kinds.",
+      "output_format": "Har case ke liye ek line: column poore number mein, phir threshold aur score 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000, 1 ≤ d ≤ 20`\n- `the sum of n * d over all cases ≤ 100000`\n- `1 ≤ kinds ≤ 6`\n- `0 ≤ x ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi cut mumkin nahi, to jawab -1, 0 aur saari jars ka mix hai.",
+        "ties": "Sabse chhota column, phir sabse chhota threshold.",
+        "floating": "Threshold aur score 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek column mein chhah jars lo aur har cut ka score kaagaz par nikalo. Program ka `score` print karo aur dono lists milao.",
+        "Ek jar wale group ka mix hamesha 0 hai. Jab baaki sab jars doosre group mein hon, to us 0 ka kitna asar hona chahiye?",
+        "Ab do jars ko ek hi value do par kind alag. Kya koi threshold ek ko left aur doosri ko right bhej sakta hai? Dekho ki program ko ye pata hai ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har column aur saath khadi alag values ke har beech wale point par jars dobara baanto, dono groups ke kinds gino aur score nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Program ke running counts rehne do, har side ke mix ko uski jars ki ginti se weight do, aur har wo jagah hata do jahan dono padosi ki value ek hi hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein 3.5 wale cut par left mein teen jars hain, mix 4/9, aur right mein ek hi kind ki do: 4/9 ka 3/5, yaani 0.266667. Case 2 mein saari values barabar hain, isliye cut nahi; sabka mix 1 - 1/9 - 4/9 hai."
+            },
+            {
+              "explanation": "Column 0 mein pehli do jars ki value 2 hai, isliye wo saath rehti hain aur wahan sabse achha score 0.25 hai. Column 1 mein 7.25 kind 0 ki akeli jar ko baaki se alag karta hai: dono groups ka mix 0."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath jars ek number ke hisaab se sort hokar row mein hain, har ek good ya bad. Cut ek ek jagah aage badhta hai, dono groups alag rang lete hain, aur bars left group ka mix, right group ka mix aur score dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Split ke dono sides ke Gini mix ko unke size se weight dena kyon zaroori hai?",
+        "back": "Ek row wale group ka mix hamesha 0 hota hai. Seedhe average mein wo 0 bade mile jule group ko chhupa deta hai, isliye tree ek ek row kaatta hai. Weight ke saath har row ek baar ginti hai. Aur barabar values ke beech split nahi hota."
+      }
+    }
+  }
+}

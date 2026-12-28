@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-song-machine-goes-silent",
+  "version": 1,
+  "title": "The song machine that sometimes goes silent",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1575,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "debugging"
+    ],
+    "patterns": [
+      "cumulative-sum",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, story, broken program, numbers and tests; the classic idea is nucleus (top-p) sampling.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 14
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `p` and `u`; then the `n` scores.",
+  "output_format": "For every case one line: the index of the chosen word and its new chance with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000, the sum of n over all cases ≤ 50000`\n- `0.01 ≤ p ≤ 1, at most 4 decimals`\n- `0 ≤ u ≤ 0.9999, at most 4 decimals`\n- `-1000 ≤ score ≤ 1000, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "p",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.9999"
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one word, and one word is always chosen.",
+    "ties": "With equal scores the smaller index comes first.",
+    "floating": "Sums are compared with p and u with the gap 0.000000001 as told; the new chance is accepted within 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-crossing-word-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the word that reaches p but never divides by the kept sum, so a large u still finds no word."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-word-as-a-rescue.py"
+      },
+      "expect": "WA",
+      "why": "Still drops the word that crosses p and only hides the silence by keeping the first word when nothing is left."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-word-as-a-rescue.py"
+      },
+      "expect": "WA",
+      "why": "When u is larger than the kept sum it takes the last kept word, which gives that word far too much of the chance."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 0.6000 0.7000\n0.0000 0.0000 0.0000 0.0000\n2 0.5000 0.9000\n0.0000 900.0000\n",
+          "expected": "2 0.333333\n1 1.000000\n",
+          "explanation": "In case 1 each chance is 0.25 and the sums are 0.25, 0.5, 0.75: three words reach 0.6. Their new chance is 1/3 each, and the running sum passes 0.7 at word 2. In case 2 word 1 alone reaches 0.5."
+        },
+        {
+          "input": "2\n3 0.7000 0.8000\n0.0000 1.0986 0.0000\n2 1.0000 0.1000\n2.0000 2.0000\n",
+          "expected": "0 0.250002\n0 0.500000\n",
+          "explanation": "In case 1 the chances are about 0.2, 0.6, 0.2. Word 1 and then word 0 are taken, sum 0.8. Their new chances are about 0.75 and 0.25, and u = 0.8 falls on word 0. In case 2 both words are taken and 0.1 falls on the first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.0100 0.0000\n-3.0000\n",
+          "note": "one word"
+        },
+        {
+          "input": "1\n2 0.0100 0.9999\n1.0000 0.0000\n",
+          "note": "two words, p so small that one is enough"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1.0000 0.9999\n1.0000 0.5000 0.0000 -0.5000 -1.0000\n",
+          "note": "p = 1 and the largest u"
+        },
+        {
+          "input": "1\n3 0.9000 0.9999\n-1000.0000 1000.0000 1000.0000\n",
+          "note": "the ends of the score range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 0.5000 0.6000\n0.0000 0.0000 0.0000 0.0000\n",
+          "note": "the sum reaches p exactly: no word more"
+        },
+        {
+          "input": "1\n4 1.0000 0.5000\n3.0000 3.0000 3.0000 3.0000\n",
+          "note": "u exactly on the border of two words belongs to the second"
+        },
+        {
+          "input": "1\n3 0.9000 0.9500\n-2.0000 6.0000 -1.0000\n",
+          "note": "one very sure word that is alone above p"
+        },
+        {
+          "input": "1\n4 0.8000 0.7500\n0.1000 0.2000 0.3000 0.9000\n",
+          "note": "the likeliest word stands last"
+        },
+        {
+          "input": "1\n3 0.6000 0.9000\n-999.0000 -998.0000 -998.5000\n",
+          "note": "all scores very low"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          8,
+          "sure"
+        ],
+        [
+          13,
+          60,
+          10,
+          "flat"
+        ],
+        [
+          14,
+          60,
+          6,
+          "huge"
+        ],
+        [
+          15,
+          60,
+          10,
+          "late"
+        ],
+        [
+          16,
+          60,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          10000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          "late"
+        ],
+        [
+          32,
+          60,
+          800,
+          "sure"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take two words with chances 0.9 and 0.1 and let `p` be 0.5. Follow the program by hand: which words are left after the first filter?",
+    "Write down the running sums next to the words. Look closely at the word where the sum goes past `p`: on which side of the line must it be?",
+    "After that is right, print the sum of the chances that are left. The number `u` can lie anywhere up to 1. What happens when it is larger than that sum?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Take the likeliest word that is left again and again until the sum reaches p, then walk through the taken words with their new chances."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort once, find the first place where the running sum reaches p and keep everything up to and including it, divide by the kept sum, and find the first running sum above u."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six words as steps of a staircase, each step as high as the word's chance. Words join from the likeliest on until the stairs reach the dashed line p. Then the taken words share the full chance of 1, and five draws u each pick a word. The slider moves p.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"p","kind":"slider","label":{"en":"p, the sum to reach","hi-Latn":"p, sum yahan tak"},"values":["0.3","0.5","0.7","0.9"],"start":2}],"marks":[{"type":"rects","boxes":[[0,0,1,0.4305],[1,0.4305,2,0.6667],[2,0.6667,3,0.8417],[3,0.8417,4,0.9286],[4,0.9286,5,0.9763],[5,0.9763,6,1]],"tone":"mute"},{"type":"segments","pairs":[[0,0.3,6,0.3]],"tone":"bad","dashed":true},{"type":"words","at":[0.4,0.35],"text":{"en":"p"},"tone":"bad"},{"type":"rects","boxes":[[0,0,1,0.4305]],"tone":"main"},{"type":"rects","boxes":[[1,0.4305,2,0.6667],[2,0.6667,3,0.8417],[3,0.8417,4,0.9286],[4,0.9286,5,0.9763],[5,0.9763,6,1]],"tone":"mute"},{"type":"rects","boxes":[[0,0,1,0.4305]],"tone":"good"},{"type":"rects","boxes":[[0,0,1,1]],"tone":"good"},{"type":"segments","pairs":[[0,0.1,6,0.1]],"tone":"second","dashed":true},{"type":"words","at":[5.6,0.04],"text":{"en":"u"},"tone":"second"},{"type":"segments","pairs":[[0,0.35,6,0.35]],"tone":"second","dashed":true},{"type":"words","at":[5.6,0.29],"text":{"en":"u"},"tone":"second"},{"type":"segments","pairs":[[0,0.6,6,0.6]],"tone":"second","dashed":true},{"type":"words","at":[5.6,0.54],"text":{"en":"u"},"tone":"second"},{"type":"segments","pairs":[[0,0.85,6,0.85]],"tone":"second","dashed":true},{"type":"words","at":[5.6,0.79],"text":{"en":"u"},"tone":"second"},{"type":"segments","pairs":[[0,0.99,6,0.99]],"tone":"second","dashed":true},{"type":"words","at":[5.6,0.93],"text":{"en":"u"},"tone":"second"},{"type":"segments","pairs":[[0,0.5,6,0.5]],"tone":"bad","dashed":true},{"type":"words","at":[0.4,0.55],"text":{"en":"p"},"tone":"bad"},{"type":"rects","boxes":[[0,0,1,0.4305],[1,0.4305,2,0.6667]],"tone":"main"},{"type":"rects","boxes":[[2,0.6667,3,0.8417],[3,0.8417,4,0.9286],[4,0.9286,5,0.9763],[5,0.9763,6,1]],"tone":"mute"},{"type":"rects","boxes":[[0,0,1,0.4305],[1,0.4305,2,0.6667]],"tone":"good"},{"type":"rects","boxes":[[0,0,1,0.6457]],"tone":"good"},{"type":"rects","boxes":[[1,0.6457,2,1]],"tone":"mute"},{"type":"rects","boxes":[[0,0,1,0.6457]],"tone":"mute"},{"type":"rects","boxes":[[1,0.6457,2,1]],"tone":"good"},{"type":"segments","pairs":[[0,0.7,6,0.7]],"tone":"bad","dashed":true},{"type":"words","at":[0.4,0.75],"text":{"en":"p"},"tone":"bad"},{"type":"rects","boxes":[[0,0,1,0.4305],[1,0.4305,2,0.6667],[2,0.6667,3,0.8417]],"tone":"main"},{"type":"rects","boxes":[[3,0.8417,4,0.9286],[4,0.9286,5,0.9763],[5,0.9763,6,1]],"tone":"mute"},{"type":"rects","boxes":[[0,0,1,0.4305],[1,0.4305,2,0.6667],[2,0.6667,3,0.8417]],"tone":"good"},{"type":"rects","boxes":[[0,0,1,0.5114]],"tone":"good"},{"type":"rects","boxes":[[1,0.5114,2,0.7921]],"tone":"mute"},{"type":"rects","boxes":[[2,0.7921,3,1]],"tone":"mute"},{"type":"rects","boxes":[[0,0,1,0.5114]],"tone":"mute"},{"type":"rects","boxes":[[1,0.5114,2,0.7921]],"tone":"good"},{"type":"rects","boxes":[[2,0.7921,3,1]],"tone":"good"},{"type":"segments","pairs":[[0,0.9,6,0.9]],"tone":"bad","dashed":true},{"type":"words","at":[0.4,0.95],"text":{"en":"p"},"tone":"bad"},{"type":"rects","boxes":[[0,0,1,0.4305],[1,0.4305,2,0.6667],[2,0.6667,3,0.8417],[3,0.8417,4,0.9286]],"tone":"main"},{"type":"rects","boxes":[[4,0.9286,5,0.9763],[5,0.9763,6,1]],"tone":"mute"},{"type":"rects","boxes":[[0,0,1,0.4305],[1,0.4305,2,0.6667],[2,0.6667,3,0.8417],[3,0.8417,4,0.9286]],"tone":"good"},{"type":"rects","boxes":[[0,0,1,0.4635]],"tone":"good"},{"type":"rects","boxes":[[1,0.4635,2,0.7179]],"tone":"mute"},{"type":"rects","boxes":[[2,0.7179,3,0.9064]],"tone":"mute"},{"type":"rects","boxes":[[3,0.9064,4,1]],"tone":"mute"},{"type":"rects","boxes":[[0,0,1,0.4635]],"tone":"mute"},{"type":"rects","boxes":[[1,0.4635,2,0.7179]],"tone":"good"},{"type":"rects","boxes":[[2,0.7179,3,0.9064]],"tone":"good"},{"type":"rects","boxes":[[3,0.9064,4,1]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Six words, likeliest first. We must reach the sum p = 0.30. Nothing is taken yet.","hi-Latn":"Chhah words, sabse likely pehle. Sum p = 0.30 tak pahunchna hai. Abhi kuch nahi liya."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[0,1,2],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4305,0.2362,0.175,0.08691,0.0477,0.02369],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"Taken","value":"0"},{"label":"Sum","value":"0.000"}]},{"caption":{"en":"'dil' joins with chance 0.430. The sum is 0.430, so it reaches p = 0.30. We stop here.","hi-Latn":"'dil' chance 0.430 ke saath juda. Sum 0.430 hai, yaani p = 0.30 tak pahunch gaya. Yahan rukte hain."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[3,4,1,2],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4305,0.2362,0.175,0.08691,0.0477,0.02369],"range":[0,1],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"Taken","value":"1"},{"label":"Sum","value":"0.430"}]},{"caption":{"en":"The 1 taken words are divided by 0.430. Now they add up to 1, and 'dil' has 1.000 in place of 0.430.","hi-Latn":"Liye gaye 1 words ko 0.430 se bhaag diya. Ab unka sum 1 hai, aur 'dil' ka chance 0.430 ki jagah 1.000 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[5,4,1,2],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[1,0,0,0,0,0],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"Taken","value":"1","tone":"good"},{"label":"New sum","value":"1.000","tone":"good"}]},{"caption":{"en":"The draw u = 0.10 meets the step of 'dil', from 0.000 to 1.000. That word is sung.","hi-Latn":"Draw u = 0.10 'dil' ke step par girta hai, 0.000 se 1.000 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[6,7,8],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[1,0,0,0,0,0],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.10","tone":"second"},{"label":"Word","value":"dil","tone":"good"},{"label":"New chance","value":"1.000"}]},{"caption":{"en":"The draw u = 0.35 meets the step of 'dil', from 0.000 to 1.000. That word is sung.","hi-Latn":"Draw u = 0.35 'dil' ke step par girta hai, 0.000 se 1.000 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[6,9,10],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[1,0,0,0,0,0],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.35","tone":"second"},{"label":"Word","value":"dil","tone":"good"},{"label":"New chance","value":"1.000"}]},{"caption":{"en":"The draw u = 0.60 meets the step of 'dil', from 0.000 to 1.000. That word is sung.","hi-Latn":"Draw u = 0.60 'dil' ke step par girta hai, 0.000 se 1.000 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[6,11,12],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[1,0,0,0,0,0],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.60","tone":"second"},{"label":"Word","value":"dil","tone":"good"},{"label":"New chance","value":"1.000"}]},{"caption":{"en":"The draw u = 0.85 meets the step of 'dil', from 0.000 to 1.000. That word is sung.","hi-Latn":"Draw u = 0.85 'dil' ke step par girta hai, 0.000 se 1.000 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[6,13,14],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[1,0,0,0,0,0],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.85","tone":"second"},{"label":"Word","value":"dil","tone":"good"},{"label":"New chance","value":"1.000"}]},{"caption":{"en":"The draw u = 0.99 meets the step of 'dil', from 0.000 to 1.000. That word is sung.","hi-Latn":"Draw u = 0.99 'dil' ke step par girta hai, 0.000 se 1.000 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[6,15,16],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[1,0,0,0,0,0],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.99","tone":"second"},{"label":"Word","value":"dil","tone":"good"},{"label":"New chance","value":"1.000"}]}]},{"frames":[{"caption":{"en":"Six words, likeliest first. We must reach the sum p = 0.50. Nothing is taken yet.","hi-Latn":"Chhah words, sabse likely pehle. Sum p = 0.50 tak pahunchna hai. Abhi kuch nahi liya."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[0,17,18],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4305,0.2362,0.175,0.08691,0.0477,0.02369],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"Taken","value":"0"},{"label":"Sum","value":"0.000"}]},{"caption":{"en":"'dil' joins with chance 0.430. The sum is 0.430, still below p = 0.50.","hi-Latn":"'dil' chance 0.430 ke saath juda. Sum 0.430 hai, abhi p = 0.50 se kam."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[3,4,17,18],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4305,0.2362,0.175,0.08691,0.0477,0.02369],"range":[0,1],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"Taken","value":"1"},{"label":"Sum","value":"0.430"}]},{"caption":{"en":"'raat' joins with chance 0.236. The sum is 0.667, so it reaches p = 0.50. We stop here.","hi-Latn":"'raat' chance 0.236 ke saath juda. Sum 0.667 hai, yaani p = 0.50 tak pahunch gaya. Yahan rukte hain."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[19,20,17,18],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4305,0.2362,0.175,0.08691,0.0477,0.02369],"range":[0,1],"tones":["main","main","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"Taken","value":"2"},{"label":"Sum","value":"0.667"}]},{"caption":{"en":"The 2 taken words are divided by 0.667. Now they add up to 1, and 'dil' has 0.646 in place of 0.430.","hi-Latn":"Liye gaye 2 words ko 0.667 se bhaag diya. Ab unka sum 1 hai, aur 'dil' ka chance 0.430 ki jagah 0.646 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[21,20,17,18],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.6457,0.3543,0,0,0,0],"range":[0,1],"tones":["good","good","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"Taken","value":"2","tone":"good"},{"label":"New sum","value":"1.000","tone":"good"}]},{"caption":{"en":"The draw u = 0.10 meets the step of 'dil', from 0.000 to 0.646. That word is sung.","hi-Latn":"Draw u = 0.10 'dil' ke step par girta hai, 0.000 se 0.646 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[22,23,7,8],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.6457,0.3543,0,0,0,0],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.10","tone":"second"},{"label":"Word","value":"dil","tone":"good"},{"label":"New chance","value":"0.646"}]},{"caption":{"en":"The draw u = 0.35 meets the step of 'dil', from 0.000 to 0.646. That word is sung.","hi-Latn":"Draw u = 0.35 'dil' ke step par girta hai, 0.000 se 0.646 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[22,23,9,10],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.6457,0.3543,0,0,0,0],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.35","tone":"second"},{"label":"Word","value":"dil","tone":"good"},{"label":"New chance","value":"0.646"}]},{"caption":{"en":"The draw u = 0.60 meets the step of 'dil', from 0.000 to 0.646. That word is sung.","hi-Latn":"Draw u = 0.60 'dil' ke step par girta hai, 0.000 se 0.646 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[22,23,11,12],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.6457,0.3543,0,0,0,0],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.60","tone":"second"},{"label":"Word","value":"dil","tone":"good"},{"label":"New chance","value":"0.646"}]},{"caption":{"en":"The draw u = 0.85 meets the step of 'raat', from 0.646 to 1.000. That word is sung.","hi-Latn":"Draw u = 0.85 'raat' ke step par girta hai, 0.646 se 1.000 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[24,25,13,14],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.6457,0.3543,0,0,0,0],"range":[0,1],"tones":["mute","good","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.85","tone":"second"},{"label":"Word","value":"raat","tone":"good"},{"label":"New chance","value":"0.354"}]},{"caption":{"en":"The draw u = 0.99 meets the step of 'raat', from 0.646 to 1.000. That word is sung.","hi-Latn":"Draw u = 0.99 'raat' ke step par girta hai, 0.646 se 1.000 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[24,25,15,16],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.6457,0.3543,0,0,0,0],"range":[0,1],"tones":["mute","good","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.99","tone":"second"},{"label":"Word","value":"raat","tone":"good"},{"label":"New chance","value":"0.354"}]}]},{"frames":[{"caption":{"en":"Six words, likeliest first. We must reach the sum p = 0.70. Nothing is taken yet.","hi-Latn":"Chhah words, sabse likely pehle. Sum p = 0.70 tak pahunchna hai. Abhi kuch nahi liya."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[0,26,27],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4305,0.2362,0.175,0.08691,0.0477,0.02369],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"Taken","value":"0"},{"label":"Sum","value":"0.000"}]},{"caption":{"en":"'dil' joins with chance 0.430. The sum is 0.430, still below p = 0.70.","hi-Latn":"'dil' chance 0.430 ke saath juda. Sum 0.430 hai, abhi p = 0.70 se kam."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[3,4,26,27],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4305,0.2362,0.175,0.08691,0.0477,0.02369],"range":[0,1],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"Taken","value":"1"},{"label":"Sum","value":"0.430"}]},{"caption":{"en":"'raat' joins with chance 0.236. The sum is 0.667, still below p = 0.70.","hi-Latn":"'raat' chance 0.236 ke saath juda. Sum 0.667 hai, abhi p = 0.70 se kam."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[19,20,26,27],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4305,0.2362,0.175,0.08691,0.0477,0.02369],"range":[0,1],"tones":["main","main","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"Taken","value":"2"},{"label":"Sum","value":"0.667"}]},{"caption":{"en":"'chaand' joins with chance 0.175. The sum is 0.842, so it reaches p = 0.70. We stop here.","hi-Latn":"'chaand' chance 0.175 ke saath juda. Sum 0.842 hai, yaani p = 0.70 tak pahunch gaya. Yahan rukte hain."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[28,29,26,27],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4305,0.2362,0.175,0.08691,0.0477,0.02369],"range":[0,1],"tones":["main","main","main","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"Taken","value":"3"},{"label":"Sum","value":"0.842"}]},{"caption":{"en":"The 3 taken words are divided by 0.842. Now they add up to 1, and 'dil' has 0.511 in place of 0.430.","hi-Latn":"Liye gaye 3 words ko 0.842 se bhaag diya. Ab unka sum 1 hai, aur 'dil' ka chance 0.430 ki jagah 0.511 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[30,29,26,27],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.5114,0.2807,0.2079,0,0,0],"range":[0,1],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"Taken","value":"3","tone":"good"},{"label":"New sum","value":"1.000","tone":"good"}]},{"caption":{"en":"The draw u = 0.10 meets the step of 'dil', from 0.000 to 0.511. That word is sung.","hi-Latn":"Draw u = 0.10 'dil' ke step par girta hai, 0.000 se 0.511 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[31,32,33,7,8],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.5114,0.2807,0.2079,0,0,0],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.10","tone":"second"},{"label":"Word","value":"dil","tone":"good"},{"label":"New chance","value":"0.511"}]},{"caption":{"en":"The draw u = 0.35 meets the step of 'dil', from 0.000 to 0.511. That word is sung.","hi-Latn":"Draw u = 0.35 'dil' ke step par girta hai, 0.000 se 0.511 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[31,32,33,9,10],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.5114,0.2807,0.2079,0,0,0],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.35","tone":"second"},{"label":"Word","value":"dil","tone":"good"},{"label":"New chance","value":"0.511"}]},{"caption":{"en":"The draw u = 0.60 meets the step of 'raat', from 0.511 to 0.792. That word is sung.","hi-Latn":"Draw u = 0.60 'raat' ke step par girta hai, 0.511 se 0.792 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[34,35,33,11,12],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.5114,0.2807,0.2079,0,0,0],"range":[0,1],"tones":["mute","good","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.60","tone":"second"},{"label":"Word","value":"raat","tone":"good"},{"label":"New chance","value":"0.281"}]},{"caption":{"en":"The draw u = 0.85 meets the step of 'chaand', from 0.792 to 1.000. That word is sung.","hi-Latn":"Draw u = 0.85 'chaand' ke step par girta hai, 0.792 se 1.000 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[34,32,36,13,14],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.5114,0.2807,0.2079,0,0,0],"range":[0,1],"tones":["mute","mute","good","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.85","tone":"second"},{"label":"Word","value":"chaand","tone":"good"},{"label":"New chance","value":"0.208"}]},{"caption":{"en":"The draw u = 0.99 meets the step of 'chaand', from 0.792 to 1.000. That word is sung.","hi-Latn":"Draw u = 0.99 'chaand' ke step par girta hai, 0.792 se 1.000 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[34,32,36,15,16],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.5114,0.2807,0.2079,0,0,0],"range":[0,1],"tones":["mute","mute","good","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.99","tone":"second"},{"label":"Word","value":"chaand","tone":"good"},{"label":"New chance","value":"0.208"}]}]},{"frames":[{"caption":{"en":"Six words, likeliest first. We must reach the sum p = 0.90. Nothing is taken yet.","hi-Latn":"Chhah words, sabse likely pehle. Sum p = 0.90 tak pahunchna hai. Abhi kuch nahi liya."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[0,37,38],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4305,0.2362,0.175,0.08691,0.0477,0.02369],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"Taken","value":"0"},{"label":"Sum","value":"0.000"}]},{"caption":{"en":"'dil' joins with chance 0.430. The sum is 0.430, still below p = 0.90.","hi-Latn":"'dil' chance 0.430 ke saath juda. Sum 0.430 hai, abhi p = 0.90 se kam."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[3,4,37,38],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4305,0.2362,0.175,0.08691,0.0477,0.02369],"range":[0,1],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"Taken","value":"1"},{"label":"Sum","value":"0.430"}]},{"caption":{"en":"'raat' joins with chance 0.236. The sum is 0.667, still below p = 0.90.","hi-Latn":"'raat' chance 0.236 ke saath juda. Sum 0.667 hai, abhi p = 0.90 se kam."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[19,20,37,38],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4305,0.2362,0.175,0.08691,0.0477,0.02369],"range":[0,1],"tones":["main","main","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"Taken","value":"2"},{"label":"Sum","value":"0.667"}]},{"caption":{"en":"'chaand' joins with chance 0.175. The sum is 0.842, still below p = 0.90.","hi-Latn":"'chaand' chance 0.175 ke saath juda. Sum 0.842 hai, abhi p = 0.90 se kam."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[28,29,37,38],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4305,0.2362,0.175,0.08691,0.0477,0.02369],"range":[0,1],"tones":["main","main","main","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"Taken","value":"3"},{"label":"Sum","value":"0.842"}]},{"caption":{"en":"'hawa' joins with chance 0.087. The sum is 0.929, so it reaches p = 0.90. We stop here.","hi-Latn":"'hawa' chance 0.087 ke saath juda. Sum 0.929 hai, yaani p = 0.90 tak pahunch gaya. Yahan rukte hain."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[39,40,37,38],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4305,0.2362,0.175,0.08691,0.0477,0.02369],"range":[0,1],"tones":["main","main","main","main","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"Taken","value":"4"},{"label":"Sum","value":"0.929"}]},{"caption":{"en":"The 4 taken words are divided by 0.929. Now they add up to 1, and 'dil' has 0.464 in place of 0.430.","hi-Latn":"Liye gaye 4 words ko 0.929 se bhaag diya. Ab unka sum 1 hai, aur 'dil' ka chance 0.430 ki jagah 0.464 hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[41,40,37,38],"xLabel":"words, likeliest first","yLabel":"running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4635,0.2544,0.1885,0.09359,0,0],"range":[0,1],"tones":["good","good","good","good","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"Taken","value":"4","tone":"good"},{"label":"New sum","value":"1.000","tone":"good"}]},{"caption":{"en":"The draw u = 0.10 meets the step of 'dil', from 0.000 to 0.464. That word is sung.","hi-Latn":"Draw u = 0.10 'dil' ke step par girta hai, 0.000 se 0.464 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[42,43,44,45,7,8],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4635,0.2544,0.1885,0.09359,0,0],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.10","tone":"second"},{"label":"Word","value":"dil","tone":"good"},{"label":"New chance","value":"0.464"}]},{"caption":{"en":"The draw u = 0.35 meets the step of 'dil', from 0.000 to 0.464. That word is sung.","hi-Latn":"Draw u = 0.35 'dil' ke step par girta hai, 0.000 se 0.464 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[42,43,44,45,9,10],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4635,0.2544,0.1885,0.09359,0,0],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.35","tone":"second"},{"label":"Word","value":"dil","tone":"good"},{"label":"New chance","value":"0.464"}]},{"caption":{"en":"The draw u = 0.60 meets the step of 'raat', from 0.464 to 0.718. That word is sung.","hi-Latn":"Draw u = 0.60 'raat' ke step par girta hai, 0.464 se 0.718 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[46,47,44,45,11,12],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4635,0.2544,0.1885,0.09359,0,0],"range":[0,1],"tones":["mute","good","mute","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.60","tone":"second"},{"label":"Word","value":"raat","tone":"good"},{"label":"New chance","value":"0.254"}]},{"caption":{"en":"The draw u = 0.85 meets the step of 'chaand', from 0.718 to 0.906. That word is sung.","hi-Latn":"Draw u = 0.85 'chaand' ke step par girta hai, 0.718 se 0.906 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[46,43,48,45,13,14],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4635,0.2544,0.1885,0.09359,0,0],"range":[0,1],"tones":["mute","mute","good","mute","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.85","tone":"second"},{"label":"Word","value":"chaand","tone":"good"},{"label":"New chance","value":"0.188"}]},{"caption":{"en":"The draw u = 0.99 meets the step of 'hawa', from 0.906 to 1.000. That word is sung.","hi-Latn":"Draw u = 0.99 'hawa' ke step par girta hai, 0.906 se 1.000 tak. Wahi word gaaya jaata hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.1],"marks":[46,43,44,49,15,16],"xLabel":"taken words","yLabel":"new running sum"},{"type":"bars","names":["dil","raat","chaand","hawa","geet","phool"],"values":[0.4635,0.2544,0.1885,0.09359,0,0],"range":[0,1],"tones":["mute","mute","mute","good","mute","mute"],"title":{"en":"New chance of each word","hi-Latn":"Har word ka naya chance"}}],"readouts":[{"label":"u","value":"0.99","tone":"second"},{"label":"Word","value":"hawa","tone":"good"},{"label":"New chance","value":"0.094"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What are the two easy mistakes in top-p sampling?",
+    "back": "Dropping the word that takes the sum past p: it belongs to the kept words, so at least one is always kept. And forgetting to divide by the kept sum, so that a large random number finds no word."
+  },
+  "related": [
+    "ml-pickle-jars-cut-off-singly",
+    "ml-medicine-search-three-marks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gaane ki machine jo kabhi kabhi chup ho jaati hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `p` aur `u`; phir `n` scores.",
+      "output_format": "Har case ke liye ek line: chune hue word ka index aur uska naya chance 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000, the sum of n over all cases ≤ 50000`\n- `0.01 ≤ p ≤ 1, at most 4 decimals`\n- `0 ≤ u ≤ 0.9999, at most 4 decimals`\n- `-1000 ≤ score ≤ 1000, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek word hamesha hota hai, aur ek word hamesha chuna jaata hai.",
+        "ties": "Score barabar ho to chhota index pehle aata hai.",
+        "floating": "Sums ko p aur u se 0.000000001 ke gap ke saath compare karte hain, jaisa bataya hai; naya chance 0.000001 tak ke farq par chalega."
+      },
+      "hints": [
+        "Do words lo jinke chances 0.9 aur 0.1 hain, aur `p` 0.5 rakho. Program ko haath se chalao: pehle filter ke baad kaunse words bachte hain?",
+        "Words ke saath running sums likho. Us word ko dhyan se dekho jahan sum `p` ke paar jaata hai: use line ke kis taraf hona chahiye?",
+        "Wo theek ho jaaye to bache hue chances ka sum print karo. Number `u` 1 tak kahin bhi ho sakta hai. Jab wo us sum se bada ho to kya hota hai?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bache hue words mein sabse likely word baar baar lo jab tak sum p tak na pahunche, phir liye gaye words par unke naye chances ke saath chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar sort karo, wo pehli jagah dhoondho jahan running sum p tak pahunchta hai aur use milakar sab rakho, rakhe hue sum se bhaag do, aur u se upar wala pehla running sum dhoondho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein har chance 0.25 hai aur sums 0.25, 0.5, 0.75 hain: teen words 0.6 tak pahunchte hain. Unka naya chance 1/3 hai, aur running sum word 2 par 0.7 ke paar jaata hai. Case 2 mein akela word 1 hi 0.5 tak pahunchta hai."
+            },
+            {
+              "explanation": "Case 1 mein chances lagbhag 0.2, 0.6, 0.2 hain. Pehle word 1 aur phir word 0 liya jaata hai, sum 0.8. Unke naye chances lagbhag 0.75 aur 0.25 hain, aur u = 0.8 word 0 par girta hai. Case 2 mein dono words liye jaate hain aur 0.1 pehle par girta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhah words seedhi ke steps hain, har step word ke chance jitna ooncha. Sabse likely se shuru karke words judte hain jab tak seedhi dashed line p tak na pahunche. Phir liye gaye words poora chance 1 baantte hain, aur paanch draws u ek ek word chunte hain. Slider p ko chalata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Top-p sampling ki do aasaan galtiyan kaunsi hain?",
+        "back": "Us word ko gira dena jo sum ko p ke paar le jaata hai: wo rakhe hue words mein hai, isliye kam se kam ek hamesha bachta hai. Aur rakhe hue sum se bhaag dena bhool jaana, jisse bade random number ko koi word nahi milta."
+      }
+    }
+  }
+}

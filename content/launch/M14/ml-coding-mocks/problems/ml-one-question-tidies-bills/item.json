@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-one-question-tidies-bills",
+  "version": 1,
+  "title": "One question that tidies the bills",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "decision-trees",
+      "regression"
+    ],
+    "patterns": [
+      "sort-and-sweep",
+      "cumulative-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, story, numbers and tests; the classic idea is the best split of a regression tree.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d` and `leaf`. Then come `n` lines with the `d` numbers of a home, and one line with the `n` bills.",
+  "output_format": "For every case one line: the column as a whole number, then the threshold and the fall with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000, 1 ≤ d ≤ 20`\n- `the sum of n * d over all cases ≤ 100000`\n- `1 ≤ leaf ≤ n`\n- `-1000 ≤ x ≤ 1000, at most 2 decimals`\n- `0 ≤ y ≤ 1000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum of n * d is at most 100000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "leaf",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no question is allowed or none helps, the answer is -1, 0 and 0.",
+    "ties": "The smallest column, then the smallest threshold.",
+    "floating": "Threshold and fall are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-between-equal-values.py"
+      },
+      "expect": "WA",
+      "why": "Cuts at every place of the sorted column, also between two homes with the same value that no threshold can part."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-group-sizes.py"
+      },
+      "expect": "WA",
+      "why": "Takes the plain average of the two spreads, so a tiny group counts as much as a big one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-right-group.py"
+      },
+      "expect": "WA",
+      "why": "Checks the smallest allowed size only for the left group."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-threshold-on-the-left-value.py"
+      },
+      "expect": "WA",
+      "why": "Returns the left neighbour's value as the threshold and not the point halfway to the next one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 2 1\n1.00 30.00\n2.00 10.00\n3.00 40.00\n4.00 20.00\n2 2 8 8\n4 1 2\n1.00\n2.00\n3.00\n4.00\n0 6 6 6\n",
+          "expected": "0 2.500000 9.000000\n0 2.500000 2.250000\n",
+          "explanation": "In case 1 the question about column 0 at 2.5 parts the 2s from the 8s, so the whole spread 9 goes away. In case 2 each side needs two homes: the spread falls from 6.75 to 2/4 of 9, which is 4.5."
+        },
+        {
+          "input": "2\n5 1 1\n5.00\n8.00\n5.00\n8.00\n5.00\n10 4 10 4 4\n3 1 2\n1.00\n2.00\n3.00\n1 5 9\n",
+          "expected": "0 6.500000 3.840000\n-1 0.000000 0.000000\n",
+          "explanation": "In case 1 the three homes with 5 always stay together, so only 6.5 is possible: 8.64 falls to 3/5 of 8, a fall of 3.84. In case 2 three homes cannot make two groups of two."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n5.00\n7\n",
+          "note": "one home"
+        },
+        {
+          "input": "1\n2 1 1\n3.00\n-1.00\n0 10\n",
+          "note": "two homes, one cut"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 2\n-1000.00\n1000.00\n-1000.00\n1000.00\n0 1000 0 1000\n",
+          "note": "the ends of the ranges"
+        },
+        {
+          "input": "1\n3 2 3\n1.00 2.00\n2.00 3.00\n3.00 1.00\n1 2 9\n",
+          "note": "leaf as large as n"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 1\n1.00 4.00\n2.00 3.00\n3.00 2.00\n4.00 1.00\n6 6 6 6\n",
+          "note": "every bill is the same, so nothing helps"
+        },
+        {
+          "input": "1\n4 2 1\n7.00 0.10\n7.00 0.20\n7.00 0.30\n7.00 0.40\n1 1 5 5\n",
+          "note": "a constant column before a useful one"
+        },
+        {
+          "input": "1\n4 2 1\n4.00 1.00\n3.00 2.00\n2.00 3.00\n1.00 4.00\n9 9 3 3\n",
+          "note": "two columns with the same groups in opposite order: the smaller column wins"
+        },
+        {
+          "input": "1\n3 1 1\n1.00\n2.00\n3.00\n0 5 10\n",
+          "note": "two thresholds of one column are equally good: the smaller one wins"
+        },
+        {
+          "input": "1\n6 1 1\n2.00\n2.00\n2.00\n2.00\n2.00\n9.00\n0 0 0 9 9 9\n",
+          "note": "equal values hide a perfect cut"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          7,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          3,
+          "leaf"
+        ],
+        [
+          13,
+          40,
+          7,
+          3,
+          "same"
+        ],
+        [
+          14,
+          30,
+          6,
+          4,
+          "copy"
+        ],
+        [
+          15,
+          40,
+          12,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          20,
+          4,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          10,
+          "full"
+        ],
+        [
+          22,
+          5,
+          5000,
+          4,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          80,
+          10,
+          "same"
+        ],
+        [
+          32,
+          60,
+          150,
+          10,
+          "leaf"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one column and sort the homes by it. What changes in the two groups when one more home goes from right to left?",
+    "The spread of a group needs only three things: how many bills, their sum and the sum of their squares. Running sums give these for every place of the cut at once.",
+    "Take the mean of all bills away first. Then the two sides have sums S and -S, and the fall is S squared times (1/left + 1/right), divided by n."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 d)",
+      "space": "O(n)",
+      "summary": "For every column and every pair of neighbouring different values, build the two groups again and work out both spreads from the formula."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d log n)",
+      "space": "O(n d)",
+      "summary": "Sort every column, take running sums of the bills minus their mean, and read the fall of every cut from that one sum; cuts between equal values and cuts with a small side are ruled out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten homes as dots, a number of the home across and the bill upwards. A cut moves from left to right, each side shows its mean as a flat line, and a second plot draws how much the spread falls. You choose the column.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"column","kind":"choice","label":{"en":"Ask about","hi-Latn":"Kis column par"},"values":["rooms","fans"],"start":0}],"marks":[{"type":"dots","points":[[1,30],[1,42],[2,35],[3,50],[3,44],[4,82],[5,75],[6,90],[7,84],[8,95]],"tone":"mute","big":true},{"type":"segments","pairs":[[0,62.7,10,62.7]],"tone":"mute"},{"type":"words","at":[5,350],"text":{"en":"no cut yet","hi-Latn":"abhi cut nahi"},"tone":"mute"},{"type":"dots","points":[[1,30],[1,42]],"tone":"second","big":true},{"type":"dots","points":[[2,35],[3,50],[3,44],[4,82],[5,75],[6,90],[7,84],[8,95]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0,36,1.5,36]],"tone":"second"},{"type":"segments","pairs":[[1.5,69.38,10,69.38]],"tone":"third"},{"type":"segments","pairs":[[1.5,0,1.5,110]],"tone":"main","dashed":true},{"type":"dots","points":[[1.5,178.2]],"tone":"main","big":true},{"type":"dots","points":[[1,30],[1,42],[2,35]],"tone":"second","big":true},{"type":"dots","points":[[3,50],[3,44],[4,82],[5,75],[6,90],[7,84],[8,95]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0,35.67,2.5,35.67]],"tone":"second"},{"type":"segments","pairs":[[2.5,74.29,10,74.29]],"tone":"third"},{"type":"segments","pairs":[[2.5,0,2.5,110]],"tone":"main","dashed":true},{"type":"line","points":[[1.5,178.2],[2.5,313.2]],"tone":"main"},{"type":"dots","points":[[2.5,313.2]],"tone":"main","big":true},{"type":"dots","points":[[1,30],[1,42],[2,35],[3,50],[3,44]],"tone":"second","big":true},{"type":"dots","points":[[4,82],[5,75],[6,90],[7,84],[8,95]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0,40.2,3.5,40.2]],"tone":"second"},{"type":"segments","pairs":[[3.5,85.2,10,85.2]],"tone":"third"},{"type":"segments","pairs":[[3.5,0,3.5,110]],"tone":"good","dashed":true},{"type":"line","points":[[1.5,178.2],[2.5,313.2],[3.5,506.3]],"tone":"main"},{"type":"dots","points":[[3.5,506.3]],"tone":"good","big":true},{"type":"dots","points":[[1,30],[1,42],[2,35],[3,50],[3,44],[4,82]],"tone":"second","big":true},{"type":"dots","points":[[5,75],[6,90],[7,84],[8,95]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0,47.17,4.5,47.17]],"tone":"second"},{"type":"segments","pairs":[[4.5,86,10,86]],"tone":"third"},{"type":"segments","pairs":[[4.5,0,4.5,110]],"tone":"main","dashed":true},{"type":"line","points":[[1.5,178.2],[2.5,313.2],[3.5,506.3],[4.5,361.9]],"tone":"main"},{"type":"dots","points":[[4.5,361.9]],"tone":"main","big":true},{"type":"dots","points":[[1,30],[1,42],[2,35],[3,50],[3,44],[4,82],[5,75]],"tone":"second","big":true},{"type":"dots","points":[[6,90],[7,84],[8,95]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0,51.14,5.5,51.14]],"tone":"second"},{"type":"segments","pairs":[[5.5,89.67,10,89.67]],"tone":"third"},{"type":"segments","pairs":[[5.5,0,5.5,110]],"tone":"main","dashed":true},{"type":"line","points":[[1.5,178.2],[2.5,313.2],[3.5,506.3],[4.5,361.9],[5.5,311.7]],"tone":"main"},{"type":"dots","points":[[5.5,311.7]],"tone":"main","big":true},{"type":"dots","points":[[1,30],[1,42],[2,35],[3,50],[3,44],[4,82],[5,75],[6,90]],"tone":"second","big":true},{"type":"dots","points":[[7,84],[8,95]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0,56,6.5,56]],"tone":"second"},{"type":"segments","pairs":[[6.5,89.5,10,89.5]],"tone":"third"},{"type":"segments","pairs":[[6.5,0,6.5,110]],"tone":"main","dashed":true},{"type":"line","points":[[1.5,178.2],[2.5,313.2],[3.5,506.3],[4.5,361.9],[5.5,311.7],[6.5,179.6]],"tone":"main"},{"type":"dots","points":[[6.5,179.6]],"tone":"main","big":true},{"type":"dots","points":[[1,30],[1,42],[2,35],[3,50],[3,44],[4,82],[5,75],[6,90],[7,84]],"tone":"second","big":true},{"type":"dots","points":[[8,95]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0,59.11,7.5,59.11]],"tone":"second"},{"type":"segments","pairs":[[7.5,95,10,95]],"tone":"third"},{"type":"segments","pairs":[[7.5,0,7.5,110]],"tone":"main","dashed":true},{"type":"line","points":[[1.5,178.2],[2.5,313.2],[3.5,506.3],[4.5,361.9],[5.5,311.7],[6.5,179.6],[7.5,115.9]],"tone":"main"},{"type":"dots","points":[[7.5,115.9]],"tone":"main","big":true},{"type":"dots","points":[[2,30],[5,42],[1,35],[4,50],[3,44],[7,82],[6,75],[8,90],[5,84],[9,95]],"tone":"mute","big":true},{"type":"dots","points":[[1,35]],"tone":"second","big":true},{"type":"dots","points":[[2,30],[5,42],[4,50],[3,44],[7,82],[6,75],[8,90],[5,84],[9,95]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0,35,1.5,35]],"tone":"second"},{"type":"segments","pairs":[[1.5,65.78,10,65.78]],"tone":"third"},{"type":"dots","points":[[1.5,85.25]],"tone":"main","big":true},{"type":"dots","points":[[2,30],[1,35]],"tone":"second","big":true},{"type":"dots","points":[[5,42],[4,50],[3,44],[7,82],[6,75],[8,90],[5,84],[9,95]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0,32.5,2.5,32.5]],"tone":"second"},{"type":"segments","pairs":[[2.5,70.25,10,70.25]],"tone":"third"},{"type":"line","points":[[1.5,85.25],[2.5,228]],"tone":"main"},{"type":"dots","points":[[2.5,228]],"tone":"main","big":true},{"type":"dots","points":[[2,30],[1,35],[3,44]],"tone":"second","big":true},{"type":"dots","points":[[5,42],[4,50],[7,82],[6,75],[8,90],[5,84],[9,95]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0,36.33,3.5,36.33]],"tone":"second"},{"type":"segments","pairs":[[3.5,74,10,74]],"tone":"third"},{"type":"segments","pairs":[[3.5,0,3.5,110]],"tone":"main","dashed":true},{"type":"line","points":[[1.5,85.25],[2.5,228],[3.5,297.9]],"tone":"main"},{"type":"dots","points":[[3.5,297.9]],"tone":"main","big":true},{"type":"dots","points":[[2,30],[1,35],[4,50],[3,44]],"tone":"second","big":true},{"type":"dots","points":[[5,42],[7,82],[6,75],[8,90],[5,84],[9,95]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0,39.75,4.5,39.75]],"tone":"second"},{"type":"segments","pairs":[[4.5,78,10,78]],"tone":"third"},{"type":"segments","pairs":[[4.5,0,4.5,110]],"tone":"good","dashed":true},{"type":"line","points":[[1.5,85.25],[2.5,228],[3.5,297.9],[4.5,351.1]],"tone":"main"},{"type":"dots","points":[[4.5,351.1]],"tone":"good","big":true},{"type":"dots","points":[[2,30],[5,42],[1,35],[4,50],[3,44],[5,84]],"tone":"second","big":true},{"type":"dots","points":[[7,82],[6,75],[8,90],[9,95]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0,47.5,5.5,47.5]],"tone":"second"},{"type":"segments","pairs":[[5.5,85.5,10,85.5]],"tone":"third"},{"type":"line","points":[[1.5,85.25],[2.5,228],[3.5,297.9],[4.5,351.1],[5.5,346.6]],"tone":"main"},{"type":"dots","points":[[5.5,346.6]],"tone":"main","big":true},{"type":"dots","points":[[2,30],[5,42],[1,35],[4,50],[3,44],[6,75],[5,84]],"tone":"second","big":true},{"type":"dots","points":[[7,82],[8,90],[9,95]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0,51.43,6.5,51.43]],"tone":"second"},{"type":"segments","pairs":[[6.5,89,10,89]],"tone":"third"},{"type":"line","points":[[1.5,85.25],[2.5,228],[3.5,297.9],[4.5,351.1],[5.5,346.6],[6.5,296.4]],"tone":"main"},{"type":"dots","points":[[6.5,296.4]],"tone":"main","big":true},{"type":"dots","points":[[2,30],[5,42],[1,35],[4,50],[3,44],[7,82],[6,75],[5,84]],"tone":"second","big":true},{"type":"dots","points":[[8,90],[9,95]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0,55.25,7.5,55.25]],"tone":"second"},{"type":"segments","pairs":[[7.5,92.5,10,92.5]],"tone":"third"},{"type":"line","points":[[1.5,85.25],[2.5,228],[3.5,297.9],[4.5,351.1],[5.5,346.6],[6.5,296.4],[7.5,222]],"tone":"main"},{"type":"dots","points":[[7.5,222]],"tone":"main","big":true},{"type":"dots","points":[[2,30],[5,42],[1,35],[4,50],[3,44],[7,82],[6,75],[8,90],[5,84]],"tone":"second","big":true},{"type":"dots","points":[[9,95]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0,59.11,8.5,59.11]],"tone":"second"},{"type":"segments","pairs":[[8.5,95,10,95]],"tone":"third"},{"type":"segments","pairs":[[8.5,0,8.5,110]],"tone":"main","dashed":true},{"type":"line","points":[[1.5,85.25],[2.5,228],[3.5,297.9],[4.5,351.1],[5.5,346.6],[6.5,296.4],[7.5,222],[8.5,115.9]],"tone":"main"},{"type":"dots","points":[[8.5,115.9]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Before any question: ten homes in one group, mean bill 62.7, spread 554.2.","hi-Latn":"Kisi bhi sawaal se pehle: das ghar ek hi group mein, mean bill 62.7, spread 554.2."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[0,1],"xLabel":"rooms","yLabel":"bill","title":{"en":"One group","hi-Latn":"Ek group"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[2],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Spread","value":"554.2"},{"label":"Fall","value":"0.0"}]},{"caption":{"en":"rooms at most 1.5: left group of 2, mean 36.0; right group of 8, mean 69.4.","hi-Latn":"rooms zyada se zyada 1.5: left group mein 2, mean 36.0; right group mein 8, mean 69.4."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[3,4,5,6,7],"xLabel":"rooms","yLabel":"bill","title":{"en":"Yes goes left, no goes right","hi-Latn":"Haan left, na right"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[8],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Left spread","value":"36.0","tone":"second"},{"label":"Right spread","value":"461.0","tone":"third"},{"label":"Fall","value":"178.2","tone":"main"}]},{"caption":{"en":"rooms at most 2.5: left group of 3, mean 35.7; right group of 7, mean 74.3.","hi-Latn":"rooms zyada se zyada 2.5: left group mein 3, mean 35.7; right group mein 7, mean 74.3."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[9,10,11,12,13],"xLabel":"rooms","yLabel":"bill","title":{"en":"Yes goes left, no goes right","hi-Latn":"Haan left, na right"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[14,15],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Left spread","value":"24.2","tone":"second"},{"label":"Right spread","value":"333.9","tone":"third"},{"label":"Fall","value":"313.2","tone":"main"}]},{"caption":{"en":"rooms at most 3.5: left group of 5, mean 40.2; right group of 5, mean 85.2. The best cut of this column.","hi-Latn":"rooms zyada se zyada 3.5: left group mein 5, mean 40.2; right group mein 5, mean 85.2. Is column ka sabse achha cut."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[16,17,18,19,20],"xLabel":"rooms","yLabel":"bill","title":{"en":"Yes goes left, no goes right","hi-Latn":"Haan left, na right"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[21,22],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Left spread","value":"49.0","tone":"second"},{"label":"Right spread","value":"47.0","tone":"third"},{"label":"Fall","value":"506.3","tone":"good"}]},{"caption":{"en":"rooms at most 4.5: left group of 6, mean 47.2; right group of 4, mean 86.0.","hi-Latn":"rooms zyada se zyada 4.5: left group mein 6, mean 47.2; right group mein 4, mean 86.0."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[23,24,25,26,27],"xLabel":"rooms","yLabel":"bill","title":{"en":"Yes goes left, no goes right","hi-Latn":"Haan left, na right"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[28,29],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Left spread","value":"283.5","tone":"second"},{"label":"Right spread","value":"55.5","tone":"third"},{"label":"Fall","value":"361.9","tone":"main"}]},{"caption":{"en":"rooms at most 5.5: left group of 7, mean 51.1; right group of 3, mean 89.7.","hi-Latn":"rooms zyada se zyada 5.5: left group mein 7, mean 51.1; right group mein 3, mean 89.7."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[30,31,32,33,34],"xLabel":"rooms","yLabel":"bill","title":{"en":"Yes goes left, no goes right","hi-Latn":"Haan left, na right"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[35,36],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Left spread","value":"337.8","tone":"second"},{"label":"Right spread","value":"20.2","tone":"third"},{"label":"Fall","value":"311.7","tone":"main"}]},{"caption":{"en":"rooms at most 6.5: left group of 8, mean 56.0; right group of 2, mean 89.5.","hi-Latn":"rooms zyada se zyada 6.5: left group mein 8, mean 56.0; right group mein 2, mean 89.5."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[37,38,39,40,41],"xLabel":"rooms","yLabel":"bill","title":{"en":"Yes goes left, no goes right","hi-Latn":"Haan left, na right"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[42,43],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Left spread","value":"460.8","tone":"second"},{"label":"Right spread","value":"30.2","tone":"third"},{"label":"Fall","value":"179.6","tone":"main"}]},{"caption":{"en":"rooms at most 7.5: left group of 9, mean 59.1; right group of 1, mean 95.0.","hi-Latn":"rooms zyada se zyada 7.5: left group mein 9, mean 59.1; right group mein 1, mean 95.0."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[44,45,46,47,48],"xLabel":"rooms","yLabel":"bill","title":{"en":"Yes goes left, no goes right","hi-Latn":"Haan left, na right"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[49,50],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Left spread","value":"487.0","tone":"second"},{"label":"Right spread","value":"0.0","tone":"third"},{"label":"Fall","value":"115.9","tone":"main"}]}]},{"frames":[{"caption":{"en":"Before any question: ten homes in one group, mean bill 62.7, spread 554.2.","hi-Latn":"Kisi bhi sawaal se pehle: das ghar ek hi group mein, mean bill 62.7, spread 554.2."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[51,1],"xLabel":"fans","yLabel":"bill","title":{"en":"One group","hi-Latn":"Ek group"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[2],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Spread","value":"554.2"},{"label":"Fall","value":"0.0"}]},{"caption":{"en":"fans at most 1.5: left group of 1, mean 35.0; right group of 9, mean 65.8.","hi-Latn":"fans zyada se zyada 1.5: left group mein 1, mean 35.0; right group mein 9, mean 65.8."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[52,53,54,55,7],"xLabel":"fans","yLabel":"bill","title":{"en":"Yes goes left, no goes right","hi-Latn":"Haan left, na right"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[56],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Left spread","value":"0.0","tone":"second"},{"label":"Right spread","value":"521.1","tone":"third"},{"label":"Fall","value":"85.3","tone":"main"}]},{"caption":{"en":"fans at most 2.5: left group of 2, mean 32.5; right group of 8, mean 70.2.","hi-Latn":"fans zyada se zyada 2.5: left group mein 2, mean 32.5; right group mein 8, mean 70.2."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[57,58,59,60,13],"xLabel":"fans","yLabel":"bill","title":{"en":"Yes goes left, no goes right","hi-Latn":"Haan left, na right"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[61,62],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Left spread","value":"6.2","tone":"second"},{"label":"Right spread","value":"406.2","tone":"third"},{"label":"Fall","value":"228.0","tone":"main"}]},{"caption":{"en":"fans at most 3.5: left group of 3, mean 36.3; right group of 7, mean 74.0.","hi-Latn":"fans zyada se zyada 3.5: left group mein 3, mean 36.3; right group mein 7, mean 74.0."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[63,64,65,66,67],"xLabel":"fans","yLabel":"bill","title":{"en":"Yes goes left, no goes right","hi-Latn":"Haan left, na right"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[68,69],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Left spread","value":"33.6","tone":"second"},{"label":"Right spread","value":"351.7","tone":"third"},{"label":"Fall","value":"297.9","tone":"main"}]},{"caption":{"en":"fans at most 4.5: left group of 4, mean 39.8; right group of 6, mean 78.0. The best cut of this column.","hi-Latn":"fans zyada se zyada 4.5: left group mein 4, mean 39.8; right group mein 6, mean 78.0. Is column ka sabse achha cut."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[70,71,72,73,74],"xLabel":"fans","yLabel":"bill","title":{"en":"Yes goes left, no goes right","hi-Latn":"Haan left, na right"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[75,76],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Left spread","value":"60.2","tone":"second"},{"label":"Right spread","value":"298.3","tone":"third"},{"label":"Fall","value":"351.1","tone":"good"}]},{"caption":{"en":"fans at most 5.5: left group of 6, mean 47.5; right group of 4, mean 85.5.","hi-Latn":"fans zyada se zyada 5.5: left group mein 6, mean 47.5; right group mein 4, mean 85.5."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[77,78,79,80,34],"xLabel":"fans","yLabel":"bill","title":{"en":"Yes goes left, no goes right","hi-Latn":"Haan left, na right"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[81,82],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Left spread","value":"307.2","tone":"second"},{"label":"Right spread","value":"58.2","tone":"third"},{"label":"Fall","value":"346.6","tone":"main"}]},{"caption":{"en":"fans at most 6.5: left group of 7, mean 51.4; right group of 3, mean 89.0.","hi-Latn":"fans zyada se zyada 6.5: left group mein 7, mean 51.4; right group mein 3, mean 89.0."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[83,84,85,86,41],"xLabel":"fans","yLabel":"bill","title":{"en":"Yes goes left, no goes right","hi-Latn":"Haan left, na right"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[87,88],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Left spread","value":"356.0","tone":"second"},{"label":"Right spread","value":"28.7","tone":"third"},{"label":"Fall","value":"296.4","tone":"main"}]},{"caption":{"en":"fans at most 7.5: left group of 8, mean 55.2; right group of 2, mean 92.5.","hi-Latn":"fans zyada se zyada 7.5: left group mein 8, mean 55.2; right group mein 2, mean 92.5."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[89,90,91,92,48],"xLabel":"fans","yLabel":"bill","title":{"en":"Yes goes left, no goes right","hi-Latn":"Haan left, na right"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[93,94],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Left spread","value":"413.7","tone":"second"},{"label":"Right spread","value":"6.2","tone":"third"},{"label":"Fall","value":"222.0","tone":"main"}]},{"caption":{"en":"fans at most 8.5: left group of 9, mean 59.1; right group of 1, mean 95.0.","hi-Latn":"fans zyada se zyada 8.5: left group mein 9, mean 59.1; right group mein 1, mean 95.0."},"panels":[{"type":"plot","x":[0,10],"y":[0,110],"marks":[95,96,97,98,99],"xLabel":"fans","yLabel":"bill","title":{"en":"Yes goes left, no goes right","hi-Latn":"Haan left, na right"}},{"type":"plot","x":[0,10],"y":[0,700],"marks":[100,101],"xLabel":"threshold","yLabel":"fall"}],"readouts":[{"label":"Left spread","value":"487.0","tone":"second"},{"label":"Right spread","value":"0.0","tone":"third"},{"label":"Fall","value":"115.9","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you score every cut of a numeric column for a regression tree in one go?",
+    "back": "Sort the column and take running sums of y minus its mean. With sum S on the left, the fall is S squared times (1/left + 1/right) over n. Skip cuts between equal values and cuts with a side that is too small."
+  },
+  "related": [
+    "ml-pickle-jars-cut-off-singly",
+    "ml-one-cow-many-boxes",
+    "ml-medicine-search-three-marks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek sawaal jo bills ko suljha de",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d` aur `leaf` wali line se shuru hota hai. Phir `n` lines aati hain, har ek mein ek ghar ke `d` numbers, aur ek line mein `n` bills.",
+      "output_format": "Har case ke liye ek line: column poore number mein, phir threshold aur fall 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000, 1 ≤ d ≤ 20`\n- `the sum of n * d over all cases ≤ 100000`\n- `1 ≤ leaf ≤ n`\n- `-1000 ≤ x ≤ 1000, at most 2 decimals`\n- `0 ≤ y ≤ 1000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi sawaal allowed nahi ya kisi se fayda nahi, to jawab -1, 0 aur 0 hai.",
+        "ties": "Sabse chhota column, phir sabse chhota threshold.",
+        "floating": "Threshold aur fall 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek column lo aur gharon ko uske hisaab se sort karo. Jab ek aur ghar right se left jaata hai, to dono groups mein kya badalta hai?",
+        "Group ke spread ko sirf teen cheezen chahiye: kitne bills, unka sum aur unke squares ka sum. Running sums se ye cut ki har jagah ke liye ek saath milte hain.",
+        "Pehle saare bills ka mean ghata do. Tab dono sides ke sum S aur -S hain, aur fall hai S ka square guna (1/left + 1/right), bhaag n."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har column aur saath khadi har do alag values ke liye dono groups dobara banao aur formula se dono spread nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har column sort karo, mean ghataye hue bills ke running sums lo, aur har cut ka fall usi ek sum se padho; barabar values ke beech ke cut aur chhoti side wale cut hata do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein column 0 par 2.5 wala sawaal 2 aur 8 ko alag kar deta hai, isliye poora spread 9 chala jaata hai. Case 2 mein har side ko do ghar chahiye: spread 6.75 se girkar 9 ka 2/4, yaani 4.5 hota hai."
+            },
+            {
+              "explanation": "Case 1 mein 5 wale teen ghar hamesha saath rehte hain, isliye sirf 6.5 mumkin hai: 8.64 girkar 8 ka 3/5 hota hai, fall 3.84. Case 2 mein teen gharon se do do ke do groups nahi bante."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das ghar dots hain, neeche ghar ka ek number aur upar ki taraf bill. Cut left se right chalta hai, har side ka mean seedhi line hai, aur doosra plot dikhata hai ki spread kitna girta hai. Column tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Regression tree ke liye numeric column ke saare cuts ka score ek saath kaise nikalte hain?",
+        "back": "Column sort karo aur mean ghataye hue y ke running sums lo. Left ka sum S ho to fall hai S ka square guna (1/left + 1/right), bhaag n. Barabar values ke beech ke cut aur bahut chhoti side wale cut chhod do."
+      }
+    }
+  }
+}
