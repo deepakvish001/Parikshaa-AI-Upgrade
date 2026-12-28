@@ -43,7 +43,7 @@ x = 1, 4, 4. Weight 1 wali pooling branch 4, 4, 4 deti hai. g = 1, 2, 3 ke saath
 
 ### Brute force
 
-Har output number loops se nikaalo aur uska gradient har lage hue input ko bhejo. Sabse bade case mein har taraf lagbhag 10 million products chahiye.
+Har output number loops se nikaalo aur uska gradient har lage hue input ko bhejo. Sabse bade case mein har taraf lagbhag 43 million products chahiye.
 
 ### Optimal
 
@@ -57,7 +57,7 @@ Input padho, `four_eyes` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(N C H W (A + 9 B + 25 D + E)), as whole-array sums hai aur extra space O(9 N C H W + size of the output) hai.
+Time complexity O(N C H W (A + 9 B + 25 D + E)) hai, poore arrays ke sums ke roop mein, aur extra space O(9 N C H W + size of the output) hai.
 
 Aam galti: Pooling branch mein zeros ki padding lagana. Jahan saare numbers negative hain, wahan khaali border jeet jaata hai aur gradient gayab ho jaata hai.
 

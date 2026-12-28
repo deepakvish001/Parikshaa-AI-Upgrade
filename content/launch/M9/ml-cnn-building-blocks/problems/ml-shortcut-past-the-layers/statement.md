@@ -10,7 +10,7 @@ ReLU is $\max(0, z)$. Kernels slide without being turned round. Call the result 
 
 $$Y = \text{ReLU}(F(X) + S(X))$$
 
-The side road $S(X)$ is $X$ itself when the block keeps the shape, that is when $s = 1$ **and** $O = C$. In every other case it is a convolution of $X$ with the kernel `wp` of shape $(O, C, 1, 1)$, stride $s$, no border.
+The side road $S(X)$ is $X$ itself when the block keeps the shape, that is when $s = 1$ and $O = C$. In every other case it is a convolution of $X$ with the kernel `wp` of shape $(O, C, 1, 1)$, stride $s$, no border.
 
 **The program in the starter is broken.** It never stops with an error, and the shape of the output is always right. This is what the team sees:
 

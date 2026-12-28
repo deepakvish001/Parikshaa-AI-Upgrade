@@ -50,7 +50,7 @@ Input padho, `small_stack` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(sum of O I H W), as one matrix product a layer hai aur extra space O(I H W) hai.
+Time complexity O(sum of O I H W) hai, har layer par ek matrix product, aur extra space O(I H W) hai.
 
 Aam galti: Layers ke beech ka ReLU chhod dena. Do linear layers milkar ek hi linear layer hain, isliye stack se kuch nahi milta.
 

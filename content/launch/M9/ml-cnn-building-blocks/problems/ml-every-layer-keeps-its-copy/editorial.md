@@ -50,7 +50,7 @@ Read the input, call `dense_block`, and print what it returns.
 
 ## Testing / Reflection
 
-The time complexity is O(L^2 G^2 H W k^2), one forward and one backward call a layer and the extra space is O(size of the wall and of the kernels).
+The time complexity is O(L^2 G^2 H W k^2), with one forward and one backward call a layer, and the extra space is O(size of the wall and of the kernels).
 
 Common mistake: Writing over instead of adding. A channel with three readers needs all three shares and its own part of g.
 

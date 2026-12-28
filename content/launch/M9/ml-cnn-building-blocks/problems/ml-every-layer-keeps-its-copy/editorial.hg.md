@@ -50,7 +50,7 @@ Input padho, `dense_block` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(L^2 G^2 H W k^2), one forward and one backward call a layer hai aur extra space O(size of the wall and of the kernels) hai.
+Time complexity O(L^2 G^2 H W k^2) hai, har layer par ek forward aur ek backward call ke saath, aur extra space O(deewar aur kernels ka size) hai.
 
 Aam galti: Jodne ki jagah upar likh dena. Teen padhne wale channel ko teeno hisse aur g ka apna hissa chahiye.
 

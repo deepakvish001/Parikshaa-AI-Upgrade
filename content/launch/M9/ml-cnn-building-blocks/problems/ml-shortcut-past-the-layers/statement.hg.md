@@ -10,7 +10,7 @@ ReLU ka matlab $\max(0, z)$ hai. Kernels bina ghumaye slide karte hain. In teen 
 
 $$Y = \text{ReLU}(F(X) + S(X))$$
 
-Side road $S(X)$ khud $X$ hai jab block shape bachata hai, yaani jab $s = 1$ **aur** $O = C$ ho. Baaki har case mein wo $X$ ka convolution hai, kernel `wp` ke saath jiska shape $(O, C, 1, 1)$ hai, stride $s$, bina border.
+Side road $S(X)$ khud $X$ hai jab block shape bachata hai, yaani jab $s = 1$ aur $O = C$ ho. Baaki har case mein wo $X$ ka convolution hai, kernel `wp` ke saath jiska shape $(O, C, 1, 1)$ hai, stride $s$, bina border.
 
 **Starter ka program kharab hai.** Wo kabhi error se nahi rukta, aur output ka shape hamesha sahi hota hai. Team ko ye dikhta hai:
 

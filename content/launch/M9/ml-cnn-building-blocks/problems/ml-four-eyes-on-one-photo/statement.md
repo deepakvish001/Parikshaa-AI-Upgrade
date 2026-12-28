@@ -13,4 +13,4 @@ The rest of the network gives `g`, the gradient of the loss $L$ with respect to 
 
 **Write `four_eyes(x, K1, K3, K5, KP, g)`.** Return the joined output and $\partial L / \partial x$, which has the shape of `x`. Do not change the inputs. The slope of $\max(0, v)$ is 0 at $v = 0$. If the largest number stands in a window more than once, the **first** one in row order (top row first, then from left to right) gets all of the gradient.
 
-The function `look(x, K)` is ready in the starter: it slides kernels of any odd size and keeps the size of the scan. You write the way back. All numbers are whole. The program around your function reads the cases and prints the results.
+The function `look(x, K)` is ready in the starter: it slides kernels of any odd size and keeps the size of the scan. You write the way back. The large tests are too slow for plain Python loops over all numbers. All numbers are whole. The program around your function reads the cases and prints the results.

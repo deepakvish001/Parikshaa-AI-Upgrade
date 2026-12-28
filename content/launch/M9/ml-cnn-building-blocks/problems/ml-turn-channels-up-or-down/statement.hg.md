@@ -17,4 +17,4 @@ $$\text{shut} = -\frac{1}{C} \sum_{c} \ln g_c$$
 
 **`turn_knobs(maps, W1, b1, W2, b2)` likho.** Do arrays return karo: naye maps, `maps` jaise shape mein, aur `shut`, har photo ke liye ek number, shape $(N,)$. Inputs ko mat badalna.
 
-Numbers $u_c$ 0 ke dono taraf millions jitne bade ho sakte hain. Asli `shut` hamesha ek aam finite number hota hai, aur tumhara jawab bhi waisa hi hona chahiye. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Numbers $u_c$ 0 ke dono taraf billions jitne ya aur bade ho sakte hain. Asli `shut` hamesha ek aam finite number hota hai, aur tumhara jawab bhi waisa hi hona chahiye. Function ke aas paas ka program cases padhta hai aur result print karta hai.

@@ -9,7 +9,7 @@ out = [str(t)]
 for _ in range(t):
     low, high, top = -9, 9, 3
     if kind == "full":
-        N, C, H, W, outs = 2, 16, 33, 37, (3, 6, 8, 5)
+        N, C, H, W, outs = 1, 55, 25, 29, (1, 32, 32, 1)
     elif kind == "pile":
         N, C, H, W, outs = 12, 12, 13, 17, (4, 8, 6, 3)
     elif kind == "large":

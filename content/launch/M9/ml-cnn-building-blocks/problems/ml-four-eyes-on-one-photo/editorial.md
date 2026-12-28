@@ -43,7 +43,7 @@ x = 1, 4, 4. The pooling branch with weight 1 gives 4, 4, 4. With g = 1, 2, 3 th
 
 ### Brute force
 
-Compute each output number with loops and send its gradient to all inputs it used. The largest case needs about 10 million products each way.
+Compute each output number with loops and send its gradient to all inputs it used. The largest case needs about 43 million products each way.
 
 ### Optimal
 
@@ -57,7 +57,7 @@ Read the input, call `four_eyes`, and print what it returns.
 
 ## Testing / Reflection
 
-The time complexity is O(N C H W (A + 9 B + 25 D + E)), as whole-array sums and the extra space is O(9 N C H W + size of the output).
+The time complexity is O(N C H W (A + 9 B + 25 D + E)) as whole-array sums, and the extra space is O(9 N C H W + size of the output).
 
 Common mistake: Padding the pooling branch with zeros. Where all numbers are negative, the empty border wins and the gradient disappears.
 

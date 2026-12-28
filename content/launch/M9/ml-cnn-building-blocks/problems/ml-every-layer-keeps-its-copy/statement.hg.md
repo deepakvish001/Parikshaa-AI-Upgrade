@@ -5,7 +5,7 @@ Input `x` ka shape $(C, H, W)$ hai: channel, row, column. Deewar par sabse pehle
 $$y_l = K_l * \max(0, \; [x, y_1, \dots, y_{l-1}])$$
 
 - Square brackets channels ko ek ke baad ek rakhte hain. 0 par kaatna sirf us par hota hai jo layer padhti hai: **deewar par bina kaate hue numbers rehte hain**.
-- $*$ kernel ko bina ghumaye chalata hai. $K_l$ ka shape (naye channels, ab tak deewar par lage channels, $k_l$, $k_l$) hai aur $k_l$ odd hai. Sketches ke chaaron taraf zeros se size $H \times W$ hi rehta hai.
+- Star ka nishaan kernel ko bina ghumaye chalata hai. $K_l$ ka shape (naye channels, ab tak deewar par lage channels, $k_l$, $k_l$) hai aur $k_l$ odd hai. Sketches ke chaaron taraf zeros se size $H \times W$ hi rehta hai.
 - Block ka output ant mein poori deewar hai: $[x, y_1, \dots, y_L]$.
 
 Phir baaki network `g` deta hai, yaani **us poori deewar** ke hisaab se loss ka gradient, usi shape mein. $\max(0, v)$ ka slope $v > 0$ par 1 hai aur baaki jagah 0, $v = 0$ par bhi.

@@ -5,7 +5,7 @@ The input `x` has the shape $(C, H, W)$: channel, row, column. It hangs on the w
 $$y_l = K_l * \max(0, \; [x, y_1, \dots, y_{l-1}])$$
 
 - The square brackets put the channels one after the other. The cut at 0 is made only on what the layer reads: **the wall keeps the uncut numbers**.
-- $*$ slides the kernel without turning it. $K_l$ has the shape (new channels, channels on the wall so far, $k_l$, $k_l$) with an odd $k_l$. Zeros around the sketches keep the size $H \times W$.
+- The star slides the kernel without turning it. $K_l$ has the shape (new channels, channels on the wall so far, $k_l$, $k_l$) with an odd $k_l$. Zeros around the sketches keep the size $H \times W$.
 - The output of the block is the whole wall at the end: $[x, y_1, \dots, y_L]$.
 
 The rest of the network then gives `g`, the gradient of the loss with respect to **that whole wall**, in the same shape. The slope of $\max(0, v)$ is 1 for $v > 0$ and 0 otherwise, also at $v = 0$.

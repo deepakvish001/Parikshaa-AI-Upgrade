@@ -17,4 +17,4 @@ $$\text{shut} = -\frac{1}{C} \sum_{c} \ln g_c$$
 
 **Write `turn_knobs(maps, W1, b1, W2, b2)`.** Return two arrays: the new maps with the shape of `maps`, and `shut` with one number for each photo, shape $(N,)$. Do not change the inputs.
 
-The numbers $u_c$ can be as large as millions, on both sides of 0. The true `shut` is always an ordinary finite number, and your answer must be too. The program around your function reads the cases and prints the results.
+The numbers $u_c$ can be as large as billions and more, on both sides of 0. The true `shut` is always an ordinary finite number, and your answer must be too. The program around your function reads the cases and prints the results.

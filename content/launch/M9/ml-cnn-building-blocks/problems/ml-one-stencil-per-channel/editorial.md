@@ -35,7 +35,7 @@ With 3 by 3 stencils one place costs 32 · 9 = 288 to look and 32 · 64 = 2048 t
 
 ### Brute force
 
-Visit every place, channel and stencil weight in loops. The largest case has over 11 million products, too slow for plain Python.
+Visit every place, channel and stencil weight in loops. The largest case has over 11 million products, which takes plain Python seconds.
 
 ### Optimal
 
@@ -49,7 +49,7 @@ Read the input, call `thin_layer`, and print what it returns.
 
 ## Testing / Reflection
 
-The time complexity is O(N A B C (kh kw + O)), as whole-array sums and the extra space is O(N C H W + N O A B).
+The time complexity is O(N A B C (kh kw + O)) as whole-array sums, and the extra space is O(N C H W + N O A B).
 
 Common mistake: Summing over the channels in step 1. That is a normal layer again, and every stencil sees colours that are not its own.
 

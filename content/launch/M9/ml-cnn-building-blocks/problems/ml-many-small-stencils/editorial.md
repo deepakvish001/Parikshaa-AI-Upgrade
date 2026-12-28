@@ -50,7 +50,7 @@ Read the input, call `small_stack`, and print what it returns.
 
 ## Testing / Reflection
 
-The time complexity is O(sum of O I H W), as one matrix product a layer and the extra space is O(I H W).
+The time complexity is O(sum of O I H W) as one matrix product a layer, and the extra space is O(I H W).
 
 Common mistake: Leaving out the ReLU between the layers. Two linear layers are one linear layer, so nothing is won by stacking.
 

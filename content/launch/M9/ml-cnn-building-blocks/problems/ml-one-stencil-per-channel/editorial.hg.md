@@ -35,7 +35,7 @@ Mix se pehle channel 1 ka 7, 6 ban jaata hai aur channel 2 ka −1, 0 ban jaata 
 
 ### Brute force
 
-Har jagah, channel aur stencil weight par loop chalao. Sabse bade case mein 11 million se zyada products hain, plain Python ke liye bahut dheema.
+Har jagah, channel aur stencil weight par loop chalao. Sabse bade case mein 11 million se zyada products hain, jinme plain Python ko kai seconds lagte hain.
 
 ### Optimal
 
@@ -49,7 +49,7 @@ Input padho, `thin_layer` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(N A B C (kh kw + O)), as whole-array sums hai aur extra space O(N C H W + N O A B) hai.
+Time complexity O(N A B C (kh kw + O)) hai, poore arrays ke sums ke roop mein, aur extra space O(N C H W + N O A B) hai.
 
 Aam galti: Step 1 mein channels par sum kar lena. Wo phir se aam layer hai, aur har stencil un rangon ko dekhti hai jo uske nahi hain.
 

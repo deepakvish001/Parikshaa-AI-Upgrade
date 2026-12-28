@@ -13,4 +13,4 @@ Baaki network `g` deta hai, yaani jude hue output ke hisaab se loss $L$ ka gradi
 
 **`four_eyes(x, K1, K3, K5, KP, g)` likho.** Juda hua output aur $\partial L / \partial x$ return karo, jiska shape `x` jaisa hai. Inputs ko mat badalna. $v = 0$ par $\max(0, v)$ ka slope 0 hai. Agar sabse bada number window mein ek se zyada baar ho, to row ke kram mein **pehle** wale ko (upar ki row pehle, phir baayein se daayein) poora gradient milta hai.
 
-Function `look(x, K)` starter mein taiyaar hai: wo kisi bhi odd size ke kernels chalata hai aur scan ka size wahi rakhta hai. Wapas ka raasta tum likhoge. Saare numbers poore hain. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Function `look(x, K)` starter mein taiyaar hai: wo kisi bhi odd size ke kernels chalata hai aur scan ka size wahi rakhta hai. Wapas ka raasta tum likhoge. Bade tests saare numbers par seedhe Python loops ke liye bahut dheeme hain. Saare numbers poore hain. Function ke aas paas ka program cases padhta hai aur result print karta hai.
