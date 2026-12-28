@@ -312,14 +312,6 @@ async function probeDirectory(workRoot: string, slot: Slot): Promise<string> {
 
 /** Run the probe on `slot`, from a directory of its own under `workRoot`, and judge what it reports. */
 export async function sandboxSelfTest(slot: Slot, workRoot: string, spawn: ProbeSpawner = spawnProbe): Promise<SelfTestResult> {
-  // A run's directory is a file system of its own (`runDirectory`), made by the runner itself.
-  if (process.getuid?.() === 0) {
-    try {
-      await (await runDirectory(workRoot, "selftest-", slot)).remove();
-    } catch (error) {
-      return { ok: false, step: "room", detail: (error as Error).message, hint: `${HINTS.room} The runner mounts one for each run with mount(8), which Dockerfile.runner installs.` };
-    }
-  }
   let dir: string;
   try {
     dir = await probeDirectory(workRoot, slot);
@@ -332,10 +324,20 @@ export async function sandboxSelfTest(slot: Slot, workRoot: string, spawn: Probe
     };
   }
   try {
-    return judgeProbe(spawn(probeCommand(slot), dir), slot);
+    const probed = judgeProbe(spawn(probeCommand(slot), dir), slot);
+    if (!probed.ok) return probed;
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+  // A run's directory is a file system of its own (`runDirectory`), made by the runner itself.
+  if (process.getuid?.() === 0) {
+    try {
+      await (await runDirectory(workRoot, "selftest-", slot)).remove();
+    } catch (error) {
+      return { ok: false, step: "room", detail: (error as Error).message, hint: `${HINTS.room} The runner mounts one for each run with mount(8), which Dockerfile.runner installs.` };
+    }
+  }
+  return { ok: true };
 }
 
 /** The message `main.ts` exits with: what failed, why, and the probe's command line to paste into a shell. */
