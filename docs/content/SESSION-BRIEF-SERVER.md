@@ -7,7 +7,7 @@
 
 **Four live examples**, which count in the cards; open the one nearest to yours before you write:
 [web-milk-ledger-bill](../../content/launch/W6/web-node-command-line/problems/web-milk-ledger-bill) (a program) · [web-lost-and-found-desk](../../content/launch/W7/web-express-interview-rounds/problems/web-lost-and-found-desk) (Express) ·
-[web-next-study-rooms](../../content/launch/W9/web-next-server-and-client/problems/web-next-study-rooms) (server and client parts) · [web-next-lending-shelf](../../content/launch/W9/web-next-forms-and-actions/problems/web-next-lending-shelf) (a handler and an action).
+[web-next-study-rooms](../../content/launch/W9/web-next-server-and-client/problems/web-next-study-rooms) (server and client parts) · [web-next-lending-shelf](examples/next/web-next-lending-shelf) (a handler and an action).
 Leave them alone but for `placement.position`.
 
 **Commands**, after `npm ci && npm run build`:

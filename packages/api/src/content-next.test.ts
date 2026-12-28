@@ -8,8 +8,8 @@ import { project, projectionProblems } from "./content-publish.js";
 import { ruleProblems } from "./content-rules.js";
 
 /** The examples of docs/content/NEXT-PROBLEM.md, as whoever writes a Next.js problem copies them: schema, rules, gates and publishing. */
-const at = new URL("../../../content/launch/W9/", import.meta.url);
-const EXAMPLES = ["web-next-server-and-client/problems/web-next-study-rooms", "web-next-forms-and-actions/problems/web-next-lending-shelf"];
+const at = new URL("../../../", import.meta.url);
+const EXAMPLES = ["content/launch/W9/web-next-server-and-client/problems/web-next-study-rooms", "docs/content/examples/next/web-next-lending-shelf"];
 const filled = (value: unknown, dir: URL): unknown =>
   Array.isArray(value)
     ? value.map((v) => filled(v, dir))

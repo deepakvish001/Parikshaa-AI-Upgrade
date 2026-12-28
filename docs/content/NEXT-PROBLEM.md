@@ -5,7 +5,7 @@ A Next.js problem is a web problem whose setup says `"runs": "next"`. The learne
 hints and the "good checks" rules are those of [WEB-PROBLEM.md](WEB-PROBLEM.md); this page says only what is different.
 
 Two whole examples to copy: [web-next-study-rooms](../../content/launch/W9/web-next-server-and-client/problems/web-next-study-rooms/item.json) (a server and a client part) and
-[web-next-lending-shelf](../../content/launch/W9/web-next-forms-and-actions/problems/web-next-lending-shelf/item.json) (a route handler and a form action).
+[web-next-lending-shelf](examples/next/web-next-lending-shelf/item.json) (a route handler and a form action).
 
 Learners cannot submit these yet: they need a bigger machine ([WEB-STUDIO.md](../learn/WEB-STUDIO.md)). Write and check them; do not import them.
 
