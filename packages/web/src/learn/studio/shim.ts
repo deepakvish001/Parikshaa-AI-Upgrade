@@ -1,0 +1,242 @@
+import type { WebProbeAnswer, WebProbeOp } from "@parikshaa/core/web";
+
+/** What the preview says to Studio; every message also carries the load's id (`p`). */
+export type FromFrame =
+  | { readonly kind: "loaded" }
+  | { readonly kind: "pong"; readonly n: number }
+  | { readonly kind: "log"; readonly level: "log" | "info" | "warn" | "error"; readonly text: string }
+  /** An uncaught error of the page's own script. */
+  | { readonly kind: "crash"; readonly text: string; readonly file: string; readonly line: number }
+  | { readonly kind: "answer"; readonly n: number; readonly answer: WebProbeAnswer }
+  /** A link to another page of the project. */
+  | { readonly kind: "open"; readonly path: string };
+
+/** What Studio asks of the preview. */
+export type ToFrame = { readonly kind: "ping"; readonly n: number } | { readonly kind: "ask"; readonly n: number; readonly op: WebProbeOp };
+
+export interface ShimSetup {
+  readonly id: string;
+  /** Studio's own origin: where messages go. */
+  readonly to: string;
+  readonly paths: readonly string[];
+  readonly entry: string;
+  readonly guard: string;
+}
+
+/**
+ * The first script of a previewed page. It is sent as text, so it stays whole: no name from outside its body.
+ *
+ * It gives the page what the sandbox takes away (storage for this load, a form's submit event), tells Studio what the
+ * console says, answers a check's questions through the probe, and stops a loop that never ends. It protects nothing:
+ * the sandbox, the frame's own policy and Studio's checks on each message do that, whatever this page does to it.
+ */
+export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProbeAnswer, blobs: Readonly<Record<string, string>>): void {
+  const studio = window.parent;
+  const post = studio.postMessage.bind(studio);
+  const later = window.setTimeout.bind(window);
+  const tell = (message: object): void => post({ ...message, p: setup.id }, setup.to);
+  const pathOf = new Map(Object.entries(blobs).map(([path, url]) => [url, path]));
+  const readable = (text: string): string => text.replace(/blob:[^\s"')]+?(?=:\d|[\s"')]|$)/g, (url) => pathOf.get(url) ?? url);
+
+  let logs = 0;
+  const log = (level: string, text: string): void => {
+    logs += 1;
+    if (logs <= 300) tell({ kind: "log", level, text: readable(text).slice(0, 4000) });
+    else if (logs === 301) tell({ kind: "log", level: "warn", text: "Too many messages: the rest are not shown." });
+  };
+  const show = (value: unknown, depth: number, seen: readonly unknown[]): string => {
+    if (typeof value === "string") return depth === 0 ? value : JSON.stringify(value);
+    if (typeof value === "function") return `ƒ ${value.name || "anonymous"}()`;
+    if (typeof value === "bigint") return `${value}n`;
+    if (typeof value !== "object" || value === null) return String(value);
+    if (value instanceof Error) return value.stack?.includes(value.message) === true && depth === 0 ? value.stack : `${value.name}: ${value.message}`;
+    if (value instanceof Element) return `<${value.tagName.toLowerCase()}${value.id === "" ? "" : `#${value.id}`}${typeof value.className === "string" && value.className !== "" ? `.${value.className.trim().split(/\s+/).join(".")}` : ""}>`;
+    if (seen.includes(value)) return "[circular]";
+    const inside = [...seen, value];
+    const list = Array.isArray(value) || value instanceof NodeList || value instanceof HTMLCollection || value instanceof Set ? [...(value as Iterable<unknown>)] : null;
+    if (depth > 2) return list === null ? "{…}" : "[…]";
+    if (list !== null) return `[${list.slice(0, 50).map((v) => show(v, depth + 1, inside)).join(", ")}${list.length > 50 ? ", …" : ""}]`;
+    const entries = value instanceof Map ? [...value.entries()].map(([k, v]) => [String(k), v] as const) : Object.entries(value);
+    const name = value.constructor?.name;
+    return `${name === undefined || name === "Object" ? "" : `${name} `}{${entries.slice(0, 30).map(([k, v]) => `${k}: ${show(v, depth + 1, inside)}`).join(", ")}${entries.length > 30 ? ", …" : ""}}`;
+  };
+  const words = (args: readonly unknown[]): string =>
+    args
+      .map((a) => {
+        try {
+          return show(a, 0, []);
+        } catch {
+          return "[object]";
+        }
+      })
+      .join(" ");
+  for (const [name, level] of [["log", "log"], ["debug", "log"], ["table", "log"], ["dir", "log"], ["info", "info"], ["warn", "warn"], ["error", "error"]] as const) {
+    const own = console[name].bind(console) as (...args: unknown[]) => void;
+    console[name] = (...args: unknown[]) => {
+      log(level, words(args));
+      own(...args);
+    };
+  }
+  /** Where a script of the project is, by the name the browser gives it. One inside the page is named `index.html@7` (build.ts): the line it starts on. */
+  const place = (named: string, line: number): { file: string; line: number } | null => {
+    const [name = "", start] = named.split("@");
+    const file = pathOf.get(named) ?? (setup.paths.includes(name) ? name : null);
+    return file === null ? null : { file, line: line + (start === undefined ? 0 : Number(start) - 1) };
+  };
+  /** The learner's own line nearest to where an error was thrown: the guard throws from this script. */
+  const fromStack = (error: unknown): { file: string; line: number } | null => {
+    for (const row of (error instanceof Error ? (error.stack ?? "") : "").split("\n")) {
+      const at = /((?:blob:)?[^\s()]+?):(\d+):\d+\)?$/.exec(row);
+      const found = at === null ? null : (place(at[1]!, Number(at[2])) ?? place(at[1]!.replace(/^.*?@/, ""), Number(at[2])));
+      if (found !== null) return found;
+    }
+    return null;
+  };
+  window.addEventListener("error", (event) => {
+    if (!(event instanceof ErrorEvent)) return;
+    tell({ kind: "crash", text: readable(event.message).slice(0, 1000), ...(place(event.filename, event.lineno) ?? fromStack(event.error) ?? { file: "", line: 0 }) });
+  });
+  window.addEventListener("unhandledrejection", (event) => tell({ kind: "crash", text: `Uncaught (in promise) ${words([event.reason]).split("\n")[0] ?? ""}`.slice(0, 1000), ...(fromStack(event.reason) ?? { file: "", line: 0 }) }));
+
+  // The guard (guard.ts): the time one task has spent going round, started afresh when the browser gets to run anything else.
+  const fresh = new MessageChannel();
+  let since = 0;
+  let turns = 0;
+  fresh.port1.onmessage = () => {
+    since = 0;
+    turns = 0;
+  };
+  const now = performance.now.bind(performance);
+  Object.defineProperty(window, setup.guard, {
+    value: () => {
+      turns += 1;
+      if (turns % 256 !== 1) return;
+      if (since === 0) {
+        since = now();
+        fresh.port2.postMessage(0);
+      } else if (now() - since > 1500) throw new RangeError("This code ran for too long without a break, so it was stopped. Look for a loop that never ends.");
+    },
+  });
+
+  // No storage in the sandbox (reading it throws): one that lasts this load.
+  const storage = (): Storage => {
+    const kept = new Map<string, string>();
+    const api = {
+      getItem: (k: string) => kept.get(String(k)) ?? null,
+      setItem: (k: string, v: string) => void kept.set(String(k), String(v)),
+      removeItem: (k: string) => void kept.delete(String(k)),
+      clear: () => kept.clear(),
+      key: (i: number) => [...kept.keys()][i] ?? null,
+    };
+    return new Proxy(api as unknown as Storage, {
+      get: (_t, k) => (k === "length" ? kept.size : k in api ? api[k as keyof typeof api] : typeof k === "string" ? kept.get(k) : undefined),
+      set: (_t, k, v) => (kept.set(String(k), String(v)), true),
+      deleteProperty: (_t, k) => (kept.delete(String(k)), true),
+      has: (_t, k) => kept.has(String(k)) || k in api,
+      ownKeys: () => [...kept.keys()],
+      getOwnPropertyDescriptor: (_t, k) => (kept.has(String(k)) ? { value: kept.get(String(k)), enumerable: true, configurable: true, writable: true } : undefined),
+    });
+  };
+  for (const name of ["localStorage", "sessionStorage"]) Object.defineProperty(window, name, { value: storage(), configurable: true });
+
+  window.alert = (text?: unknown) => log("info", `alert: ${String(text ?? "")}`);
+  window.confirm = (text?: string) => (log("info", `confirm: ${String(text ?? "")} (the preview answers OK)`), true);
+  window.prompt = (text?: string, given?: string) => (log("info", `prompt: ${String(text ?? "")} (the preview answers "${given ?? ""}")`), given ?? "");
+
+  // Whether a page called preventDefault, asked once its own listeners have run. A listener that stops the event is no matter.
+  const watched = (event: Event): (() => boolean) => {
+    let stopped = event.defaultPrevented;
+    const own = event.preventDefault.bind(event);
+    Object.defineProperty(event, "preventDefault", { value: () => ((stopped = true), own()), configurable: true });
+    return () => stopped || event.defaultPrevented;
+  };
+  // The sandbox refuses a form before its submit event is made, so the page would never hear it: made here instead.
+  const heard = new WeakMap<HTMLFormElement, number>();
+  const submit = (form: HTMLFormElement, by: HTMLElement | null, asked: number): void => {
+    if ((heard.get(form) ?? -1) >= asked) return;
+    const free = form.noValidate || (by as HTMLButtonElement | null)?.formNoValidate === true;
+    if (!free && !form.reportValidity()) return;
+    const event = new SubmitEvent("submit", { bubbles: true, cancelable: true, submitter: by });
+    if (!form.dispatchEvent(event)) return;
+    const method = (by?.getAttribute("formmethod") ?? form.getAttribute("method") ?? "get").toLowerCase();
+    if (method === "dialog") form.closest("dialog")?.close((by as HTMLButtonElement | null)?.value);
+    else log("info", `The form would be sent now (${method.toUpperCase()} ${by?.getAttribute("formaction") ?? form.getAttribute("action") ?? "this page"}). The preview sends nothing.`);
+  };
+  window.addEventListener("submit", (event) => event.isTrusted && event.target instanceof HTMLFormElement && heard.set(event.target, now()), true);
+  HTMLFormElement.prototype.requestSubmit = function (by) {
+    submit(this, by ?? null, now());
+  };
+  HTMLFormElement.prototype.submit = function () {
+    log("info", `The form would be sent now (${(this.getAttribute("method") ?? "get").toUpperCase()} ${this.getAttribute("action") ?? "this page"}). The preview sends nothing.`);
+  };
+  window.addEventListener(
+    "click",
+    (event) => {
+      const at = event.target instanceof Element ? event.target : null;
+      const button = at?.closest<HTMLButtonElement | HTMLInputElement>("button, input") ?? null;
+      const asked = now();
+      if (button !== null && /^(submit|image)$/.test(button.type) && button.form !== null && !button.disabled) {
+        const stopped = watched(event);
+        const form = button.form;
+        later(() => stopped() || submit(form, button, asked), 0);
+        return;
+      }
+      const link = at?.closest<HTMLAnchorElement>("a[href]") ?? null;
+      if (link === null) return;
+      const href = (link.getAttribute("href") ?? "").trim();
+      if (href.startsWith("#") || /^javascript:/i.test(href)) return;
+      Event.prototype.preventDefault.call(event);
+      let own = false;
+      Object.defineProperty(event, "preventDefault", { value: () => (own = true), configurable: true });
+      later(() => {
+        if (own) return;
+        const path = href.replace(/^\.?\//, "").replace(/[?#].*$/, "");
+        if (setup.paths.includes(path) && path.endsWith(".html")) tell({ kind: "open", path });
+        else log("info", `The link would open ${href}. The preview stays on this page.`);
+      }, 0);
+    },
+    true,
+  );
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      const field = event.target;
+      if (event.key !== "Enter" || !(field instanceof HTMLInputElement) || field.form === null || /^(submit|button|reset|image|checkbox|radio|file|color|range)$/.test(field.type)) return;
+      const form = field.form;
+      // With a submit button the browser clicks it itself.
+      if ([...form.elements].some((el) => /^(submit|image)$/.test((el as HTMLButtonElement).type))) return;
+      const stopped = watched(event);
+      const asked = now();
+      later(() => stopped() || submit(form, null, asked), 0);
+    },
+    true,
+  );
+
+  // A picture the script names by its file: the file's own copy here.
+  const picture = (el: Element): void => {
+    const path = (el.getAttribute("src") ?? "").replace(/^\.?\//, "");
+    if (Object.hasOwn(blobs, path)) el.setAttribute("src", blobs[path]!);
+  };
+  new MutationObserver((changes) => {
+    for (const c of changes) {
+      if (c.type === "attributes") picture(c.target as Element);
+      for (const node of c.addedNodes) if (node instanceof Element) for (const el of [node, ...node.querySelectorAll("img")]) if (el.tagName === "IMG") picture(el);
+    }
+  }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
+
+  window.addEventListener("message", (event: MessageEvent) => {
+    const ask = event.data as { p?: unknown; kind?: unknown; n?: unknown; op?: WebProbeOp } | null;
+    if (event.source !== studio || typeof ask !== "object" || ask === null || ask.p !== setup.id) return;
+    event.stopImmediatePropagation();
+    if (ask.kind === "ping") tell({ kind: "pong", n: ask.n });
+    if (ask.kind === "ask" && ask.op !== undefined) {
+      const answer = probe(ask.op);
+      // A picture's or a sheet's address as the file says it, not as this frame loads it.
+      tell({ kind: "answer", n: ask.n, answer: JSON.parse(JSON.stringify(answer), (_k, v: unknown) => (typeof v === "string" ? readable(v) : v)) });
+    }
+  });
+  window.addEventListener("load", () => tell({ kind: "loaded" }));
+}
+
+/** The shim as an expression, safe inside a script element. */
+export const shimSource = (): string => `(${previewShim.toString()})`.replace(/<\/(script)/gi, "<\\/$1").replace(/<!--/g, "<\\!--");

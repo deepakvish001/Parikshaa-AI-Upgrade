@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-reading-then-writing-work",
+  "version": 1,
+  "title": "The work of reading, then writing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "counting"
+    ],
+    "patterns": [
+      "closed-form",
+      "triangular-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic idea of comparing prefill and decode work with and without a cache.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "The KV cache",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of requests. Each of the next `q` lines holds `P` and `G`.",
+  "output_format": "For every request one line with the four whole numbers, in the order of the columns.",
+  "constraints": "- `1 ≤ q ≤ 10000`\n- `1 ≤ P, G ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "P",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "G",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request, one prompt token and one new token."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-in-floats.py"
+      },
+      "expect": "WA",
+      "why": "Divides with `/`, so sums above 2^53 lose their last digits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-decode-step-too-many.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the prefill already gives the first new token, so it passes the last new token through as well."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-whole-square.py"
+      },
+      "expect": "WA",
+      "why": "Lets every prompt token look at the later ones too, so the prefill makes P x P scores."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-step-by-step.py"
+      },
+      "expect": "TLE",
+      "why": "Adds the triangles one step at a time for every request, which is billions of steps for long answers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 3\n4 1\n",
+          "expected": "5 12 15 31\n4 4 10 10\n",
+          "explanation": "For 3 and 3 with notes 3 + 1 + 1 = 5 tokens make 6 + 4 + 5 = 15 scores. Without notes 3 + 4 + 5 = 12 tokens make 6 + 10 + 15 = 31. With one new token only the prefill is needed, so both ways are equal."
+        },
+        {
+          "input": "2\n1 4\n10 2\n",
+          "expected": "4 10 10 20\n11 21 66 121\n",
+          "explanation": "For 1 and 4 the sizes are 1, 2, 3, 4: 10 tokens and 1 + 3 + 6 + 10 = 20 scores without notes. For 10 and 2 the sizes are 10 and 11: 55 + 66 = 121."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "one token in, one token out"
+        },
+        {
+          "input": "1\n1 2\n",
+          "note": "one token in, two out"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000 1000000\n",
+          "note": "the largest prompt and answer"
+        },
+        {
+          "input": "2\n1000000 1\n1 1000000\n",
+          "note": "a long prompt with one new token, a short prompt with a long answer"
+        },
+        {
+          "input": "3\n300000 310001\n299999 310007\n377777 200003\n",
+          "note": "sums just above 2^53, where floats lose the last digit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 1\n2 1\n7 1\n500 1\n",
+          "note": "only the prefill"
+        },
+        {
+          "input": "3\n2 2\n3 3\n31 31\n",
+          "note": "prompt and answer of the same length"
+        },
+        {
+          "input": "3\n46341 1\n46340 2\n1290 1291\n",
+          "note": "products just above 2^31"
+        },
+        {
+          "input": "2\n20 5\n5 20\n",
+          "note": "prompt and answer swapped"
+        },
+        {
+          "input": "2\n123 456\n123 456\n",
+          "note": "the same request twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          15,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          12,
+          "one"
+        ],
+        [
+          15,
+          60,
+          20,
+          "short"
+        ],
+        [
+          16,
+          80,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10000,
+          1000000,
+          "mix"
+        ],
+        [
+          22,
+          10000,
+          1000000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10000,
+          1000000,
+          "short"
+        ],
+        [
+          32,
+          10000,
+          900000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down how many tokens pass in each step for `P = 3`, `G = 3`, once with notes and once without. How many steps are there after the first one?",
+    "`n` tokens passed together make `1 + 2 + ... + n = n(n+1)/2` scores. With notes the same triangle is built only once, row by row.",
+    "Without notes you add the triangles of sizes `P` to `P+G-1`. The first `n` triangles together hold `n(n+1)(n+2)/6` scores: take the sum up to the last size and take away the sum before `P`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(G (P + G))",
+      "space": "O(1)",
+      "summary": "Play every step and let every token of the step count the tokens it looks at."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "The last size is P+G-1. With notes one triangle of that size is built; without notes the triangles of sizes P to P+G-1 are added with a closed form."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two triangles of attention scores, one row for each token. With notes every score is made once. Without notes the numbers in the second triangle count how often the same score has been made again.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"prompt","kind":"choice","label":{"en":"Prompt tokens","hi-Latn":"Prompt ke tokens"},"values":["2","3","5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Prefill: 2 prompt tokens pass together and make 3 scores. Both ways do the same work so far.","hi-Latn":"Prefill: 2 prompt tokens saath guzarte hain aur 3 scores bante hain. Abhi tak dono ka kaam barabar hai."},"panels":[{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null],["main","main",null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","new1","new2","new3","new4","new5"],"title":{"en":"With notes: each score once","hi-Latn":"Notes ke saath: har score ek baar"}},{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null],["main","main",null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","new1","new2","new3","new4","new5"],"title":{"en":"Without: times each score was made","hi-Latn":"Bina notes: har score kitni baar bana"}}],"readouts":[{"label":"Scores with notes","value":"3","tone":"good"},{"label":"Scores without","value":"3","tone":"bad"}]},{"caption":{"en":"Decode step 1: with notes one row of 3 scores is new. Without notes all 6 scores are made.","hi-Latn":"Decode step 1: notes ke saath 3 scores ki ek row nayi hai. Notes ke bina saare 6 scores bante hain."},"panels":[{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[1,1,1,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null],["good","good",null,null,null,null,null],["main","main","main",null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","new1","new2","new3","new4","new5"],"title":{"en":"With notes: each score once","hi-Latn":"Notes ke saath: har score ek baar"}},{"type":"cells","rows":[[2,null,null,null,null,null,null],[2,2,null,null,null,null,null],[1,1,1,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["bad",null,null,null,null,null,null],["bad","bad",null,null,null,null,null],["main","main","main",null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","new1","new2","new3","new4","new5"],"title":{"en":"Without: times each score was made","hi-Latn":"Bina notes: har score kitni baar bana"}}],"readouts":[{"label":"Scores with notes","value":"6","tone":"good"},{"label":"Scores without","value":"9","tone":"bad"}]},{"caption":{"en":"Decode step 2: with notes one row of 4 scores is new. Without notes all 10 scores are made.","hi-Latn":"Decode step 2: notes ke saath 4 scores ki ek row nayi hai. Notes ke bina saare 10 scores bante hain."},"panels":[{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[1,1,1,null,null,null,null],[1,1,1,1,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null],["good","good",null,null,null,null,null],["good","good","good",null,null,null,null],["main","main","main","main",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","new1","new2","new3","new4","new5"],"title":{"en":"With notes: each score once","hi-Latn":"Notes ke saath: har score ek baar"}},{"type":"cells","rows":[[3,null,null,null,null,null,null],[3,3,null,null,null,null,null],[2,2,2,null,null,null,null],[1,1,1,1,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["bad",null,null,null,null,null,null],["bad","bad",null,null,null,null,null],["bad","bad","bad",null,null,null,null],["main","main","main","main",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","new1","new2","new3","new4","new5"],"title":{"en":"Without: times each score was made","hi-Latn":"Bina notes: har score kitni baar bana"}}],"readouts":[{"label":"Scores with notes","value":"10","tone":"good"},{"label":"Scores without","value":"19","tone":"bad"}]},{"caption":{"en":"Decode step 3: with notes one row of 5 scores is new. Without notes all 15 scores are made.","hi-Latn":"Decode step 3: notes ke saath 5 scores ki ek row nayi hai. Notes ke bina saare 15 scores bante hain."},"panels":[{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[1,1,1,null,null,null,null],[1,1,1,1,null,null,null],[1,1,1,1,1,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null],["good","good",null,null,null,null,null],["good","good","good",null,null,null,null],["good","good","good","good",null,null,null],["main","main","main","main","main",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","new1","new2","new3","new4","new5"],"title":{"en":"With notes: each score once","hi-Latn":"Notes ke saath: har score ek baar"}},{"type":"cells","rows":[[4,null,null,null,null,null,null],[4,4,null,null,null,null,null],[3,3,3,null,null,null,null],[2,2,2,2,null,null,null],[1,1,1,1,1,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["bad",null,null,null,null,null,null],["bad","bad",null,null,null,null,null],["bad","bad","bad",null,null,null,null],["bad","bad","bad","bad",null,null,null],["main","main","main","main","main",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","new1","new2","new3","new4","new5"],"title":{"en":"Without: times each score was made","hi-Latn":"Bina notes: har score kitni baar bana"}}],"readouts":[{"label":"Scores with notes","value":"15","tone":"good"},{"label":"Scores without","value":"34","tone":"bad"}]},{"caption":{"en":"Decode step 4: with notes one row of 6 scores is new. Without notes all 21 scores are made.","hi-Latn":"Decode step 4: notes ke saath 6 scores ki ek row nayi hai. Notes ke bina saare 21 scores bante hain."},"panels":[{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[1,1,1,null,null,null,null],[1,1,1,1,null,null,null],[1,1,1,1,1,null,null],[1,1,1,1,1,1,null],[null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null],["good","good",null,null,null,null,null],["good","good","good",null,null,null,null],["good","good","good","good",null,null,null],["good","good","good","good","good",null,null],["main","main","main","main","main","main",null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","new1","new2","new3","new4","new5"],"title":{"en":"With notes: each score once","hi-Latn":"Notes ke saath: har score ek baar"}},{"type":"cells","rows":[[5,null,null,null,null,null,null],[5,5,null,null,null,null,null],[4,4,4,null,null,null,null],[3,3,3,3,null,null,null],[2,2,2,2,2,null,null],[1,1,1,1,1,1,null],[null,null,null,null,null,null,null]],"tones":[["bad",null,null,null,null,null,null],["bad","bad",null,null,null,null,null],["bad","bad","bad",null,null,null,null],["bad","bad","bad","bad",null,null,null],["bad","bad","bad","bad","bad",null,null],["main","main","main","main","main","main",null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","new1","new2","new3","new4","new5"],"title":{"en":"Without: times each score was made","hi-Latn":"Bina notes: har score kitni baar bana"}}],"readouts":[{"label":"Scores with notes","value":"21","tone":"good"},{"label":"Scores without","value":"55","tone":"bad"}]},{"caption":{"en":"Decode step 5: with notes one row of 7 scores is new. Without notes all 28 scores are made.","hi-Latn":"Decode step 5: notes ke saath 7 scores ki ek row nayi hai. Notes ke bina saare 28 scores bante hain."},"panels":[{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[1,1,1,null,null,null,null],[1,1,1,1,null,null,null],[1,1,1,1,1,null,null],[1,1,1,1,1,1,null],[1,1,1,1,1,1,1]],"tones":[["good",null,null,null,null,null,null],["good","good",null,null,null,null,null],["good","good","good",null,null,null,null],["good","good","good","good",null,null,null],["good","good","good","good","good",null,null],["good","good","good","good","good","good",null],["main","main","main","main","main","main","main"]],"rowNames":["p1","p2","new1","new2","new3","new4","new5"],"title":{"en":"With notes: each score once","hi-Latn":"Notes ke saath: har score ek baar"}},{"type":"cells","rows":[[6,null,null,null,null,null,null],[6,6,null,null,null,null,null],[5,5,5,null,null,null,null],[4,4,4,4,null,null,null],[3,3,3,3,3,null,null],[2,2,2,2,2,2,null],[1,1,1,1,1,1,1]],"tones":[["bad",null,null,null,null,null,null],["bad","bad",null,null,null,null,null],["bad","bad","bad",null,null,null,null],["bad","bad","bad","bad",null,null,null],["bad","bad","bad","bad","bad",null,null],["bad","bad","bad","bad","bad","bad",null],["main","main","main","main","main","main","main"]],"rowNames":["p1","p2","new1","new2","new3","new4","new5"],"title":{"en":"Without: times each score was made","hi-Latn":"Bina notes: har score kitni baar bana"}}],"readouts":[{"label":"Scores with notes","value":"28","tone":"good"},{"label":"Scores without","value":"83","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Prefill: 3 prompt tokens pass together and make 6 scores. Both ways do the same work so far.","hi-Latn":"Prefill: 3 prompt tokens saath guzarte hain aur 6 scores bante hain. Abhi tak dono ka kaam barabar hai."},"panels":[{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[1,1,1,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null],["main","main",null,null,null,null,null],["main","main","main",null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","p3","new1","new2","new3","new4"],"title":{"en":"With notes: each score once","hi-Latn":"Notes ke saath: har score ek baar"}},{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[1,1,1,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null],["main","main",null,null,null,null,null],["main","main","main",null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","p3","new1","new2","new3","new4"],"title":{"en":"Without: times each score was made","hi-Latn":"Bina notes: har score kitni baar bana"}}],"readouts":[{"label":"Scores with notes","value":"6","tone":"good"},{"label":"Scores without","value":"6","tone":"bad"}]},{"caption":{"en":"Decode step 1: with notes one row of 4 scores is new. Without notes all 10 scores are made.","hi-Latn":"Decode step 1: notes ke saath 4 scores ki ek row nayi hai. Notes ke bina saare 10 scores bante hain."},"panels":[{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[1,1,1,null,null,null,null],[1,1,1,1,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null],["good","good",null,null,null,null,null],["good","good","good",null,null,null,null],["main","main","main","main",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","p3","new1","new2","new3","new4"],"title":{"en":"With notes: each score once","hi-Latn":"Notes ke saath: har score ek baar"}},{"type":"cells","rows":[[2,null,null,null,null,null,null],[2,2,null,null,null,null,null],[2,2,2,null,null,null,null],[1,1,1,1,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["bad",null,null,null,null,null,null],["bad","bad",null,null,null,null,null],["bad","bad","bad",null,null,null,null],["main","main","main","main",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","p3","new1","new2","new3","new4"],"title":{"en":"Without: times each score was made","hi-Latn":"Bina notes: har score kitni baar bana"}}],"readouts":[{"label":"Scores with notes","value":"10","tone":"good"},{"label":"Scores without","value":"16","tone":"bad"}]},{"caption":{"en":"Decode step 2: with notes one row of 5 scores is new. Without notes all 15 scores are made.","hi-Latn":"Decode step 2: notes ke saath 5 scores ki ek row nayi hai. Notes ke bina saare 15 scores bante hain."},"panels":[{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[1,1,1,null,null,null,null],[1,1,1,1,null,null,null],[1,1,1,1,1,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null],["good","good",null,null,null,null,null],["good","good","good",null,null,null,null],["good","good","good","good",null,null,null],["main","main","main","main","main",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","p3","new1","new2","new3","new4"],"title":{"en":"With notes: each score once","hi-Latn":"Notes ke saath: har score ek baar"}},{"type":"cells","rows":[[3,null,null,null,null,null,null],[3,3,null,null,null,null,null],[3,3,3,null,null,null,null],[2,2,2,2,null,null,null],[1,1,1,1,1,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["bad",null,null,null,null,null,null],["bad","bad",null,null,null,null,null],["bad","bad","bad",null,null,null,null],["bad","bad","bad","bad",null,null,null],["main","main","main","main","main",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","p3","new1","new2","new3","new4"],"title":{"en":"Without: times each score was made","hi-Latn":"Bina notes: har score kitni baar bana"}}],"readouts":[{"label":"Scores with notes","value":"15","tone":"good"},{"label":"Scores without","value":"31","tone":"bad"}]},{"caption":{"en":"Decode step 3: with notes one row of 6 scores is new. Without notes all 21 scores are made.","hi-Latn":"Decode step 3: notes ke saath 6 scores ki ek row nayi hai. Notes ke bina saare 21 scores bante hain."},"panels":[{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[1,1,1,null,null,null,null],[1,1,1,1,null,null,null],[1,1,1,1,1,null,null],[1,1,1,1,1,1,null],[null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null],["good","good",null,null,null,null,null],["good","good","good",null,null,null,null],["good","good","good","good",null,null,null],["good","good","good","good","good",null,null],["main","main","main","main","main","main",null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","p3","new1","new2","new3","new4"],"title":{"en":"With notes: each score once","hi-Latn":"Notes ke saath: har score ek baar"}},{"type":"cells","rows":[[4,null,null,null,null,null,null],[4,4,null,null,null,null,null],[4,4,4,null,null,null,null],[3,3,3,3,null,null,null],[2,2,2,2,2,null,null],[1,1,1,1,1,1,null],[null,null,null,null,null,null,null]],"tones":[["bad",null,null,null,null,null,null],["bad","bad",null,null,null,null,null],["bad","bad","bad",null,null,null,null],["bad","bad","bad","bad",null,null,null],["bad","bad","bad","bad","bad",null,null],["main","main","main","main","main","main",null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","p3","new1","new2","new3","new4"],"title":{"en":"Without: times each score was made","hi-Latn":"Bina notes: har score kitni baar bana"}}],"readouts":[{"label":"Scores with notes","value":"21","tone":"good"},{"label":"Scores without","value":"52","tone":"bad"}]},{"caption":{"en":"Decode step 4: with notes one row of 7 scores is new. Without notes all 28 scores are made.","hi-Latn":"Decode step 4: notes ke saath 7 scores ki ek row nayi hai. Notes ke bina saare 28 scores bante hain."},"panels":[{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[1,1,1,null,null,null,null],[1,1,1,1,null,null,null],[1,1,1,1,1,null,null],[1,1,1,1,1,1,null],[1,1,1,1,1,1,1]],"tones":[["good",null,null,null,null,null,null],["good","good",null,null,null,null,null],["good","good","good",null,null,null,null],["good","good","good","good",null,null,null],["good","good","good","good","good",null,null],["good","good","good","good","good","good",null],["main","main","main","main","main","main","main"]],"rowNames":["p1","p2","p3","new1","new2","new3","new4"],"title":{"en":"With notes: each score once","hi-Latn":"Notes ke saath: har score ek baar"}},{"type":"cells","rows":[[5,null,null,null,null,null,null],[5,5,null,null,null,null,null],[5,5,5,null,null,null,null],[4,4,4,4,null,null,null],[3,3,3,3,3,null,null],[2,2,2,2,2,2,null],[1,1,1,1,1,1,1]],"tones":[["bad",null,null,null,null,null,null],["bad","bad",null,null,null,null,null],["bad","bad","bad",null,null,null,null],["bad","bad","bad","bad",null,null,null],["bad","bad","bad","bad","bad",null,null],["bad","bad","bad","bad","bad","bad",null],["main","main","main","main","main","main","main"]],"rowNames":["p1","p2","p3","new1","new2","new3","new4"],"title":{"en":"Without: times each score was made","hi-Latn":"Bina notes: har score kitni baar bana"}}],"readouts":[{"label":"Scores with notes","value":"28","tone":"good"},{"label":"Scores without","value":"80","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Prefill: 5 prompt tokens pass together and make 15 scores. Both ways do the same work so far.","hi-Latn":"Prefill: 5 prompt tokens saath guzarte hain aur 15 scores bante hain. Abhi tak dono ka kaam barabar hai."},"panels":[{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[1,1,1,null,null,null,null],[1,1,1,1,null,null,null],[1,1,1,1,1,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null],["main","main",null,null,null,null,null],["main","main","main",null,null,null,null],["main","main","main","main",null,null,null],["main","main","main","main","main",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","p3","p4","p5","new1","new2"],"title":{"en":"With notes: each score once","hi-Latn":"Notes ke saath: har score ek baar"}},{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[1,1,1,null,null,null,null],[1,1,1,1,null,null,null],[1,1,1,1,1,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null],["main","main",null,null,null,null,null],["main","main","main",null,null,null,null],["main","main","main","main",null,null,null],["main","main","main","main","main",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","p3","p4","p5","new1","new2"],"title":{"en":"Without: times each score was made","hi-Latn":"Bina notes: har score kitni baar bana"}}],"readouts":[{"label":"Scores with notes","value":"15","tone":"good"},{"label":"Scores without","value":"15","tone":"bad"}]},{"caption":{"en":"Decode step 1: with notes one row of 6 scores is new. Without notes all 21 scores are made.","hi-Latn":"Decode step 1: notes ke saath 6 scores ki ek row nayi hai. Notes ke bina saare 21 scores bante hain."},"panels":[{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[1,1,1,null,null,null,null],[1,1,1,1,null,null,null],[1,1,1,1,1,null,null],[1,1,1,1,1,1,null],[null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null],["good","good",null,null,null,null,null],["good","good","good",null,null,null,null],["good","good","good","good",null,null,null],["good","good","good","good","good",null,null],["main","main","main","main","main","main",null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","p3","p4","p5","new1","new2"],"title":{"en":"With notes: each score once","hi-Latn":"Notes ke saath: har score ek baar"}},{"type":"cells","rows":[[2,null,null,null,null,null,null],[2,2,null,null,null,null,null],[2,2,2,null,null,null,null],[2,2,2,2,null,null,null],[2,2,2,2,2,null,null],[1,1,1,1,1,1,null],[null,null,null,null,null,null,null]],"tones":[["bad",null,null,null,null,null,null],["bad","bad",null,null,null,null,null],["bad","bad","bad",null,null,null,null],["bad","bad","bad","bad",null,null,null],["bad","bad","bad","bad","bad",null,null],["main","main","main","main","main","main",null],[null,null,null,null,null,null,null]],"rowNames":["p1","p2","p3","p4","p5","new1","new2"],"title":{"en":"Without: times each score was made","hi-Latn":"Bina notes: har score kitni baar bana"}}],"readouts":[{"label":"Scores with notes","value":"21","tone":"good"},{"label":"Scores without","value":"36","tone":"bad"}]},{"caption":{"en":"Decode step 2: with notes one row of 7 scores is new. Without notes all 28 scores are made.","hi-Latn":"Decode step 2: notes ke saath 7 scores ki ek row nayi hai. Notes ke bina saare 28 scores bante hain."},"panels":[{"type":"cells","rows":[[1,null,null,null,null,null,null],[1,1,null,null,null,null,null],[1,1,1,null,null,null,null],[1,1,1,1,null,null,null],[1,1,1,1,1,null,null],[1,1,1,1,1,1,null],[1,1,1,1,1,1,1]],"tones":[["good",null,null,null,null,null,null],["good","good",null,null,null,null,null],["good","good","good",null,null,null,null],["good","good","good","good",null,null,null],["good","good","good","good","good",null,null],["good","good","good","good","good","good",null],["main","main","main","main","main","main","main"]],"rowNames":["p1","p2","p3","p4","p5","new1","new2"],"title":{"en":"With notes: each score once","hi-Latn":"Notes ke saath: har score ek baar"}},{"type":"cells","rows":[[3,null,null,null,null,null,null],[3,3,null,null,null,null,null],[3,3,3,null,null,null,null],[3,3,3,3,null,null,null],[3,3,3,3,3,null,null],[2,2,2,2,2,2,null],[1,1,1,1,1,1,1]],"tones":[["bad",null,null,null,null,null,null],["bad","bad",null,null,null,null,null],["bad","bad","bad",null,null,null,null],["bad","bad","bad","bad",null,null,null],["bad","bad","bad","bad","bad",null,null],["bad","bad","bad","bad","bad","bad",null],["main","main","main","main","main","main","main"]],"rowNames":["p1","p2","p3","p4","p5","new1","new2"],"title":{"en":"Without: times each score was made","hi-Latn":"Bina notes: har score kitni baar bana"}}],"readouts":[{"label":"Scores with notes","value":"28","tone":"good"},{"label":"Scores without","value":"64","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How much attention work does a KV cache save?",
+    "back": "With it, one triangle of P+G-1 rows is built once. Without it, a triangle is built again for each new token, so the scores grow like the cube of the length and not the square."
+  },
+  "related": [
+    "ml-cache-shelf-in-megabytes",
+    "ml-speak-one-token-at-a-time"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehle padhne, phir likhne ka kaam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, requests ki ginti. Agli `q` lines mein se har ek mein `P` aur `G` hain.",
+      "output_format": "Har request ke liye ek line mein chaar poore numbers, columns ke order mein.",
+      "constraints": "- `1 ≤ q ≤ 10000`\n- `1 ≤ P, G ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request, ek prompt token aur ek naya token hamesha hota hai."
+      },
+      "hints": [
+        "`P = 3`, `G = 3` ke liye likho ki har step mein kitne tokens guzarte hain, ek baar notes ke saath aur ek baar bina. Pehle step ke baad kitne steps hain?",
+        "Saath guzre `n` tokens `1 + 2 + ... + n = n(n+1)/2` scores banate hain. Notes ke saath wahi triangle sirf ek baar banta hai, row by row.",
+        "Notes ke bina `P` se `P+G-1` size tak ke triangles jodne hain. Pehle `n` triangles mein kul `n(n+1)(n+2)/6` scores hote hain: aakhri size tak ka sum lo aur `P` se pehle ka sum ghata do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step chalao aur step ka har token gine ki wo kitne tokens ko dekhta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri size P+G-1 hai. Notes ke saath usi size ka ek triangle banta hai; notes ke bina P se P+G-1 size ke triangles closed form se jodte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3 aur 3 ke liye notes ke saath 3 + 1 + 1 = 5 tokens 6 + 4 + 5 = 15 scores banate hain. Notes ke bina 3 + 4 + 5 = 12 tokens 6 + 10 + 15 = 31 banate hain. Ek hi naya token ho to sirf prefill chahiye, isliye dono barabar hain."
+            },
+            {
+              "explanation": "1 aur 4 ke liye sizes 1, 2, 3, 4 hain: notes ke bina 10 tokens aur 1 + 3 + 6 + 10 = 20 scores. 10 aur 2 ke liye sizes 10 aur 11 hain: 55 + 66 = 121."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Attention scores ke do triangles, har token ke liye ek row. Notes ke saath har score ek baar banta hai. Notes ke bina doosre triangle ke numbers ginte hain ki wahi score kitni baar bana."
+        }
+      ],
+      "revision_card": {
+        "front": "KV cache kitna attention kaam bachata hai?",
+        "back": "Iske saath P+G-1 rows ka ek triangle ek baar banta hai. Iske bina har naye token par triangle dobara banta hai, isliye scores length ke square nahi, cube ki tarah badhte hain."
+      }
+    }
+  }
+}

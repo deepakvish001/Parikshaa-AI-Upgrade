@@ -1,0 +1,4 @@
+/** Code Studio's core, for the page that draws it and for the web judge: apart from the browser barrel, so the entry chunk stays as it is. */
+export * from "./web-project.js";
+export * from "./web-probe.js";
+export * from "./web-checks.js";

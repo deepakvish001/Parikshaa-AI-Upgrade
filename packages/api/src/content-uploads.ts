@@ -69,6 +69,7 @@ import {
   storeHandsOn,
   trackSpecs,
   trackTexts,
+  sceneVisual,
   visualsOf,
   type ItemMedia,
   type ProblemProjection,
@@ -446,6 +447,7 @@ export function gateInputs(type: ContentType, item: unknown): unknown {
   const pick = (keys: readonly string[]) => Object.fromEntries(keys.map((k) => [k, it[k] ?? null]));
   if (type === "dsa-problem") return pick(["test_plan", "generators", "validator", "solutions", "starters", "checker", "limits", "variants", "expected_from"]);
   if (type === "sql-problem") return pick(["schema_sql", "datasets", "reference", "alternatives", "wrong", "starter", "order_matters", "variants"]);
+  if (type === "web-problem") return pick(["setup", "reference", "wrong", "checks"]);
   if (type === "mcq") return pick(["kind", "solver", "variants", "stem", "explanation", "options", "correct", "answer", "tolerance"]);
   if (type === "system-design") return pick(["mode", "estimates"]);
   if (type === "lesson") {
@@ -465,7 +467,7 @@ export const gateInputsHash = (type: ContentType, item: unknown): string => crea
 /** What of a kept version's built its gates stand for: a DSA or SQL problem's needs its tests, inline or in storage. */
 function keptBuilt(type: ContentType, built: unknown): Built | null {
   if (!isObject(built)) return null;
-  if ((type === "dsa-problem" || type === "sql-problem") && !Array.isArray(built.tests) && !isObject(built.storedTests)) return null;
+  if ((type === "dsa-problem" || type === "sql-problem" || type === "web-problem") && !Array.isArray(built.tests) && !isObject(built.storedTests)) return null;
   return built as Built;
 }
 
@@ -657,7 +659,7 @@ export class ContentUploads {
     mode: { readonly kind: "new" | "check" } | { readonly kind: "edit"; readonly expect: EditExpect },
   ): Promise<{ readonly unchanged: EditSaved } | { readonly unchanged: null; readonly namespace: ContentNamespace; readonly slug: string; readonly bundle: Bundle }> {
     const type = contentTypeOf(input);
-    if (type === null || !isObject(input)) throw new ContentEditRefused("invalid", `"schema" must name a content type: parikshaa.content/dsa-problem@1, sql-problem, mcq, lesson, project or system-design`);
+    if (type === null || !isObject(input)) throw new ContentEditRefused("invalid", `"schema" must name a content type: parikshaa.content/dsa-problem@1, sql-problem, web-problem, mcq, lesson, project or system-design`);
     const namespace = namespaceOf(type);
     const slug = typeof input.slug === "string" ? input.slug : "";
     // Files and stored tests cannot come through the editor: say so now, not as a failed save (an untouched one too).
@@ -817,7 +819,7 @@ export class ContentUploads {
       };
       const errors: GateProblem[] = [...b.problems];
       const warnings: string[] = [];
-      if (type === null) errors.push({ gate: "schema", message: `${b.file}: "schema" must name a content type (parikshaa.content/dsa-problem@1, sql-problem, mcq, lesson, project or system-design)` });
+      if (type === null) errors.push({ gate: "schema", message: `${b.file}: "schema" must name a content type (parikshaa.content/dsa-problem@1, sql-problem, web-problem, mcq, lesson, project or system-design)` });
       else {
         for (const m of schemaProblems(type, b.item)) errors.push({ gate: "schema", message: m });
         if (errors.length === 0) {
@@ -898,7 +900,7 @@ export class ContentUploads {
     // same types either way. Only for a manifest that passed (its schema bounds how much there is to walk).
     const named = problems.length === 0 ? checkpointSlugs(manifest) : [];
     if (named.length > 0) {
-      const questions: readonly (ContentType | null)[] = ["dsa-problem", "sql-problem", "mcq"];
+      const questions: readonly (ContentType | null)[] = ["dsa-problem", "sql-problem", "web-problem", "mcq"];
       const inBundle = new Set(bundle.items.flatMap((b) => (questions.includes(contentTypeOf(b.item)) && isObject(b.item) && typeof b.item.slug === "string" ? [b.item.slug] : [])));
       const onSite = await this.#store.keptQuestions(actor.orgId, named.map((n) => n.slug).filter((s) => !inBundle.has(s)));
       const missing = named.filter((n) => !inBundle.has(n.slug) && !onSite.has(n.slug));
@@ -1267,6 +1269,7 @@ export class ContentUploads {
       if (projection.kind === "none") result.warnings.push(`not published to Learn: ${projection.reason}`);
       // A lesson's hand-written dry run that Learn shows as text, and why (a DSA problem's are #traced's).
       if (type === "lesson") result.warnings.push(...visualsOf(type, claim.item, result.built).asText);
+      if (type === "dsa-problem") result.warnings.push(...sceneVisual(claim.item).asText);
     }
     if (result.problems.length === 0) {
       // A set over 64 KiB goes to storage before any row is written; the draft keeps its reference. A lesson's

@@ -1,0 +1,442 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-learn-birds-hidden-habits",
+  "version": 1,
+  "title": "Learn a bird's hidden habits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2320,
+  "tags": {
+    "topics": [
+      "numpy",
+      "hidden-markov-model",
+      "em-algorithm"
+    ],
+    "patterns": [
+      "baum-welch",
+      "expectation-maximisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of learning a hidden Markov model from several sequences.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Mixtures, EM and hidden Markov",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line `S M k rounds`, the row `start`, the `S` rows of `trans`, the `S` rows of `emit`, then `k` lines with one song each: its length `n` and its `n` sounds.",
+  "output_format": "For every case: a line with `history`, a line with `start`, the `S` rows of `trans` and the `S` rows of `emit`, all with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ S, M ≤ 5`\n- `1 ≤ k ≤ 200`\n- `1 ≤ rounds ≤ 20`\n- `1 ≤ n ≤ 2000`\n- `the sum of n · rounds over all songs of all cases ≤ 30000`\n- `0 ≤ chance ≤ 1, at most 4 decimals`\n- `every row of chances adds up to 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rounds",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of n times rounds is at most 30000"
+    },
+    {
+      "name": "sound",
+      "type": "int",
+      "min": -1,
+      "max": 4
+    },
+    {
+      "name": "chance",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one song of at least one minute.",
+    "no_answer": "A row of trans or emit whose expected count is below 1e-9 keeps its old values.",
+    "floating": "Numbers are compared with an absolute or relative tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-song-by-song.py"
+      },
+      "expect": "WA",
+      "why": "Turns the moves of each song into chances first and averages those, so a short song counts as much as a long one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-the-songs.py"
+      },
+      "expect": "WA",
+      "why": "Sticks all songs together into one long song, which invents a move from the end of one song to the beginning of the next."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-last-minute.py"
+      },
+      "expect": "WA",
+      "why": "Divides the moves out of a mood by all its minutes, although the last minute of a song begins no move."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lost-minute-in-the-total.py"
+      },
+      "expect": "WA",
+      "why": "Divides the heard sounds by all minutes of the mood, the lost ones too, so a row of emit no longer adds up to 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-row-becomes-zero.py"
+      },
+      "expect": "WA",
+      "why": "Writes zeros into the row of a mood that was never used, in place of keeping what it said before."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2 1\n0.5000 0.5000\n0.5000 0.5000\n0.5000 0.5000\n0.8000 0.2000\n0.2000 0.8000\n2 0 1\n1 1\n",
+          "expected": "-2.079442\n0.500000 0.500000\n0.200000 0.800000\n0.200000 0.800000\n0.666667 0.333333\n0.111111 0.888889\n",
+          "explanation": "All moves are 0.5, so each minute is judged by its own sound: 0.8 and 0.2 for sound 0, 0.2 and 0.8 for sound 1. Mood 0 has 1.2 expected minutes, 0.8 of them with sound 0, so its new chance of sound 0 is 0.666667."
+        },
+        {
+          "input": "1\n3 2 2 2\n0.6000 0.4000 0.0000\n0.7000 0.3000 0.0000\n0.4000 0.6000 0.0000\n0.1000 0.2000 0.7000\n0.9000 0.1000\n0.3000 0.7000\n0.5000 0.5000\n4 0 -1 1 1\n3 1 1 0\n",
+          "expected": "-4.838069 -3.754649\n0.498432 0.501568 0.000000\n0.339860 0.660140 0.000000\n0.244305 0.755695 0.000000\n0.100000 0.200000 0.700000\n0.753081 0.246919\n0.121460 0.878540\n0.500000 0.500000\n",
+          "explanation": "Mood 2 can never be reached, so its rows of `trans` and `emit` keep their old values. The second value of the history is higher than the first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1.0000\n1.0000\n1.0000\n1 0\n",
+          "note": "one mood, one sound, one minute"
+        },
+        {
+          "input": "1\n2 2 1 2\n0.3000 0.7000\n0.6000 0.4000\n0.1000 0.9000\n0.8000 0.2000\n0.4000 0.6000\n1 -1\n",
+          "note": "one song with one lost minute: nothing is learned"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 20\n0.5000 0.5000\n0.6000 0.4000\n0.3000 0.7000\n0.7000 0.3000\n0.4000 0.6000\n4 0 0 1 1\n3 1 0 1\n",
+          "note": "twenty rounds on two short songs"
+        },
+        {
+          "input": "1\n2 3 4 3\n0.5000 0.5000\n0.9000 0.1000\n0.2000 0.8000\n0.5000 0.3000 0.2000\n0.2000 0.3000 0.5000\n1 0\n1 2\n1 2\n1 1\n",
+          "note": "only songs of one minute: the moves keep their old rows"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 2\n0.4000 0.6000\n0.5000 0.5000\n0.3000 0.7000\n0.4000 0.4000 0.2000\n0.2000 0.5000 0.3000\n3 0 1 0\n2 1 1\n",
+          "note": "a sound that never comes"
+        },
+        {
+          "input": "1\n1 3 2 2\n1.0000\n1.0000\n0.2000 0.3000 0.5000\n5 0 0 -1 2 -1\n2 1 0\n",
+          "note": "one mood, so learning is plain counting without the lost minutes"
+        },
+        {
+          "input": "1\n2 2 2 1\n0.5000 0.5000\n0.7000 0.3000\n0.2000 0.8000\n0.9000 0.1000\n0.3000 0.7000\n7 0 0 0 1 1 1 1\n2 1 0\n",
+          "note": "a long song beside a short one"
+        },
+        {
+          "input": "1\n2 2 2 2\n1.0000 0.0000\n0.5000 0.5000\n0.3000 0.7000\n1.0000 0.0000\n0.0000 1.0000\n3 0 0 1\n2 0 1\n",
+          "note": "a mood used only in the last minute has no moves to learn from"
+        },
+        {
+          "input": "1\n2 2 1 3\n0.5000 0.5000\n0.5000 0.5000\n0.5000 0.5000\n0.6000 0.4000\n0.6000 0.4000\n5 0 1 1 0 1\n",
+          "note": "two moods that look the same stay the same"
+        },
+        {
+          "input": "1\n2 2 2 2\n0.0000 1.0000\n0.2000 0.8000\n0.6000 0.4000\n0.0000 1.0000\n1.0000 0.0000\n3 0 -1 0\n2 0 -1\n",
+          "note": "a mood that is heard only in lost minutes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          "zero"
+        ],
+        [
+          13,
+          12,
+          "lost"
+        ],
+        [
+          14,
+          12,
+          "idle"
+        ],
+        [
+          15,
+          12,
+          "zero"
+        ],
+        [
+          16,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "many"
+        ],
+        [
+          22,
+          1,
+          "uneven"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          "long"
+        ],
+        [
+          32,
+          1,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If the moods were known, learning would be plain counting. They are not, so count with chances. Which two tables of chances does one song need?",
+    "For each song a walk forward and a walk backward give the chance of each mood in each minute and of each pair of moods in neighbouring minutes. Their sums are the expected counts.",
+    "Keep three count tables for the whole round and let every song add to them; divide only once, at the end. The last minute of a song begins no move, and a lost minute adds nothing to the sounds."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rounds k S^n n)",
+      "space": "O(S^2 + S M)",
+      "summary": "For every song list all lists of moods, give each its share of the song's chance, and count starts, moves and heard sounds with that share."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rounds N S^2) for N minutes in all",
+      "space": "O(n S + S M)",
+      "summary": "In each round run a rescaled forward and backward walk over every song, pool the expected starts, moves and heard sounds of all songs, and divide each row once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left a heat map of the learned moves and sounds of two moods, on the right the log chance of all songs, climbing round by round. A choice changes the first guess.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"guess","kind":"choice","label":{"en":"First guess","hi-Latn":"Pehla andaaza"},"values":["nearly even","moods switch"],"start":0}],"marks":[{"type":"dots","points":[[0,-136.4]],"tone":"main","big":true},{"type":"line","points":[[0,-136.4],[1,-128.4]],"tone":"main"},{"type":"dots","points":[[1,-128.4]],"tone":"main","big":true},{"type":"line","points":[[0,-136.4],[1,-128.4],[2,-128.4]],"tone":"main"},{"type":"dots","points":[[2,-128.4]],"tone":"main","big":true},{"type":"line","points":[[0,-136.4],[1,-128.4],[2,-128.4],[3,-128.3]],"tone":"main"},{"type":"dots","points":[[3,-128.3]],"tone":"main","big":true},{"type":"line","points":[[0,-136.4],[1,-128.4],[2,-128.4],[3,-128.3],[4,-128.3]],"tone":"main"},{"type":"dots","points":[[4,-128.3]],"tone":"main","big":true},{"type":"line","points":[[0,-136.4],[1,-128.4],[2,-128.4],[3,-128.3],[4,-128.3],[5,-128.2]],"tone":"main"},{"type":"dots","points":[[5,-128.2]],"tone":"main","big":true},{"type":"line","points":[[0,-136.4],[1,-128.4],[2,-128.4],[3,-128.3],[4,-128.3],[5,-128.2],[6,-128.1]],"tone":"main"},{"type":"dots","points":[[6,-128.1]],"tone":"main","big":true},{"type":"line","points":[[0,-136.4],[1,-128.4],[2,-128.4],[3,-128.3],[4,-128.3],[5,-128.2],[6,-128.1],[7,-127.9],[8,-127.7]],"tone":"main"},{"type":"dots","points":[[8,-127.7]],"tone":"main","big":true},{"type":"line","points":[[0,-136.4],[1,-128.4],[2,-128.4],[3,-128.3],[4,-128.3],[5,-128.2],[6,-128.1],[7,-127.9],[8,-127.7],[9,-127.3],[10,-126.8]],"tone":"main"},{"type":"dots","points":[[10,-126.8]],"tone":"main","big":true},{"type":"line","points":[[0,-136.4],[1,-128.4],[2,-128.4],[3,-128.3],[4,-128.3],[5,-128.2],[6,-128.1],[7,-127.9],[8,-127.7],[9,-127.3],[10,-126.8],[11,-126.1],[12,-125.1],[13,-123.8]],"tone":"main"},{"type":"dots","points":[[13,-123.8]],"tone":"main","big":true},{"type":"line","points":[[0,-136.4],[1,-128.4],[2,-128.4],[3,-128.3],[4,-128.3],[5,-128.2],[6,-128.1],[7,-127.9],[8,-127.7],[9,-127.3],[10,-126.8],[11,-126.1],[12,-125.1],[13,-123.8],[14,-122.5],[15,-121.4],[16,-120.7]],"tone":"main"},{"type":"dots","points":[[16,-120.7]],"tone":"main","big":true},{"type":"line","points":[[0,-136.4],[1,-128.4],[2,-128.4],[3,-128.3],[4,-128.3],[5,-128.2],[6,-128.1],[7,-127.9],[8,-127.7],[9,-127.3],[10,-126.8],[11,-126.1],[12,-125.1],[13,-123.8],[14,-122.5],[15,-121.4],[16,-120.7],[17,-120.3],[18,-120.1],[19,-120.1],[20,-120]],"tone":"main"},{"type":"dots","points":[[20,-120]],"tone":"main","big":true},{"type":"line","points":[[0,-136.4],[1,-128.4],[2,-128.4],[3,-128.3],[4,-128.3],[5,-128.2],[6,-128.1],[7,-127.9],[8,-127.7],[9,-127.3],[10,-126.8],[11,-126.1],[12,-125.1],[13,-123.8],[14,-122.5],[15,-121.4],[16,-120.7],[17,-120.3],[18,-120.1],[19,-120.1],[20,-120],[21,-119.9],[22,-119.9],[23,-119.8],[24,-119.7],[25,-119.7]],"tone":"main"},{"type":"dots","points":[[25,-119.7]],"tone":"main","big":true},{"type":"line","points":[[0,-136.4],[1,-128.4],[2,-128.4],[3,-128.3],[4,-128.3],[5,-128.2],[6,-128.1],[7,-127.9],[8,-127.7],[9,-127.3],[10,-126.8],[11,-126.1],[12,-125.1],[13,-123.8],[14,-122.5],[15,-121.4],[16,-120.7],[17,-120.3],[18,-120.1],[19,-120.1],[20,-120],[21,-119.9],[22,-119.9],[23,-119.8],[24,-119.7],[25,-119.7],[26,-119.6],[27,-119.6],[28,-119.5],[29,-119.5],[30,-119.4]],"tone":"main"},{"type":"dots","points":[[30,-119.4]],"tone":"good","big":true},{"type":"dots","points":[[0,-143.8]],"tone":"main","big":true},{"type":"line","points":[[0,-143.8],[1,-129.7]],"tone":"main"},{"type":"dots","points":[[1,-129.7]],"tone":"main","big":true},{"type":"line","points":[[0,-143.8],[1,-129.7],[2,-128.9]],"tone":"main"},{"type":"dots","points":[[2,-128.9]],"tone":"main","big":true},{"type":"line","points":[[0,-143.8],[1,-129.7],[2,-128.9],[3,-128.6]],"tone":"main"},{"type":"dots","points":[[3,-128.6]],"tone":"main","big":true},{"type":"line","points":[[0,-143.8],[1,-129.7],[2,-128.9],[3,-128.6],[4,-128.5]],"tone":"main"},{"type":"dots","points":[[4,-128.5]],"tone":"main","big":true},{"type":"line","points":[[0,-143.8],[1,-129.7],[2,-128.9],[3,-128.6],[4,-128.5],[5,-128.4]],"tone":"main"},{"type":"dots","points":[[5,-128.4]],"tone":"main","big":true},{"type":"line","points":[[0,-143.8],[1,-129.7],[2,-128.9],[3,-128.6],[4,-128.5],[5,-128.4],[6,-128.4]],"tone":"main"},{"type":"dots","points":[[6,-128.4]],"tone":"main","big":true},{"type":"line","points":[[0,-143.8],[1,-129.7],[2,-128.9],[3,-128.6],[4,-128.5],[5,-128.4],[6,-128.4],[7,-128.3],[8,-128.3]],"tone":"main"},{"type":"dots","points":[[8,-128.3]],"tone":"main","big":true},{"type":"line","points":[[0,-143.8],[1,-129.7],[2,-128.9],[3,-128.6],[4,-128.5],[5,-128.4],[6,-128.4],[7,-128.3],[8,-128.3],[9,-128.2],[10,-128.2]],"tone":"main"},{"type":"dots","points":[[10,-128.2]],"tone":"main","big":true},{"type":"line","points":[[0,-143.8],[1,-129.7],[2,-128.9],[3,-128.6],[4,-128.5],[5,-128.4],[6,-128.4],[7,-128.3],[8,-128.3],[9,-128.2],[10,-128.2],[11,-128.1],[12,-128.1],[13,-128.1]],"tone":"main"},{"type":"dots","points":[[13,-128.1]],"tone":"main","big":true},{"type":"line","points":[[0,-143.8],[1,-129.7],[2,-128.9],[3,-128.6],[4,-128.5],[5,-128.4],[6,-128.4],[7,-128.3],[8,-128.3],[9,-128.2],[10,-128.2],[11,-128.1],[12,-128.1],[13,-128.1],[14,-128.1],[15,-128.1],[16,-128]],"tone":"main"},{"type":"dots","points":[[16,-128]],"tone":"main","big":true},{"type":"line","points":[[0,-143.8],[1,-129.7],[2,-128.9],[3,-128.6],[4,-128.5],[5,-128.4],[6,-128.4],[7,-128.3],[8,-128.3],[9,-128.2],[10,-128.2],[11,-128.1],[12,-128.1],[13,-128.1],[14,-128.1],[15,-128.1],[16,-128],[17,-128],[18,-128],[19,-128],[20,-128]],"tone":"main"},{"type":"dots","points":[[20,-128]],"tone":"main","big":true},{"type":"line","points":[[0,-143.8],[1,-129.7],[2,-128.9],[3,-128.6],[4,-128.5],[5,-128.4],[6,-128.4],[7,-128.3],[8,-128.3],[9,-128.2],[10,-128.2],[11,-128.1],[12,-128.1],[13,-128.1],[14,-128.1],[15,-128.1],[16,-128],[17,-128],[18,-128],[19,-128],[20,-128],[21,-128],[22,-128],[23,-128],[24,-128],[25,-128]],"tone":"main"},{"type":"dots","points":[[25,-128]],"tone":"main","big":true},{"type":"line","points":[[0,-143.8],[1,-129.7],[2,-128.9],[3,-128.6],[4,-128.5],[5,-128.4],[6,-128.4],[7,-128.3],[8,-128.3],[9,-128.2],[10,-128.2],[11,-128.1],[12,-128.1],[13,-128.1],[14,-128.1],[15,-128.1],[16,-128],[17,-128],[18,-128],[19,-128],[20,-128],[21,-128],[22,-128],[23,-128],[24,-128],[25,-128],[26,-128],[27,-128],[28,-128],[29,-128],[30,-128]],"tone":"main"},{"type":"dots","points":[[30,-128]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"The first guess. It gives the five songs a log chance of -136.39.","hi-Latn":"Pehla andaaza. Isse paanch songs ka log chance -136.39 hai."},"panels":[{"type":"cells","rows":[[0.55,0.45,0.4,0.3,0.3],[0.45,0.55,0.3,0.3,0.4]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-138.1,-117.7],"marks":[0],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"0","tone":"mute"},{"label":"Log chance","value":"-136.39","tone":"main"},{"label":"A stays","value":"0.55","tone":"main"},{"label":"B stays","value":"0.55","tone":"main"}]},{"caption":{"en":"After round 1: mood A stays with 0.58, mood B with 0.53. The log chance is -128.41 and has never gone down.","hi-Latn":"Round 1 ke baad: mood A 0.58 se rukta hai, mood B 0.53 se. Log chance -128.41 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.58,0.42,0.56,0.26,0.18],[0.47,0.53,0.45,0.28,0.26]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-138.1,-117.7],"marks":[1,2],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"1","tone":"mute"},{"label":"Log chance","value":"-128.41","tone":"main"},{"label":"A stays","value":"0.58","tone":"main"},{"label":"B stays","value":"0.53","tone":"main"}]},{"caption":{"en":"After round 2: mood A stays with 0.58, mood B with 0.53. The log chance is -128.38 and has never gone down.","hi-Latn":"Round 2 ke baad: mood A 0.58 se rukta hai, mood B 0.53 se. Log chance -128.38 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.58,0.42,0.57,0.26,0.17],[0.47,0.53,0.45,0.28,0.27]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-138.1,-117.7],"marks":[3,4],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"2","tone":"mute"},{"label":"Log chance","value":"-128.38","tone":"main"},{"label":"A stays","value":"0.58","tone":"main"},{"label":"B stays","value":"0.53","tone":"main"}]},{"caption":{"en":"After round 3: mood A stays with 0.58, mood B with 0.53. The log chance is -128.33 and has never gone down.","hi-Latn":"Round 3 ke baad: mood A 0.58 se rukta hai, mood B 0.53 se. Log chance -128.33 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.58,0.42,0.57,0.26,0.17],[0.47,0.53,0.45,0.28,0.27]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-138.1,-117.7],"marks":[5,6],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"3","tone":"mute"},{"label":"Log chance","value":"-128.33","tone":"main"},{"label":"A stays","value":"0.58","tone":"main"},{"label":"B stays","value":"0.53","tone":"main"}]},{"caption":{"en":"After round 4: mood A stays with 0.59, mood B with 0.53. The log chance is -128.27 and has never gone down.","hi-Latn":"Round 4 ke baad: mood A 0.59 se rukta hai, mood B 0.53 se. Log chance -128.27 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.59,0.41,0.58,0.26,0.16],[0.47,0.53,0.44,0.28,0.28]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-138.1,-117.7],"marks":[7,8],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"4","tone":"mute"},{"label":"Log chance","value":"-128.27","tone":"main"},{"label":"A stays","value":"0.59","tone":"main"},{"label":"B stays","value":"0.53","tone":"main"}]},{"caption":{"en":"After round 5: mood A stays with 0.60, mood B with 0.54. The log chance is -128.19 and has never gone down.","hi-Latn":"Round 5 ke baad: mood A 0.60 se rukta hai, mood B 0.54 se. Log chance -128.19 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.6,0.4,0.58,0.27,0.15],[0.46,0.54,0.44,0.28,0.28]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-138.1,-117.7],"marks":[9,10],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"5","tone":"mute"},{"label":"Log chance","value":"-128.19","tone":"main"},{"label":"A stays","value":"0.60","tone":"main"},{"label":"B stays","value":"0.54","tone":"main"}]},{"caption":{"en":"After round 6: mood A stays with 0.60, mood B with 0.54. The log chance is -128.07 and has never gone down.","hi-Latn":"Round 6 ke baad: mood A 0.60 se rukta hai, mood B 0.54 se. Log chance -128.07 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.6,0.4,0.59,0.27,0.15],[0.46,0.54,0.43,0.28,0.29]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-138.1,-117.7],"marks":[11,12],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"6","tone":"mute"},{"label":"Log chance","value":"-128.07","tone":"main"},{"label":"A stays","value":"0.60","tone":"main"},{"label":"B stays","value":"0.54","tone":"main"}]},{"caption":{"en":"After round 8: mood A stays with 0.63, mood B with 0.56. The log chance is -127.67 and has never gone down.","hi-Latn":"Round 8 ke baad: mood A 0.63 se rukta hai, mood B 0.56 se. Log chance -127.67 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.63,0.37,0.6,0.27,0.13],[0.44,0.56,0.41,0.27,0.32]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-138.1,-117.7],"marks":[13,14],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"8","tone":"mute"},{"label":"Log chance","value":"-127.67","tone":"main"},{"label":"A stays","value":"0.63","tone":"main"},{"label":"B stays","value":"0.56","tone":"main"}]},{"caption":{"en":"After round 10: mood A stays with 0.66, mood B with 0.58. The log chance is -126.82 and has never gone down.","hi-Latn":"Round 10 ke baad: mood A 0.66 se rukta hai, mood B 0.58 se. Log chance -126.82 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.66,0.34,0.63,0.28,0.1],[0.42,0.58,0.38,0.27,0.35]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-138.1,-117.7],"marks":[15,16],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"10","tone":"mute"},{"label":"Log chance","value":"-126.82","tone":"main"},{"label":"A stays","value":"0.66","tone":"main"},{"label":"B stays","value":"0.58","tone":"main"}]},{"caption":{"en":"After round 13: mood A stays with 0.76, mood B with 0.64. The log chance is -123.79 and has never gone down.","hi-Latn":"Round 13 ke baad: mood A 0.76 se rukta hai, mood B 0.64 se. Log chance -123.79 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.76,0.24,0.66,0.29,0.05],[0.36,0.64,0.32,0.25,0.44]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-138.1,-117.7],"marks":[17,18],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"13","tone":"mute"},{"label":"Log chance","value":"-123.79","tone":"main"},{"label":"A stays","value":"0.76","tone":"main"},{"label":"B stays","value":"0.64","tone":"main"}]},{"caption":{"en":"After round 16: mood A stays with 0.86, mood B with 0.70. The log chance is -120.65 and has never gone down.","hi-Latn":"Round 16 ke baad: mood A 0.86 se rukta hai, mood B 0.70 se. Log chance -120.65 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.86,0.14,0.68,0.3,0.02],[0.3,0.7,0.24,0.22,0.54]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-138.1,-117.7],"marks":[19,20],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"16","tone":"mute"},{"label":"Log chance","value":"-120.65","tone":"main"},{"label":"A stays","value":"0.86","tone":"main"},{"label":"B stays","value":"0.70","tone":"main"}]},{"caption":{"en":"After round 20: mood A stays with 0.90, mood B with 0.73. The log chance is -119.99 and has never gone down.","hi-Latn":"Round 20 ke baad: mood A 0.90 se rukta hai, mood B 0.73 se. Log chance -119.99 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.9,0.1,0.68,0.31,0.02],[0.27,0.73,0.18,0.2,0.62]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-138.1,-117.7],"marks":[21,22],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"20","tone":"mute"},{"label":"Log chance","value":"-119.99","tone":"main"},{"label":"A stays","value":"0.90","tone":"main"},{"label":"B stays","value":"0.73","tone":"main"}]},{"caption":{"en":"After round 25: mood A stays with 0.92, mood B with 0.73. The log chance is -119.68 and has never gone down.","hi-Latn":"Round 25 ke baad: mood A 0.92 se rukta hai, mood B 0.73 se. Log chance -119.68 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.92,0.08,0.67,0.3,0.03],[0.27,0.73,0.15,0.2,0.65]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-138.1,-117.7],"marks":[23,24],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"25","tone":"mute"},{"label":"Log chance","value":"-119.68","tone":"main"},{"label":"A stays","value":"0.92","tone":"main"},{"label":"B stays","value":"0.73","tone":"main"}]},{"caption":{"en":"After round 30: mood A stays with 0.94, mood B with 0.75. The log chance is -119.42 and has never gone down.","hi-Latn":"Round 30 ke baad: mood A 0.94 se rukta hai, mood B 0.75 se. Log chance -119.42 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.94,0.06,0.66,0.3,0.05],[0.25,0.75,0.13,0.2,0.67]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-138.1,-117.7],"marks":[25,26],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"30","tone":"mute"},{"label":"Log chance","value":"-119.42","tone":"main"},{"label":"A stays","value":"0.94","tone":"main"},{"label":"B stays","value":"0.75","tone":"main"}]}]},{"frames":[{"caption":{"en":"The first guess. It gives the five songs a log chance of -143.78.","hi-Latn":"Pehla andaaza. Isse paanch songs ka log chance -143.78 hai."},"panels":[{"type":"cells","rows":[[0.1,0.9,0.6,0.2,0.2],[0.9,0.1,0.2,0.2,0.6]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-145.4,-126.4],"marks":[27],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"0","tone":"mute"},{"label":"Log chance","value":"-143.78","tone":"main"},{"label":"A stays","value":"0.10","tone":"main"},{"label":"B stays","value":"0.10","tone":"main"}]},{"caption":{"en":"After round 1: mood A stays with 0.12, mood B with 0.09. The log chance is -129.71 and has never gone down.","hi-Latn":"Round 1 ke baad: mood A 0.12 se rukta hai, mood B 0.09 se. Log chance -129.71 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.12,0.88,0.61,0.26,0.13],[0.91,0.09,0.41,0.29,0.3]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-145.4,-126.4],"marks":[28,29],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"1","tone":"mute"},{"label":"Log chance","value":"-129.71","tone":"main"},{"label":"A stays","value":"0.12","tone":"main"},{"label":"B stays","value":"0.09","tone":"main"}]},{"caption":{"en":"After round 2: mood A stays with 0.12, mood B with 0.09. The log chance is -128.89 and has never gone down.","hi-Latn":"Round 2 ke baad: mood A 0.12 se rukta hai, mood B 0.09 se. Log chance -128.89 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.12,0.88,0.57,0.27,0.16],[0.91,0.09,0.45,0.27,0.28]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-145.4,-126.4],"marks":[30,31],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"2","tone":"mute"},{"label":"Log chance","value":"-128.89","tone":"main"},{"label":"A stays","value":"0.12","tone":"main"},{"label":"B stays","value":"0.09","tone":"main"}]},{"caption":{"en":"After round 3: mood A stays with 0.12, mood B with 0.09. The log chance is -128.60 and has never gone down.","hi-Latn":"Round 3 ke baad: mood A 0.12 se rukta hai, mood B 0.09 se. Log chance -128.60 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.12,0.88,0.54,0.28,0.17],[0.91,0.09,0.48,0.26,0.26]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-145.4,-126.4],"marks":[32,33],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"3","tone":"mute"},{"label":"Log chance","value":"-128.60","tone":"main"},{"label":"A stays","value":"0.12","tone":"main"},{"label":"B stays","value":"0.09","tone":"main"}]},{"caption":{"en":"After round 4: mood A stays with 0.12, mood B with 0.09. The log chance is -128.48 and has never gone down.","hi-Latn":"Round 4 ke baad: mood A 0.12 se rukta hai, mood B 0.09 se. Log chance -128.48 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.12,0.88,0.53,0.29,0.18],[0.91,0.09,0.5,0.25,0.26]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-145.4,-126.4],"marks":[34,35],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"4","tone":"mute"},{"label":"Log chance","value":"-128.48","tone":"main"},{"label":"A stays","value":"0.12","tone":"main"},{"label":"B stays","value":"0.09","tone":"main"}]},{"caption":{"en":"After round 5: mood A stays with 0.12, mood B with 0.09. The log chance is -128.41 and has never gone down.","hi-Latn":"Round 5 ke baad: mood A 0.12 se rukta hai, mood B 0.09 se. Log chance -128.41 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.12,0.88,0.52,0.3,0.18],[0.91,0.09,0.51,0.24,0.25]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-145.4,-126.4],"marks":[36,37],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"5","tone":"mute"},{"label":"Log chance","value":"-128.41","tone":"main"},{"label":"A stays","value":"0.12","tone":"main"},{"label":"B stays","value":"0.09","tone":"main"}]},{"caption":{"en":"After round 6: mood A stays with 0.12, mood B with 0.09. The log chance is -128.36 and has never gone down.","hi-Latn":"Round 6 ke baad: mood A 0.12 se rukta hai, mood B 0.09 se. Log chance -128.36 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.12,0.88,0.51,0.31,0.18],[0.91,0.09,0.52,0.23,0.25]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-145.4,-126.4],"marks":[38,39],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"6","tone":"mute"},{"label":"Log chance","value":"-128.36","tone":"main"},{"label":"A stays","value":"0.12","tone":"main"},{"label":"B stays","value":"0.09","tone":"main"}]},{"caption":{"en":"After round 8: mood A stays with 0.12, mood B with 0.09. The log chance is -128.27 and has never gone down.","hi-Latn":"Round 8 ke baad: mood A 0.12 se rukta hai, mood B 0.09 se. Log chance -128.27 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.12,0.88,0.5,0.33,0.18],[0.91,0.09,0.53,0.21,0.26]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-145.4,-126.4],"marks":[40,41],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"8","tone":"mute"},{"label":"Log chance","value":"-128.27","tone":"main"},{"label":"A stays","value":"0.12","tone":"main"},{"label":"B stays","value":"0.09","tone":"main"}]},{"caption":{"en":"After round 10: mood A stays with 0.12, mood B with 0.08. The log chance is -128.18 and has never gone down.","hi-Latn":"Round 10 ke baad: mood A 0.12 se rukta hai, mood B 0.08 se. Log chance -128.18 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.12,0.88,0.49,0.34,0.17],[0.92,0.08,0.54,0.2,0.27]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-145.4,-126.4],"marks":[42,43],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"10","tone":"mute"},{"label":"Log chance","value":"-128.18","tone":"main"},{"label":"A stays","value":"0.12","tone":"main"},{"label":"B stays","value":"0.08","tone":"main"}]},{"caption":{"en":"After round 13: mood A stays with 0.12, mood B with 0.08. The log chance is -128.08 and has never gone down.","hi-Latn":"Round 13 ke baad: mood A 0.12 se rukta hai, mood B 0.08 se. Log chance -128.08 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.12,0.88,0.48,0.36,0.16],[0.92,0.08,0.55,0.18,0.28]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-145.4,-126.4],"marks":[44,45],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"13","tone":"mute"},{"label":"Log chance","value":"-128.08","tone":"main"},{"label":"A stays","value":"0.12","tone":"main"},{"label":"B stays","value":"0.08","tone":"main"}]},{"caption":{"en":"After round 16: mood A stays with 0.12, mood B with 0.08. The log chance is -128.04 and has never gone down.","hi-Latn":"Round 16 ke baad: mood A 0.12 se rukta hai, mood B 0.08 se. Log chance -128.04 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.12,0.88,0.47,0.37,0.15],[0.92,0.08,0.55,0.17,0.28]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-145.4,-126.4],"marks":[46,47],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"16","tone":"mute"},{"label":"Log chance","value":"-128.04","tone":"main"},{"label":"A stays","value":"0.12","tone":"main"},{"label":"B stays","value":"0.08","tone":"main"}]},{"caption":{"en":"After round 20: mood A stays with 0.12, mood B with 0.07. The log chance is -128.03 and has never gone down.","hi-Latn":"Round 20 ke baad: mood A 0.12 se rukta hai, mood B 0.07 se. Log chance -128.03 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.12,0.88,0.47,0.38,0.15],[0.93,0.07,0.56,0.16,0.29]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-145.4,-126.4],"marks":[48,49],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"20","tone":"mute"},{"label":"Log chance","value":"-128.03","tone":"main"},{"label":"A stays","value":"0.12","tone":"main"},{"label":"B stays","value":"0.07","tone":"main"}]},{"caption":{"en":"After round 25: mood A stays with 0.13, mood B with 0.07. The log chance is -128.02 and has never gone down.","hi-Latn":"Round 25 ke baad: mood A 0.13 se rukta hai, mood B 0.07 se. Log chance -128.02 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.13,0.87,0.47,0.38,0.15],[0.93,0.07,0.56,0.16,0.29]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-145.4,-126.4],"marks":[50,51],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"25","tone":"mute"},{"label":"Log chance","value":"-128.02","tone":"main"},{"label":"A stays","value":"0.13","tone":"main"},{"label":"B stays","value":"0.07","tone":"main"}]},{"caption":{"en":"After round 30: mood A stays with 0.13, mood B with 0.07. The log chance is -128.01 and has never gone down.","hi-Latn":"Round 30 ke baad: mood A 0.13 se rukta hai, mood B 0.07 se. Log chance -128.01 hai aur kabhi neeche nahi gaya."},"panels":[{"type":"cells","rows":[[0.13,0.87,0.47,0.38,0.15],[0.93,0.07,0.56,0.15,0.29]],"tones":[["main","second","third","third","third"],["second","main","third","third","third"]],"heat":[0,1],"rowNames":["mood A","mood B"],"colNames":["to A","to B","trill","chirp","alarm"],"title":{"en":"What the model believes now","hi-Latn":"Model abhi kya maanta hai"}},{"type":"plot","x":[-0.5,30.5],"y":[-145.4,-126.4],"marks":[52,53],"xLabel":"round","yLabel":"log chance of all songs"}],"readouts":[{"label":"Round","value":"30","tone":"mute"},{"label":"Log chance","value":"-128.01","tone":"main"},{"label":"A stays","value":"0.13","tone":"main"},{"label":"B stays","value":"0.07","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a hidden Markov model learn its tables when nobody saw the states?",
+    "back": "Repeat: with the present tables get the chance of each state and each pair of neighbours in every sequence, add these up as expected counts over all sequences, divide each row by its total. The log-likelihood never falls."
+  },
+  "related": [
+    "ml-look-back-guess-again",
+    "ml-two-birds-hidden-caller",
+    "ml-hidden-weather-bird-song"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chidiya ki chhupi aadatein seekho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `S M k rounds`, `start` ki row, `trans` ki `S` rows, `emit` ki `S` rows, phir `k` lines hain, har line mein ek song: uski lambai `n` aur uski `n` awaazein.",
+      "output_format": "Har case ke liye: ek line `history` ki, ek line `start` ki, `trans` ki `S` rows aur `emit` ki `S` rows, sab 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ S, M ≤ 5`\n- `1 ≤ k ≤ 200`\n- `1 ≤ rounds ≤ 20`\n- `1 ≤ n ≤ 2000`\n- `the sum of n · rounds over all songs of all cases ≤ 30000`\n- `0 ≤ chance ≤ 1, at most 4 decimals`\n- `every row of chances adds up to 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek minute ka ek song hamesha hota hai.",
+        "no_answer": "trans ya emit ki jis row ki expected ginti 1e-9 se kam ho, wo apni purani values rakhti hai.",
+        "floating": "Numbers 0.000001 ki absolute ya relative chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Agar moods pata hote, to seekhna sirf ginti hoti. Wo pata nahi hain, isliye chances se gino. Ek song ke liye chances ki kaunsi do tables chahiye?",
+        "Har song mein aage ki ek chaal aur peeche ki ek chaal har minute ke mood ka chance aur paas ke do minutes ke moods ke jode ka chance deti hai. Unke sums hi expected ginti hain.",
+        "Poore round ke liye ginti ki teen tables rakho aur har song ko unmein jodne do; divide sirf ek baar, ant mein karo. Song ka aakhri minute koi move shuru nahi karta, aur khoya minute awaazon mein kuch nahi jodta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har song ke liye moods ki sab lists banao, har list ko song ke chance ka uska hissa do, aur usi hisse se shuruaat, moves aur suni awaazein gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har round mein har song par rescale ki hui aage aur peeche ki chaal chalao, sab songs ki expected shuruaat, moves aur suni awaazein ek saath jodo, aur har row ko ek baar divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sab moves 0.5 hain, isliye har minute apni hi awaaz se tay hota hai: awaaz 0 par 0.8 aur 0.2, awaaz 1 par 0.2 aur 0.8. Mood 0 ke 1.2 expected minute hain, unmein 0.8 awaaz 0 wale, isliye awaaz 0 ka naya chance 0.666667 hai."
+            },
+            {
+              "explanation": "Mood 2 tak kabhi pahuncha nahi ja sakta, isliye `trans` aur `emit` mein uski rows purani values rakhti hain. History ki doosri value pehli se upar hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek taraf do moods ke seekhe hue moves aur awaazon ka heat map, doosri taraf sab songs ka log chance jo round dar round chadhta hai. Ek choice pehla andaaza badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab states kisi ne nahi dekhe, to hidden Markov model apni tables kaise seekhta hai?",
+        "back": "Baar baar: abhi ki tables se har sequence mein har state aur paas ke har jode ka chance nikalo, sab sequences par inhe expected ginti ki tarah jodo, har row ko uske total se divide karo. Log-likelihood kabhi nahi girta."
+      }
+    }
+  }
+}

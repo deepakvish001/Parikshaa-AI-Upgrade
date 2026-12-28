@@ -6,6 +6,9 @@ import {
   questionId,
   validateQuestion,
   VISUAL_LIMITS,
+  isWebQuestion,
+  WEB_LANGUAGE,
+  webFileKind,
   type CodeQuestion,
   type ProblemExtras,
   type ProblemExtrasText,
@@ -14,6 +17,7 @@ import {
   type TextLanguage,
   type VisualDoc,
 } from "@parikshaa/core";
+import { guardScene, SCENE_LIMITS } from "@parikshaa/core/scene";
 import {
   contentSeo,
   lessonTextOverlay,
@@ -37,11 +41,12 @@ import {
 import { canonicalJson } from "./content-bundle.js";
 import { defaultSet, type Built, type BuiltTest } from "./content-gates.js";
 import { extrasOf } from "./content-extras.js";
+import { webSetup } from "./content-rules.js";
 import { collectMedia } from "./content-media-refs.js";
 import { localizeItem } from "./content-text.js";
 import { currentVisuals, traceVisualsOf } from "./content-visuals.js";
 import { newlinesAsSpaces } from "./linear-text.js";
-import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, Level, LessonItem, LessonSection, LessonTextOverlay, McqItem, ProblemTextOverlay, SqlItem, Tags, Visual } from "./content/types.js";
+import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, Level, LessonItem, LessonSection, LessonTextOverlay, McqItem, ProblemTextOverlay, SqlItem, Tags, Visual, WebItem } from "./content/types.js";
 import type { KeptTests } from "./test-sets.js";
 
 /**
@@ -328,8 +333,9 @@ function editorialText(md: string, code: readonly { readonly lang: string; reado
   return md
     .replace(/\[\[code-tabs\]\]/g, () => code.map((c) => fenced(c.lang, format === "before-142p" ? c.src : stripVizMarkers(c.src))).join("\n\n"))
     .replace(/\[\[visual:([a-z0-9-]+)\]\]/g, (m, id: string) => {
-      if (drawn.has(id)) return m;
       const v = visuals.find((x) => x.id === id);
+      // A scene stands under the statement: the page places it, no marker does.
+      if (drawn.has(id) && v?.kind !== "scene") return m;
       return v === undefined ? m : visualText(v, format);
     });
 }
@@ -350,7 +356,7 @@ const SIDE_MAX = 100_000;
 const BYTES_MIN = 2;
 
 /** A doc's alt as a row keeps it: each language's, when it has words, at most 2,000 characters (0081). */
-function rowAlt(doc: VisualDoc): VisualAlt | null {
+function rowAlt(doc: { readonly alt: { readonly en?: unknown; readonly "hi-Latn"?: unknown } }): VisualAlt | null {
   const out: { en?: string; "hi-Latn"?: string } = {};
   for (const lang of ["en", "hi-Latn"] as const) {
     const text = doc.alt[lang];
@@ -398,13 +404,66 @@ function visualRow(
   };
 }
 
-/** A DSA editorial's traced dry runs whose doc is built for what the item holds now (content-visuals.ts `currentVisuals`). */
+/** A scene's key, whatever the item calls it: a problem has one. */
+const SCENE_KEY = "scene";
+/** The room a page keeps for a scene until its doc comes. */
+const SCENE_SIZE = { w: 640, h: 360 } as const;
+
+/**
+ * A DSA problem's scene (the interactive picture under an ML problem's statement, docs/learn/ML-WEB-BUILD.md) as a row:
+ * the item's data as it is, checked by core's guard, opened with the statement, its alt in each language the item has.
+ * No text marks it. One the page cannot draw is not published, and `asText` says why, for the author.
+ */
+export function sceneVisual(item: unknown): ItemVisuals {
+  const dsa = defaultSet(item as DsaItem);
+  const v = Array.isArray(dsa.visuals) ? dsa.visuals.find((x) => x?.kind === "scene") : undefined;
+  if (v === undefined) return NO_VISUALS;
+  const row = sceneRow(dsa, v);
+  return typeof row === "string" ? { visuals: [], asText: [`scene ${v.id}: ${row}; not shown on Learn`] } : { visuals: [row], asText: [] };
+}
+
+function sceneRow(item: DsaItem, v: Visual): VisualInput | string {
+  const checked = guardScene(v.data);
+  if (!checked.ok) return `the doc is refused: ${checked.error}`;
+  const doc = checked.doc;
+  const text = canonicalJson(doc);
+  const bytes = Buffer.byteLength(text);
+  if (bytes > VISUAL_LIMITS.bytes) return `the doc is ${bytes} bytes; at most ${VISUAL_LIMITS.bytes}`;
+  const { own } = itemLanguages(item);
+  const translations = (item as { translations?: unknown }).translations;
+  const altIn = (lang: "en" | "hi-Latn"): unknown => {
+    if (lang === own) return v.alt;
+    const over = isRecord(translations) ? translations[lang] : undefined;
+    const list = isRecord(over) && Array.isArray(over.visuals) ? (over.visuals as unknown[]) : [];
+    return list.filter(isRecord).find((x) => x.id === v.id)?.alt;
+  };
+  const alt = rowAlt({ alt: { en: altIn("en"), "hi-Latn": altIn("hi-Latn") } });
+  if (alt === null) return `its alt text is empty or over ${VISUAL_LIMITS.alt} characters`;
+  return {
+    key: SCENE_KEY,
+    kind: "scene",
+    source: "authored",
+    lockedWith: "statement",
+    alt,
+    size: SCENE_SIZE,
+    doc,
+    hash: createHash("sha256").update(text).digest("hex"),
+    bytes,
+    frames: Math.min(SCENE_LIMITS.frames, Math.max(...doc.scenes.map((s) => s.frames.length))),
+  };
+}
+
+/**
+ * A DSA problem's rows: its scene (`sceneVisual`), and its editorial's traced dry runs whose doc is built for what the
+ * item holds now (content-visuals.ts `currentVisuals`).
+ */
 function dsaVisuals(item: unknown, built: unknown): ItemVisuals {
+  const scene = sceneVisual(item);
   const traced = traceVisualsOf(defaultSet(item as DsaItem));
-  if (traced.length === 0) return NO_VISUALS;
+  if (traced.length === 0) return scene;
   const current = new Map(currentVisuals(item, built).map((v) => [v.id, v]));
-  const visuals: VisualInput[] = [];
-  const asText: string[] = [];
+  const visuals: VisualInput[] = [...scene.visuals];
+  const asText: string[] = [...scene.asText];
   for (const v of traced) {
     const doc = current.get(v.id);
     if (doc === undefined) {
@@ -461,7 +520,8 @@ function lessonVisuals(item: unknown): ItemVisuals {
 
 /**
  * The dry runs Learn draws for an item, as publishing writes them to `content_visuals` (plan P20a, lane 3A; F2 §3.5):
- * a DSA problem's traced ones whose doc `built` holds for what the item holds now (each opened with the editorial), a
+ * a DSA problem's traced ones whose doc `built` holds for what the item holds now (each opened with the editorial) and
+ * its scene (opened with the statement, marked by no text: `sceneVisual`), a
  * lesson's hand-written ones as they build (each opened with the lesson). The text marks each of them
  * (`[[visual:<key>]]`) and shows every other visual as text (`visualText`); `asText` says why one is text. Pure, so
  * the gates, publishing and re-projecting work out the same rows.
@@ -508,6 +568,7 @@ function drawableVisuals(type: ContentType, item: Record<string, unknown>): Read
   const stored = (kind: string): StoredVisualKind => ((STORED_VISUAL_KINDS as readonly string[]).includes(kind) ? (kind as StoredVisualKind) : "dry-run");
   const out = new Map<string, { kind: StoredVisualKind; source: VisualInput["source"]; lockedWith: VisualInput["lockedWith"] }>();
   if (type === "dsa-problem") {
+    if (defaultSet(item as unknown as DsaItem).visuals?.some((v) => v.kind === "scene") === true) out.set(SCENE_KEY, { kind: "scene", source: "authored", lockedWith: "statement" });
     for (const v of traceVisualsOf(defaultSet(item as unknown as DsaItem))) if (!out.has(v.id)) out.set(v.id, { kind: stored(v.kind), source: "trace", lockedWith: "editorial" });
   } else if (type === "lesson") {
     const lesson = defaultSet(item as unknown as LessonItem);
@@ -607,6 +668,39 @@ function sql(original: SqlItem, built: Built, format: TextFormat, said: Said): P
     extras: extrasOf(item),
   };
 }
+
+/**
+ * A web problem: a code question in the language `web`. Its row holds the starter's files and the checks; the reference
+ * and the wrong answers stay in the item (the reference's changed files are in the editorial, behind its lock).
+ */
+function web(item: WebItem, built: Built, format: TextFormat): ProblemProjection {
+  const question: CodeQuestion = {
+    id: questionId(item.slug),
+    kind: "code",
+    stem: item.statement,
+    maxScore: 10,
+    rubric: [],
+    language: WEB_LANGUAGE,
+    languages: [WEB_LANGUAGE],
+    starters: { [WEB_LANGUAGE]: JSON.stringify(webSetup(item)) },
+    ...testsOf(built),
+  };
+  const code = item.reference.map((f) => ({ lang: WEB_FENCE[webFileKind(f.path)], src: f.content }));
+  const editorial = item.editorial.includes("[[code-tabs]]") ? item.editorial : `${item.editorial.trimEnd()}\n\n[[code-tabs]]\n`;
+  return {
+    slug: item.slug,
+    title: item.title,
+    question,
+    difficulty: item.difficulty,
+    tags: tagsOf(item.tags),
+    editorial: editorialText(editorial, code, [], format, NONE_DRAWN),
+    hint: item.hints[0] ?? "",
+    level: item.level,
+    extras: extrasOf(item),
+  };
+}
+
+const WEB_FENCE: Readonly<Record<ReturnType<typeof webFileKind>, string>> = { html: "html", css: "css", js: "javascript", json: "json", svg: "html", txt: "text" };
 
 /**
  * The extras' text in one language, as its overlay keeps it (`ProblemTextOverlay.extras`): the same lists in the same
@@ -823,8 +917,8 @@ function lesson(original: LessonItem, format: TextFormat, said: Said, visuals: r
  * the live row).
  */
 export function shownText(type: ContentType, original: unknown): string {
-  if (type === "dsa-problem") {
-    const item = defaultSet(original as DsaItem);
+  if (type === "dsa-problem" || type === "web-problem") {
+    const item = defaultSet(original as DsaItem | WebItem);
     return `${item.title}\n${item.statement}`;
   }
   if (type === "sql-problem" || type === "mcq") {
@@ -868,6 +962,7 @@ function projectSaying(type: ContentType, item: unknown, built: Built, format: T
   const drawn = live.size === 0 ? drawnOf(visuals) : new Set([...drawnOf(visuals), ...live]);
   if (type === "dsa-problem") return { kind: "problem", problem: dsa(item as DsaItem, built, format, drawn), visuals, media };
   if (type === "sql-problem") return { kind: "problem", problem: sql(item as SqlItem, built, format, said), visuals: [], media };
+  if (type === "web-problem") return { kind: "problem", problem: web(item as WebItem, built, format), visuals: [], media };
   if (type === "mcq") return { kind: "problem", problem: mcq(item as McqItem, built, said), visuals: [], media };
   if (type === "lesson") return lesson(item as LessonItem, format, said, visuals, media, drawn);
   return { kind: "none", reason: NOT_ON_LEARN[type] ?? "Learn cannot show this yet." };
@@ -948,7 +1043,7 @@ export function mediaOf(type: ContentType, item: unknown, built: unknown): ItemM
 }
 
 /** The types with a page on Learn. */
-const LEARN_PAGES: readonly ContentType[] = ["dsa-problem", "sql-problem", "mcq", "lesson"];
+const LEARN_PAGES: readonly ContentType[] = ["dsa-problem", "sql-problem", "web-problem", "mcq", "lesson"];
 
 /**
  * The gates' tests with each literal test's explanation in the item's language (F1 §3.5): the gates built them from
@@ -1202,7 +1297,7 @@ export function trackTexts(
 }
 
 /** The types whose page has search fields (CONTENT-FORMAT §2j): the four Learn shows. */
-const SEO_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "mcq", "lesson"];
+const SEO_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "web-problem", "mcq", "lesson"];
 
 /**
  * An item's search fields as its page keeps them (`seo`, migration 0090; tracker 142w), English only: null for an item
@@ -1227,7 +1322,10 @@ export function projectionProblems(projection: Projection): GateProblem[] {
   const out: GateProblem[] = [];
   const problem = (p: ProblemProjection, what: string) => {
     if (p.title.length > 160) out.push({ gate: "store", message: `${what}: the title is over 160 characters` });
-    for (const x of validateQuestion(p.question, what)) out.push({ gate: "store", message: `${x.path}: ${x.message}` });
+    // `web` is a language of Learn's alone: an exam's question may not offer it, which is all its own rule would say here
+    // (its files and checks were read by gate 2).
+    const web = isWebQuestion(p.question);
+    for (const x of validateQuestion(p.question, what)) if (!web || !/\.(?:language|starters\.web)$/.test(x.path)) out.push({ gate: "store", message: `${x.path}: ${x.message}` });
   };
   if (projection.kind === "problem") problem(projection.problem, "problem");
   if (projection.kind === "lesson") {

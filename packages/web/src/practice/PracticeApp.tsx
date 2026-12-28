@@ -11,6 +11,7 @@ import { CodeAnswer } from "../components/CodeAnswer.tsx";
 import { LANGUAGE_NAMES, memory } from "../components/code-meta.ts";
 import { ProblemStatement } from "../components/ProblemStatement.tsx";
 import { DisplayMenu, useReadingPreferences } from "../components/Tools.tsx";
+import { usePageTheme } from "../look.ts";
 import { PreferencesProvider, usePreferences, type MessageKey } from "../i18n.tsx";
 import {
   asSubmitOutcome,
@@ -230,6 +231,7 @@ function Shell({ site, baseUrl, learn }: { readonly site: string; readonly baseU
   const queryClient = useQueryClient();
   const [arrived] = useState(() => arrival(site));
   const reading = useReadingPreferences();
+  usePageTheme(false);
   const [token, setToken] = useState<string | null>(() => loadToken(site));
   const client = useMemo(() => new PracticeClient(site, token, baseUrl), [site, token, baseUrl]);
   // Answers kept while offline go when the network is back (and on opening).
@@ -560,7 +562,7 @@ type StatusFilter = "all" | "todo" | "attempted" | "solved";
 
 function ProblemsPage({ client, nav, learner, site, welcome }: Context & { readonly welcome: string }) {
   const { t, language } = usePreferences();
-  const problems = useQuery({ queryKey: ["practice", site, "problems", learner?.id ?? null], queryFn: () => client.problems() });
+  const problems = useQuery({ queryKey: ["practice", site, "problems", learner?.id ?? null], queryFn: () => client.problems({ family: "dsa" }) });
   const progress = useQuery({ queryKey: ["practice", site, "progress", learner?.id], queryFn: () => client.progress(), enabled: learner !== null });
   const [text, setText] = useState("");
   const [difficulty, setDifficulty] = useState<"all" | Difficulty>("all");

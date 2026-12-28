@@ -1,3 +1,4 @@
+import type { ProblemFamily } from "./problem-families.js";
 import { isTextLanguage, type TextLanguage } from "./text-language.js";
 import { patternsOfTags, type PatternSetting } from "./learn-config.js";
 
@@ -234,7 +235,7 @@ export interface BadgeFacts {
   /** The day the longest-needed run was reached: `reachedOn`. */
   readonly streakDays: readonly StreakDay[];
   /** Code problems only, by the time first solved. */
-  readonly solved: readonly { readonly difficulty: "easy" | "medium" | "hard"; readonly sql: boolean; readonly tags: readonly string[]; readonly at: string }[];
+  readonly solved: readonly { readonly difficulty: "easy" | "medium" | "hard"; readonly sql: boolean; /** Its page (problem-families.ts); left out: DSA's. */ readonly family?: ProblemFamily; readonly tags: readonly string[]; readonly at: string }[];
   readonly lessons: readonly string[];
   readonly courses: readonly { readonly slug: string; readonly done: number; readonly total: number }[];
   readonly potd: readonly string[];
@@ -271,7 +272,7 @@ export function badgeProgress(rule: BadgeRule, facts: BadgeFacts, patterns: read
     case "solved":
       return times(
         facts.solved
-          .filter((s) => (rule.difficulty === undefined || s.difficulty === rule.difficulty) && (rule.subject === undefined || s.sql === (rule.subject === "sql")) && (rule.tag === undefined || s.tags.some((t) => slugOf(t) === rule.tag)))
+          .filter((s) => (rule.difficulty === undefined || s.difficulty === rule.difficulty) && (rule.subject === undefined || (rule.subject === "sql" ? s.sql : !s.sql && (s.family ?? "dsa") === "dsa")) && (rule.tag === undefined || s.tags.some((t) => slugOf(t) === rule.tag)))
           .map((s) => s.at),
         rule.count,
         "problems",

@@ -3,7 +3,7 @@ import { BlockList, isIPv4, isIPv6 } from "node:net";
 import { z } from "zod";
 import fastifyCompress from "@fastify/compress";
 import fastifyStatic from "@fastify/static";
-import { baseHeaders, pagePolicy } from "./page-headers.js";
+import { baseHeaders, isPreviewPage, pagePolicy, previewHeaders } from "./page-headers.js";
 import type { OperatorService } from "./operator.js";
 import type { Candidates } from "./candidates.js";
 import type { HireService } from "./hire.js";
@@ -575,7 +575,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
   app.addHook("onSend", async (request, reply, payload) => {
     const type = reply.getHeader("content-type");
     if (typeof type !== "string" || !type.startsWith("text/html")) return payload;
-    reply.header("content-security-policy", pagePolicy(request.originalUrl));
+    if (isPreviewPage(request.originalUrl)) for (const [name, value] of Object.entries(previewHeaders())) reply.header(name, value);
+    else reply.header("content-security-policy", pagePolicy(request.originalUrl));
     return payload;
   });
   // The route *pattern*, never the URL: a URL can carry a token or an invitation code.

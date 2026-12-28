@@ -1,6 +1,6 @@
 import { cp, mkdir, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { baseHeaders, pagePolicy } from "./page-headers.js";
+import { baseHeaders, pagePolicy, PREVIEW_PATH, previewHeaders } from "./page-headers.js";
 
 /**
  * The two clients as a Vercel deployment (docs/F1-GO-LIVE-PLAN.md §8, G0), in
@@ -126,6 +126,8 @@ export function vercelConfig(apiOrigin: string, options: VercelConfigOptions = {
       { src: "^/console(?:/.*)?$", headers: { "content-security-policy": pagePolicy("/console/") }, continue: true },
       { src: "^/practice/.*$", headers: { "content-security-policy": pagePolicy("/practice/") }, continue: true },
       { src: "^/(?!console(?:/|$)|practice/|api(?:/|$)).*$", headers: { "content-security-policy": pagePolicy("/") }, continue: true },
+      // Code Studio's preview, framed by a practice page: its own policy, in place of the two above.
+      { src: `^${PREVIEW_PATH.replace(".", "\\.")}$`, headers: previewHeaders(), continue: true },
       // Built files carry a hash in their name: they never change.
       { src: "^/(?:console/)?assets/.*$", headers: { "cache-control": "public, max-age=31536000, immutable" }, continue: true },
       // The face check's model (docs/learn/CONTEST.md §6.4): copied from the exact pinned @vladmandic/face-api at each build.

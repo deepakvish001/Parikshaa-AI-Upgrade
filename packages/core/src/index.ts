@@ -20,6 +20,7 @@ export * from "./contest-mcq.js";
 // ---- end contest CB ----
 export * from "./integrity.js";
 export * from "./learn-config.js";
+export * from "./problem-families.js";
 export * from "./learn-catalog.js";
 export * from "./learn-catalog-default.js";
 export * from "./learn-plans.js";
@@ -62,3 +63,7 @@ export * from "./learn-public.js";
 // ---- end lanes ----
 export * from "./learn-notices.js";
 export * from "./learn-revision.js";
+// ---- Code Studio: a web problem's files and checks ----
+export * from "./web-project.js";
+export * from "./web-probe.js";
+export * from "./web-checks.js";

@@ -14,7 +14,7 @@ import type { SqlExecutor, TransactionSettings } from "./sql.js";
  * editorial's or the lesson's lock first and then reads it here.
  */
 
-/** Whose visual it is: a problem's (its editorial's) or a lesson's. */
+/** Whose visual it is: a problem's (its editorial's, or its statement's scene) or a lesson's. */
 export interface VisualOwner {
   readonly kind: ContentNamespace;
   /** The practice_problems or prep_lessons id. */
@@ -25,19 +25,22 @@ export interface VisualOwner {
  * What the item called the visual: the row's `kind` column. Not the doc's own
  * kind (`VisualKind` in `@parikshaa/core/browser`, which the guard checks):
  * this list also has `table`, a one-frame doc made from a table's data, whose
- * doc is drawn as a grid. Check a row against this list, never against core's.
+ * doc is drawn as a grid, and `scene` (migration 0121), the interactive picture
+ * under a statement, a doc of its own (`parikshaa.visual/scene@1`,
+ * `@parikshaa/core/scene`). Check a row against this list, never against core's.
  */
-export type StoredVisualKind = "dry-run" | "array" | "grid" | "tree" | "graph" | "table";
-export const STORED_VISUAL_KINDS: readonly StoredVisualKind[] = ["dry-run", "array", "grid", "tree", "graph", "table"];
+export type StoredVisualKind = "dry-run" | "array" | "grid" | "tree" | "graph" | "table" | "scene";
+export const STORED_VISUAL_KINDS: readonly StoredVisualKind[] = ["dry-run", "array", "grid", "tree", "graph", "table", "scene"];
 
 /** trace: built from the reference solution's run. authored: written by hand. */
 export type VisualSource = "trace" | "authored";
 
 /**
  * Which lock opens it (F2-A1): a problem's visual opens with its editorial, a
- * lesson's with the lesson. The database refuses any other pairing.
+ * lesson's with the lesson. `statement`: a problem's scene, which comes with
+ * its statement (0121). The database refuses any other pairing.
  */
-export type VisualLock = "editorial" | "lesson";
+export type VisualLock = "editorial" | "lesson" | "statement";
 
 /** The alt text in the item's languages; at least one. */
 export type VisualAlt = Readonly<Partial<Record<"en" | "hi-Latn", string>>>;
@@ -57,13 +60,13 @@ export interface VisualInput {
   readonly lockedWith: VisualLock;
   readonly alt: VisualAlt;
   readonly size: VisualSize;
-  /** The built doc (`parikshaa.visual/frames@1`), checked at the gate. */
+  /** The built doc (`parikshaa.visual/frames@1`; a scene's `scene@1`), checked at the gate. */
   readonly doc: unknown;
   /** SHA-256 of the canonical doc, lowercase hex. */
   readonly hash: string;
   /** The canonical doc's size: 2 to 262,144. */
   readonly bytes: number;
-  /** 1 to 20. */
+  /** 1 to 20; a scene's longest list, 1 to 40. */
   readonly frames: number;
 }
 

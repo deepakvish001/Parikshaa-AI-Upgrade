@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-recipe-window-pairs",
+  "version": 1,
+  "title": "Neighbours left in a thinned recipe",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "word-embeddings",
+      "sampling"
+    ],
+    "patterns": [
+      "subsampling",
+      "sliding-window"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of dropping frequent words and making skip-gram pairs, from the word2vec papers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Word embeddings",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `s a w`: the number of sentences, the number $a$ and the window. Then every sentence has two lines: its length `k` followed by `k` word ids, and then its `k` draws.",
+  "output_format": "For every case one line: the number of pairs `m`, then the `m` pairs as `centre:neighbour`, all separated by single spaces.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 2000, 1 ≤ k`\n- `the number of words over all cases ≤ 8000`\n- `0 ≤ word id ≤ 999`\n- `0.0001 ≤ a ≤ 1`\n- `1 ≤ w ≤ 5`\n- `0 ≤ u < 1, and u is never closer than 0.000000001 to p(x)`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8000,
+      "note": "the sum over all cases is at most 8000"
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no pair the line is just `0`.",
+    "ties": "A draw is never equal to the chance to keep."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-window-before-thinning.py"
+      },
+      "expect": "WA",
+      "why": "Measures the distance in the old sentence, so removed words still take up places in the window."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-root.py"
+      },
+      "expect": "WA",
+      "why": "Uses a divided by the share as the chance and leaves out the square root."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-across-sentences.py"
+      },
+      "expect": "WA",
+      "why": "Joins all thinned sentences into one long line, so the last word of one recipe meets the first word of the next."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 0.15 1\n5 7 2 7 5 7\n0.2000 0.5000 0.1000 0.7000 0.9000\n",
+          "expected": "6 7:2 2:7 2:7 7:2 7:5 5:7\n",
+          "explanation": "Word 7 has share 0.6 and chance 0.5, the others have share 0.2 and chance about 0.866. Only the last 7 goes, so 7 2 7 5 is left. With window 1 each word meets the ones right beside it."
+        },
+        {
+          "input": "2\n2 0.1 2\n3 4 9 3\n0.1000 0.5000 0.2000\n3 4 4 4\n0.9000 0.5000 0.8000\n1 0.5 3\n1 8\n0.3000\n",
+          "expected": "6 4:9 4:3 9:4 9:3 3:4 3:9\n0\n",
+          "explanation": "In case 1 word 4 is 4 of 6 words, its chance is about 0.387, so the whole second sentence goes. In case 2 the only word stays but has no neighbour."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.0001 1\n1 0\n0.9000\n",
+          "note": "one word that is dropped"
+        },
+        {
+          "input": "1\n1 1 1\n2 0 999\n0.9999 0.0000\n",
+          "note": "two words, both stay"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 5\n4 1 2 3 4\n0.9990 0.9990 0.9990 0.9990\n1 5\n0.5000\n2 1 1\n0.1000 0.9990\n",
+          "note": "window wider than the sentences, a = 1 keeps all"
+        },
+        {
+          "input": "1\n2 0.0001 5\n4 1 2 1 2\n0.0000 0.0130 0.0150 0.5000\n3 3 1 3\n0.0010 0.0100 0.0180\n",
+          "note": "smallest a, nearly all goes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.05 1\n7 6 1 1 5 1 1 4\n0.1000 0.9000 0.8000 0.2000 0.7000 0.9500 0.3000\n",
+          "note": "removed words in the middle: the rest close up"
+        },
+        {
+          "input": "1\n2 1 3\n2 1 2\n0.4000 0.4000\n2 3 4\n0.4000 0.4000\n",
+          "note": "two sentences that both stay: no pair across them"
+        },
+        {
+          "input": "1\n1 0.1 2\n5 3 3 3 3 8\n0.3400 0.3000 0.2000 0.3500 0.6500\n",
+          "note": "only the root keeps these words"
+        },
+        {
+          "input": "1\n3 0.1 2\n3 1 2 3\n0.5000 0.6000 0.6000\n3 1 1 1\n0.9000 0.3900 0.3000\n2 1 5\n0.4500 0.1000\n",
+          "note": "shares are over the whole case, not one sentence"
+        },
+        {
+          "input": "1\n4 1 5\n1 1\n0.1000\n1 2\n0.1000\n1 1\n0.1000\n1 3\n0.1000\n",
+          "note": "every sentence has one word"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          20,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          25,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          15,
+          "all"
+        ],
+        [
+          15,
+          30,
+          8,
+          "single"
+        ],
+        [
+          16,
+          60,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          8000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          8000,
+          "long"
+        ],
+        [
+          32,
+          50,
+          150,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do the two steps one after the other. What do you need to know about the whole case before you can judge the first word?",
+    "Count every word over all sentences, then make a new shorter list for each sentence. The window looks only at that new list.",
+    "In a thinned sentence of length n the centre at place i meets the places from i - w to i + w, cut at 0 and at n - 1, without i itself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Count each word again by walking the whole text, then compare every two places of a thinned sentence."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n w)",
+      "space": "O(n w)",
+      "summary": "Count all words once, thin every sentence with one comparison a word, then visit only the places inside the window of each centre."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A recipe line of nine words with the chance to keep and the draw of each. Dropped words turn grey, the rest close up, and a window slides over them and collects pairs. The slider changes the window.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"w","kind":"slider","label":{"en":"Window","hi-Latn":"Window"},"values":["1","2","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"'aur' is 4 of 9 words, so its chance to stay is 0.47. Every other word is there once: 0.95.","hi-Latn":"'aur' 4 baar hai, kul 9 shabd, isliye uske rehne ka chance 0.47 hai. Baaki har shabd ek baar hai: 0.95."},"panels":[{"type":"cells","rows":[["pyaaz","aur","tel","aur","namak","aur","mirch","aur","haldi"],["0.95","0.47","0.95","0.47","0.95","0.47","0.95","0.47","0.95"],["0.31","0.62","0.55","0.40","0.12","0.88","0.70","0.95","0.52"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["word","chance","draw"],"title":{"en":"The line as written","hi-Latn":"Likhi hui line"}}],"readouts":[{"label":"Words","value":"9"}]},{"caption":{"en":"A copy stays when its draw is under its chance. 3 copies go and turn grey.","hi-Latn":"Copy tab rehti hai jab draw chance se kam ho. 3 copies hat kar grey ho gayi."},"panels":[{"type":"cells","rows":[["pyaaz","aur","tel","aur","namak","aur","mirch","aur","haldi"],["0.95","0.47","0.95","0.47","0.95","0.47","0.95","0.47","0.95"],["0.31","0.62","0.55","0.40","0.12","0.88","0.70","0.95","0.52"]],"tones":[["good","mute","good","good","good","mute","good","mute","good"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["word","chance","draw"],"title":{"en":"The line as written","hi-Latn":"Likhi hui line"}}],"readouts":[{"label":"Words","value":"6"}]},{"caption":{"en":"Centre 'pyaaz', window 1. Neighbours met: 1. Pairs so far: 1.","hi-Latn":"Centre 'pyaaz', window 1. Padosi mile: 1. Ab tak ke jode: 1."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["main","second","mute","mute","mute","mute"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["pyaaz"],["tel"]],"tones":[["main"],["second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"1","tone":"good"}]},{"caption":{"en":"Centre 'tel', window 1. Neighbours met: 2. Pairs so far: 3.","hi-Latn":"Centre 'tel', window 1. Padosi mile: 2. Ab tak ke jode: 3."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["second","main","second","mute","mute","mute"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["tel","tel"],["pyaaz","aur"]],"tones":[["main","main"],["second","second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"3","tone":"good"}]},{"caption":{"en":"Centre 'aur', window 1. Neighbours met: 2. Pairs so far: 5.","hi-Latn":"Centre 'aur', window 1. Padosi mile: 2. Ab tak ke jode: 5."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["mute","second","main","second","mute","mute"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["aur","aur"],["tel","namak"]],"tones":[["main","main"],["second","second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"5","tone":"good"}]},{"caption":{"en":"Centre 'namak', window 1. Neighbours met: 2. Pairs so far: 7.","hi-Latn":"Centre 'namak', window 1. Padosi mile: 2. Ab tak ke jode: 7."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["mute","mute","second","main","second","mute"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["namak","namak"],["aur","mirch"]],"tones":[["main","main"],["second","second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"7","tone":"good"}]},{"caption":{"en":"Centre 'mirch', window 1. Neighbours met: 2. Pairs so far: 9.","hi-Latn":"Centre 'mirch', window 1. Padosi mile: 2. Ab tak ke jode: 9."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["mute","mute","mute","second","main","second"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["mirch","mirch"],["namak","haldi"]],"tones":[["main","main"],["second","second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"9","tone":"good"}]},{"caption":{"en":"Centre 'haldi', window 1. Neighbours met: 1. Pairs so far: 10.","hi-Latn":"Centre 'haldi', window 1. Padosi mile: 1. Ab tak ke jode: 10."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["mute","mute","mute","mute","second","main"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["haldi"],["mirch"]],"tones":[["main"],["second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"10","tone":"good"}]}]},{"frames":[{"caption":{"en":"'aur' is 4 of 9 words, so its chance to stay is 0.47. Every other word is there once: 0.95.","hi-Latn":"'aur' 4 baar hai, kul 9 shabd, isliye uske rehne ka chance 0.47 hai. Baaki har shabd ek baar hai: 0.95."},"panels":[{"type":"cells","rows":[["pyaaz","aur","tel","aur","namak","aur","mirch","aur","haldi"],["0.95","0.47","0.95","0.47","0.95","0.47","0.95","0.47","0.95"],["0.31","0.62","0.55","0.40","0.12","0.88","0.70","0.95","0.52"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["word","chance","draw"],"title":{"en":"The line as written","hi-Latn":"Likhi hui line"}}],"readouts":[{"label":"Words","value":"9"}]},{"caption":{"en":"A copy stays when its draw is under its chance. 3 copies go and turn grey.","hi-Latn":"Copy tab rehti hai jab draw chance se kam ho. 3 copies hat kar grey ho gayi."},"panels":[{"type":"cells","rows":[["pyaaz","aur","tel","aur","namak","aur","mirch","aur","haldi"],["0.95","0.47","0.95","0.47","0.95","0.47","0.95","0.47","0.95"],["0.31","0.62","0.55","0.40","0.12","0.88","0.70","0.95","0.52"]],"tones":[["good","mute","good","good","good","mute","good","mute","good"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["word","chance","draw"],"title":{"en":"The line as written","hi-Latn":"Likhi hui line"}}],"readouts":[{"label":"Words","value":"6"}]},{"caption":{"en":"Centre 'pyaaz', window 2. Neighbours met: 2. Pairs so far: 2.","hi-Latn":"Centre 'pyaaz', window 2. Padosi mile: 2. Ab tak ke jode: 2."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["main","second","second","mute","mute","mute"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["pyaaz","pyaaz"],["tel","aur"]],"tones":[["main","main"],["second","second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"2","tone":"good"}]},{"caption":{"en":"Centre 'tel', window 2. Neighbours met: 3. Pairs so far: 5.","hi-Latn":"Centre 'tel', window 2. Padosi mile: 3. Ab tak ke jode: 5."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["second","main","second","second","mute","mute"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["tel","tel","tel"],["pyaaz","aur","namak"]],"tones":[["main","main","main"],["second","second","second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"5","tone":"good"}]},{"caption":{"en":"Centre 'aur', window 2. Neighbours met: 4. Pairs so far: 9.","hi-Latn":"Centre 'aur', window 2. Padosi mile: 4. Ab tak ke jode: 9."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["second","second","main","second","second","mute"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["aur","aur","aur","aur"],["pyaaz","tel","namak","mirch"]],"tones":[["main","main","main","main"],["second","second","second","second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"9","tone":"good"}]},{"caption":{"en":"Centre 'namak', window 2. Neighbours met: 4. Pairs so far: 13.","hi-Latn":"Centre 'namak', window 2. Padosi mile: 4. Ab tak ke jode: 13."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["mute","second","second","main","second","second"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["namak","namak","namak","namak"],["tel","aur","mirch","haldi"]],"tones":[["main","main","main","main"],["second","second","second","second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"13","tone":"good"}]},{"caption":{"en":"Centre 'mirch', window 2. Neighbours met: 3. Pairs so far: 16.","hi-Latn":"Centre 'mirch', window 2. Padosi mile: 3. Ab tak ke jode: 16."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["mute","mute","second","second","main","second"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["mirch","mirch","mirch"],["aur","namak","haldi"]],"tones":[["main","main","main"],["second","second","second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"16","tone":"good"}]},{"caption":{"en":"Centre 'haldi', window 2. Neighbours met: 2. Pairs so far: 18.","hi-Latn":"Centre 'haldi', window 2. Padosi mile: 2. Ab tak ke jode: 18."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["mute","mute","mute","second","second","main"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["haldi","haldi"],["namak","mirch"]],"tones":[["main","main"],["second","second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"18","tone":"good"}]}]},{"frames":[{"caption":{"en":"'aur' is 4 of 9 words, so its chance to stay is 0.47. Every other word is there once: 0.95.","hi-Latn":"'aur' 4 baar hai, kul 9 shabd, isliye uske rehne ka chance 0.47 hai. Baaki har shabd ek baar hai: 0.95."},"panels":[{"type":"cells","rows":[["pyaaz","aur","tel","aur","namak","aur","mirch","aur","haldi"],["0.95","0.47","0.95","0.47","0.95","0.47","0.95","0.47","0.95"],["0.31","0.62","0.55","0.40","0.12","0.88","0.70","0.95","0.52"]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["word","chance","draw"],"title":{"en":"The line as written","hi-Latn":"Likhi hui line"}}],"readouts":[{"label":"Words","value":"9"}]},{"caption":{"en":"A copy stays when its draw is under its chance. 3 copies go and turn grey.","hi-Latn":"Copy tab rehti hai jab draw chance se kam ho. 3 copies hat kar grey ho gayi."},"panels":[{"type":"cells","rows":[["pyaaz","aur","tel","aur","namak","aur","mirch","aur","haldi"],["0.95","0.47","0.95","0.47","0.95","0.47","0.95","0.47","0.95"],["0.31","0.62","0.55","0.40","0.12","0.88","0.70","0.95","0.52"]],"tones":[["good","mute","good","good","good","mute","good","mute","good"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"rowNames":["word","chance","draw"],"title":{"en":"The line as written","hi-Latn":"Likhi hui line"}}],"readouts":[{"label":"Words","value":"6"}]},{"caption":{"en":"Centre 'pyaaz', window 3. Neighbours met: 3. Pairs so far: 3.","hi-Latn":"Centre 'pyaaz', window 3. Padosi mile: 3. Ab tak ke jode: 3."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["main","second","second","second","mute","mute"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["pyaaz","pyaaz","pyaaz"],["tel","aur","namak"]],"tones":[["main","main","main"],["second","second","second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"3","tone":"good"}]},{"caption":{"en":"Centre 'tel', window 3. Neighbours met: 4. Pairs so far: 7.","hi-Latn":"Centre 'tel', window 3. Padosi mile: 4. Ab tak ke jode: 7."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["second","main","second","second","second","mute"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["tel","tel","tel","tel"],["pyaaz","aur","namak","mirch"]],"tones":[["main","main","main","main"],["second","second","second","second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"7","tone":"good"}]},{"caption":{"en":"Centre 'aur', window 3. Neighbours met: 5. Pairs so far: 12.","hi-Latn":"Centre 'aur', window 3. Padosi mile: 5. Ab tak ke jode: 12."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["second","second","main","second","second","second"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["aur","aur","aur","aur","aur"],["pyaaz","tel","namak","mirch","haldi"]],"tones":[["main","main","main","main","main"],["second","second","second","second","second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"12","tone":"good"}]},{"caption":{"en":"Centre 'namak', window 3. Neighbours met: 5. Pairs so far: 17.","hi-Latn":"Centre 'namak', window 3. Padosi mile: 5. Ab tak ke jode: 17."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["second","second","second","main","second","second"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["namak","namak","namak","namak","namak"],["pyaaz","tel","aur","mirch","haldi"]],"tones":[["main","main","main","main","main"],["second","second","second","second","second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"17","tone":"good"}]},{"caption":{"en":"Centre 'mirch', window 3. Neighbours met: 4. Pairs so far: 21.","hi-Latn":"Centre 'mirch', window 3. Padosi mile: 4. Ab tak ke jode: 21."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["mute","second","second","second","main","second"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["mirch","mirch","mirch","mirch"],["tel","aur","namak","haldi"]],"tones":[["main","main","main","main"],["second","second","second","second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"21","tone":"good"}]},{"caption":{"en":"Centre 'haldi', window 3. Neighbours met: 3. Pairs so far: 24.","hi-Latn":"Centre 'haldi', window 3. Padosi mile: 3. Ab tak ke jode: 24."},"panels":[{"type":"cells","rows":[["pyaaz","tel","aur","namak","mirch","haldi"]],"tones":[["mute","mute","second","second","second","main"]],"title":{"en":"The words that stayed","hi-Latn":"Jo shabd bache"}},{"type":"cells","rows":[["haldi","haldi","haldi"],["aur","namak","mirch"]],"tones":[["main","main","main"],["second","second","second"]],"rowNames":["centre","neighbour"],"title":{"en":"Pairs of this centre","hi-Latn":"Is centre ke jode"}}],"readouts":[{"label":"Pairs","value":"24","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What happens to a very common word before word pairs are made?",
+    "back": "Each copy stays only with chance sqrt(a / share), at most 1. The rest close up, so the same window reaches further in the old text. Pairs never cross a sentence end."
+  },
+  "related": [
+    "ml-chat-guess-middle-word",
+    "ml-recipe-words-that-keep-company",
+    "ml-chat-true-pair-false-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhaanti hui recipe ke padosi shabd",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case ki pehli line `s a w` hai: sentences ki ginti, number $a$ aur window. Phir har sentence ki do lines hain: uski lambai `k` aur uske baad `k` word ids, aur phir uske `k` draws.",
+      "output_format": "Har case ke liye ek line: jodon ki ginti `m`, phir `m` jode `centre:neighbour` ki tarah, sab ke beech ek space.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 2000, 1 ≤ k`\n- `the number of words over all cases ≤ 8000`\n- `0 ≤ word id ≤ 999`\n- `0.0001 ≤ a ≤ 1`\n- `1 ≤ w ≤ 5`\n- `0 ≤ u < 1, and u is never closer than 0.000000001 to p(x)`",
+      "statement_rules": {
+        "output_when_empty": "Koi joda na ho to line sirf `0` hai.",
+        "ties": "Draw kabhi rakhne ke chance ke barabar nahi hota."
+      },
+      "hints": [
+        "Dono steps ek ke baad ek karo. Pehle shabd ka faisla karne se pehle poore case ke baare mein kya pata hona chahiye?",
+        "Saare sentences par har shabd gino, phir har sentence ke liye ek nayi chhoti list banao. Window sirf us nayi list ko dekhti hai.",
+        "Lambai n ke chhaante hue sentence mein jagah i ka centre i - w se i + w tak ki jagahon se milta hai, 0 aur n - 1 par kata hua, khud i ke bina."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shabd ke liye poora text dobara gino, phir chhaante hue sentence ki har do jagah ko milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare shabd ek baar gino, har sentence ko ek comparison prati shabd se chhaanto, phir har centre ki window ke andar ki jagah hi dekho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shabd 7 ka share 0.6 aur chance 0.5 hai, baaki ka share 0.2 aur chance lagbhag 0.866. Sirf aakhri 7 hatta hai, to 7 2 7 5 bachta hai. Window 1 mein har shabd sirf bagal walon se milta hai."
+            },
+            {
+              "explanation": "Case 1 mein shabd 4 kul 6 mein se 4 baar hai, chance lagbhag 0.387, isliye poora doosra sentence hat jaata hai. Case 2 mein akela shabd rehta hai par uska koi padosi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Nau shabdon ki ek recipe line, har shabd ke rakhne ke chance aur draw ke saath. Hataye shabd grey hote hain, baaki paas aate hain, aur window un par chal kar jode jama karti hai. Slider window badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Shabdon ke jode banne se pehle bahut aam shabd ka kya hota hai?",
+        "back": "Har copy sirf sqrt(a / share) ke chance se rehti hai, zyada se zyada 1. Baaki paas aa jaate hain, isliye wahi window purane text mein door tak pahunchti hai. Jode sentence ke ant ko paar nahi karte."
+      }
+    }
+  }
+}

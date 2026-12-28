@@ -1,3 +1,4 @@
+import { familyOf, type ProblemFamily } from "@parikshaa/core/browser";
 import type { CoursePart, ProblemSummary } from "../practice/client.ts";
 
 /**
@@ -7,10 +8,18 @@ import type { CoursePart, ProblemSummary } from "../practice/client.ts";
 
 export type CourseProblem = ProblemSummary & { readonly no: number };
 
-/** Opened from that order: the address's `?order=course`. */
+/** Opened from that order: the address's `?order=course`; from ML or Web Problems' own, `?order=ml`, `?order=web`. */
 export const ORDER_PARAM = "order";
-export const inCourseOrder = (search: string = typeof window === "undefined" ? "" : window.location.search): boolean => new URLSearchParams(search).get(ORDER_PARAM) === "course";
-export const coursePath = (slug: string): string => `problems/${encodeURIComponent(slug)}?${ORDER_PARAM}=course`;
+const ORDERS: Readonly<Record<string, ProblemFamily>> = { course: "dsa", ml: "ml", web: "web" };
+/** Whose order a problem was opened from; null when from none. */
+export const orderFamily = (search: string = typeof window === "undefined" ? "" : window.location.search): ProblemFamily | null => ORDERS[new URLSearchParams(search).get(ORDER_PARAM) ?? ""] ?? null;
+/** That part of an address, for a problem met in its page's order. */
+export const orderQuery = (slug: string): string => {
+  const family = familyOf(slug);
+  return `${ORDER_PARAM}=${family === "dsa" ? "course" : family}`;
+};
+/** The order's own way to a problem. */
+export const coursePath = (slug: string): string => `problems/${encodeURIComponent(slug)}?${orderQuery(slug)}`;
 
 /** The numbered problems, 1 first; empty on a site without the course. */
 export const courseProblems = (all: readonly ProblemSummary[]): readonly CourseProblem[] => all.filter((p): p is CourseProblem => p.no !== undefined).sort((a, b) => a.no - b.no);

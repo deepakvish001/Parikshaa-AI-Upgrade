@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-model-that-costs-least-for-life",
+  "version": 1,
+  "title": "The model that costs least over its whole life",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "scaling-laws",
+      "convexity",
+      "optimisation"
+    ],
+    "patterns": [
+      "convex-in-log",
+      "vectorised-bisection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic idea of choosing model size by training plus inference compute (as in Sardana and Frankle, 2023), built on the loss law of Hoffmann et al. (2022).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Scaling laws",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines holds `E A alpha B beta target T`. Large numbers may be written like `3e12`.",
+  "output_format": "For every case one line: `log_n`, `log_d`, `log_cost`, `share` and `extra`, each with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 10000`\n- `0 ≤ E ≤ 10`, `E + 0.01 ≤ target ≤ E + 5`\n- `1 ≤ A, B ≤ 1e6`, `0.1 ≤ alpha, beta ≤ 1`\n- `0 ≤ T ≤ 1e20`\n- at the answer, the data part `B / D^beta` is at least `0.001 · (target − E)`, and `log_n`, `log_d` lie in `[-5, 30]`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "E",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "A",
+      "type": "float",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "B",
+      "type": "float",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "target",
+      "type": "float",
+      "min": 0,
+      "max": 15
+    },
+    {
+      "name": "T",
+      "type": "float",
+      "min": 0,
+      "max": 100000000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "ties": "The least cost is reached at exactly one size, so the answer is unique.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-the-use.py"
+      },
+      "expect": "WA",
+      "why": "Picks the size that is best for training alone, as if the model were never used."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-use-priced-like-training.py"
+      },
+      "expect": "WA",
+      "why": "Prices each served token at 6N flops, like a training token, instead of 2N for the forward pass only."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-two.py"
+      },
+      "expect": "WA",
+      "why": "Counts N flops for each served token and forgets that a multiply and an add make two."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-grid-of-sizes.py"
+      },
+      "expect": "WA",
+      "why": "Tries 400 sizes on a log grid and keeps the cheapest, so the answer is off by up to half a grid step."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 100 0.5 100 0.5 2 0\n1 100 0.5 100 0.5 2 1e6\n",
+          "expected": "4.602059991 4.602059991 9.982271233 1.000000000 0.000000000\n4.246935270 5.213006867 10.721129186 0.328824525 0.702859526\n",
+          "explanation": "With no use, 100/√N = 0.5 at the best size, so N = D = 40,000 and the cost is 9.6e9. With a million tokens of use the best model shrinks to about 17,600 parameters and reads about 163,000 tokens; training is a third of the cost, and keeping the size 40,000 would cost 70% more."
+        },
+        {
+          "input": "1\n2 1000 0.3 5000 0.35 3.5 1e12\n",
+          "expected": "9.938508477 11.541218240 22.549835014 0.510555493 0.514126872\n",
+          "explanation": "The best size is about 8.7e9 and it reads about 3.5e11 tokens; training is about half of the 3.5e22 flops. The size that is best with no use would cost 51% more over this life."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 1 1 1 1 1 0\n",
+          "note": "no use at all: the closed form"
+        },
+        {
+          "input": "1\n0 1 1 1 1 1 10\n",
+          "note": "a little use"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n10 1 0.1 1 1 10.01 0\n0 1000000 1 1000000 0.1 5 1e20\n",
+          "note": "the target just above the floor, powers at their ends"
+        },
+        {
+          "input": "1\n0 1000 0.1 1000 0.1 5 1e15\n",
+          "note": "largest gap and smallest powers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 100 0.5 100 0.5 2 0\n1 100 0.5 100 0.5 2 1e4\n1 100 0.5 100 0.5 2 1e6\n1 100 0.5 100 0.5 2 1e8\n",
+          "note": "equal powers and factors, growing use"
+        },
+        {
+          "input": "3\n2 1000 0.3 5000 0.35 3.5 1e12\n2 1000 0.3 5000 0.35 3.5 1e12\n2 1000 0.3 5000 0.35 3.5 1e12\n",
+          "note": "the same case many times"
+        },
+        {
+          "input": "1\n1.5 300 0.4 300 0.4 2.5 1e18\n",
+          "note": "use so large the model sits close to its smallest allowed size"
+        },
+        {
+          "input": "1\n1 50 0.15 5000 0.9 3 1e9\n",
+          "note": "size helps much more slowly than data"
+        },
+        {
+          "input": "1\n1 5000 0.9 50 0.15 3 1e9\n",
+          "note": "data helps much more slowly than size"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          "zero"
+        ],
+        [
+          13,
+          30,
+          "heavy"
+        ],
+        [
+          14,
+          30,
+          "same"
+        ],
+        [
+          15,
+          30,
+          "near"
+        ],
+        [
+          16,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10000,
+          "mix"
+        ],
+        [
+          22,
+          10000,
+          "heavy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          8000,
+          "near"
+        ],
+        [
+          32,
+          8000,
+          "heavy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For a fixed $N$ the target fixes $D$: write $r = L^{*} - E - A N^{-\\alpha}$, then $D = (B / r)^{1/\\beta}$. Now the cost has one unknown.",
+    "Use $u = \\ln N$. The logarithm of the training cost has a positive second derivative in $u$, and the use cost is $2T e^{u}$; a sum of such terms is convex, so its slope crosses zero once.",
+    "Halve an interval of $u$ by the sign of the slope, for all cases at once. When $T = 0$ the root has a closed form: $A N^{-\\alpha} (\\alpha + \\beta) = \\beta (L^{*} - E)$."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t · 260)",
+      "space": "O(1)",
+      "summary": "For each case on its own, run a golden-section search of the cost over log N with 40-digit decimals, on a wide interval that starts where the data part would have to vanish."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t · 200)",
+      "space": "O(t)",
+      "summary": "The cost is convex in log N, so bisect the sign of its slope between the smallest allowed size and the size that is best with no use; do all cases as arrays at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The life cost of a model against its size, on log scales: the training cost falls and then rises, the use cost climbs straight, and their sum has one lowest point. Each step makes the use larger, and the best size slides to smaller models.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"gap","kind":"choice","label":{"en":"Target above the floor","hi-Latn":"Floor se target ki doori"},"values":["0.6","0.9","1.3"],"start":1}],"marks":[{"type":"line","points":[[8.4,25.86],[8.6,24.41],[8.8,23.92],[9,23.71],[9.2,23.62],[9.4,23.62],[9.6,23.66],[9.8,23.74],[10,23.84],[10.2,23.96],[10.4,24.09],[10.6,24.24],[10.8,24.4],[11,24.56],[11.2,24.73],[11.4,24.9],[11.6,25.08],[11.8,25.26],[12,25.45],[12.2,25.64],[12.4,25.82],[12.6,26.01],[12.8,26.21],[13,26.4]],"tone":"second","dashed":true},{"type":"line","points":[[8.4,25.86],[8.6,24.41],[8.8,23.92],[9,23.71],[9.2,23.62],[9.4,23.62],[9.6,23.66],[9.8,23.74],[10,23.84],[10.2,23.96],[10.4,24.09],[10.6,24.24],[10.8,24.4],[11,24.56],[11.2,24.73],[11.4,24.9],[11.6,25.08],[11.8,25.26],[12,25.45],[12.2,25.64],[12.4,25.82],[12.6,26.01],[12.8,26.21],[13,26.4]],"tone":"main"},{"type":"dots","points":[[9.4,23.62]],"tone":"good","big":true},{"type":"line","points":[[8.4,25.86],[8.6,24.41],[8.8,23.92],[9,23.71],[9.2,23.63],[9.4,23.62],[9.6,23.67],[9.8,23.75],[10,23.85],[10.2,23.97],[10.4,24.11],[10.6,24.26],[10.8,24.42],[11,24.58],[11.2,24.75],[11.4,24.93],[11.6,25.11],[11.8,25.29],[12,25.48],[12.2,25.67],[12.4,25.86],[12.6,26.05],[12.8,26.24],[13,26.43]],"tone":"main"},{"type":"line","points":[[8.4,20.7],[8.6,20.9],[8.8,21.1],[9,21.3],[9.2,21.5],[9.4,21.7],[9.6,21.9],[9.8,22.1],[10,22.3],[10.2,22.5],[10.4,22.7],[10.6,22.9],[10.8,23.1],[11,23.3],[11.2,23.5],[11.4,23.7],[11.6,23.9],[11.8,24.1],[12,24.3],[12.2,24.5],[12.4,24.7],[12.6,24.9],[12.8,25.1],[13,25.3]],"tone":"third","dashed":true},{"type":"line","points":[[8.4,25.86],[8.6,24.41],[8.8,23.93],[9,23.72],[9.2,23.66],[9.4,23.67],[9.6,23.73],[9.8,23.83],[10,23.95],[10.2,24.09],[10.4,24.24],[10.6,24.4],[10.8,24.57],[11,24.75],[11.2,24.93],[11.4,25.12],[11.6,25.3],[11.8,25.49],[12,25.68],[12.2,25.87],[12.4,26.07],[12.6,26.26],[12.8,26.46],[13,26.65]],"tone":"main"},{"type":"dots","points":[[9.2,23.66]],"tone":"good","big":true},{"type":"line","points":[[8.4,21.7],[8.6,21.9],[8.8,22.1],[9,22.3],[9.2,22.5],[9.4,22.7],[9.6,22.9],[9.8,23.1],[10,23.3],[10.2,23.5],[10.4,23.7],[10.6,23.9],[10.8,24.1],[11,24.3],[11.2,24.5],[11.4,24.7],[11.6,24.9],[11.8,25.1],[12,25.3],[12.2,25.5],[12.4,25.7],[12.6,25.9],[12.8,26.1],[13,26.3]],"tone":"third","dashed":true},{"type":"line","points":[[8.4,25.86],[8.6,24.42],[8.8,23.98],[9,23.85],[9.2,23.87],[9.4,23.96],[9.6,24.1],[9.8,24.26],[10,24.43],[10.2,24.61],[10.4,24.8],[10.6,24.99],[10.8,25.18],[11,25.37],[11.2,25.57],[11.4,25.77],[11.6,25.96],[11.8,26.16],[12,26.36],[12.2,26.56],[12.4,26.76],[12.6,26.95],[12.8,27.15],[13,27.35]],"tone":"main"},{"type":"dots","points":[[9,23.85]],"tone":"good","big":true},{"type":"line","points":[[8.4,22.7],[8.6,22.9],[8.8,23.1],[9,23.3],[9.2,23.5],[9.4,23.7],[9.6,23.9],[9.8,24.1],[10,24.3],[10.2,24.5],[10.4,24.7],[10.6,24.9],[10.8,25.1],[11,25.3],[11.2,25.5],[11.4,25.7],[11.6,25.9],[11.8,26.1],[12,26.3],[12.2,26.5],[12.4,26.7],[12.6,26.9],[12.8,27.1],[13,27.3]],"tone":"third","dashed":true},{"type":"line","points":[[8.4,25.86],[8.6,24.53],[8.8,24.32],[9,24.4],[9.2,24.56],[9.4,24.74],[9.6,24.93],[9.8,25.12],[10,25.32],[10.2,25.51],[10.4,25.71],[10.6,25.91],[10.8,26.11],[11,26.31],[11.2,26.51],[11.4,26.71],[11.6,26.91],[11.8,27.11],[12,27.31],[12.2,27.51],[12.4,27.71],[12.6,27.91],[12.8,28.11],[13,28.31]],"tone":"main"},{"type":"dots","points":[[8.8,24.32]],"tone":"good","big":true},{"type":"line","points":[[8.4,23.7],[8.6,23.9],[8.8,24.1],[9,24.3],[9.2,24.5],[9.4,24.7],[9.6,24.9],[9.8,25.1],[10,25.3],[10.2,25.5],[10.4,25.7],[10.6,25.9],[10.8,26.1],[11,26.3],[11.2,26.5],[11.4,26.7],[11.6,26.9],[11.8,27.1],[12,27.3],[12.2,27.5],[12.4,27.7],[12.6,27.9],[12.8,28.1],[13,28.3]],"tone":"third","dashed":true},{"type":"line","points":[[8.4,25.89],[8.6,25.02],[8.8,25.13],[9,25.31],[9.2,25.51],[9.4,25.7],[9.6,25.9],[9.8,26.1],[10,26.3],[10.2,26.5],[10.4,26.7],[10.6,26.9],[10.8,27.1],[11,27.3],[11.2,27.5],[11.4,27.7],[11.6,27.9],[11.8,28.1],[12,28.3],[12.2,28.5],[12.4,28.7],[12.6,28.9],[12.8,29.1],[13,29.3]],"tone":"main"},{"type":"dots","points":[[8.6,25.02]],"tone":"good","big":true},{"type":"line","points":[[8.4,24.7],[8.6,24.9],[8.8,25.1],[9,25.3],[9.2,25.5],[9.4,25.7],[9.6,25.9],[9.8,26.1],[10,26.3],[10.2,26.5],[10.4,26.7],[10.6,26.9],[10.8,27.1],[11,27.3],[11.2,27.5],[11.4,27.7],[11.6,27.9],[11.8,28.1],[12,28.3],[12.2,28.5],[12.4,28.7],[12.6,28.9],[12.8,29.1],[13,29.3]],"tone":"third","dashed":true},{"type":"line","points":[[8.4,26.09],[8.6,25.91],[8.8,26.1],[9,26.3],[9.2,26.5],[9.4,26.7],[9.6,26.9],[9.8,27.1],[10,27.3],[10.2,27.5],[10.4,27.7],[10.6,27.9],[10.8,28.1],[11,28.3],[11.2,28.5],[11.4,28.7],[11.6,28.9],[11.8,29.1],[12,29.3],[12.2,29.5],[12.4,29.7],[12.6,29.9],[12.8,30.1],[13,30.3]],"tone":"main"},{"type":"dots","points":[[8.6,25.91]],"tone":"good","big":true},{"type":"line","points":[[8.4,25.7],[8.6,25.9],[8.8,26.1],[9,26.3],[9.2,26.5],[9.4,26.7],[9.6,26.9],[9.8,27.1],[10,27.3],[10.2,27.5],[10.4,27.7],[10.6,27.9],[10.8,28.1],[11,28.3],[11.2,28.5],[11.4,28.7],[11.6,28.9],[11.8,29.1],[12,29.3],[12.2,29.5],[12.4,29.7],[12.6,29.9],[12.8,30.1],[13,30.3]],"tone":"third","dashed":true},{"type":"line","points":[[8.4,26.76],[8.6,26.9],[8.8,27.1],[9,27.3],[9.2,27.5],[9.4,27.7],[9.6,27.9],[9.8,28.1],[10,28.3],[10.2,28.5],[10.4,28.7],[10.6,28.9],[10.8,29.1],[11,29.3],[11.2,29.5],[11.4,29.7],[11.6,29.9],[11.8,30.1],[12,30.3],[12.2,30.5],[12.4,30.7],[12.6,30.9],[12.8,31.1],[13,31.3]],"tone":"main"},{"type":"dots","points":[[8.4,26.76]],"tone":"good","big":true},{"type":"line","points":[[8.4,26.7],[8.6,26.9],[8.8,27.1],[9,27.3],[9.2,27.5],[9.4,27.7],[9.6,27.9],[9.8,28.1],[10,28.3],[10.2,28.5],[10.4,28.7],[10.6,28.9],[10.8,29.1],[11,29.3],[11.2,29.5],[11.4,29.7],[11.6,29.9],[11.8,30.1],[12,30.3],[12.2,30.5],[12.4,30.7],[12.6,30.9],[12.8,31.1],[13,31.3]],"tone":"third","dashed":true},{"type":"line","points":[[8.4,27.71],[8.6,27.9],[8.8,28.1],[9,28.3],[9.2,28.5],[9.4,28.7],[9.6,28.9],[9.8,29.1],[10,29.3],[10.2,29.5],[10.4,29.7],[10.6,29.9],[10.8,30.1],[11,30.3],[11.2,30.5],[11.4,30.7],[11.6,30.9],[11.8,31.1],[12,31.3],[12.2,31.5],[12.4,31.7],[12.6,31.9],[12.8,32.1],[13,32.3]],"tone":"main"},{"type":"dots","points":[[8.4,27.71]],"tone":"good","big":true},{"type":"line","points":[[8.4,27.7],[8.6,27.9],[8.8,28.1],[9,28.3],[9.2,28.5],[9.4,28.7],[9.6,28.9],[9.8,29.1],[10,29.3],[10.2,29.5],[10.4,29.7],[10.6,29.9],[10.8,30.1],[11,30.3],[11.2,30.5],[11.4,30.7],[11.6,30.9],[11.8,31.1],[12,31.3],[12.2,31.5],[12.4,31.7],[12.6,31.9],[12.8,32.1],[13,32.3]],"tone":"third","dashed":true},{"type":"line","points":[[7.8,27.74],[8,23.64],[8.2,22.93],[8.4,22.63],[8.6,22.5],[8.8,22.47],[9,22.49],[9.2,22.55],[9.4,22.65],[9.6,22.76],[9.8,22.89],[10,23.03],[10.2,23.19],[10.4,23.35],[10.6,23.51],[10.8,23.69],[11,23.86],[11.2,24.04],[11.4,24.23],[11.6,24.41],[11.8,24.6],[12,24.79],[12.2,24.98],[12.4,25.17],[12.6,25.37],[12.8,25.56],[13,25.76]],"tone":"second","dashed":true},{"type":"line","points":[[7.8,27.74],[8,23.64],[8.2,22.93],[8.4,22.63],[8.6,22.5],[8.8,22.47],[9,22.49],[9.2,22.55],[9.4,22.65],[9.6,22.76],[9.8,22.89],[10,23.03],[10.2,23.19],[10.4,23.35],[10.6,23.51],[10.8,23.69],[11,23.86],[11.2,24.04],[11.4,24.23],[11.6,24.41],[11.8,24.6],[12,24.79],[12.2,24.98],[12.4,25.17],[12.6,25.37],[12.8,25.56],[13,25.76]],"tone":"main"},{"type":"dots","points":[[8.8,22.47]],"tone":"good","big":true},{"type":"line","points":[[7.8,27.74],[8,23.64],[8.2,22.93],[8.4,22.63],[8.6,22.51],[8.8,22.48],[9,22.52],[9.2,22.59],[9.4,22.69],[9.6,22.82],[9.8,22.96],[10,23.11],[10.2,23.27],[10.4,23.43],[10.6,23.61],[10.8,23.79],[11,23.97],[11.2,24.15],[11.4,24.34],[11.6,24.53],[11.8,24.72],[12,24.91],[12.2,25.11],[12.4,25.3],[12.6,25.49],[12.8,25.69],[13,25.89]],"tone":"main"},{"type":"dots","points":[[8.8,22.48]],"tone":"good","big":true},{"type":"line","points":[[7.8,20.1],[8,20.3],[8.2,20.5],[8.4,20.7],[8.6,20.9],[8.8,21.1],[9,21.3],[9.2,21.5],[9.4,21.7],[9.6,21.9],[9.8,22.1],[10,22.3],[10.2,22.5],[10.4,22.7],[10.6,22.9],[10.8,23.1],[11,23.3],[11.2,23.5],[11.4,23.7],[11.6,23.9],[11.8,24.1],[12,24.3],[12.2,24.5],[12.4,24.7],[12.6,24.9],[12.8,25.1],[13,25.3]],"tone":"third","dashed":true},{"type":"line","points":[[7.8,27.74],[8,23.64],[8.2,22.94],[8.4,22.68],[8.6,22.6],[8.8,22.62],[9,22.71],[9.2,22.83],[9.4,22.98],[9.6,23.14],[9.8,23.31],[10,23.49],[10.2,23.67],[10.4,23.86],[10.6,24.05],[10.8,24.24],[11,24.44],[11.2,24.63],[11.4,24.83],[11.6,25.02],[11.8,25.22],[12,25.42],[12.2,25.62],[12.4,25.81],[12.6,26.01],[12.8,26.21],[13,26.41]],"tone":"main"},{"type":"dots","points":[[8.6,22.6]],"tone":"good","big":true},{"type":"line","points":[[7.8,21.1],[8,21.3],[8.2,21.5],[8.4,21.7],[8.6,21.9],[8.8,22.1],[9,22.3],[9.2,22.5],[9.4,22.7],[9.6,22.9],[9.8,23.1],[10,23.3],[10.2,23.5],[10.4,23.7],[10.6,23.9],[10.8,24.1],[11,24.3],[11.2,24.5],[11.4,24.7],[11.6,24.9],[11.8,25.1],[12,25.3],[12.2,25.5],[12.4,25.7],[12.6,25.9],[12.8,26.1],[13,26.3]],"tone":"third","dashed":true},{"type":"line","points":[[7.8,27.74],[8,23.66],[8.2,23.07],[8.4,22.97],[8.6,23.05],[8.8,23.19],[9,23.36],[9.2,23.55],[9.4,23.74],[9.6,23.93],[9.8,24.13],[10,24.32],[10.2,24.52],[10.4,24.72],[10.6,24.92],[10.8,25.12],[11,25.32],[11.2,25.52],[11.4,25.72],[11.6,25.91],[11.8,26.11],[12,26.31],[12.2,26.51],[12.4,26.71],[12.6,26.91],[12.8,27.11],[13,27.31]],"tone":"main"},{"type":"dots","points":[[8.4,22.97]],"tone":"good","big":true},{"type":"line","points":[[7.8,22.1],[8,22.3],[8.2,22.5],[8.4,22.7],[8.6,22.9],[8.8,23.1],[9,23.3],[9.2,23.5],[9.4,23.7],[9.6,23.9],[9.8,24.1],[10,24.3],[10.2,24.5],[10.4,24.7],[10.6,24.9],[10.8,25.1],[11,25.3],[11.2,25.5],[11.4,25.7],[11.6,25.9],[11.8,26.1],[12,26.3],[12.2,26.5],[12.4,26.7],[12.6,26.9],[12.8,27.1],[13,27.3]],"tone":"third","dashed":true},{"type":"line","points":[[7.8,27.74],[8,23.8],[8.2,23.6],[8.4,23.74],[8.6,23.92],[8.8,24.11],[9,24.31],[9.2,24.51],[9.4,24.7],[9.6,24.9],[9.8,25.1],[10,25.3],[10.2,25.5],[10.4,25.7],[10.6,25.9],[10.8,26.1],[11,26.3],[11.2,26.5],[11.4,26.7],[11.6,26.9],[11.8,27.1],[12,27.3],[12.2,27.5],[12.4,27.7],[12.6,27.9],[12.8,28.1],[13,28.3]],"tone":"main"},{"type":"dots","points":[[8.2,23.6]],"tone":"good","big":true},{"type":"line","points":[[7.8,23.1],[8,23.3],[8.2,23.5],[8.4,23.7],[8.6,23.9],[8.8,24.1],[9,24.3],[9.2,24.5],[9.4,24.7],[9.6,24.9],[9.8,25.1],[10,25.3],[10.2,25.5],[10.4,25.7],[10.6,25.9],[10.8,26.1],[11,26.3],[11.2,26.5],[11.4,26.7],[11.6,26.9],[11.8,27.1],[12,27.3],[12.2,27.5],[12.4,27.7],[12.6,27.9],[12.8,28.1],[13,28.3]],"tone":"third","dashed":true},{"type":"line","points":[[7.8,27.74],[8,24.39],[8.2,24.51],[8.4,24.7],[8.6,24.9],[8.8,25.1],[9,25.3],[9.2,25.5],[9.4,25.7],[9.6,25.9],[9.8,26.1],[10,26.3],[10.2,26.5],[10.4,26.7],[10.6,26.9],[10.8,27.1],[11,27.3],[11.2,27.5],[11.4,27.7],[11.6,27.9],[11.8,28.1],[12,28.3],[12.2,28.5],[12.4,28.7],[12.6,28.9],[12.8,29.1],[13,29.3]],"tone":"main"},{"type":"dots","points":[[8,24.39]],"tone":"good","big":true},{"type":"line","points":[[7.8,24.1],[8,24.3],[8.2,24.5],[8.4,24.7],[8.6,24.9],[8.8,25.1],[9,25.3],[9.2,25.5],[9.4,25.7],[9.6,25.9],[9.8,26.1],[10,26.3],[10.2,26.5],[10.4,26.7],[10.6,26.9],[10.8,27.1],[11,27.3],[11.2,27.5],[11.4,27.7],[11.6,27.9],[11.8,28.1],[12,28.3],[12.2,28.5],[12.4,28.7],[12.6,28.9],[12.8,29.1],[13,29.3]],"tone":"third","dashed":true},{"type":"line","points":[[7.8,27.74],[8,25.31],[8.2,25.5],[8.4,25.7],[8.6,25.9],[8.8,26.1],[9,26.3],[9.2,26.5],[9.4,26.7],[9.6,26.9],[9.8,27.1],[10,27.3],[10.2,27.5],[10.4,27.7],[10.6,27.9],[10.8,28.1],[11,28.3],[11.2,28.5],[11.4,28.7],[11.6,28.9],[11.8,29.1],[12,29.3],[12.2,29.5],[12.4,29.7],[12.6,29.9],[12.8,30.1],[13,30.3]],"tone":"main"},{"type":"dots","points":[[8,25.31]],"tone":"good","big":true},{"type":"line","points":[[7.8,25.1],[8,25.3],[8.2,25.5],[8.4,25.7],[8.6,25.9],[8.8,26.1],[9,26.3],[9.2,26.5],[9.4,26.7],[9.6,26.9],[9.8,27.1],[10,27.3],[10.2,27.5],[10.4,27.7],[10.6,27.9],[10.8,28.1],[11,28.3],[11.2,28.5],[11.4,28.7],[11.6,28.9],[11.8,29.1],[12,29.3],[12.2,29.5],[12.4,29.7],[12.6,29.9],[12.8,30.1],[13,30.3]],"tone":"third","dashed":true},{"type":"line","points":[[7.8,27.75],[8,26.3],[8.2,26.5],[8.4,26.7],[8.6,26.9],[8.8,27.1],[9,27.3],[9.2,27.5],[9.4,27.7],[9.6,27.9],[9.8,28.1],[10,28.3],[10.2,28.5],[10.4,28.7],[10.6,28.9],[10.8,29.1],[11,29.3],[11.2,29.5],[11.4,29.7],[11.6,29.9],[11.8,30.1],[12,30.3],[12.2,30.5],[12.4,30.7],[12.6,30.9],[12.8,31.1],[13,31.3]],"tone":"main"},{"type":"dots","points":[[8,26.3]],"tone":"good","big":true},{"type":"line","points":[[7.8,26.1],[8,26.3],[8.2,26.5],[8.4,26.7],[8.6,26.9],[8.8,27.1],[9,27.3],[9.2,27.5],[9.4,27.7],[9.6,27.9],[9.8,28.1],[10,28.3],[10.2,28.5],[10.4,28.7],[10.6,28.9],[10.8,29.1],[11,29.3],[11.2,29.5],[11.4,29.7],[11.6,29.9],[11.8,30.1],[12,30.3],[12.2,30.5],[12.4,30.7],[12.6,30.9],[12.8,31.1],[13,31.3]],"tone":"third","dashed":true},{"type":"line","points":[[7.8,27.83],[8,27.3],[8.2,27.5],[8.4,27.7],[8.6,27.9],[8.8,28.1],[9,28.3],[9.2,28.5],[9.4,28.7],[9.6,28.9],[9.8,29.1],[10,29.3],[10.2,29.5],[10.4,29.7],[10.6,29.9],[10.8,30.1],[11,30.3],[11.2,30.5],[11.4,30.7],[11.6,30.9],[11.8,31.1],[12,31.3],[12.2,31.5],[12.4,31.7],[12.6,31.9],[12.8,32.1],[13,32.3]],"tone":"main"},{"type":"dots","points":[[8,27.3]],"tone":"good","big":true},{"type":"line","points":[[7.8,27.1],[8,27.3],[8.2,27.5],[8.4,27.7],[8.6,27.9],[8.8,28.1],[9,28.3],[9.2,28.5],[9.4,28.7],[9.6,28.9],[9.8,29.1],[10,29.3],[10.2,29.5],[10.4,29.7],[10.6,29.9],[10.8,30.1],[11,30.3],[11.2,30.5],[11.4,30.7],[11.6,30.9],[11.8,31.1],[12,31.3],[12.2,31.5],[12.4,31.7],[12.6,31.9],[12.8,32.1],[13,32.3]],"tone":"third","dashed":true},{"type":"line","points":[[7.4,23.87],[7.6,22.27],[7.8,21.76],[8,21.53],[8.2,21.44],[8.4,21.43],[8.6,21.47],[8.8,21.54],[9,21.64],[9.2,21.76],[9.4,21.9],[9.6,22.05],[9.8,22.2],[10,22.36],[10.2,22.53],[10.4,22.71],[10.6,22.88],[10.8,23.07],[11,23.25],[11.2,23.44],[11.4,23.63],[11.6,23.82],[11.8,24.01],[12,24.2],[12.2,24.39],[12.4,24.59],[12.6,24.79],[12.8,24.98],[13,25.18]],"tone":"second","dashed":true},{"type":"line","points":[[7.4,23.87],[7.6,22.27],[7.8,21.76],[8,21.53],[8.2,21.44],[8.4,21.43],[8.6,21.47],[8.8,21.54],[9,21.64],[9.2,21.76],[9.4,21.9],[9.6,22.05],[9.8,22.2],[10,22.36],[10.2,22.53],[10.4,22.71],[10.6,22.88],[10.8,23.07],[11,23.25],[11.2,23.44],[11.4,23.63],[11.6,23.82],[11.8,24.01],[12,24.2],[12.2,24.39],[12.4,24.59],[12.6,24.79],[12.8,24.98],[13,25.18]],"tone":"main"},{"type":"dots","points":[[8.4,21.43]],"tone":"good","big":true},{"type":"line","points":[[7.4,23.87],[7.6,22.27],[7.8,21.77],[8,21.55],[8.2,21.49],[8.4,21.5],[8.6,21.57],[8.8,21.68],[9,21.81],[9.2,21.95],[9.4,22.11],[9.6,22.28],[9.8,22.45],[10,22.63],[10.2,22.82],[10.4,23],[10.6,23.19],[10.8,23.38],[11,23.58],[11.2,23.77],[11.4,23.97],[11.6,24.16],[11.8,24.36],[12,24.55],[12.2,24.75],[12.4,24.95],[12.6,25.15],[12.8,25.35],[13,25.55]],"tone":"main"},{"type":"dots","points":[[8.2,21.49]],"tone":"good","big":true},{"type":"line","points":[[7.4,19.7],[7.6,19.9],[7.8,20.1],[8,20.3],[8.2,20.5],[8.4,20.7],[8.6,20.9],[8.8,21.1],[9,21.3],[9.2,21.5],[9.4,21.7],[9.6,21.9],[9.8,22.1],[10,22.3],[10.2,22.5],[10.4,22.7],[10.6,22.9],[10.8,23.1],[11,23.3],[11.2,23.5],[11.4,23.7],[11.6,23.9],[11.8,24.1],[12,24.3],[12.2,24.5],[12.4,24.7],[12.6,24.9],[12.8,25.1],[13,25.3]],"tone":"third","dashed":true},{"type":"line","points":[[7.4,23.87],[7.6,22.29],[7.8,21.84],[8,21.73],[8.2,21.77],[8.4,21.89],[8.6,22.04],[8.8,22.21],[9,22.39],[9.2,22.57],[9.4,22.76],[9.6,22.96],[9.8,23.15],[10,23.35],[10.2,23.55],[10.4,23.74],[10.6,23.94],[10.8,24.14],[11,24.34],[11.2,24.54],[11.4,24.74],[11.6,24.94],[11.8,25.13],[12,25.33],[12.2,25.53],[12.4,25.73],[12.6,25.93],[12.8,26.13],[13,26.33]],"tone":"main"},{"type":"dots","points":[[8,21.73]],"tone":"good","big":true},{"type":"line","points":[[7.4,20.7],[7.6,20.9],[7.8,21.1],[8,21.3],[8.2,21.5],[8.4,21.7],[8.6,21.9],[8.8,22.1],[9,22.3],[9.2,22.5],[9.4,22.7],[9.6,22.9],[9.8,23.1],[10,23.3],[10.2,23.5],[10.4,23.7],[10.6,23.9],[10.8,24.1],[11,24.3],[11.2,24.5],[11.4,24.7],[11.6,24.9],[11.8,25.1],[12,25.3],[12.2,25.5],[12.4,25.7],[12.6,25.9],[12.8,26.1],[13,26.3]],"tone":"third","dashed":true},{"type":"line","points":[[7.4,23.87],[7.6,22.43],[7.8,22.26],[8,22.37],[8.2,22.54],[8.4,22.72],[8.6,22.92],[8.8,23.11],[9,23.31],[9.2,23.51],[9.4,23.71],[9.6,23.91],[9.8,24.11],[10,24.31],[10.2,24.51],[10.4,24.71],[10.6,24.91],[10.8,25.11],[11,25.3],[11.2,25.5],[11.4,25.7],[11.6,25.9],[11.8,26.1],[12,26.3],[12.2,26.5],[12.4,26.7],[12.6,26.9],[12.8,27.1],[13,27.3]],"tone":"main"},{"type":"dots","points":[[7.8,22.26]],"tone":"good","big":true},{"type":"line","points":[[7.4,21.7],[7.6,21.9],[7.8,22.1],[8,22.3],[8.2,22.5],[8.4,22.7],[8.6,22.9],[8.8,23.1],[9,23.3],[9.2,23.5],[9.4,23.7],[9.6,23.9],[9.8,24.1],[10,24.3],[10.2,24.5],[10.4,24.7],[10.6,24.9],[10.8,25.1],[11,25.3],[11.2,25.5],[11.4,25.7],[11.6,25.9],[11.8,26.1],[12,26.3],[12.2,26.5],[12.4,26.7],[12.6,26.9],[12.8,27.1],[13,27.3]],"tone":"third","dashed":true},{"type":"line","points":[[7.4,23.9],[7.6,22.99],[7.8,23.12],[8,23.31],[8.2,23.5],[8.4,23.7],[8.6,23.9],[8.8,24.1],[9,24.3],[9.2,24.5],[9.4,24.7],[9.6,24.9],[9.8,25.1],[10,25.3],[10.2,25.5],[10.4,25.7],[10.6,25.9],[10.8,26.1],[11,26.3],[11.2,26.5],[11.4,26.7],[11.6,26.9],[11.8,27.1],[12,27.3],[12.2,27.5],[12.4,27.7],[12.6,27.9],[12.8,28.1],[13,28.3]],"tone":"main"},{"type":"dots","points":[[7.6,22.99]],"tone":"good","big":true},{"type":"line","points":[[7.4,22.7],[7.6,22.9],[7.8,23.1],[8,23.3],[8.2,23.5],[8.4,23.7],[8.6,23.9],[8.8,24.1],[9,24.3],[9.2,24.5],[9.4,24.7],[9.6,24.9],[9.8,25.1],[10,25.3],[10.2,25.5],[10.4,25.7],[10.6,25.9],[10.8,26.1],[11,26.3],[11.2,26.5],[11.4,26.7],[11.6,26.9],[11.8,27.1],[12,27.3],[12.2,27.5],[12.4,27.7],[12.6,27.9],[12.8,28.1],[13,28.3]],"tone":"third","dashed":true},{"type":"line","points":[[7.4,24.09],[7.6,23.91],[7.8,24.1],[8,24.3],[8.2,24.5],[8.4,24.7],[8.6,24.9],[8.8,25.1],[9,25.3],[9.2,25.5],[9.4,25.7],[9.6,25.9],[9.8,26.1],[10,26.3],[10.2,26.5],[10.4,26.7],[10.6,26.9],[10.8,27.1],[11,27.3],[11.2,27.5],[11.4,27.7],[11.6,27.9],[11.8,28.1],[12,28.3],[12.2,28.5],[12.4,28.7],[12.6,28.9],[12.8,29.1],[13,29.3]],"tone":"main"},{"type":"dots","points":[[7.6,23.91]],"tone":"good","big":true},{"type":"line","points":[[7.4,23.7],[7.6,23.9],[7.8,24.1],[8,24.3],[8.2,24.5],[8.4,24.7],[8.6,24.9],[8.8,25.1],[9,25.3],[9.2,25.5],[9.4,25.7],[9.6,25.9],[9.8,26.1],[10,26.3],[10.2,26.5],[10.4,26.7],[10.6,26.9],[10.8,27.1],[11,27.3],[11.2,27.5],[11.4,27.7],[11.6,27.9],[11.8,28.1],[12,28.3],[12.2,28.5],[12.4,28.7],[12.6,28.9],[12.8,29.1],[13,29.3]],"tone":"third","dashed":true},{"type":"line","points":[[7.4,24.76],[7.6,24.9],[7.8,25.1],[8,25.3],[8.2,25.5],[8.4,25.7],[8.6,25.9],[8.8,26.1],[9,26.3],[9.2,26.5],[9.4,26.7],[9.6,26.9],[9.8,27.1],[10,27.3],[10.2,27.5],[10.4,27.7],[10.6,27.9],[10.8,28.1],[11,28.3],[11.2,28.5],[11.4,28.7],[11.6,28.9],[11.8,29.1],[12,29.3],[12.2,29.5],[12.4,29.7],[12.6,29.9],[12.8,30.1],[13,30.3]],"tone":"main"},{"type":"dots","points":[[7.4,24.76]],"tone":"good","big":true},{"type":"line","points":[[7.4,24.7],[7.6,24.9],[7.8,25.1],[8,25.3],[8.2,25.5],[8.4,25.7],[8.6,25.9],[8.8,26.1],[9,26.3],[9.2,26.5],[9.4,26.7],[9.6,26.9],[9.8,27.1],[10,27.3],[10.2,27.5],[10.4,27.7],[10.6,27.9],[10.8,28.1],[11,28.3],[11.2,28.5],[11.4,28.7],[11.6,28.9],[11.8,29.1],[12,29.3],[12.2,29.5],[12.4,29.7],[12.6,29.9],[12.8,30.1],[13,30.3]],"tone":"third","dashed":true},{"type":"line","points":[[7.4,25.71],[7.6,25.9],[7.8,26.1],[8,26.3],[8.2,26.5],[8.4,26.7],[8.6,26.9],[8.8,27.1],[9,27.3],[9.2,27.5],[9.4,27.7],[9.6,27.9],[9.8,28.1],[10,28.3],[10.2,28.5],[10.4,28.7],[10.6,28.9],[10.8,29.1],[11,29.3],[11.2,29.5],[11.4,29.7],[11.6,29.9],[11.8,30.1],[12,30.3],[12.2,30.5],[12.4,30.7],[12.6,30.9],[12.8,31.1],[13,31.3]],"tone":"main"},{"type":"dots","points":[[7.4,25.71]],"tone":"good","big":true},{"type":"line","points":[[7.4,25.7],[7.6,25.9],[7.8,26.1],[8,26.3],[8.2,26.5],[8.4,26.7],[8.6,26.9],[8.8,27.1],[9,27.3],[9.2,27.5],[9.4,27.7],[9.6,27.9],[9.8,28.1],[10,28.3],[10.2,28.5],[10.4,28.7],[10.6,28.9],[10.8,29.1],[11,29.3],[11.2,29.5],[11.4,29.7],[11.6,29.9],[11.8,30.1],[12,30.3],[12.2,30.5],[12.4,30.7],[12.6,30.9],[12.8,31.1],[13,31.3]],"tone":"third","dashed":true},{"type":"line","points":[[7.4,26.7],[7.6,26.9],[7.8,27.1],[8,27.3],[8.2,27.5],[8.4,27.7],[8.6,27.9],[8.8,28.1],[9,28.3],[9.2,28.5],[9.4,28.7],[9.6,28.9],[9.8,29.1],[10,29.3],[10.2,29.5],[10.4,29.7],[10.6,29.9],[10.8,30.1],[11,30.3],[11.2,30.5],[11.4,30.7],[11.6,30.9],[11.8,31.1],[12,31.3],[12.2,31.5],[12.4,31.7],[12.6,31.9],[12.8,32.1],[13,32.3]],"tone":"main"},{"type":"dots","points":[[7.4,26.7]],"tone":"good","big":true},{"type":"line","points":[[7.4,26.7],[7.6,26.9],[7.8,27.1],[8,27.3],[8.2,27.5],[8.4,27.7],[8.6,27.9],[8.8,28.1],[9,28.3],[9.2,28.5],[9.4,28.7],[9.6,28.9],[9.8,29.1],[10,29.3],[10.2,29.5],[10.4,29.7],[10.6,29.9],[10.8,30.1],[11,30.3],[11.2,30.5],[11.4,30.7],[11.6,30.9],[11.8,31.1],[12,31.3],[12.2,31.5],[12.4,31.7],[12.6,31.9],[12.8,32.1],[13,32.3]],"tone":"third","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Use 0 tokens: the cheapest size is about 10^9.40, cost 10^23.62 flops, 100% of it training.","hi-Latn":"Use 0 tokens: sabse sasta size lagbhag 10^9.40, kharch 10^23.62 flops, usme 100% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[0,1,2],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"9.40","tone":"good"},{"label":"Training share","value":"100%","tone":"second"}]},{"caption":{"en":"Use 10^12 tokens: the cheapest size is about 10^9.40, cost 10^23.62 flops, 99% of it training.","hi-Latn":"Use 10^12 tokens: sabse sasta size lagbhag 10^9.40, kharch 10^23.62 flops, usme 99% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[0,4,3,2],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"9.40","tone":"good"},{"label":"Training share","value":"99%","tone":"second"}]},{"caption":{"en":"Use 10^13 tokens: the cheapest size is about 10^9.20, cost 10^23.66 flops, 93% of it training.","hi-Latn":"Use 10^13 tokens: sabse sasta size lagbhag 10^9.20, kharch 10^23.66 flops, usme 93% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[0,7,5,6],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"9.20","tone":"good"},{"label":"Training share","value":"93%","tone":"second"}]},{"caption":{"en":"Use 10^14 tokens: the cheapest size is about 10^9.00, cost 10^23.85 flops, 72% of it training.","hi-Latn":"Use 10^14 tokens: sabse sasta size lagbhag 10^9.00, kharch 10^23.85 flops, usme 72% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[0,10,8,9],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"9.00","tone":"good"},{"label":"Training share","value":"72%","tone":"second"}]},{"caption":{"en":"Use 10^15 tokens: the cheapest size is about 10^8.80, cost 10^24.32 flops, 40% of it training.","hi-Latn":"Use 10^15 tokens: sabse sasta size lagbhag 10^8.80, kharch 10^24.32 flops, usme 40% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[0,13,11,12],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.80","tone":"good"},{"label":"Training share","value":"40%","tone":"second"}]},{"caption":{"en":"Use 10^16 tokens: the cheapest size is about 10^8.60, cost 10^25.02 flops, 24% of it training.","hi-Latn":"Use 10^16 tokens: sabse sasta size lagbhag 10^8.60, kharch 10^25.02 flops, usme 24% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[0,16,14,15],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.60","tone":"good"},{"label":"Training share","value":"24%","tone":"second"}]},{"caption":{"en":"Use 10^17 tokens: the cheapest size is about 10^8.60, cost 10^25.91 flops, 3% of it training.","hi-Latn":"Use 10^17 tokens: sabse sasta size lagbhag 10^8.60, kharch 10^25.91 flops, usme 3% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[0,19,17,18],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.60","tone":"good"},{"label":"Training share","value":"3%","tone":"second"}]},{"caption":{"en":"Use 10^18 tokens: the cheapest size is about 10^8.40, cost 10^26.76 flops, 13% of it training.","hi-Latn":"Use 10^18 tokens: sabse sasta size lagbhag 10^8.40, kharch 10^26.76 flops, usme 13% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[0,22,20,21],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.40","tone":"good"},{"label":"Training share","value":"13%","tone":"second"}]},{"caption":{"en":"Use 10^19 tokens: the cheapest size is about 10^8.40, cost 10^27.71 flops, 1% of it training.","hi-Latn":"Use 10^19 tokens: sabse sasta size lagbhag 10^8.40, kharch 10^27.71 flops, usme 1% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[0,25,23,24],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.40","tone":"good"},{"label":"Training share","value":"1%","tone":"second"}]}]},{"frames":[{"caption":{"en":"Use 0 tokens: the cheapest size is about 10^8.80, cost 10^22.47 flops, 100% of it training.","hi-Latn":"Use 0 tokens: sabse sasta size lagbhag 10^8.80, kharch 10^22.47 flops, usme 100% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[26,27,28],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.80","tone":"good"},{"label":"Training share","value":"100%","tone":"second"}]},{"caption":{"en":"Use 10^12 tokens: the cheapest size is about 10^8.80, cost 10^22.48 flops, 96% of it training.","hi-Latn":"Use 10^12 tokens: sabse sasta size lagbhag 10^8.80, kharch 10^22.48 flops, usme 96% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[26,31,29,30],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.80","tone":"good"},{"label":"Training share","value":"96%","tone":"second"}]},{"caption":{"en":"Use 10^13 tokens: the cheapest size is about 10^8.60, cost 10^22.60 flops, 80% of it training.","hi-Latn":"Use 10^13 tokens: sabse sasta size lagbhag 10^8.60, kharch 10^22.60 flops, usme 80% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[26,34,32,33],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.60","tone":"good"},{"label":"Training share","value":"80%","tone":"second"}]},{"caption":{"en":"Use 10^14 tokens: the cheapest size is about 10^8.40, cost 10^22.97 flops, 46% of it training.","hi-Latn":"Use 10^14 tokens: sabse sasta size lagbhag 10^8.40, kharch 10^22.97 flops, usme 46% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[26,37,35,36],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.40","tone":"good"},{"label":"Training share","value":"46%","tone":"second"}]},{"caption":{"en":"Use 10^15 tokens: the cheapest size is about 10^8.20, cost 10^23.60 flops, 21% of it training.","hi-Latn":"Use 10^15 tokens: sabse sasta size lagbhag 10^8.20, kharch 10^23.60 flops, usme 21% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[26,40,38,39],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.20","tone":"good"},{"label":"Training share","value":"21%","tone":"second"}]},{"caption":{"en":"Use 10^16 tokens: the cheapest size is about 10^8.00, cost 10^24.39 flops, 18% of it training.","hi-Latn":"Use 10^16 tokens: sabse sasta size lagbhag 10^8.00, kharch 10^24.39 flops, usme 18% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[26,43,41,42],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.00","tone":"good"},{"label":"Training share","value":"18%","tone":"second"}]},{"caption":{"en":"Use 10^17 tokens: the cheapest size is about 10^8.00, cost 10^25.31 flops, 2% of it training.","hi-Latn":"Use 10^17 tokens: sabse sasta size lagbhag 10^8.00, kharch 10^25.31 flops, usme 2% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[26,46,44,45],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.00","tone":"good"},{"label":"Training share","value":"2%","tone":"second"}]},{"caption":{"en":"Use 10^18 tokens: the cheapest size is about 10^8.00, cost 10^26.30 flops, 0% of it training.","hi-Latn":"Use 10^18 tokens: sabse sasta size lagbhag 10^8.00, kharch 10^26.30 flops, usme 0% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[26,49,47,48],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.00","tone":"good"},{"label":"Training share","value":"0%","tone":"second"}]},{"caption":{"en":"Use 10^19 tokens: the cheapest size is about 10^8.00, cost 10^27.30 flops, 0% of it training.","hi-Latn":"Use 10^19 tokens: sabse sasta size lagbhag 10^8.00, kharch 10^27.30 flops, usme 0% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[26,52,50,51],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.00","tone":"good"},{"label":"Training share","value":"0%","tone":"second"}]}]},{"frames":[{"caption":{"en":"Use 0 tokens: the cheapest size is about 10^8.40, cost 10^21.43 flops, 100% of it training.","hi-Latn":"Use 0 tokens: sabse sasta size lagbhag 10^8.40, kharch 10^21.43 flops, usme 100% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[53,54,55],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.40","tone":"good"},{"label":"Training share","value":"100%","tone":"second"}]},{"caption":{"en":"Use 10^12 tokens: the cheapest size is about 10^8.20, cost 10^21.49 flops, 90% of it training.","hi-Latn":"Use 10^12 tokens: sabse sasta size lagbhag 10^8.20, kharch 10^21.49 flops, usme 90% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[53,58,56,57],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.20","tone":"good"},{"label":"Training share","value":"90%","tone":"second"}]},{"caption":{"en":"Use 10^13 tokens: the cheapest size is about 10^8.00, cost 10^21.73 flops, 63% of it training.","hi-Latn":"Use 10^13 tokens: sabse sasta size lagbhag 10^8.00, kharch 10^21.73 flops, usme 63% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[53,61,59,60],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"8.00","tone":"good"},{"label":"Training share","value":"63%","tone":"second"}]},{"caption":{"en":"Use 10^14 tokens: the cheapest size is about 10^7.80, cost 10^22.26 flops, 31% of it training.","hi-Latn":"Use 10^14 tokens: sabse sasta size lagbhag 10^7.80, kharch 10^22.26 flops, usme 31% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[53,64,62,63],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"7.80","tone":"good"},{"label":"Training share","value":"31%","tone":"second"}]},{"caption":{"en":"Use 10^15 tokens: the cheapest size is about 10^7.60, cost 10^22.99 flops, 19% of it training.","hi-Latn":"Use 10^15 tokens: sabse sasta size lagbhag 10^7.60, kharch 10^22.99 flops, usme 19% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[53,67,65,66],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"7.60","tone":"good"},{"label":"Training share","value":"19%","tone":"second"}]},{"caption":{"en":"Use 10^16 tokens: the cheapest size is about 10^7.60, cost 10^23.91 flops, 2% of it training.","hi-Latn":"Use 10^16 tokens: sabse sasta size lagbhag 10^7.60, kharch 10^23.91 flops, usme 2% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[53,70,68,69],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"7.60","tone":"good"},{"label":"Training share","value":"2%","tone":"second"}]},{"caption":{"en":"Use 10^17 tokens: the cheapest size is about 10^7.40, cost 10^24.76 flops, 13% of it training.","hi-Latn":"Use 10^17 tokens: sabse sasta size lagbhag 10^7.40, kharch 10^24.76 flops, usme 13% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[53,73,71,72],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"7.40","tone":"good"},{"label":"Training share","value":"13%","tone":"second"}]},{"caption":{"en":"Use 10^18 tokens: the cheapest size is about 10^7.40, cost 10^25.71 flops, 1% of it training.","hi-Latn":"Use 10^18 tokens: sabse sasta size lagbhag 10^7.40, kharch 10^25.71 flops, usme 1% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[53,76,74,75],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"7.40","tone":"good"},{"label":"Training share","value":"1%","tone":"second"}]},{"caption":{"en":"Use 10^19 tokens: the cheapest size is about 10^7.40, cost 10^26.70 flops, 0% of it training.","hi-Latn":"Use 10^19 tokens: sabse sasta size lagbhag 10^7.40, kharch 10^26.70 flops, usme 0% training."},"panels":[{"type":"plot","x":[6,13],"y":[16,32],"marks":[53,79,77,78],"xLabel":"log10 size N","yLabel":"log10 flops"}],"readouts":[{"label":"Best log10 N","value":"7.40","tone":"good"},{"label":"Training share","value":"0%","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you pick the model size that reaches a target loss with the least training plus use cost?",
+    "back": "Solve the law for D at each N, write the cost 6ND + 2NT in u = ln N. Its log training part is convex in u and the use part is 2T·e^u, so the cost is convex: bisect the sign of its slope. More use pushes the best size down towards the smallest one that can reach the target."
+  },
+  "related": [
+    "ml-size-and-data-for-one-budget",
+    "ml-plan-budget-from-small-runs",
+    "ml-floor-that-never-goes-away"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poori zindagi mein sabse sasta model",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek mein `E A alpha B beta target T` hain. Bade numbers `3e12` jaise likhe ho sakte hain.",
+      "output_format": "Har case ke liye ek line: `log_n`, `log_d`, `log_cost`, `share` aur `extra`, har ek 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 10000`\n- `0 ≤ E ≤ 10`, `E + 0.01 ≤ target ≤ E + 5`\n- `1 ≤ A, B ≤ 1e6`, `0.1 ≤ alpha, beta ≤ 1`\n- `0 ≤ T ≤ 1e20`\n- jawab par data wala hissa `B / D^beta` kam se kam `0.001 · (target − E)` hai, aur `log_n`, `log_d` `[-5, 30]` mein hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "ties": "Sabse kam kharch theek ek hi size par milta hai, isliye jawab ek hi hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Tay $N$ par target $D$ ko tay kar deta hai: $r = L^{*} - E - A N^{-\\alpha}$ likho, tab $D = (B / r)^{1/\\beta}$. Ab kharch mein ek hi unknown hai.",
+        "$u = \\ln N$ lo. Training kharch ke logarithm ka second derivative $u$ mein positive hai, aur use ka kharch $2T e^{u}$ hai; aise terms ka jod convex hai, isliye uski slope ek hi baar zero paar karti hai.",
+        "Slope ke sign se $u$ ke interval ko aadha karo, saare cases ke liye ek saath. $T = 0$ par root ka closed form hai: $A N^{-\\alpha} (\\alpha + \\beta) = \\beta (L^{*} - E)$."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har case ke liye alag se, 40 digit decimals ke saath log N par kharch ki golden-section search chalao, ek chaude interval par jo wahan se shuru hota hai jahan data wala hissa zero hona padta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kharch log N mein convex hai, isliye sabse chhote allowed size aur bina use ke best size ke beech uski slope ke sign par bisection karo; saare cases arrays ki tarah ek saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bina use ke best size par 100/√N = 0.5, isliye N = D = 40,000 aur kharch 9.6e9. Das lakh tokens ke use par best model lagbhag 17,600 parameters ka ho jaata hai aur lagbhag 163,000 tokens padhta hai; training kharch ka ek tihaai hai, aur size 40,000 rakhne par 70% zyada lagta."
+            },
+            {
+              "explanation": "Best size lagbhag 8.7e9 hai aur wo lagbhag 3.5e11 tokens padhta hai; 3.5e22 flops mein training lagbhag aadha hai. Bina use wala best size is zindagi mein 51% zyada kharch karta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Model ke size ke saamne uski zindagi ka kharch, log scale par: training kharch pehle girta phir badhta hai, use ka kharch seedha chadhta hai, aur jod ka ek sabse neecha point hai. Har step use badhata hai, aur best size chhote models ki taraf khisakta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Target loss tak sabse kam training plus use kharch mein pahunchne wala model size kaise chunte hain?",
+        "back": "Har N par niyam se D nikaalo, kharch 6ND + 2NT ko u = ln N mein likho. Training hisse ka log u mein convex hai aur use ka hissa 2T·e^u hai, isliye kharch convex hai: uski slope ke sign par bisection karo. Zyada use best size ko sabse chhote possible size ki taraf dhakelta hai."
+      }
+    }
+  }
+}

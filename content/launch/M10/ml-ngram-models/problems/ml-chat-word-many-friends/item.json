@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-chat-word-many-friends",
+  "version": 1,
+  "title": "A word that goes with many others",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "smoothing",
+      "language-model"
+    ],
+    "patterns": [
+      "kneser-ney",
+      "continuation-counts"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is interpolated Kneser-Ney smoothing with three discounts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "N-gram language models",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `H`, `V`, `M` and `q`, then a line with the 3 values of `d` and then `e`. Then come a line with the `M` values of `earlier` and a line with the `M` values of `later` (both empty if `M` is 0). Then come `q` lines with two numbers `a` and `b`: a cell to print.",
+  "output_format": "For every asked cell one line: $P_{ab}$ and $\\lambda_a$, both with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, V ≤ 1000, the sum of H * V over all cases ≤ 400000`\n- `0 ≤ M ≤ 100000, the sum of M over all cases ≤ 100000`\n- `1 ≤ q ≤ 5000, the sum of q over all cases ≤ 10000`\n- `0 ≤ d[0] ≤ 1, 0 ≤ d[1] ≤ 2, 0 ≤ d[2] ≤ 3, at most 4 decimals`\n- `0 ≤ e ≤ 1, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of H * V is at most 400000"
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "d",
+      "type": "float",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "e",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no pairs at all every cell is 1/V and every lambda is 1.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-and-not-friends.py"
+      },
+      "expect": "WA",
+      "why": "Uses how often a word came, and not with how many different earlier words, so a word tied to one place looks good everywhere."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-friends-not-counted-as-one.py"
+      },
+      "expect": "WA",
+      "why": "Lets a friend count less when it is followed by many different words, so friends are no longer simply counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-discount-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first discount from every seen pair, whatever its count."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-row-is-zero.py"
+      },
+      "expect": "WA",
+      "why": "Gives an earlier word that was never seen a factor of 0, so its whole row is 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-friendless-words-get-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Divides what the base shares pay only among words that have friends, so a word that never came stays impossible."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 3 6 5\n0.5000 1.0000 1.5000 0.5000\n0 0 1 0 1 0\n0 1 1 0 1 0\n0 0\n0 1\n0 2\n1 1\n2 1\n",
+          "expected": "0.51388889 0.50000000\n0.43055556 0.50000000\n0.05555556 0.50000000\n0.80555556 0.50000000\n0.61111111 1.00000000\n",
+          "explanation": "The counts are `3 1 0`, `0 2 0`, `0 0 0`, so the friends are 1, 2 and 0, and the base shares 0.277778, 0.611111 and 0.111111. Row 0 pays 1.5 + 0.5 of its 4 pairs. Row 2 was never seen and is the base shares."
+        },
+        {
+          "input": "2\n2 4 0 1\n0.5000 0.5000 0.5000 0.5000\n\n\n1 3\n1 2 3 2\n0.0000 0.0000 0.0000 0.0000\n0 0 0\n1 0 1\n0 0\n0 1\n",
+          "expected": "0.25000000 1.00000000\n0.33333333 0.00000000\n0.66666667 0.00000000\n",
+          "explanation": "Case 1 has no pairs, so each of the 4 words gets 1/4. In case 2 nothing is paid, so the cells are plain shares."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n0.7000 0.7000 0.7000 0.3000\n0\n0\n0 0\n",
+          "note": "one pair, one word"
+        },
+        {
+          "input": "1\n1 1 0 1\n0.7000 0.7000 0.7000 0.3000\n\n\n0 0\n",
+          "note": "no pairs, one word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 9 9\n1.0000 2.0000 3.0000 1.0000\n0 1 1 2 2 2 0 0 0\n0 1 1 2 2 2 1 1 1\n0 0\n0 1\n0 2\n1 0\n1 1\n1 2\n2 0\n2 1\n2 2\n",
+          "note": "the largest discounts: every count of 1, 2 and 3 is paid away"
+        },
+        {
+          "input": "1\n2 4 4 8\n0.0000 0.0000 0.0000 1.0000\n0 0 1 1\n0 1 1 1\n0 0\n0 1\n0 2\n0 3\n1 0\n1 1\n1 2\n1 3\n",
+          "note": "only the base shares are cut"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 10 10\n0.4000 0.9000 1.3000 0.6000\n0 0 0 0 0 0 0 0 0 0\n0 1 1 2 2 2 3 3 3 3\n0 0\n0 1\n0 2\n0 3\n0 4\n1 0\n1 1\n1 2\n1 3\n1 4\n",
+          "note": "counts of exactly 1, 2, 3 and 4 in one row"
+        },
+        {
+          "input": "1\n6 3 12 6\n0.7500 0.7500 0.7500 0.2500\n0 0 0 0 0 0 0 0 1 2 3 4\n0 0 0 0 0 0 0 0 1 1 1 1\n5 0\n5 1\n5 2\n0 0\n0 1\n1 1\n",
+          "note": "common after one word against rare after many"
+        },
+        {
+          "input": "1\n4 1 5 4\n0.3000 1.1000 2.2000 0.8000\n0 0 0 2 2\n0 0 0 0 0\n0 0\n1 0\n2 0\n3 0\n",
+          "note": "one later word, several earlier words"
+        },
+        {
+          "input": "1\n1 6 4 6\n0.9000 0.1000 0.1000 0.9000\n0 0 0 0\n5 4 5 1\n0 0\n0 1\n0 2\n0 3\n0 4\n0 5\n",
+          "note": "one earlier word, many later words"
+        },
+        {
+          "input": "2\n3 2 6 4\n0.6000 1.0000 1.0000 0.5000\n0 0 1 1 2 2\n0 1 0 1 0 1\n0 0\n1 1\n2 0\n2 1\n3 2 6 4\n0.6000 1.0000 1.4000 0.5000\n1 1 1 1 1 1\n1 1 1 1 1 1\n0 0\n1 0\n1 1\n2 1\n",
+          "note": "every pair different, then every pair the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          5,
+          12,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          4,
+          20,
+          8,
+          "skew"
+        ],
+        [
+          13,
+          40,
+          4,
+          6,
+          10,
+          8,
+          "empty"
+        ],
+        [
+          14,
+          40,
+          5,
+          5,
+          25,
+          8,
+          "ends"
+        ],
+        [
+          15,
+          40,
+          3,
+          3,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          8,
+          12,
+          60,
+          20,
+          "skew"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          400,
+          100000,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          2,
+          400,
+          500,
+          50000,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          100,
+          1600,
+          150,
+          "skew"
+        ],
+        [
+          32,
+          60,
+          80,
+          80,
+          1600,
+          150,
+          "empty"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Build the count table first. Which numbers of the statement come from its cells, and which only from asking if a cell is above 0?",
+    "The friends of a word are the cells above 0 in its **column**. What a row pays is a sum over its **cells**, where each cell pays by its own count.",
+    "Put the four discounts 0, `d[0]`, `d[1]`, `d[2]` in one small array and look them up with the counts, cut at 3. Then every formula is one line for the whole table."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * M)",
+      "space": "O(M)",
+      "summary": "For each asked cell read all pairs again and count what its formula needs with sets and dictionaries."
+    },
+    {
+      "name": "optimal",
+      "time": "O(M + H * V)",
+      "space": "O(H * V)",
+      "summary": "Count the pairs into one table; cells above 0 summed down the columns give the friends, a small lookup by count gives every cell's discount, and both formulas then fill the whole table."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Word pairs come in one by one. The upper bars count how often each food word came, the lower bars count after how many different words. One word leads above and falls behind below.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Twelve pairs from food chats will come in one by one.","hi-Latn":"Khaane ki chats se barah pairs ek ek karke aayenge."},"panels":[{"type":"bars","names":["jamun","chai","samosa"],"values":[0,0,0],"range":[0,7],"tones":["mute","mute","mute"],"title":{"en":"How often the word came","hi-Latn":"Shabd kitni baar aaya"}},{"type":"bars","names":["jamun","chai","samosa"],"values":[0,0,0],"range":[0,7],"tones":["mute","mute","mute"],"title":{"en":"Different words before it","hi-Latn":"Usse pehle alag alag shabd"}}],"readouts":[{"label":"Pairs","value":"0"},{"label":"Different pairs","value":"0","tone":"main"}]},{"caption":{"en":"gulab jamun: jamun has a new word before it, so both bars grow.","hi-Latn":"gulab jamun: jamun se pehle ek naya shabd aaya, isliye dono bars badhte hain."},"panels":[{"type":"bars","names":["jamun","chai","samosa"],"values":[1,0,0],"range":[0,7],"tones":["main","mute","mute"],"title":{"en":"How often the word came","hi-Latn":"Shabd kitni baar aaya"}},{"type":"bars","names":["jamun","chai","samosa"],"values":[1,0,0],"range":[0,7],"tones":["main","mute","mute"],"title":{"en":"Different words before it","hi-Latn":"Usse pehle alag alag shabd"}}],"readouts":[{"label":"Pairs","value":"1"},{"label":"Different pairs","value":"1","tone":"main"}]},{"caption":{"en":"garam chai: chai has a new word before it, so both bars grow.","hi-Latn":"garam chai: chai se pehle ek naya shabd aaya, isliye dono bars badhte hain."},"panels":[{"type":"bars","names":["jamun","chai","samosa"],"values":[1,1,0],"range":[0,7],"tones":["mute","main","mute"],"title":{"en":"How often the word came","hi-Latn":"Shabd kitni baar aaya"}},{"type":"bars","names":["jamun","chai","samosa"],"values":[1,1,0],"range":[0,7],"tones":["mute","main","mute"],"title":{"en":"Different words before it","hi-Latn":"Usse pehle alag alag shabd"}}],"readouts":[{"label":"Pairs","value":"2"},{"label":"Different pairs","value":"2","tone":"main"}]},{"caption":{"en":"gulab jamun again: the count is 2, but the different words stay at 1.","hi-Latn":"gulab jamun phir se: ginti 2 hai, par alag shabd 1 hi rehte hain."},"panels":[{"type":"bars","names":["jamun","chai","samosa"],"values":[2,1,0],"range":[0,7],"tones":["main","mute","mute"],"title":{"en":"How often the word came","hi-Latn":"Shabd kitni baar aaya"}},{"type":"bars","names":["jamun","chai","samosa"],"values":[1,1,0],"range":[0,7],"tones":["main","mute","mute"],"title":{"en":"Different words before it","hi-Latn":"Usse pehle alag alag shabd"}}],"readouts":[{"label":"Pairs","value":"3"},{"label":"Different pairs","value":"2","tone":"main"}]},{"caption":{"en":"gulab jamun again: the count is 3, but the different words stay at 1.","hi-Latn":"gulab jamun phir se: ginti 3 hai, par alag shabd 1 hi rehte hain."},"panels":[{"type":"bars","names":["jamun","chai","samosa"],"values":[3,1,0],"range":[0,7],"tones":["main","mute","mute"],"title":{"en":"How often the word came","hi-Latn":"Shabd kitni baar aaya"}},{"type":"bars","names":["jamun","chai","samosa"],"values":[1,1,0],"range":[0,7],"tones":["main","mute","mute"],"title":{"en":"Different words before it","hi-Latn":"Usse pehle alag alag shabd"}}],"readouts":[{"label":"Pairs","value":"4"},{"label":"Different pairs","value":"2","tone":"main"}]},{"caption":{"en":"ek chai: chai has a new word before it, so both bars grow.","hi-Latn":"ek chai: chai se pehle ek naya shabd aaya, isliye dono bars badhte hain."},"panels":[{"type":"bars","names":["jamun","chai","samosa"],"values":[3,2,0],"range":[0,7],"tones":["mute","main","mute"],"title":{"en":"How often the word came","hi-Latn":"Shabd kitni baar aaya"}},{"type":"bars","names":["jamun","chai","samosa"],"values":[1,2,0],"range":[0,7],"tones":["mute","main","mute"],"title":{"en":"Different words before it","hi-Latn":"Usse pehle alag alag shabd"}}],"readouts":[{"label":"Pairs","value":"5"},{"label":"Different pairs","value":"3","tone":"main"}]},{"caption":{"en":"garam samosa: samosa has a new word before it, so both bars grow.","hi-Latn":"garam samosa: samosa se pehle ek naya shabd aaya, isliye dono bars badhte hain."},"panels":[{"type":"bars","names":["jamun","chai","samosa"],"values":[3,2,1],"range":[0,7],"tones":["mute","mute","main"],"title":{"en":"How often the word came","hi-Latn":"Shabd kitni baar aaya"}},{"type":"bars","names":["jamun","chai","samosa"],"values":[1,2,1],"range":[0,7],"tones":["mute","mute","main"],"title":{"en":"Different words before it","hi-Latn":"Usse pehle alag alag shabd"}}],"readouts":[{"label":"Pairs","value":"6"},{"label":"Different pairs","value":"4","tone":"main"}]},{"caption":{"en":"gulab jamun again: the count is 4, but the different words stay at 1.","hi-Latn":"gulab jamun phir se: ginti 4 hai, par alag shabd 1 hi rehte hain."},"panels":[{"type":"bars","names":["jamun","chai","samosa"],"values":[4,2,1],"range":[0,7],"tones":["main","mute","mute"],"title":{"en":"How often the word came","hi-Latn":"Shabd kitni baar aaya"}},{"type":"bars","names":["jamun","chai","samosa"],"values":[1,2,1],"range":[0,7],"tones":["main","mute","mute"],"title":{"en":"Different words before it","hi-Latn":"Usse pehle alag alag shabd"}}],"readouts":[{"label":"Pairs","value":"7"},{"label":"Different pairs","value":"4","tone":"main"}]},{"caption":{"en":"meethi chai: chai has a new word before it, so both bars grow.","hi-Latn":"meethi chai: chai se pehle ek naya shabd aaya, isliye dono bars badhte hain."},"panels":[{"type":"bars","names":["jamun","chai","samosa"],"values":[4,3,1],"range":[0,7],"tones":["mute","main","mute"],"title":{"en":"How often the word came","hi-Latn":"Shabd kitni baar aaya"}},{"type":"bars","names":["jamun","chai","samosa"],"values":[1,3,1],"range":[0,7],"tones":["mute","main","mute"],"title":{"en":"Different words before it","hi-Latn":"Usse pehle alag alag shabd"}}],"readouts":[{"label":"Pairs","value":"8"},{"label":"Different pairs","value":"5","tone":"main"}]},{"caption":{"en":"gulab jamun again: the count is 5, but the different words stay at 1.","hi-Latn":"gulab jamun phir se: ginti 5 hai, par alag shabd 1 hi rehte hain."},"panels":[{"type":"bars","names":["jamun","chai","samosa"],"values":[5,3,1],"range":[0,7],"tones":["main","mute","mute"],"title":{"en":"How often the word came","hi-Latn":"Shabd kitni baar aaya"}},{"type":"bars","names":["jamun","chai","samosa"],"values":[1,3,1],"range":[0,7],"tones":["main","mute","mute"],"title":{"en":"Different words before it","hi-Latn":"Usse pehle alag alag shabd"}}],"readouts":[{"label":"Pairs","value":"9"},{"label":"Different pairs","value":"5","tone":"main"}]},{"caption":{"en":"ek samosa: samosa has a new word before it, so both bars grow.","hi-Latn":"ek samosa: samosa se pehle ek naya shabd aaya, isliye dono bars badhte hain."},"panels":[{"type":"bars","names":["jamun","chai","samosa"],"values":[5,3,2],"range":[0,7],"tones":["mute","mute","main"],"title":{"en":"How often the word came","hi-Latn":"Shabd kitni baar aaya"}},{"type":"bars","names":["jamun","chai","samosa"],"values":[1,3,2],"range":[0,7],"tones":["mute","mute","main"],"title":{"en":"Different words before it","hi-Latn":"Usse pehle alag alag shabd"}}],"readouts":[{"label":"Pairs","value":"10"},{"label":"Different pairs","value":"6","tone":"main"}]},{"caption":{"en":"gulab jamun again: the count is 6, but the different words stay at 1.","hi-Latn":"gulab jamun phir se: ginti 6 hai, par alag shabd 1 hi rehte hain."},"panels":[{"type":"bars","names":["jamun","chai","samosa"],"values":[6,3,2],"range":[0,7],"tones":["main","mute","mute"],"title":{"en":"How often the word came","hi-Latn":"Shabd kitni baar aaya"}},{"type":"bars","names":["jamun","chai","samosa"],"values":[1,3,2],"range":[0,7],"tones":["main","mute","mute"],"title":{"en":"Different words before it","hi-Latn":"Usse pehle alag alag shabd"}}],"readouts":[{"label":"Pairs","value":"11"},{"label":"Different pairs","value":"6","tone":"main"}]},{"caption":{"en":"adrak chai: chai has a new word before it, so both bars grow.","hi-Latn":"adrak chai: chai se pehle ek naya shabd aaya, isliye dono bars badhte hain."},"panels":[{"type":"bars","names":["jamun","chai","samosa"],"values":[6,4,2],"range":[0,7],"tones":["mute","main","mute"],"title":{"en":"How often the word came","hi-Latn":"Shabd kitni baar aaya"}},{"type":"bars","names":["jamun","chai","samosa"],"values":[1,4,2],"range":[0,7],"tones":["mute","main","mute"],"title":{"en":"Different words before it","hi-Latn":"Usse pehle alag alag shabd"}}],"readouts":[{"label":"Pairs","value":"12"},{"label":"Different pairs","value":"7","tone":"main"}]},{"caption":{"en":"By count jamun leads: 6 of 12. By different words chai leads: 4 of 7.","hi-Latn":"Ginti mein jamun aage: 12 mein se 6. Alag shabdon mein chai aage: 7 mein se 4."},"panels":[{"type":"bars","names":["jamun","chai","samosa"],"values":[6,4,2],"range":[0,7],"tones":["bad","good","second"],"title":{"en":"How often the word came","hi-Latn":"Shabd kitni baar aaya"}},{"type":"bars","names":["jamun","chai","samosa"],"values":[1,4,2],"range":[0,7],"tones":["bad","good","second"],"title":{"en":"Different words before it","hi-Latn":"Usse pehle alag alag shabd"}}],"readouts":[{"label":"Pairs","value":"12"},{"label":"Different pairs","value":"7","tone":"main"}]},{"caption":{"en":"After a word never seen before, chai (0.57) is a safer guess than jamun (0.14).","hi-Latn":"Kabhi na dekhe shabd ke baad chai (0.57) jamun (0.14) se behtar guess hai."},"panels":[{"type":"bars","names":["jamun","chai","samosa"],"values":[6,4,2],"range":[0,7],"tones":["bad","good","second"],"title":{"en":"How often the word came","hi-Latn":"Shabd kitni baar aaya"}},{"type":"bars","names":["jamun","chai","samosa"],"values":[1,4,2],"range":[0,7],"tones":["bad","good","second"],"title":{"en":"Different words before it","hi-Latn":"Usse pehle alag alag shabd"}}],"readouts":[{"label":"Pairs","value":"12"},{"label":"Different pairs","value":"7","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does Kneser-Ney count different neighbours and not occurrences?",
+    "back": "The base share is used when the pair itself says little. There a word must fit after new words, and the number of different words it already followed shows that. A word tied to one neighbour gets a small base share."
+  },
+  "related": [
+    "ml-chat-fall-back-shorter",
+    "ml-recipe-three-models-mixed",
+    "ml-chat-next-word-counts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jis shabd ke bahut dost hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `H`, `V`, `M` aur `q` se shuru hota hai, phir ek line mein `d` ki 3 values aur phir `e`. Phir ek line mein `earlier` ki `M` values aur ek line mein `later` ki `M` values (`M` 0 ho to dono khaali). Phir `q` lines mein do numbers `a` aur `b`: ek cell jo print karna hai.",
+      "output_format": "Har maange gaye cell ke liye ek line: $P_{ab}$ aur $\\lambda_a$, dono 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, V ≤ 1000, the sum of H * V over all cases ≤ 400000`\n- `0 ≤ M ≤ 100000, the sum of M over all cases ≤ 100000`\n- `1 ≤ q ≤ 5000, the sum of q over all cases ≤ 10000`\n- `0 ≤ d[0] ≤ 1, 0 ≤ d[1] ≤ 2, 0 ≤ d[2] ≤ 3, at most 4 decimals`\n- `0 ≤ e ≤ 1, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Ek bhi pair na ho to har cell 1/V hai aur har lambda 1.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle count table banao. Statement ke kaunse numbers uske cells se aate hain, aur kaunse sirf ye poochhne se ki cell 0 se upar hai?",
+        "Shabd ke dost uske **column** ke 0 se upar wale cells hain. Row jo deti hai wo uske **cells** ka sum hai, jahan har cell apni ginti ke hisaab se deta hai.",
+        "Chaaron discounts 0, `d[0]`, `d[1]`, `d[2]` ek chhote array mein rakho aur counts ko 3 par kaat kar unse dekho. Phir har formula poori table ke liye ek line hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har maange gaye cell ke liye saare pairs dobara padho aur uske formula ko jo chahiye wo sets aur dictionaries se gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pairs ko ek table mein gino; 0 se upar wale cells ka column sum dost deta hai, ginti se chhota lookup har cell ka discount deta hai, aur phir dono formulas poori table bharte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Counts `3 1 0`, `0 2 0`, `0 0 0` hain, isliye dost 1, 2 aur 0 hain, aur base shares 0.277778, 0.611111 aur 0.111111. Row 0 apne 4 pairs mein se 1.5 + 0.5 deti hai. Row 2 kabhi nahi dikhi aur wo base shares hi hai."
+            },
+            {
+              "explanation": "Case 1 mein koi pair nahi, isliye 4 shabdon mein har ek ko 1/4 milta hai. Case 2 mein kuch nahi diya jaata, isliye cells seedhe shares hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Word pairs ek ek karke aate hain. Upar ke bars ginte hain ki har khaane ka shabd kitni baar aaya, neeche ke bars ginte hain ki kitne alag shabdon ke baad. Ek shabd upar aage hai aur neeche peeche."
+        }
+      ],
+      "revision_card": {
+        "front": "Kneser-Ney baar baar aane ke bajay alag padosi kyon ginta hai?",
+        "back": "Base share tab kaam aata hai jab pair khud kam batata hai. Wahan shabd ko naye shabdon ke baad fit hona hai, aur wo pehle kitne alag shabdon ke baad aaya, yahi batata hai. Ek hi padosi se bandhe shabd ka base share chhota hota hai."
+      }
+    }
+  }
+}

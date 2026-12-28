@@ -1,0 +1,526 @@
+/* Code Studio (Studio.tsx): a web problem's files, editor, preview and checks. The panes, boxes, tabs and the result's
+   panel are the problem workspace's (learn-workspace.css); here is what only a page of several files has. */
+
+/* A check's frame, laid out at its real size and seen by nobody. A pixel of it is on the screen, or the browser slows its timers. */
+.sto-offstage {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.01;
+}
+.sto-offstage iframe {
+  border: 0;
+}
+
+/* --- open files --- */
+.sto .kit-pane-h > .sto-on,
+.sto .kit-pane-h > .sto-on:hover {
+  color: var(--ink);
+  background: var(--sunk);
+}
+.sto-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* More tabs that way: the row fades at its end. */
+  padding-inline-end: 20px;
+  mask-image: linear-gradient(to right, var(--mask) calc(100% - 20px), transparent);
+}
+.sto-tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 33px;
+  color: var(--ink-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-xs);
+}
+.sto-tab.sto-on {
+  color: var(--ink);
+  background: var(--panel);
+  border-color: var(--line);
+}
+.sto .sto-tab button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  min-height: 0;
+  padding: 0 4px 0 9px;
+  font-family: var(--f-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  color: inherit;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+}
+.sto .sto-tab button:hover {
+  color: var(--ink);
+}
+.sto .sto-tab .sto-tab-x {
+  width: 24px;
+  padding: 0;
+  justify-content: center;
+  color: var(--ink-3);
+}
+.sto-tab-x svg {
+  width: 13px;
+  height: 13px;
+}
+.sto-kind {
+  flex: none;
+  min-width: 18px;
+  font-family: var(--f-mono);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+  color: var(--ink-3);
+}
+.sto-kind-html {
+  color: var(--code-num);
+}
+.sto-kind-css {
+  color: var(--code-fn);
+}
+.sto-kind-js {
+  color: var(--code-ty);
+}
+.sto-kind-svg {
+  color: var(--code-str);
+}
+
+/* --- the list of files beside the editor --- */
+.sto-code {
+  container: sto-code / inline-size;
+}
+.sto-desk {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.sto-files {
+  flex: 0 0 184px;
+  overflow: auto;
+  background: var(--panel-2);
+  border-right: 1px solid var(--line);
+}
+.sto-files-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 38px;
+  padding: 3px 6px 3px 13px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--ink-2);
+}
+.sto-files ul {
+  margin: 0;
+  padding: 0 6px 10px;
+  list-style: none;
+}
+.sto-file {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1px;
+  border-radius: var(--r-xs);
+}
+.sto-file:hover {
+  background: var(--hover);
+}
+.sto-file.sto-on {
+  background: var(--sunk);
+}
+.sto .sto-file-open {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  height: 32px;
+  min-height: 0;
+  padding: 0 8px;
+  font-family: var(--f-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  color: var(--ink-2);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+}
+.sto .sto-on > .sto-file-open {
+  color: var(--ink);
+}
+.sto-file-n {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sto-file-tag {
+  display: inline-flex;
+  flex: none;
+  color: var(--ink-3);
+}
+.sto-file-tag svg,
+.sto-file-acts svg {
+  width: 14px;
+  height: 14px;
+}
+.sto-file-acts {
+  display: flex;
+  flex: none;
+  padding-right: 3px;
+}
+.sto .sto-file-acts button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  color: var(--ink-3);
+  background: none;
+  border: 0;
+  border-radius: var(--r-xs);
+  box-shadow: none;
+}
+.sto .sto-file-acts button:hover {
+  color: var(--ink);
+  background: var(--press);
+}
+/* With a mouse they wait for it; a finger has nothing to hover with. */
+@media (hover: hover) {
+  .sto-file-acts {
+    width: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .sto-file:hover .sto-file-acts,
+  .sto-file:focus-within .sto-file-acts {
+    width: auto;
+    padding-right: 3px;
+    overflow: visible;
+  }
+}
+.sto-name {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 2px 8px;
+}
+.sto .sto-name .ln-input {
+  height: 32px;
+  min-height: 0;
+  padding: 0 8px;
+  font-family: var(--f-mono);
+  font-size: var(--text-sm);
+}
+.sto-name p {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--red-text);
+}
+.sto-name-acts {
+  display: flex;
+  gap: 6px;
+}
+
+/* --- the editors: one a file, one in front --- */
+.sto .lw-editor {
+  min-width: 0;
+}
+.sto-one {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.sto-one[hidden] {
+  display: none;
+}
+.sto-ro {
+  flex: none;
+  margin: 0;
+  padding: 7px 14px;
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--line);
+}
+.sto-none {
+  margin: auto;
+  padding: 24px;
+  font-size: var(--text-sm);
+  text-align: center;
+}
+.sto .cm-editor .cm-content {
+  /* The code's own words (a tag, a colour) read by CodeMirror; nothing is spell checked. */
+  tab-size: 2;
+}
+
+/* --- checks and the console --- */
+.sto-sum {
+  font-weight: var(--weight-medium);
+  color: var(--ink);
+}
+.sto-sum .ln-faint {
+  font-weight: var(--weight-regular);
+}
+.sto-checks {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sto-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 2px;
+  font-size: var(--text-sm);
+  border-bottom: 1px solid var(--row);
+}
+.sto-check:last-child {
+  border-bottom: 0;
+}
+.sto-check > svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  color: var(--ink-3);
+}
+.sto-check > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sto-check p {
+  margin: 3px 0 0;
+  color: var(--ink-2);
+}
+.sto-check code {
+  padding: 1px 5px;
+  font-family: var(--f-mono);
+  font-size: 0.94em;
+  color: var(--ink);
+  background: var(--sunk);
+  border-radius: var(--r-xs);
+}
+.sto-check.sto-passed > svg {
+  color: var(--tick-text);
+}
+.sto-check.sto-failed > svg {
+  color: var(--red-text);
+}
+.sto-check.sto-failed .sto-check-t {
+  font-weight: var(--weight-medium);
+}
+.sto-check.sto-running > svg {
+  color: var(--pen-text);
+  stroke-dasharray: 32 31;
+  animation: sto-turn 0.9s linear infinite;
+}
+@keyframes sto-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sto-check.sto-running > svg {
+    animation: none;
+  }
+}
+.sto-hidden {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.lw-count.sto-errors {
+  color: var(--red-text);
+  background: var(--red-soft);
+}
+.sto .sto-clear {
+  margin-left: auto;
+}
+.sto-log {
+  margin: -14px;
+}
+.sto-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--row);
+}
+.sto .sto-line pre {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: none;
+  border: 0;
+}
+.sto .sto-line button {
+  flex: none;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.sto-l-error {
+  background: var(--red-soft);
+}
+.sto .sto-l-error pre {
+  color: var(--red-text);
+}
+.sto-l-warn {
+  background: var(--coin-soft);
+}
+.sto .sto-l-info pre {
+  color: var(--ink-2);
+}
+
+/* --- the preview --- */
+.sto-pane-n {
+  padding: 0 9px;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--ink);
+}
+.sto-sizes {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  background: var(--sunk);
+  border-radius: var(--r-sm);
+}
+.sto .sto-sizes button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-radius: var(--r-xs);
+  box-shadow: none;
+}
+.sto .sto-sizes button[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--ink);
+}
+.sto-sizes svg {
+  width: 16px;
+  height: 16px;
+}
+.sto-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--sunk);
+}
+/* A learner's page starts white, as a browser gives it, in both themes. */
+.sto-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: Canvas;
+  color-scheme: light;
+  transform-origin: 0 0;
+}
+.sto-screen iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: Canvas;
+  color-scheme: light;
+  border: 0;
+}
+.sto-px {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 3px 8px;
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+  pointer-events: none;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+}
+.sto-stuck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+}
+.sto-stuck p {
+  max-width: 38ch;
+  margin: 0;
+  color: var(--ink-2);
+}
+
+/* A narrow code pane: the list of files lies over the editor, and goes once a file is chosen. */
+@container sto-code (width < 520px) {
+  .sto-files {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 2;
+    width: min(240px, 82%);
+    box-shadow: var(--shadow-2);
+  }
+}
+@media (max-width: 860px) {
+  .sto .sto-file-open,
+  .sto .sto-file-acts button,
+  .sto .sto-tab button,
+  .sto-tab {
+    height: 40px;
+  }
+  .sto .sto-file-acts button,
+  .sto .sto-tab .sto-tab-x {
+    width: 34px;
+  }
+  .sto .sto-sizes button {
+    width: 40px;
+    height: 36px;
+  }
+}

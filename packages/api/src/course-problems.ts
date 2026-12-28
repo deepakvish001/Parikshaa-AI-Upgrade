@@ -29,7 +29,7 @@ const BUILT_IN = new Map(
 export interface CourseHeadings {
   readonly track: string;
   readonly total: number;
-  readonly modules: readonly { readonly title: string; readonly stage: string | null; readonly lang: TextLanguage }[];
+  readonly modules: readonly { readonly title: string; readonly stage: string | null; readonly lang: TextLanguage; /** Of a family's page (problem-families.ts): its stage's short name (`M4`) and the track the stage is. */ readonly id?: string; readonly track?: string }[];
 }
 
 /** A stage's title in the reading language asked for: as staff keep it in the catalog (`order`), else the built-in one. Null for no such stage. */

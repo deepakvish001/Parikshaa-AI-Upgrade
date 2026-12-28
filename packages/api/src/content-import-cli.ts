@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { CONTENT_RUNNER_TIMEOUT_MS, HttpCodeRunner } from "@parikshaa/runner";
+import { CONTENT_RUNNER_TIMEOUT_MS, HttpCodeRunner, withWebRunner } from "@parikshaa/runner";
 import { connect, ContentStore, LedgerStore, PracticeStore, PrepStore } from "@parikshaa/store";
 import { formatReport, type ImportArgs, IMPORT_USAGE, importCommit, importExitCode, importRunner, type ImportRunner, ImportSetupError, importSetup, importStages, parseImportArgs } from "./content-import.js";
 import { formatReproject, reprojectLive } from "./content-reproject.js";
@@ -104,7 +104,7 @@ try {
   // The live rows' text as this code publishes it, before the stages' language rule reads a lesson's live body.
   const reprojected = await reprojectLive({ content, practice, prep, orgId: actor.orgId, dryRun: false, log: (line) => process.stderr.write(`${line}\n`) });
   process.stderr.write(`${formatReproject(actor.orgId, reprojected)}\n`);
-  const runner = new HttpCodeRunner(gateRunner.url, gateRunner.token, { timeoutMs: CONTENT_RUNNER_TIMEOUT_MS });
+  const runner = withWebRunner(new HttpCodeRunner(gateRunner.url, gateRunner.token, { timeoutMs: CONTENT_RUNNER_TIMEOUT_MS }), process.env);
   process.stderr.write(`Runner gates on ${gateRunner.own ? "content's own runner (CONTENT_RUNNER_URL)" : "the learners' runner (RUNNER_URL)"}, ${gateRunner.inFlight} items at once\n`);
   const uploads = new ContentUploads({
     store: content,

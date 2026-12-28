@@ -129,6 +129,7 @@ export const TYPE_WORDS: Record<string, string> = {
   sql: "SQL problem",
   "dsa-problem": "DSA problem",
   "sql-problem": "SQL problem",
+  "web-problem": "Web problem",
   mcq: "MCQ",
   lesson: "Lesson",
   project: "Project",

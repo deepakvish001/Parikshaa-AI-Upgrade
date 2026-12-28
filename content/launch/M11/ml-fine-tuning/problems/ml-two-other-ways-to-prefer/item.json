@@ -1,0 +1,460 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-other-ways-to-prefer",
+  "version": 1,
+  "title": "Two more ways to learn what people like",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "numpy",
+      "preference-tuning",
+      "fine-tuning"
+    ],
+    "patterns": [
+      "squared-loss",
+      "stable-sigmoid",
+      "class-weights"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, weights rule and tests; the ideas of IPO (Azar and others, 2023) and KTO (Ethayarajh and others, 2024).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Fine-tuning and preference",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `m n k tau beta c`, then has five lines: `m` numbers `good`, `m` numbers `bad`, `n` numbers `ratio`, `n` values `thumb`, `k` numbers `other`.",
+  "output_format": "For every case four lines, in the order of the list above: a loss, `m` slopes, a loss, `n` slopes. All with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n, k ≤ 20000`\n- `the sum of m, the sum of n and the sum of k over all cases: each ≤ 20000`\n- `0.05 ≤ tau ≤ 5, 0.01 ≤ beta ≤ 5, 0.1 ≤ c ≤ 5, at most 2 decimals`\n- `-50 ≤ log-ratio ≤ 50, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "tau",
+      "type": "float",
+      "min": 0,
+      "max": 5,
+      "note": "at least 0.05"
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 5,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": 0,
+      "max": 5,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "ratio",
+      "type": "float",
+      "min": -50,
+      "max": 50
+    },
+    {
+      "name": "thumb",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one pair, one single answer and one other answer.",
+    "no_answer": "When all thumbs are of one kind, the weight of an up is 1.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-mark-below-zero.py"
+      },
+      "expect": "WA",
+      "why": "Uses the plain mean of the other log-ratios, also when it is negative."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weight-upside-down.py"
+      },
+      "expect": "WA",
+      "why": "Turns the ratio of the counts round, so the rarer thumb gets even less weight."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-target-without-the-two.py"
+      },
+      "expect": "WA",
+      "why": "Takes 1 / tau as the target of the gap and not 1 / (2 tau)."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slope-without-beta.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that beta stands inside the sigmoid and comes out as a factor."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-kind-of-thumb.py"
+      },
+      "expect": "WA",
+      "why": "Has no special case for thumbs of one kind, so all-up feedback gets the weight 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 2 0.50 1.00 1.00\n0.50\n-0.25\n1.00 1.00\n1 0\n0.50 -0.50\n",
+          "expected": "0.06250000\n-0.50000000\n0.50000000\n-0.19661193 0.19661193\n",
+          "explanation": "The gap 0.75 misses its target 1 by 0.25. For the singles z is 0 and both weights are 1; the sigmoid of 1 is 0.731059, so the losses are 0.268941 and 0.731059."
+        },
+        {
+          "input": "1\n2 3 3 0.25 2.00 1.50\n3.00 -1.00\n-0.50 0.00\n0.25 1.50 -1.00\n1 0 0\n1.00 0.50 0.00\n",
+          "expected": "5.62500000\n3.00000000 -6.00000000\n0.93186698\n-1.41002227 0.20998717 0.09035332\n",
+          "explanation": "The target is 2, so the gap 3.5 is pulled back and the gap -1 is pulled up. The zero mark is 0.5, and with one up and two downs the weight of the up is 1.5 · 2 / 1 = 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1.00 1.00 2.00\n0.00\n0.00\n0.00\n1\n0.00\n",
+          "note": "one of each, a thumb up"
+        },
+        {
+          "input": "1\n1 1 1 0.50 0.50 3.00\n1.00\n0.00\n0.70\n0\n0.30\n",
+          "note": "one of each, a thumb down"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4 1 0.05 5.00 5.00\n50.00 -50.00\n-50.00 50.00\n50.00 -50.00 50.00 -50.00\n1 1 0 0\n0.00\n",
+          "note": "the smallest tau, the largest beta and the widest log-ratios"
+        },
+        {
+          "input": "1\n1 3 2 5.00 0.01 0.10\n2.00\n-2.00\n50.00 -50.00 0.00\n1 0 0\n50.00 50.00\n",
+          "note": "the smallest beta and c, the largest tau"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 3 0.50 1.00 1.00\n1.00\n1.00\n0.50 -0.50\n1 0\n-2.00 -1.00 0.50\n",
+          "note": "the mean of the others is negative, so the zero mark is 0"
+        },
+        {
+          "input": "1\n1 3 1 0.50 1.00 2.00\n0.20\n-0.20\n0.50 -0.50 1.50\n1 1 1\n0.25\n",
+          "note": "all thumbs up"
+        },
+        {
+          "input": "1\n1 3 1 0.50 2.00 0.50\n0.20\n-0.20\n0.50 -0.50 1.50\n0 0 0\n0.25\n",
+          "note": "all thumbs down"
+        },
+        {
+          "input": "1\n3 2 2 0.25 1.00 1.20\n1.00 2.50 0.00\n-1.00 0.50 -2.00\n0.10 0.20\n0 1\n0.10 0.20\n",
+          "note": "a gap exactly on the target has slope 0"
+        },
+        {
+          "input": "1\n1 6 1 1.00 0.50 1.20\n0.00\n3.00\n1.00 2.00 -1.00 0.00 0.50 -2.00\n0 0 0 1 0 0\n0.40\n",
+          "note": "many downs, a single up"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "low"
+        ],
+        [
+          13,
+          30,
+          5,
+          "ups"
+        ],
+        [
+          14,
+          30,
+          5,
+          "downs"
+        ],
+        [
+          15,
+          40,
+          8,
+          "wild"
+        ],
+        [
+          16,
+          30,
+          20,
+          "rare"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          500,
+          "low"
+        ],
+        [
+          32,
+          40,
+          500,
+          "rare"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The two ways share nothing but the idea of a log-ratio. Finish the pairs first: a squared loss has a simple slope, and it changes sign at the target.",
+    "For single answers give each one a sign, +1 for up and -1 for down. Then both losses are a weight times one minus the sigmoid of `sign * beta * (u - z)`.",
+    "The sigmoid's own slope is `p * (1 - p)`. The chain rule brings the factors sign, `beta` and weight, and the minus of `1 - p`. Find `z` and the weight before all this, with their special cases."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m + n + k)",
+      "space": "O(m + n + k)",
+      "summary": "Follow the two definitions item by item, with one branch for a thumb up and one for a thumb down."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m + n + k)",
+      "space": "O(m + n + k)",
+      "summary": "One array expression a way: the distance to the target gives the squared loss and its slope; a sign and a weight for each thumb turn the two sigmoid losses into one formula."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two loss plots with a point that moves from left to right. Left, the squared loss of a pair is lowest at its target and climbs again behind it. Right, the thumb-up curve falls and the thumb-down curve rises, both steepest at the zero mark. Controls set tau and the zero mark.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"t","kind":"choice","label":{"en":"Tau","hi-Latn":"Tau"},"values":["0.25","0.5"],"start":0},{"id":"mark","kind":"choice","label":{"en":"Zero mark z","hi-Latn":"Zero mark z"},"values":["0","1.1"],"start":0}],"marks":[{"type":"line","points":[[-3,25],[-2.8,23.04],[-2.6,21.16],[-2.4,19.36],[-2.2,17.64],[-2,16],[-1.8,14.44],[-1.6,12.96],[-1.4,11.56],[-1.2,10.24],[-1,9],[-0.8,7.84],[-0.6,6.76],[-0.4,5.76],[-0.2,4.84],[0,4],[0.2,3.24],[0.4,2.56],[0.6,1.96],[0.8,1.44],[1,1],[1.2,0.64],[1.4,0.36],[1.6,0.16],[1.8,0.04],[2,0],[2.2,0.04],[2.4,0.16],[2.6,0.36],[2.8,0.64],[3,1],[3.2,1.44],[3.4,1.96],[3.6,2.56],[3.8,3.24],[4,4]],"tone":"second"},{"type":"segments","pairs":[[2,0,2,27]],"tone":"good","dashed":true},{"type":"segments","pairs":[[-3,25,-2.687,21.87]],"tone":"main"},{"type":"dots","points":[[-3,25]],"tone":"main","big":true},{"type":"line","points":[[-3,0.989],[-2.8,0.9852],[-2.6,0.9802],[-2.4,0.9734],[-2.2,0.9644],[-2,0.9526],[-1.8,0.937],[-1.6,0.9168],[-1.4,0.8909],[-1.2,0.8581],[-1,0.8176],[-0.8,0.7685],[-0.6,0.7109],[-0.4,0.6457],[-0.2,0.5744],[0,0.5],[0.2,0.4256],[0.4,0.3543],[0.6,0.2891],[0.8,0.2315],[1,0.1824],[1.2,0.1419],[1.4,0.1091],[1.6,0.08317],[1.8,0.06297],[2,0.04743],[2.2,0.03557],[2.4,0.0266],[2.6,0.01984],[2.8,0.01477],[3,0.01099],[3.2,0.008163],[3.4,0.00606],[3.6,0.004496],[3.8,0.003335],[4,0.002473]],"tone":"good"},{"type":"line","points":[[-3,0.01099],[-2.8,0.01477],[-2.6,0.01984],[-2.4,0.0266],[-2.2,0.03557],[-2,0.04743],[-1.8,0.06297],[-1.6,0.08317],[-1.4,0.1091],[-1.2,0.1419],[-1,0.1824],[-0.8,0.2315],[-0.6,0.2891],[-0.4,0.3543],[-0.2,0.4256],[0,0.5],[0.2,0.5744],[0.4,0.6457],[0.6,0.7109],[0.8,0.7685],[1,0.8176],[1.2,0.8581],[1.4,0.8909],[1.6,0.9168],[1.8,0.937],[2,0.9526],[2.2,0.9644],[2.4,0.9734],[2.6,0.9802],[2.8,0.9852],[3,0.989],[3.2,0.9918],[3.4,0.9939],[3.6,0.9955],[3.8,0.9967],[4,0.9975]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[0,0,0,1.05]],"tone":"mute","dashed":true},{"type":"dots","points":[[-3,0.989]],"tone":"good","big":true},{"type":"dots","points":[[-3,0.01099]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-2.652,21.52,-1.948,15.46]],"tone":"main"},{"type":"dots","points":[[-2.3,18.49]],"tone":"main","big":true},{"type":"dots","points":[[-2.3,0.9692]],"tone":"good","big":true},{"type":"dots","points":[[-2.3,0.03077]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-1.999,15.83,-1.201,10.09]],"tone":"main"},{"type":"dots","points":[[-1.6,12.96]],"tone":"main","big":true},{"type":"dots","points":[[-1.6,0.9168]],"tone":"good","big":true},{"type":"dots","points":[[-1.6,0.08317]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-1.357,11.06,-0.4429,5.759]],"tone":"main"},{"type":"dots","points":[[-0.9,8.41]],"tone":"main","big":true},{"type":"dots","points":[[-0.9,0.7941]],"tone":"good","big":true},{"type":"dots","points":[[-0.9,0.2059]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-0.7255,7.152,0.3255,2.528]],"tone":"main"},{"type":"dots","points":[[-0.2,4.84]],"tone":"main","big":true},{"type":"dots","points":[[-0.2,0.5744]],"tone":"good","big":true},{"type":"dots","points":[[-0.2,0.4256]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-0.1002,4.051,1.1,0.4493]],"tone":"main"},{"type":"dots","points":[[0.5,2.25]],"tone":"main","big":true},{"type":"dots","points":[[0.5,0.3208]],"tone":"good","big":true},{"type":"dots","points":[[0.5,0.6792]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.5333,1.707,1.867,-0.4267]],"tone":"main"},{"type":"dots","points":[[1.2,0.64]],"tone":"main","big":true},{"type":"dots","points":[[1.2,0.1419]],"tone":"good","big":true},{"type":"dots","points":[[1.2,0.8581]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[1.201,0.1499,2.599,-0.1299]],"tone":"main"},{"type":"dots","points":[[1.9,0.01]],"tone":"main","big":true},{"type":"dots","points":[[1.9,0.05468]],"tone":"good","big":true},{"type":"dots","points":[[1.9,0.9453]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[1.919,-0.4568,3.281,1.177]],"tone":"main"},{"type":"dots","points":[[2.6,0.36]],"tone":"main","big":true},{"type":"dots","points":[[2.6,0.01984]],"tone":"good","big":true},{"type":"dots","points":[[2.6,0.9802]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[2.679,0.07527,3.921,3.305]],"tone":"main"},{"type":"dots","points":[[3.3,1.69]],"tone":"main","big":true},{"type":"dots","points":[[3.3,0.007034]],"tone":"good","big":true},{"type":"dots","points":[[3.3,0.993]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[3.453,1.814,4,4]],"tone":"main"},{"type":"dots","points":[[4,4]],"tone":"main","big":true},{"type":"dots","points":[[4,0.002473]],"tone":"good","big":true},{"type":"dots","points":[[4,0.9975]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-3,0.9979],[-2.8,0.9971],[-2.6,0.9961],[-2.4,0.9948],[-2.2,0.993],[-2,0.9905],[-1.8,0.9873],[-1.6,0.9829],[-1.4,0.977],[-1.2,0.9692],[-1,0.9589],[-0.8,0.9453],[-0.6,0.9276],[-0.4,0.9047],[-0.2,0.8754],[0,0.8389],[0.2,0.7941],[0.4,0.7408],[0.6,0.6792],[0.8,0.6106],[1,0.5374],[1.2,0.4626],[1.4,0.3894],[1.6,0.3208],[1.8,0.2592],[2,0.2059],[2.2,0.1611],[2.4,0.1246],[2.6,0.09535],[2.8,0.07243],[3,0.05468],[3.2,0.04109],[3.4,0.03077],[3.6,0.02298],[3.8,0.01712],[4,0.01274]],"tone":"good"},{"type":"line","points":[[-3,0.002129],[-2.8,0.002872],[-2.6,0.003872],[-2.4,0.00522],[-2.2,0.007034],[-2,0.009471],[-1.8,0.01274],[-1.6,0.01712],[-1.4,0.02298],[-1.2,0.03077],[-1,0.04109],[-0.8,0.05468],[-0.6,0.07243],[-0.4,0.09535],[-0.2,0.1246],[0,0.1611],[0.2,0.2059],[0.4,0.2592],[0.6,0.3208],[0.8,0.3894],[1,0.4626],[1.2,0.5374],[1.4,0.6106],[1.6,0.6792],[1.8,0.7408],[2,0.7941],[2.2,0.8389],[2.4,0.8754],[2.6,0.9047],[2.8,0.9276],[3,0.9453],[3.2,0.9589],[3.4,0.9692],[3.6,0.977],[3.8,0.9829],[4,0.9873]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[1.1,0,1.1,1.05]],"tone":"mute","dashed":true},{"type":"dots","points":[[-3,0.9979]],"tone":"good","big":true},{"type":"dots","points":[[-3,0.002129]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-2.3,0.9939]],"tone":"good","big":true},{"type":"dots","points":[[-2.3,0.00606]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-1.6,0.9829]],"tone":"good","big":true},{"type":"dots","points":[[-1.6,0.01712]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.9,0.9526]],"tone":"good","big":true},{"type":"dots","points":[[-0.9,0.04743]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.2,0.8754]],"tone":"good","big":true},{"type":"dots","points":[[-0.2,0.1246]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0.5,0.7109]],"tone":"good","big":true},{"type":"dots","points":[[0.5,0.2891]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1.2,0.4626]],"tone":"good","big":true},{"type":"dots","points":[[1.2,0.5374]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1.9,0.2315]],"tone":"good","big":true},{"type":"dots","points":[[1.9,0.7685]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[2.6,0.09535]],"tone":"good","big":true},{"type":"dots","points":[[2.6,0.9047]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[3.3,0.03557]],"tone":"good","big":true},{"type":"dots","points":[[3.3,0.9644]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[4,0.01274]],"tone":"good","big":true},{"type":"dots","points":[[4,0.9873]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[-3,16],[-2.8,14.44],[-2.6,12.96],[-2.4,11.56],[-2.2,10.24],[-2,9],[-1.8,7.84],[-1.6,6.76],[-1.4,5.76],[-1.2,4.84],[-1,4],[-0.8,3.24],[-0.6,2.56],[-0.4,1.96],[-0.2,1.44],[0,1],[0.2,0.64],[0.4,0.36],[0.6,0.16],[0.8,0.04],[1,0],[1.2,0.04],[1.4,0.16],[1.6,0.36],[1.8,0.64],[2,1],[2.2,1.44],[2.4,1.96],[2.6,2.56],[2.8,3.24],[3,4],[3.2,4.84],[3.4,5.76],[3.6,6.76],[3.8,7.84],[4,9]],"tone":"second"},{"type":"segments","pairs":[[1,0,1,27]],"tone":"good","dashed":true},{"type":"segments","pairs":[[-3,16,-2.629,13.03]],"tone":"main"},{"type":"dots","points":[[-3,16]],"tone":"main","big":true},{"type":"segments","pairs":[[-2.723,13.68,-1.877,8.1]],"tone":"main"},{"type":"dots","points":[[-2.3,10.89]],"tone":"main","big":true},{"type":"segments","pairs":[[-2.085,9.283,-1.115,4.237]],"tone":"main"},{"type":"dots","points":[[-1.6,6.76]],"tone":"main","big":true},{"type":"segments","pairs":[[-1.457,5.728,-0.3427,1.492]],"tone":"main"},{"type":"dots","points":[[-0.9,3.61]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.8311,2.955,0.4311,-0.07456]],"tone":"main"},{"type":"dots","points":[[-0.2,1.44]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.1864,0.9364,1.186,-0.4364]],"tone":"main"},{"type":"dots","points":[[0.5,0.25]],"tone":"main","big":true},{"type":"segments","pairs":[[0.5022,-0.2391,1.898,0.3191]],"tone":"main"},{"type":"dots","points":[[1.2,0.04]],"tone":"main","big":true},{"type":"segments","pairs":[[1.241,-0.3755,2.559,1.996]],"tone":"main"},{"type":"dots","points":[[1.9,0.81]],"tone":"main","big":true},{"type":"segments","pairs":[[2.01,0.6733,3.19,4.447]],"tone":"main"},{"type":"dots","points":[[2.6,2.56]],"tone":"main","big":true},{"type":"segments","pairs":[[2.785,2.92,3.815,7.66]],"tone":"main"},{"type":"dots","points":[[3.3,5.29]],"tone":"main","big":true},{"type":"segments","pairs":[[3.552,6.311,4,9]],"tone":"main"},{"type":"dots","points":[[4,9]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"The gap -3.0 is short of 2.0: it is pulled up. A single answer at -3.0 feels a push of 0.016 either way.","hi-Latn":"Gap -3.0 target 2.0 se kam hai: upar khinchta hai. -3.0 par akele jawaab par push 0.016 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,2,3],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,7,8],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-10.00","tone":"second"},{"label":"Up slope","value":"-0.016","tone":"good"},{"label":"Down slope","value":"0.016","tone":"bad"}]},{"caption":{"en":"The gap -2.3 is short of 2.0: it is pulled up. A single answer at -2.3 feels a push of 0.045 either way.","hi-Latn":"Gap -2.3 target 2.0 se kam hai: upar khinchta hai. -2.3 par akele jawaab par push 0.045 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,9,10],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,11,12],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-8.60","tone":"second"},{"label":"Up slope","value":"-0.045","tone":"good"},{"label":"Down slope","value":"0.045","tone":"bad"}]},{"caption":{"en":"The gap -1.6 is short of 2.0: it is pulled up. A single answer at -1.6 feels a push of 0.114 either way.","hi-Latn":"Gap -1.6 target 2.0 se kam hai: upar khinchta hai. -1.6 par akele jawaab par push 0.114 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,13,14],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,15,16],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-7.20","tone":"second"},{"label":"Up slope","value":"-0.114","tone":"good"},{"label":"Down slope","value":"0.114","tone":"bad"}]},{"caption":{"en":"The gap -0.9 is short of 2.0: it is pulled up. A single answer at -0.9 feels a push of 0.245 either way.","hi-Latn":"Gap -0.9 target 2.0 se kam hai: upar khinchta hai. -0.9 par akele jawaab par push 0.245 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,17,18],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,19,20],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-5.80","tone":"second"},{"label":"Up slope","value":"-0.245","tone":"good"},{"label":"Down slope","value":"0.245","tone":"bad"}]},{"caption":{"en":"The gap -0.2 is short of 2.0: it is pulled up. A single answer at -0.2 feels a push of 0.367 either way.","hi-Latn":"Gap -0.2 target 2.0 se kam hai: upar khinchta hai. -0.2 par akele jawaab par push 0.367 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,21,22],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,23,24],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-4.40","tone":"second"},{"label":"Up slope","value":"-0.367","tone":"good"},{"label":"Down slope","value":"0.367","tone":"bad"}]},{"caption":{"en":"The gap 0.5 is short of 2.0: it is pulled up. A single answer at 0.5 feels a push of 0.327 either way.","hi-Latn":"Gap 0.5 target 2.0 se kam hai: upar khinchta hai. 0.5 par akele jawaab par push 0.327 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,25,26],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,27,28],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-3.00","tone":"second"},{"label":"Up slope","value":"-0.327","tone":"good"},{"label":"Down slope","value":"0.327","tone":"bad"}]},{"caption":{"en":"The gap 1.2 is short of 2.0: it is pulled up. A single answer at 1.2 feels a push of 0.183 either way.","hi-Latn":"Gap 1.2 target 2.0 se kam hai: upar khinchta hai. 1.2 par akele jawaab par push 0.183 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,29,30],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,31,32],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-1.60","tone":"second"},{"label":"Up slope","value":"-0.183","tone":"good"},{"label":"Down slope","value":"0.183","tone":"bad"}]},{"caption":{"en":"The gap 1.9 is short of 2.0: it is pulled up. A single answer at 1.9 feels a push of 0.078 either way.","hi-Latn":"Gap 1.9 target 2.0 se kam hai: upar khinchta hai. 1.9 par akele jawaab par push 0.078 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,33,34],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,35,36],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-0.20","tone":"second"},{"label":"Up slope","value":"-0.078","tone":"good"},{"label":"Down slope","value":"0.078","tone":"bad"}]},{"caption":{"en":"The gap 2.6 is past 2.0: it is pulled back. A single answer at 2.6 feels a push of 0.029 either way.","hi-Latn":"Gap 2.6 target 2.0 ke aage hai: peeche khinchta hai. 2.6 par akele jawaab par push 0.029 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,37,38],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,39,40],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"1.20","tone":"second"},{"label":"Up slope","value":"-0.029","tone":"good"},{"label":"Down slope","value":"0.029","tone":"bad"}]},{"caption":{"en":"The gap 3.3 is past 2.0: it is pulled back. A single answer at 3.3 feels a push of 0.010 either way.","hi-Latn":"Gap 3.3 target 2.0 ke aage hai: peeche khinchta hai. 3.3 par akele jawaab par push 0.010 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,41,42],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,43,44],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"2.60","tone":"second"},{"label":"Up slope","value":"-0.010","tone":"good"},{"label":"Down slope","value":"0.010","tone":"bad"}]},{"caption":{"en":"The gap 4.0 is past 2.0: it is pulled back. A single answer at 4.0 feels a push of 0.004 either way.","hi-Latn":"Gap 4.0 target 2.0 ke aage hai: peeche khinchta hai. 4.0 par akele jawaab par push 0.004 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,45,46],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,47,48],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"4.00","tone":"second"},{"label":"Up slope","value":"-0.004","tone":"good"},{"label":"Down slope","value":"0.004","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The gap -3.0 is short of 2.0: it is pulled up. A single answer at -3.0 feels a push of 0.003 either way.","hi-Latn":"Gap -3.0 target 2.0 se kam hai: upar khinchta hai. -3.0 par akele jawaab par push 0.003 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,2,3],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,52,53],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-10.00","tone":"second"},{"label":"Up slope","value":"-0.003","tone":"good"},{"label":"Down slope","value":"0.003","tone":"bad"}]},{"caption":{"en":"The gap -2.3 is short of 2.0: it is pulled up. A single answer at -2.3 feels a push of 0.009 either way.","hi-Latn":"Gap -2.3 target 2.0 se kam hai: upar khinchta hai. -2.3 par akele jawaab par push 0.009 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,9,10],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,54,55],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-8.60","tone":"second"},{"label":"Up slope","value":"-0.009","tone":"good"},{"label":"Down slope","value":"0.009","tone":"bad"}]},{"caption":{"en":"The gap -1.6 is short of 2.0: it is pulled up. A single answer at -1.6 feels a push of 0.025 either way.","hi-Latn":"Gap -1.6 target 2.0 se kam hai: upar khinchta hai. -1.6 par akele jawaab par push 0.025 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,13,14],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,56,57],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-7.20","tone":"second"},{"label":"Up slope","value":"-0.025","tone":"good"},{"label":"Down slope","value":"0.025","tone":"bad"}]},{"caption":{"en":"The gap -0.9 is short of 2.0: it is pulled up. A single answer at -0.9 feels a push of 0.068 either way.","hi-Latn":"Gap -0.9 target 2.0 se kam hai: upar khinchta hai. -0.9 par akele jawaab par push 0.068 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,17,18],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,58,59],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-5.80","tone":"second"},{"label":"Up slope","value":"-0.068","tone":"good"},{"label":"Down slope","value":"0.068","tone":"bad"}]},{"caption":{"en":"The gap -0.2 is short of 2.0: it is pulled up. A single answer at -0.2 feels a push of 0.164 either way.","hi-Latn":"Gap -0.2 target 2.0 se kam hai: upar khinchta hai. -0.2 par akele jawaab par push 0.164 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,21,22],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,60,61],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-4.40","tone":"second"},{"label":"Up slope","value":"-0.164","tone":"good"},{"label":"Down slope","value":"0.164","tone":"bad"}]},{"caption":{"en":"The gap 0.5 is short of 2.0: it is pulled up. A single answer at 0.5 feels a push of 0.308 either way.","hi-Latn":"Gap 0.5 target 2.0 se kam hai: upar khinchta hai. 0.5 par akele jawaab par push 0.308 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,25,26],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,62,63],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-3.00","tone":"second"},{"label":"Up slope","value":"-0.308","tone":"good"},{"label":"Down slope","value":"0.308","tone":"bad"}]},{"caption":{"en":"The gap 1.2 is short of 2.0: it is pulled up. A single answer at 1.2 feels a push of 0.373 either way.","hi-Latn":"Gap 1.2 target 2.0 se kam hai: upar khinchta hai. 1.2 par akele jawaab par push 0.373 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,29,30],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,64,65],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-1.60","tone":"second"},{"label":"Up slope","value":"-0.373","tone":"good"},{"label":"Down slope","value":"0.373","tone":"bad"}]},{"caption":{"en":"The gap 1.9 is short of 2.0: it is pulled up. A single answer at 1.9 feels a push of 0.267 either way.","hi-Latn":"Gap 1.9 target 2.0 se kam hai: upar khinchta hai. 1.9 par akele jawaab par push 0.267 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,33,34],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,66,67],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-0.20","tone":"second"},{"label":"Up slope","value":"-0.267","tone":"good"},{"label":"Down slope","value":"0.267","tone":"bad"}]},{"caption":{"en":"The gap 2.6 is past 2.0: it is pulled back. A single answer at 2.6 feels a push of 0.129 either way.","hi-Latn":"Gap 2.6 target 2.0 ke aage hai: peeche khinchta hai. 2.6 par akele jawaab par push 0.129 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,37,38],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,68,69],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"1.20","tone":"second"},{"label":"Up slope","value":"-0.129","tone":"good"},{"label":"Down slope","value":"0.129","tone":"bad"}]},{"caption":{"en":"The gap 3.3 is past 2.0: it is pulled back. A single answer at 3.3 feels a push of 0.051 either way.","hi-Latn":"Gap 3.3 target 2.0 ke aage hai: peeche khinchta hai. 3.3 par akele jawaab par push 0.051 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,41,42],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,70,71],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"2.60","tone":"second"},{"label":"Up slope","value":"-0.051","tone":"good"},{"label":"Down slope","value":"0.051","tone":"bad"}]},{"caption":{"en":"The gap 4.0 is past 2.0: it is pulled back. A single answer at 4.0 feels a push of 0.019 either way.","hi-Latn":"Gap 4.0 target 2.0 ke aage hai: peeche khinchta hai. 4.0 par akele jawaab par push 0.019 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[0,1,45,46],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,72,73],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"4.00","tone":"second"},{"label":"Up slope","value":"-0.019","tone":"good"},{"label":"Down slope","value":"0.019","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The gap -3.0 is short of 1.0: it is pulled up. A single answer at -3.0 feels a push of 0.016 either way.","hi-Latn":"Gap -3.0 target 1.0 se kam hai: upar khinchta hai. -3.0 par akele jawaab par push 0.016 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,76,77],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,7,8],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-8.00","tone":"second"},{"label":"Up slope","value":"-0.016","tone":"good"},{"label":"Down slope","value":"0.016","tone":"bad"}]},{"caption":{"en":"The gap -2.3 is short of 1.0: it is pulled up. A single answer at -2.3 feels a push of 0.045 either way.","hi-Latn":"Gap -2.3 target 1.0 se kam hai: upar khinchta hai. -2.3 par akele jawaab par push 0.045 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,78,79],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,11,12],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-6.60","tone":"second"},{"label":"Up slope","value":"-0.045","tone":"good"},{"label":"Down slope","value":"0.045","tone":"bad"}]},{"caption":{"en":"The gap -1.6 is short of 1.0: it is pulled up. A single answer at -1.6 feels a push of 0.114 either way.","hi-Latn":"Gap -1.6 target 1.0 se kam hai: upar khinchta hai. -1.6 par akele jawaab par push 0.114 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,80,81],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,15,16],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-5.20","tone":"second"},{"label":"Up slope","value":"-0.114","tone":"good"},{"label":"Down slope","value":"0.114","tone":"bad"}]},{"caption":{"en":"The gap -0.9 is short of 1.0: it is pulled up. A single answer at -0.9 feels a push of 0.245 either way.","hi-Latn":"Gap -0.9 target 1.0 se kam hai: upar khinchta hai. -0.9 par akele jawaab par push 0.245 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,82,83],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,19,20],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-3.80","tone":"second"},{"label":"Up slope","value":"-0.245","tone":"good"},{"label":"Down slope","value":"0.245","tone":"bad"}]},{"caption":{"en":"The gap -0.2 is short of 1.0: it is pulled up. A single answer at -0.2 feels a push of 0.367 either way.","hi-Latn":"Gap -0.2 target 1.0 se kam hai: upar khinchta hai. -0.2 par akele jawaab par push 0.367 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,84,85],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,23,24],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-2.40","tone":"second"},{"label":"Up slope","value":"-0.367","tone":"good"},{"label":"Down slope","value":"0.367","tone":"bad"}]},{"caption":{"en":"The gap 0.5 is short of 1.0: it is pulled up. A single answer at 0.5 feels a push of 0.327 either way.","hi-Latn":"Gap 0.5 target 1.0 se kam hai: upar khinchta hai. 0.5 par akele jawaab par push 0.327 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,86,87],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,27,28],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-1.00","tone":"second"},{"label":"Up slope","value":"-0.327","tone":"good"},{"label":"Down slope","value":"0.327","tone":"bad"}]},{"caption":{"en":"The gap 1.2 is past 1.0: it is pulled back. A single answer at 1.2 feels a push of 0.183 either way.","hi-Latn":"Gap 1.2 target 1.0 ke aage hai: peeche khinchta hai. 1.2 par akele jawaab par push 0.183 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,88,89],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,31,32],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"0.40","tone":"second"},{"label":"Up slope","value":"-0.183","tone":"good"},{"label":"Down slope","value":"0.183","tone":"bad"}]},{"caption":{"en":"The gap 1.9 is past 1.0: it is pulled back. A single answer at 1.9 feels a push of 0.078 either way.","hi-Latn":"Gap 1.9 target 1.0 ke aage hai: peeche khinchta hai. 1.9 par akele jawaab par push 0.078 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,90,91],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,35,36],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"1.80","tone":"second"},{"label":"Up slope","value":"-0.078","tone":"good"},{"label":"Down slope","value":"0.078","tone":"bad"}]},{"caption":{"en":"The gap 2.6 is past 1.0: it is pulled back. A single answer at 2.6 feels a push of 0.029 either way.","hi-Latn":"Gap 2.6 target 1.0 ke aage hai: peeche khinchta hai. 2.6 par akele jawaab par push 0.029 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,92,93],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,39,40],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"3.20","tone":"second"},{"label":"Up slope","value":"-0.029","tone":"good"},{"label":"Down slope","value":"0.029","tone":"bad"}]},{"caption":{"en":"The gap 3.3 is past 1.0: it is pulled back. A single answer at 3.3 feels a push of 0.010 either way.","hi-Latn":"Gap 3.3 target 1.0 ke aage hai: peeche khinchta hai. 3.3 par akele jawaab par push 0.010 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,94,95],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,43,44],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"4.60","tone":"second"},{"label":"Up slope","value":"-0.010","tone":"good"},{"label":"Down slope","value":"0.010","tone":"bad"}]},{"caption":{"en":"The gap 4.0 is past 1.0: it is pulled back. A single answer at 4.0 feels a push of 0.004 either way.","hi-Latn":"Gap 4.0 target 1.0 ke aage hai: peeche khinchta hai. 4.0 par akele jawaab par push 0.004 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,96,97],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[4,5,6,47,48],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"6.00","tone":"second"},{"label":"Up slope","value":"-0.004","tone":"good"},{"label":"Down slope","value":"0.004","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The gap -3.0 is short of 1.0: it is pulled up. A single answer at -3.0 feels a push of 0.003 either way.","hi-Latn":"Gap -3.0 target 1.0 se kam hai: upar khinchta hai. -3.0 par akele jawaab par push 0.003 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,76,77],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,52,53],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-8.00","tone":"second"},{"label":"Up slope","value":"-0.003","tone":"good"},{"label":"Down slope","value":"0.003","tone":"bad"}]},{"caption":{"en":"The gap -2.3 is short of 1.0: it is pulled up. A single answer at -2.3 feels a push of 0.009 either way.","hi-Latn":"Gap -2.3 target 1.0 se kam hai: upar khinchta hai. -2.3 par akele jawaab par push 0.009 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,78,79],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,54,55],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-6.60","tone":"second"},{"label":"Up slope","value":"-0.009","tone":"good"},{"label":"Down slope","value":"0.009","tone":"bad"}]},{"caption":{"en":"The gap -1.6 is short of 1.0: it is pulled up. A single answer at -1.6 feels a push of 0.025 either way.","hi-Latn":"Gap -1.6 target 1.0 se kam hai: upar khinchta hai. -1.6 par akele jawaab par push 0.025 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,80,81],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,56,57],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-5.20","tone":"second"},{"label":"Up slope","value":"-0.025","tone":"good"},{"label":"Down slope","value":"0.025","tone":"bad"}]},{"caption":{"en":"The gap -0.9 is short of 1.0: it is pulled up. A single answer at -0.9 feels a push of 0.068 either way.","hi-Latn":"Gap -0.9 target 1.0 se kam hai: upar khinchta hai. -0.9 par akele jawaab par push 0.068 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,82,83],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,58,59],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-3.80","tone":"second"},{"label":"Up slope","value":"-0.068","tone":"good"},{"label":"Down slope","value":"0.068","tone":"bad"}]},{"caption":{"en":"The gap -0.2 is short of 1.0: it is pulled up. A single answer at -0.2 feels a push of 0.164 either way.","hi-Latn":"Gap -0.2 target 1.0 se kam hai: upar khinchta hai. -0.2 par akele jawaab par push 0.164 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,84,85],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,60,61],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-2.40","tone":"second"},{"label":"Up slope","value":"-0.164","tone":"good"},{"label":"Down slope","value":"0.164","tone":"bad"}]},{"caption":{"en":"The gap 0.5 is short of 1.0: it is pulled up. A single answer at 0.5 feels a push of 0.308 either way.","hi-Latn":"Gap 0.5 target 1.0 se kam hai: upar khinchta hai. 0.5 par akele jawaab par push 0.308 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,86,87],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,62,63],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"-1.00","tone":"second"},{"label":"Up slope","value":"-0.308","tone":"good"},{"label":"Down slope","value":"0.308","tone":"bad"}]},{"caption":{"en":"The gap 1.2 is past 1.0: it is pulled back. A single answer at 1.2 feels a push of 0.373 either way.","hi-Latn":"Gap 1.2 target 1.0 ke aage hai: peeche khinchta hai. 1.2 par akele jawaab par push 0.373 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,88,89],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,64,65],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"0.40","tone":"second"},{"label":"Up slope","value":"-0.373","tone":"good"},{"label":"Down slope","value":"0.373","tone":"bad"}]},{"caption":{"en":"The gap 1.9 is past 1.0: it is pulled back. A single answer at 1.9 feels a push of 0.267 either way.","hi-Latn":"Gap 1.9 target 1.0 ke aage hai: peeche khinchta hai. 1.9 par akele jawaab par push 0.267 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,90,91],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,66,67],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"1.80","tone":"second"},{"label":"Up slope","value":"-0.267","tone":"good"},{"label":"Down slope","value":"0.267","tone":"bad"}]},{"caption":{"en":"The gap 2.6 is past 1.0: it is pulled back. A single answer at 2.6 feels a push of 0.129 either way.","hi-Latn":"Gap 2.6 target 1.0 ke aage hai: peeche khinchta hai. 2.6 par akele jawaab par push 0.129 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,92,93],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,68,69],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"3.20","tone":"second"},{"label":"Up slope","value":"-0.129","tone":"good"},{"label":"Down slope","value":"0.129","tone":"bad"}]},{"caption":{"en":"The gap 3.3 is past 1.0: it is pulled back. A single answer at 3.3 feels a push of 0.051 either way.","hi-Latn":"Gap 3.3 target 1.0 ke aage hai: peeche khinchta hai. 3.3 par akele jawaab par push 0.051 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,94,95],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,70,71],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"4.60","tone":"second"},{"label":"Up slope","value":"-0.051","tone":"good"},{"label":"Down slope","value":"0.051","tone":"bad"}]},{"caption":{"en":"The gap 4.0 is past 1.0: it is pulled back. A single answer at 4.0 feels a push of 0.019 either way.","hi-Latn":"Gap 4.0 target 1.0 ke aage hai: peeche khinchta hai. 4.0 par akele jawaab par push 0.019 hai, dono taraf."},"panels":[{"type":"plot","x":[-3,4],"y":[-3,27],"marks":[74,75,96,97],"xLabel":"gap g - b","yLabel":"loss","title":{"en":"Pairs: dashed line is the target","hi-Latn":"Pairs: dashed line target hai"}},{"type":"plot","x":[-3,4],"y":[0,1.05],"marks":[49,50,51,72,73],"xLabel":"log-ratio u","yLabel":"loss","title":{"en":"Singles: circle is up, cross is down","hi-Latn":"Akele: circle up hai, cross down"}}],"readouts":[{"label":"Pair slope","value":"6.00","tone":"second"},{"label":"Up slope","value":"-0.019","tone":"good"},{"label":"Down slope","value":"0.019","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do the squared pair loss (IPO) and the thumbs loss (KTO) differ from the log-sigmoid loss on pairs?",
+    "back": "IPO pulls the gap to a target 1 / (2 tau) and back if it runs past. KTO needs no pairs: each answer has a thumb, a zero mark z and a weight, and the push is strongest near z and fades on both sides."
+  },
+  "related": [
+    "ml-prefer-answer-against-old-model",
+    "ml-score-that-learns-from-pairs",
+    "ml-ask-many-send-best"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Logon ki pasand seekhne ke do aur tareeke",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `m n k tau beta c` hai, phir paanch lines: `m` numbers `good`, `m` numbers `bad`, `n` numbers `ratio`, `n` values `thumb`, `k` numbers `other`.",
+      "output_format": "Har case ke liye chaar lines, upar ki list ke kram mein: ek loss, `m` slopes, ek loss, `n` slopes. Sab 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n, k ≤ 20000`\n- `the sum of m, the sum of n and the sum of k over all cases: each ≤ 20000`\n- `0.05 ≤ tau ≤ 5, 0.01 ≤ beta ≤ 5, 0.1 ≤ c ≤ 5, at most 2 decimals`\n- `-50 ≤ log-ratio ≤ 50, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek pair, ek akela jawaab aur ek doosra jawaab hota hai.",
+        "no_answer": "Jab saare thumbs ek hi tarah ke hon, up ka weight 1 hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Dono tareekon mein log-ratio ke siva kuch common nahi. Pehle pairs khatam karo: squared loss ka slope seedha hai, aur target par uska sign badalta hai.",
+        "Akele jawaabon mein har ek ko sign do, up ke liye +1 aur down ke liye -1. Tab dono loss ek weight guna one minus `sign * beta * (u - z)` ka sigmoid hain.",
+        "Sigmoid ka apna slope `p * (1 - p)` hai. Chain rule sign, `beta` aur weight ke factors laata hai, aur `1 - p` ka minus. `z` aur weight unke khaas cases ke saath pehle nikaalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono definitions ko ek ek item par lagao, thumb up ke liye ek branch aur thumb down ke liye ek."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har tareeke ke liye ek array expression: target se doori se squared loss aur uska slope milta hai; har thumb ka sign aur weight dono sigmoid loss ko ek formula bana dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gap 0.75 apne target 1 se 0.25 kam hai. Akele jawaabon ke liye z 0 hai aur dono weights 1; 1 ka sigmoid 0.731059 hai, isliye loss 0.268941 aur 0.731059 hain."
+            },
+            {
+              "explanation": "Target 2 hai, isliye gap 3.5 peeche khinchta hai aur gap -1 upar. Zero mark 0.5 hai, aur ek up aur do downs ke saath up ka weight 1.5 · 2 / 1 = 3 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do loss plots jinme ek point left se right chalta hai. Left mein pair ka squared loss target par sabse kam hai aur uske aage phir chadhta hai. Right mein thumb-up curve girti hai aur thumb-down curve chadhti hai, dono zero mark par sabse tez. Controls tau aur zero mark tay karte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Squared pair loss (IPO) aur thumbs loss (KTO) pairs wale log-sigmoid loss se kaise alag hain?",
+        "back": "IPO gap ko target 1 / (2 tau) tak kheenchta hai aur aage nikalne par wapas laata hai. KTO ko pairs nahi chahiye: har jawaab ka thumb, zero mark z aur weight hai, aur push z ke paas sabse tez hai aur dono taraf ghatta hai."
+      }
+    }
+  }
+}

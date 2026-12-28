@@ -32,6 +32,8 @@ interface Props {
   readonly onReady?: (view: EditorView | null) => void;
   /** Optional: spaces per indent and per tab; unset keeps the editor's own default, as before. */
   readonly tabSize?: number;
+  /** Optional (Learn's Code Studio): a language this editor does not know, in place of `language`'s own. Kept for the editor's life. */
+  readonly mode?: Extension;
 }
 
 /**
@@ -101,11 +103,11 @@ const dark: Extension = [
   syntaxHighlighting(darkHighlight),
   EditorView.theme(
     {
-      "&": { backgroundColor: "#11162b", color: "#e6e9f5" },
+      "&": { backgroundColor: "var(--code-bg, #11162b)", color: "#e6e9f5" },
       ".cm-content": { caretColor: "#ffffff" },
-      ".cm-gutters": { backgroundColor: "#0c1022", color: "#6c7596", border: "none" },
-      ".cm-activeLine": { backgroundColor: "#1a2140" },
-      ".cm-activeLineGutter": { backgroundColor: "#1a2140", color: "#c9cfe8" },
+      ".cm-gutters": { backgroundColor: "var(--code-bg, #0c1022)", color: "var(--text-disabled, #6c7596)", border: "none" },
+      ".cm-activeLine": { backgroundColor: "var(--code-line, #1a2140)" },
+      ".cm-activeLineGutter": { backgroundColor: "var(--code-line, #1a2140)", color: "#c9cfe8" },
       "&.cm-focused .cm-cursor": { borderLeftColor: "#ffffff" },
       "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "#34407a" },
       ".cm-matchingBracket": { backgroundColor: "#2c3a6e", outline: "1px solid #5a6bb8" },
@@ -143,7 +145,7 @@ const setup: Extension = [
  * A code editor for one answer. Tab indents, as it does in every editor a candidate has used;
  * Escape then Tab moves focus on, so the page stays keyboard-navigable.
  */
-export function CodeEditor({ value, language, label, disabled, onChange, dark: isDark = false, fontSize = 14, completion = false, onRunShortcut, onSubmitShortcut, onReady, tabSize }: Props) {
+export function CodeEditor({ value, language, label, disabled, onChange, dark: isDark = false, fontSize = 14, completion = false, onRunShortcut, onSubmitShortcut, onReady, tabSize, mode }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const languageSlot = useRef(new Compartment());
@@ -154,6 +156,7 @@ export function CodeEditor({ value, language, label, disabled, onChange, dark: i
   const tabSlot = useRef(new Compartment());
   const readyRef = useRef(onReady);
   readyRef.current = onReady;
+  const modeRef = useRef(mode);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const runRef = useRef(onRunShortcut);
@@ -176,7 +179,7 @@ export function CodeEditor({ value, language, label, disabled, onChange, dark: i
         extensions: [
           shortcuts,
           setup,
-          languageSlot.current.of(syntax(language)),
+          languageSlot.current.of(modeRef.current ?? syntax(language)),
           editableSlot.current.of(EditorView.editable.of(!disabled)),
           themeSlot.current.of(isDark ? dark : light),
           sizeSlot.current.of(sized(fontSize)),
@@ -211,7 +214,7 @@ export function CodeEditor({ value, language, label, disabled, onChange, dark: i
   }, [value]);
 
   useEffect(() => {
-    view.current?.dispatch({ effects: languageSlot.current.reconfigure(syntax(language)) });
+    view.current?.dispatch({ effects: languageSlot.current.reconfigure(modeRef.current ?? syntax(language)) });
   }, [language]);
 
   useEffect(() => {

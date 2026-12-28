@@ -85,7 +85,7 @@ case "$reproject" in import | dry-run | only | extras-dry-run | extras-only) ;; 
 [[ "$reproject" != import || -n "$visuals" ]] || ((${#stages[@]} > 0)) || die "name at least one stage, e.g. S0 S1 S2"
 folders=()
 for s in "${stages[@]}"; do
-  [[ "$s" =~ ^(S[0-9]{1,2}|SQL|C|CPP|JAVA|PYTHON|JAVASCRIPT|MATHS|NUMPY|PANDAS|CONCURRENCY|SHELL|CLASSICS|M[0-9]|M1[0-4]|APTITUDE|CORECS|CODEQUIZ|PLANS|COMPANIES)$ ]] || die "a stage is S0, S1, …, SQL, a track (C, CPP, JAVA, PYTHON, JAVASCRIPT, MATHS, NUMPY, PANDAS, CONCURRENCY, SHELL, CLASSICS, or M0 to M14 of Machine Learning), APTITUDE, CORECS, CODEQUIZ, PLANS or COMPANIES, not $s"
+  [[ "$s" =~ ^(S[0-9]{1,2}|W[0-9]{1,2}|SQL|C|CPP|JAVA|PYTHON|JAVASCRIPT|MATHS|NUMPY|PANDAS|CONCURRENCY|SHELL|CLASSICS|M[0-9]|M1[0-4]|APTITUDE|CORECS|CODEQUIZ|PLANS|COMPANIES)$ ]] || die "a stage is S0, S1, …, W0, W1, …, SQL, a track (C, CPP, JAVA, PYTHON, JAVASCRIPT, MATHS, NUMPY, PANDAS, CONCURRENCY, SHELL, CLASSICS, or M0 to M14 of Machine Learning), APTITUDE, CORECS, CODEQUIZ, PLANS or COMPANIES, not $s"
   [[ -f "$REPO/content/launch/$s/manifest.json" ]] || die "content/launch/$s has no manifest.json at this commit"
   folders+=("/content/$s")
 done

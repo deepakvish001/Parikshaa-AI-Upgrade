@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-chat-tidy-one-line",
+  "version": 1,
+  "title": "One tidy line from a messy chat",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text-cleaning",
+      "strings"
+    ],
+    "patterns": [
+      "normalise-text",
+      "split-and-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, lines and tests; the classic idea of lower-casing text and cleaning its punctuation and spaces.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Cleaning text",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `marks`, then `text`, each inside double quotes. Either can be empty, which is written `\"\"`.",
+  "output_format": "For every case one line: the tidy line inside double quotes.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ length of marks ≤ 20, all different, no letter, digit, space or double quote`\n- `0 ≤ length of text ≤ 2000`\n- `text holds only plain keyboard characters (codes 32 to 126) and no double quote`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "marks",
+      "type": "string",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 0,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print two double quotes with nothing between them.",
+    "case": "Capital letters become small letters."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-deletes-the-marks.py"
+      },
+      "expect": "WA",
+      "why": "Removes a mark instead of putting a space there, so two words with only a comma between them become one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-halves-the-spaces-once.py"
+      },
+      "expect": "WA",
+      "why": "Changes two spaces to one a single time, so a run of three or more spaces still leaves too many."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cleans-every-mark.py"
+      },
+      "expect": "WA",
+      "why": "Cleans every punctuation mark there is and does not look at the list, so an apostrophe that should stay is lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n\",?\"\n\"Kal  MILTE hain, theek?\"\n\"!\"\n\"  chai LAAO!  \"\n",
+          "expected": "\"kal milte hain theek\"\n\"chai laao\"\n",
+          "explanation": "The comma and the question mark become spaces, then every run of spaces becomes one and the ends are trimmed. In case 2 the exclamation mark ends up among the spaces at the end."
+        },
+        {
+          "input": "2\n\"?!\"\n\" ?! \"\n\"\"\n\"Bus 7 BAJE\"\n",
+          "expected": "\"\"\n\"bus 7 baje\"\n",
+          "explanation": "In case 1 only spaces are left, so the answer is empty. In case 2 there is no mark to clean, only capital letters."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n\"\"\n\"\"\n",
+          "note": "empty text, empty marks"
+        },
+        {
+          "input": "1\n\".\"\n\"Z\"\n",
+          "note": "one capital letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n\"!#$%&'()*+,-./:;<=>?\"\n\"A!B#C$D%E&F'G(H)I*J+K,L-M.N/O:P;Q<R=S>T?U@V\"\n",
+          "note": "twenty marks"
+        },
+        {
+          "input": "2\n\",\"\n\"          \"\n\",\"\n\",\"\n",
+          "note": "only spaces, and only one mark"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n\",.\"\n\"haan,kal.PARSO\"\n",
+          "note": "no space after the comma: two words must not stick together"
+        },
+        {
+          "input": "1\n\"\"\n\"ek   do    teen     CHAR\"\n",
+          "note": "runs of three, four and five spaces"
+        },
+        {
+          "input": "1\n\"!\"\n\"Didi's bus: 7-8 baje, THEEK!\"\n",
+          "note": "marks that are not on the list stay"
+        },
+        {
+          "input": "1\n\"-?\"\n\"--Chalo ? - ? GHAR--\"\n",
+          "note": "marks and spaces mixed in one gap"
+        },
+        {
+          "input": "1\n\"\\.*[\"\n\"A\\B.C*D[E]F\"\n",
+          "note": "backslash, dot, bracket and star are plain characters"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          20,
+          "few"
+        ],
+        [
+          12,
+          40,
+          40,
+          "few"
+        ],
+        [
+          13,
+          40,
+          30,
+          "noise"
+        ],
+        [
+          14,
+          40,
+          60,
+          "noise"
+        ],
+        [
+          15,
+          40,
+          12,
+          "blank"
+        ],
+        [
+          16,
+          50,
+          80,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          2000,
+          "noise"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          400,
+          "few"
+        ],
+        [
+          32,
+          60,
+          1500,
+          "noise"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do the four steps one after another. Which of them can a string do for you in one call?",
+    "Turn each listed mark into a space first. Then all the trouble left is about spaces: at the ends and in long runs.",
+    "Cut the line into its words wherever there is a space, however many there are, and put the words back together with exactly one space between them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n)",
+      "summary": "Walk over the characters, looking each one up among the marks, and write a space only when a word has just ended and another begins."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · m)",
+      "space": "O(n)",
+      "summary": "Replace each mark by a space, make the line small, split it at any run of spaces and join the words with one space."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A messy chat line in a row of cells, one character a cell. The reader moves from left to right and the row below fills up with the tidy line; spaces are drawn as an underscore.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"A line of 15 characters. The marks to clean are the comma, the question mark and the exclamation mark.","hi-Latn":"15 characters ki line. Saaf karne wale nishaan: comma, question mark aur exclamation mark."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"0 of 15"},{"label":"Written","value":"0","tone":"main"}]},{"caption":{"en":"Capital K becomes small k.","hi-Latn":"Capital K ab small k hai."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],["k",null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"1 of 15"},{"label":"Written","value":"1","tone":"main"}]},{"caption":{"en":"a stays as it is.","hi-Latn":"a waisa hi rehta hai."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],["k","a",null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","main",null,null,null,null,null,null,null,null,null,null,null,null,null],["second","main",null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"2 of 15"},{"label":"Written","value":"2","tone":"main"}]},{"caption":{"en":"l stays as it is.","hi-Latn":"l waisa hi rehta hai."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],["k","a","l",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","main",null,null,null,null,null,null,null,null,null,null,null,null],["second","second","main",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"3 of 15"},{"label":"Written","value":"3","tone":"main"}]},{"caption":{"en":", is on the list: it becomes a space.","hi-Latn":", list mein hai: wo space ban jaata hai."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],["k","a","l","_",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","main",null,null,null,null,null,null,null,null,null,null,null],["second","second","second","main",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"4 of 15"},{"label":"Written","value":"4","tone":"main"}]},{"caption":{"en":"space gives a space, but one is already there: nothing new is written.","hi-Latn":"space se space banta hai, par ek space pehle se hai: kuch naya nahi likha."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],["k","a","l","_",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","main",null,null,null,null,null,null,null,null,null,null],["second","second","second","main",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"5 of 15"},{"label":"Written","value":"4","tone":"main"}]},{"caption":{"en":"Capital C becomes small c.","hi-Latn":"Capital C ab small c hai."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],["k","a","l","_","c",null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","main",null,null,null,null,null,null,null,null,null],["second","second","second","second","main",null,null,null,null,null,null,null,null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"6 of 15"},{"label":"Written","value":"5","tone":"main"}]},{"caption":{"en":"Capital H becomes small h.","hi-Latn":"Capital H ab small h hai."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],["k","a","l","_","c","h",null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","main",null,null,null,null,null,null,null,null],["second","second","second","second","second","main",null,null,null,null,null,null,null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"7 of 15"},{"label":"Written","value":"6","tone":"main"}]},{"caption":{"en":"Capital A becomes small a.","hi-Latn":"Capital A ab small a hai."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],["k","a","l","_","c","h","a",null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null,null,null,null],["second","second","second","second","second","second","main",null,null,null,null,null,null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"8 of 15"},{"label":"Written","value":"7","tone":"main"}]},{"caption":{"en":"Capital I becomes small i.","hi-Latn":"Capital I ab small i hai."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],["k","a","l","_","c","h","a","i",null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null,null,null],["second","second","second","second","second","second","second","main",null,null,null,null,null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"9 of 15"},{"label":"Written","value":"8","tone":"main"}]},{"caption":{"en":"? is on the list: it becomes a space.","hi-Latn":"? list mein hai: wo space ban jaata hai."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],["k","a","l","_","c","h","a","i","_",null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null,null],["second","second","second","second","second","second","second","second","main",null,null,null,null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"10 of 15"},{"label":"Written","value":"9","tone":"main"}]},{"caption":{"en":"? gives a space, but one is already there: nothing new is written.","hi-Latn":"? se space banta hai, par ek space pehle se hai: kuch naya nahi likha."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],["k","a","l","_","c","h","a","i","_",null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null,null],["second","second","second","second","second","second","second","second","main",null,null,null,null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"11 of 15"},{"label":"Written","value":"9","tone":"main"}]},{"caption":{"en":"space gives a space, but one is already there: nothing new is written.","hi-Latn":"space se space banta hai, par ek space pehle se hai: kuch naya nahi likha."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],["k","a","l","_","c","h","a","i","_",null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null,null],["second","second","second","second","second","second","second","second","main",null,null,null,null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"12 of 15"},{"label":"Written","value":"9","tone":"main"}]},{"caption":{"en":"Capital O becomes small o.","hi-Latn":"Capital O ab small o hai."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],["k","a","l","_","c","h","a","i","_","o",null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null,null],["second","second","second","second","second","second","second","second","second","main",null,null,null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"13 of 15"},{"label":"Written","value":"10","tone":"main"}]},{"caption":{"en":"Capital K becomes small k.","hi-Latn":"Capital K ab small k hai."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],["k","a","l","_","c","h","a","i","_","o","k",null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main",null],["second","second","second","second","second","second","second","second","second","second","main",null,null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"14 of 15"},{"label":"Written","value":"11","tone":"main"}]},{"caption":{"en":"! is on the list: it becomes a space.","hi-Latn":"! list mein hai: wo space ban jaata hai."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],["k","a","l","_","c","h","a","i","_","o","k","_",null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],["second","second","second","second","second","second","second","second","second","second","second","main",null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"15 of 15"},{"label":"Written","value":"12","tone":"main"}]},{"caption":{"en":"The space at the end goes away. 15 characters became 11.","hi-Latn":"Ant ka space hat gaya. 15 characters se 11 bache."},"panels":[{"type":"cells","rows":[["K","a","l",",","_","C","H","A","I","?","?","_","O","K","!"],["k","a","l","_","c","h","a","i","_","o","k",null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["good","good","good","good","good","good","good","good","good","good","good",null,null,null,null]],"rowNames":["before","after"]}],"readouts":[{"label":"Read","value":"15 of 15"},{"label":"Written","value":"11","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does cleaning put a space where a comma was, and not simply delete the comma?",
+    "back": "Because `haan,kal` would become one word, `haankal`. Put a space, then split at any run of spaces and join with one: extra spaces cost nothing."
+  },
+  "related": [
+    "ml-review-stop-words-out",
+    "ml-chat-links-and-smileys"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bikhri chat se ek saaf line",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `marks`, phir `text`, dono double quotes ke andar. Dono mein se koi bhi khaali ho sakta hai, tab `\"\"` likha hota hai.",
+      "output_format": "Har case ke liye ek line: saaf ki hui line, double quotes ke andar.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ length of marks ≤ 20, all different, no letter, digit, space or double quote`\n- `0 ≤ length of text ≤ 2000`\n- `text holds only plain keyboard characters (codes 32 to 126) and no double quote`",
+      "statement_rules": {
+        "output_when_empty": "Do double quotes print karo jinke beech kuch na ho.",
+        "case": "Capital letters small letters ban jaate hain."
+      },
+      "hints": [
+        "Chaaron steps ek ke baad ek karo. Inmein se kaunsa kaam string ek hi call mein kar deti hai?",
+        "Pehle list ke har nishaan ko space bana do. Phir saari pareshani sirf spaces ki bachti hai: kinaron par aur lambi kataron mein.",
+        "Jahan bhi space ho, chahe kitne bhi, wahan se line ko words mein kaato, aur words ko beech mein theek ek space rakh kar wapas jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Characters par ek ek karke chalo, har ek ko marks mein dhoondo, aur space tabhi likho jab ek word khatam ho kar doosra shuru ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har mark ko space se badlo, line ko small karo, spaces ki har katar par split karo aur words ko ek space se jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Comma aur question mark spaces ban jaate hain, phir spaces ki har katar ek space banti hai aur kinare saaf hote hain. Case 2 mein exclamation mark ant ke spaces mein mil jaata hai."
+            },
+            {
+              "explanation": "Case 1 mein sirf spaces bachte hain, isliye jawab khaali hai. Case 2 mein koi nishaan saaf nahi karna, sirf capital letters hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek bikhri chat line cells ki ek row mein hai, har cell mein ek character. Reader baayein se daayein chalta hai aur neeche ki row mein saaf line banti jaati hai; space ko underscore se dikhaya hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Safai mein comma ki jagah space kyun rakhte hain, comma ko seedha delete kyun nahi karte?",
+        "back": "Kyunki `haan,kal` ek hi word `haankal` ban jaayega. Space rakho, phir spaces ki har katar par split karke ek space se jodo: extra spaces se koi nuksaan nahi."
+      }
+    }
+  }
+}

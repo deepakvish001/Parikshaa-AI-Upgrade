@@ -511,8 +511,10 @@ export function Seg<T extends string>({
     if (typeof ResizeObserver === "undefined" || ref.current === null) return;
     const observer = new ResizeObserver(measure);
     observer.observe(ref.current);
+    // Its choices too: a typeface that comes late makes them wider while the group stays as it was.
+    for (const item of ref.current.children) if (item.getAttribute("role") === "radio") observer.observe(item);
     return () => observer.disconnect();
-  }, [measure]);
+  }, [measure, items.length]);
 
   const usable = items.filter((item) => item.disabled !== true);
   const focusable = items.some((item) => item.id === value && item.disabled !== true) ? value : usable[0]?.id;
