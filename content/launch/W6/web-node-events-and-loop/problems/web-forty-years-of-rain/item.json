@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-forty-years-of-rain",
+  "version": 1,
+  "title": "Forty years of rain",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "node",
+      "event-loop",
+      "thread-pool"
+    ],
+    "patterns": [
+      "yield-to-the-event-loop"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Events, timers and the loop's order",
+      "position": 7
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own rain archive, seal room, counters, checks and editorial; the common ideas of cutting long work and limiting parallel work are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The search is right, only too greedy. Where in its loop could it step aside, and how do you know that somebody else really had a turn?",
+    "Promises are all emptied before the loop moves on, so waiting for one gives nobody a turn. For the seals, think of three hands that each take the next page when they are free.",
+    "Count readings, not days: one step makes two. Before the count passes 1000, await an immediate, then look at the signal, also once at the very start. For the seals start one async function three times, all sharing one counter, and put each answer at its page's place."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "rain.js",
+        "content": {
+          "$file": "start/rain.js"
+        }
+      },
+      {
+        "path": "archive.js",
+        "content": {
+          "$file": "start/archive.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "archive.json",
+        "content": {
+          "$file": "start/archive.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "seal-room.js",
+        "content": {
+          "$file": "start/seal-room.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "rain.js",
+      "content": {
+        "$file": "reference/rain.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "awaits-nothing",
+      "why": "Awaits null between the pieces: promises are emptied first, so the loop never gets a turn.",
+      "files": [
+        {
+          "path": "rain.js",
+          "content": {
+            "$file": "wrong/awaits-nothing/rain.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-days-not-readings",
+      "why": "Cuts after 1000 days, but one day of the search costs two readings.",
+      "files": [
+        {
+          "path": "rain.js",
+          "content": {
+            "$file": "wrong/counts-days-not-readings/rain.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "batches-of-three",
+      "why": "Seals in batches of three, so two hands stand idle while one long page is sealed.",
+      "files": [
+        {
+          "path": "rain.js",
+          "content": {
+            "$file": "wrong/batches-of-three/rain.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looks-too-late",
+      "why": "Looks at the signal only after the first piece, so a search that was called off before it began still reads.",
+      "files": [
+        {
+          "path": "rain.js",
+          "content": {
+            "$file": "wrong/looks-too-late/rain.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "two-searches",
+      "hidden": false,
+      "title": {
+        "en": "Two searches at once, and the loop stays free",
+        "hg": "Do searches ek saath, aur loop free rehta hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "run",
+            "3",
+            "10"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "3 days: 420 mm from day 5120"
+        },
+        {
+          "expect": "output",
+          "has": "10 days: 600 mm from day 9000"
+        },
+        {
+          "expect": "output",
+          "lacks": "stood still",
+          "say": {
+            "en": "At most 1000 readings between two turns of the loop. Waiting timers and files must really get their turn in between.",
+            "hg": "Loop ke do turns ke beech zyada se zyada 1000 readings. Beech me ruke hue timers aur files ko sach me turn milna chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "3 days: 420 mm from day 5120\nthe loop was free\n10 days: 600 mm from day 9000\nthe loop was free"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "called-off",
+      "hidden": false,
+      "title": {
+        "en": "A search is called off half way",
+        "hg": "Search beech me rok di jaati hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "stop",
+            "30",
+            "3000"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "stopped: the keeper called it off\nreadings after the stop: 0",
+          "say": {
+            "en": "Once the signal is aborted: no reading more, and the promise rejects with signal.reason itself.",
+            "hg": "Signal abort hone ke baad: ek bhi reading nahi, aur promise khud signal.reason se reject hota hai."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "twelve-pages",
+      "hidden": false,
+      "title": {
+        "en": "Twelve pages, three hands",
+        "hg": "Baarah pages, teen haath"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "seal",
+            "12"
+          ]
+        },
+        {
+          "expect": "output",
+          "has": "most at once: 3",
+          "say": {
+            "en": "Three seals run at once, not more and not fewer.",
+            "hg": "Ek saath teen seals chalte hain, na zyada na kam."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "a hand stood idle: no",
+          "say": {
+            "en": "A page was waiting while fewer than three seals ran. The next must begin as soon as one is done.",
+            "hg": "Page ruka hua tha aur teen se kam seals chal rahe the. Ek khatam hote hi agla shuru hona chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "month 1: 0dc87c6f\nmonth 2: afc606ea\nmonth 3: 31e5f75a\nmonth 4: 1fe0ebd8\nmonth 5: 3e839d98\nmonth 6: c95b6d91\nmonth 7: 489adcaa\nmonth 8: bd864b33\nmonth 9: f1ed6fb6\nmonth 10: c0f1c03a\nmonth 11: c7bb8ded\nmonth 12: 7c6c186c\nmost at once: 3\na hand stood idle: no",
+          "say": {
+            "en": "The answers belong in the order of the pages.",
+            "hg": "Jawab pages ke order me hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-archive",
+      "hidden": true,
+      "title": {
+        "en": "Another archive: one day, all days, too many days",
+        "hg": "Doosra archive: ek din, saare din, zyada din"
+      },
+      "files": {
+        "archive.json": "{\"length\":5000,\"base\":5,\"storms\":[{\"from\":4999,\"days\":1,\"mm\":77},{\"from\":2100,\"days\":4,\"mm\":50}]}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "run",
+            "1",
+            "5000",
+            "5001",
+            "2"
+          ]
+        },
+        {
+          "expect": "output",
+          "lacks": "stood still",
+          "say": {
+            "en": "At most 1000 readings between two turns of the loop. Waiting timers and files must really get their turn in between.",
+            "hg": "Loop ke do turns ke beech zyada se zyada 1000 readings. Beech me ruke hue timers aur files ko sach me turn milna chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "1 days: 77 mm from day 4999\nthe loop was free\n5000 days: 10267 mm from day 0\nthe loop was free\n5001 days: no such run\nthe loop was free\n2 days: 100 mm from day 2100\nthe loop was free"
+        }
+      ]
+    },
+    {
+      "id": "dry-years",
+      "hidden": true,
+      "title": {
+        "en": "Not a drop: the first run counts",
+        "hg": "Ek boond nahi: pehla run ginte hain"
+      },
+      "files": {
+        "archive.json": "{\"length\": 3000, \"base\": 1, \"storms\": []}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "run",
+            "7"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "7 days: 0 mm from day 0\nthe loop was free"
+        }
+      ]
+    },
+    {
+      "id": "off-before-it-began",
+      "hidden": true,
+      "title": {
+        "en": "Called off before it began",
+        "hg": "Shuru hone se pehle hi rok di gayi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "stop",
+            "30",
+            "0"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "stopped: the keeper called it off\nreadings after the stop: 0",
+          "say": {
+            "en": "Once the signal is aborted: no reading more, and the promise rejects with signal.reason itself.",
+            "hg": "Signal abort hone ke baad: ek bhi reading nahi, aur promise khud signal.reason se reject hota hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "few-pages",
+      "hidden": true,
+      "title": {
+        "en": "Two pages, seven pages, none",
+        "hg": "Do pages, saat pages, ek bhi nahi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "seal",
+            "2"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "month 1: 0dc87c6f\nmonth 2: afc606ea\nmost at once: 2\na hand stood idle: no"
+        },
+        {
+          "do": "run",
+          "args": [
+            "seal",
+            "7"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "month 1: 0dc87c6f\nmonth 2: afc606ea\nmonth 3: 31e5f75a\nmonth 4: 1fe0ebd8\nmonth 5: 3e839d98\nmonth 6: c95b6d91\nmonth 7: 489adcaa\nmost at once: 3\na hand stood idle: no"
+        },
+        {
+          "do": "run",
+          "args": [
+            "seal",
+            "0"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "most at once: 0\na hand stood idle: no"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chaalis saal ki baarish",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Search sahi hai, bas bahut laalchi hai. Apne loop me wo kahan side ho sakti hai, aur tumhe kaise pata chalega ki kisi aur ko sach me turn mila?",
+        "Loop ke aage badhne se pehle saare promises khatam kiye jaate hain, isliye ek promise ka intezaar kisi ko turn nahi deta. Seals ke liye teen haath socho, har ek khaali hote hi agla page leta hai.",
+        "Readings gino, din nahi: ek step me do hoti hain. Ginti 1000 se upar jaaye usse pehle ek immediate ko await karo, phir signal dekho, aur ek baar bilkul shuru me bhi. Seals ke liye ek async function teen baar shuru karo, sab ek hi counter share karein, aur har jawab apne page ki jagah par rakho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
