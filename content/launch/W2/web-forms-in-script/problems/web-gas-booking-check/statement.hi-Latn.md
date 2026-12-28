@@ -11,6 +11,6 @@ Form `#gas-form` me fields `#mobile` aur `#pin` hain, aur unke neeche `#mobile-e
 
 Message rehne tak field par `aria-invalid="true"` hai, warna ye attribute nahi.
 
-**Bhejna** (button ya Enter se) **saare** galat fields ke messages dikhata hai, anchhue fields ke bhi, focus pehle galat par rakhta hai aur `#booked` khaali karta hai. Dono sahi hon to `#booked` kehta hai `Cylinder booked`; fields ka text rehta hai.
+**Bhejna** (button ya Enter se) **saare** galat fields ke messages dikhata hai, anchhue fields ke bhi, focus pehle galat par rakhta hai aur `#booked` khaali karta hai. Dono sahi hon to `#booked` kehta hai `Cylinder booked`; page dobara load nahi hota, aur fields ka text rehta hai.
 
 **Example.** Koi `98765` type karke PIN code par jaata hai: `10 digits needed, you have 5`. Wo wapas aakar baaki type karta hai, aur aakhri digit par message hat jaata hai.

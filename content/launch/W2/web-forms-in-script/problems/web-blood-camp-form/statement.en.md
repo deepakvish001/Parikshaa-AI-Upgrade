@@ -16,6 +16,6 @@ A blood donation camp signs up donors on a page. The browser's own checks are of
 - The focus goes to the **first** wrong field, in the order of the page.
 - `#thanks` is empty if anything is wrong. If all is right, it says `Thank you, Meera Joshi. See you at the camp.`, with the typed name without its outer spaces.
 
-What was typed stays in the fields, also after the thank-you.
+The page does not load again, and what was typed stays in the fields.
 
 **Example.** Age `17`, weight `44`, the rest right: two messages, and the focus is in the age field.

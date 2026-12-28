@@ -20,6 +20,6 @@ Sirf spaces yaani khaali. Galat field ka message `#name-error`, `#age-error`, â€
 
 **Step 3** abhi ki values dikhata hai, har ek ka ek `<li>`. `#sum-you`: `Name: Asha`, `Age: 17`, `Guardian's phone: 9876543210` (poocha gaya ho to). `#sum-room`: `Room: Single`, `From: Kannur`.
 
-**`Send form`** form chhupata hai; `#sent` dikhta hai, kehta hai `Form sent for Asha` aur focus leta hai. Form aur kisi tareeke se nahi jaata.
+**`Send form`** form chhupata hai; `#sent` dikhta hai, kehta hai `Form sent for Asha` aur focus leta hai. Form aur kisi tareeke se nahi jaata, aur page dobara load nahi hota.
 
 **Example.** Asha ki age `17` se `19` hoti hai: guardian ka phone summary se hat jaata hai.

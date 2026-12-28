@@ -11,6 +11,6 @@ The form `#gas-form` has the fields `#mobile` and `#pin`, and below them `#mobil
 
 A field has `aria-invalid="true"` while its message is there, otherwise no such attribute.
 
-**Sending** (button or Enter) shows the messages of **all** wrong fields, also untouched ones, puts the focus in the first of them and empties `#booked`. If both are right, `#booked` says `Cylinder booked`; the fields keep their text.
+**Sending** (button or Enter) shows the messages of **all** wrong fields, also untouched ones, puts the focus in the first of them and empties `#booked`. If both are right, `#booked` says `Cylinder booked`; the page does not load again, and the fields keep their text.
 
 **Example.** Someone types `98765` and goes to the PIN code: `10 digits needed, you have 5`. They come back and type the rest, and at the last digit it goes.

@@ -11,7 +11,7 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
 ```
 
-`submit` comes for the button and for Enter, and only after the browser is happy with the `required` fields. `preventDefault()` stops the browser's own sending. Without it a real page loads again and the board is empty. Our preview and judge send nothing, so there the board survives and you would not notice.
+`submit` comes for the button and for Enter, and only after the browser is happy with the `required` fields. `preventDefault()` stops the browser's own sending. Without it a real page loads again and the board is empty.
 
 **2. Read the values.**
 
@@ -28,6 +28,7 @@ const places = data.getAll("place");
 
 ## Common mistakes
 
+- **No `preventDefault()`.** The slip appears for a blink, then the page loads again and it is gone.
 - **`click` on the button.** It looks fine, even with Enter. But a click comes before the browser's check, so an empty form also adds a slip.
 - **`get` for the boxes.** Canteen and Library are ticked, the slip says only `Seen at Canteen`.
 - **No reset.** The next student finds the old answers and sends them again.

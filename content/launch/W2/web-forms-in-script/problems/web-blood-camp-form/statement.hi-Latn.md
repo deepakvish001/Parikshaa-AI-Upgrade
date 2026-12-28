@@ -16,6 +16,6 @@ Ek blood donation camp page par donors ke naam likhta hai. Browser ki apni jaanc
 - Focus **pehle** galat field par jaata hai, page ke order me.
 - Kuch bhi galat ho to `#thanks` khaali hai. Sab sahi ho to wo kehta hai `Thank you, Meera Joshi. See you at the camp.`, type kiye naam ke saath, bahar ke spaces hata kar.
 
-Jo type hua wo fields me rehta hai, thank-you ke baad bhi.
+Page dobara load nahi hota, aur jo type hua wo fields me rehta hai.
 
 **Example.** Age `17`, weight `44`, baaki sab sahi: do messages, aur focus age field me hai.

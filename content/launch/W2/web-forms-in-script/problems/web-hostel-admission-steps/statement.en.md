@@ -20,6 +20,6 @@ Spaces alone are empty. A wrong field gets its message in `#name-error`, `#age-e
 
 **Step 3** shows the present values, one `<li>` each. `#sum-you`: `Name: Asha`, `Age: 17`, `Guardian's phone: 9876543210` (if asked for). `#sum-room`: `Room: Single`, `From: Kannur`.
 
-**`Send form`** hides the form; `#sent` is seen, says `Form sent for Asha` and gets the focus. Nothing else sends.
+**`Send form`** hides the form; `#sent` is seen, says `Form sent for Asha` and gets the focus. Nothing else sends, and the page never loads again.
 
 **Example.** Asha's age goes from `17` to `19`: the guardian's phone leaves the summary.

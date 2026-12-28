@@ -11,7 +11,7 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
 ```
 
-`submit` button se bhi aata hai aur Enter se bhi, aur tabhi jab browser `required` fields se khush ho. `preventDefault()` browser ka apna bhejna rokta hai. Uske bina asli page dobara load hota hai aur board khaali ho jaata hai. Hamara preview aur judge kuch bhejte hi nahi, isliye wahan board bach jaata hai aur galti dikhti nahi.
+`submit` button se bhi aata hai aur Enter se bhi, aur tabhi jab browser `required` fields se khush ho. `preventDefault()` browser ka apna bhejna rokta hai. Uske bina asli page dobara load hota hai aur board khaali ho jaata hai.
 
 **2. Values padho.**
 
@@ -28,6 +28,7 @@ const places = data.getAll("place");
 
 ## Aam galtiyan
 
+- **`preventDefault()` nahi.** Slip palak jhapakne tak dikhti hai, phir page dobara load hota hai aur wo gayab.
 - **Button par `click`.** Theek lagta hai, Enter ke saath bhi. Lekin click browser ki jaanch se pehle aata hai, isliye khaali form bhi slip jod deta hai.
 - **Boxes ke liye `get`.** Tick Canteen aur Library par hai, slip kehti hai sirf `Seen at Canteen`.
 - **Reset nahi kiya.** Agle student ko purane jawab milte hain aur wo unhe phir bhej deta hai.
