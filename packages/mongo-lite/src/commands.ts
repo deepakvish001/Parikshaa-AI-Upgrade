@@ -1,6 +1,6 @@
 import { type Collated, readCollation } from "./collation.js";
 import { MongoError, notHere } from "./errors.js";
-import { bind, compile, type Env, type Scope } from "./expr.js";
+import { bind, compile, type Env, type Scope, userName } from "./expr.js";
 import { type Match, parse, type Seen } from "./match.js";
 import { parseProjection } from "./project.js";
 import { type Context, matchOptions, pipeline, readSort, sortDocs, type Stage } from "./stages.js";
@@ -97,7 +97,8 @@ export class Engine {
   private name(c: Call): string {
     const [key, v] = Object.entries(c.cmd).find(([k]) => k !== "$db")!;
     if (typeof v !== "string") throw bad(2, `collection name has invalid type ${typeName(v)}`);
-    if (v === "" || v.startsWith("$") || v.includes("\0")) throw bad(73, `Invalid namespace specified '${c.db}.${v}'`);
+    if (v === "") throw bad(73, `Invalid namespace specified: ${c.db}`);
+    if (v.startsWith("$") || v.includes("\0")) throw bad(73, `Invalid collection name specified '${c.db}.${v}'`);
     void key;
     return v;
   }
@@ -107,7 +108,14 @@ export class Engine {
     let scope: Scope = { names: new Set(), collated, now: this.now(), failures: [] };
     let vars: Env["vars"];
     if (lets !== undefined) {
-      if (!isDoc(lets)) throw bad(14, `BSON field 'let' is the wrong type '${typeName(lets)}', expected type 'object'`);
+      if (!isDoc(lets)) throw bad(14, `BSON field '${Object.keys(c.cmd).find((k) => k !== "$db")}.let' is the wrong type '${typeName(lets)}', expected type 'object'`);
+      for (const k of Object.keys(lets)) {
+        try {
+          userName(k);
+        } catch (e) {
+          throw bad(9, `Invalid 'let' parameter :: caused by :: ${(e as Error).message}`);
+        }
+      }
       for (const k of Object.keys(lets)) vars = bind({ root: {}, vars }, k, compile(lets[k], scope)({ root: {}, vars: undefined })).vars;
       scope = { ...scope, names: new Set(Object.keys(lets)) };
     }
@@ -186,11 +194,12 @@ export class Engine {
       });
       const name = this.name(c);
       const { filter, sort, projection, skip, limit, batchSize } = c.cmd;
-      for (const [k, v] of Object.entries({ filter, sort, projection })) {
+      if (filter !== undefined && !isDoc(filter)) throw bad(14, "Expected field filter to be of type object");
+      for (const [k, v] of Object.entries({ sort, projection })) {
         if (v !== undefined && !isDoc(v)) throw bad(14, `BSON field 'find.${k}' is the wrong type '${typeName(v)}', expected type 'object'`);
       }
       for (const [k, v] of Object.entries({ skip, limit, batchSize })) {
-        if (v !== undefined && Number(v) < 0) throw bad(51024, `BSON field '${k}' value must be >= 0, actual value '${v}'`);
+        if (v !== undefined && Number(v) < 0) throw bad(2, `BSON field '${k}' value must be >= 0, actual value '${v}'`);
       }
       const ctx = this.context(c, c.cmd["collation"], c.cmd["let"]);
       const coll = this.collection(c, name);
@@ -270,6 +279,7 @@ export class Engine {
       const name = whole ? "$cmd.aggregate" : this.name(c);
       const first = isDoc(stages[0]) ? Object.keys(stages[0])[0] : undefined;
       if (whole && first !== "$documents") throw bad(73, `{aggregate: 1} is not valid for '${first ?? "an empty pipeline"}'; a collection is required.`);
+      if (!whole && first === "$documents") throw bad(73, "'$documents' can only be run with database or cluster-level aggregation {aggregate: 1}");
       const ctx = this.context(c, c.cmd["collation"], c.cmd["let"]);
       const run: Stage = pipeline(stages, ctx);
       const coll = whole ? undefined : this.collection(c, name);
@@ -468,7 +478,7 @@ export class Engine {
 
   /** Runs each statement of a write; a failed one is told beside the others, and ends an ordered write. */
   private async statements(c: Call, all: Doc[], one: (d: Doc, out: Doc, i: number) => Promise<void>, start: Doc = {}): Promise<Doc> {
-    if (!all.length) throw bad(72, "Write batch sizes must be between 1 and 100000. Got 0 operations.");
+    if (!all.length) throw bad(16, "Write batch sizes must be between 1 and 100000. Got 0 operations.");
     const out: Doc = { n: 0, ...start };
     const errors: Doc[] = [];
     for (const [i, d] of all.entries()) {
@@ -497,7 +507,7 @@ export class Engine {
 
   private updater(u: Val, ctx: Context, spec: Doc): Update {
     if (Array.isArray(u)) {
-      if (spec["arrayFilters"] !== undefined) throw bad(9, "arrayFilters may not be specified for pipeline-syle updates");
+      if (spec["arrayFilters"] !== undefined) throw bad(9, "arrayFilters may not be specified for pipeline-style updates");
       const vars = own(spec, "c");
       let inner = ctx;
       let bound = ctx.vars;

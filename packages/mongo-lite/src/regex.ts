@@ -9,7 +9,7 @@ export function toRegExp(pattern: string, options: string): RegExp {
   for (const o of options) {
     if (o === "i" || o === "m" || o === "s") flags += flags.includes(o) ? "" : o;
     else if (o === "x") extended = true;
-    else if (o !== "u") throw new MongoError(51108, `invalid flag in regex options: ${o}`);
+    else if (o !== "u") throw new MongoError(51108, ` invalid flag in regex options: ${o}`);
   }
   const inline = /^\(\?([imsx]+)\)/.exec(source);
   if (inline) {
@@ -27,9 +27,19 @@ export function toRegExp(pattern: string, options: string): RegExp {
     try {
       return new RegExp(source, flags);
     } catch (e) {
-      throw new MongoError(51091, `Regular expression is invalid: ${(e as Error).message.replace(/^Invalid regular expression: /, "")}`);
+      throw new MongoError(51091, `Regular expression is invalid: ${why((e as Error).message)}`);
     }
   }
+}
+
+/** JavaScript's complaint about a pattern in the words the server's library uses, for the common ones. */
+function why(message: string): string {
+  if (/Unterminated group/.test(message)) return "missing closing parenthesis";
+  if (/Unmatched '\)'/.test(message)) return "unmatched closing parenthesis";
+  if (/Unterminated character class/.test(message)) return "missing terminating ] for character class";
+  if (/Nothing to repeat/.test(message)) return "quantifier does not follow a repeatable item";
+  if (/\\ at end/.test(message)) return "\\ at end of pattern";
+  return message.replace(/^Invalid regular expression: /, "");
 }
 
 export const compileRegex = (r: BSONRegExp): RegExp => toRegExp(r.pattern, r.options);

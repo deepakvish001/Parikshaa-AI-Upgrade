@@ -117,6 +117,7 @@ function top(key: string, v: Val, options: MatchOptions): Match | undefined {
     case "$where":
       throw notHere("$where: write the condition with query operators or $expr");
   }
+  if (key === "$not") throw bad("unknown top level operator: $not. If you are trying to negate an entire expression, use $nor.");
   throw bad(`unknown top level operator: ${key}. If you have a field name that starts with a '$' symbol, consider using $getField or $setField.`);
 }
 
@@ -151,8 +152,8 @@ function operators(path: string[], spec: Doc, options: MatchOptions): Match[] {
       case "$not": {
         if (isRegex(v)) out.push(never(onPath(path, true, equals(v, options.collate, true))));
         else {
-          if (!isDoc(v)) throw bad("$not needs a regex or a document");
-          if (!Object.keys(v).length) throw bad("$not cannot be empty");
+          if (!isDoc(v)) throw bad("$not argument must be a regex or an object");
+          if (!Object.keys(v).length) throw bad("$not argument must be a non-empty object");
           for (const k of Object.keys(v)) if (!k.startsWith("$")) throw bad(`unknown operator: ${k}`);
           out.push(never(allOf(operators(path, v, options))));
         }
@@ -175,9 +176,9 @@ function operators(path: string[], spec: Doc, options: MatchOptions): Match[] {
         break;
       case "$size": {
         const n = Number(v);
-        if (!isNumber(v)) throw bad(`Failed to parse $size. Expected a number in: $size: ${show(v)}`, 9);
-        if (!Number.isInteger(n)) throw bad(`Failed to parse $size. Expected an integer: $size: ${show(v)}`, 9);
-        if (n < 0) throw bad(`Failed to parse $size. Expected a non-negative number in: $size: ${show(v)}`, 9);
+        if (!isNumber(v)) throw bad(`Failed to parse $size. Expected a number in: $size: ${show(v)}`);
+        if (!Number.isInteger(n)) throw bad(`Failed to parse $size. Expected an integer: $size: ${show(v)}`);
+        if (n < 0) throw bad(`Failed to parse $size. Expected a non-negative number in: $size: ${show(v)}`);
         out.push(onPath(path, false, (x) => Array.isArray(x) && x.length === n));
         break;
       }
@@ -188,21 +189,28 @@ function operators(path: string[], spec: Doc, options: MatchOptions): Match[] {
         break;
       }
       case "$type": {
-        const types = typeSet(v);
+        const types = typeSet(v, path.join("."));
         out.push(onPath(path, true, (x) => types.has(typeName(x)) || (types.has("number") && isNumber(x))));
         break;
       }
+      case "$comment":
+        throw bad("unknown operator: $comment");
       case "$options":
         if (!("$regex" in spec)) throw bad("$options needs a $regex");
         break;
       default: {
-        const test = leaf(op, v, spec, options);
-        if (test) out.push(onPath(path, true, test));
+        out.push(onPath(path, true, leaf(op, v, spec, options, path.join("."))));
       }
     }
   }
   return out;
 }
+
+const FIELD_OPERATORS = new Set([
+  "$eq", "$ne", "$gt", "$gte", "$lt", "$lte", "$in", "$nin", "$exists", "$type", "$regex", "$options", "$mod", "$all", "$size", "$elemMatch", "$bitsAllSet", "$bitsAnySet",
+  "$bitsAllClear", "$bitsAnyClear",
+]);
+export const isFieldOperator = (name: string): boolean => FIELD_OPERATORS.has(name);
 
 const ALIASES = new Set(["number", ...Object.keys(TYPE_NUMBERS)]);
 export function typeSet(v: Val, what = "$type"): Set<string> {
@@ -223,12 +231,12 @@ export function typeSet(v: Val, what = "$type"): Set<string> {
 }
 
 /** A test of one value, for the operators that ask nothing of the path. */
-function leaf(op: string, v: Val, spec: Doc, options: MatchOptions): Test | undefined {
+function leaf(op: string, v: Val, spec: Doc, options: MatchOptions, name: string): Test {
   switch (op) {
     case "$eq":
       return equals(v, options.collate, false);
     case "$gt": case "$gte": case "$lt": case "$lte":
-      return ordered(op, v, options.collate);
+      return ordered(op, v, options.collate, name);
     case "$in":
       return oneOf(op, v, options.collate);
     case "$regex": {
@@ -260,9 +268,7 @@ function leaf(op: string, v: Val, spec: Doc, options: MatchOptions): Test | unde
       return (x) => (isLong(x) ? Number(x.toBigInt() % BigInt(by)) === left : isNumber(x) && Number.isFinite(Number(x)) && Math.trunc(Number(x)) % by === left);
     }
     case "$bitsAllSet": case "$bitsAnySet": case "$bitsAllClear": case "$bitsAnyClear":
-      return bits(op, v);
-    case "$comment":
-      return undefined;
+      return bits(op, v, name);
     case "$near": case "$nearSphere": case "$geoWithin": case "$geoIntersects": case "$within": case "$geoNear": case "$maxDistance": case "$minDistance":
       throw notHere(`location queries (${op})`);
     case "$expr": case "$and": case "$or": case "$nor": case "$where": case "$text": case "$jsonSchema":
@@ -271,12 +277,12 @@ function leaf(op: string, v: Val, spec: Doc, options: MatchOptions): Test | unde
   throw bad(`unknown operator: ${op}`);
 }
 
-function bits(op: string, v: Val): Test {
+function bits(op: string, v: Val, name: string): Test {
   let mask = 0n;
   if (Array.isArray(v)) {
     for (const p of v) {
-      if (!isNumber(p) || !Number.isInteger(Number(p))) throw bad(`Failed to parse bit position. Expected an integer: ${show(p)}`, 9);
-      if (Number(p) < 0) throw bad(`Failed to parse bit position. Expected a non-negative number in: ${show(p)}`, 9);
+      if (!isNumber(p) || !Number.isInteger(Number(p))) throw bad(`Failed to parse bit position. Expected an integer: ${v.indexOf(p)}: ${show(p)}`);
+      if (Number(p) < 0) throw bad(`Failed to parse bit position. Expected a non-negative number in: ${v.indexOf(p)}: ${show(p)}`);
       mask |= 1n << BigInt(Number(p));
     }
   } else if (isNumber(v)) {
@@ -284,7 +290,7 @@ function bits(op: string, v: Val): Test {
     if (Number(v) < 0) throw bad(`Expected a non-negative number in: ${op}: ${show(v)}`, 9);
     mask = BigInt(Number(v));
   } else if (isBinary(v)) throw notHere(`${op} with binary data`);
-  else throw bad(`${op} takes an Array, a number, or a BinData but received: ${show(v)}`);
+  else throw bad(`${name} takes an Array, a number, or a BinData but received: ${op}: ${show(v)}`);
   return (x) => {
     if (isBinary(x)) throw notHere(`${op} on binary data`);
     if (!isNumber(x) || !Number.isInteger(Number(x)) || !Number.isSafeInteger(Number(x))) return false;
@@ -308,8 +314,8 @@ function equals(v: Val, collate: Collate, regexSearches: boolean): Test {
   return (x) => x !== undefined && same(x, v, collate);
 }
 
-function ordered(op: string, v: Val, collate: Collate): Test {
-  if (isRegex(v)) throw bad(`Can't have RegEx as arg to predicate over field`);
+function ordered(op: string, v: Val, collate: Collate, name: string): Test {
+  if (isRegex(v)) throw bad(`Can't have RegEx as arg to non-equality predicate over field '${name}'.`);
   const r = rank(v);
   if (r === 5) return op === "$gte" || op === "$lte" ? (x) => x === null || x === undefined : () => false;
   if (Number.isNaN(v)) return op === "$gte" || op === "$lte" ? (x) => Number.isNaN(x) : () => false;

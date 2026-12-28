@@ -305,7 +305,9 @@ export function parseByFormat(s: string, format: string, zone: Zone, zoned: bool
       if (c === "%") k++;
       if (s[i] !== c) {
         problems.push(`${i}: Format literal not found '${s[i] ?? "\0"}'`);
+        // The place is not taken up: what is read next begins here again.
         if (i >= s.length) break;
+        continue;
       }
       i++;
       continue;
