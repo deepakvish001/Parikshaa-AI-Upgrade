@@ -1,7 +1,8 @@
 import { memo, startTransition, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty, Seg, Skel } from "@parikshaa/brand/kit";
-import { DEFAULT_PATTERNS, patternsOfTags, readableTags, sqlTopicOf, tagSlug, topicsToRead, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
+import { DEFAULT_PATTERNS, patternsOfTags, readableTags, tagSlug, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
+import { sqlTopicOf, topicsToRead } from "@parikshaa/core/topics";
 import type { CompanyCard, Difficulty, ProblemList, ProblemSummary, Standing, TrackSummary } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, useCompanies, useLearnData, useLists, useOnline, useProblems, useTracks, waitingForNetwork } from "./data.tsx";

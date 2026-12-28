@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { topicsToRead } from "./learn-config.js";
+import { topicsToRead } from "./topics.js";
 import { SQL_TOPICS, sqlTopicOf, sqlTopicsOf } from "./sql-topics.js";
 
 /** The tags of every SQL problem in content/launch, as publishing writes them: topics, then patterns, then the rest. */

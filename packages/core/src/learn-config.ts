@@ -1,5 +1,4 @@
 import { DEFAULT_NOTICE_SETTINGS, readNoticeSettings, type NoticeSettings } from "./learn-notices.js";
-import { sqlTopicsOf } from "./sql-topics.js";
 
 /**
  * Learn's settings (TUF-PARITY-PLAN §4 TP0 lane D, migration 0097): what a practice site's Learn shows and how its
@@ -607,7 +606,7 @@ export function patternsOfTags(tags: readonly string[], patterns: readonly Patte
 }
 
 /** What a problem may be about that is no pattern: said beside staff's patterns wherever a learner reads topics. */
-const PLAIN_TOPICS: readonly PatternSetting[] = [
+export const PLAIN_TOPICS: readonly PatternSetting[] = [
   { name: "Arrays", words: ["arrays", "array"] },
   { name: "Loops and conditions", words: ["loops", "for-loop", "while-loop", "nested-loops", "if-else", "conditions"] },
   { name: "Functions", words: ["functions"] },
@@ -618,23 +617,6 @@ const PLAIN_TOPICS: readonly PatternSetting[] = [
 const NOT_A_TOPIC = /^(?:s\d{1,2}|dsa|cp|sql|java|c|c\+\+|cpp|python|javascript|revision|stretch|ladder-.*)$/i;
 /** A problem's tags without those. */
 export const readableTags = (tags: readonly string[]): readonly string[] => tags.filter((tag) => !NOT_A_TOPIC.test(tag));
-
-/**
- * A problem's topics as every page says them, each once: `names` (its patterns, by staff's list) and the plain ones. An
- * SQL problem has topics of its own (sql-topics.ts); one with tags that belong to none of them shows its tags. Of any other problem, tags also say its stage (`s1`), its types (`64-bit`) and
- * what to watch for, which are no topics.
- */
-export function topicsToRead(problem: { readonly tags: readonly string[]; readonly languages?: readonly string[] }, names: readonly string[]): readonly string[] {
-  const named = [...new Set([...names, ...patternsOfTags(problem.tags, PLAIN_TOPICS)])];
-  if (problem.languages?.includes("sql") !== true && !problem.tags.includes("sql")) return named;
-  const own = sqlTopicsOf(problem.tags);
-  if (own.length > 0) return own;
-  const said = new Set(named.map(tagSlug));
-  return [...new Set([...named, ...readableTags(problem.tags).filter((tag) => !said.has(tagSlug(tag)))])];
-}
-
-/** The one topic a list has room for beside a problem's name: the first of those, by the list every site starts with. */
-export const topicToRead = (problem: { readonly tags: readonly string[]; readonly languages?: readonly string[] }): string | undefined => topicsToRead(problem, patternsOfTags(problem.tags))[0];
 
 /**
  * May a video play inside Learn: https, a host in `video.hosts` that is also one of `DEFAULT_VIDEO_HOSTS`; anything

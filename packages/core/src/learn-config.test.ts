@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as browser from "./browser.js";
-import { DEFAULT_COINS, DEFAULT_LEARN_CONFIG, DEFAULT_PATTERNS, DEFAULT_VIDEO_HOSTS, featureOn, FEATURES_ON, leaderboardShows, LEARN_FEATURE_IDS, LEARN_SCREEN_IDS, learnConfigProblems, levelName, normalizeLearnConfig, patternsOfTags, topicsToRead, socialProof, videoEmbeddable } from "./learn-config.js";
+import { DEFAULT_COINS, DEFAULT_LEARN_CONFIG, DEFAULT_PATTERNS, DEFAULT_VIDEO_HOSTS, featureOn, FEATURES_ON, leaderboardShows, LEARN_FEATURE_IDS, LEARN_SCREEN_IDS, learnConfigProblems, levelName, normalizeLearnConfig, patternsOfTags, socialProof, videoEmbeddable } from "./learn-config.js";
+import { topicsToRead } from "./topics.js";
 
 describe("Learn's settings (0097)", () => {
   it("defaults to what Learn did before the setting: launch mode, Aaj + Courses + Contests on, 2 freezes, today's coins", () => {
