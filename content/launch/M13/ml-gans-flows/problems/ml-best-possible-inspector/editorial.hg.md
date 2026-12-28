@@ -32,7 +32,7 @@ Asli ginti 9 aur 1, nakli ginti 2 aur 2. Hisse 0.9, 0.1 aur 0.5, 0.5 hain. Sabse
 
 ### Brute force
 
-Bins par loop chalao, 0 hisse wale terms chhodo, aur definition ko term by term jodo. Ye sahi hai par badi table par Python mein dheema hai.
+Bins par loop chalao, 0 hisse wale terms chhodo, aur definition ko term by term jodo. Ye sahi hai, aur neeche wale chhote raaste ko jaanchne ke kaam aata hai.
 
 ### Optimal
 

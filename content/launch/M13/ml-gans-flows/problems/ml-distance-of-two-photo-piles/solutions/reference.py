@@ -4,16 +4,15 @@ import numpy as np
 
 def pile_distance(A, B):
     mean_a, mean_b = A.mean(axis=0), B.mean(axis=0)
-    a, b = A - mean_a, B - mean_b
-    Ca = a.T @ a / (len(A) - 1)
-    Cb = b.T @ b / (len(B) - 1)
-    values, V = np.linalg.eigh(Ca)
-    Q = (V * np.sqrt(np.maximum(values, 0))) @ V.T
-    M = Q @ Cb @ Q
-    inner = np.linalg.eigvalsh((M + M.T) / 2)
-    root = np.sqrt(np.maximum(inner, 0)).sum()
+    a = (A - mean_a) / np.sqrt(len(A) - 1)
+    b = (B - mean_b) / np.sqrt(len(B) - 1)
+    # Small tables with Ra.T @ Ra = C1 and Rb.T @ Rb = C2.
+    Ra = np.linalg.qr(a, mode="r")
+    Rb = np.linalg.qr(b, mode="r")
+    # The singular values are the roots of the eigenvalues of C1 C2.
+    root = np.linalg.svd(Ra @ Rb.T, compute_uv=False).sum()
     centre = ((mean_a - mean_b) ** 2).sum()
-    spread = np.trace(Ca) + np.trace(Cb) - 2 * root
+    spread = (a ** 2).sum() + (b ** 2).sum() - 2 * root
     return centre, spread, centre + spread
 
 

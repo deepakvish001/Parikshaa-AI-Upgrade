@@ -38,6 +38,8 @@ Root ka trace centred photos ke products ki table ke singular values ka sum bhi 
 
 d by d matrices ke saath kaam karo. Pehli covariance ke eigenvectors lo aur uska symmetric root Q banao. Matrix Q C2 Q symmetric hai aur uske eigenvalues C1 C2 wale hi hain. Chhoti negative values ko 0 tak uthao, unke square roots jodo, aur wo sum formula mein rakho.
 
+Neeche ka code wahi roots unhe pehle square kiye bina nikaalta hai. QR har dher ki centred rows ko, ginti minus 1 ke root se divide karke, ek chhoti table R mein badalta hai jisme R^T R = C hai. R1 R2^T ke singular values theek C1 C2 ke eigenvalues ke roots hain, isliye 0 wali eigenvalue aakhri digits tak 0 rehti hai. Dono tareeke chalenge.
+
 ## Code likho
 
 Input padho, `pile_distance` ko call karo, aur jo wo lautaye use print karo.
@@ -50,4 +52,4 @@ Time complexity O((n + m) d^2 + d^3) hai aur extra space O((n + m) d) hai.
 
 Aam galti: Do alag roots ko multiply karna. Uska trace tabhi sahi hai jab dono covariances ki directions same hon.
 
-**Pehle product ko symmetric matrix mein badlo, phir uske eigenvalues ka root lena safe hai.**
+**Product symmetric nahi hai, lekin uske eigenvalues ke roots ek symmetric matrix se ya singular values se mil jaate hain.**

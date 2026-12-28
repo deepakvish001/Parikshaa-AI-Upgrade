@@ -40,7 +40,7 @@ for _ in range(t):
     fakes += m
     for size in (n, m):
         row = line().split()
-        need(len(row) == size and all(-1000 <= float(x) <= 1000 for x in row), "scores from -1000 to 1000")
+        need(len(row) == size and all(-1000 <= float(x) <= 1000 and len(x.partition(".")[2]) <= 4 for x in row), "scores from -1000 to 1000 with at most 4 decimals")
 need(reals <= 20000 and fakes <= 20000, "the sums of n and m are at most 20000")
 
 need(AT == len(DATA), "extra lines at the end")

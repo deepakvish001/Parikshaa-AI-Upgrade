@@ -30,7 +30,7 @@ Take fakes with scores 0 and -4. The beliefs are 0.5 and 0.017986. Loss A has sl
 
 ### Brute force
 
-Loop over the scores with one safe formula for positive scores and another for negative ones. It is right but slow in Python for large batches.
+Loop over the scores with one safe formula for positive scores and another for negative ones. It is right; the way below needs one formula for both signs.
 
 ### Optimal
 

@@ -39,7 +39,7 @@ for _ in range(t):
     for i, size in enumerate(sizes):
         total[i] += size
         row = line().split()
-        need(len(row) == size and all(-1000 <= float(v) <= 1000 for v in row), "positions from -1000 to 1000")
+        need(len(row) == size and all(-1000 <= float(v) <= 1000 and len(v.partition(".")[2]) <= 3 for v in row), "positions from -1000 to 1000 with at most 3 decimals")
         need(sum(ints(size, 0, 1000)) > 0, "each side has some weight")
 need(max(total) <= 25000, "the sums of n and m are at most 25000")
 

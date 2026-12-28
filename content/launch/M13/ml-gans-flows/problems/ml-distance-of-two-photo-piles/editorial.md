@@ -38,6 +38,8 @@ The root's trace is also the sum of the singular values of the table of products
 
 Work with d by d matrices. Take the eigenvectors of the first covariance and build its symmetric root Q. The matrix Q C2 Q is symmetric and has the same eigenvalues as C1 C2. Lift tiny negative values to 0, add their square roots, and put that sum into the formula.
 
+The code below finds the same roots without squaring them first. QR turns the centred rows of each pile, divided by the root of the count minus 1, into a small table R with R^T R = C. The singular values of R1 R2^T are exactly the roots of the eigenvalues of C1 C2, so an eigenvalue of 0 stays 0 to the last digits. Both ways are accepted.
+
 ## Writing The Solution
 
 Read the input, call `pile_distance`, and print what it returns.
@@ -50,4 +52,4 @@ The time complexity is O((n + m) d^2 + d^3) and the extra space is O((n + m) d).
 
 Common mistake: Multiplying the two separate roots. Its trace is right only when both covariances share their directions.
 
-**Turn the product into a symmetric matrix first, then its eigenvalues are safe to root.**
+**The product is not symmetric, but the roots of its eigenvalues come from a symmetric matrix or from singular values.**

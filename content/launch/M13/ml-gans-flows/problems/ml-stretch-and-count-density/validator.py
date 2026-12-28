@@ -1,5 +1,7 @@
 import sys
 
+import numpy as np
+
 DATA = sys.stdin.read().split("\n")
 if DATA and DATA[-1] == "":
     DATA.pop()
@@ -54,24 +56,44 @@ def floats(k, most):
     return row
 
 
+def clear_of_the_bends(X, layers):
+    """Undo the layers; at every leaky layer each coordinate must be more than 1e-9 away from 0."""
+    h = np.array(X)
+    for layer in reversed(layers):
+        if layer[0] == "affine":
+            h = np.linalg.solve(np.array(layer[1]), (h - np.array(layer[2])).T).T
+        elif layer[0] == "leaky":
+            if np.abs(h).min() <= 1e-9:
+                return False
+            h = np.where(h < 0, h / layer[1], h)
+        else:
+            before = np.empty_like(h)
+            before[:, layer[1]] = h
+            h = before
+    return True
+
+
 t = ints(1, 1, 60)[0]
 total = 0
 for _ in range(t):
     n, d, L = ints(3, 1, 1500)
     need(d <= 40 and L <= 24, "d is at most 40 and L at most 24")
     total += n * d
+    layers = []
     for _ in range(L):
         word = line().split()
         if word[0] == "affine":
             need(len(word) == 1, "affine stands alone")
-            need(far_from_singular([floats(d, 1e10) for _ in range(d)]), "A is far from singular")
-            floats(d, 1e10)
+            A = [floats(d, 1e10) for _ in range(d)]
+            need(far_from_singular(A), "A is far from singular")
+            layers.append(("affine", A, floats(d, 1e10)))
         elif word[0] == "leaky":
             need(len(word) == 2 and 0.01 <= float(word[1]) <= 100, "a slope from 0.01 to 100")
+            layers.append(("leaky", float(word[1])))
         else:
             need(word[0] == "permute" and sorted(map(int, word[1:])) == list(range(d)), "a permutation")
-    for _ in range(n):
-        floats(d, 1000)
+            layers.append(("permute", [int(v) for v in word[1:]]))
+    need(clear_of_the_bends([floats(d, 1000) for _ in range(n)], layers), "a coordinate too near 0 where a leaky layer acts")
 need(total <= 60000, "the sum of n * d is at most 60000")
 
 need(AT == len(DATA), "extra lines at the end")

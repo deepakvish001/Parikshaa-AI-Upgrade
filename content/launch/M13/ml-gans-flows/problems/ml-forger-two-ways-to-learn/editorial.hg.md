@@ -30,7 +30,7 @@ Do nakal lo jinke scores 0 aur -4 hain. Bharose 0.5 aur 0.017986 hain. Loss A ke
 
 ### Brute force
 
-Scores par loop chalao, positive ke liye ek surakshit formula aur negative ke liye doosra. Ye sahi hai par bade batch par Python mein dheema hai.
+Scores par loop chalao, positive ke liye ek surakshit formula aur negative ke liye doosra. Ye sahi hai; neeche wale tareeke mein dono signs ke liye ek hi formula hai.
 
 ### Optimal
 

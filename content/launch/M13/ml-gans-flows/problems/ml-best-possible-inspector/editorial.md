@@ -32,7 +32,7 @@ Real counts 9 and 1, fake counts 2 and 2. The shares are 0.9, 0.1 and 0.5, 0.5. 
 
 ### Brute force
 
-Loop over the bins, skip the terms whose share is 0, and add the definitions term by term. It is right but slow in Python for large tables.
+Loop over the bins, skip the terms whose share is 0, and add the definitions term by term. It is right, and good for checking the short way below.
 
 ### Optimal
 
