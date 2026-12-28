@@ -629,14 +629,31 @@ function SideNav({
   const news = useNews();
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => moreEdges(list.current), [drilled]);
-  // The item on show is brought in from past the list's edge, clear of the fade: the list alone moves, at once, and the focus stays.
+  // The item on show is brought in from past the list's edge, clear of the fade: the list alone moves, at once, and the
+  // focus stays. Names take other lines once their typeface is here, so it is worked out again as the list changes size,
+  // from where it stood before; a list the learner has moved since is left where they put it.
+  const brought = useRef<{ readonly route: string | null; readonly from: number; readonly to: number }>({ route, from: 0, to: 0 });
   useEffect(() => {
     const box = list.current;
-    const item = box?.querySelector('[aria-current="page"]');
-    if (box === null || !item) return;
-    const [all, one] = [box.getBoundingClientRect(), item.getBoundingClientRect()];
-    if (one.top < all.top + EDGE_FADE) box.scrollTop -= all.top + EDGE_FADE - one.top;
-    else if (one.bottom > all.bottom - EDGE_FADE) box.scrollTop += one.bottom - all.bottom + EDGE_FADE;
+    if (box === null) return;
+    const bring = () => {
+      const item = box.querySelector('[aria-current="page"]');
+      if (item === null) return;
+      const last = brought.current;
+      const from = last.route === route && box.scrollTop === last.to ? last.from : box.scrollTop;
+      box.scrollTop = from;
+      const [all, one] = [box.getBoundingClientRect(), item.getBoundingClientRect()];
+      if (one.top < all.top + EDGE_FADE) box.scrollTop -= all.top + EDGE_FADE - one.top;
+      else if (one.bottom > all.bottom - EDGE_FADE) box.scrollTop += one.bottom - all.bottom + EDGE_FADE;
+      brought.current = { route, from, to: box.scrollTop };
+    };
+    bring();
+    if (typeof ResizeObserver === "undefined") return;
+    const sizes = new ResizeObserver(() => {
+      if (box.scrollTop === brought.current.to) bring();
+    });
+    for (const el of [box, ...box.children]) sizes.observe(el);
+    return () => sizes.disconnect();
   }, [route, nav, mini]);
   const part = (group: (typeof LEARN_GROUPS)[number]) => {
     const labelId = `${id}-${group.id}`;

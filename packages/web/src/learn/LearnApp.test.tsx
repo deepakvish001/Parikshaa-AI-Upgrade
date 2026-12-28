@@ -416,6 +416,40 @@ describe("Learn v2's shell", () => {
     expect(document.documentElement).toHaveAttribute("data-theme", "light");
   });
 
+  it("brings the item in again once the typeface is here and names take other lines, unless the learner has moved the list since", () => {
+    const box = (top: number, bottom: number) => ({ top, bottom, left: 0, right: 200, width: 200, height: bottom - top, x: 0, y: top, toJSON: () => ({}) });
+    let above = 600;
+    const rects = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const nav = this.closest(".ln-side-nav");
+      return this === nav || nav === null ? box(100, 500) : box(100 + above - nav.scrollTop, 134 + above - nav.scrollTop);
+    });
+    for (const moved of [null, 50]) {
+      const told = new Set<() => void>();
+      vi.stubGlobal("ResizeObserver", class {
+        constructor(private readonly tell: () => void) {}
+        observe() {
+          told.add(this.tell);
+        }
+        unobserve() {}
+        disconnect() {
+          told.delete(this.tell);
+        }
+      });
+      above = 600;
+      at("/practice/demo/lists");
+      const { unmount } = renderLearn();
+      const list = document.querySelector<HTMLElement>(".ln-side-nav")!;
+      expect(list.scrollTop).toBe(274);
+      if (moved !== null) list.scrollTop = moved;
+      above = 560;
+      act(() => told.forEach((tell) => tell()));
+      expect(list.scrollTop).toBe(moved ?? 234);
+      unmount();
+    }
+    vi.unstubAllGlobals();
+    rects.mockRestore();
+  });
+
   it("brings the item on show into the side bar's list by moving that list alone, and marks the edges that hide more", async () => {
     const box = (top: number, bottom: number) => ({ top, bottom, left: 0, right: 200, width: 200, height: bottom - top, x: 0, y: top, toJSON: () => ({}) });
     // A list 400 px high over 1,000 px of items; the one on show is at 600.

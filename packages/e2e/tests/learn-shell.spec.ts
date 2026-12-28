@@ -117,3 +117,26 @@ test("the flag stays on through a reload, and the ⋯ menu turns it off", async 
   await olderSite(page);
   await expect(page.locator(".ln-app")).toHaveCount(0);
 });
+
+test("the item on show stands in the same place in the narrow side bar whether the typeface comes at once or late", async ({ browser }) => {
+  const stands = async (late: number) => {
+    const context = await browser.newContext({ baseURL: test.info().project.use.baseURL!, viewport: { width: 1100, height: 800 } });
+    const page = await context.newPage();
+    if (late > 0)
+      await page.route("**/*.woff2", async (route) => {
+        await new Promise((r) => setTimeout(r, late));
+        await route.continue();
+      });
+    const open = () => page.goto(`/practice/${SITE}/roadmap?learn_v2=1&learn_full=1`, { waitUntil: "networkidle" });
+    await open();
+    // A second visit has it in the browser's cache: there before the list is.
+    if (late === 0) await open();
+    const item = page.getByRole("navigation", { name: "Learn menu" }).locator('[aria-current="page"]');
+    await expect(item).toBeInViewport();
+    await page.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => r(undefined)))));
+    const at = Math.round((await item.boundingBox())!.y);
+    await context.close();
+    return at;
+  };
+  expect(await stands(0)).toBe(await stands(400));
+});

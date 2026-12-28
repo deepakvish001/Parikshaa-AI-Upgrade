@@ -320,10 +320,16 @@ describe("the typefaces", () => {
     const early = (html: string) => [...html.matchAll(/<link rel="preload" href="([^"]*)" as="font" type="font\/woff2" crossorigin>/g)].map((m) => m[1]);
     const home = landingHtml(f, DEFAULT_PAGES.landing, live);
     expect(early(home)).toEqual([]);
-    for (const at of [TEXT_FONT, HEADLINE_FONT]) {
-      expect(home).toContain(`url("data:font/woff2;base64,${publicFont(at.split("/").at(-1)!)!.toString("base64")}")`);
-      expect(home).not.toContain(at);
-    }
+    // Before the script that makes them into faces, which is before the stylesheet: nothing is drawn without them.
+    const carried = /<script type="application\/json" id="faces">([^<]*)<\/script><script src="\/theme\.js"><\/script>/.exec(home);
+    const faces = JSON.parse(carried![1]!) as [string, string, string, string][];
+    expect(faces.map(([family, weight, range]) => [family, weight, range])).toEqual(PUBLIC_FACES.filter((p) => ["instrument-sans", "headline"].includes(p.name)).map((p) => [p.family, p.weight, p.range]));
+    expect(faces.map((face) => Buffer.from(face[3], "base64"))).toEqual([TEXT_FONT, HEADLINE_FONT].map((at) => publicFont(at.split("/").at(-1)!)));
+    expect(home.indexOf("<style>")).toBeGreaterThan(home.indexOf("/theme.js"));
+    // What a link's preview reads (the title, og:*) is in the first few KB, ahead of the faces.
+    expect(home.indexOf('property="og:image"')).toBeLessThan(4_000);
+    expect(home.indexOf('property="og:image"')).toBeLessThan(home.indexOf('id="faces"'));
+    expect(pricingHtml(f, DEFAULT_PAGES.pricing, [], "free")).not.toContain('id="faces"');
     expect(early(pricingHtml(f, DEFAULT_PAGES.pricing, [], "free"))).toEqual([TEXT_FONT]);
   });
 
