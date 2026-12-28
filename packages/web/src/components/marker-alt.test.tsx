@@ -111,5 +111,5 @@ describe("an alt in a marker's place, drawn by the brand Markdown", () => {
       return ok ? [] : [`${alt} -> ${block.outerHTML}`];
     });
     expect(wrong).toEqual([]);
-  });
+  }, 60_000); // reads all of content/launch and draws every alt: slow when the machine is shared
 });
