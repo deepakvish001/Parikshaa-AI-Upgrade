@@ -164,9 +164,9 @@ describe("Learn v2's shell", () => {
     expect(screen.queryByRole("complementary", { name: "Beside your day" })).not.toBeInTheDocument();
     expect(document.title).toBe("Roadmap · Parikshaa Learn");
 
-    window.history.pushState(null, "", `/practice/${SITE}/ai-track`);
+    window.history.pushState(null, "", `/practice/${SITE}/jobs`);
     act(() => window.dispatchEvent(new PopStateEvent("popstate")));
-    expect(screen.getByRole("heading", { level: 1, name: "Working with AI" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Jobs & resume" })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("link", { name: en(T.toToday) }));
     expect(await screen.findByRole("heading", { level: 1, name: "Tuesday, 27 October" })).toBeInTheDocument();
@@ -357,7 +357,7 @@ describe("Learn v2's shell", () => {
 
   it("finds screens by the shown name, the shown description, or the address", () => {
     expect(findScreens("", en)).toHaveLength(LEARN_SCREENS.length);
-    expect(findScreens("ai-drill", en).map((s) => s.id)).toEqual(["ai-drill"]);
+    expect(findScreens("ai-track", en).map((s) => s.id)).toEqual(["ai-track"]);
     expect(findScreens("  CONTESTS ", en).map((s) => s.id)).toEqual(["contests"]);
     expect(findScreens("skill certificates", en).map((s) => s.id)).toEqual(["pramaan"]);
   });

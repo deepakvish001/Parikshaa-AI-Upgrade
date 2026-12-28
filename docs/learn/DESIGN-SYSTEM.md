@@ -46,6 +46,7 @@ Section ke rang aur Learn ke hisse `learn-look.css` me (contest bhi use laata ha
 | Page ka sar | `PageHead`: naam 25px, ek line, aur daayein kaam ke button. `picture` do to rangeen dabba 62px tasveer ke saath (course, Achievements, Revision) | `page-head.tsx` |
 | Chunav ki patti | `Seg`, `.pp-tabs`: chuna hua `--ink` par page ka rang | `learn-look.css` |
 | Button | Kone 10, 38 / 32 / 48 oonchai, mukhya flat neela | `learn-look.css` |
+| Code jiski pankti dabti hai | `CodeLines`: har pankti ek button, number aur rang Learn ke code jaise; galat laal, sahi hara, dono me nishaan bhi (sirf rang nahi) | `code-lines.tsx` |
 | Page ka foot | Ek patli patti, chhote page par khidki ke bilkul neeche | `PageFoot` |
 
 Mock ka data namoona hai: ginti, naam, rating sirf asli data se; jo API me nahi, wo cheez page par nahi.

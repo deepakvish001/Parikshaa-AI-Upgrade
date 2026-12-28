@@ -357,10 +357,10 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
     ];
     expect(topicsOf(tagged)).toEqual([["Arrays", 2], ["Two pointers", 1]]);
     expect(filterProblems(tagged, { text: "", level: "all", status: "all", topic: "Arrays", pattern: "", company: "" })).toHaveLength(2);
-    // A bank without such names (SQL): its tags, without the subject and the stage.
-    expect(topicsOf([problem("q", "Q", { tags: ["sql", "joins"] }), problem("r", "R", { tags: ["sql", "s2", "filtering", "joins"] })])).toEqual([["joins", 2], ["filtering", 1]]);
-    // One of them with a name hides none of the others' tags.
-    expect(topicsOf([problem("q", "Q", { languages: ["sql"], tags: ["joins", "sorting"], patterns: ["Sorting"] }), problem("r", "R", { languages: ["sql"], tags: ["joins", "group-by"] })])).toEqual([["joins", 2], ["group-by", 1], ["Sorting", 1]]);
+    // SQL has topics of its own (core sql-topics.ts), for the many tags its writers use.
+    expect(topicsOf([problem("q", "Q", { tags: ["sql", "joins"] }), problem("r", "R", { tags: ["sql", "s2", "filtering", "joins"] })])).toEqual([["Joins", 2], ["Select and filter", 1]]);
+    // One with a tag that belongs to none of them shows that tag beside the others' topics.
+    expect(topicsOf([problem("q", "Q", { languages: ["sql"], tags: ["joins", "sorting"], patterns: ["Sorting"] }), problem("r", "R", { languages: ["sql"], tags: ["my-topic"] })])).toEqual([["Joins", 1], ["my-topic", 1], ["Sorting and limits", 1]]);
     // Staff's own pattern with a plain topic's name: one topic, counted once.
     expect(topicsOf([problem("a", "A", { tags: ["arrays"], patterns: ["Arrays"] })])).toEqual([["Arrays", 1]]);
   });
@@ -374,7 +374,7 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
       problem("c", "C", { tags: ["ties", "64-bit"] }),
     ];
     const chips = topicsOf(bank);
-    expect(chips).toEqual([["Arrays", 2], ["joins", 2], ["ties", 4]]);
+    expect(chips).toEqual([["Arrays", 2], ["Joins", 2], ["Ranking", 1]]);
     for (const [name, n] of chips) expect(filterProblems(bank, { text: "", level: "all", status: "all", topic: name, pattern: "", company: "" }), name).toHaveLength(n);
   });
 
@@ -659,12 +659,13 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
   it("keeps the SQL list as it was: no views or company panel", async () => {
     api.routes["GET /practice/demo/learn-config"] = () => ({ body: withScreens(["practice", "companies", "sql"]) });
     api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [problem("big", "Big countries", { languages: ["sql"], tags: ["joins"] })] } });
-    at("/sql?topic=joins");
+    // An address from before the topics had names: the tag it says opens the topic it belongs to.
+    at("/sql?topic=left-join");
     renderLearn();
     expect(await screen.findByRole("heading", { level: 1, name: "SQL" })).toBeInTheDocument();
     await screen.findByRole("link", { name: "Big countries" });
     expect(screen.queryByRole("button", { name: PV.moreFilters })).not.toBeInTheDocument();
     expect(screen.queryByRole("list", { name: PC.plans })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^joins/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /^Joins/ })).toHaveAttribute("aria-pressed", "true");
   });
 });

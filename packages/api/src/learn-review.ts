@@ -17,7 +17,7 @@ export const REVIEW_SCREENS = [
   // The mock's own pages (tracker row 166).
   "build", "interview",
   // The mock has both, and the owner asked for them (28 Dec 2026). The first needs its days filled: learn-potd-cli.ts.
-  "potd", "sql",
+  "potd", "sql", "ai-track",
 ] as const satisfies readonly LearnScreenId[];
 export const REVIEW_FEATURES = [
   "streakPanel", "rewards", "whatsNew", "leaderboard", "discussion", "planWizard", "taskBar", "publicProfile", "smartLists", "reportProblem", "outageCard", "loginHistory",
