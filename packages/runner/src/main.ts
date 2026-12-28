@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { cpus } from "node:os";
+import { measureRuntimes } from "./execute.js";
 import { explainSelfTest, sandboxSelfTest } from "./selftest.js";
 import { buildRunnerServer } from "./server.js";
 
@@ -16,6 +17,9 @@ import { buildRunnerServer } from "./server.js";
  *                 is worse than one that is plainly down.
  *   unsafe-none   for a developer's machine. Candidate code runs with the
  *                 runner's own privileges and network. It says so, loudly.
+ *
+ * `--self-test` tries the sandbox and stops, serving nothing: a deploy asks the
+ * new image that before it takes the old runner down (scripts/setup-server.sh).
  *
  * There is no default. A runner that quietly executed untrusted code on a bare
  * host because a variable was forgotten is the failure this exists to prevent.
@@ -66,8 +70,18 @@ if (isolation === "gvisor") {
   if (!result.ok) fail(explainSelfTest(result, slot, workRoot));
   process.stdout.write(
     `sandbox self-test passed: a program ran from uid ${slot.uid}'s own directory under ${workRoot}, in fresh namespaces, ` +
-      "with no capabilities, no_new_privs, and no way to make a user namespace\n",
+      "with no capabilities, no_new_privs, no way to make a user namespace, and nowhere to write but its own places\n",
   );
+}
+
+if (process.argv.includes("--self-test")) {
+  if (isolation !== "gvisor") fail("--self-test tries the production sandbox: it needs RUNNER_ISOLATION=gvisor.");
+  process.exit(0);
+}
+
+if (slots.length > 0) {
+  const held = await measureRuntimes({ workRoot, slot: slots[0]! });
+  process.stdout.write(`left out of the memory a run shows, its runtime's own files: ${Object.entries(held).map(([language, kb]) => `${language} ${Math.round(kb / 1024)} MB`).join(", ") || "none could be measured"}\n`);
 }
 
 const app = buildRunnerServer({ token, workRoot, slots });

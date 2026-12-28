@@ -2,7 +2,21 @@
 
 Status: **saatvaan daur taiyaar; look Dots chuna gaya, owner ki haan ka intezaar.** Product (`packages/`) ka roop abhi nahi badla (tracker 167).
 
-Chalana: `cd docs/learn && npx serve -l 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 701 jaanch, kareeb 35 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
+Chalana: `cd docs/learn && python3 -m http.server 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 848 jaanch, kareeb 45 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
+
+## Saatvaan daur: Work with AI (owner, 28 Dec; tracker 174)
+Owner: "'AI ke saath kaam' wala hissa ... start with new mock design". Side bar me **Work with AI**; mock-v3 ka purana hissa ab sirf itihaas.
+| Page | Kya |
+|---|---|
+| `#with-ai` | Bina AI aur AI ke saath ka saboot aamne-saamne (koi score nahi); aaj ka drill seedha yahin se; labs; course |
+| `#drill` | Roz 3, kul 6. Line dhoondho → aisa input do jispar AI ka code galat ho → line theek karo. **Code sach me chalta hai**; sawaal ka apna example galti nahi pakadta, isliye input khud sochna padta hai |
+| `#lab-canteen` | 3 bug report → `PLAN.md` (jab tak har ticket ki shart me example na ho, AI nahi khulta) → AI ke sujhaav, haan / na ke saath wajah → 9 test, page me asli → teen sawaal, AI band → nateeja aur agli aadat. AI ka pehla sujhaav lagbhag sahi hota hai, poora nahi |
+| `#read-code` | Kisi aur ka 27 line ka Java; 4 sawaal, ek me line par dabana |
+| `#ai-course`, `#l-…` | 6 folder, 18 chhote lesson |
+| `#ai-report` | 30 din: har khaana ek asli baar, dabao to saboot. Sirf learner ke liye |
+| `#ai-interview` | Do round: bina AI, AI ke saath; pichhle round ki ghadi |
+
+Mock me AI ke jawab likhe hue hain (page par "Sample answers"). Product me chahiye: lab ka apna alag dabba (sandbox) aur test, saste model ki had (din / plan ke hisaab se), har request ka record, drill ka judge, aur insaan ki sample jaanch. Do lab (`Hostel Bus` waghairah) sirf naam hain. Company-wise "AI chalta hai ya nahi" (AE9) nahi dala: pehle pakke source chahiye.
 
 ## Chhatha daur (owner, 28 Dec)
 | Baat | Mock me |

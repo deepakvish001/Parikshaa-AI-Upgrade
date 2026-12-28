@@ -1,8 +1,8 @@
 import { mkdirSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import { api, asked, BASE, fetchIn, finding, metric, sample, SITE } from "./lib.js";
-import { learner, signInPage } from "./learner.js";
+import { api, asked, BASE, fetchIn, finding, metric, onSite, sample, SITE } from "./lib.js";
+import { learner, post, signInPage } from "./learner.js";
 import { Challenged, isChallenge, unlessChallenged, visit } from "./visit.js";
 
 /**
@@ -43,6 +43,10 @@ const PAGES: readonly Listed[] = [
   page("potd", "Problem of the day"),
   page("sql", "SQL"),
   page("study-plans", "Study Plans"),
+  page("ai-track", "Work with AI"),
+  ...["drill/first-index", "reading", "course", "rounds", "report"].map((sub) => page("ai-track", "Work with AI", { path: `ai-track/${sub}` })),
+  page("ai-track", "Ask for one change at a time", { path: "ai-track/lessons/one-thing" }),
+  page("ai-track", "Canteen Queue", { path: "ai-track/labs/canteen" }),
   page("companies", "Companies"),
   page("experiences", "Interview experiences"),
   page("profile", "Profile"),
@@ -119,3 +123,40 @@ for (const target of PAGES) {
     }
   });
 }
+
+/** Work with AI runs the learner's own code: a drill to its end and a lab's tests, by the site's judge, as a learner made for it. */
+test("ai-track: a drill is proved and fixed, and a ticket's change is tried, by the judge", async ({ page: p }, info) => {
+  test.skip(!asked("STAGING_T3"), "waiting: writes as a new learner. Set STAGING_T3=1");
+  test.skip(wasStopped(info), "not tried: the host's firewall stopped an earlier visit of this run");
+  await onSite(p);
+  const { screens } = config ?? (await settings(p));
+  test.skip(screens.find((s) => s.id === "ai-track")?.state !== "on", `waiting: ai-track is off on ${SITE}`);
+  const me = await learner(p, "ai-work");
+  const send = async (path: string, body: object) => {
+    const got = await post(p, `/ai-work/${path}`, me.token, body);
+    expect(got.status, `${path} ${JSON.stringify(body)}: ${got.text.slice(0, 200)}`).toBe(200);
+    return JSON.parse(got.text) as unknown;
+  };
+
+  const drill = async (body: object) => ((await send("drills/first-index", body)) as { drill: { step: string; proof: object | null } }).drill;
+  expect(await drill({ do: "pick", line: 3 })).toMatchObject({ step: "prove" });
+  expect(await drill({ do: "prove", args: ["[5]", "5"] })).toMatchObject({ step: "fix", proof: { got: "-1", want: "0" } });
+  expect(await drill({ do: "fix", line: "  while (lo <= hi) {" })).toMatchObject({ step: "done" });
+
+  interface Lab {
+    readonly results: readonly { readonly ok: boolean | null }[];
+    readonly messages: readonly { readonly change?: { readonly file: string } | null }[];
+  }
+  const lab = async (body: object) => (await send("labs/canteen", body)) as Lab;
+  const run = async () => (await lab({ do: "run" })).results.filter((r) => r.ok).length;
+  await lab({ do: "plan", checks: { "T-101": "3 samosas and 1 tea cost 48.30", "T-102": "The same order sent 2 times is saved once", "T-103": "07:30 UTC shows 1:00 pm" }, not: "Old bills", risk: "" });
+  const before = await run();
+  metric("ai-work.lab.red", before, info);
+  expect(before).toBeLessThan(9);
+  // The helper's first change for this ticket is almost right, its second is right.
+  for (const text of ["Fix T-101 in bill.js: 3 samosas and 1 tea must cost 48.30", "T-101 is still red"]) {
+    expect((await lab({ do: "ask", text })).messages.at(-1)?.change).toMatchObject({ file: "bill.js" });
+    await lab({ do: "decide", yes: true, why: "It meets my check" });
+  }
+  expect(await run(), "the right change turns the ticket's tests green").toBeGreaterThan(before);
+});

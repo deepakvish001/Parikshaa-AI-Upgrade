@@ -33,6 +33,12 @@ async function open(page: Page, request: Parameters<typeof seedLearnDay>[0], the
   return box;
 }
 
+/**
+ * The phone's own "Problem" tab. The wide screen has a tab of that name too, which stays in the page, hidden, when the
+ * screen narrows: a click that found that one a moment too early would wait on it for ever.
+ */
+const problemPane = (page: Page) => page.getByRole("tablist", { name: "Workspace panes" }).getByRole("tab", { name: "Problem", exact: true });
+
 async function serious(page: Page): Promise<string[]> {
   const result = await new AxeBuilder({ page }).include(".lsc").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
   return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} ${n.failureSummary ?? ""}`).join("; ")}`);
@@ -54,6 +60,19 @@ const places = (page: Page): Promise<Record<string, string>> =>
     return out;
   });
 
+/** The same, once the player has settled: it takes its new width a moment after the screen has, and may then stack its panels. */
+async function settled(page: Page): Promise<Record<string, string>> {
+  let last = await places(page);
+  await expect
+    .poll(async () => {
+      const before = JSON.stringify(last);
+      await page.waitForTimeout(150);
+      return JSON.stringify((last = await places(page))) === before;
+    })
+    .toBe(true);
+  return last;
+}
+
 for (const [name, doc] of Object.entries(SCENE_FIXTURES))
   test(`${name}: nothing moves from step to step, side by side, stacked and at 360 px`, async ({ page, request }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -61,13 +80,12 @@ for (const [name, doc] of Object.entries(SCENE_FIXTURES))
     await open(page, request, "light", doc);
     for (const width of [2400, 1280, 360]) {
       await page.setViewportSize({ width, height: 1000 });
-      const pane = page.getByRole("tab", { name: "Problem", exact: true });
-      if (width === 360) await pane.click();
+      if (width === 360) await problemPane(page).click();
       const figure = page.getByRole("region", { name: "See it work" }).getByRole("figure");
       await expect(figure).toBeVisible();
       if (name === "jumpy" || name === "wide") await expect(figure).toHaveClass(width === 2400 ? /sc-beside/ : /^(?!.*sc-beside)/);
       await figure.press("Home");
-      const first = await places(page);
+      const first = await settled(page);
       // No panel, and nothing a panel shows, stands outside the figure or over the next panel.
       const out = await figure.evaluate((el) => {
         const box = el.getBoundingClientRect();
@@ -77,8 +95,12 @@ for (const [name, doc] of Object.entries(SCENE_FIXTURES))
       });
       expect(out, `${width} px`).toBe(0);
       const next = figure.getByRole("button", { name: "Step forward" });
+      const count = figure.locator(".sc-count");
       while (await next.isEnabled()) {
+        // Until the step is drawn the button may still look enabled: on the last one a second click would wait for ever.
+        const was = (await count.textContent()) ?? "";
         await next.click();
+        await expect(count).not.toHaveText(was);
         expect(await places(page), `${width} px, ${await figure.locator(".sc-count").textContent()}`).toEqual(first);
       }
     }
@@ -93,7 +115,7 @@ for (const theme of ["dark", "light"] as const)
       expect(await serious(page)).toEqual([]);
       await page.setViewportSize({ width: 360, height: 780 });
       // A phone shows one pane at a time.
-      await page.getByRole("tab", { name: "Problem", exact: true }).click();
+      await problemPane(page).click();
       await box.scrollIntoViewIfNeeded();
       await expect(box.getByRole("figure")).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
@@ -101,7 +123,8 @@ for (const theme of ["dark", "light"] as const)
       expect(await serious(page)).toEqual([]);
       const room = (await box.boundingBox())!.height;
       await box.getByRole("button", { name: "Step forward" }).click();
-      expect((await box.boundingBox())!.height).toBe(room);
+      // To the pixel: an engine may give the same height with other last decimals.
+      expect(Math.abs((await box.boundingBox())!.height - room)).toBeLessThan(0.5);
       await box.getByRole("button", { name: "Show as a table" }).click();
       expect(await serious(page)).toEqual([]);
     });

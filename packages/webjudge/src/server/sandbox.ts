@@ -15,15 +15,22 @@ import { DATABASE, packageLinks, TEXT_BYTES, type Program, type Room, type Stage
  * - The network is a loopback and nothing else.
  * - `/tmp` is a small disk of the submission's own, in memory: full means full for this program alone, and all of it is
  *   gone with the namespaces. The learner's uid may write in the project's folder there and nowhere else.
- * - The other folders anyone may write in (`/dev/shm`, `/var/tmp`, `/run/lock`) are empty and closed, whether or not the container's disk is
- *   read-only: nothing passes from one submission to the next.
+ * - The other folders anyone may write in (`/dev/shm`, `/var/tmp`, `/run/lock`) are empty and closed, the message queues shut, and every other
+ *   mount is for reading: nothing passes from one submission to the next. It is what the runner gives each run (ROOM, packages/runner), which
+ *   a process that joins these namespaces therefore does not get a second time.
  * - `/proc` shows the namespace's own processes.
  *
  * Only inside a gVisor container of ours, never on a machine anyone needs: it mounts (in a mount namespace of its own).
  */
 
-const PORT = 3000;
-const DATABASE_PORT = 27017;
+/**
+ * Not 3000 and 27017, the ones everybody writes: a program that has them in place of `process.env.PORT` and `MONGO_URL` would
+ * pass here and fail wherever it is really run (and on a writer's machine, whose ports change).
+ */
+const PORT = 4318;
+const DATABASE_PORT = 27381;
+/** Where a server that does not read `process.env.PORT` most often stands. */
+const USUAL_PORTS = [3000, 8080, 5000, 8000, 4000, 3001] as const;
 /** Outside the project's folder, and the database's uid alone may read it. */
 const SEED = "/tmp/seed.json";
 const DIR = "/tmp/project";
@@ -50,16 +57,29 @@ export const databaseOf = (slot: Slot): Slot => ({ uid: slot.uid + 2000, gid: sl
 const holderOf = (diskMb: number): string => [
   "import ctypes, fcntl, os, signal, socket, struct, sys",
   "libc = ctypes.CDLL(None, use_errno=True)",
-  "def mount(kind, at, options):",
-  "    if libc.mount(kind, at, kind, ctypes.c_ulong(2 | 4 if kind == b'tmpfs' else 2 | 4 | 8), options) != 0:",
+  "def mount(kind, at, options, flags=2 | 4):",
+  "    if libc.mount(kind, at, kind, ctypes.c_ulong(flags), options) != 0:",
   "        sys.exit('mount %s: %s' % (at.decode(), os.strerror(ctypes.get_errno())))",
   "if os.getpid() != 1:",
   "    sys.exit('not the first process of a namespace')",
-  `mount(b'tmpfs', b'/tmp', b'size=${diskMb}m,mode=0755')`,
-  "for at in (b'/dev/shm', b'/var/tmp', b'/run/lock'):",
-  "    if os.path.isdir(at):",
-  "        mount(b'tmpfs', os.path.realpath(at), b'size=1m,mode=0755')",
-  "mount(b'proc', b'/proc', None)",
+  "with open('/proc/self/mounts') as f:",
+  "    stood = [(l.split(' ')[1].encode().decode('unicode_escape').encode('latin1'), l.split(' ')[3].split(',')) for l in f]",
+  "places = [b'/tmp', b'/dev/shm', b'/var/tmp', b'/run/lock', b'/run/shm']",
+  // The runs' own directories (`runDirectory`): covered, they would still be named in this list.
+  "for at, _ in reversed(stood):",
+  "    if any(at.startswith(p + b'/') for p in places) and libc.umount2(at, 2) != 0:",
+  "        sys.exit('umount %s: %s' % (at.decode(), os.strerror(ctypes.get_errno())))",
+  `mount(b'tmpfs', b'/tmp', b'size=${diskMb}m,nr_inodes=${diskMb * 256},mode=0755')`,
+  "for at in places[1:]:",
+  "    if os.path.isdir(at) and os.path.realpath(at) == at:",
+  "        mount(b'tmpfs', at, b'size=1m,mode=0755')",
+  // Whatever else is mounted for writing is for reading in here.
+  "for at, how in stood:",
+  "    if 'ro' not in how and at != b'/dev/mqueue' and not any((at + b'/').startswith(p + b'/') for p in [b'/proc', b'/sys'] + places):",
+  "        mount(b'', at, None, 32 | 4096 | 1 | sum(f for n, f in (('nosuid', 2), ('nodev', 4), ('noexec', 8)) if n in how))",
+  "if os.path.isdir('/dev/mqueue'):",
+  "    mount(b'tmpfs', b'/dev/mqueue', b'size=4k,mode=555', 1 | 2 | 4 | 8)",
+  "mount(b'proc', b'/proc', None, 2 | 4 | 8)",
   "s = socket.socket()",
   "flags = struct.unpack('16sH14x', fcntl.ioctl(s, 0x8913, struct.pack('16sH14x', b'lo', 0)))[1]",
   "if not flags & 1:",
@@ -207,8 +227,8 @@ export const memoryOf = (uid: number): number =>
     try {
       return n + ownPages(pid);
     } catch {
-      // It ended meanwhile, or cannot be read: then all it holds is its own.
-      return n + pages;
+      // It ended while it was read: it holds nothing. One that lives and cannot be read is counted whole.
+      return processesOf(uid).some((p) => p.pid === pid) ? n + pages : n;
     }
   }, 0) * MB;
 /**
@@ -332,6 +352,7 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
   let said = "";
   holder.stderr.on("data", (c: Buffer) => (said = (said + c.toString("utf8")).slice(-1000)));
   holder.stdin.on("error", () => undefined);
+  const port = room?.port ?? PORT;
   const memoryMb = room?.memoryMb ?? MEMORY_MB;
   const own = room?.process ?? PROCESS;
   const keeper = databaseOf(slot);
@@ -377,7 +398,7 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
   }
 
   return {
-    port: PORT,
+    port,
     dir: DIR,
     async fresh(files, packages) {
       await Promise.all([end(slot), end(keeper)]);
@@ -408,12 +429,16 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
         if (first > 0) signal(first, "SIGTERM");
       }, kill, over: () => over };
     },
+    async elsewhere() {
+      for (const usual of USUAL_PORTS) if ((await caller.ask({ port: usual }, SLACK_MS)) !== null) return usual;
+      return null;
+    },
     async listening() {
-      const at = await caller.ask({ port: PORT }, SLACK_MS);
+      const at = await caller.ask({ port }, SLACK_MS);
       return at === "127.0.0.1" || at === "::1" ? at : null;
     },
     async send(host, requests: readonly ServerSent[]) {
-      const said = await caller.ask({ port: PORT, host, requests }, SERVER_REQUEST_MS + SLACK_MS);
+      const said = await caller.ask({ port, host, requests }, SERVER_REQUEST_MS + SLACK_MS);
       return said === null ? requests.map((): Called => ({ failed: "slow", detail: "" })) : (said as Called[]);
     },
     async database(seed) {

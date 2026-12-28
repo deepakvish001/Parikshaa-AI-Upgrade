@@ -114,6 +114,18 @@ describe.runIf(gvisor)("a server's sandbox under gVisor", { timeout: 60_000 }, (
     expect([t!.status, next!.status]).toEqual(["passed", "passed"]);
   });
 
+  it("is told at once when it listens on a port of its own choice, and a fixed database address is not ours", async () => {
+    const began = Date.now();
+    const [t] = await run({ "server.js": 'import { createServer } from "node:http";\ncreateServer((q, r) => r.end("ok")).listen(3000);\n' }, [OK]);
+    expect(t!.message).toBe("The server listens on port 3000, not on process.env.PORT, the port it is given.");
+    expect(Date.now() - began).toBeLessThan(6_000);
+    const [both] = await run({ "server.js": 'import { createServer } from "node:http";\ncreateServer().listen(3000);\nsetTimeout(() => createServer((q, r) => r.end("ok")).listen(process.env.PORT), 2000);\n' }, [OK]);
+    expect(both!.status).toBe("passed");
+    const fixed = 'import { createServer } from "node:http";\nimport { MongoClient } from "mongodb";\nconst c = new MongoClient("mongodb://127.0.0.1:27017", { serverSelectionTimeoutMS: 500 });\nconst said = await c.connect().then(() => "reached", () => "nobody");\ncreateServer((q, r) => r.end(said)).listen(process.env.PORT);\n';
+    const [m] = await run({ "server.js": fixed }, [[{ do: "request", path: "/" }, { expect: "body", is: "nobody" }]], { packages: ["mongodb"], seed: { a: [{ n: 1 }] } });
+    expect([m!.message, m!.status]).toEqual(["", "passed"]);
+  });
+
   it("has only the packages that were named", async () => {
     const [t] = await run({ "server.js": 'import "zod";\n' }, [OK], { packages: ["express"] });
     expect(t!.message).toContain("There is no package zod here");
@@ -142,12 +154,15 @@ describe.runIf(gvisor)("a server's sandbox under gVisor", { timeout: 60_000 }, (
       const can = []; const walk = (d) => { let list = []; try { list = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
         try { fs.writeFileSync(d + "/mark-of-one", ""); fs.unlinkSync(d + "/mark-of-one"); can.push(d); } catch {}
         for (const e of list) if (e.isDirectory() && !["/proc", "/sys", "/tmp/project", "/home", "/usr", "/opt", "/lib", "/root"].includes(d.replace(/\\/$/, "") + "/" + e.name)) walk(d.replace(/\\/$/, "") + "/" + e.name); };
-      walk("/"); console.log("CAN " + can.join(","));
+      walk("/"); console.log("CAN " + can.join(",")); for (const l of fs.readFileSync("/proc/self/mounts", "utf8").trim().split("\\n")) console.log("MOUNT", l.split(" ")[1], l.split(" ")[3]);
       const py = spawnSync("python3", ["-c", "import os,stat\\nfor f in range(3,200):\\n  try: s=os.fstat(f)\\n  except OSError: continue\\n  print(f, oct(s.st_mode))"], { encoding: "utf8" });
       console.log("OPEN " + py.stdout.trim().split("\\n").join(";"));`;
     const [t] = await run(server(look), [OK]);
     expect(t!.status).toBe("passed");
     expect(lines(t, "CAN")).toEqual(["CAN "]);
+    // Nothing is mounted for writing but its own places, and no other run's directory is named.
+    const mounts = lines(t, "MOUNT").map((l) => l.split(" ").slice(1)).filter(([, how]) => !how!.split(",").includes("ro")).map(([at]) => at!).filter((at) => !/^\/(?:proc|sys)(?:\/|$)/.test(at));
+    expect(mounts.filter((at) => !["/tmp", "/var/tmp", "/dev/shm", "/run/lock", "/run/shm"].includes(at))).toEqual([]);
     expect(lines(t, "OPEN")).toEqual(["OPEN "]);
   });
 
@@ -194,6 +209,7 @@ describe.runIf(gvisor)("a server's sandbox under gVisor", { timeout: 60_000 }, (
     const got = await run(files, [steps, steps], { packages: ["mongodb"], seed: { orders: [{ n: 1 }] } });
     expect(got.map((t) => [t.message, t.status])).toEqual([["", "passed"], ["", "passed"]]);
     expect(lines(got[0], "SEED")[0]).toBe("SEED EACCES");
+    expect(got[0]!.db).toMatchObject({ orders: { count: 3 } });
     console.log("a check with a database and a restart:", got.map((t) => t.timeMs), "ms");
   });
 

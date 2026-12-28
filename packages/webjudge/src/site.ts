@@ -1,7 +1,5 @@
-import { chown, mkdtemp, rm } from "node:fs/promises";
-import { join } from "node:path";
 import { WEB_SCREEN, type ServerSent } from "@parikshaa/core";
-import { sweep, type SandboxOptions, type Slot } from "@parikshaa/runner";
+import { runDirectory, sweep, type SandboxOptions, type Slot } from "@parikshaa/runner";
 import { startBrowser, type Browser } from "./browser.js";
 import { openPage, type OpenPage, type SiteAnswer, type SiteRequest } from "./page.js";
 import type { Called } from "./server/call.js";
@@ -22,7 +20,7 @@ export class SiteBrowser {
   readonly #chromium: string;
   readonly #options: SandboxOptions;
   #browser: Browser | null = null;
-  #profile: string | null = null;
+  #profile: Awaited<ReturnType<typeof runDirectory>> | null = null;
 
   constructor(chromium: string, options: SandboxOptions) {
     this.#chromium = chromium;
@@ -33,9 +31,8 @@ export class SiteBrowser {
   async open(size: { readonly width?: number; readonly height?: number }, site: Parameters<typeof openPage>[4]): Promise<OpenPage> {
     if (this.#browser === null) {
       const slot = browserOf(this.#options.slot);
-      this.#profile = await mkdtemp(join(this.#options.workRoot, "web-"));
-      if (slot !== null) await chown(this.#profile, slot.uid, slot.gid);
-      this.#browser = await startBrowser({ dir: this.#profile, slot, path: this.#chromium });
+      this.#profile = await runDirectory(this.#options.workRoot, "web-", slot);
+      this.#browser = await startBrowser({ dir: this.#profile.dir, slot, path: this.#chromium });
     }
     return openPage(this.#browser.cdp, { files: {}, modules: [], line: (_path, line) => line }, "", { width: size.width ?? WEB_SCREEN.width, height: size.height ?? WEB_SCREEN.height }, site);
   }
@@ -47,7 +44,7 @@ export class SiteBrowser {
     if (last === null && this.#profile === null) return;
     await last?.stop();
     await sweep(browserOf(this.#options.slot));
-    if (this.#profile !== null) await rm(this.#profile, { recursive: true, force: true, maxRetries: 3 });
+    await this.#profile?.remove();
     this.#profile = null;
   }
 }

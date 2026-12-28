@@ -11,7 +11,7 @@ What was built from [CODE-STUDIO.md](CODE-STUDIO.md) sections 1, 2, 3.2, 4 and 6
   as JSON. The reference reaches a learner only in the editorial, behind its lock; the wrong answers stay in `content_items`.
 - **Submit** (`practice.ts`): the answer is `{files: {path: text}}` as JSON. The API puts the read-only files back (`submittedFiles`), then sends the judge
   every check; it stops only for time (`WEB_SUBMIT_STOP`). A hidden check comes back as its verdict alone. Run on the server is refused (422): the browser does it.
-- **Drafts:** `GET` and `PUT /practice/:site/problems/:problem/draft`, table `learn_code_drafts` (migration 0123), one a learner and problem, the last save counts.
+- **Drafts:** `GET` and `PUT /practice/:site/problems/:problem/draft`, table `learn_code_drafts` (migration 0124), one a learner and problem, the last save counts.
   In the learner's download, and gone when the account is erased. It takes any code problem's source, so the DSA workspace can use it later.
 - **Switch:** `features.webStudio` in Learn settings, **off** until staff turn it on (console → Learn settings → Features). Row-level security holds it (the
   policy `practice_problems_web_switch`): while it is off no query in a learner's scope reads a web problem, so lists, search, home, progress and the page
@@ -310,14 +310,20 @@ What the learner writes: [../content/SERVER-PROBLEM.md](../content/SERVER-PROBLE
 - **Uids:** the slot's for the program, +1000 for the caller, +2000 for the database. The judge tells the caller what to send, one line at a time, and asks the database by a pipe of its own.
 - **Limits:** 192 MB that the program and all its children make their own, 128 MB of heap a process (Node's own program, some 110 MB, is one copy in memory and is not counted; looked at ten times a second, so a burst may pass it for a moment), 64 processes, 10 s of processor time, 10 s to start, 5 s a request, 25 s a check,
   60 s a submission, 1 MB of an answer or a log, 16 MB a file.
+- **Ports** are not the usual ones (3000, 27017), so an answer that writes its own in place of `process.env.PORT` fails, and is told which port it listens on.
 - **`packages/webjudge/src/server/stage.ts`** has the other stage, without any sandbox, for whoever writes a problem.
 
 **Measured** under gVisor 20261228 on 4 CPUs: 0.4 s to make the sandbox, about 0.7 s an Express check, 6.5 s a Submit of 9 checks (one with a restart), 0.3 s a run of a small program, 2 s a check with a database and a restart.
 Held to one CPU, as the container is, on a busy machine: 6.9 s that Submit, 2.0 s one of 6 runs.
 
 **The API** (`practice.ts`): Submit as for any web problem. `POST …/run` does the shown checks on the judge; with `input` it does the learner's own requests, up to 10 in one start
-(`{"cookies": true, "steps": [{"do": "request", "path": "/"}]}`). A result's `stdout` is JSON: `message`, `step`, `seen` (each request with its answer, or each run with its output) and `log`. A hidden check gives its verdict alone.
+(`{"cookies": true, "steps": [{"do": "request", "path": "/"}]}`). A result's `stdout` is JSON: `message`, `step`, `seen` (each request with its answer, or each run with its output) `log`, and for a problem with a database `db`: what it
+held at the end, `{"orders": {"count": 3, "docs": […]}}`, at most 20 documents of a collection and 30 KB in all. A hidden check gives its verdict alone.
 `GET …/queue` says how many are before one sent now. Web projects wait in a queue of their own, so they never hold the code runner's slots.
+
+**To turn it on, on staging:** Actions → *Staging admin*, from `main`: `web-judge-status`, then `web-judge-servers-on` with the dry run ticked (the web judge must be on, and 1 GB of memory free: its container grows from 1 to
+1.5 GB, for a submission with a page, a server and a database was measured at 577 MB, and a hostile one may add 400), then unticked. It says on only when the judge does (`servers` in its `/health`), after it has tried a server and one
+with a database. Back: `web-judge-servers-off`. Later deploys keep it.
 
 **Switch:** `JUDGE_SERVERS=on` in the judge's container (`sudo WEB_JUDGE_SERVERS=on ./scripts/setup-server.sh`), off unless set. The judge tries one small server at start; if that fails it says so in its log, refuses servers (503) and judges
 pages as before. `webStudio` in Learn settings opens both kinds to learners: do not import W6 and later before this switch is on, or their Submit says the judge is not there.

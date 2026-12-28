@@ -35,8 +35,8 @@ afterAll(async () => {
 });
 
 const STATUS = ["CapInh:\t0000000000000000", "CapPrm:\t0000000000000000", "CapEff:\t0000000000000000", "CapAmb:\t0000000000000000", "NoNewPrivs:\t1"];
-const report = ({ uid = "61000", gid = "61000", groups = "61000", pid = "1", status = STATUS, userns = "userns: refused" } = {}) =>
-  ["parikshaa-sandbox-probe", uid, gid, groups, pid, ...status, userns, ""].join("\n");
+const report = ({ uid = "61000", gid = "61000", groups = "61000", pid = "1", status = STATUS, userns = "userns: refused", writable = ["/tmp", "/tmp/runs/selftest-x", "/tmp/runs/selftest-x/probe", "/var/tmp", "/dev/shm", "end"] } = {}) =>
+  ["parikshaa-sandbox-probe", uid, gid, groups, pid, ...status, userns, "own: /tmp/runs/selftest-x", ...writable.map((at) => `writable: ${at}`), ""].join("\n");
 const ran = (outcome: Partial<ProbeOutcome>): ProbeOutcome => ({ status: 0, signal: null, stdout: "", stderr: "", ...outcome });
 const selfTest = (outcome: Partial<ProbeOutcome>) => sandboxSelfTest(slot, workRoot, () => ran(outcome));
 
@@ -64,7 +64,7 @@ describe("the start-up probe", () => {
     });
     expect(result).toEqual({ ok: true });
     expect(seen).toEqual(sandboxed(PROBE, { limits: DEFAULT_LIMITS, addressSpace: true, slot }));
-    expect(seen.slice(0, 8)).toEqual(["unshare", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--"]);
+    expect(seen.slice(0, 13)).toEqual(["unshare", "--mount", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--", "python3", "-I", "-S", "-c"]);
     expect(seen).toContain("prlimit");
     const setpriv = seen.indexOf("setpriv");
     expect(seen.slice(setpriv, setpriv + 6)).toEqual(["setpriv", "--reuid=61000", "--regid=61000", "--clear-groups", "--no-new-privs", "--"]);
@@ -100,6 +100,21 @@ describe("the start-up probe", () => {
     expect(failed(await selfTest({ stdout: report({ userns: "" }) })).step).toBe("seccomp");
   });
 
+  it("fails when the program may write anywhere another run may read", async () => {
+    const result = failed(await selfTest({ stdout: report({ writable: ["/tmp", "/tmp/runs/selftest-other", "/var/lib/shared", "end"] }) }));
+    expect(result.step).toBe("room");
+    expect(result.detail).toContain("/tmp/runs/selftest-other, /var/lib/shared");
+    // A list cut short, or none, proves nothing.
+    expect(failed(await selfTest({ stdout: report({ writable: ["/tmp"] }) })).step).toBe("room");
+    expect(failed(await selfTest({ stdout: report({ writable: [] }) })).step).toBe("room");
+  });
+
+  it("names the run's own places when they cannot be made", async () => {
+    const result = failed(await selfTest({ status: 125, stderr: "room: could not mount tmpfs on /tmp: Operation not permitted\n" }));
+    expect(result.step).toBe("room");
+    expect(result.hint).toContain("cap_add: [SYS_ADMIN]");
+  });
+
   it("names unshare and the missing capability when the namespaces are refused (staging, 1 Dec 2026)", async () => {
     const result = failed(await selfTest({ status: 1, stderr: "unshare: unshare failed: Operation not permitted\n" }));
     expect(result.step).toBe("unshare");
@@ -109,7 +124,7 @@ describe("the start-up probe", () => {
     expect(result.hint).toContain("--cap-add SYS_ADMIN");
     const message = explainSelfTest(result, slot, "/tmp/parikshaa-runs");
     expect(message).toContain("The sandbox self-test failed at unshare");
-    expect(message).toContain("unshare --net --ipc --uts --pid --fork --kill-child -- prlimit");
+    expect(message).toContain("unshare --mount --net --ipc --uts --pid --fork --kill-child -- python3 -I -S -c");
     expect(message).toContain("the runner will not start");
   });
 

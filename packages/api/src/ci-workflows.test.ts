@@ -35,6 +35,7 @@ interface Job {
   "timeout-minutes"?: number;
   needs?: string[];
   if?: string;
+  strategy?: { "fail-fast"?: boolean; matrix: Record<string, string[]> };
   services?: Record<string, { image: string; ports?: string[]; env?: Record<string, string> }>;
   steps: Step[];
 }
@@ -70,6 +71,19 @@ const commands = (j: Job) =>
 const setupStep = (j: Job) => j.steps.find((s) => s.uses === "./.github/actions/e2e-setup");
 const browsersOf = (j: Job) => String(setupStep(j)?.with?.["browsers"] ?? setup.inputs["browsers"]?.default).split(/\s+/).sort();
 
+describe("ci.yml: the code runner", () => {
+  const steps = job(workflow("ci.yml"), "check").steps;
+
+  it("runs its suite as root, and again under a gVisor whose release is pinned and checked", () => {
+    expect(steps.some((s) => s.run?.includes("npx vitest run") && s["working-directory"] === "packages/runner" && s.run.includes("sudo"))).toBe(true);
+    const gvisor = steps.find((s) => s.name === "Runner under gVisor")!.run!;
+    expect(gvisor).toMatch(/pool\/\d{8}\.\d+\/binary-amd64\/runsc\.deb/);
+    expect(gvisor).toMatch(/echo "[0-9a-f]{64}  runsc\.deb" \| sha256sum -c -/);
+    expect(gvisor).toContain("scripts/runner-gvisor.sh");
+    expect(gvisor).not.toContain("|| true");
+  });
+});
+
 describe("ci.yml: e2e in two halves", () => {
   const browsers = job(ci, "e2e-browsers");
   const ops = job(ci, "e2e-ops");
@@ -90,13 +104,22 @@ describe("ci.yml: e2e in two halves", () => {
     }
   });
 
-  it("installs three browsers for Playwright and only Chromium for the rest", () => {
-    expect(browsersOf(browsers)).toEqual(["chromium", "firefox", "webkit"]);
+  it("gives each of the three browsers a machine of its own, with that browser alone, and only Chromium to the rest", () => {
+    // One browser's failure says nothing of the others: each runs to its end.
+    expect(browsers.strategy).toEqual({ "fail-fast": false, matrix: { browser: ["chromium", "firefox", "webkit"] } });
+    expect(setupStep(browsers)?.with?.["browsers"]).toBe("${{ matrix.browser }}");
     expect(browsersOf(ops)).toEqual(["chromium"]);
   });
 
   it("runs Playwright in one half and visual, perf, chaos, load, the drill and the RDS import in the other", () => {
-    expect(commands(browsers)).toEqual(["npx playwright test"]);
+    const [judge, playwright, ...more] = browsers.steps.filter((s) => s.run !== undefined);
+    expect(more).toEqual([]);
+    expect(playwright).toMatchObject({ run: 'npx playwright test --project="$BROWSER"', env: { BROWSER: "${{ matrix.browser }}" } });
+    expect(playwright?.if).toBeUndefined();
+    // The web judge takes the program production has, and the run stops if it is not there.
+    expect(judge?.if).toBe("matrix.browser == 'chromium'");
+    expect(judge?.run).toContain('test -x "$shell"');
+    expect(judge?.run).toContain('echo "CHROMIUM_PATH=$shell" >>"$GITHUB_ENV"');
     const opsRuns = commands(ops);
     const order = [
       "npm run visual -w @parikshaa/e2e",
@@ -113,13 +136,13 @@ describe("ci.yml: e2e in two halves", () => {
     expect(opsRuns.some((c) => c.includes("playwright test"))).toBe(false);
   });
 
-  it("uploads each half's report under its own name, only on failure", () => {
+  it("uploads each half's report under its own name, a browser's also when it was cut off, only then", () => {
     const uploads = [browsers, ops].map((j) => j.steps.filter((s) => s.uses === "actions/upload-artifact@v7"));
     expect(uploads.map((u) => u.length)).toEqual([1, 1]);
     const [b, o] = uploads.map((u) => u[0]);
-    expect(b?.with?.["name"]).toBe("playwright-report");
+    expect(b?.with?.["name"]).toBe("playwright-report-${{ matrix.browser }}");
     expect(o?.with?.["name"]).toBe("e2e-ops-report");
-    expect([b?.if, o?.if]).toEqual(["failure()", "failure()"]);
+    expect([b?.if, o?.if]).toEqual(["failure() || cancelled()", "failure()"]);
     expect(String(b?.with?.["path"])).toContain("packages/e2e/playwright-report");
     expect(String(o?.with?.["path"])).toContain("packages/e2e/visual-report");
   });
@@ -369,13 +392,13 @@ describe("deploy-again.yml: a deploy whose runner could not reach the machine ru
   const again = job(wf, "again");
   const step = again.steps[0]!;
   /** The step with `gh` answering the newest deploy, the failed job and its log; what it printed, and whether it asked for the run again. */
-  const after = (log: string, newest = "77") => {
+  const after = (log: string, newest = "77", gh: "new" | "old" = "new") => {
     const dir = mkdtempSync(join(tmpdir(), "deploy-again-"));
     try {
       writeFileSync(join(dir, "log"), log);
       writeFileSync(
         join(dir, "gh"),
-        `#!/bin/sh\ncase "$*" in *deploy-api.yml/runs*) echo ${newest} ;; *attempts/2/jobs*) echo 5 ;; *jobs/5/logs*) cat "${dir}/log" ;; *"-X POST repos/o/r/actions/runs/77/rerun-failed-jobs"*) echo '{}'; touch "${dir}/again" ;; *) exit 9 ;; esac\n`,
+        `#!/bin/sh\ncase "$*" in *deploy-api.yml/runs*) echo ${newest} ;; *attempts/2/jobs*) echo 5 ;; *jobs/5/logs*) ${LOGS[gh]}; cat "${dir}/log" ;; *"-X POST repos/o/r/actions/runs/77/rerun-failed-jobs"*) echo '{}'; touch "${dir}/again" ;; *) exit 9 ;; esac\n`,
         { mode: 0o755 },
       );
       const r = spawnSync("bash", ["-c", step.run!], { encoding: "utf8", cwd: dir, env: { PATH: `${dir}:${process.env["PATH"] ?? ""}`, GH_TOKEN: "x", REPO: "o/r", RUN: "77", ATTEMPT: "2" } });
@@ -383,6 +406,11 @@ describe("deploy-again.yml: a deploy whose runner could not reach the machine ru
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  };
+  /** gh from Dec 2026 refuses a log with colours unless told; the one before it knows no such flag. */
+  const LOGS = {
+    new: `case "$*" in *--allow-escape-sequences*) ;; *) echo "the response contains terminal escape sequences" >&2; exit 1 ;; esac`,
+    old: `case "$*" in *--allow-escape-sequences*) echo "unknown flag" >&2; exit 1 ;; esac`,
   };
   const TIMED_OUT = "2026-12-26T19:04:22Z ssh: connect to host 192.0.2.7 port 22: Connection timed out\n##[error]Process completed with exit code 255.\n";
 
@@ -398,6 +426,10 @@ describe("deploy-again.yml: a deploy whose runner could not reach the machine ru
     expect(after(TIMED_OUT)).toMatchObject({ status: 0, again: true });
     expect(after("ERROR: the API did not come up\n##[error]Process completed with exit code 1.\n")).toMatchObject({ status: 0, again: false });
     expect(after("ubuntu@192.0.2.7: Permission denied (publickey).\n")).toMatchObject({ status: 0, again: false });
+  });
+
+  it("reads the log with either gh", () => {
+    expect(after(TIMED_OUT, "77", "old")).toMatchObject({ status: 0, again: true });
   });
 
   it("leaves an older deploy alone once a newer one has begun", () => {
@@ -659,6 +691,8 @@ describe("staging-admin.yml: Learn's commands", () => {
     "potd-fill": "learn-potd-cli.js --site 'demo'",
     "web-judge-on": "web-judge-vm.sh on",
     "web-judge-off": "web-judge-vm.sh off",
+    "web-judge-servers-on": "web-judge-vm.sh servers-on",
+    "web-judge-servers-off": "web-judge-vm.sh servers-off",
   };
 
   it("offers them with a dry run ticked, and hands the script its inputs as settings alone", () => {

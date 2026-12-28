@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { mkdtemp, writeFile } from "node:fs/promises";
@@ -349,6 +350,18 @@ describe("measuring", () => {
     expect(result.tests[0]!.stdout.trim()).toBe("closed");
   });
 
+  it("calls a crash of Java's or JavaScript's what it says it is, however much memory the program held", async () => {
+    const roomy = { timeMs: 10_000, memoryMb: 256 };
+    const java = "public class Main{public static void main(String[] a){byte[][] k=new byte[190][];for(int i=0;i<190;i++){k[i]=new byte[1<<20];java.util.Arrays.fill(k[i],(byte)1);}int[] x=new int[3];x[5]=k.length;}}";
+    const js = "const k=[];for(let i=0;i<240;i++)k.push(Buffer.alloc(1<<20,1));throw new Error('no answer '+k.length)";
+    for (const [language, source, says] of [["java", java, "ArrayIndexOutOfBoundsException"], ["javascript", js, "no answer"]] as const) {
+      const r = await run(language, source, [{ id: "t", input: "", expected: "" }], roomy);
+      if (!r.compiled) throw new Error("expected to run");
+      expect(r.tests[0]!.memoryKb, language).toBeGreaterThan(256 * 1024 * 0.9);
+      expect(r.tests[0], language).toMatchObject({ status: "runtime_error", stderr: expect.stringContaining(says) });
+    }
+  }, 30_000);
+
   it.skipIf(!isRoot)("cannot be fooled by a report the program writes, or stopped before its own", async () => {
     // The meter is process 1 of the run's namespace and runs as the program's uid. The program tries to
     // copy its descriptor 3 (pidfd_open and pidfd_getfd, 434 and 438 on x86_64 and aarch64 alike), write
@@ -393,18 +406,25 @@ describe("what a question keeps from the program it judges", () => {
   const MARK = randomBytes(12).toString("hex");
   const CHECKER = `# ${MARK}\\nimport sys\nsys.exit(0 if open(sys.argv[3]).read().strip() == open(sys.argv[2]).read().strip() else 1)`;
   const tests = [1, 2, 3].map((n) => ({ id: `t${n}`, input: `${n}\n`, expected: `${MARK} ${n}\n` }));
-  /** Every file it can open, everything /proc shows of every process, its own memory's paths and environment. */
+  /**
+   * Every file it can open, everything /proc shows of every process, its own memory's paths and environment. The mark is
+   * made when this file loads, so no file last written before that can hold it: those are passed over unread. Nor does it
+   * walk this checkout's content, packages and history (some 200,000 files, 10 s on a cold disk), where no run writes.
+   */
   const LOOK = [
     "import os, sys, time",
+    `MADE = ${Math.floor(Date.now() / 1000) - 60}`,
+    `STILL = ${JSON.stringify(["content", "node_modules", ".git"].map((d) => fileURLToPath(new URL(`../../../${d}`, import.meta.url))))}`,
     `MARK = '${[...MARK].reverse().join("")}'[::-1].encode()`,
     "def look(roots, seen):",
     "    for root in roots:",
     "        for d, dirs, files in os.walk(root):",
-    "            dirs[:] = [x for x in dirs if os.path.join(d, x) not in ('/proc', '/sys', '/usr', '/lib', '/lib64', '/dev', '/opt', '/snap')]",
+    "            dirs[:] = [x for x in dirs if os.path.join(d, x) not in ('/proc', '/sys', '/usr', '/lib', '/lib64', '/dev', '/opt', '/snap', *STILL)]",
     "            for f in files:",
     "                p = os.path.join(d, f)",
     "                try:",
-    "                    if os.path.getsize(p) > 200000: continue",
+    "                    st = os.stat(p)",
+    "                    if st.st_size > 200000 or st.st_mtime < MADE: continue",
     "                    text = open(p, 'rb').read()",
     "                except OSError: continue",
     "                if MARK in text: seen.append(p)",

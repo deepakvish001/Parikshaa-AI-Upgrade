@@ -25,7 +25,7 @@ export interface VisualOwner {
  * What the item called the visual: the row's `kind` column. Not the doc's own
  * kind (`VisualKind` in `@parikshaa/core/browser`, which the guard checks):
  * this list also has `table`, a one-frame doc made from a table's data, whose
- * doc is drawn as a grid, and `scene` (migration 0121), the interactive picture
+ * doc is drawn as a grid, and `scene` (migration 0122), the interactive picture
  * under a statement, a doc of its own (`parikshaa.visual/scene@1`,
  * `@parikshaa/core/scene`). Check a row against this list, never against core's.
  */
@@ -38,7 +38,7 @@ export type VisualSource = "trace" | "authored";
 /**
  * Which lock opens it (F2-A1): a problem's visual opens with its editorial, a
  * lesson's with the lesson. `statement`: a problem's scene, which comes with
- * its statement (0121). The database refuses any other pairing.
+ * its statement (0122). The database refuses any other pairing.
  */
 export type VisualLock = "editorial" | "lesson" | "statement";
 
