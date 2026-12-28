@@ -10,7 +10,7 @@ Do naamon ke beech ki **slips** ready function `slips(typed, vocab)` ginta hai, 
 
 Har typed naam ke **candidates** wo gaon hain jo zyada se zyada `far` slips door hain. Agar aisa koi nahi, to candidates sabse kam slips wale gaon hain, wo saare.
 
-Route $r_1, \dots, r_n$ har typed naam ke liye ek candidate chunta hai, aur ek hi gaon dobara aa sakta hai. $s_i$ typed naam $i$ aur gaon $r_i$ ke beech ki slips ho, to uski cost hai
+Route $r_1, \dots, r_n$ har typed naam ke liye ek candidate chunta hai, aur ek hi gaon dobara aa sakta hai. $s_i$ typed naam $i$ aur gaon $r_i$ ke beech ki slips ho aur `slip` ek slip ka daam, to uski cost hai
 
 $$\text{step}(V, r_1) + \sum_{i=2}^{n} \text{step}(r_{i-1}, r_i) + \text{step}(r_n, V) + \text{slip} \cdot \sum_{i=1}^{n} s_i$$
 

@@ -12,6 +12,8 @@ tails = ["pur", "garh", "gaon", "nagar", "khera", "wadi", "pura", "ganj", "tola"
 def name():
     if kind == "few":
         return "".join(rng.choice("ab") for _ in range(rng.randint(1, 4)))
+    if kind == "long":
+        return (rng.choice(heads) + rng.choice(heads) + rng.choice(heads) + rng.choice(tails) + rng.choice(tails) + rng.choice(tails))[:20]
     if kind == "wild":
         return "".join(chr(97 + rng.randint(0, 25)) for _ in range(rng.randint(1, 7)))
     if rng.random() < 0.1:
@@ -21,7 +23,7 @@ def name():
 
 out = [str(t)]
 for _ in range(t):
-    full = kind == "full"
+    full = kind in ("full", "long")
     m = m0 if full else rng.randint(1, m0)
     if kind == "none":
         m = 0

@@ -10,7 +10,7 @@ The **slips** between two names are counted by the ready function `slips(typed, 
 
 For each typed name the **candidates** are the villages at most `far` slips away. If there is none, the candidates are the villages with the fewest slips, all of them.
 
-A route $r_1, \dots, r_n$ picks one candidate for each typed name, and the same village may come again. With $s_i$ the slips between typed name $i$ and village $r_i$, its cost is
+A route $r_1, \dots, r_n$ picks one candidate for each typed name, and the same village may come again. With $s_i$ the slips between typed name $i$ and village $r_i$, and `slip` the price of one slip, its cost is
 
 $$\text{step}(V, r_1) + \sum_{i=2}^{n} \text{step}(r_{i-1}, r_i) + \text{step}(r_n, V) + \text{slip} \cdot \sum_{i=1}^{n} s_i$$
 
