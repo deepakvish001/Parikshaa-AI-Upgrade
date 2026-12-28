@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { sendRunner } from "./runner";
 
-let timer;
+let text = "";
 
 export default function TokenCounter({ lastToken, onCall }) {
   const [last, setLast] = useState(lastToken);
@@ -10,11 +11,10 @@ export default function TokenCounter({ lastToken, onCall }) {
   function giveToken() {
     // This click has its own token and its own text. Nothing changes them later.
     const next = last + 1;
-    const text = `Token ${next} to ${place}`;
+    text = `Token ${next} to ${place}`;
     setLast(next);
     setSlip(text);
-    clearTimeout(timer);
-    timer = setTimeout(() => onCall(text), 800);
+    sendRunner(() => onCall(text));
   }
 
   return (

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { sendRunner } from "./runner";
 
 export default function TokenCounter({ lastToken, onCall }) {
   const [last, setLast] = useState(lastToken);
@@ -11,7 +12,7 @@ export default function TokenCounter({ lastToken, onCall }) {
     const text = `Token ${next} to ${place}`;
     setLast(next);
     setSlip(`Token ${last} to ${place}`);
-    setTimeout(() => onCall(text), 800);
+    sendRunner(() => onCall(text));
   }
 
   return (
