@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-count-parked-patches",
+  "version": 1,
+  "title": "The patch counter that splits long queues",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "numpy",
+      "segmentation",
+      "connected-components"
+    ],
+    "patterns": [
+      "two-pass-labelling",
+      "union-find"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken program, numbers and tests; the classic two-pass labelling of connected pixels.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Segmentation",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `H W near least`. Then come `H` lines, the rows of the mask, written as 0s and 1s without spaces.",
+  "output_format": "For every case first one line: the number of patches that are left, followed by their sizes in the order of their numbers. Then `H` lines with the `W` patch numbers of each row, separated by spaces.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 1000, the sum of H · W over all cases ≤ 150000`\n- `near is 4 or 8`\n- `1 ≤ least ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of H * W over all cases is at most 150000"
+    },
+    {
+      "name": "near",
+      "type": "int",
+      "min": 4,
+      "max": 8
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no patch is left, the first line is 0 alone and the whole map is 0.",
+    "ties": "Patches of equal size are numbered by their first pixel in reading order."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-corner-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Asks the missing neighbour, but still overwrites the note of a number that was joined before, so winding patches fall apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-notes-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Joins the roots correctly, but never asks the neighbour above on the right."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-exact-size.py"
+      },
+      "expect": "WA",
+      "why": "Drops a patch with exactly `least` pixels, though only smaller ones have to go."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-sizes-turned-round.py"
+      },
+      "expect": "WA",
+      "why": "Sorts by size and turns the whole list round, so patches of equal size are numbered from the last to the first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 5 8 2\n00101\n01001\n00000\n2 4 4 1\n0100\n1011\n",
+          "expected": "2 2 2\n0 0 1 0 2\n0 1 0 0 2\n0 0 0 0 0\n3 2 1 1\n0 2 0 0\n3 0 1 1\n",
+          "explanation": "Case 1: corners count, so the pixels at row 0, column 2 and row 1, column 1 are one patch. Both patches have 2 pixels, and this one starts first in reading order. Case 2: only sides count; the pair is the largest patch, then come the two single pixels in reading order."
+        },
+        {
+          "input": "1\n4 7 4 2\n1011101\n1110111\n0000000\n1100100\n",
+          "expected": "2 11 2\n1 0 1 1 1 0 1\n1 1 1 0 1 1 1\n0 0 0 0 0 0 0\n2 2 0 0 0 0 0\n",
+          "explanation": "All pixels of the first two rows can be walked over sides, so they are one patch of 11. The pair below is patch 2, and the single pixel is under `least` and becomes 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 4 1\n1\n",
+          "note": "one vehicle pixel"
+        },
+        {
+          "input": "1\n2 3 8 1\n000\n000\n",
+          "note": "nothing parked"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 3 4 5\n110\n110\n2 3 4 4\n110\n110\n",
+          "note": "the only patch is one pixel too small, then exactly large enough"
+        },
+        {
+          "input": "3\n1 9 8 1\n101101110\n7 1 4 2\n1\n1\n0\n1\n0\n1\n1\n1 5 4 1000\n11111\n",
+          "note": "one row and one column, the largest least"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4 5 8 1\n10101\n01010\n10101\n01010\n4 5 4 1\n10101\n01010\n10101\n01010\n",
+          "note": "a chessboard: one patch with corners, only single pixels without"
+        },
+        {
+          "input": "1\n5 9 4 1\n101010101\n101010111\n101011100\n101110000\n111000000\n",
+          "note": "a comb whose teeth meet from right to left"
+        },
+        {
+          "input": "1\n4 6 4 2\n001100\n100001\n100001\n001100\n",
+          "note": "four patches of equal size, numbered by their first pixel"
+        },
+        {
+          "input": "1\n4 6 8 1\n000010\n100100\n101000\n110000\n",
+          "note": "the first pixel of a patch is not its leftmost one"
+        },
+        {
+          "input": "1\n5 6 4 1\n111111\n100001\n101101\n100001\n111111\n",
+          "note": "a patch inside a ring"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          6,
+          "dots"
+        ],
+        [
+          14,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          4,
+          "dots"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          370,
+          "full"
+        ],
+        [
+          22,
+          10,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          301,
+          "snake"
+        ],
+        [
+          32,
+          6,
+          80,
+          "comb"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The program reads the mask once and gives each pixel a number for now. For a pixel in the middle of the picture, mark which of its 8 neighbours were already read. Are all of them asked?",
+    "When two numbers meet, the program notes in `parent` that they belong together. Follow by hand what the note of 2 says after 2 meets 1, and again after 2 meets 3.",
+    "A number must never lose an older note. Follow every number that meets down to its root first, then hang the larger roots under the smallest root. The missing neighbour is the one above on the right."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(H * W * longest walk)",
+      "space": "O(H * W)",
+      "summary": "Give every 1-pixel its own number and let each one take the smallest number among its neighbours, again and again, until nothing changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(H * W), up to a tiny factor",
+      "space": "O(H * W)",
+      "summary": "One pass gives numbers and joins the roots of all numbers that meet at a pixel; a second pass replaces each number by its root, and the sizes then give the final order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A lot seen from above. A number starts at one vehicle pixel and spreads to its neighbours, wave after wave, until the patch is full; then the next patch starts. The choice switches between 4 and 8 neighbours.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"near","kind":"choice","label":{"en":"Neighbours","hi-Latn":"Padosi"},"values":["4","8"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Patch 1, wave 3: neighbours of the last pixels join, 1 of them now. Pixels so far: 5.","hi-Latn":"Patch 1, lehar 3: pichhle pixels ke padosi jude, is baar 1. Ab tak kul pixels: 5."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"?",null],[null,"1",null,null,null,null,"?","?",null,null,"?"],[null,"1","1","?",null,null,"?",null,null,null,null],[null,null,null,"?",null,null,"?",null,"?","?","?"],["?",null,null,"?","?","?","?",null,"?",null,null],[null,null,null,null,null,null,null,null,null,null,"?"]],"tones":[[null,"main","main",null,null,null,null,null,null,"mute",null],[null,"main",null,null,null,null,"mute","mute",null,null,"mute"],[null,"main","main","mute",null,null,"mute",null,null,null,null],[null,null,null,"mute",null,null,"mute",null,"mute","mute","mute"],["mute",null,null,"mute","mute","mute","mute",null,"mute",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"1","tone":"main"},{"label":"Its pixels","value":"5"},{"label":"Not reached","value":"18"}]},{"caption":{"en":"Patch 1, wave 6: neighbours of the last pixels join, 1 of them now. Pixels so far: 8.","hi-Latn":"Patch 1, lehar 6: pichhle pixels ke padosi jude, is baar 1. Ab tak kul pixels: 8."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"?",null],[null,"1",null,null,null,null,"?","?",null,null,"?"],[null,"1","1","1",null,null,"?",null,null,null,null],[null,null,null,"1",null,null,"?",null,"?","?","?"],["?",null,null,"1","?","?","?",null,"?",null,null],[null,null,null,null,null,null,null,null,null,null,"?"]],"tones":[[null,"main","main",null,null,null,null,null,null,"mute",null],[null,"main",null,null,null,null,"mute","mute",null,null,"mute"],[null,"main","main","main",null,null,"mute",null,null,null,null],[null,null,null,"main",null,null,"mute",null,"mute","mute","mute"],["mute",null,null,"main","mute","mute","mute",null,"mute",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"1","tone":"main"},{"label":"Its pixels","value":"8"},{"label":"Not reached","value":"15"}]},{"caption":{"en":"Patch 1, wave 9: neighbours of the last pixels join, 1 of them now. Pixels so far: 11.","hi-Latn":"Patch 1, lehar 9: pichhle pixels ke padosi jude, is baar 1. Ab tak kul pixels: 11."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"?",null],[null,"1",null,null,null,null,"?","?",null,null,"?"],[null,"1","1","1",null,null,"?",null,null,null,null],[null,null,null,"1",null,null,"?",null,"?","?","?"],["?",null,null,"1","1","1","1",null,"?",null,null],[null,null,null,null,null,null,null,null,null,null,"?"]],"tones":[[null,"main","main",null,null,null,null,null,null,"mute",null],[null,"main",null,null,null,null,"mute","mute",null,null,"mute"],[null,"main","main","main",null,null,"mute",null,null,null,null],[null,null,null,"main",null,null,"mute",null,"mute","mute","mute"],["mute",null,null,"main","main","main","main",null,"mute",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"1","tone":"main"},{"label":"Its pixels","value":"11"},{"label":"Not reached","value":"12"}]},{"caption":{"en":"Patch 1, wave 12: neighbours of the last pixels join, 1 of them now. Pixels so far: 14.","hi-Latn":"Patch 1, lehar 12: pichhle pixels ke padosi jude, is baar 1. Ab tak kul pixels: 14."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"?",null],[null,"1",null,null,null,null,"1","?",null,null,"?"],[null,"1","1","1",null,null,"1",null,null,null,null],[null,null,null,"1",null,null,"1",null,"?","?","?"],["?",null,null,"1","1","1","1",null,"?",null,null],[null,null,null,null,null,null,null,null,null,null,"?"]],"tones":[[null,"main","main",null,null,null,null,null,null,"mute",null],[null,"main",null,null,null,null,"main","mute",null,null,"mute"],[null,"main","main","main",null,null,"main",null,null,null,null],[null,null,null,"main",null,null,"main",null,"mute","mute","mute"],["mute",null,null,"main","main","main","main",null,"mute",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"1","tone":"main"},{"label":"Its pixels","value":"14"},{"label":"Not reached","value":"9"}]},{"caption":{"en":"Patch 1 is full. Pixels: 15, the first one at row 0, column 1. No free neighbour is left.","hi-Latn":"Patch 1 bhar gaya. Pixels: 15, pehla row 0, column 1 par. Koi padosi baaki nahi."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"?",null],[null,"1",null,null,null,null,"1","1",null,null,"?"],[null,"1","1","1",null,null,"1",null,null,null,null],[null,null,null,"1",null,null,"1",null,"?","?","?"],["?",null,null,"1","1","1","1",null,"?",null,null],[null,null,null,null,null,null,null,null,null,null,"?"]],"tones":[[null,"main","main",null,null,null,null,null,null,"mute",null],[null,"main",null,null,null,null,"main","main",null,null,"mute"],[null,"main","main","main",null,null,"main",null,null,null,null],[null,null,null,"main",null,null,"main",null,"mute","mute","mute"],["mute",null,null,"main","main","main","main",null,"mute",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"1","tone":"main"},{"label":"Its pixels","value":"15"},{"label":"Not reached","value":"8"}]},{"caption":{"en":"Patch 2 is full. Pixels: 1, the first one at row 0, column 9. No free neighbour is left.","hi-Latn":"Patch 2 bhar gaya. Pixels: 1, pehla row 0, column 9 par. Koi padosi baaki nahi."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"2",null],[null,"1",null,null,null,null,"1","1",null,null,"?"],[null,"1","1","1",null,null,"1",null,null,null,null],[null,null,null,"1",null,null,"1",null,"?","?","?"],["?",null,null,"1","1","1","1",null,"?",null,null],[null,null,null,null,null,null,null,null,null,null,"?"]],"tones":[[null,"main","main",null,null,null,null,null,null,"second",null],[null,"main",null,null,null,null,"main","main",null,null,"mute"],[null,"main","main","main",null,null,"main",null,null,null,null],[null,null,null,"main",null,null,"main",null,"mute","mute","mute"],["mute",null,null,"main","main","main","main",null,"mute",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"2","tone":"second"},{"label":"Its pixels","value":"1"},{"label":"Not reached","value":"7"}]},{"caption":{"en":"Patch 3 is full. Pixels: 1, the first one at row 1, column 10. No free neighbour is left.","hi-Latn":"Patch 3 bhar gaya. Pixels: 1, pehla row 1, column 10 par. Koi padosi baaki nahi."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"2",null],[null,"1",null,null,null,null,"1","1",null,null,"3"],[null,"1","1","1",null,null,"1",null,null,null,null],[null,null,null,"1",null,null,"1",null,"?","?","?"],["?",null,null,"1","1","1","1",null,"?",null,null],[null,null,null,null,null,null,null,null,null,null,"?"]],"tones":[[null,"main","main",null,null,null,null,null,null,"second",null],[null,"main",null,null,null,null,"main","main",null,null,"third"],[null,"main","main","main",null,null,"main",null,null,null,null],[null,null,null,"main",null,null,"main",null,"mute","mute","mute"],["mute",null,null,"main","main","main","main",null,"mute",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"3","tone":"third"},{"label":"Its pixels","value":"1"},{"label":"Not reached","value":"6"}]},{"caption":{"en":"Patch 4 is full. Pixels: 4, the first one at row 3, column 8. No free neighbour is left.","hi-Latn":"Patch 4 bhar gaya. Pixels: 4, pehla row 3, column 8 par. Koi padosi baaki nahi."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"2",null],[null,"1",null,null,null,null,"1","1",null,null,"3"],[null,"1","1","1",null,null,"1",null,null,null,null],[null,null,null,"1",null,null,"1",null,"4","4","4"],["?",null,null,"1","1","1","1",null,"4",null,null],[null,null,null,null,null,null,null,null,null,null,"?"]],"tones":[[null,"main","main",null,null,null,null,null,null,"second",null],[null,"main",null,null,null,null,"main","main",null,null,"third"],[null,"main","main","main",null,null,"main",null,null,null,null],[null,null,null,"main",null,null,"main",null,"main","main","main"],["mute",null,null,"main","main","main","main",null,"main",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"4","tone":"main"},{"label":"Its pixels","value":"4"},{"label":"Not reached","value":"2"}]},{"caption":{"en":"Patch 5 is full. Pixels: 1, the first one at row 4, column 0. No free neighbour is left.","hi-Latn":"Patch 5 bhar gaya. Pixels: 1, pehla row 4, column 0 par. Koi padosi baaki nahi."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"2",null],[null,"1",null,null,null,null,"1","1",null,null,"3"],[null,"1","1","1",null,null,"1",null,null,null,null],[null,null,null,"1",null,null,"1",null,"4","4","4"],["5",null,null,"1","1","1","1",null,"4",null,null],[null,null,null,null,null,null,null,null,null,null,"?"]],"tones":[[null,"main","main",null,null,null,null,null,null,"second",null],[null,"main",null,null,null,null,"main","main",null,null,"third"],[null,"main","main","main",null,null,"main",null,null,null,null],[null,null,null,"main",null,null,"main",null,"main","main","main"],["second",null,null,"main","main","main","main",null,"main",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"5","tone":"second"},{"label":"Its pixels","value":"1"},{"label":"Not reached","value":"1"}]},{"caption":{"en":"Patch 6 is full. Pixels: 1, the first one at row 5, column 10. No free neighbour is left.","hi-Latn":"Patch 6 bhar gaya. Pixels: 1, pehla row 5, column 10 par. Koi padosi baaki nahi."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"2",null],[null,"1",null,null,null,null,"1","1",null,null,"3"],[null,"1","1","1",null,null,"1",null,null,null,null],[null,null,null,"1",null,null,"1",null,"4","4","4"],["5",null,null,"1","1","1","1",null,"4",null,null],[null,null,null,null,null,null,null,null,null,null,"6"]],"tones":[[null,"main","main",null,null,null,null,null,null,"second",null],[null,"main",null,null,null,null,"main","main",null,null,"third"],[null,"main","main","main",null,null,"main",null,null,null,null],[null,null,null,"main",null,null,"main",null,"main","main","main"],["second",null,null,"main","main","main","main",null,"main",null,null],[null,null,null,null,null,null,null,null,null,null,"third"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"6","tone":"third"},{"label":"Its pixels","value":"1"},{"label":"Not reached","value":"0"}]},{"caption":{"en":"Patches under 2 pixels are dropped (0). The other 2 get new numbers, largest first: sizes 15, 4.","hi-Latn":"2 se kam pixels wale patches hataye (0). Baaki 2 ko naye number mile, sabse bada pehle: sizes 15, 4."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"0",null],[null,"1",null,null,null,null,"1","1",null,null,"0"],[null,"1","1","1",null,null,"1",null,null,null,null],[null,null,null,"1",null,null,"1",null,"2","2","2"],["0",null,null,"1","1","1","1",null,"2",null,null],[null,null,null,null,null,null,null,null,null,null,"0"]],"tones":[[null,"main","main",null,null,null,null,null,null,"mute",null],[null,"main",null,null,null,null,"main","main",null,null,"mute"],[null,"main","main","main",null,null,"main",null,null,null,null],[null,null,null,"main",null,null,"main",null,"second","second","second"],["mute",null,null,"main","main","main","main",null,"second",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patches found","value":"6"},{"label":"Left","value":"2","tone":"good"},{"label":"Dropped","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Patch 1, wave 3: neighbours of the last pixels join, 2 of them now. Pixels so far: 7.","hi-Latn":"Patch 1, lehar 3: pichhle pixels ke padosi jude, is baar 2. Ab tak kul pixels: 7."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"?",null],[null,"1",null,null,null,null,"?","?",null,null,"?"],[null,"1","1","1",null,null,"?",null,null,null,null],[null,null,null,"1",null,null,"?",null,"?","?","?"],["?",null,null,"?","?","?","?",null,"?",null,null],[null,null,null,null,null,null,null,null,null,null,"?"]],"tones":[[null,"main","main",null,null,null,null,null,null,"mute",null],[null,"main",null,null,null,null,"mute","mute",null,null,"mute"],[null,"main","main","main",null,null,"mute",null,null,null,null],[null,null,null,"main",null,null,"mute",null,"mute","mute","mute"],["mute",null,null,"mute","mute","mute","mute",null,"mute",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"1","tone":"main"},{"label":"Its pixels","value":"7"},{"label":"Not reached","value":"16"}]},{"caption":{"en":"Patch 1, wave 6: neighbours of the last pixels join, 2 of them now. Pixels so far: 12.","hi-Latn":"Patch 1, lehar 6: pichhle pixels ke padosi jude, is baar 2. Ab tak kul pixels: 12."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"?",null],[null,"1",null,null,null,null,"?","?",null,null,"?"],[null,"1","1","1",null,null,"?",null,null,null,null],[null,null,null,"1",null,null,"1",null,"?","?","?"],["?",null,null,"1","1","1","1",null,"?",null,null],[null,null,null,null,null,null,null,null,null,null,"?"]],"tones":[[null,"main","main",null,null,null,null,null,null,"mute",null],[null,"main",null,null,null,null,"mute","mute",null,null,"mute"],[null,"main","main","main",null,null,"mute",null,null,null,null],[null,null,null,"main",null,null,"main",null,"mute","mute","mute"],["mute",null,null,"main","main","main","main",null,"mute",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"1","tone":"main"},{"label":"Its pixels","value":"12"},{"label":"Not reached","value":"11"}]},{"caption":{"en":"Patch 1 is full. Pixels: 15, the first one at row 0, column 1. No free neighbour is left.","hi-Latn":"Patch 1 bhar gaya. Pixels: 15, pehla row 0, column 1 par. Koi padosi baaki nahi."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"?",null],[null,"1",null,null,null,null,"1","1",null,null,"?"],[null,"1","1","1",null,null,"1",null,null,null,null],[null,null,null,"1",null,null,"1",null,"?","?","?"],["?",null,null,"1","1","1","1",null,"?",null,null],[null,null,null,null,null,null,null,null,null,null,"?"]],"tones":[[null,"main","main",null,null,null,null,null,null,"mute",null],[null,"main",null,null,null,null,"main","main",null,null,"mute"],[null,"main","main","main",null,null,"main",null,null,null,null],[null,null,null,"main",null,null,"main",null,"mute","mute","mute"],["mute",null,null,"main","main","main","main",null,"mute",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"1","tone":"main"},{"label":"Its pixels","value":"15"},{"label":"Not reached","value":"8"}]},{"caption":{"en":"Patch 2 is full. Pixels: 2, the first one at row 0, column 9. No free neighbour is left.","hi-Latn":"Patch 2 bhar gaya. Pixels: 2, pehla row 0, column 9 par. Koi padosi baaki nahi."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"2",null],[null,"1",null,null,null,null,"1","1",null,null,"2"],[null,"1","1","1",null,null,"1",null,null,null,null],[null,null,null,"1",null,null,"1",null,"?","?","?"],["?",null,null,"1","1","1","1",null,"?",null,null],[null,null,null,null,null,null,null,null,null,null,"?"]],"tones":[[null,"main","main",null,null,null,null,null,null,"second",null],[null,"main",null,null,null,null,"main","main",null,null,"second"],[null,"main","main","main",null,null,"main",null,null,null,null],[null,null,null,"main",null,null,"main",null,"mute","mute","mute"],["mute",null,null,"main","main","main","main",null,"mute",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"2","tone":"second"},{"label":"Its pixels","value":"2"},{"label":"Not reached","value":"6"}]},{"caption":{"en":"Patch 3 is full. Pixels: 4, the first one at row 3, column 8. No free neighbour is left.","hi-Latn":"Patch 3 bhar gaya. Pixels: 4, pehla row 3, column 8 par. Koi padosi baaki nahi."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"2",null],[null,"1",null,null,null,null,"1","1",null,null,"2"],[null,"1","1","1",null,null,"1",null,null,null,null],[null,null,null,"1",null,null,"1",null,"3","3","3"],["?",null,null,"1","1","1","1",null,"3",null,null],[null,null,null,null,null,null,null,null,null,null,"?"]],"tones":[[null,"main","main",null,null,null,null,null,null,"second",null],[null,"main",null,null,null,null,"main","main",null,null,"second"],[null,"main","main","main",null,null,"main",null,null,null,null],[null,null,null,"main",null,null,"main",null,"third","third","third"],["mute",null,null,"main","main","main","main",null,"third",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"3","tone":"third"},{"label":"Its pixels","value":"4"},{"label":"Not reached","value":"2"}]},{"caption":{"en":"Patch 4 is full. Pixels: 1, the first one at row 4, column 0. No free neighbour is left.","hi-Latn":"Patch 4 bhar gaya. Pixels: 1, pehla row 4, column 0 par. Koi padosi baaki nahi."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"2",null],[null,"1",null,null,null,null,"1","1",null,null,"2"],[null,"1","1","1",null,null,"1",null,null,null,null],[null,null,null,"1",null,null,"1",null,"3","3","3"],["4",null,null,"1","1","1","1",null,"3",null,null],[null,null,null,null,null,null,null,null,null,null,"?"]],"tones":[[null,"main","main",null,null,null,null,null,null,"second",null],[null,"main",null,null,null,null,"main","main",null,null,"second"],[null,"main","main","main",null,null,"main",null,null,null,null],[null,null,null,"main",null,null,"main",null,"third","third","third"],["main",null,null,"main","main","main","main",null,"third",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"4","tone":"main"},{"label":"Its pixels","value":"1"},{"label":"Not reached","value":"1"}]},{"caption":{"en":"Patch 5 is full. Pixels: 1, the first one at row 5, column 10. No free neighbour is left.","hi-Latn":"Patch 5 bhar gaya. Pixels: 1, pehla row 5, column 10 par. Koi padosi baaki nahi."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"2",null],[null,"1",null,null,null,null,"1","1",null,null,"2"],[null,"1","1","1",null,null,"1",null,null,null,null],[null,null,null,"1",null,null,"1",null,"3","3","3"],["4",null,null,"1","1","1","1",null,"3",null,null],[null,null,null,null,null,null,null,null,null,null,"5"]],"tones":[[null,"main","main",null,null,null,null,null,null,"second",null],[null,"main",null,null,null,null,"main","main",null,null,"second"],[null,"main","main","main",null,null,"main",null,null,null,null],[null,null,null,"main",null,null,"main",null,"third","third","third"],["main",null,null,"main","main","main","main",null,"third",null,null],[null,null,null,null,null,null,null,null,null,null,"second"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patch","value":"5","tone":"second"},{"label":"Its pixels","value":"1"},{"label":"Not reached","value":"0"}]},{"caption":{"en":"Patches under 2 pixels are dropped (0). The other 3 get new numbers, largest first: sizes 15, 4, 2.","hi-Latn":"2 se kam pixels wale patches hataye (0). Baaki 3 ko naye number mile, sabse bada pehle: sizes 15, 4, 2."},"panels":[{"type":"cells","rows":[[null,"1","1",null,null,null,null,null,null,"3",null],[null,"1",null,null,null,null,"1","1",null,null,"3"],[null,"1","1","1",null,null,"1",null,null,null,null],[null,null,null,"1",null,null,"1",null,"2","2","2"],["0",null,null,"1","1","1","1",null,"2",null,null],[null,null,null,null,null,null,null,null,null,null,"0"]],"tones":[[null,"main","main",null,null,null,null,null,null,"third",null],[null,"main",null,null,null,null,"main","main",null,null,"third"],[null,"main","main","main",null,null,"main",null,null,null,null],[null,null,null,"main",null,null,"main",null,"second","second","second"],["mute",null,null,"main","main","main","main",null,"second",null,null],[null,null,null,null,null,null,null,null,null,null,"mute"]],"rowNames":["0","1","2","3","4","5"],"colNames":["0","1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Rows and columns of the lot","hi-Latn":"Lot ki rows aur columns"}}],"readouts":[{"label":"Patches found","value":"5"},{"label":"Left","value":"3","tone":"good"},{"label":"Dropped","value":"2","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In two-pass labelling of connected pixels, what must happen when two different numbers meet?",
+    "back": "Follow both down to their roots and hang the larger root under the smaller. Linking the numbers themselves overwrites an older link and splits the patch."
+  },
+  "related": [
+    "ml-clean-specks-from-field-mask",
+    "ml-field-pixels-right-count",
+    "ml-one-map-things-and-stuff"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lambi line ko tod dene wala patch counter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `H W near least` wali line se shuru hota hai. Phir `H` lines mein mask ki rows hain, bina space ke 0 aur 1 mein likhi hui.",
+      "output_format": "Har case ke liye pehle ek line: bache hue patches ki ginti, phir unke sizes unke number ke kram mein. Phir `H` lines, har row ke `W` patch numbers, beech mein space.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 1000, the sum of H · W over all cases ≤ 150000`\n- `near is 4 or 8`\n- `1 ≤ least ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi patch na bache, to pehli line mein akela 0 hota hai aur poora map 0 hota hai.",
+        "ties": "Barabar size ke patches ka number unke pehle pixel ke padhne ke kram se tay hota hai."
+      },
+      "hints": [
+        "Program mask ko ek baar padhta hai aur har pixel ko abhi ke liye ek number deta hai. Picture ke beech ke ek pixel ke 8 padosiyon mein se wo mark karo jo pehle hi padhe ja chuke hain. Kya un sab se poocha gaya?",
+        "Jab do numbers milte hain, program `parent` mein likhta hai ki wo saath hain. Haath se dekho ki 2 ke 1 se milne ke baad 2 ka note kya kehta hai, aur phir 2 ke 3 se milne ke baad.",
+        "Kisi number ka purana note kabhi khona nahi chahiye. Jo numbers milte hain, pehle har ek ko uske root tak le jao, phir bade roots ko sabse chhote root ke neeche lagao. Chhoota hua padosi upar daayein wala hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har 1 wale pixel ko apna number do, aur har ek ko baar baar apne padosiyon ka sabse chhota number lene do, jab tak kuch na badle."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pass numbers deta hai aur ek pixel par milne wale saare numbers ke roots jodta hai; doosra pass har number ki jagah uska root rakhta hai, aur phir sizes se aakhri kram banta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: kone gine jaate hain, isliye row 0, column 2 aur row 1, column 1 ke pixels ek patch hain. Dono patches mein 2 pixels hain, aur ye wala padhne ke kram mein pehle shuru hota hai. Case 2: sirf sides gini jaati hain; jodi sabse bada patch hai, phir do akele pixels padhne ke kram mein."
+            },
+            {
+              "explanation": "Pehli do rows ke saare pixels par sides se chal kar pahunch sakte hain, isliye wo 11 ka ek patch hain. Neeche ki jodi patch 2 hai, aur akela pixel `least` se kam hai, isliye 0 ban jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar se dikhta parking lot. Ek number ek gaadi wale pixel se shuru hokar lehar lehar apne padosiyon mein phailta hai, jab tak patch bhar na jaye; phir agla patch shuru hota hai. Choice 4 aur 8 padosi ke beech badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Connected pixels ki two-pass labelling mein do alag numbers milen to kya hona chahiye?",
+        "back": "Dono ko unke root tak le jao aur bade root ko chhote ke neeche lagao. Seedha numbers ko jodne se purana link mit jaata hai aur patch toot jaata hai."
+      }
+    }
+  }
+}

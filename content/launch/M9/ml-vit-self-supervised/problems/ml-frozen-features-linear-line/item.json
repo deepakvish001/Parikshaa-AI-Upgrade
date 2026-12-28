@@ -1,0 +1,448 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-frozen-features-linear-line",
+  "version": 1,
+  "title": "The big model is frozen, only a line may learn",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1680,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-probe",
+      "classification"
+    ],
+    "patterns": [
+      "softmax-regression",
+      "standardization",
+      "gradient-descent"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data and tests; the classic idea is the linear probe that measures how good frozen features are.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Vision transformers and self-supervision",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n m D K`. Then come `n` lines with `D` numbers each, one line with the `n` labels, and `m` lines with `D` numbers each: the unseen photos.",
+  "output_format": "For every case one line with `m` whole numbers from 0 to `K - 1`: the classes of the unseen photos in order.",
+  "constraints": "- `1 ≤ t ≤ 12`\n- `2 ≤ K ≤ 8`\n- `K ≤ n ≤ 2000`\n- `1 ≤ m ≤ 1000`\n- `1 ≤ D ≤ 32`\n- `the sum of (n + m) · D over all cases ≤ 70000`\n- `-1000000 ≤ every feature ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 2,
+      "max": 8
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "feature",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one unseen photo.",
+    "multiple_answers": "Any classes are accepted that are right for at least 90 out of 100 unseen photos in every case."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raw-columns.py"
+      },
+      "expect": "WA",
+      "why": "Trains on the columns as they come, so the largest column decides every step and the small ones never learn."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unseen-by-its-own-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Scales the unseen photos by their own mean and spread; a single photo, or photos of one crop, then lose what tells them apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-class-mean.py"
+      },
+      "expect": "WA",
+      "why": "Gives every photo the class with the nearest mean; columns that move together for another reason drown the small difference that counts."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n6 3 2 2\n1 5000\n2 5100\n3 5050\n7 5020\n8 5090\n9 5060\n0 0 0 1 1 1\n2.5 5080\n8.5 5010\n1.5 5030\n4 1 1 2\n-3\n-1\n1\n3\n1 1 0 0\n2\n",
+          "expected": "0 1 0\n0\n",
+          "explanation": "In case 1 only the small first column tells the crops apart; 2.5 and 1.5 lie with class 0 and 8.5 with class 1. In case 2 class 1 is on the negative side, so 2 is class 0."
+        },
+        {
+          "input": "1\n6 2 2 3\n0 0\n1 0\n10 0\n11 1\n0 10\n1 11\n0 0 1 1 2 2\n10 1\n1 10\n",
+          "expected": "1 2\n",
+          "explanation": "Three crops sit at three corners. The first unseen photo is next to class 1, the second next to class 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 2\n0\n1\n1 0\n-1\n2\n",
+          "note": "two photos, one feature"
+        },
+        {
+          "input": "1\n4 1 2 2\n0 1\n0 2\n5 1\n5 2\n0 0 1 1\n4.9 1.5\n",
+          "note": "one unseen photo"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n9 3 1 3\n0\n0.2\n0.4\n5\n5.2\n5.4\n10\n10.2\n10.4\n0 0 0 1 1 1 2 2 2\n0.1\n5.2\n10.3\n",
+          "note": "three crops in one line: the middle one needs a well trained offset"
+        },
+        {
+          "input": "1\n6 2 2 2\n-1000000 0.001\n-1000000 0.002\n-990000 0.001\n1000000 0.002\n990000 0.001\n1000000 0.001\n0 0 0 1 1 1\n-995000 0.002\n995000 0.001\n",
+          "note": "features at both ends of the range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 2\n7 1\n7 2\n7 8\n7 9\n0 0 1 1\n7 1.5\n7 8.5\n",
+          "note": "a column that never changes"
+        },
+        {
+          "input": "1\n4 2 3 2\n123456 -3 0.5\n123456 -3 0.6\n123456 -3 0.1\n123456 -3 0.2\n0 0 1 1\n123456 -3 0.55\n123456 -3 0.15\n",
+          "note": "all columns but one never change, large constant"
+        },
+        {
+          "input": "1\n11 2 1 2\n0\n0.1\n0.2\n0.3\n0.4\n0.5\n0.6\n0.7\n0.8\n0.9\n9\n0 0 0 0 0 0 0 0 0 0 1\n9.1\n0.45\n",
+          "note": "one rare crop far from many others"
+        },
+        {
+          "input": "1\n6 4 2 2\n0 300\n1 310\n2 305\n10 300\n11 310\n12 305\n1 1 1 0 0 0\n10.5 301\n11 302\n11.5 309\n12 308\n",
+          "note": "all unseen photos show one crop"
+        },
+        {
+          "input": "1\n8 4 2 2\n0 1\n3 4\n6 7\n9 10\n1 0\n4 3\n7 6\n10 9\n0 0 0 0 1 1 1 1\n1 2\n8 9\n2 1\n9 8\n",
+          "note": "two columns move together and only their difference counts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          4,
+          40,
+          10,
+          3,
+          2,
+          "mild"
+        ],
+        [
+          12,
+          5,
+          40,
+          10,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          5,
+          50,
+          10,
+          4,
+          3,
+          "flat"
+        ],
+        [
+          14,
+          6,
+          50,
+          10,
+          4,
+          3,
+          "one"
+        ],
+        [
+          15,
+          5,
+          60,
+          12,
+          4,
+          3,
+          "rare"
+        ],
+        [
+          16,
+          5,
+          60,
+          20,
+          4,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1500,
+          600,
+          32,
+          8,
+          "mix"
+        ],
+        [
+          22,
+          1,
+          2000,
+          1000,
+          20,
+          6,
+          "rare"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          12,
+          120,
+          60,
+          16,
+          6,
+          "one"
+        ],
+        [
+          32,
+          1,
+          1400,
+          700,
+          31,
+          5,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does one gradient step do to the weight of a column near 50000, and what to the weight of a column near 0.01? Bring all columns to one scale first.",
+    "Take the mean and the spread of every column from the training photos and use these same numbers on the unseen ones. A column with spread 0 says nothing: divide it by 1.",
+    "Then train softmax regression on all rows at once: probabilities minus one-hot labels, times the features, divided by `n`. Columns that move together make a long narrow valley, so give it many hundred steps, best with momentum."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n D^2 + D^3)",
+      "space": "O(n D)",
+      "summary": "Bring the columns to one scale and solve the least squares problem against one-hot labels directly with the normal equations."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s (n + m) D K) for s steps",
+      "space": "O((n + m) D)",
+      "summary": "Bring every column to mean 0 and spread 1 with the numbers of the training rows, then train softmax regression with momentum on all rows for a fixed number of steps."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Photos of two crops as dots and crosses in two long narrow clouds. As training goes on, the dividing line turns until it lies between the clouds, and a second plot shows the loss falling. A choice changes the step size.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rate","kind":"choice","label":{"en":"Step size","hi-Latn":"Step ka size"},"values":["0.1","1","5"],"start":1}],"marks":[{"type":"dots","points":[[0.05195,0.6009],[1.016,1.672],[-1.421,-0.8838],[-0.5443,0.05181],[0.305,0.7919],[-1.826,-1.144],[1.026,1.606],[-0.8896,-0.2568],[-1.757,-1.131],[-1.05,-0.5774],[0.4632,1.03],[1.208,1.728],[-1.464,-1.055],[-0.7052,-0.1876]],"tone":"second","big":true},{"type":"dots","points":[[-0.753,-1.427],[0.2177,-0.2521],[0.3349,-0.2749],[0.8184,0.1601],[1.29,0.5953],[1.338,0.845],[-0.1906,-0.6607],[-0.47,-0.9826],[0.4113,-0.1833],[0.6535,0.01578],[-0.6292,-1.294],[1.427,0.806],[1.148,0.5134],[-0.07145,-0.4888]],"tone":"third","shape":"cross","big":true},{"type":"dots","points":[[0.05195,0.6009],[-0.753,-1.427],[1.016,1.672],[-0.5443,0.05181],[0.305,0.7919],[1.026,1.606],[-0.1906,-0.6607],[-0.47,-0.9826],[0.4632,1.03],[-0.6292,-1.294],[1.208,1.728],[-0.07145,-0.4888]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2.2,1.02],[2.2,-1.62]],"tone":"main"},{"type":"dots","points":[[0,0.8892]],"tone":"main"},{"type":"dots","points":[[0,0.8892]],"tone":"main","big":true},{"type":"line","points":[[-2.2,1.047],[2.2,-1.657]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.8782]],"tone":"main"},{"type":"dots","points":[[1,0.8782]],"tone":"main","big":true},{"type":"line","points":[[-2.2,1.076],[2.2,-1.697]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.8782],[1.585,0.8674]],"tone":"main"},{"type":"dots","points":[[1.585,0.8674]],"tone":"main","big":true},{"type":"line","points":[[-2.2,1.142],[2.2,-1.787]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.8782],[1.585,0.8674],[2.322,0.8467]],"tone":"main"},{"type":"dots","points":[[2.322,0.8467]],"tone":"main","big":true},{"type":"dots","points":[[0.05195,0.6009],[-0.753,-1.427],[1.016,1.672],[0.305,0.7919],[1.026,1.606],[-0.1906,-0.6607],[-0.47,-0.9826],[0.4632,1.03],[-0.6292,-1.294],[1.208,1.728],[-0.07145,-0.4888]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2.2,1.311],[2.2,-2.011]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.8782],[1.585,0.8674],[2.322,0.8467],[3.17,0.8084]],"tone":"main"},{"type":"dots","points":[[3.17,0.8084]],"tone":"main","big":true},{"type":"line","points":[[-2.2,1.897],[1.671,-2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.8782],[1.585,0.8674],[2.322,0.8467],[3.17,0.8084],[4.087,0.7429]],"tone":"main"},{"type":"dots","points":[[4.087,0.7429]],"tone":"main","big":true},{"type":"dots","points":[[0.05195,0.6009],[-0.753,-1.427],[1.016,1.672],[0.305,0.7919],[1.026,1.606],[-0.1906,-0.6607],[-0.47,-0.9826],[0.4632,1.03],[-0.6292,-1.294],[1.208,1.728]],"tone":"bad","shape":"square"},{"type":"line","points":[[-0.7956,2.2],[0.2514,-2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.8782],[1.585,0.8674],[2.322,0.8467],[3.17,0.8084],[4.087,0.7429],[5.044,0.6474]],"tone":"main"},{"type":"dots","points":[[5.044,0.6474]],"tone":"main","big":true},{"type":"dots","points":[[1.016,1.672],[1.026,1.606],[0.4632,1.03],[1.208,1.728]],"tone":"bad","shape":"square"},{"type":"line","points":[[-1.225,-2.2],[1.044,2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.8782],[1.585,0.8674],[2.322,0.8467],[3.17,0.8084],[4.087,0.7429],[5.044,0.6474],[6.022,0.5309]],"tone":"main"},{"type":"dots","points":[[6.022,0.5309]],"tone":"main","big":true},{"type":"line","points":[[-1.837,-2.2],[1.826,2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.8782],[1.585,0.8674],[2.322,0.8467],[3.17,0.8084],[4.087,0.7429],[5.044,0.6474],[6.022,0.5309],[7.011,0.3922]],"tone":"main"},{"type":"dots","points":[[7.011,0.3922]],"tone":"main","big":true},{"type":"line","points":[[-2.2,1.404],[2.2,-2.155]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.7857]],"tone":"main"},{"type":"dots","points":[[1,0.7857]],"tone":"main","big":true},{"type":"line","points":[[-2.009,2.2],[1.23,-2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.7857],[1.585,0.7082]],"tone":"main"},{"type":"dots","points":[[1.585,0.7082]],"tone":"main","big":true},{"type":"dots","points":[[0.05195,0.6009],[-0.753,-1.427],[1.016,1.672],[0.305,0.7919],[1.026,1.606],[-0.47,-0.9826],[0.4632,1.03],[-0.6292,-1.294],[1.208,1.728]],"tone":"bad","shape":"square"},{"type":"line","points":[[-0.431,-2.2],[0.0114,2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.7857],[1.585,0.7082],[2.322,0.6064]],"tone":"main"},{"type":"dots","points":[[2.322,0.6064]],"tone":"main","big":true},{"type":"dots","points":[[1.208,1.728]],"tone":"bad","shape":"square"},{"type":"line","points":[[-1.577,-2.2],[1.494,2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.7857],[1.585,0.7082],[2.322,0.6064],[3.17,0.4855]],"tone":"main"},{"type":"dots","points":[[3.17,0.4855]],"tone":"main","big":true},{"type":"line","points":[[-1.923,-2.2],[1.932,2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.7857],[1.585,0.7082],[2.322,0.6064],[3.17,0.4855],[4.087,0.3411]],"tone":"main"},{"type":"dots","points":[[4.087,0.3411]],"tone":"main","big":true},{"type":"line","points":[[-2.048,-2.2],[2.066,2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.7857],[1.585,0.7082],[2.322,0.6064],[3.17,0.4855],[4.087,0.3411],[5.044,0.2049]],"tone":"main"},{"type":"dots","points":[[5.044,0.2049]],"tone":"main","big":true},{"type":"line","points":[[-2.101,-2.2],[2.118,2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.7857],[1.585,0.7082],[2.322,0.6064],[3.17,0.4855],[4.087,0.3411],[5.044,0.2049],[6.022,0.1101]],"tone":"main"},{"type":"dots","points":[[6.022,0.1101]],"tone":"main","big":true},{"type":"line","points":[[-2.126,-2.2],[2.141,2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.7857],[1.585,0.7082],[2.322,0.6064],[3.17,0.4855],[4.087,0.3411],[5.044,0.2049],[6.022,0.1101],[7.011,0.05629]],"tone":"main"},{"type":"dots","points":[[7.011,0.05629]],"tone":"main","big":true},{"type":"dots","points":[[-1.421,-0.8838],[-1.826,-1.144],[1.338,0.845],[-1.757,-1.131],[-1.05,-0.5774],[-1.464,-1.055]],"tone":"bad","shape":"square"},{"type":"line","points":[[-2.2,-1.055],[2.2,1.27]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.5896]],"tone":"main"},{"type":"dots","points":[[1,0.5896]],"tone":"main","big":true},{"type":"dots","points":[[-0.753,-1.427],[1.016,1.672],[1.026,1.606],[-0.47,-0.9826],[-0.6292,-1.294],[1.208,1.728]],"tone":"bad","shape":"square"},{"type":"line","points":[[-1.057,-2.2],[1.092,2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.5896],[1.585,0.4487]],"tone":"main"},{"type":"dots","points":[[1.585,0.4487]],"tone":"main","big":true},{"type":"line","points":[[-1.793,-2.2],[1.812,2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.5896],[1.585,0.4487],[2.322,0.2799]],"tone":"main"},{"type":"dots","points":[[2.322,0.2799]],"tone":"main","big":true},{"type":"line","points":[[-2.076,-2.2],[2.094,2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.5896],[1.585,0.4487],[2.322,0.2799],[3.17,0.1591]],"tone":"main"},{"type":"dots","points":[[3.17,0.1591]],"tone":"main","big":true},{"type":"line","points":[[-2.113,-2.2],[2.129,2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.5896],[1.585,0.4487],[2.322,0.2799],[3.17,0.1591],[4.087,0.08473]],"tone":"main"},{"type":"dots","points":[[4.087,0.08473]],"tone":"main","big":true},{"type":"line","points":[[-2.132,-2.2],[2.146,2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.5896],[1.585,0.4487],[2.322,0.2799],[3.17,0.1591],[4.087,0.08473],[5.044,0.04373]],"tone":"main"},{"type":"dots","points":[[5.044,0.04373]],"tone":"main","big":true},{"type":"line","points":[[-2.142,-2.2],[2.154,2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.5896],[1.585,0.4487],[2.322,0.2799],[3.17,0.1591],[4.087,0.08473],[5.044,0.04373],[6.022,0.02237]],"tone":"main"},{"type":"dots","points":[[6.022,0.02237]],"tone":"main","big":true},{"type":"line","points":[[-2.148,-2.2],[2.157,2.2]],"tone":"main"},{"type":"line","points":[[0,0.8892],[1,0.5896],[1.585,0.4487],[2.322,0.2799],[3.17,0.1591],[4.087,0.08473],[5.044,0.04373],[6.022,0.02237],[7.011,0.01144]],"tone":"main"},{"type":"dots","points":[[7.011,0.01144]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"After 0 steps of size 0.1 the line gets 16 of 28 photos right; the loss is 0.889. Small squares mark the wrong ones.","hi-Latn":"Size 0.1 ke 0 steps ke baad line 28 mein se 16 photos sahi batati hai; loss 0.889 hai. Chhote squares galat wali dikhate hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,2,3],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[4,5],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"0"},{"label":"Right","value":"16 of 28","tone":"bad"},{"label":"Loss","value":"0.889"}]},{"caption":{"en":"After 1 steps of size 0.1 the line gets 16 of 28 photos right; the loss is 0.878. Small squares mark the wrong ones.","hi-Latn":"Size 0.1 ke 1 steps ke baad line 28 mein se 16 photos sahi batati hai; loss 0.878 hai. Chhote squares galat wali dikhate hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,2,6],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[7,8],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"1"},{"label":"Right","value":"16 of 28","tone":"bad"},{"label":"Loss","value":"0.878"}]},{"caption":{"en":"After 2 steps of size 0.1 the line gets 16 of 28 photos right; the loss is 0.867. Small squares mark the wrong ones.","hi-Latn":"Size 0.1 ke 2 steps ke baad line 28 mein se 16 photos sahi batati hai; loss 0.867 hai. Chhote squares galat wali dikhate hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,2,9],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[10,11],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"2"},{"label":"Right","value":"16 of 28","tone":"bad"},{"label":"Loss","value":"0.867"}]},{"caption":{"en":"After 4 steps of size 0.1 the line gets 16 of 28 photos right; the loss is 0.847. Small squares mark the wrong ones.","hi-Latn":"Size 0.1 ke 4 steps ke baad line 28 mein se 16 photos sahi batati hai; loss 0.847 hai. Chhote squares galat wali dikhate hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,2,12],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[13,14],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"4"},{"label":"Right","value":"16 of 28","tone":"bad"},{"label":"Loss","value":"0.847"}]},{"caption":{"en":"After 8 steps of size 0.1 the line gets 17 of 28 photos right; the loss is 0.808. Small squares mark the wrong ones.","hi-Latn":"Size 0.1 ke 8 steps ke baad line 28 mein se 17 photos sahi batati hai; loss 0.808 hai. Chhote squares galat wali dikhate hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,15,16],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[17,18],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"8"},{"label":"Right","value":"17 of 28","tone":"bad"},{"label":"Loss","value":"0.808"}]},{"caption":{"en":"After 16 steps of size 0.1 the line gets 17 of 28 photos right; the loss is 0.743. Small squares mark the wrong ones.","hi-Latn":"Size 0.1 ke 16 steps ke baad line 28 mein se 17 photos sahi batati hai; loss 0.743 hai. Chhote squares galat wali dikhate hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,15,19],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[20,21],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"16"},{"label":"Right","value":"17 of 28","tone":"bad"},{"label":"Loss","value":"0.743"}]},{"caption":{"en":"After 32 steps of size 0.1 the line gets 18 of 28 photos right; the loss is 0.647. Small squares mark the wrong ones.","hi-Latn":"Size 0.1 ke 32 steps ke baad line 28 mein se 18 photos sahi batati hai; loss 0.647 hai. Chhote squares galat wali dikhate hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,22,23],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[24,25],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"32"},{"label":"Right","value":"18 of 28","tone":"bad"},{"label":"Loss","value":"0.647"}]},{"caption":{"en":"After 64 steps of size 0.1 the line gets 24 of 28 photos right; the loss is 0.531. Small squares mark the wrong ones.","hi-Latn":"Size 0.1 ke 64 steps ke baad line 28 mein se 24 photos sahi batati hai; loss 0.531 hai. Chhote squares galat wali dikhate hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,26,27],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[28,29],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"64"},{"label":"Right","value":"24 of 28","tone":"bad"},{"label":"Loss","value":"0.531"}]},{"caption":{"en":"After 128 steps of size 0.1 the line gets 28 of 28 photos right; the loss is 0.392.","hi-Latn":"Size 0.1 ke 128 steps ke baad line 28 mein se 28 photos sahi batati hai; loss 0.392 hai."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,30],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[31,32],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"128"},{"label":"Right","value":"28 of 28","tone":"good"},{"label":"Loss","value":"0.392"}]}]},{"frames":[{"caption":{"en":"After 0 steps of size 1 the line gets 16 of 28 photos right; the loss is 0.889. Small squares mark the wrong ones.","hi-Latn":"Size 1 ke 0 steps ke baad line 28 mein se 16 photos sahi batati hai; loss 0.889 hai. Chhote squares galat wali dikhate hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,2,3],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[4,5],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"0"},{"label":"Right","value":"16 of 28","tone":"bad"},{"label":"Loss","value":"0.889"}]},{"caption":{"en":"After 1 steps of size 1 the line gets 17 of 28 photos right; the loss is 0.786. Small squares mark the wrong ones.","hi-Latn":"Size 1 ke 1 steps ke baad line 28 mein se 17 photos sahi batati hai; loss 0.786 hai. Chhote squares galat wali dikhate hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,15,33],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[34,35],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"1"},{"label":"Right","value":"17 of 28","tone":"bad"},{"label":"Loss","value":"0.786"}]},{"caption":{"en":"After 2 steps of size 1 the line gets 17 of 28 photos right; the loss is 0.708. Small squares mark the wrong ones.","hi-Latn":"Size 1 ke 2 steps ke baad line 28 mein se 17 photos sahi batati hai; loss 0.708 hai. Chhote squares galat wali dikhate hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,15,36],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[37,38],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"2"},{"label":"Right","value":"17 of 28","tone":"bad"},{"label":"Loss","value":"0.708"}]},{"caption":{"en":"After 4 steps of size 1 the line gets 19 of 28 photos right; the loss is 0.606. Small squares mark the wrong ones.","hi-Latn":"Size 1 ke 4 steps ke baad line 28 mein se 19 photos sahi batati hai; loss 0.606 hai. Chhote squares galat wali dikhate hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,39,40],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[41,42],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"4"},{"label":"Right","value":"19 of 28","tone":"bad"},{"label":"Loss","value":"0.606"}]},{"caption":{"en":"After 8 steps of size 1 the line gets 27 of 28 photos right; the loss is 0.486. Small squares mark the wrong ones.","hi-Latn":"Size 1 ke 8 steps ke baad line 28 mein se 27 photos sahi batati hai; loss 0.486 hai. Chhote squares galat wali dikhate hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,43,44],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[45,46],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"8"},{"label":"Right","value":"27 of 28","tone":"bad"},{"label":"Loss","value":"0.486"}]},{"caption":{"en":"After 16 steps of size 1 the line gets 28 of 28 photos right; the loss is 0.341.","hi-Latn":"Size 1 ke 16 steps ke baad line 28 mein se 28 photos sahi batati hai; loss 0.341 hai."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,47],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[48,49],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"16"},{"label":"Right","value":"28 of 28","tone":"good"},{"label":"Loss","value":"0.341"}]},{"caption":{"en":"After 32 steps of size 1 the line gets 28 of 28 photos right; the loss is 0.205.","hi-Latn":"Size 1 ke 32 steps ke baad line 28 mein se 28 photos sahi batati hai; loss 0.205 hai."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,50],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[51,52],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"32"},{"label":"Right","value":"28 of 28","tone":"good"},{"label":"Loss","value":"0.205"}]},{"caption":{"en":"After 64 steps of size 1 the line gets 28 of 28 photos right; the loss is 0.110.","hi-Latn":"Size 1 ke 64 steps ke baad line 28 mein se 28 photos sahi batati hai; loss 0.110 hai."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,53],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[54,55],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"64"},{"label":"Right","value":"28 of 28","tone":"good"},{"label":"Loss","value":"0.110"}]},{"caption":{"en":"After 128 steps of size 1 the line gets 28 of 28 photos right; the loss is 0.056.","hi-Latn":"Size 1 ke 128 steps ke baad line 28 mein se 28 photos sahi batati hai; loss 0.056 hai."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,56],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[57,58],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"128"},{"label":"Right","value":"28 of 28","tone":"good"},{"label":"Loss","value":"0.056"}]}]},{"frames":[{"caption":{"en":"After 0 steps of size 5 the line gets 16 of 28 photos right; the loss is 0.889. Small squares mark the wrong ones.","hi-Latn":"Size 5 ke 0 steps ke baad line 28 mein se 16 photos sahi batati hai; loss 0.889 hai. Chhote squares galat wali dikhate hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,2,3],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[4,5],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"0"},{"label":"Right","value":"16 of 28","tone":"bad"},{"label":"Loss","value":"0.889"}]},{"caption":{"en":"After 1 steps of size 5 the line gets 22 of 28 photos right; the loss is 0.590. Small squares mark the wrong ones.","hi-Latn":"Size 5 ke 1 steps ke baad line 28 mein se 22 photos sahi batati hai; loss 0.590 hai. Chhote squares galat wali dikhate hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,59,60],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[61,62],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"1"},{"label":"Right","value":"22 of 28","tone":"bad"},{"label":"Loss","value":"0.590"}]},{"caption":{"en":"After 2 steps of size 5 the line gets 22 of 28 photos right; the loss is 0.449. Small squares mark the wrong ones.","hi-Latn":"Size 5 ke 2 steps ke baad line 28 mein se 22 photos sahi batati hai; loss 0.449 hai. Chhote squares galat wali dikhate hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,63,64],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[65,66],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"2"},{"label":"Right","value":"22 of 28","tone":"bad"},{"label":"Loss","value":"0.449"}]},{"caption":{"en":"After 4 steps of size 5 the line gets 28 of 28 photos right; the loss is 0.280.","hi-Latn":"Size 5 ke 4 steps ke baad line 28 mein se 28 photos sahi batati hai; loss 0.280 hai."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,67],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[68,69],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"4"},{"label":"Right","value":"28 of 28","tone":"good"},{"label":"Loss","value":"0.280"}]},{"caption":{"en":"After 8 steps of size 5 the line gets 28 of 28 photos right; the loss is 0.159.","hi-Latn":"Size 5 ke 8 steps ke baad line 28 mein se 28 photos sahi batati hai; loss 0.159 hai."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,70],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[71,72],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"8"},{"label":"Right","value":"28 of 28","tone":"good"},{"label":"Loss","value":"0.159"}]},{"caption":{"en":"After 16 steps of size 5 the line gets 28 of 28 photos right; the loss is 0.085.","hi-Latn":"Size 5 ke 16 steps ke baad line 28 mein se 28 photos sahi batati hai; loss 0.085 hai."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,73],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[74,75],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"16"},{"label":"Right","value":"28 of 28","tone":"good"},{"label":"Loss","value":"0.085"}]},{"caption":{"en":"After 32 steps of size 5 the line gets 28 of 28 photos right; the loss is 0.044.","hi-Latn":"Size 5 ke 32 steps ke baad line 28 mein se 28 photos sahi batati hai; loss 0.044 hai."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,76],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[77,78],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"32"},{"label":"Right","value":"28 of 28","tone":"good"},{"label":"Loss","value":"0.044"}]},{"caption":{"en":"After 64 steps of size 5 the line gets 28 of 28 photos right; the loss is 0.022.","hi-Latn":"Size 5 ke 64 steps ke baad line 28 mein se 28 photos sahi batati hai; loss 0.022 hai."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,79],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[80,81],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"64"},{"label":"Right","value":"28 of 28","tone":"good"},{"label":"Loss","value":"0.022"}]},{"caption":{"en":"After 128 steps of size 5 the line gets 28 of 28 photos right; the loss is 0.011.","hi-Latn":"Size 5 ke 128 steps ke baad line 28 mein se 28 photos sahi batati hai; loss 0.011 hai."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,82],"xLabel":"feature 1","yLabel":"feature 2","equal":true,"title":{"en":"The line that learns","hi-Latn":"Line jo seekhti hai"}},{"type":"plot","x":[0,7.2],"y":[0,1],"marks":[83,84],"xLabel":"log2(steps + 1)","yLabel":"loss","title":{"en":"Loss","hi-Latn":"Loss"}}],"readouts":[{"label":"Steps","value":"128"},{"label":"Right","value":"28 of 28","tone":"good"},{"label":"Loss","value":"0.011"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is a linear probe, and what must happen to frozen features before it trains?",
+    "back": "A linear classifier trained on the features of a model that no longer changes; its accuracy tells how good they are. Scale each column with the training mean and spread, and use the same numbers for unseen rows."
+  },
+  "related": [
+    "ml-hide-most-tiles-loss",
+    "ml-photo-meets-caption-zero-shot",
+    "ml-one-token-reads-all"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bada model jama hua hai, sirf ek line seekhegi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n m D K` wali line se shuru hota hai. Phir `n` lines aati hain, har ek mein `D` numbers, ek line `n` labels ki, aur `m` lines, har ek mein `D` numbers: unseen photos.",
+      "output_format": "Har case ke liye ek line, `m` whole numbers ke saath, 0 se `K - 1` tak: unseen photos ki classes, kram mein.",
+      "constraints": "- `1 ≤ t ≤ 12`\n- `2 ≤ K ≤ 8`\n- `K ≤ n ≤ 2000`\n- `1 ≤ m ≤ 1000`\n- `1 ≤ D ≤ 32`\n- `the sum of (n + m) · D over all cases ≤ 70000`\n- `-1000000 ≤ every feature ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek unseen photo hamesha hoti hai.",
+        "multiple_answers": "Koi bhi classes maani jaati hain jo har case mein 100 mein se kam se kam 90 unseen photos ke liye sahi hon."
+      },
+      "hints": [
+        "50000 ke paas wale column ke weight par ek gradient step kya karta hai, aur 0.01 ke paas wale par kya? Pehle saare columns ko ek scale par laao.",
+        "Har column ka mean aur phailav training photos se lo aur yahi numbers unseen par lagao. Jis column ka phailav 0 ho wo kuch nahi batata: use 1 se bhaag do.",
+        "Phir saari rows par ek saath softmax regression train karo: probabilities minus one-hot labels, guna features, bata `n`. Saath hilne wale columns lambi patli ghaati banate hain, isliye kai sau steps do, momentum ke saath ho to behtar."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Columns ko ek scale par laao aur one-hot labels ke saamne least squares ko normal equations se seedha hal karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Training rows ke numbers se har column ko mean 0 aur phailav 1 par laao, phir saari rows par momentum ke saath tay steps tak softmax regression train karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein sirf chhota pehla column fasal alag karta hai; 2.5 aur 1.5 class 0 ke saath hain aur 8.5 class 1 ke saath. Case 2 mein class 1 negative taraf hai, isliye 2 class 0 hai."
+            },
+            {
+              "explanation": "Teen fasalein teen konon par hain. Pehli unseen photo class 1 ke paas hai, doosri class 2 ke paas."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do fasalon ki photos, dots aur crosses, do lambe patle baadalon mein. Training ke saath baantne wali line ghoomti hai jab tak wo baadalon ke beech na aa jaaye, aur doosra plot loss ka girna dikhata hai. Ek choice step ka size badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Linear probe kya hai, aur uske train hone se pehle frozen features ke saath kya hona chahiye?",
+        "back": "Aise model ke features par train kiya linear classifier jo ab nahi badalta; uski accuracy batati hai ki features kitne achhe hain. Har column ko training ke mean aur phailav se scale karo, aur unseen rows par bhi yahi numbers lagao."
+      }
+    }
+  }
+}

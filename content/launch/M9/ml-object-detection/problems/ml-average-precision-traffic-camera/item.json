@@ -1,0 +1,457 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-average-precision-traffic-camera",
+  "version": 1,
+  "title": "One mark for the whole camera",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "object-detection",
+      "metrics"
+    ],
+    "patterns": [
+      "sort-and-sweep",
+      "running-maximum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is mean average precision, with our own exact rule for hard objects and for the reading points.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Object detection",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line `T D classes L mode`, a line with the `L` lines, then `T` lines `photo class hard x1 y1 x2 y2`, then `D` lines `photo class x1 y1 x2 y2 score`.",
+  "output_format": "For every case one line for each class with its `L` values, then one line with the mean. All have 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ T, D ≤ 8000, the sum of T and the sum of D over all cases ≤ 8000`\n- `1 ≤ classes ≤ 10, 1 ≤ L ≤ 10`\n- `0 ≤ photo < 1000, 0 ≤ class < classes`\n- `0 ≤ x1 < x2 ≤ 2000, 0 ≤ y1 < y2 ≤ 2000, whole numbers`\n- `0 ≤ score ≤ 1, at most 4 decimals`\n- `0.05 ≤ line ≤ 0.95, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 0,
+      "max": 8000,
+      "note": "the sum over all cases is at most 8000"
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 0,
+      "max": 8000,
+      "note": "the sum over all cases is at most 8000"
+    },
+    {
+      "name": "classes",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "photo",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    },
+    {
+      "name": "hard",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "line",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.05 to 0.95"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A class without a vehicle that counts gets a row of -1; with no such class at all the mean is 0.",
+    "ties": "Equal scores: the smaller index first. Equal IoU: the smaller truth index.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raw-zigzag-precision.py"
+      },
+      "expect": "WA",
+      "why": "Uses the precision at the step itself, without looking for a better one at a higher recall."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-car-counted-twice.py"
+      },
+      "expect": "WA",
+      "why": "Never remembers which vehicles are taken, so five boxes on one car are five right answers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hard-cars-cost-points.py"
+      },
+      "expect": "WA",
+      "why": "Counts a box on a hard vehicle as wrong instead of skipping it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-only-at-the-best-overlap.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the vehicle with the largest overlap, and calls the box wrong when that one is taken although another one still fits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 4 2 1 area\n0.5\n0 0 0 0 0 4 4\n1 0 0 0 0 4 4\n1 0 1 10 0 14 4\n0 0 0 0 4 4 0.9\n0 0 0 0 4 4 0.8\n1 0 10 0 14 4 0.7\n1 0 0 0 4 4 0.6\n",
+          "expected": "0.83333333\n-1.00000000\n0.83333333\n",
+          "explanation": "Two vehicles count. The boxes are right, wrong (the car is taken), skipped (a hard vehicle), right. Precision is 1, 1/2, 2/3 at recall 1/2, 1/2, 1. The raised curve is 1 up to recall 1/2 and 2/3 after it: 5/6. Class 1 has no vehicle."
+        },
+        {
+          "input": "1\n2 2 1 2 grid\n0.5 0.8\n0 0 0 0 0 10 4\n0 0 0 20 0 30 4\n0 0 0 0 10 3 0.4\n0 0 50 0 60 4 0.6\n",
+          "expected": "0.25247525 0.00000000\n0.12623762\n",
+          "explanation": "The surer box is wrong. The other has IoU 0.75: right at line 0.5 with precision 1/2 and recall 1/2, so 51 of the 101 readings are 1/2. At line 0.8 nothing is right."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 grid\n0.5\n0 0 0 0 0 2 2\n0 0 0 0 2 2 0\n",
+          "note": "one vehicle, one box"
+        },
+        {
+          "input": "1\n0 0 1 1 area\n0.5\n",
+          "note": "nothing marked and nothing found"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 1 2 area\n0.5 0.51\n0 0 0 0 0 4 1\n0 0 0 0 2 1 0.5\n2 2 1 2 area\n0.5 0.51\n0 0 0 0 0 4 1\n0 0 1 10 0 14 1\n0 0 10 0 12 1 0.9\n0 0 0 0 4 1 0.8\n",
+          "note": "an overlap exactly on the line, for a car and for a hard one"
+        },
+        {
+          "input": "1\n10 5 1 1 grid\n0.5\n0 0 0 0 0 2 2\n1 0 0 0 0 2 2\n2 0 0 0 0 2 2\n3 0 0 0 0 2 2\n4 0 0 0 0 2 2\n5 0 0 0 0 2 2\n6 0 0 0 0 2 2\n7 0 0 0 0 2 2\n8 0 0 0 0 2 2\n9 0 0 0 0 2 2\n0 0 0 0 2 2 0.9\n1 0 0 0 2 2 0.8\n11 0 0 0 2 2 0.7\n2 0 0 0 2 2 0.6\n12 0 0 0 2 2 0.5\n",
+          "note": "recall that lands exactly on a reading point"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 1 area\n0.3\n0 0 0 0 0 10 2\n0 0 0 4 0 14 2\n0 0 0 0 10 2 0.9\n0 0 1 0 11 2 0.8\n",
+          "note": "the best vehicle is taken, a second one still fits"
+        },
+        {
+          "input": "1\n3 4 3 2 area\n0.5 0.25\n0 0 1 0 0 4 4\n1 0 1 0 0 4 4\n0 2 0 0 0 4 4\n0 0 0 0 4 4 0.9\n0 1 0 0 4 4 0.8\n1 2 0 0 4 4 0.7\n0 2 0 0 4 4 0.6\n",
+          "note": "only hard vehicles in one class, none in another, one good class"
+        },
+        {
+          "input": "1\n2 0 2 2 grid\n0.5 0.75\n0 0 0 0 0 4 4\n0 1 0 0 0 4 4\n",
+          "note": "vehicles but no boxes"
+        },
+        {
+          "input": "1\n4 6 1 1 area\n0.5\n0 0 0 0 0 4 4\n1 0 0 0 0 4 4\n2 0 0 0 0 4 4\n3 0 0 0 0 4 4\n5 0 0 0 4 4 0.9\n0 0 0 0 4 4 0.8\n1 0 0 0 4 4 0.7\n6 0 0 0 4 4 0.6\n2 0 0 0 4 4 0.5\n3 0 0 0 4 4 0.4\n",
+          "note": "precision climbs back up after a bad start"
+        },
+        {
+          "input": "2\n1 2 1 1 area\n0.5\n0 0 0 0 0 4 4\n1 0 0 0 4 4 0.5\n0 0 0 0 4 4 0.5\n1 2 1 1 area\n0.5\n0 0 0 0 0 4 4\n0 0 0 0 4 4 0.5\n1 0 0 0 4 4 0.5\n",
+          "note": "equal scores: the input order decides"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          10,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          8,
+          12,
+          "hard"
+        ],
+        [
+          14,
+          40,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          12,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          12,
+          20,
+          "hard"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          6000,
+          8000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          3000,
+          8000,
+          "fullone"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          120,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          40,
+          120,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Split the work: first turn each found box into right, wrong or skipped; only then think about the curve.",
+    "One pass over the sorted boxes can serve all lines at once, if you remember for every line which vehicles are taken. A box looks only at its own photo, so sort the vehicles into photos first.",
+    "Two running counts give precision and recall. The largest precision from here to the end is a running maximum read backwards. The area grows only at right boxes, by $\\frac{1}{G}$ each time; for the grid, search each $j \\cdot G$ in the sorted counts $100 \\cdot \\text{right}$."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L D (T + D))",
+      "space": "O(T + D)",
+      "summary": "For each class and line, mark the boxes by scanning all vehicles, then find q(r) by scanning all steps of the curve each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(D log D + L (pairs in one photo + D))",
+      "space": "O(L T + D)",
+      "summary": "Group the vehicles by class and photo, mark all lines in one pass over the sorted boxes, then get the curve from cumulative sums and a backward running maximum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten found boxes come in from the surest down. The precision and recall curve grows by one step for each, and the raised curve above it shows what is counted. A choice sets the overlap that a right box needs.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"need","kind":"choice","label":{"en":"Overlap needed","hi-Latn":"Kitna overlap chahiye"},"values":["0.5","0.75"],"start":0}],"marks":[{"type":"area","points":[[0,1],[0.1667,1]],"tone":"good"},{"type":"line","points":[[0,1],[0.1667,1]],"tone":"good","dashed":true},{"type":"dots","points":[[0.1667,1]],"tone":"main"},{"type":"dots","points":[[0.1667,1]],"tone":"main","big":true},{"type":"area","points":[[0,1],[0.1667,1],[0.1667,1],[0.3333,1]],"tone":"good"},{"type":"line","points":[[0,1],[0.1667,1],[0.1667,1],[0.3333,1]],"tone":"good","dashed":true},{"type":"line","points":[[0.1667,1],[0.3333,1]],"tone":"main"},{"type":"dots","points":[[0.1667,1],[0.3333,1]],"tone":"main"},{"type":"dots","points":[[0.3333,1]],"tone":"main","big":true},{"type":"line","points":[[0.1667,1],[0.3333,1],[0.3333,0.6667]],"tone":"main"},{"type":"dots","points":[[0.1667,1],[0.3333,1],[0.3333,0.6667]],"tone":"main"},{"type":"dots","points":[[0.3333,0.6667]],"tone":"main","big":true},{"type":"area","points":[[0,1],[0.1667,1],[0.1667,1],[0.3333,1],[0.3333,0.75],[0.5,0.75]],"tone":"good"},{"type":"line","points":[[0,1],[0.1667,1],[0.1667,1],[0.3333,1],[0.3333,0.75],[0.5,0.75]],"tone":"good","dashed":true},{"type":"line","points":[[0.1667,1],[0.3333,1],[0.3333,0.6667],[0.5,0.75]],"tone":"main"},{"type":"dots","points":[[0.1667,1],[0.3333,1],[0.3333,0.6667],[0.5,0.75]],"tone":"main"},{"type":"dots","points":[[0.5,0.75]],"tone":"main","big":true},{"type":"area","points":[[0,1],[0.1667,1],[0.1667,1],[0.3333,1],[0.3333,0.8],[0.5,0.8],[0.5,0.8],[0.6667,0.8]],"tone":"good"},{"type":"line","points":[[0,1],[0.1667,1],[0.1667,1],[0.3333,1],[0.3333,0.8],[0.5,0.8],[0.5,0.8],[0.6667,0.8]],"tone":"good","dashed":true},{"type":"line","points":[[0.1667,1],[0.3333,1],[0.3333,0.6667],[0.5,0.75],[0.6667,0.8]],"tone":"main"},{"type":"dots","points":[[0.1667,1],[0.3333,1],[0.3333,0.6667],[0.5,0.75],[0.6667,0.8]],"tone":"main"},{"type":"dots","points":[[0.6667,0.8]],"tone":"main","big":true},{"type":"line","points":[[0.1667,1],[0.3333,1],[0.3333,0.6667],[0.5,0.75],[0.6667,0.8],[0.6667,0.6667]],"tone":"main"},{"type":"dots","points":[[0.1667,1],[0.3333,1],[0.3333,0.6667],[0.5,0.75],[0.6667,0.8],[0.6667,0.6667]],"tone":"main"},{"type":"dots","points":[[0.6667,0.6667]],"tone":"main","big":true},{"type":"area","points":[[0,1],[0.1667,1],[0.1667,1],[0.3333,1],[0.3333,0.8],[0.5,0.8],[0.5,0.8],[0.6667,0.8],[0.6667,0.7143],[0.8333,0.7143]],"tone":"good"},{"type":"line","points":[[0,1],[0.1667,1],[0.1667,1],[0.3333,1],[0.3333,0.8],[0.5,0.8],[0.5,0.8],[0.6667,0.8],[0.6667,0.7143],[0.8333,0.7143]],"tone":"good","dashed":true},{"type":"line","points":[[0.1667,1],[0.3333,1],[0.3333,0.6667],[0.5,0.75],[0.6667,0.8],[0.6667,0.6667],[0.8333,0.7143]],"tone":"main"},{"type":"dots","points":[[0.1667,1],[0.3333,1],[0.3333,0.6667],[0.5,0.75],[0.6667,0.8],[0.6667,0.6667],[0.8333,0.7143]],"tone":"main"},{"type":"dots","points":[[0.8333,0.7143]],"tone":"main","big":true},{"type":"line","points":[[0.1667,1],[0.3333,1],[0.3333,0.6667],[0.5,0.75],[0.6667,0.8],[0.6667,0.6667],[0.8333,0.7143],[0.8333,0.625]],"tone":"main"},{"type":"dots","points":[[0.1667,1],[0.3333,1],[0.3333,0.6667],[0.5,0.75],[0.6667,0.8],[0.6667,0.6667],[0.8333,0.7143],[0.8333,0.625]],"tone":"main"},{"type":"dots","points":[[0.8333,0.625]],"tone":"main","big":true},{"type":"area","points":[[0,1],[0.1667,1],[0.1667,1],[0.3333,1],[0.3333,0.8],[0.5,0.8],[0.5,0.8],[0.6667,0.8],[0.6667,0.7143],[0.8333,0.7143],[0.8333,0.6667],[1,0.6667]],"tone":"good"},{"type":"line","points":[[0,1],[0.1667,1],[0.1667,1],[0.3333,1],[0.3333,0.8],[0.5,0.8],[0.5,0.8],[0.6667,0.8],[0.6667,0.7143],[0.8333,0.7143],[0.8333,0.6667],[1,0.6667]],"tone":"good","dashed":true},{"type":"line","points":[[0.1667,1],[0.3333,1],[0.3333,0.6667],[0.5,0.75],[0.6667,0.8],[0.6667,0.6667],[0.8333,0.7143],[0.8333,0.625],[1,0.6667]],"tone":"main"},{"type":"dots","points":[[0.1667,1],[0.3333,1],[0.3333,0.6667],[0.5,0.75],[0.6667,0.8],[0.6667,0.6667],[0.8333,0.7143],[0.8333,0.625],[1,0.6667]],"tone":"main"},{"type":"dots","points":[[1,0.6667]],"tone":"main","big":true},{"type":"line","points":[[0.1667,1],[0.1667,0.5]],"tone":"main"},{"type":"dots","points":[[0.1667,1],[0.1667,0.5]],"tone":"main"},{"type":"dots","points":[[0.1667,0.5]],"tone":"main","big":true},{"type":"line","points":[[0.1667,1],[0.1667,0.5],[0.1667,0.3333]],"tone":"main"},{"type":"dots","points":[[0.1667,1],[0.1667,0.5],[0.1667,0.3333]],"tone":"main"},{"type":"dots","points":[[0.1667,0.3333]],"tone":"main","big":true},{"type":"area","points":[[0,1],[0.1667,1],[0.1667,0.5],[0.3333,0.5]],"tone":"good"},{"type":"line","points":[[0,1],[0.1667,1],[0.1667,0.5],[0.3333,0.5]],"tone":"good","dashed":true},{"type":"line","points":[[0.1667,1],[0.1667,0.5],[0.1667,0.3333],[0.3333,0.5]],"tone":"main"},{"type":"dots","points":[[0.1667,1],[0.1667,0.5],[0.1667,0.3333],[0.3333,0.5]],"tone":"main"},{"type":"dots","points":[[0.3333,0.5]],"tone":"main","big":true},{"type":"area","points":[[0,1],[0.1667,1],[0.1667,0.6],[0.3333,0.6],[0.3333,0.6],[0.5,0.6]],"tone":"good"},{"type":"line","points":[[0,1],[0.1667,1],[0.1667,0.6],[0.3333,0.6],[0.3333,0.6],[0.5,0.6]],"tone":"good","dashed":true},{"type":"line","points":[[0.1667,1],[0.1667,0.5],[0.1667,0.3333],[0.3333,0.5],[0.5,0.6]],"tone":"main"},{"type":"dots","points":[[0.1667,1],[0.1667,0.5],[0.1667,0.3333],[0.3333,0.5],[0.5,0.6]],"tone":"main"},{"type":"dots","points":[[0.5,0.6]],"tone":"main","big":true},{"type":"line","points":[[0.1667,1],[0.1667,0.5],[0.1667,0.3333],[0.3333,0.5],[0.5,0.6],[0.5,0.5]],"tone":"main"},{"type":"dots","points":[[0.1667,1],[0.1667,0.5],[0.1667,0.3333],[0.3333,0.5],[0.5,0.6],[0.5,0.5]],"tone":"main"},{"type":"dots","points":[[0.5,0.5]],"tone":"main","big":true},{"type":"area","points":[[0,1],[0.1667,1],[0.1667,0.6],[0.3333,0.6],[0.3333,0.6],[0.5,0.6],[0.5,0.5714],[0.6667,0.5714]],"tone":"good"},{"type":"line","points":[[0,1],[0.1667,1],[0.1667,0.6],[0.3333,0.6],[0.3333,0.6],[0.5,0.6],[0.5,0.5714],[0.6667,0.5714]],"tone":"good","dashed":true},{"type":"line","points":[[0.1667,1],[0.1667,0.5],[0.1667,0.3333],[0.3333,0.5],[0.5,0.6],[0.5,0.5],[0.6667,0.5714]],"tone":"main"},{"type":"dots","points":[[0.1667,1],[0.1667,0.5],[0.1667,0.3333],[0.3333,0.5],[0.5,0.6],[0.5,0.5],[0.6667,0.5714]],"tone":"main"},{"type":"dots","points":[[0.6667,0.5714]],"tone":"main","big":true},{"type":"line","points":[[0.1667,1],[0.1667,0.5],[0.1667,0.3333],[0.3333,0.5],[0.5,0.6],[0.5,0.5],[0.6667,0.5714],[0.6667,0.5]],"tone":"main"},{"type":"dots","points":[[0.1667,1],[0.1667,0.5],[0.1667,0.3333],[0.3333,0.5],[0.5,0.6],[0.5,0.5],[0.6667,0.5714],[0.6667,0.5]],"tone":"main"},{"type":"dots","points":[[0.6667,0.5]],"tone":"main","big":true},{"type":"line","points":[[0.1667,1],[0.1667,0.5],[0.1667,0.3333],[0.3333,0.5],[0.5,0.6],[0.5,0.5],[0.6667,0.5714],[0.6667,0.5],[0.6667,0.4444]],"tone":"main"},{"type":"dots","points":[[0.1667,1],[0.1667,0.5],[0.1667,0.3333],[0.3333,0.5],[0.5,0.6],[0.5,0.5],[0.6667,0.5714],[0.6667,0.5],[0.6667,0.4444]],"tone":"main"},{"type":"dots","points":[[0.6667,0.4444]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Box 1, score 0.97: right, vehicle a found. Precision 1.00, recall 0.17.","hi-Latn":"Box 1, score 0.97: sahi, gaadi a mili. Precision 1.00, recall 0.17."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[0,1,2,3],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"1","tone":"good"},{"label":"Wrong","value":"0","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.167","tone":"good"}]},{"caption":{"en":"Box 2, score 0.93: right, vehicle b found. Precision 1.00, recall 0.33.","hi-Latn":"Box 2, score 0.93: sahi, gaadi b mili. Precision 1.00, recall 0.33."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[4,5,6,7,8],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","right"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"2","tone":"good"},{"label":"Wrong","value":"0","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.333","tone":"good"}]},{"caption":{"en":"Box 3, score 0.88: wrong, vehicle a is already taken. Precision 0.67, recall 0.33.","hi-Latn":"Box 3, score 0.88: galat, gaadi a pehle hi li ja chuki. Precision 0.67, recall 0.33."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[4,5,9,10,11],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","right"],["0.88","a","0.71","wrong"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"2","tone":"good"},{"label":"Wrong","value":"1","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.333","tone":"good"}]},{"caption":{"en":"Box 4, score 0.84: right, vehicle c found. Precision 0.75, recall 0.50.","hi-Latn":"Box 4, score 0.84: sahi, gaadi c mili. Precision 0.75, recall 0.50."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[12,13,14,15,16],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","right"],["0.88","a","0.71","wrong"],["0.84","c","0.91","right"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"3","tone":"good"},{"label":"Wrong","value":"1","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.458","tone":"good"}]},{"caption":{"en":"Box 5, score 0.79: right, vehicle d found. Precision 0.80, recall 0.67.","hi-Latn":"Box 5, score 0.79: sahi, gaadi d mili. Precision 0.80, recall 0.67."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[17,18,19,20,21],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","right"],["0.88","a","0.71","wrong"],["0.84","c","0.91","right"],["0.79","d","0.81","right"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"4","tone":"good"},{"label":"Wrong","value":"1","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.600","tone":"good"}]},{"caption":{"en":"Box 6, score 0.70: wrong, overlap 0.12 is under 0.5. Precision 0.67, recall 0.67.","hi-Latn":"Box 6, score 0.70: galat, overlap 0.12, 0.5 se kam hai. Precision 0.67, recall 0.67."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[17,18,22,23,24],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","right"],["0.88","a","0.71","wrong"],["0.84","c","0.91","right"],["0.79","d","0.81","right"],["0.70","-","0.12","wrong"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"4","tone":"good"},{"label":"Wrong","value":"2","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.600","tone":"good"}]},{"caption":{"en":"Box 7, score 0.63: right, vehicle e found. Precision 0.71, recall 0.83.","hi-Latn":"Box 7, score 0.63: sahi, gaadi e mili. Precision 0.71, recall 0.83."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[25,26,27,28,29],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","right"],["0.88","a","0.71","wrong"],["0.84","c","0.91","right"],["0.79","d","0.81","right"],["0.70","-","0.12","wrong"],["0.63","e","0.78","right"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"5","tone":"good"},{"label":"Wrong","value":"2","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.719","tone":"good"}]},{"caption":{"en":"Box 8, score 0.55: skipped, vehicle h is hard, so the curve stays. Precision 0.71, recall 0.83.","hi-Latn":"Box 8, score 0.55: skip, gaadi h hard hai, curve wahi rehti hai. Precision 0.71, recall 0.83."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[25,26,27,28,29],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","right"],["0.88","a","0.71","wrong"],["0.84","c","0.91","right"],["0.79","d","0.81","right"],["0.70","-","0.12","wrong"],["0.63","e","0.78","right"],["0.55","h","0.80","skipped"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"mute"],[null,null,null,null],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"5","tone":"good"},{"label":"Wrong","value":"2","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.719","tone":"good"}]},{"caption":{"en":"Box 9, score 0.42: wrong, overlap 0.05 is under 0.5. Precision 0.62, recall 0.83.","hi-Latn":"Box 9, score 0.42: galat, overlap 0.05, 0.5 se kam hai. Precision 0.62, recall 0.83."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[25,26,30,31,32],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","right"],["0.88","a","0.71","wrong"],["0.84","c","0.91","right"],["0.79","d","0.81","right"],["0.70","-","0.12","wrong"],["0.63","e","0.78","right"],["0.55","h","0.80","skipped"],["0.42","-","0.05","wrong"],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"mute"],[null,null,null,"bad"],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"5","tone":"good"},{"label":"Wrong","value":"3","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.719","tone":"good"}]},{"caption":{"en":"Box 10, score 0.31: right, vehicle f found. Precision 0.67, recall 1.00.","hi-Latn":"Box 10, score 0.31: sahi, gaadi f mili. Precision 0.67, recall 1.00."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[33,34,35,36,37],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","right"],["0.88","a","0.71","wrong"],["0.84","c","0.91","right"],["0.79","d","0.81","right"],["0.70","-","0.12","wrong"],["0.63","e","0.78","right"],["0.55","h","0.80","skipped"],["0.42","-","0.05","wrong"],["0.31","f","0.55","right"]],"tones":[[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"mute"],[null,null,null,"bad"],[null,null,null,"good"]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"6","tone":"good"},{"label":"Wrong","value":"3","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.830","tone":"good"}]}]},{"frames":[{"caption":{"en":"Box 1, score 0.97: right, vehicle a found. Precision 1.00, recall 0.17.","hi-Latn":"Box 1, score 0.97: sahi, gaadi a mili. Precision 1.00, recall 0.17."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[0,1,2,3],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"1","tone":"good"},{"label":"Wrong","value":"0","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.167","tone":"good"}]},{"caption":{"en":"Box 2, score 0.93: wrong, overlap 0.62 is under 0.75. Precision 0.50, recall 0.17.","hi-Latn":"Box 2, score 0.93: galat, overlap 0.62, 0.75 se kam hai. Precision 0.50, recall 0.17."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[0,1,38,39,40],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","wrong"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"1","tone":"good"},{"label":"Wrong","value":"1","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.167","tone":"good"}]},{"caption":{"en":"Box 3, score 0.88: wrong, overlap 0.71 is under 0.75. Precision 0.33, recall 0.17.","hi-Latn":"Box 3, score 0.88: galat, overlap 0.71, 0.75 se kam hai. Precision 0.33, recall 0.17."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[0,1,41,42,43],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","wrong"],["0.88","a","0.71","wrong"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"1","tone":"good"},{"label":"Wrong","value":"2","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.167","tone":"good"}]},{"caption":{"en":"Box 4, score 0.84: right, vehicle c found. Precision 0.50, recall 0.33.","hi-Latn":"Box 4, score 0.84: sahi, gaadi c mili. Precision 0.50, recall 0.33."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[44,45,46,47,48],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","wrong"],["0.88","a","0.71","wrong"],["0.84","c","0.91","right"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"2","tone":"good"},{"label":"Wrong","value":"2","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.250","tone":"good"}]},{"caption":{"en":"Box 5, score 0.79: right, vehicle d found. Precision 0.60, recall 0.50.","hi-Latn":"Box 5, score 0.79: sahi, gaadi d mili. Precision 0.60, recall 0.50."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[49,50,51,52,53],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","wrong"],["0.88","a","0.71","wrong"],["0.84","c","0.91","right"],["0.79","d","0.81","right"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"3","tone":"good"},{"label":"Wrong","value":"2","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.367","tone":"good"}]},{"caption":{"en":"Box 6, score 0.70: wrong, overlap 0.12 is under 0.75. Precision 0.50, recall 0.50.","hi-Latn":"Box 6, score 0.70: galat, overlap 0.12, 0.75 se kam hai. Precision 0.50, recall 0.50."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[49,50,54,55,56],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","wrong"],["0.88","a","0.71","wrong"],["0.84","c","0.91","right"],["0.79","d","0.81","right"],["0.70","-","0.12","wrong"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"3","tone":"good"},{"label":"Wrong","value":"3","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.367","tone":"good"}]},{"caption":{"en":"Box 7, score 0.63: right, vehicle e found. Precision 0.57, recall 0.67.","hi-Latn":"Box 7, score 0.63: sahi, gaadi e mili. Precision 0.57, recall 0.67."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[57,58,59,60,61],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","wrong"],["0.88","a","0.71","wrong"],["0.84","c","0.91","right"],["0.79","d","0.81","right"],["0.70","-","0.12","wrong"],["0.63","e","0.78","right"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"4","tone":"good"},{"label":"Wrong","value":"3","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.462","tone":"good"}]},{"caption":{"en":"Box 8, score 0.55: skipped, vehicle h is hard, so the curve stays. Precision 0.57, recall 0.67.","hi-Latn":"Box 8, score 0.55: skip, gaadi h hard hai, curve wahi rehti hai. Precision 0.57, recall 0.67."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[57,58,59,60,61],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","wrong"],["0.88","a","0.71","wrong"],["0.84","c","0.91","right"],["0.79","d","0.81","right"],["0.70","-","0.12","wrong"],["0.63","e","0.78","right"],["0.55","h","0.80","skipped"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"mute"],[null,null,null,null],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"4","tone":"good"},{"label":"Wrong","value":"3","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.462","tone":"good"}]},{"caption":{"en":"Box 9, score 0.42: wrong, overlap 0.05 is under 0.75. Precision 0.50, recall 0.67.","hi-Latn":"Box 9, score 0.42: galat, overlap 0.05, 0.75 se kam hai. Precision 0.50, recall 0.67."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[57,58,62,63,64],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","wrong"],["0.88","a","0.71","wrong"],["0.84","c","0.91","right"],["0.79","d","0.81","right"],["0.70","-","0.12","wrong"],["0.63","e","0.78","right"],["0.55","h","0.80","skipped"],["0.42","-","0.05","wrong"],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"mute"],[null,null,null,"bad"],[null,null,null,null]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"4","tone":"good"},{"label":"Wrong","value":"4","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.462","tone":"good"}]},{"caption":{"en":"Box 10, score 0.31: wrong, overlap 0.55 is under 0.75. Precision 0.44, recall 0.67.","hi-Latn":"Box 10, score 0.31: galat, overlap 0.55, 0.75 se kam hai. Precision 0.44, recall 0.67."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,1.1],"marks":[57,58,65,66,67],"xLabel":"recall","yLabel":"precision","title":{"en":"Curve, and the raised curve","hi-Latn":"Curve, aur upar uthi curve"}},{"type":"cells","rows":[["0.97","a","0.88","right"],["0.93","b","0.62","wrong"],["0.88","a","0.71","wrong"],["0.84","c","0.91","right"],["0.79","d","0.81","right"],["0.70","-","0.12","wrong"],["0.63","e","0.78","right"],["0.55","h","0.80","skipped"],["0.42","-","0.05","wrong"],["0.31","f","0.55","wrong"]],"tones":[[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"good"],[null,null,null,"bad"],[null,null,null,"good"],[null,null,null,"mute"],[null,null,null,"bad"],[null,null,null,"bad"]],"colNames":["score","vehicle","overlap","mark"],"title":{"en":"Found boxes, surest first","hi-Latn":"Mile hue boxes, pakka pehle"}}],"readouts":[{"label":"Right","value":"4","tone":"good"},{"label":"Wrong","value":"5","tone":"bad"},{"label":"Vehicles","value":"6"},{"label":"Area so far","value":"0.462","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How is average precision worked out from a detector's boxes?",
+    "back": "Sort the boxes by score over all photos, mark each right or wrong, and follow precision and recall. Replace each precision by the best one at the same or a higher recall, then take the area or the mean of fixed readings. Average over classes and IoU lines."
+  },
+  "related": [
+    "ml-two-cars-one-overlap-table",
+    "ml-keep-one-box-per-car",
+    "ml-follow-cars-by-overlap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poore camera ka ek hi number",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `T D classes L mode`, ek line mein `L` lines, phir `T` lines `photo class hard x1 y1 x2 y2`, phir `D` lines `photo class x1 y1 x2 y2 score` hain.",
+      "output_format": "Har case ke liye har class ki ek line mein uski `L` values, phir ek line mein mean. Sab 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ T, D ≤ 8000, the sum of T and the sum of D over all cases ≤ 8000`\n- `1 ≤ classes ≤ 10, 1 ≤ L ≤ 10`\n- `0 ≤ photo < 1000, 0 ≤ class < classes`\n- `0 ≤ x1 < x2 ≤ 2000, 0 ≤ y1 < y2 ≤ 2000, whole numbers`\n- `0 ≤ score ≤ 1, at most 4 decimals`\n- `0.05 ≤ line ≤ 0.95, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Jis class mein ginne layak gaadi nahi, uski row -1 hai; aisi koi class na ho jo gine to mean 0 hai.",
+        "ties": "Score barabar ho to chhota index pehle. IoU barabar ho to chhota truth index.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Kaam baanto: pehle har mile box ko sahi, galat ya skip banao; curve ke baare mein uske baad socho.",
+        "Sorted boxes par ek hi chakkar saari lines ka kaam kar sakta hai, agar har line ke liye yaad rakho ki kaunsi gaadiyan li ja chuki hain. Box sirf apni photo dekhta hai, isliye pehle gaadiyon ko photos mein baanto.",
+        "Do running count precision aur recall dete hain. Yahan se ant tak ki sabse badi precision ulta padha hua running maximum hai. Area sirf sahi boxes par badhta hai, har baar $\\frac{1}{G}$ se; grid ke liye har $j \\cdot G$ ko sorted $100 \\cdot \\text{sahi}$ mein dhoondho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har class aur line ke liye saari gaadiyan dekhkar boxes mark karo, phir har baar curve ke saare steps dekhkar q(r) nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Gaadiyon ko class aur photo se baanto, sorted boxes par ek chakkar mein saari lines ki marking karo, phir cumulative sums aur ulte running maximum se curve nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do gaadiyan ginti hain. Boxes sahi, galat (car li ja chuki), skip (hard gaadi), sahi hain. Precision 1, 1/2, 2/3 hai, recall 1/2, 1/2, 1 par. Uthi hui curve recall 1/2 tak 1 hai aur uske baad 2/3: 5/6. Class 1 mein koi gaadi nahi."
+            },
+            {
+              "explanation": "Zyada pakka box galat hai. Doosre ka IoU 0.75 hai: line 0.5 par sahi, precision 1/2 aur recall 1/2, isliye 101 mein se 51 reading 1/2 hain. Line 0.8 par kuch sahi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das mile hue boxes sabse pakke se neeche ki taraf aate hain. Har box par precision aur recall ki curve ek step badhti hai, aur uske upar uthi hui curve wo dikhati hai jo ginta hai. Ek choice tay karti hai ki sahi box ko kitna overlap chahiye."
+        }
+      ],
+      "revision_card": {
+        "front": "Detector ke boxes se average precision kaise nikalta hai?",
+        "back": "Saari photos ke boxes score se sort karo, har ek ko sahi ya galat mark karo, aur precision recall ke saath chalo. Har precision ki jagah usi ya zyada recall par mili sabse achhi precision rakho, phir area ya tay readings ka mean lo. Classes aur IoU lines par mean lo."
+      }
+    }
+  }
+}

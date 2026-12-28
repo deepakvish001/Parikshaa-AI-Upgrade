@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-focal-loss-crowded-negatives",
+  "version": 1,
+  "title": "Ten thousand easy patches of road",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1580,
+  "tags": {
+    "topics": [
+      "numpy",
+      "object-detection",
+      "loss"
+    ],
+    "patterns": [
+      "focal-loss",
+      "log-sum-exp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the loss is the focal loss of Lin and others (2017), with a report of our own on where the loss comes from.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Object detection",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line `A C alpha gamma easy`, then `A` lines of `C` logits, then `A` lines of `C` targets.",
+  "output_format": "For every case one line: `loss`, `focal_share`, `plain_share`, each with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ A, 1 ≤ C ≤ 80`\n- `the sum of A · C over all cases ≤ 60000`\n- `-1000 ≤ logit ≤ 1000, at most 3 decimals`\n- `0 < alpha < 1`\n- `0 ≤ gamma ≤ 5`\n- `0 < easy < 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum of A * C is at most 60000"
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 80
+    },
+    {
+      "name": "logit",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "target",
+      "type": "int",
+      "min": -1,
+      "max": 1
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "easy",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When every entry is ignored, all three numbers are 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-a-rounded-probability.py"
+      },
+      "expect": "WA",
+      "why": "Works out p first and then its log, so a confident wrong answer gives the log of 0 and the loss becomes infinite."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-all-entries.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean over all entries, so the crowd of negatives makes the loss of the cars vanish."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-alpha-for-both.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the negatives by alpha too, although their weight is 1 - alpha."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignore-becomes-negative.py"
+      },
+      "expect": "WA",
+      "why": "Treats every entry that is not 1 as a negative, so ignored anchors add loss."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 0.25 2 0.3\n0 -2\n-1 3\n2 0\n1 0\n0 -1\n0 0\n",
+          "expected": "1.429192 0.012837 0.111344\n",
+          "explanation": "One entry is a car, so the loss is the whole focal sum. The entries with logits -2 and -1 are the easy negatives (p is 0.119 and 0.269). They pay 11 percent of the plain loss but about 1 percent of the focal loss. The logit 3 is ignored."
+        },
+        {
+          "input": "2\n1 1 0.5 0 0.5\n-1000\n1\n1 2 0.5 2 0.5\n-1 5\n-1 -1\n",
+          "expected": "500.000000 0.000000 0.000000\n0.000000 0.000000 0.000000\n",
+          "explanation": "With gamma 0 the factor is 1, so the car costs 0.5 times 1000. In case 2 everything is ignored."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.25 2 0.1\n0.5\n1\n",
+          "note": "one car"
+        },
+        {
+          "input": "1\n1 1 0.25 2 0.1\n-4\n0\n",
+          "note": "one easy negative"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 0.75 5 0.1\n1000 -1000\n1000 -1000\n1 1\n0 0\n",
+          "note": "the largest logits on both sides"
+        },
+        {
+          "input": "1\n3 1 0.9 1 0.5\n0\n-0.001\n0.001\n0\n0\n0\n",
+          "note": "p exactly at the line is not easy"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 0.25 2 0.2\n-3\n-1\n1\n2.5\n0\n0\n0\n0\n",
+          "note": "no car: divide by 1"
+        },
+        {
+          "input": "1\n2 1 0.25 2 0.2\n1000\n-1000\n1\n0\n",
+          "note": "everything is certain and right: both sums are 0"
+        },
+        {
+          "input": "1\n1 7 0.4 1.5 0.3\n-2 -1 0 1 2 3 -3\n0 1 -1 0 1 -1 0\n",
+          "note": "many classes, one row, some ignored"
+        },
+        {
+          "input": "1\n2 1 0.1 5 0.05\n45.5\n-45.5\n0\n1\n",
+          "note": "a sure mistake on road with gamma 5"
+        },
+        {
+          "input": "1\n3 2 0.75 0 0.4\n-0.5 0.5\n1.5 -1.5\n2.5 -2.5\n1 0\n0 1\n0 0\n",
+          "note": "gamma 0 leaves only alpha"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "huge"
+        ],
+        [
+          13,
+          30,
+          6,
+          "nocar"
+        ],
+        [
+          14,
+          30,
+          6,
+          "cars"
+        ],
+        [
+          15,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          12,
+          "huge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60000,
+          "full"
+        ],
+        [
+          22,
+          2,
+          30000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          "huge"
+        ],
+        [
+          32,
+          60,
+          100,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Both kinds of target become one if you flip the sign of the logit where the target is 0. What are the two probabilities then?",
+    "Never take the log of a probability you have already rounded. With the flipped logit $m$, the plain loss is $\\log(1 + \\exp(-m))$, and NumPy has a function for the log of a sum of two exponentials.",
+    "$1 - p_t$ is the sigmoid of $-m$. Work it out directly from $-m$, in a form that never raises `exp` to a large positive number. Then mask the ignored entries and take four sums."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(A C)",
+      "space": "O(A C)",
+      "summary": "Walk over the entries one by one with the two safe forms of the sigmoid and of the log, chosen by the sign."
+    },
+    {
+      "name": "optimal",
+      "time": "O(A C)",
+      "space": "O(A C)",
+      "summary": "Flip the logit's sign for target 0, get the plain loss from logaddexp and the modulating factor from the sigmoid of the opposite sign, then take masked sums."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left the plain loss and the focal loss against the probability given to the right answer. On the right, who pays the total loss: easy road, hard road or cars. A slider raises gamma.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"gamma","kind":"slider","label":{"en":"Gamma","hi-Latn":"Gamma"},"values":["0","0.25","0.5","0.75","1","1.5","2","2.5","3","4","5"],"start":0}],"marks":[{"type":"line","points":[[0.05,2.996],[0.07436,2.599],[0.09872,2.315],[0.1231,2.095],[0.1474,1.914],[0.1718,1.761],[0.1962,1.629],[0.2205,1.512],[0.2449,1.407],[0.2692,1.312],[0.2936,1.226],[0.3179,1.146],[0.3423,1.072],[0.3667,1.003],[0.391,0.939],[0.4154,0.8786],[0.4397,0.8216],[0.4641,0.7676],[0.4885,0.7165],[0.5128,0.6678],[0.5372,0.6214],[0.5615,0.5771],[0.5859,0.5346],[0.6103,0.4939],[0.6346,0.4547],[0.659,0.4171],[0.6833,0.3808],[0.7077,0.3457],[0.7321,0.3119],[0.7564,0.2792],[0.7808,0.2475],[0.8051,0.2168],[0.8295,0.1869],[0.8538,0.158],[0.8782,0.1299],[0.9026,0.1025],[0.9269,0.07588],[0.9513,0.04994],[0.9756,0.02466],[1,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0.05,2.996],[0.07436,2.599],[0.09872,2.315],[0.1231,2.095],[0.1474,1.914],[0.1718,1.761],[0.1962,1.629],[0.2205,1.512],[0.2449,1.407],[0.2692,1.312],[0.2936,1.226],[0.3179,1.146],[0.3423,1.072],[0.3667,1.003],[0.391,0.939],[0.4154,0.8786],[0.4397,0.8216],[0.4641,0.7676],[0.4885,0.7165],[0.5128,0.6678],[0.5372,0.6214],[0.5615,0.5771],[0.5859,0.5346],[0.6103,0.4939],[0.6346,0.4547],[0.659,0.4171],[0.6833,0.3808],[0.7077,0.3457],[0.7321,0.3119],[0.7564,0.2792],[0.7808,0.2475],[0.8051,0.2168],[0.8295,0.1869],[0.8538,0.158],[0.8782,0.1299],[0.9026,0.1025],[0.9269,0.07588],[0.9513,0.04994],[0.9756,0.02466],[1,0]],"tone":"main"},{"type":"dots","points":[[0.98,0.0202]],"tone":"second","big":true},{"type":"dots","points":[[0.4,0.9163]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.35,1.05]],"tone":"good","shape":"cross","big":true},{"type":"words","at":[0.62,2.6],"text":{"en":"dashed: plain loss","hi-Latn":"dashed: plain loss"},"tone":"mute"},{"type":"line","points":[[0.05,2.958],[0.07436,2.549],[0.09872,2.256],[0.1231,2.027],[0.1474,1.84],[0.1718,1.68],[0.1962,1.542],[0.2205,1.421],[0.2449,1.312],[0.2692,1.213],[0.2936,1.124],[0.3179,1.041],[0.3423,0.9654],[0.3667,0.895],[0.391,0.8295],[0.4154,0.7682],[0.4397,0.7108],[0.4641,0.6568],[0.4885,0.6059],[0.5128,0.5579],[0.5372,0.5126],[0.5615,0.4696],[0.5859,0.4289],[0.6103,0.3902],[0.6346,0.3535],[0.659,0.3187],[0.6833,0.2856],[0.7077,0.2542],[0.7321,0.2244],[0.7564,0.1961],[0.7808,0.1693],[0.8051,0.144],[0.8295,0.1201],[0.8538,0.09769],[0.8782,0.07672],[0.9026,0.05728],[0.9269,0.03945],[0.9513,0.02346],[0.9756,0.009742],[1,0]],"tone":"main"},{"type":"dots","points":[[0.98,0.007597]],"tone":"second","big":true},{"type":"dots","points":[[0.4,0.8064]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.35,0.9426]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.05,2.92],[0.07436,2.5],[0.09872,2.198],[0.1231,1.962],[0.1474,1.768],[0.1718,1.603],[0.1962,1.46],[0.2205,1.335],[0.2449,1.223],[0.2692,1.122],[0.2936,1.03],[0.3179,0.9463],[0.3423,0.8694],[0.3667,0.7985],[0.391,0.7328],[0.4154,0.6717],[0.4397,0.6149],[0.4641,0.562],[0.4885,0.5125],[0.5128,0.4661],[0.5372,0.4228],[0.5615,0.3821],[0.5859,0.344],[0.6103,0.3083],[0.6346,0.2749],[0.659,0.2436],[0.6833,0.2143],[0.7077,0.1869],[0.7321,0.1615],[0.7564,0.1378],[0.7808,0.1159],[0.8051,0.09568],[0.8295,0.0772],[0.8538,0.06041],[0.8782,0.04533],[0.9026,0.032],[0.9269,0.02051],[0.9513,0.01102],[0.9756,0.003849],[1,0]],"tone":"main"},{"type":"dots","points":[[0.98,0.002857]],"tone":"second","big":true},{"type":"dots","points":[[0.4,0.7098]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.35,0.8464]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.05,2.883],[0.07436,2.453],[0.09872,2.142],[0.1231,1.898],[0.1474,1.699],[0.1718,1.529],[0.1962,1.383],[0.2205,1.254],[0.2449,1.14],[0.2692,1.037],[0.2936,0.9443],[0.3179,0.86],[0.3423,0.7829],[0.3667,0.7123],[0.391,0.6473],[0.4154,0.5874],[0.4397,0.532],[0.4641,0.4808],[0.4885,0.4334],[0.5128,0.3894],[0.5372,0.3487],[0.5615,0.3109],[0.5859,0.276],[0.6103,0.2436],[0.6346,0.2137],[0.659,0.1861],[0.6833,0.1607],[0.7077,0.1374],[0.7321,0.1162],[0.7564,0.0968],[0.7808,0.07929],[0.8051,0.06357],[0.8295,0.04961],[0.8538,0.03735],[0.8782,0.02678],[0.9026,0.01788],[0.9269,0.01067],[0.9513,0.005179],[0.9756,0.001521],[1,0]],"tone":"main"},{"type":"dots","points":[[0.98,0.001074]],"tone":"second","big":true},{"type":"dots","points":[[0.4,0.6247]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.35,0.76]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.05,2.846],[0.07436,2.406],[0.09872,2.087],[0.1231,1.837],[0.1474,1.632],[0.1718,1.459],[0.1962,1.309],[0.2205,1.178],[0.2449,1.062],[0.2692,0.9589],[0.2936,0.8658],[0.3179,0.7815],[0.3423,0.7051],[0.3667,0.6354],[0.391,0.5718],[0.4154,0.5136],[0.4397,0.4603],[0.4641,0.4114],[0.4885,0.3665],[0.5128,0.3254],[0.5372,0.2876],[0.5615,0.253],[0.5859,0.2214],[0.6103,0.1925],[0.6346,0.1662],[0.659,0.1422],[0.6833,0.1206],[0.7077,0.1011],[0.7321,0.08357],[0.7564,0.068],[0.7808,0.05425],[0.8051,0.04224],[0.8295,0.03188],[0.8538,0.02309],[0.8782,0.01582],[0.9026,0.009989],[0.9269,0.005545],[0.9513,0.002433],[0.9756,0.0006007],[1,0]],"tone":"main"},{"type":"dots","points":[[0.98,0.0004041]],"tone":"second","big":true},{"type":"dots","points":[[0.4,0.5498]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.35,0.6824]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.05,2.774],[0.07436,2.314],[0.09872,1.981],[0.1231,1.72],[0.1474,1.507],[0.1718,1.328],[0.1962,1.174],[0.2205,1.04],[0.2449,0.9233],[0.2692,0.8197],[0.2936,0.7277],[0.3179,0.6454],[0.3423,0.5718],[0.3667,0.5057],[0.391,0.4462],[0.4154,0.3927],[0.4397,0.3445],[0.4641,0.3012],[0.4885,0.2621],[0.5128,0.2271],[0.5372,0.1957],[0.5615,0.1675],[0.5859,0.1425],[0.6103,0.1202],[0.6346,0.1004],[0.659,0.08306],[0.6833,0.06785],[0.7077,0.05464],[0.7321,0.04326],[0.7564,0.03356],[0.7808,0.0254],[0.8051,0.01865],[0.8295,0.01316],[0.8538,0.008828],[0.8782,0.00552],[0.9026,0.003118],[0.9269,0.001499],[0.9513,0.0005371],[0.9756,0.00009375],[1,0]],"tone":"main"},{"type":"dots","points":[[0.98,0.00005714]],"tone":"second","big":true},{"type":"dots","points":[[0.4,0.4259]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.35,0.5502]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.05,2.704],[0.07436,2.227],[0.09872,1.881],[0.1231,1.611],[0.1474,1.391],[0.1718,1.208],[0.1962,1.053],[0.2205,0.9186],[0.2449,0.8023],[0.2692,0.7007],[0.2936,0.6116],[0.3179,0.533],[0.3423,0.4637],[0.3667,0.4024],[0.391,0.3482],[0.4154,0.3003],[0.4397,0.2579],[0.4641,0.2205],[0.4885,0.1875],[0.5128,0.1585],[0.5372,0.1331],[0.5615,0.1109],[0.5859,0.09168],[0.6103,0.07502],[0.6346,0.06071],[0.659,0.0485],[0.6833,0.03818],[0.7077,0.02954],[0.7321,0.02239],[0.7564,0.01656],[0.7808,0.01189],[0.8051,0.008231],[0.8295,0.005435],[0.8538,0.003375],[0.8782,0.001927],[0.9026,0.0009733],[0.9269,0.0004052],[0.9513,0.0001185],[0.9756,0.00001463],[1,0]],"tone":"main"},{"type":"dots","points":[[0.98,0.000008081]],"tone":"second","big":true},{"type":"dots","points":[[0.4,0.3299]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.35,0.4435]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.05,2.635],[0.07436,2.142],[0.09872,1.786],[0.1231,1.509],[0.1474,1.285],[0.1718,1.1],[0.1962,0.9437],[0.2205,0.811],[0.2449,0.6972],[0.2692,0.599],[0.2936,0.514],[0.3179,0.4402],[0.3423,0.3761],[0.3667,0.3203],[0.391,0.2717],[0.4154,0.2296],[0.4397,0.193],[0.4641,0.1614],[0.4885,0.1341],[0.5128,0.1106],[0.5372,0.09056],[0.5615,0.07346],[0.5859,0.05899],[0.6103,0.04683],[0.6346,0.0367],[0.659,0.02833],[0.6833,0.02149],[0.7077,0.01597],[0.7321,0.01159],[0.7564,0.008176],[0.7808,0.005569],[0.8051,0.003634],[0.8295,0.002244],[0.8538,0.00129],[0.8782,0.0006724],[0.9026,0.0003038],[0.9269,0.0001095],[0.9513,0.00002616],[0.9756,0.000002284],[1,0]],"tone":"main"},{"type":"dots","points":[[0.98,0.000001143]],"tone":"second","big":true},{"type":"dots","points":[[0.4,0.2555]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.35,0.3576]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.05,2.568],[0.07436,2.061],[0.09872,1.695],[0.1231,1.413],[0.1474,1.186],[0.1718,1.001],[0.1962,0.8461],[0.2205,0.716],[0.2449,0.6058],[0.2692,0.5121],[0.2936,0.432],[0.3179,0.3636],[0.3423,0.305],[0.3667,0.2549],[0.391,0.2121],[0.4154,0.1755],[0.4397,0.1445],[0.4641,0.1181],[0.4885,0.09591],[0.5128,0.07722],[0.5372,0.06161],[0.5615,0.04864],[0.5859,0.03796],[0.6103,0.02924],[0.6346,0.02218],[0.659,0.01654],[0.6833,0.01209],[0.7077,0.008635],[0.7321,0.006],[0.7564,0.004035],[0.7808,0.002608],[0.8051,0.001604],[0.8295,0.0009268],[0.8538,0.0004933],[0.8782,0.0002346],[0.9026,0.00009483],[0.9269,0.00002961],[0.9513,0.000005775],[0.9756,3.564e-7],[1,0]],"tone":"main"},{"type":"dots","points":[[0.98,1.616e-7]],"tone":"second","big":true},{"type":"dots","points":[[0.4,0.1979]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.35,0.2883]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.05,2.44],[0.07436,1.908],[0.09872,1.528],[0.1231,1.239],[0.1474,1.011],[0.1718,0.8287],[0.1962,0.6801],[0.2205,0.5581],[0.2449,0.4575],[0.2692,0.3742],[0.2936,0.3052],[0.3179,0.248],[0.3423,0.2006],[0.3667,0.1614],[0.391,0.1291],[0.4154,0.1026],[0.4397,0.08094],[0.4641,0.06331],[0.4885,0.04906],[0.5128,0.03762],[0.5372,0.02851],[0.5615,0.02133],[0.5859,0.01572],[0.6103,0.0114],[0.6346,0.008105],[0.659,0.005641],[0.6833,0.003829],[0.7077,0.002524],[0.7321,0.001608],[0.7564,0.0009829],[0.7808,0.0005717],[0.8051,0.0003126],[0.8295,0.000158],[0.8538,0.0000721],[0.8782,0.00002858],[0.9026,0.00000924],[0.9269,0.000002164],[0.9513,2.813e-7],[0.9756,8.682e-9],[1,0]],"tone":"main"},{"type":"dots","points":[[0.98,3.232e-9]],"tone":"second","big":true},{"type":"dots","points":[[0.4,0.1188]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.35,0.1874]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0.05,2.318],[0.07436,1.766],[0.09872,1.377],[0.1231,1.086],[0.1474,0.8623],[0.1718,0.6864],[0.1962,0.5467],[0.2205,0.435],[0.2449,0.3455],[0.2692,0.2735],[0.2936,0.2156],[0.3179,0.1691],[0.3423,0.1319],[0.3667,0.1022],[0.391,0.07864],[0.4154,0.06],[0.4397,0.04535],[0.4641,0.03393],[0.4885,0.0251],[0.5128,0.01833],[0.5372,0.0132],[0.5615,0.009352],[0.5859,0.00651],[0.6103,0.004441],[0.6346,0.002961],[0.659,0.001924],[0.6833,0.001212],[0.7077,0.0007378],[0.7321,0.0004308],[0.7564,0.0002394],[0.7808,0.0001253],[0.8051,0.00006091],[0.8295,0.00002695],[0.8538,0.00001054],[0.8782,0.000003481],[0.9026,9.003e-7],[0.9269,1.581e-7],[0.9513,1.371e-8],[0.9756,2.115e-10],[1,0]],"tone":"main"},{"type":"dots","points":[[0.98,6.465e-11]],"tone":"second","big":true},{"type":"dots","points":[[0.4,0.07125]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.35,0.1218]],"tone":"good","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Gamma 0: 2000 easy patches pay 86.2% of the loss, 4 hard ones 7.8%, 8 cars 6.0%.","hi-Latn":"Gamma 0: 2000 aasaan tukde loss ka 86.2% dete hain, 4 mushkil 7.8%, 8 cars 6.0%."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,2,3,4,5],"xLabel":"probability of the right answer","yLabel":"loss","title":{"en":"One entry, before alpha","hi-Latn":"Ek entry, alpha se pehle"}},{"type":"bars","names":["easy road","hard road","cars"],"values":[86.2,7.8,6],"range":[0,100],"tones":["second","bad","good"],"title":{"en":"Share of the total loss, %","hi-Latn":"Kul loss mein hissa, %"}}],"readouts":[{"label":"Easy road","value":"86.2%","tone":"second"},{"label":"Hard road","value":"7.8%","tone":"bad"},{"label":"Cars","value":"6.0%","tone":"good"}]}]},{"frames":[{"caption":{"en":"Gamma 0.25: 2000 easy patches pay 72.6% of the loss, 4 hard ones 15.4%, 8 cars 12.0%.","hi-Latn":"Gamma 0.25: 2000 aasaan tukde loss ka 72.6% dete hain, 4 mushkil 15.4%, 8 cars 12.0%."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,6,7,8,9,5],"xLabel":"probability of the right answer","yLabel":"loss","title":{"en":"One entry, before alpha","hi-Latn":"Ek entry, alpha se pehle"}},{"type":"bars","names":["easy road","hard road","cars"],"values":[72.6,15.4,12],"range":[0,100],"tones":["second","bad","good"],"title":{"en":"Share of the total loss, %","hi-Latn":"Kul loss mein hissa, %"}}],"readouts":[{"label":"Easy road","value":"72.6%","tone":"second"},{"label":"Hard road","value":"15.4%","tone":"bad"},{"label":"Cars","value":"12.0%","tone":"good"}]}]},{"frames":[{"caption":{"en":"Gamma 0.5: 2000 easy patches pay 52.9% of the loss, 4 hard ones 26.3%, 8 cars 20.9%.","hi-Latn":"Gamma 0.5: 2000 aasaan tukde loss ka 52.9% dete hain, 4 mushkil 26.3%, 8 cars 20.9%."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,10,11,12,13,5],"xLabel":"probability of the right answer","yLabel":"loss","title":{"en":"One entry, before alpha","hi-Latn":"Ek entry, alpha se pehle"}},{"type":"bars","names":["easy road","hard road","cars"],"values":[52.9,26.3,20.9],"range":[0,100],"tones":["second","bad","good"],"title":{"en":"Share of the total loss, %","hi-Latn":"Kul loss mein hissa, %"}}],"readouts":[{"label":"Easy road","value":"52.9%","tone":"second"},{"label":"Hard road","value":"26.3%","tone":"bad"},{"label":"Cars","value":"20.9%","tone":"good"}]}]},{"frames":[{"caption":{"en":"Gamma 0.75: 2000 easy patches pay 32.2% of the loss, 4 hard ones 37.4%, 8 cars 30.4%.","hi-Latn":"Gamma 0.75: 2000 aasaan tukde loss ka 32.2% dete hain, 4 mushkil 37.4%, 8 cars 30.4%."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,14,15,16,17,5],"xLabel":"probability of the right answer","yLabel":"loss","title":{"en":"One entry, before alpha","hi-Latn":"Ek entry, alpha se pehle"}},{"type":"bars","names":["easy road","hard road","cars"],"values":[32.2,37.4,30.4],"range":[0,100],"tones":["second","bad","good"],"title":{"en":"Share of the total loss, %","hi-Latn":"Kul loss mein hissa, %"}}],"readouts":[{"label":"Easy road","value":"32.2%","tone":"second"},{"label":"Hard road","value":"37.4%","tone":"bad"},{"label":"Cars","value":"30.4%","tone":"good"}]}]},{"frames":[{"caption":{"en":"Gamma 1: 2000 easy patches pay 16.7% of the loss, 4 hard ones 45.6%, 8 cars 37.7%.","hi-Latn":"Gamma 1: 2000 aasaan tukde loss ka 16.7% dete hain, 4 mushkil 45.6%, 8 cars 37.7%."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,18,19,20,21,5],"xLabel":"probability of the right answer","yLabel":"loss","title":{"en":"One entry, before alpha","hi-Latn":"Ek entry, alpha se pehle"}},{"type":"bars","names":["easy road","hard road","cars"],"values":[16.7,45.6,37.7],"range":[0,100],"tones":["second","bad","good"],"title":{"en":"Share of the total loss, %","hi-Latn":"Kul loss mein hissa, %"}}],"readouts":[{"label":"Easy road","value":"16.7%","tone":"second"},{"label":"Hard road","value":"45.6%","tone":"bad"},{"label":"Cars","value":"37.7%","tone":"good"}]}]},{"frames":[{"caption":{"en":"Gamma 1.5: 2000 easy patches pay 3.5% of the loss, 4 hard ones 51.9%, 8 cars 44.7%.","hi-Latn":"Gamma 1.5: 2000 aasaan tukde loss ka 3.5% dete hain, 4 mushkil 51.9%, 8 cars 44.7%."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,22,23,24,25,5],"xLabel":"probability of the right answer","yLabel":"loss","title":{"en":"One entry, before alpha","hi-Latn":"Ek entry, alpha se pehle"}},{"type":"bars","names":["easy road","hard road","cars"],"values":[3.5,51.9,44.7],"range":[0,100],"tones":["second","bad","good"],"title":{"en":"Share of the total loss, %","hi-Latn":"Kul loss mein hissa, %"}}],"readouts":[{"label":"Easy road","value":"3.5%","tone":"second"},{"label":"Hard road","value":"51.9%","tone":"bad"},{"label":"Cars","value":"44.7%","tone":"good"}]}]},{"frames":[{"caption":{"en":"Gamma 2: 2000 easy patches pay 0.6% of the loss, 4 hard ones 52.4%, 8 cars 47.0%.","hi-Latn":"Gamma 2: 2000 aasaan tukde loss ka 0.6% dete hain, 4 mushkil 52.4%, 8 cars 47.0%."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,26,27,28,29,5],"xLabel":"probability of the right answer","yLabel":"loss","title":{"en":"One entry, before alpha","hi-Latn":"Ek entry, alpha se pehle"}},{"type":"bars","names":["easy road","hard road","cars"],"values":[0.6,52.4,47],"range":[0,100],"tones":["second","bad","good"],"title":{"en":"Share of the total loss, %","hi-Latn":"Kul loss mein hissa, %"}}],"readouts":[{"label":"Easy road","value":"0.6%","tone":"second"},{"label":"Hard road","value":"52.4%","tone":"bad"},{"label":"Cars","value":"47.0%","tone":"good"}]}]},{"frames":[{"caption":{"en":"Gamma 2.5: 2000 easy patches pay 0.1% of the loss, 4 hard ones 51.7%, 8 cars 48.2%.","hi-Latn":"Gamma 2.5: 2000 aasaan tukde loss ka 0.1% dete hain, 4 mushkil 51.7%, 8 cars 48.2%."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,30,31,32,33,5],"xLabel":"probability of the right answer","yLabel":"loss","title":{"en":"One entry, before alpha","hi-Latn":"Ek entry, alpha se pehle"}},{"type":"bars","names":["easy road","hard road","cars"],"values":[0.1,51.7,48.2],"range":[0,100],"tones":["second","bad","good"],"title":{"en":"Share of the total loss, %","hi-Latn":"Kul loss mein hissa, %"}}],"readouts":[{"label":"Easy road","value":"0.1%","tone":"second"},{"label":"Hard road","value":"51.7%","tone":"bad"},{"label":"Cars","value":"48.2%","tone":"good"}]}]},{"frames":[{"caption":{"en":"Gamma 3: 2000 easy patches pay 0.0% of the loss, 4 hard ones 50.7%, 8 cars 49.3%.","hi-Latn":"Gamma 3: 2000 aasaan tukde loss ka 0.0% dete hain, 4 mushkil 50.7%, 8 cars 49.3%."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,34,35,36,37,5],"xLabel":"probability of the right answer","yLabel":"loss","title":{"en":"One entry, before alpha","hi-Latn":"Ek entry, alpha se pehle"}},{"type":"bars","names":["easy road","hard road","cars"],"values":[0,50.7,49.3],"range":[0,100],"tones":["second","bad","good"],"title":{"en":"Share of the total loss, %","hi-Latn":"Kul loss mein hissa, %"}}],"readouts":[{"label":"Easy road","value":"0.0%","tone":"second"},{"label":"Hard road","value":"50.7%","tone":"bad"},{"label":"Cars","value":"49.3%","tone":"good"}]}]},{"frames":[{"caption":{"en":"Gamma 4: 2000 easy patches pay 0.0% of the loss, 4 hard ones 48.7%, 8 cars 51.3%.","hi-Latn":"Gamma 4: 2000 aasaan tukde loss ka 0.0% dete hain, 4 mushkil 48.7%, 8 cars 51.3%."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,38,39,40,41,5],"xLabel":"probability of the right answer","yLabel":"loss","title":{"en":"One entry, before alpha","hi-Latn":"Ek entry, alpha se pehle"}},{"type":"bars","names":["easy road","hard road","cars"],"values":[0,48.7,51.3],"range":[0,100],"tones":["second","bad","good"],"title":{"en":"Share of the total loss, %","hi-Latn":"Kul loss mein hissa, %"}}],"readouts":[{"label":"Easy road","value":"0.0%","tone":"second"},{"label":"Hard road","value":"48.7%","tone":"bad"},{"label":"Cars","value":"51.3%","tone":"good"}]}]},{"frames":[{"caption":{"en":"Gamma 5: 2000 easy patches pay 0.0% of the loss, 4 hard ones 46.7%, 8 cars 53.3%.","hi-Latn":"Gamma 5: 2000 aasaan tukde loss ka 0.0% dete hain, 4 mushkil 46.7%, 8 cars 53.3%."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,42,43,44,45,5],"xLabel":"probability of the right answer","yLabel":"loss","title":{"en":"One entry, before alpha","hi-Latn":"Ek entry, alpha se pehle"}},{"type":"bars","names":["easy road","hard road","cars"],"values":[0,46.7,53.3],"range":[0,100],"tones":["second","bad","good"],"title":{"en":"Share of the total loss, %","hi-Latn":"Kul loss mein hissa, %"}}],"readouts":[{"label":"Easy road","value":"0.0%","tone":"second"},{"label":"Hard road","value":"46.7%","tone":"bad"},{"label":"Cars","value":"53.3%","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does the focal loss keep thousands of easy negatives from drowning a few objects?",
+    "back": "It multiplies the log loss by (1 - p_t) to the power gamma, which is tiny when the right answer already has a high probability. The sum is divided by the number of positives, not of all entries."
+  },
+  "related": [
+    "ml-anchor-boxes-over-lot",
+    "ml-anchors-pick-their-cars",
+    "ml-one-to-one-box-assignment"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sadak ke das hazaar aasaan tukde",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `A C alpha gamma easy`, phir `C` logits ki `A` lines, phir `C` targets ki `A` lines hain.",
+      "output_format": "Har case ke liye ek line: `loss`, `focal_share`, `plain_share`, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ A, 1 ≤ C ≤ 80`\n- `the sum of A · C over all cases ≤ 60000`\n- `-1000 ≤ logit ≤ 1000, at most 3 decimals`\n- `0 < alpha < 1`\n- `0 ≤ gamma ≤ 5`\n- `0 < easy < 1`",
+      "statement_rules": {
+        "output_when_empty": "Har entry ignore ho to teeno numbers 0 hain.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Jahan target 0 hai wahan logit ka sign palat do to dono tarah ke target ek jaise ho jaate hain. Tab dono probabilities kya hain?",
+        "Jo probability round ho chuki hai uska log kabhi mat lo. Palte hue logit $m$ ke saath plain loss $\\log(1 + \\exp(-m))$ hai, aur NumPy mein do exponentials ke sum ke log ka function hai.",
+        "$1 - p_t$, $-m$ ka sigmoid hai. Ise seedha $-m$ se nikaalo, aise roop mein jo `exp` mein kabhi bada positive number na daale. Phir ignore wali entries mask karo aur chaar sums lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Entries par ek ek karke chalo, sigmoid aur log ke do surakshit roop mein se sign dekhkar ek chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Target 0 par logit ka sign palto, plain loss logaddexp se aur ghataane wala factor ulte sign ke sigmoid se nikaalo, phir mask ke saath sums lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek entry car hai, isliye loss poora focal sum hai. Logits -2 aur -1 wali entries aasaan negatives hain (p 0.119 aur 0.269). Wo plain loss ka 11 percent deti hain par focal loss ka kareeb 1 percent. Logit 3 ignore hai."
+            },
+            {
+              "explanation": "Gamma 0 par factor 1 hai, isliye car ka loss 0.5 guna 1000 hai. Case 2 mein sab ignore hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein plain loss aur focal loss, sahi jawab ko mili probability ke saamne. Daayein kul loss kaun deta hai: aasaan sadak, mushkil sadak ya cars. Slider gamma badhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Focal loss hazaaron aasaan negatives ko thode se objects par haavi hone se kaise rokta hai?",
+        "back": "Wo log loss ko (1 - p_t) ki power gamma se multiply karta hai, jo sahi jawab ki probability badi ho to bahut chhota hota hai. Sum ko positives ki ginti se divide karte hain, saari entries ki ginti se nahi."
+      }
+    }
+  }
+}
