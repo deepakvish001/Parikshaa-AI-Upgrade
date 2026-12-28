@@ -1,0 +1,438 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-which-door-of-the-server",
+  "version": 1,
+  "title": "Which door of the server",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "url",
+      "strings"
+    ],
+    "patterns": [
+      "default-value-table",
+      "set-of-keys"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; default ports of the special schemes in the WHATWG URL standard.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Addresses",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, the number of addresses. Each of the next `n` lines holds one address.",
+  "output_format": "First `n` lines with the port of each address, in order. Then one line with the number of different doors.",
+  "constraints": "- `1 ≤ n ≤ 5000`\n- an address has at most `120` letters and no spaces\n- the scheme is one of the five in the table, in small letters\n- the host has at least one letter, and only letters `A-Z a-z`, digits, `.` and `-`\n- `1 ≤ port ≤ 65535`, written without extra zeros in front; a `:` after the host always has a port\n- the rest has only letters, digits and `- . _ ~ / ? # & = + : ,`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "address",
+      "type": "string",
+      "min": 6,
+      "max": 120,
+      "note": "one address, no spaces"
+    },
+    {
+      "name": "port",
+      "type": "int",
+      "min": 1,
+      "max": 65535
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one address.",
+    "case": "Hosts are compared without case."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-last-colon.js"
+      },
+      "expect": "WA",
+      "why": "Takes the digits after the last colon of the whole address, also when that colon stands in the rest."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-host-with-case.js"
+      },
+      "expect": "WA",
+      "why": "Compares the hosts letter by letter, so the same host in capital letters becomes a second door."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-scheme-in-the-door.js"
+      },
+      "expect": "WA",
+      "why": "Counts the scheme as a part of the door, so `http` and `ws` on port 80 of one host become two doors."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-door-as-written.js"
+      },
+      "expect": "WA",
+      "why": "Compares the doors as they are written, so an address with its own port written out counts as another door."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nhttps://society.example/notice\nhttp://society.example:8080/\nhttp://society.example\nhttps://society.example\n",
+          "expected": "443\n8080\n80\n443\n3\n",
+          "explanation": "The first and the last address knock at door 443 of the same host. With 8080 and 80 that makes three doors."
+        },
+        {
+          "input": "3\nftp://files.example/list\nwss://chat.example/room?id=7\nhttps://files.example:21\n",
+          "expected": "21\n443\n21\n2\n",
+          "explanation": "The third address has the port 21 written, so it knocks at the same door of `files.example` as the first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nws://a\n",
+          "note": "one address, nothing after the host"
+        },
+        {
+          "input": "1\nftp://a:1\n",
+          "note": "one address with a port of one digit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nhttp://a.example:1\nhttp://a.example:65535/\nhttp://a.example:65535?x\n",
+          "note": "the smallest and the largest port"
+        },
+        {
+          "input": "5\nhttp://a.example\nhttps://a.example\nws://a.example\nwss://a.example\nftp://a.example\n",
+          "note": "all five own ports on one host"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nhttp://a.example/x:9\nhttps://a.example?at=10:30\nws://a.example#p:81\nhttp://a.example:5000/y:6000\n",
+          "note": "a colon and digits in the rest"
+        },
+        {
+          "input": "3\nhttp://Shop.Example\nhttp://shop.example/\nhttp://SHOP.EXAMPLE:80\n",
+          "note": "one host in capital and small letters"
+        },
+        {
+          "input": "4\nhttp://a.example:80\nws://a.example\nhttps://a.example\nwss://a.example:443/x\n",
+          "note": "own ports written out"
+        },
+        {
+          "input": "4\nhttps://a.example:80\nhttp://a.example\nhttp://a.example:443\nftp://a.example:80\n",
+          "note": "the port of another scheme"
+        },
+        {
+          "input": "3\nhttp://a.example\nhttp://b.example\nhttp://a.b.example\n",
+          "note": "the same port on different hosts"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nhttp://a.example/1\nws://A.example:80/2\nhttps://a.example:80\nftp://a.EXAMPLE:80#4\n",
+          "note": "every visitor at the same door"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          "plain"
+        ],
+        [
+          4,
+          8,
+          "own"
+        ],
+        [
+          5,
+          8,
+          "case"
+        ],
+        [
+          6,
+          8,
+          "colon"
+        ],
+        [
+          7,
+          12,
+          "mix"
+        ],
+        [
+          8,
+          12,
+          "own"
+        ],
+        [
+          9,
+          15,
+          "case"
+        ],
+        [
+          10,
+          15,
+          "colon"
+        ],
+        [
+          11,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          "own"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5000,
+          "mix"
+        ],
+        [
+          22,
+          5000,
+          "far"
+        ],
+        [
+          23,
+          4999,
+          "own"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5000,
+          "colon"
+        ],
+        [
+          32,
+          5000,
+          "case"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Where does the host end? Cut the address there and look at what comes next.",
+    "Keep the five own ports in an object, with the scheme as the key. Use it only when no port is written.",
+    "Cut the rest off before you look for a `:`. Then make one text for each door, such as `shop.example:443` with the host in small letters, and put these texts into a `Set`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2) comparisons of doors",
+      "space": "O(n)",
+      "summary": "Find host and port of every address, and compare each new door with all doors written before it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) set operations",
+      "space": "O(n)",
+      "summary": "Write each door as one text of host and port, and let a set keep every text only once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Visitors with addresses come one by one. An arrow goes from the visitor's host to a numbered door, a new door appears when nobody has knocked there before, and the register grows by one line.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Visitor 1 comes to tea.test with https; no port is written.","hi-Latn":"Visitor 1 tea.test par https ke saath aata hai; port likha nahi hai."},"panels":[{"type":"net","nodes":[{"id":"tea.test","x":0.2,"y":0.15,"text":"tea.test","tone":"main"},{"id":"book.test","x":0.72,"y":0.15,"text":"book.test","tone":"mute"}],"edges":[],"title":{"en":"Buildings and doors knocked at","hi-Latn":"Buildings aur khatkhataye darwaze"}},{"type":"cells","rows":[["https","tea.test","none",null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","main","main",null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["scheme","host","written","door"],"title":{"en":"The guard's register","hi-Latn":"Guard ka register"}}],"readouts":[{"label":"Visitor","value":"1 of 8"},{"label":"Different doors","value":"0","tone":"good"}]},{"caption":{"en":"Visitor 1 knocks at door 443 of tea.test. It is a new door.","hi-Latn":"Visitor 1 tea.test ka darwaza 443 khatkhataata hai. Ye naya darwaza hai."},"panels":[{"type":"net","nodes":[{"id":"tea.test","x":0.2,"y":0.15,"text":"tea.test","tone":"main"},{"id":"book.test","x":0.72,"y":0.15,"text":"book.test","tone":"mute"},{"id":"tea.test:443","x":0.1,"y":0.85,"text":"443","tone":"good"}],"edges":[{"from":"tea.test","to":"tea.test:443","tone":"main"}],"title":{"en":"Buildings and doors knocked at","hi-Latn":"Buildings aur khatkhataye darwaze"}},{"type":"cells","rows":[["https","tea.test","none","443"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","main","main","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["scheme","host","written","door"],"title":{"en":"The guard's register","hi-Latn":"Guard ka register"}}],"readouts":[{"label":"Visitor","value":"1 of 8"},{"label":"Different doors","value":"1","tone":"good"}]},{"caption":{"en":"Visitor 2 comes to tea.test with http; no port is written.","hi-Latn":"Visitor 2 tea.test par http ke saath aata hai; port likha nahi hai."},"panels":[{"type":"net","nodes":[{"id":"tea.test","x":0.2,"y":0.15,"text":"tea.test","tone":"main"},{"id":"book.test","x":0.72,"y":0.15,"text":"book.test","tone":"mute"},{"id":"tea.test:443","x":0.1,"y":0.85,"text":"443","tone":"second"}],"edges":[{"from":"tea.test","to":"tea.test:443","tone":"mute"}],"title":{"en":"Buildings and doors knocked at","hi-Latn":"Buildings aur khatkhataye darwaze"}},{"type":"cells","rows":[["https","tea.test","none","443"],["http","tea.test","none",null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["main","main","main",null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["scheme","host","written","door"],"title":{"en":"The guard's register","hi-Latn":"Guard ka register"}}],"readouts":[{"label":"Visitor","value":"2 of 8"},{"label":"Different doors","value":"1","tone":"good"}]},{"caption":{"en":"Visitor 2 knocks at door 80 of tea.test. It is a new door.","hi-Latn":"Visitor 2 tea.test ka darwaza 80 khatkhataata hai. Ye naya darwaza hai."},"panels":[{"type":"net","nodes":[{"id":"tea.test","x":0.2,"y":0.15,"text":"tea.test","tone":"main"},{"id":"book.test","x":0.72,"y":0.15,"text":"book.test","tone":"mute"},{"id":"tea.test:443","x":0.1,"y":0.85,"text":"443","tone":"second"},{"id":"tea.test:80","x":0.3,"y":0.85,"text":"80","tone":"good"}],"edges":[{"from":"tea.test","to":"tea.test:443","tone":"mute"},{"from":"tea.test","to":"tea.test:80","tone":"main"}],"title":{"en":"Buildings and doors knocked at","hi-Latn":"Buildings aur khatkhataye darwaze"}},{"type":"cells","rows":[["https","tea.test","none","443"],["http","tea.test","none","80"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["main","main","main","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["scheme","host","written","door"],"title":{"en":"The guard's register","hi-Latn":"Guard ka register"}}],"readouts":[{"label":"Visitor","value":"2 of 8"},{"label":"Different doors","value":"2","tone":"good"}]},{"caption":{"en":"Visitor 3 comes to tea.test with https; no port is written.","hi-Latn":"Visitor 3 tea.test par https ke saath aata hai; port likha nahi hai."},"panels":[{"type":"net","nodes":[{"id":"tea.test","x":0.2,"y":0.15,"text":"tea.test","tone":"main"},{"id":"book.test","x":0.72,"y":0.15,"text":"book.test","tone":"mute"},{"id":"tea.test:443","x":0.1,"y":0.85,"text":"443","tone":"second"},{"id":"tea.test:80","x":0.3,"y":0.85,"text":"80","tone":"second"}],"edges":[{"from":"tea.test","to":"tea.test:443","tone":"mute"},{"from":"tea.test","to":"tea.test:80","tone":"mute"}],"title":{"en":"Buildings and doors knocked at","hi-Latn":"Buildings aur khatkhataye darwaze"}},{"type":"cells","rows":[["https","tea.test","none","443"],["http","tea.test","none","80"],["https","tea.test","none",null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main",null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["scheme","host","written","door"],"title":{"en":"The guard's register","hi-Latn":"Guard ka register"}}],"readouts":[{"label":"Visitor","value":"3 of 8"},{"label":"Different doors","value":"2","tone":"good"}]},{"caption":{"en":"Visitor 3 knocks at door 443 of tea.test. Somebody has knocked here before.","hi-Latn":"Visitor 3 tea.test ka darwaza 443 khatkhataata hai. Yahan pehle bhi koi aaya tha."},"panels":[{"type":"net","nodes":[{"id":"tea.test","x":0.2,"y":0.15,"text":"tea.test","tone":"main"},{"id":"book.test","x":0.72,"y":0.15,"text":"book.test","tone":"mute"},{"id":"tea.test:443","x":0.1,"y":0.85,"text":"443","tone":"good"},{"id":"tea.test:80","x":0.3,"y":0.85,"text":"80","tone":"second"}],"edges":[{"from":"tea.test","to":"tea.test:443","tone":"main"},{"from":"tea.test","to":"tea.test:80","tone":"mute"}],"title":{"en":"Buildings and doors knocked at","hi-Latn":"Buildings aur khatkhataye darwaze"}},{"type":"cells","rows":[["https","tea.test","none","443"],["http","tea.test","none","80"],["https","tea.test","none","443"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["scheme","host","written","door"],"title":{"en":"The guard's register","hi-Latn":"Guard ka register"}}],"readouts":[{"label":"Visitor","value":"3 of 8"},{"label":"Different doors","value":"2","tone":"good"}]},{"caption":{"en":"Visitor 4 comes to book.test with ftp; no port is written.","hi-Latn":"Visitor 4 book.test par ftp ke saath aata hai; port likha nahi hai."},"panels":[{"type":"net","nodes":[{"id":"tea.test","x":0.2,"y":0.15,"text":"tea.test","tone":"mute"},{"id":"book.test","x":0.72,"y":0.15,"text":"book.test","tone":"main"},{"id":"tea.test:443","x":0.1,"y":0.85,"text":"443","tone":"second"},{"id":"tea.test:80","x":0.3,"y":0.85,"text":"80","tone":"second"}],"edges":[{"from":"tea.test","to":"tea.test:443","tone":"mute"},{"from":"tea.test","to":"tea.test:80","tone":"mute"}],"title":{"en":"Buildings and doors knocked at","hi-Latn":"Buildings aur khatkhataye darwaze"}},{"type":"cells","rows":[["https","tea.test","none","443"],["http","tea.test","none","80"],["https","tea.test","none","443"],["ftp","book.test","none",null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main",null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["scheme","host","written","door"],"title":{"en":"The guard's register","hi-Latn":"Guard ka register"}}],"readouts":[{"label":"Visitor","value":"4 of 8"},{"label":"Different doors","value":"2","tone":"good"}]},{"caption":{"en":"Visitor 4 knocks at door 21 of book.test. It is a new door.","hi-Latn":"Visitor 4 book.test ka darwaza 21 khatkhataata hai. Ye naya darwaza hai."},"panels":[{"type":"net","nodes":[{"id":"tea.test","x":0.2,"y":0.15,"text":"tea.test","tone":"mute"},{"id":"book.test","x":0.72,"y":0.15,"text":"book.test","tone":"main"},{"id":"tea.test:443","x":0.1,"y":0.85,"text":"443","tone":"second"},{"id":"tea.test:80","x":0.3,"y":0.85,"text":"80","tone":"second"},{"id":"book.test:21","x":0.52,"y":0.85,"text":"21","tone":"good"}],"edges":[{"from":"tea.test","to":"tea.test:443","tone":"mute"},{"from":"tea.test","to":"tea.test:80","tone":"mute"},{"from":"book.test","to":"book.test:21","tone":"main"}],"title":{"en":"Buildings and doors knocked at","hi-Latn":"Buildings aur khatkhataye darwaze"}},{"type":"cells","rows":[["https","tea.test","none","443"],["http","tea.test","none","80"],["https","tea.test","none","443"],["ftp","book.test","none","21"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["scheme","host","written","door"],"title":{"en":"The guard's register","hi-Latn":"Guard ka register"}}],"readouts":[{"label":"Visitor","value":"4 of 8"},{"label":"Different doors","value":"3","tone":"good"}]},{"caption":{"en":"Visitor 5 comes to book.test with http; the port 8080 is written.","hi-Latn":"Visitor 5 book.test par http ke saath aata hai; port 8080 likha hai."},"panels":[{"type":"net","nodes":[{"id":"tea.test","x":0.2,"y":0.15,"text":"tea.test","tone":"mute"},{"id":"book.test","x":0.72,"y":0.15,"text":"book.test","tone":"main"},{"id":"tea.test:443","x":0.1,"y":0.85,"text":"443","tone":"second"},{"id":"tea.test:80","x":0.3,"y":0.85,"text":"80","tone":"second"},{"id":"book.test:21","x":0.52,"y":0.85,"text":"21","tone":"second"}],"edges":[{"from":"tea.test","to":"tea.test:443","tone":"mute"},{"from":"tea.test","to":"tea.test:80","tone":"mute"},{"from":"book.test","to":"book.test:21","tone":"mute"}],"title":{"en":"Buildings and doors knocked at","hi-Latn":"Buildings aur khatkhataye darwaze"}},{"type":"cells","rows":[["https","tea.test","none","443"],["http","tea.test","none","80"],["https","tea.test","none","443"],["ftp","book.test","none","21"],["http","book.test","8080",null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main",null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["scheme","host","written","door"],"title":{"en":"The guard's register","hi-Latn":"Guard ka register"}}],"readouts":[{"label":"Visitor","value":"5 of 8"},{"label":"Different doors","value":"3","tone":"good"}]},{"caption":{"en":"Visitor 5 knocks at door 8080 of book.test. It is a new door.","hi-Latn":"Visitor 5 book.test ka darwaza 8080 khatkhataata hai. Ye naya darwaza hai."},"panels":[{"type":"net","nodes":[{"id":"tea.test","x":0.2,"y":0.15,"text":"tea.test","tone":"mute"},{"id":"book.test","x":0.72,"y":0.15,"text":"book.test","tone":"main"},{"id":"tea.test:443","x":0.1,"y":0.85,"text":"443","tone":"second"},{"id":"tea.test:80","x":0.3,"y":0.85,"text":"80","tone":"second"},{"id":"book.test:21","x":0.52,"y":0.85,"text":"21","tone":"second"},{"id":"book.test:8080","x":0.72,"y":0.85,"text":"8080","tone":"good"}],"edges":[{"from":"tea.test","to":"tea.test:443","tone":"mute"},{"from":"tea.test","to":"tea.test:80","tone":"mute"},{"from":"book.test","to":"book.test:21","tone":"mute"},{"from":"book.test","to":"book.test:8080","tone":"main"}],"title":{"en":"Buildings and doors knocked at","hi-Latn":"Buildings aur khatkhataye darwaze"}},{"type":"cells","rows":[["https","tea.test","none","443"],["http","tea.test","none","80"],["https","tea.test","none","443"],["ftp","book.test","none","21"],["http","book.test","8080","8080"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["scheme","host","written","door"],"title":{"en":"The guard's register","hi-Latn":"Guard ka register"}}],"readouts":[{"label":"Visitor","value":"5 of 8"},{"label":"Different doors","value":"4","tone":"good"}]},{"caption":{"en":"Visitor 6 comes to tea.test with http; no port is written.","hi-Latn":"Visitor 6 tea.test par http ke saath aata hai; port likha nahi hai."},"panels":[{"type":"net","nodes":[{"id":"tea.test","x":0.2,"y":0.15,"text":"tea.test","tone":"main"},{"id":"book.test","x":0.72,"y":0.15,"text":"book.test","tone":"mute"},{"id":"tea.test:443","x":0.1,"y":0.85,"text":"443","tone":"second"},{"id":"tea.test:80","x":0.3,"y":0.85,"text":"80","tone":"second"},{"id":"book.test:21","x":0.52,"y":0.85,"text":"21","tone":"second"},{"id":"book.test:8080","x":0.72,"y":0.85,"text":"8080","tone":"second"}],"edges":[{"from":"tea.test","to":"tea.test:443","tone":"mute"},{"from":"tea.test","to":"tea.test:80","tone":"mute"},{"from":"book.test","to":"book.test:21","tone":"mute"},{"from":"book.test","to":"book.test:8080","tone":"mute"}],"title":{"en":"Buildings and doors knocked at","hi-Latn":"Buildings aur khatkhataye darwaze"}},{"type":"cells","rows":[["https","tea.test","none","443"],["http","tea.test","none","80"],["https","tea.test","none","443"],["ftp","book.test","none","21"],["http","book.test","8080","8080"],["http","tea.test","none",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main",null],[null,null,null,null],[null,null,null,null]],"colNames":["scheme","host","written","door"],"title":{"en":"The guard's register","hi-Latn":"Guard ka register"}}],"readouts":[{"label":"Visitor","value":"6 of 8"},{"label":"Different doors","value":"4","tone":"good"}]},{"caption":{"en":"Visitor 6 knocks at door 80 of tea.test. Somebody has knocked here before.","hi-Latn":"Visitor 6 tea.test ka darwaza 80 khatkhataata hai. Yahan pehle bhi koi aaya tha."},"panels":[{"type":"net","nodes":[{"id":"tea.test","x":0.2,"y":0.15,"text":"tea.test","tone":"main"},{"id":"book.test","x":0.72,"y":0.15,"text":"book.test","tone":"mute"},{"id":"tea.test:443","x":0.1,"y":0.85,"text":"443","tone":"second"},{"id":"tea.test:80","x":0.3,"y":0.85,"text":"80","tone":"good"},{"id":"book.test:21","x":0.52,"y":0.85,"text":"21","tone":"second"},{"id":"book.test:8080","x":0.72,"y":0.85,"text":"8080","tone":"second"}],"edges":[{"from":"tea.test","to":"tea.test:443","tone":"mute"},{"from":"tea.test","to":"tea.test:80","tone":"main"},{"from":"book.test","to":"book.test:21","tone":"mute"},{"from":"book.test","to":"book.test:8080","tone":"mute"}],"title":{"en":"Buildings and doors knocked at","hi-Latn":"Buildings aur khatkhataye darwaze"}},{"type":"cells","rows":[["https","tea.test","none","443"],["http","tea.test","none","80"],["https","tea.test","none","443"],["ftp","book.test","none","21"],["http","book.test","8080","8080"],["http","tea.test","none","80"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","good"],[null,null,null,null],[null,null,null,null]],"colNames":["scheme","host","written","door"],"title":{"en":"The guard's register","hi-Latn":"Guard ka register"}}],"readouts":[{"label":"Visitor","value":"6 of 8"},{"label":"Different doors","value":"4","tone":"good"}]},{"caption":{"en":"Visitor 7 comes to book.test with wss; no port is written.","hi-Latn":"Visitor 7 book.test par wss ke saath aata hai; port likha nahi hai."},"panels":[{"type":"net","nodes":[{"id":"tea.test","x":0.2,"y":0.15,"text":"tea.test","tone":"mute"},{"id":"book.test","x":0.72,"y":0.15,"text":"book.test","tone":"main"},{"id":"tea.test:443","x":0.1,"y":0.85,"text":"443","tone":"second"},{"id":"tea.test:80","x":0.3,"y":0.85,"text":"80","tone":"second"},{"id":"book.test:21","x":0.52,"y":0.85,"text":"21","tone":"second"},{"id":"book.test:8080","x":0.72,"y":0.85,"text":"8080","tone":"second"}],"edges":[{"from":"tea.test","to":"tea.test:443","tone":"mute"},{"from":"tea.test","to":"tea.test:80","tone":"mute"},{"from":"book.test","to":"book.test:21","tone":"mute"},{"from":"book.test","to":"book.test:8080","tone":"mute"}],"title":{"en":"Buildings and doors knocked at","hi-Latn":"Buildings aur khatkhataye darwaze"}},{"type":"cells","rows":[["https","tea.test","none","443"],["http","tea.test","none","80"],["https","tea.test","none","443"],["ftp","book.test","none","21"],["http","book.test","8080","8080"],["http","tea.test","none","80"],["wss","book.test","none",null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main",null],[null,null,null,null]],"colNames":["scheme","host","written","door"],"title":{"en":"The guard's register","hi-Latn":"Guard ka register"}}],"readouts":[{"label":"Visitor","value":"7 of 8"},{"label":"Different doors","value":"4","tone":"good"}]},{"caption":{"en":"Visitor 7 knocks at door 443 of book.test. It is a new door.","hi-Latn":"Visitor 7 book.test ka darwaza 443 khatkhataata hai. Ye naya darwaza hai."},"panels":[{"type":"net","nodes":[{"id":"tea.test","x":0.2,"y":0.15,"text":"tea.test","tone":"mute"},{"id":"book.test","x":0.72,"y":0.15,"text":"book.test","tone":"main"},{"id":"tea.test:443","x":0.1,"y":0.85,"text":"443","tone":"second"},{"id":"tea.test:80","x":0.3,"y":0.85,"text":"80","tone":"second"},{"id":"book.test:21","x":0.52,"y":0.85,"text":"21","tone":"second"},{"id":"book.test:8080","x":0.72,"y":0.85,"text":"8080","tone":"second"},{"id":"book.test:443","x":0.92,"y":0.85,"text":"443","tone":"good"}],"edges":[{"from":"tea.test","to":"tea.test:443","tone":"mute"},{"from":"tea.test","to":"tea.test:80","tone":"mute"},{"from":"book.test","to":"book.test:21","tone":"mute"},{"from":"book.test","to":"book.test:8080","tone":"mute"},{"from":"book.test","to":"book.test:443","tone":"main"}],"title":{"en":"Buildings and doors knocked at","hi-Latn":"Buildings aur khatkhataye darwaze"}},{"type":"cells","rows":[["https","tea.test","none","443"],["http","tea.test","none","80"],["https","tea.test","none","443"],["ftp","book.test","none","21"],["http","book.test","8080","8080"],["http","tea.test","none","80"],["wss","book.test","none","443"],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","good"],[null,null,null,null]],"colNames":["scheme","host","written","door"],"title":{"en":"The guard's register","hi-Latn":"Guard ka register"}}],"readouts":[{"label":"Visitor","value":"7 of 8"},{"label":"Different doors","value":"5","tone":"good"}]},{"caption":{"en":"Visitor 8 comes to book.test with https; the port 8080 is written.","hi-Latn":"Visitor 8 book.test par https ke saath aata hai; port 8080 likha hai."},"panels":[{"type":"net","nodes":[{"id":"tea.test","x":0.2,"y":0.15,"text":"tea.test","tone":"mute"},{"id":"book.test","x":0.72,"y":0.15,"text":"book.test","tone":"main"},{"id":"tea.test:443","x":0.1,"y":0.85,"text":"443","tone":"second"},{"id":"tea.test:80","x":0.3,"y":0.85,"text":"80","tone":"second"},{"id":"book.test:21","x":0.52,"y":0.85,"text":"21","tone":"second"},{"id":"book.test:8080","x":0.72,"y":0.85,"text":"8080","tone":"second"},{"id":"book.test:443","x":0.92,"y":0.85,"text":"443","tone":"second"}],"edges":[{"from":"tea.test","to":"tea.test:443","tone":"mute"},{"from":"tea.test","to":"tea.test:80","tone":"mute"},{"from":"book.test","to":"book.test:21","tone":"mute"},{"from":"book.test","to":"book.test:8080","tone":"mute"},{"from":"book.test","to":"book.test:443","tone":"mute"}],"title":{"en":"Buildings and doors knocked at","hi-Latn":"Buildings aur khatkhataye darwaze"}},{"type":"cells","rows":[["https","tea.test","none","443"],["http","tea.test","none","80"],["https","tea.test","none","443"],["ftp","book.test","none","21"],["http","book.test","8080","8080"],["http","tea.test","none","80"],["wss","book.test","none","443"],["https","book.test","8080",null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main",null]],"colNames":["scheme","host","written","door"],"title":{"en":"The guard's register","hi-Latn":"Guard ka register"}}],"readouts":[{"label":"Visitor","value":"8 of 8"},{"label":"Different doors","value":"5","tone":"good"}]},{"caption":{"en":"Visitor 8 knocks at door 8080 of book.test. Somebody has knocked here before.","hi-Latn":"Visitor 8 book.test ka darwaza 8080 khatkhataata hai. Yahan pehle bhi koi aaya tha."},"panels":[{"type":"net","nodes":[{"id":"tea.test","x":0.2,"y":0.15,"text":"tea.test","tone":"mute"},{"id":"book.test","x":0.72,"y":0.15,"text":"book.test","tone":"main"},{"id":"tea.test:443","x":0.1,"y":0.85,"text":"443","tone":"second"},{"id":"tea.test:80","x":0.3,"y":0.85,"text":"80","tone":"second"},{"id":"book.test:21","x":0.52,"y":0.85,"text":"21","tone":"second"},{"id":"book.test:8080","x":0.72,"y":0.85,"text":"8080","tone":"good"},{"id":"book.test:443","x":0.92,"y":0.85,"text":"443","tone":"second"}],"edges":[{"from":"tea.test","to":"tea.test:443","tone":"mute"},{"from":"tea.test","to":"tea.test:80","tone":"mute"},{"from":"book.test","to":"book.test:21","tone":"mute"},{"from":"book.test","to":"book.test:8080","tone":"main"},{"from":"book.test","to":"book.test:443","tone":"mute"}],"title":{"en":"Buildings and doors knocked at","hi-Latn":"Buildings aur khatkhataye darwaze"}},{"type":"cells","rows":[["https","tea.test","none","443"],["http","tea.test","none","80"],["https","tea.test","none","443"],["ftp","book.test","none","21"],["http","book.test","8080","8080"],["http","tea.test","none","80"],["wss","book.test","none","443"],["https","book.test","8080","8080"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","good"]],"colNames":["scheme","host","written","door"],"title":{"en":"The guard's register","hi-Latn":"Guard ka register"}}],"readouts":[{"label":"Visitor","value":"8 of 8"},{"label":"Different doors","value":"5","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An address has no port written. Which port is used?",
+    "back": "The scheme's own: `http` and `ws` 80, `https` and `wss` 443, `ftp` 21. The same host and the same port are the same door, whatever the scheme."
+  },
+  "related": [
+    "web-shop-link-in-five-parts",
+    "web-router-sticker-numbers",
+    "web-same-page-two-spellings"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Server ka kaunsa darwaza",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai, addresses ki ginti. Agli `n` lines mein se har ek mein ek address hai.",
+      "output_format": "Pehle `n` lines, har address ka port, usi kram mein. Phir ek line mein alag darwazon ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 5000`\n- address mein zyada se zyada `120` letters hain aur koi space nahi\n- scheme table ke paanch mein se ek hai, chhote letters mein\n- host mein kam se kam ek letter hai, aur sirf letters `A-Z a-z`, digits, `.` aur `-`\n- `1 ≤ port ≤ 65535`, aage extra zero ke bina likha hua; host ke baad `:` ho to port hamesha hota hai\n- rest mein sirf letters, digits aur `- . _ ~ / ? # & = + : ,` hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek address hamesha hota hai.",
+        "case": "Host mein bade aur chhote letters ek hi maane jaate hain."
+      },
+      "hints": [
+        "Host kahan khatam hota hai? Address ko wahin kaato aur dekho ki aage kya aata hai.",
+        "Paanchon apne port ek object mein rakho, scheme ko key banao. Use tabhi dekho jab port likha na ho.",
+        "`:` dhoondhne se pehle rest ko kaat do. Phir har darwaze ka ek text banao, jaise `shop.example:443`, host chhote letters mein, aur in texts ko `Set` mein daalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har address ka host aur port nikalo, aur har naye darwaze ko pehle likhe saare darwazon se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har darwaze ko host aur port ke ek text mein likho, aur set ko har text sirf ek baar rakhne do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla aur aakhri address ek hi host ka darwaza 443 khatkhatate hain. 8080 aur 80 ke saath teen darwaze hue."
+            },
+            {
+              "explanation": "Teesre address mein port 21 likha hai, isliye wo `files.example` ka wahi darwaza khatkhataata hai jo pehla."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Address wale visitors ek ek karke aate hain. Visitor ke host se ek numbered darwaze tak teer jaata hai, jahan pehle koi nahi aaya wahan naya darwaza dikhta hai, aur register mein ek line badhti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Address mein port likha nahi hai. Kaunsa port use hota hai?",
+        "back": "Scheme ka apna: `http` aur `ws` 80, `https` aur `wss` 443, `ftp` 21. Host aur port ek jaise hon to darwaza ek hi hai, scheme chahe jo ho."
+      }
+    }
+  }
+}
