@@ -1,0 +1,438 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-distance-of-two-photo-piles",
+  "version": 1,
+  "title": "How far apart are two piles of photos",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1980,
+  "tags": {
+    "topics": [
+      "numpy",
+      "generative-models",
+      "metrics",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "matrix-square-root",
+      "symmetric-eigenvalues"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the measure is the Fréchet distance of two Gaussians, used to judge image generators.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "GANs and flows",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `n m d`. Then come `n` lines with the rows of `A` and `m` lines with the rows of `B`.",
+  "output_format": "For every case one line: the centre part, the spread part and their sum, with 6 decimals. A difference up to `0.0001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n, m ≤ 3000`\n- `1 ≤ d ≤ 64`\n- the sum of `(n + m) · d` over all cases is at most `80000`\n- every entry is from `-10` to `10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 3000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 2,
+      "max": 3000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "entry",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Each pile holds at least two photos.",
+    "floating": "Every number is compared with a tolerance of 0.0001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-all.py"
+      },
+      "expect": "WA",
+      "why": "Divides the covariance by the number of photos although the statement asks for one less."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-roots-taken-apart.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the two separate roots and takes the trace, which is right only when the covariances commute."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-lift-to-zero.py"
+      },
+      "expect": "WA",
+      "why": "Takes the root of eigenvalues that rounding has pushed just below 0, so a covariance that is not invertible gives nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-diagonals.py"
+      },
+      "expect": "WA",
+      "why": "Compares each column alone by its variance and never looks at how two columns move together."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 1\n0\n2\n3\n7\n",
+          "expected": "16.000000 2.000000 18.000000\n",
+          "explanation": "The means are 1 and 5, so the centre part is 16. The variances are 2 and 8, the root of their product is 4, and 2 + 8 - 8 = 2."
+        },
+        {
+          "input": "2\n2 2 2\n0 0\n2 0\n1 0\n1 2\n3 2 2\n1 1\n2 2\n3 3\n2 2\n4 4\n",
+          "expected": "1.000000 4.000000 5.000000\n2.000000 0.343146 2.343146\n",
+          "explanation": "In case 1 one pile varies only sideways and the other only upwards, so the product of the covariances is 0 and the spread is 2 + 2. In case 2 both piles lie on one line: variances 2 and 4 along it give 6 - 2 · 2.828427."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n1 1\n1 1\n4 5\n4 5\n",
+          "note": "all photos equal in both piles: only the centres count"
+        },
+        {
+          "input": "1\n2 2 3\n1 2 3\n-1 0 5\n-1 0 5\n1 2 3\n",
+          "note": "the same two photos in another order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2\n-10 10\n10 -10\n10 10\n-10 -10\n10 10\n",
+          "note": "numbers at both ends"
+        },
+        {
+          "input": "1\n2 7 1\n0.5\n-0.5\n1\n2\n3\n4\n5\n6\n7\n",
+          "note": "one column, very different sizes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 2\n0 0\n1 2\n2 1\n5 5\n5 5\n5 5\n",
+          "note": "one pile does not move at all"
+        },
+        {
+          "input": "1\n4 4 2\n2 0\n-2 0\n0 1\n0 -1\n2 2\n-2 -2\n0.5 -0.5\n-0.5 0.5\n",
+          "note": "covariances that do not commute"
+        },
+        {
+          "input": "1\n2 2 5\n1 2 3 4 5\n5 4 3 2 1\n0 1 0 1 0\n1 1 2 0 3\n",
+          "note": "two photos of five numbers: far fewer photos than numbers"
+        },
+        {
+          "input": "1\n4 3 3\n1 7 2\n2 7 0\n4 7 1\n3 7 5\n0 7 1\n1 7 3\n5 7 2\n",
+          "note": "a constant column in both piles"
+        },
+        {
+          "input": "1\n3 5 2\n0 0\n1 0\n0 1\n0 0\n2 0\n0 2\n0 0\n3 3\n",
+          "note": "the pile sizes differ and the spreads are equal in shape"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          25,
+          10,
+          9,
+          6,
+          "flat"
+        ],
+        [
+          14,
+          30,
+          7,
+          8,
+          5,
+          "constant"
+        ],
+        [
+          15,
+          30,
+          6,
+          6,
+          4,
+          "same"
+        ],
+        [
+          16,
+          20,
+          14,
+          12,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          700,
+          500,
+          64,
+          "full"
+        ],
+        [
+          22,
+          1,
+          3000,
+          2300,
+          15,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          9,
+          30,
+          40,
+          64,
+          "thin"
+        ],
+        [
+          32,
+          40,
+          12,
+          25,
+          40,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.0001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You need only the trace of the root, not the root itself. How does the trace of a matrix follow from its eigenvalues?",
+    "$C_1 C_2$ is not symmetric, but it has the same eigenvalues as a symmetric matrix made from the root of one covariance placed on both sides of the other.",
+    "With $C_1 = V \\Lambda V^\\top$ build $Q = V \\Lambda^{1/2} V^\\top$. The trace you want is the sum of the roots of the eigenvalues of $Q C_2 Q$. Rounding can push a zero eigenvalue a little below 0: lift it to 0 before each root."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n m d + rounds · m^2 n)",
+      "space": "O(n m)",
+      "summary": "The wanted trace is the sum of the singular values of the table of products between centred photos of the two piles; turn its columns pair by pair until they are perpendicular and add their lengths."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) d^2 + d^3)",
+      "space": "O((n + m) d)",
+      "summary": "Take the symmetric root of one covariance from its eigenvectors, place it on both sides of the other, and add the roots of the eigenvalues of that symmetric matrix, lifted to 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two clouds of points in the plane, each with an oval that shows its covariance. The slider moves the second cloud away; the choice turns it. Bars show the centre part and the spread part of the distance.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"turn","kind":"choice","label":{"en":"Turn of pile 2","hi-Latn":"Dher 2 ka ghumav"},"values":["0 degrees","45 degrees","90 degrees"],"start":1},{"id":"away","kind":"slider","label":{"en":"How far pile 2 is","hi-Latn":"Dher 2 kitna door"},"values":["0","0.8","1.6","2.4","3.2","4"],"start":2}],"marks":[{"type":"dots","points":[[-0.8817,-0.4531],[0.1408,0.2313],[2.698,0.06553],[-0.4212,-0.2438],[1.983,0.6895],[1.103,-0.4483],[-1.17,0.726],[0.9743,-0.6466],[0.445,-0.4096],[-0.5628,-0.1223],[-0.718,0.2984],[0.4831,-0.1798],[1.356,0.3762],[-2.435,0.0005461],[-1.212,0.01453],[-1.782,0.1015]],"tone":"second"},{"type":"line","points":[[2.52,2.602e-17],[2.472,0.1405],[2.328,0.2755],[2.095,0.4],[1.782,0.5091],[1.4,0.5987],[0.9644,0.6652],[0.4916,0.7062],[2.792e-16,0.72],[-0.4916,0.7062],[-0.9644,0.6652],[-1.4,0.5987],[-1.782,0.5091],[-2.095,0.4],[-2.328,0.2755],[-2.472,0.1405],[-2.52,1.142e-16],[-2.472,-0.1405],[-2.328,-0.2755],[-2.095,-0.4],[-1.782,-0.5091],[-1.4,-0.5987],[-0.9644,-0.6652],[-0.4916,-0.7062],[-3.38e-16,-0.72],[0.4916,-0.7062],[0.9644,-0.6652],[1.4,-0.5987],[1.782,-0.5091],[2.095,-0.4],[2.328,-0.2755],[2.472,-0.1405],[2.52,-1.503e-16]],"tone":"second"},{"type":"dots","points":[[0.8817,0.4531],[-0.1408,-0.2313],[-2.698,-0.06553],[0.4212,0.2438],[-1.983,-0.6895],[-1.103,0.4483],[1.17,-0.726],[-0.9743,0.6466],[-0.445,0.4096],[0.5628,0.1223],[0.718,-0.2984],[-0.4831,0.1798],[-1.356,-0.3762],[2.435,-0.0005461],[1.212,-0.01453],[1.782,-0.1015]],"tone":"main","shape":"square"},{"type":"line","points":[[2.52,-2.602e-17],[2.472,0.1405],[2.328,0.2755],[2.095,0.4],[1.782,0.5091],[1.4,0.5987],[0.9644,0.6652],[0.4916,0.7062],[2.941e-17,0.72],[-0.4916,0.7062],[-0.9644,0.6652],[-1.4,0.5987],[-1.782,0.5091],[-2.095,0.4],[-2.328,0.2755],[-2.472,0.1405],[-2.52,6.215e-17],[-2.472,-0.1405],[-2.328,-0.2755],[-2.095,-0.4],[-1.782,-0.5091],[-1.4,-0.5987],[-0.9644,-0.6652],[-0.4916,-0.7062],[-5.878e-16,-0.72],[0.4916,-0.7062],[0.9644,-0.6652],[1.4,-0.5987],[1.782,-0.5091],[2.095,-0.4],[2.328,-0.2755],[2.472,-0.1405],[2.52,-2.024e-16]],"tone":"main"},{"type":"dots","points":[[1.682,0.4531],[0.6592,-0.2313],[-1.898,-0.06553],[1.221,0.2438],[-1.183,-0.6895],[-0.3034,0.4483],[1.97,-0.726],[-0.1743,0.6466],[0.355,0.4096],[1.363,0.1223],[1.518,-0.2984],[0.3169,0.1798],[-0.5562,-0.3762],[3.235,-0.0005461],[2.012,-0.01453],[2.582,-0.1015]],"tone":"main","shape":"square"},{"type":"line","points":[[3.32,-2.602e-17],[3.272,0.1405],[3.128,0.2755],[2.895,0.4],[2.582,0.5091],[2.2,0.5987],[1.764,0.6652],[1.292,0.7062],[0.8,0.72],[0.3084,0.7062],[-0.1644,0.6652],[-0.6,0.5987],[-0.9819,0.5091],[-1.295,0.4],[-1.528,0.2755],[-1.672,0.1405],[-1.72,6.215e-17],[-1.672,-0.1405],[-1.528,-0.2755],[-1.295,-0.4],[-0.9819,-0.5091],[-0.6,-0.5987],[-0.1644,-0.6652],[0.3084,-0.7062],[0.8,-0.72],[1.292,-0.7062],[1.764,-0.6652],[2.2,-0.5987],[2.582,-0.5091],[2.895,-0.4],[3.128,-0.2755],[3.272,-0.1405],[3.32,-2.024e-16]],"tone":"main"},{"type":"dots","points":[[2.482,0.4531],[1.459,-0.2313],[-1.098,-0.06553],[2.021,0.2438],[-0.3826,-0.6895],[0.4966,0.4483],[2.77,-0.726],[0.6257,0.6466],[1.155,0.4096],[2.163,0.1223],[2.318,-0.2984],[1.117,0.1798],[0.2438,-0.3762],[4.035,-0.0005461],[2.812,-0.01453],[3.382,-0.1015]],"tone":"main","shape":"square"},{"type":"line","points":[[4.12,-2.602e-17],[4.072,0.1405],[3.928,0.2755],[3.695,0.4],[3.382,0.5091],[3,0.5987],[2.564,0.6652],[2.092,0.7062],[1.6,0.72],[1.108,0.7062],[0.6356,0.6652],[0.2,0.5987],[-0.1819,0.5091],[-0.4953,0.4],[-0.7282,0.2755],[-0.8716,0.1405],[-0.92,6.215e-17],[-0.8716,-0.1405],[-0.7282,-0.2755],[-0.4953,-0.4],[-0.1819,-0.5091],[0.2,-0.5987],[0.6356,-0.6652],[1.108,-0.7062],[1.6,-0.72],[2.092,-0.7062],[2.564,-0.6652],[3,-0.5987],[3.382,-0.5091],[3.695,-0.4],[3.928,-0.2755],[4.072,-0.1405],[4.12,-2.024e-16]],"tone":"main"},{"type":"dots","points":[[3.282,0.4531],[2.259,-0.2313],[-0.298,-0.06553],[2.821,0.2438],[0.4174,-0.6895],[1.297,0.4483],[3.57,-0.726],[1.426,0.6466],[1.955,0.4096],[2.963,0.1223],[3.118,-0.2984],[1.917,0.1798],[1.044,-0.3762],[4.835,-0.0005461],[3.612,-0.01453],[4.182,-0.1015]],"tone":"main","shape":"square"},{"type":"line","points":[[4.92,-2.602e-17],[4.872,0.1405],[4.728,0.2755],[4.495,0.4],[4.182,0.5091],[3.8,0.5987],[3.364,0.6652],[2.892,0.7062],[2.4,0.72],[1.908,0.7062],[1.436,0.6652],[1,0.5987],[0.6181,0.5091],[0.3047,0.4],[0.07182,0.2755],[-0.07158,0.1405],[-0.12,6.215e-17],[-0.07158,-0.1405],[0.07182,-0.2755],[0.3047,-0.4],[0.6181,-0.5091],[1,-0.5987],[1.436,-0.6652],[1.908,-0.7062],[2.4,-0.72],[2.892,-0.7062],[3.364,-0.6652],[3.8,-0.5987],[4.182,-0.5091],[4.495,-0.4],[4.728,-0.2755],[4.872,-0.1405],[4.92,-2.024e-16]],"tone":"main"},{"type":"dots","points":[[4.082,0.4531],[3.059,-0.2313],[0.502,-0.06553],[3.621,0.2438],[1.217,-0.6895],[2.097,0.4483],[4.37,-0.726],[2.226,0.6466],[2.755,0.4096],[3.763,0.1223],[3.918,-0.2984],[2.717,0.1798],[1.844,-0.3762],[5.635,-0.0005461],[4.412,-0.01453],[4.982,-0.1015]],"tone":"main","shape":"square"},{"type":"line","points":[[5.72,-2.602e-17],[5.672,0.1405],[5.528,0.2755],[5.295,0.4],[4.982,0.5091],[4.6,0.5987],[4.164,0.6652],[3.692,0.7062],[3.2,0.72],[2.708,0.7062],[2.236,0.6652],[1.8,0.5987],[1.418,0.5091],[1.105,0.4],[0.8718,0.2755],[0.7284,0.1405],[0.68,6.215e-17],[0.7284,-0.1405],[0.8718,-0.2755],[1.105,-0.4],[1.418,-0.5091],[1.8,-0.5987],[2.236,-0.6652],[2.708,-0.7062],[3.2,-0.72],[3.692,-0.7062],[4.164,-0.6652],[4.6,-0.5987],[4.982,-0.5091],[5.295,-0.4],[5.528,-0.2755],[5.672,-0.1405],[5.72,-2.024e-16]],"tone":"main"},{"type":"dots","points":[[4.882,0.4531],[3.859,-0.2313],[1.302,-0.06553],[4.421,0.2438],[2.017,-0.6895],[2.897,0.4483],[5.17,-0.726],[3.026,0.6466],[3.555,0.4096],[4.563,0.1223],[4.718,-0.2984],[3.517,0.1798],[2.644,-0.3762],[6.435,-0.0005461],[5.212,-0.01453],[5.782,-0.1015]],"tone":"main","shape":"square"},{"type":"line","points":[[6.52,-2.602e-17],[6.472,0.1405],[6.328,0.2755],[6.095,0.4],[5.782,0.5091],[5.4,0.5987],[4.964,0.6652],[4.492,0.7062],[4,0.72],[3.508,0.7062],[3.036,0.6652],[2.6,0.5987],[2.218,0.5091],[1.905,0.4],[1.672,0.2755],[1.528,0.1405],[1.48,6.215e-17],[1.528,-0.1405],[1.672,-0.2755],[1.905,-0.4],[2.218,-0.5091],[2.6,-0.5987],[3.036,-0.6652],[3.508,-0.7062],[4,-0.72],[4.492,-0.7062],[4.964,-0.6652],[5.4,-0.5987],[5.782,-0.5091],[6.095,-0.4],[6.328,-0.2755],[6.472,-0.1405],[6.52,-2.024e-16]],"tone":"main"},{"type":"dots","points":[[0.3031,0.9438],[0.06394,-0.2631],[-1.861,-1.954],[0.1255,0.4702],[-0.9144,-1.889],[-1.097,-0.4632],[1.341,0.3143],[-1.146,-0.2318],[-0.6043,-0.02502],[0.3115,0.4844],[0.7187,0.2967],[-0.4687,-0.2145],[-0.693,-1.225],[1.722,1.722],[0.8673,0.8467],[1.332,1.188]],"tone":"main","shape":"square"},{"type":"line","points":[[1.62,0.9],[1.764,1.199],[1.841,1.451],[1.847,1.648],[1.782,1.782],[1.648,1.847],[1.451,1.841],[1.199,1.764],[0.9,1.62],[0.5667,1.413],[0.2115,1.152],[-0.1517,0.847],[-0.5091,0.5091],[-0.847,0.1517],[-1.152,-0.2115],[-1.413,-0.5667],[-1.62,-0.9],[-1.764,-1.199],[-1.841,-1.451],[-1.847,-1.648],[-1.782,-1.782],[-1.648,-1.847],[-1.451,-1.841],[-1.199,-1.764],[-0.9,-1.62],[-0.5667,-1.413],[-0.2115,-1.152],[0.1517,-0.847],[0.5091,-0.5091],[0.847,-0.1517],[1.152,0.2115],[1.413,0.5667],[1.62,0.9]],"tone":"main"},{"type":"dots","points":[[1.103,0.9438],[0.8639,-0.2631],[-1.061,-1.954],[0.9255,0.4702],[-0.1144,-1.889],[-0.2972,-0.4632],[2.141,0.3143],[-0.3461,-0.2318],[0.1957,-0.02502],[1.111,0.4844],[1.519,0.2967],[0.3313,-0.2145],[0.107,-1.225],[2.522,1.722],[1.667,0.8467],[2.132,1.188]],"tone":"main","shape":"square"},{"type":"line","points":[[2.42,0.9],[2.564,1.199],[2.641,1.451],[2.647,1.648],[2.582,1.782],[2.448,1.847],[2.251,1.841],[1.999,1.764],[1.7,1.62],[1.367,1.413],[1.012,1.152],[0.6483,0.847],[0.2909,0.5091],[-0.04697,0.1517],[-0.3523,-0.2115],[-0.6133,-0.5667],[-0.82,-0.9],[-0.9645,-1.199],[-1.041,-1.451],[-1.047,-1.648],[-0.9819,-1.782],[-0.8483,-1.847],[-0.6514,-1.841],[-0.3988,-1.764],[-0.1,-1.62],[0.2333,-1.413],[0.5885,-1.152],[0.9517,-0.847],[1.309,-0.5091],[1.647,-0.1517],[1.952,0.2115],[2.213,0.5667],[2.42,0.9]],"tone":"main"},{"type":"dots","points":[[1.903,0.9438],[1.664,-0.2631],[-0.2614,-1.954],[1.725,0.4702],[0.6856,-1.889],[0.5028,-0.4632],[2.941,0.3143],[0.4539,-0.2318],[0.9957,-0.02502],[1.911,0.4844],[2.319,0.2967],[1.131,-0.2145],[0.907,-1.225],[3.322,1.722],[2.467,0.8467],[2.932,1.188]],"tone":"main","shape":"square"},{"type":"line","points":[[3.22,0.9],[3.364,1.199],[3.441,1.451],[3.447,1.648],[3.382,1.782],[3.248,1.847],[3.051,1.841],[2.799,1.764],[2.5,1.62],[2.167,1.413],[1.812,1.152],[1.448,0.847],[1.091,0.5091],[0.753,0.1517],[0.4477,-0.2115],[0.1867,-0.5667],[-0.02,-0.9],[-0.1645,-1.199],[-0.2411,-1.451],[-0.247,-1.648],[-0.1819,-1.782],[-0.04835,-1.847],[0.1486,-1.841],[0.4012,-1.764],[0.7,-1.62],[1.033,-1.413],[1.388,-1.152],[1.752,-0.847],[2.109,-0.5091],[2.447,-0.1517],[2.752,0.2115],[3.013,0.5667],[3.22,0.9]],"tone":"main"},{"type":"dots","points":[[2.703,0.9438],[2.464,-0.2631],[0.5386,-1.954],[2.525,0.4702],[1.486,-1.889],[1.303,-0.4632],[3.741,0.3143],[1.254,-0.2318],[1.796,-0.02502],[2.711,0.4844],[3.119,0.2967],[1.931,-0.2145],[1.707,-1.225],[4.122,1.722],[3.267,0.8467],[3.732,1.188]],"tone":"main","shape":"square"},{"type":"line","points":[[4.02,0.9],[4.164,1.199],[4.241,1.451],[4.247,1.648],[4.182,1.782],[4.048,1.847],[3.851,1.841],[3.599,1.764],[3.3,1.62],[2.967,1.413],[2.612,1.152],[2.248,0.847],[1.891,0.5091],[1.553,0.1517],[1.248,-0.2115],[0.9867,-0.5667],[0.78,-0.9],[0.6355,-1.199],[0.5589,-1.451],[0.553,-1.648],[0.6181,-1.782],[0.7517,-1.847],[0.9486,-1.841],[1.201,-1.764],[1.5,-1.62],[1.833,-1.413],[2.188,-1.152],[2.552,-0.847],[2.909,-0.5091],[3.247,-0.1517],[3.552,0.2115],[3.813,0.5667],[4.02,0.9]],"tone":"main"},{"type":"dots","points":[[3.503,0.9438],[3.264,-0.2631],[1.339,-1.954],[3.325,0.4702],[2.286,-1.889],[2.103,-0.4632],[4.541,0.3143],[2.054,-0.2318],[2.596,-0.02502],[3.511,0.4844],[3.919,0.2967],[2.731,-0.2145],[2.507,-1.225],[4.922,1.722],[4.067,0.8467],[4.532,1.188]],"tone":"main","shape":"square"},{"type":"line","points":[[4.82,0.9],[4.964,1.199],[5.041,1.451],[5.047,1.648],[4.982,1.782],[4.848,1.847],[4.651,1.841],[4.399,1.764],[4.1,1.62],[3.767,1.413],[3.412,1.152],[3.048,0.847],[2.691,0.5091],[2.353,0.1517],[2.048,-0.2115],[1.787,-0.5667],[1.58,-0.9],[1.436,-1.199],[1.359,-1.451],[1.353,-1.648],[1.418,-1.782],[1.552,-1.847],[1.749,-1.841],[2.001,-1.764],[2.3,-1.62],[2.633,-1.413],[2.988,-1.152],[3.352,-0.847],[3.709,-0.5091],[4.047,-0.1517],[4.352,0.2115],[4.613,0.5667],[4.82,0.9]],"tone":"main"},{"type":"dots","points":[[4.303,0.9438],[4.064,-0.2631],[2.139,-1.954],[4.125,0.4702],[3.086,-1.889],[2.903,-0.4632],[5.341,0.3143],[2.854,-0.2318],[3.396,-0.02502],[4.311,0.4844],[4.719,0.2967],[3.531,-0.2145],[3.307,-1.225],[5.722,1.722],[4.867,0.8467],[5.332,1.188]],"tone":"main","shape":"square"},{"type":"line","points":[[5.62,0.9],[5.764,1.199],[5.841,1.451],[5.847,1.648],[5.782,1.782],[5.648,1.847],[5.451,1.841],[5.199,1.764],[4.9,1.62],[4.567,1.413],[4.212,1.152],[3.848,0.847],[3.491,0.5091],[3.153,0.1517],[2.848,-0.2115],[2.587,-0.5667],[2.38,-0.9],[2.236,-1.199],[2.159,-1.451],[2.153,-1.648],[2.218,-1.782],[2.352,-1.847],[2.549,-1.841],[2.801,-1.764],[3.1,-1.62],[3.433,-1.413],[3.788,-1.152],[4.152,-0.847],[4.509,-0.5091],[4.847,-0.1517],[5.152,0.2115],[5.413,0.5667],[5.62,0.9]],"tone":"main"},{"type":"dots","points":[[-0.4531,0.8817],[0.2313,-0.1408],[0.06553,-2.698],[-0.2438,0.4212],[0.6895,-1.983],[-0.4483,-1.103],[0.726,1.17],[-0.6466,-0.9743],[-0.4096,-0.445],[-0.1223,0.5628],[0.2984,0.718],[-0.1798,-0.4831],[0.3762,-1.356],[0.0005461,2.435],[0.01453,1.212],[0.1015,1.782]],"tone":"main","shape":"square"},{"type":"line","points":[[0.72,7.168e-18],[0.7062,0.4916],[0.6652,0.9644],[0.5987,1.4],[0.5091,1.782],[0.4,2.095],[0.2755,2.328],[0.1405,2.472],[2.048e-16,2.52],[-0.1405,2.472],[-0.2755,2.328],[-0.4,2.095],[-0.5091,1.782],[-0.5987,1.4],[-0.6652,0.9644],[-0.7062,0.4916],[-0.72,5.164e-17],[-0.7062,-0.4916],[-0.6652,-0.9644],[-0.5987,-1.4],[-0.5091,-1.782],[-0.4,-2.095],[-0.2755,-2.328],[-0.1405,-2.472],[-2.357e-16,-2.52],[0.1405,-2.472],[0.2755,-2.328],[0.4,-2.095],[0.5091,-1.782],[0.5987,-1.4],[0.6652,-0.9644],[0.7062,-0.4916],[0.72,-6.101e-16]],"tone":"main"},{"type":"dots","points":[[0.3469,0.8817],[1.031,-0.1408],[0.8655,-2.698],[0.5562,0.4212],[1.489,-1.983],[0.3517,-1.103],[1.526,1.17],[0.1534,-0.9743],[0.3904,-0.445],[0.6777,0.5628],[1.098,0.718],[0.6202,-0.4831],[1.176,-1.356],[0.8005,2.435],[0.8145,1.212],[0.9015,1.782]],"tone":"main","shape":"square"},{"type":"line","points":[[1.52,2.052e-17],[1.506,0.4916],[1.465,0.9644],[1.399,1.4],[1.309,1.782],[1.2,2.095],[1.076,2.328],[0.9405,2.472],[0.8,2.52],[0.6595,2.472],[0.5245,2.328],[0.4,2.095],[0.2909,1.782],[0.2013,1.4],[0.1348,0.9644],[0.09383,0.4916],[0.08,3.829e-17],[0.09383,-0.4916],[0.1348,-0.9644],[0.2013,-1.4],[0.2909,-1.782],[0.4,-2.095],[0.5245,-2.328],[0.6595,-2.472],[0.8,-2.52],[0.9405,-2.472],[1.076,-2.328],[1.2,-2.095],[1.309,-1.782],[1.399,-1.4],[1.465,-0.9644],[1.506,-0.4916],[1.52,-5.967e-16]],"tone":"main"},{"type":"dots","points":[[1.147,0.8817],[1.831,-0.1408],[1.666,-2.698],[1.356,0.4212],[2.289,-1.983],[1.152,-1.103],[2.326,1.17],[0.9534,-0.9743],[1.19,-0.445],[1.478,0.5628],[1.898,0.718],[1.42,-0.4831],[1.976,-1.356],[1.601,2.435],[1.615,1.212],[1.702,1.782]],"tone":"main","shape":"square"},{"type":"line","points":[[2.32,2.446e-17],[2.306,0.4916],[2.265,0.9644],[2.199,1.4],[2.109,1.782],[2,2.095],[1.876,2.328],[1.74,2.472],[1.6,2.52],[1.46,2.472],[1.324,2.328],[1.2,2.095],[1.091,1.782],[1.001,1.4],[0.9348,0.9644],[0.8938,0.4916],[0.88,3.435e-17],[0.8938,-0.4916],[0.9348,-0.9644],[1.001,-1.4],[1.091,-1.782],[1.2,-2.095],[1.324,-2.328],[1.46,-2.472],[1.6,-2.52],[1.74,-2.472],[1.876,-2.328],[2,-2.095],[2.109,-1.782],[2.199,-1.4],[2.265,-0.9644],[2.306,-0.4916],[2.32,-5.928e-16]],"tone":"main"},{"type":"dots","points":[[1.947,0.8817],[2.631,-0.1408],[2.466,-2.698],[2.156,0.4212],[3.089,-1.983],[1.952,-1.103],[3.126,1.17],[1.753,-0.9743],[1.99,-0.445],[2.278,0.5628],[2.698,0.718],[2.22,-0.4831],[2.776,-1.356],[2.401,2.435],[2.415,1.212],[2.502,1.782]],"tone":"main","shape":"square"},{"type":"line","points":[[3.12,3.646e-17],[3.106,0.4916],[3.065,0.9644],[2.999,1.4],[2.909,1.782],[2.8,2.095],[2.676,2.328],[2.54,2.472],[2.4,2.52],[2.26,2.472],[2.124,2.328],[2,2.095],[1.891,1.782],[1.801,1.4],[1.735,0.9644],[1.694,0.4916],[1.68,2.235e-17],[1.694,-0.4916],[1.735,-0.9644],[1.801,-1.4],[1.891,-1.782],[2,-2.095],[2.124,-2.328],[2.26,-2.472],[2.4,-2.52],[2.54,-2.472],[2.676,-2.328],[2.8,-2.095],[2.909,-1.782],[2.999,-1.4],[3.065,-0.9644],[3.106,-0.4916],[3.12,-5.808e-16]],"tone":"main"},{"type":"dots","points":[[2.747,0.8817],[3.431,-0.1408],[3.266,-2.698],[2.956,0.4212],[3.889,-1.983],[2.752,-1.103],[3.926,1.17],[2.553,-0.9743],[2.79,-0.445],[3.078,0.5628],[3.498,0.718],[3.02,-0.4831],[3.576,-1.356],[3.201,2.435],[3.215,1.212],[3.302,1.782]],"tone":"main","shape":"square"},{"type":"line","points":[[3.92,-2.085e-17],[3.906,0.4916],[3.865,0.9644],[3.799,1.4],[3.709,1.782],[3.6,2.095],[3.476,2.328],[3.34,2.472],[3.2,2.52],[3.06,2.472],[2.924,2.328],[2.8,2.095],[2.691,1.782],[2.601,1.4],[2.535,0.9644],[2.494,0.4916],[2.48,7.966e-17],[2.494,-0.4916],[2.535,-0.9644],[2.601,-1.4],[2.691,-1.782],[2.8,-2.095],[2.924,-2.328],[3.06,-2.472],[3.2,-2.52],[3.34,-2.472],[3.476,-2.328],[3.6,-2.095],[3.709,-1.782],[3.799,-1.4],[3.865,-0.9644],[3.906,-0.4916],[3.92,-6.381e-16]],"tone":"main"},{"type":"dots","points":[[3.547,0.8817],[4.231,-0.1408],[4.066,-2.698],[3.756,0.4212],[4.689,-1.983],[3.552,-1.103],[4.726,1.17],[3.353,-0.9743],[3.59,-0.445],[3.878,0.5628],[4.298,0.718],[3.82,-0.4831],[4.376,-1.356],[4.001,2.435],[4.015,1.212],[4.102,1.782]],"tone":"main","shape":"square"},{"type":"line","points":[[4.72,-1.26e-17],[4.706,0.4916],[4.665,0.9644],[4.599,1.4],[4.509,1.782],[4.4,2.095],[4.276,2.328],[4.14,2.472],[4,2.52],[3.86,2.472],[3.724,2.328],[3.6,2.095],[3.491,1.782],[3.401,1.4],[3.335,0.9644],[3.294,0.4916],[3.28,7.141e-17],[3.294,-0.4916],[3.335,-0.9644],[3.401,-1.4],[3.491,-1.782],[3.6,-2.095],[3.724,-2.328],[3.86,-2.472],[4,-2.52],[4.14,-2.472],[4.276,-2.328],[4.4,-2.095],[4.509,-1.782],[4.599,-1.4],[4.665,-0.9644],[4.706,-0.4916],[4.72,-6.298e-16]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Pile 2 is 0.0 away and turned by 0 degrees: 0.00 from the centres, 0.00 from the spread.","hi-Latn":"Dher 2 0.0 door hai aur 0 degree ghuma hai: centres se 0.00, spread se 0.00."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,2,3],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[6.511e-32,8.882e-16,8.882e-16],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"0.00","tone":"third"},{"label":"Spread","value":"0.00","tone":"bad"},{"label":"Sum","value":"0.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 0.8 away and turned by 0 degrees: 0.64 from the centres, 0.00 from the spread.","hi-Latn":"Dher 2 0.8 door hai aur 0 degree ghuma hai: centres se 0.64, spread se 0.00."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,4,5],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[0.64,8.882e-16,0.64],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"0.64","tone":"third"},{"label":"Spread","value":"0.00","tone":"bad"},{"label":"Sum","value":"0.64","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 1.6 away and turned by 0 degrees: 2.56 from the centres, 0.00 from the spread.","hi-Latn":"Dher 2 1.6 door hai aur 0 degree ghuma hai: centres se 2.56, spread se 0.00."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,6,7],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[2.56,8.882e-16,2.56],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"2.56","tone":"third"},{"label":"Spread","value":"0.00","tone":"bad"},{"label":"Sum","value":"2.56","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 2.4 away and turned by 0 degrees: 5.76 from the centres, 0.00 from the spread.","hi-Latn":"Dher 2 2.4 door hai aur 0 degree ghuma hai: centres se 5.76, spread se 0.00."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,8,9],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[5.76,8.882e-16,5.76],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"5.76","tone":"third"},{"label":"Spread","value":"0.00","tone":"bad"},{"label":"Sum","value":"5.76","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 3.2 away and turned by 0 degrees: 10.24 from the centres, 0.00 from the spread.","hi-Latn":"Dher 2 3.2 door hai aur 0 degree ghuma hai: centres se 10.24, spread se 0.00."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,10,11],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[10.24,8.882e-16,10.24],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"10.24","tone":"third"},{"label":"Spread","value":"0.00","tone":"bad"},{"label":"Sum","value":"10.24","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 4.0 away and turned by 0 degrees: 16.00 from the centres, 0.00 from the spread.","hi-Latn":"Dher 2 4.0 door hai aur 0 degree ghuma hai: centres se 16.00, spread se 0.00."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,12,13],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[16,8.882e-16,16],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"16.00","tone":"third"},{"label":"Spread","value":"0.00","tone":"bad"},{"label":"Sum","value":"16.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 0.0 away and turned by 45 degrees: 0.00 from the centres, 0.85 from the spread.","hi-Latn":"Dher 2 0.0 door hai aur 45 degree ghuma hai: centres se 0.00, spread se 0.85."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,14,15],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[4.772e-32,0.8492,0.8492],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"0.00","tone":"third"},{"label":"Spread","value":"0.85","tone":"bad"},{"label":"Sum","value":"0.85","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 0.8 away and turned by 45 degrees: 0.64 from the centres, 0.85 from the spread.","hi-Latn":"Dher 2 0.8 door hai aur 45 degree ghuma hai: centres se 0.64, spread se 0.85."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,16,17],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[0.64,0.8492,1.489],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"0.64","tone":"third"},{"label":"Spread","value":"0.85","tone":"bad"},{"label":"Sum","value":"1.49","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 1.6 away and turned by 45 degrees: 2.56 from the centres, 0.85 from the spread.","hi-Latn":"Dher 2 1.6 door hai aur 45 degree ghuma hai: centres se 2.56, spread se 0.85."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,18,19],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[2.56,0.8492,3.409],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"2.56","tone":"third"},{"label":"Spread","value":"0.85","tone":"bad"},{"label":"Sum","value":"3.41","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 2.4 away and turned by 45 degrees: 5.76 from the centres, 0.85 from the spread.","hi-Latn":"Dher 2 2.4 door hai aur 45 degree ghuma hai: centres se 5.76, spread se 0.85."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,20,21],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[5.76,0.8492,6.609],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"5.76","tone":"third"},{"label":"Spread","value":"0.85","tone":"bad"},{"label":"Sum","value":"6.61","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 3.2 away and turned by 45 degrees: 10.24 from the centres, 0.85 from the spread.","hi-Latn":"Dher 2 3.2 door hai aur 45 degree ghuma hai: centres se 10.24, spread se 0.85."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,22,23],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[10.24,0.8492,11.09],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"10.24","tone":"third"},{"label":"Spread","value":"0.85","tone":"bad"},{"label":"Sum","value":"11.09","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 4.0 away and turned by 45 degrees: 16.00 from the centres, 0.85 from the spread.","hi-Latn":"Dher 2 4.0 door hai aur 45 degree ghuma hai: centres se 16.00, spread se 0.85."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,24,25],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[16,0.8492,16.85],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"16.00","tone":"third"},{"label":"Spread","value":"0.85","tone":"bad"},{"label":"Sum","value":"16.85","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 0.0 away and turned by 90 degrees: 0.00 from the centres, 2.00 from the spread.","hi-Latn":"Dher 2 0.0 door hai aur 90 degree ghuma hai: centres se 0.00, spread se 2.00."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,26,27],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[3.205e-32,2,2],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"0.00","tone":"third"},{"label":"Spread","value":"2.00","tone":"bad"},{"label":"Sum","value":"2.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 0.8 away and turned by 90 degrees: 0.64 from the centres, 2.00 from the spread.","hi-Latn":"Dher 2 0.8 door hai aur 90 degree ghuma hai: centres se 0.64, spread se 2.00."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,28,29],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[0.64,2,2.64],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"0.64","tone":"third"},{"label":"Spread","value":"2.00","tone":"bad"},{"label":"Sum","value":"2.64","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 1.6 away and turned by 90 degrees: 2.56 from the centres, 2.00 from the spread.","hi-Latn":"Dher 2 1.6 door hai aur 90 degree ghuma hai: centres se 2.56, spread se 2.00."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,30,31],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[2.56,2,4.56],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"2.56","tone":"third"},{"label":"Spread","value":"2.00","tone":"bad"},{"label":"Sum","value":"4.56","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 2.4 away and turned by 90 degrees: 5.76 from the centres, 2.00 from the spread.","hi-Latn":"Dher 2 2.4 door hai aur 90 degree ghuma hai: centres se 5.76, spread se 2.00."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,32,33],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[5.76,2,7.76],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"5.76","tone":"third"},{"label":"Spread","value":"2.00","tone":"bad"},{"label":"Sum","value":"7.76","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 3.2 away and turned by 90 degrees: 10.24 from the centres, 2.00 from the spread.","hi-Latn":"Dher 2 3.2 door hai aur 90 degree ghuma hai: centres se 10.24, spread se 2.00."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,34,35],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[10.24,2,12.24],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"10.24","tone":"third"},{"label":"Spread","value":"2.00","tone":"bad"},{"label":"Sum","value":"12.24","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pile 2 is 4.0 away and turned by 90 degrees: 16.00 from the centres, 2.00 from the spread.","hi-Latn":"Dher 2 4.0 door hai aur 90 degree ghuma hai: centres se 16.00, spread se 2.00."},"panels":[{"type":"plot","x":[-3.6,7.2],"y":[-3.6,3.6],"marks":[0,1,36,37],"xLabel":"number 1","yLabel":"number 2","equal":true,"title":{"en":"Circles: pile 1, squares: pile 2","hi-Latn":"Gol: dher 1, chaukor: dher 2"}},{"type":"bars","names":["centre","spread","sum"],"values":[16,2,18],"range":[0,18],"tones":["third","bad","main"],"title":{"en":"Distance","hi-Latn":"Distance"}}],"readouts":[{"label":"Centre","value":"16.00","tone":"third"},{"label":"Spread","value":"2.00","tone":"bad"},{"label":"Sum","value":"18.00","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the trace of the root of C1 C2 without rooting a matrix that is not symmetric?",
+    "back": "Put the symmetric root of C1 on both sides of C2. The result is symmetric with the same eigenvalues: lift them to 0, take roots and add."
+  },
+  "related": [
+    "ml-shift-one-heap-to-another",
+    "ml-one-print-again-and-again"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Photos ke do dher ek doosre se kitne door hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case ki shuruaat line `n m d` se hoti hai. Phir `n` lines mein `A` ki rows aur `m` lines mein `B` ki rows aati hain.",
+      "output_format": "Har case ke liye ek line: centre wala hissa, spread wala hissa aur unka sum, 6 decimals ke saath. `0.0001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n, m ≤ 3000`\n- `1 ≤ d ≤ 64`\n- sabhi cases mein `(n + m) · d` ka sum zyada se zyada `80000`\n- har entry `-10` se `10` tak hai",
+      "statement_rules": {
+        "output_when_empty": "Har dher mein kam se kam do photos hoti hain.",
+        "floating": "Har number 0.0001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Tumhe root ka sirf trace chahiye, poora root nahi. Matrix ka trace uske eigenvalues se kaise milta hai?",
+        "$C_1 C_2$ symmetric nahi hai, lekin uske eigenvalues ek symmetric matrix jaise hi hain, jo ek covariance ke root ko doosri ke dono taraf rakhne se banti hai.",
+        "$C_1 = V \\Lambda V^\\top$ se $Q = V \\Lambda^{1/2} V^\\top$ banao. Jo trace chahiye wo $Q C_2 Q$ ke eigenvalues ke roots ka sum hai. Rounding zero eigenvalue ko 0 se thoda neeche le ja sakti hai: har root se pehle use 0 par uthao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo trace chahiye wo do dheron ki centred photos ke products ki table ke singular values ka sum hai; uske columns ko jodi-jodi ghumao jab tak wo perpendicular na ho jaayen, phir unki lambaiyan jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek covariance ka symmetric root uske eigenvectors se lo, use doosri ke dono taraf rakho, aur us symmetric matrix ke eigenvalues ko 0 tak utha kar unke roots jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Means 1 aur 5 hain, isliye centre wala hissa 16 hai. Variances 2 aur 8 hain, unke product ka root 4 hai, aur 2 + 8 - 8 = 2."
+            },
+            {
+              "explanation": "Case 1 mein ek dher sirf daayein-baayein badalta hai aur doosra sirf upar-neeche, isliye covariances ka product 0 hai aur spread 2 + 2 hai. Case 2 mein dono dher ek hi line par hain: us par variances 2 aur 4 se 6 - 2 · 2.828427 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Plane mein points ke do baadal, har ek ke saath uski covariance dikhane wala oval. Slider doosre baadal ko door le jaata hai; choice use ghumati hai. Bars distance ka centre wala aur spread wala hissa dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "C1 C2 symmetric nahi hai. Us matrix ka root liye bina uske root ka trace kaise nikaal sakte hain?",
+        "back": "C1 ka symmetric root C2 ke dono taraf rakho. Nayi matrix symmetric hai aur eigenvalues wahi hain: unhe 0 tak uthao, roots lo aur jodo."
+      }
+    }
+  }
+}
