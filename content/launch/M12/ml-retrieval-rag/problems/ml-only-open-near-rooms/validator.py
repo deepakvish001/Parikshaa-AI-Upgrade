@@ -40,6 +40,6 @@ for _ in range(t):
     total += n * q
     for _ in range(n + r + q):
         ints(d, -100, 100)
-need(total <= 1200000, "the sum of n * q is at most 1200000")
+need(total <= 3600000, "the sum of n * q is at most 3600000")
 
 need(AT == len(DATA), "extra lines at the end")

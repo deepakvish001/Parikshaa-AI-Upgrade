@@ -38,7 +38,7 @@ Notes 1, 2, 6, 7, 13 par hain aur kamre 2 aur 9 par, `probe` 1 aur `k` 2. 1 aur 
 
 ### Brute force
 
-Har kamre ki ek list rakho aur sawaalon aur notes par loop chalao. 4000 notes, 300 sawaal aur 16 numbers par ye 19 million chhote kadam hain, seedhe Python mein bahut dheema.
+Har kamre ki ek list rakho aur sawaalon aur notes par loop chalao. 4000 notes, 300 sawaal aur 16 numbers par ye ek case mein 19 million chhote kadam hain, aur ek test mein aise 3 case ho sakte hain: seedhe Python mein bahut dheema.
 
 ### Optimal
 
