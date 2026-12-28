@@ -47,8 +47,8 @@ def main():
             items.append(np.array(data[at + 2:at + 2 + n], dtype=np.int64))
             at += 2 + n
         scores, flagged, acc_all, acc_clean = contamination(pages, items, np.array(right), m, tau)
-        print("%d %.6f %.6f" % (flagged, acc_all, acc_clean))
-        print(" ".join("%.6f" % s for s in scores))
+        print("%d %.9f %.9f" % (flagged, acc_all, acc_clean))
+        print(" ".join("%.9f" % s for s in scores))
 
 
 main()

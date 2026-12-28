@@ -40,7 +40,7 @@ def main():
         at += n
         a, b = one_step(ZW, ZU, zv, x, y, n0, eta, "plain")
         c, e = one_step(ZW, ZU, zv, x, y, n0, eta, "mup")
-        print("%.6f %.6f %.6f %.6f" % (a, b, c, e))
+        print("%.9f %.9f %.9f %.9f" % (a, b, c, e))
 
 
 main()

@@ -25,7 +25,7 @@ def main():
         pairs, guess, true = find_twins(pages, a, b, bands, rows)
         print(len(pairs))
         for (i, j), g, s in zip(pairs, guess, true):
-            print("%d %d %.6f %.6f" % (i, j, g, s))
+            print("%d %d %.9f %.9f" % (i, j, g, s))
 
 
 main()

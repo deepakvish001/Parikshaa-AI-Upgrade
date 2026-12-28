@@ -24,7 +24,7 @@ def main():
                 same = [sigs[i][h] == sigs[j][h] for h in range(H)]
                 if any(all(same[k * rows:k * rows + rows]) for k in range(bands)):
                     both = sum(1 for x in sets[i] if x in sets[j])
-                    out.append("%d %d %.6f %.6f" % (i, j, sum(same) / H, both / (len(sets[i]) + len(sets[j]) - both)))
+                    out.append("%d %d %.9f %.9f" % (i, j, sum(same) / H, both / (len(sets[i]) + len(sets[j]) - both)))
         print(len(out))
         for row in out:
             print(row)

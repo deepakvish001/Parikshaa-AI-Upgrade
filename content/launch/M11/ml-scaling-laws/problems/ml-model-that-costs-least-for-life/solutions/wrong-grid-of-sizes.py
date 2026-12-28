@@ -45,7 +45,7 @@ def main():
     rows = np.array(data[1:1 + 7 * t], dtype=np.float64).reshape(t, 7)
     out = cheapest_for_life(*[rows[:, j] for j in range(7)])
     for i in range(t):
-        print(" ".join("%.6f" % col[i] for col in out))
+        print(" ".join("%.9f" % col[i] for col in out))
 
 
 main()

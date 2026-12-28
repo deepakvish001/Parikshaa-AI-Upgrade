@@ -33,7 +33,7 @@ def main():
             i, p = data[at:at + 2]
             at += 2
             row = chance[i]
-            out.append("%.6f %.6f" % (float(sum(row[:p + 1])), float(sum(k * row[k] for k in range(n)))))
+            out.append("%.9f %.9f" % (float(sum(row[:p + 1])), float(sum(k * row[k] for k in range(n)))))
     print("\n".join(out))
 
 

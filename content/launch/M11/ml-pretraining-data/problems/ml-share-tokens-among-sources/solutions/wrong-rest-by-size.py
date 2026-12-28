@@ -28,7 +28,7 @@ def main():
         T = np.array(data[at + 4:at + 4 + m], dtype=np.int64)
         at += 4 + m
         x = share_budget(T, B, E, tau)
-        print("-1" if x is None else " ".join("%.6f" % v for v in x))
+        print("-1" if x is None else " ".join("%.9f" % v for v in x))
 
 
 main()

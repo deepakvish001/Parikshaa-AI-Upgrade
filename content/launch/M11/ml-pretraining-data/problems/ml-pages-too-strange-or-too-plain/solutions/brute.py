@@ -37,7 +37,7 @@ def main():
         down = order[math.floor(low * (M - 1) // 100)]
         up = order[(high * (M - 1) + 99) // 100]
         kept = [i for i in range(M) if (ppl[i] >= down or down - ppl[i] < 1e-9 * down) and (ppl[i] <= up or ppl[i] - up < 1e-9 * up)]
-        print(" ".join("%.6f" % x for x in ppl))
+        print(" ".join("%.9f" % x for x in ppl))
         print(" ".join(map(str, [len(kept)] + kept)))
 
 

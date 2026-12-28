@@ -19,7 +19,7 @@ def main():
         plans = np.array(data[at:at + 2 * p], dtype=np.float64).reshape(p, 2)
         at += 2 * p
         best, loss, rms = pick_plan(pilots, alpha, beta, plans, C, U, R, M)
-        print("%d %.6f %.6f" % (best, loss, rms))
+        print("%d %.9f %.9f" % (best, loss, rms))
 
 
 main()

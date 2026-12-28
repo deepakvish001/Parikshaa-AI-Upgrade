@@ -45,7 +45,7 @@ def main():
         at += n
         a, b = step(ZW, ZU, zv, x, y, n0, eta, "plain")
         c, e = step(ZW, ZU, zv, x, y, n0, eta, "mup")
-        print("%.6f %.6f %.6f %.6f" % (a, b, c, e))
+        print("%.9f %.9f %.9f %.9f" % (a, b, c, e))
 
 
 main()

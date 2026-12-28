@@ -49,7 +49,7 @@ def main():
         u0 = (A * (al + be) / (be * (L - E))).ln() / al
         cost0 = life_cost(E, A, al, B, be, L, T, u0)[0]
         out = [u / ten, d.ln() / ten, cost.ln() / ten, 6 * n * d / cost, cost0 / cost - 1]
-        print(" ".join("%.6f" % float(x) for x in out))
+        print(" ".join("%.9f" % float(x) for x in out))
 
 
 main()

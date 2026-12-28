@@ -38,9 +38,9 @@ def main():
             U = table(d, k)
             layers.append((W, b, D, U))
         outputs, share, drift = through_layers(table(n, d), layers)
-        print("%.6f %.6f" % (share, drift))
+        print("%.9f %.9f" % (share, drift))
         for row in np.asarray(outputs).tolist():
-            print(" ".join("%.6f" % (v + 0.0) for v in row))
+            print(" ".join("%.9f" % (v + 0.0) for v in row))
 
 
 main()

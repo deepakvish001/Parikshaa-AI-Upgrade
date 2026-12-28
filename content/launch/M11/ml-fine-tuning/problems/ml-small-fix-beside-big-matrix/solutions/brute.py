@@ -52,7 +52,7 @@ def main():
         Y, M, trained, rank = small_fix(W, A, B, alpha, X)
         print(trained, rank)
         for row in Y + M:
-            print(" ".join("%.6f" % v for v in row))
+            print(" ".join("%.9f" % v for v in row))
 
 
 main()

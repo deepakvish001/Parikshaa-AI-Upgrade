@@ -34,8 +34,8 @@ def main():
         n = best_size(A, alpha, B, beta, C)
         low = loss_at(E, A, alpha, B, beta, C, n)
         grow = best_size(A, alpha, B, beta, 10 * C) / n
-        print("%.6f %.6f %.6f %.6f" % (math.log10(n), math.log10(C / (6 * n)), low, grow))
-        print(" ".join("%.6f" % (loss_at(E, A, alpha, B, beta, C, s) - low) for s in sizes))
+        print("%.9f %.9f %.9f %.9f" % (math.log10(n), math.log10(C / (6 * n)), low, grow))
+        print(" ".join("%.9f" % (loss_at(E, A, alpha, B, beta, C, s) - low) for s in sizes))
 
 
 main()

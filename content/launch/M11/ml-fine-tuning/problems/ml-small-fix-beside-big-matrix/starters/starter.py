@@ -25,7 +25,7 @@ def main():
         print(int(trained), int(rank))
         for part in (Y.reshape(n, out), M.reshape(out, wide)):
             for row in part.tolist():
-                print(" ".join("%.6f" % v for v in row))
+                print(" ".join("%.9f" % v for v in row))
 
 
 main()

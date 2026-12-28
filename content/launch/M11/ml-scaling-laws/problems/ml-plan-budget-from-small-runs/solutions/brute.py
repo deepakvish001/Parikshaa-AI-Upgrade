@@ -44,7 +44,7 @@ def main():
                 loss = coef[0] + coef[1] * n ** -alpha + coef[2] * d ** -beta
                 if best == 0 or loss < best_loss:
                     best, best_loss = j + 1, loss
-        print("%d %.6f %.6f" % (best, best_loss, math.sqrt(err / k)))
+        print("%d %.9f %.9f" % (best, best_loss, math.sqrt(err / k)))
 
 
 main()

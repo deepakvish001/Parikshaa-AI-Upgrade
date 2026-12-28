@@ -21,7 +21,7 @@ def main():
         at += B * T
         logits = np.array(data[at:at + B * T * V], dtype=np.float64).reshape(B, T, V)
         at += B * T * V
-        print("%.6f" % (agent_loss(logits, tokens, by_agent) + 0.0))
+        print("%.9f" % (agent_loss(logits, tokens, by_agent) + 0.0))
 
 
 main()

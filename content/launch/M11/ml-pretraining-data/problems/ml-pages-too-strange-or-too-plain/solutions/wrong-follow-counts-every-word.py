@@ -36,7 +36,7 @@ def main():
             rows.append(np.array(data[at + 1:at + 1 + size], dtype=np.int64))
             at += 1 + size
         ppl, kept = keep_middle(rows[:K], rows[K:], V, alpha, low, high)
-        print(" ".join("%.6f" % x for x in ppl))
+        print(" ".join("%.9f" % x for x in ppl))
         print(" ".join(map(str, [len(kept)] + [int(x) for x in kept])))
 
 

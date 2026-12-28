@@ -35,7 +35,7 @@ def main():
                 talk.append([float(x) for x in data[at:at + V]])
                 at += V
             logits.append(talk)
-        print("%.6f" % agent_loss(logits, tokens, by_agent))
+        print("%.9f" % agent_loss(logits, tokens, by_agent))
 
 
 main()
