@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-cap-the-loud-gradient",
+  "version": 1,
+  "title": "Cap the loud gradient two ways",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "gradient-clipping",
+      "norm"
+    ],
+    "patterns": [
+      "global-norm",
+      "elementwise-clamp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic ideas of clipping gradients by value and by their global norm.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Learning rates",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `k`, `wall` and `limit`. Then each of the `k` arrays has two lines: `rows` and `cols`; then its numbers row by row. `cols` 0 means a 1-D array of `rows` numbers.",
+  "output_format": "For every case first a line with the cosine, then `k` lines for the list after the wall, then `k` lines for the list after the length cap; one array a line, row by row, 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 20`\n- `1 ≤ rows ≤ 20000, 0 ≤ cols ≤ 1000`\n- `all arrays of all cases together hold ≤ 20000 numbers`\n- `-10000 ≤ each number ≤ 10000`\n- `0.01 ≤ wall, limit ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "all arrays of all cases together hold at most 20000 numbers"
+    },
+    {
+      "name": "cols",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "0 means a 1-D array"
+    },
+    {
+      "name": "wall",
+      "type": "float",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "limit",
+      "type": "float",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "g",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one array with at least one number.",
+    "ties": "A norm equal to the limit changes nothing.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-array-its-own-length.py"
+      },
+      "expect": "WA",
+      "why": "Caps every array by its own norm, so the layers are scaled by different factors and the direction is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-into-the-gradient.py"
+      },
+      "expect": "WA",
+      "why": "Clamps the arrays in place, so the caller's gradients change and the norm is taken after the wall."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-makes-quiet-ones-louder.py"
+      },
+      "expect": "WA",
+      "why": "Always scales to the limit, so a small gradient is blown up instead of being left alone."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2.0000 6.5000\n2 0\n3.0000 0.0000\n1 2\n4.0000 -12.0000\n",
+          "expected": "0.843820\n2.000000 0.000000\n2.000000 -2.000000\n1.500000 0.000000\n2.000000 -6.000000\n",
+          "explanation": "All four numbers together have length 13, twice the limit, so every number is halved. The wall makes 3, 4 and -12 equally big, and the cosine falls to 0.843820."
+        },
+        {
+          "input": "1\n1 5.0000 2.5000\n2 2\n3.0000 0.0000 0.0000 4.0000\n",
+          "expected": "1.000000\n3.000000 0.000000 0.000000 4.000000\n1.500000 0.000000 0.000000 2.000000\n",
+          "explanation": "No number passes the wall 5, so the first result is the old gradient. The length 5 is over 2.5, so the second result is half of it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1.0000 2.0000\n1 0\n-8.0000\n",
+          "note": "one number over both caps"
+        },
+        {
+          "input": "1\n1 1.0000 2.0000\n1 1\n0.0000\n",
+          "note": "one zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0.0100 0.0100\n2 0\n10000.0000 -10000.0000\n1 1\n10000.0000\n",
+          "note": "largest numbers with the smallest caps"
+        },
+        {
+          "input": "1\n2 1000000.0000 1000000.0000\n1 3\n10000.0000 -10000.0000 5.0000\n2 0\n0.0000 0.0001\n",
+          "note": "the largest caps change nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 0.5000 0.5000\n2 2\n0.0000 0.0000 0.0000 0.0000\n3 0\n0.0000 0.0000 0.0000\n1 2\n0.0000 0.0000\n",
+          "note": "all arrays are zero"
+        },
+        {
+          "input": "1\n2 3.5000 5.0000\n1 0\n3.0000\n1 1\n4.0000\n",
+          "note": "the norm equals the limit"
+        },
+        {
+          "input": "1\n2 1.0000 1.0000\n2 0\n0.0000 0.0000\n3 1\n6.0000 -2.0000 0.1000\n",
+          "note": "one loud array beside a silent one"
+        },
+        {
+          "input": "1\n2 1.0000 1.0000\n2 0\n0.0100 -0.0200\n1 2\n0.0300 0.0000\n",
+          "note": "a small gradient stays small"
+        },
+        {
+          "input": "1\n4 10.0000 3.0000\n1 1\n2.0000\n1 0\n2.0000\n1 1\n-2.0000\n1 0\n2.0000\n",
+          "note": "each array is under the limit, all together are over it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          6,
+          "single"
+        ],
+        [
+          14,
+          40,
+          9,
+          "quiet"
+        ],
+        [
+          15,
+          40,
+          9,
+          "zero"
+        ],
+        [
+          16,
+          30,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          3800,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          300,
+          "quiet"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The length belongs to the whole list. Each array can add its own part before any root is taken.",
+    "One factor serves all arrays. When is that factor exactly 1, and what does a norm of 0 do to a division?",
+    "Add up the sum of squares array by array and take one root. The cosine needs three such sums: old with old, new with new, and old with new."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N)",
+      "space": "O(N)",
+      "summary": "Put all numbers in one long list, apply both rules number by number, and cut the list back into arrays."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N)",
+      "space": "O(N)",
+      "summary": "Clamp each array for the wall; for the length add the squares of every array, take one root and scale all arrays by one factor; three sums over the list give the cosine."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A gradient as an arrow, with a square wall and a circle around the start. As both shrink, one capped arrow turns towards the corner of the square and the other only gets shorter. Bars show the cosine of each.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"arrow","kind":"choice","label":{"en":"Gradient","hi-Latn":"Gradient"},"values":["steep","flat","even"],"start":0}],"marks":[{"type":"rects","boxes":[[-4.5,-4.5,4.5,4.5]],"tone":"mute"},{"type":"line","points":[[4.5,0],[4.462,0.5874],[4.347,1.165],[4.157,1.722],[3.897,2.25],[3.57,2.739],[3.182,3.182],[2.739,3.57],[2.25,3.897],[1.722,4.157],[1.165,4.347],[0.5874,4.462],[2.755e-16,4.5],[-0.5874,4.462],[-1.165,4.347],[-1.722,4.157],[-2.25,3.897],[-2.739,3.57],[-3.182,3.182],[-3.57,2.739],[-3.897,2.25],[-4.157,1.722],[-4.347,1.165],[-4.462,0.5874],[-4.5,5.511e-16],[-4.462,-0.5874],[-4.347,-1.165],[-4.157,-1.722],[-3.897,-2.25],[-3.57,-2.739],[-3.182,-3.182],[-2.739,-3.57],[-2.25,-3.897],[-1.722,-4.157],[-1.165,-4.347],[-0.5874,-4.462],[-8.266e-16,-4.5],[0.5874,-4.462],[1.165,-4.347],[1.722,-4.157],[2.25,-3.897],[2.739,-3.57],[3.182,-3.182],[3.57,-2.739],[3.897,-2.25],[4.157,-1.722],[4.347,-1.165],[4.462,-0.5874],[4.5,-1.102e-15]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.5,4]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.5,4]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.5,4]],"tone":"good"},{"type":"rects","boxes":[[-4.05,-4.05,4.05,4.05]],"tone":"mute"},{"type":"line","points":[[4.05,0],[4.015,0.5286],[3.912,1.048],[3.742,1.55],[3.507,2.025],[3.213,2.465],[2.864,2.864],[2.465,3.213],[2.025,3.507],[1.55,3.742],[1.048,3.912],[0.5286,4.015],[2.48e-16,4.05],[-0.5286,4.015],[-1.048,3.912],[-1.55,3.742],[-2.025,3.507],[-2.465,3.213],[-2.864,2.864],[-3.213,2.465],[-3.507,2.025],[-3.742,1.55],[-3.912,1.048],[-4.015,0.5286],[-4.05,4.96e-16],[-4.015,-0.5286],[-3.912,-1.048],[-3.742,-1.55],[-3.507,-2.025],[-3.213,-2.465],[-2.864,-2.864],[-2.465,-3.213],[-2.025,-3.507],[-1.55,-3.742],[-1.048,-3.912],[-0.5286,-4.015],[-7.44e-16,-4.05],[0.5286,-4.015],[1.048,-3.912],[1.55,-3.742],[2.025,-3.507],[2.465,-3.213],[2.864,-2.864],[3.213,-2.465],[3.507,-2.025],[3.742,-1.55],[3.912,-1.048],[4.015,-0.5286],[4.05,-9.92e-16]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.422,3.792]],"tone":"good"},{"type":"rects","boxes":[[-3.6,-3.6,3.6,3.6]],"tone":"mute"},{"type":"line","points":[[3.6,0],[3.569,0.4699],[3.477,0.9317],[3.326,1.378],[3.118,1.8],[2.856,2.192],[2.546,2.546],[2.192,2.856],[1.8,3.118],[1.378,3.326],[0.9317,3.477],[0.4699,3.569],[2.204e-16,3.6],[-0.4699,3.569],[-0.9317,3.477],[-1.378,3.326],[-1.8,3.118],[-2.192,2.856],[-2.546,2.546],[-2.856,2.192],[-3.118,1.8],[-3.326,1.378],[-3.477,0.9317],[-3.569,0.4699],[-3.6,4.409e-16],[-3.569,-0.4699],[-3.477,-0.9317],[-3.326,-1.378],[-3.118,-1.8],[-2.856,-2.192],[-2.546,-2.546],[-2.192,-2.856],[-1.8,-3.118],[-1.378,-3.326],[-0.9317,-3.477],[-0.4699,-3.569],[-6.613e-16,-3.6],[0.4699,-3.569],[0.9317,-3.477],[1.378,-3.326],[1.8,-3.118],[2.192,-2.856],[2.546,-2.546],[2.856,-2.192],[3.118,-1.8],[3.326,-1.378],[3.477,-0.9317],[3.569,-0.4699],[3.6,-8.817e-16]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.5,3.6]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,1.264,3.371]],"tone":"good"},{"type":"rects","boxes":[[-3.15,-3.15,3.15,3.15]],"tone":"mute"},{"type":"line","points":[[3.15,0],[3.123,0.4112],[3.043,0.8153],[2.91,1.205],[2.728,1.575],[2.499,1.918],[2.227,2.227],[1.918,2.499],[1.575,2.728],[1.205,2.91],[0.8153,3.043],[0.4112,3.123],[1.929e-16,3.15],[-0.4112,3.123],[-0.8153,3.043],[-1.205,2.91],[-1.575,2.728],[-1.918,2.499],[-2.227,2.227],[-2.499,1.918],[-2.728,1.575],[-2.91,1.205],[-3.043,0.8153],[-3.123,0.4112],[-3.15,3.858e-16],[-3.123,-0.4112],[-3.043,-0.8153],[-2.91,-1.205],[-2.728,-1.575],[-2.499,-1.918],[-2.227,-2.227],[-1.918,-2.499],[-1.575,-2.728],[-1.205,-2.91],[-0.8153,-3.043],[-0.4112,-3.123],[-5.786e-16,-3.15],[0.4112,-3.123],[0.8153,-3.043],[1.205,-2.91],[1.575,-2.728],[1.918,-2.499],[2.227,-2.227],[2.499,-1.918],[2.728,-1.575],[2.91,-1.205],[3.043,-0.8153],[3.123,-0.4112],[3.15,-7.715e-16]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.5,3.15]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,1.106,2.949]],"tone":"good"},{"type":"rects","boxes":[[-2.7,-2.7,2.7,2.7]],"tone":"mute"},{"type":"line","points":[[2.7,0],[2.677,0.3524],[2.608,0.6988],[2.494,1.033],[2.338,1.35],[2.142,1.644],[1.909,1.909],[1.644,2.142],[1.35,2.338],[1.033,2.494],[0.6988,2.608],[0.3524,2.677],[1.653e-16,2.7],[-0.3524,2.677],[-0.6988,2.608],[-1.033,2.494],[-1.35,2.338],[-1.644,2.142],[-1.909,1.909],[-2.142,1.644],[-2.338,1.35],[-2.494,1.033],[-2.608,0.6988],[-2.677,0.3524],[-2.7,3.307e-16],[-2.677,-0.3524],[-2.608,-0.6988],[-2.494,-1.033],[-2.338,-1.35],[-2.142,-1.644],[-1.909,-1.909],[-1.644,-2.142],[-1.35,-2.338],[-1.033,-2.494],[-0.6988,-2.608],[-0.3524,-2.677],[-4.96e-16,-2.7],[0.3524,-2.677],[0.6988,-2.608],[1.033,-2.494],[1.35,-2.338],[1.644,-2.142],[1.909,-1.909],[2.142,-1.644],[2.338,-1.35],[2.494,-1.033],[2.608,-0.6988],[2.677,-0.3524],[2.7,-6.613e-16]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.5,2.7]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.948,2.528]],"tone":"good"},{"type":"rects","boxes":[[-2.25,-2.25,2.25,2.25]],"tone":"mute"},{"type":"line","points":[[2.25,0],[2.231,0.2937],[2.173,0.5823],[2.079,0.861],[1.949,1.125],[1.785,1.37],[1.591,1.591],[1.37,1.785],[1.125,1.949],[0.861,2.079],[0.5823,2.173],[0.2937,2.231],[1.378e-16,2.25],[-0.2937,2.231],[-0.5823,2.173],[-0.861,2.079],[-1.125,1.949],[-1.37,1.785],[-1.591,1.591],[-1.785,1.37],[-1.949,1.125],[-2.079,0.861],[-2.173,0.5823],[-2.231,0.2937],[-2.25,2.755e-16],[-2.231,-0.2937],[-2.173,-0.5823],[-2.079,-0.861],[-1.949,-1.125],[-1.785,-1.37],[-1.591,-1.591],[-1.37,-1.785],[-1.125,-1.949],[-0.861,-2.079],[-0.5823,-2.173],[-0.2937,-2.231],[-4.133e-16,-2.25],[0.2937,-2.231],[0.5823,-2.173],[0.861,-2.079],[1.125,-1.949],[1.37,-1.785],[1.591,-1.591],[1.785,-1.37],[1.949,-1.125],[2.079,-0.861],[2.173,-0.5823],[2.231,-0.2937],[2.25,-5.511e-16]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.5,2.25]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.79,2.107]],"tone":"good"},{"type":"rects","boxes":[[-1.8,-1.8,1.8,1.8]],"tone":"mute"},{"type":"line","points":[[1.8,0],[1.785,0.2349],[1.739,0.4659],[1.663,0.6888],[1.559,0.9],[1.428,1.096],[1.273,1.273],[1.096,1.428],[0.9,1.559],[0.6888,1.663],[0.4659,1.739],[0.2349,1.785],[1.102e-16,1.8],[-0.2349,1.785],[-0.4659,1.739],[-0.6888,1.663],[-0.9,1.559],[-1.096,1.428],[-1.273,1.273],[-1.428,1.096],[-1.559,0.9],[-1.663,0.6888],[-1.739,0.4659],[-1.785,0.2349],[-1.8,2.204e-16],[-1.785,-0.2349],[-1.739,-0.4659],[-1.663,-0.6888],[-1.559,-0.9],[-1.428,-1.096],[-1.273,-1.273],[-1.096,-1.428],[-0.9,-1.559],[-0.6888,-1.663],[-0.4659,-1.739],[-0.2349,-1.785],[-3.307e-16,-1.8],[0.2349,-1.785],[0.4659,-1.739],[0.6888,-1.663],[0.9,-1.559],[1.096,-1.428],[1.273,-1.273],[1.428,-1.096],[1.559,-0.9],[1.663,-0.6888],[1.739,-0.4659],[1.785,-0.2349],[1.8,-4.409e-16]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.5,1.8]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.632,1.685]],"tone":"good"},{"type":"rects","boxes":[[-1.35,-1.35,1.35,1.35]],"tone":"mute"},{"type":"line","points":[[1.35,0],[1.338,0.1762],[1.304,0.3494],[1.247,0.5166],[1.169,0.675],[1.071,0.8218],[0.9546,0.9546],[0.8218,1.071],[0.675,1.169],[0.5166,1.247],[0.3494,1.304],[0.1762,1.338],[8.266e-17,1.35],[-0.1762,1.338],[-0.3494,1.304],[-0.5166,1.247],[-0.675,1.169],[-0.8218,1.071],[-0.9546,0.9546],[-1.071,0.8218],[-1.169,0.675],[-1.247,0.5166],[-1.304,0.3494],[-1.338,0.1762],[-1.35,1.653e-16],[-1.338,-0.1762],[-1.304,-0.3494],[-1.247,-0.5166],[-1.169,-0.675],[-1.071,-0.8218],[-0.9546,-0.9546],[-0.8218,-1.071],[-0.675,-1.169],[-0.5166,-1.247],[-0.3494,-1.304],[-0.1762,-1.338],[-2.48e-16,-1.35],[0.1762,-1.338],[0.3494,-1.304],[0.5166,-1.247],[0.675,-1.169],[0.8218,-1.071],[0.9546,-0.9546],[1.071,-0.8218],[1.169,-0.675],[1.247,-0.5166],[1.304,-0.3494],[1.338,-0.1762],[1.35,-3.307e-16]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.35,1.35]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.474,1.264]],"tone":"good"},{"type":"rects","boxes":[[-0.9,-0.9,0.9,0.9]],"tone":"mute"},{"type":"line","points":[[0.9,0],[0.8923,0.1175],[0.8693,0.2329],[0.8315,0.3444],[0.7794,0.45],[0.714,0.5479],[0.6364,0.6364],[0.5479,0.714],[0.45,0.7794],[0.3444,0.8315],[0.2329,0.8693],[0.1175,0.8923],[5.511e-17,0.9],[-0.1175,0.8923],[-0.2329,0.8693],[-0.3444,0.8315],[-0.45,0.7794],[-0.5479,0.714],[-0.6364,0.6364],[-0.714,0.5479],[-0.7794,0.45],[-0.8315,0.3444],[-0.8693,0.2329],[-0.8923,0.1175],[-0.9,1.102e-16],[-0.8923,-0.1175],[-0.8693,-0.2329],[-0.8315,-0.3444],[-0.7794,-0.45],[-0.714,-0.5479],[-0.6364,-0.6364],[-0.5479,-0.714],[-0.45,-0.7794],[-0.3444,-0.8315],[-0.2329,-0.8693],[-0.1175,-0.8923],[-1.653e-16,-0.9],[0.1175,-0.8923],[0.2329,-0.8693],[0.3444,-0.8315],[0.45,-0.7794],[0.5479,-0.714],[0.6364,-0.6364],[0.714,-0.5479],[0.7794,-0.45],[0.8315,-0.3444],[0.8693,-0.2329],[0.8923,-0.1175],[0.9,-2.204e-16]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.9,0.9]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.316,0.8427]],"tone":"good"},{"type":"rects","boxes":[[-0.45,-0.45,0.45,0.45]],"tone":"mute"},{"type":"line","points":[[0.45,0],[0.4462,0.05874],[0.4347,0.1165],[0.4157,0.1722],[0.3897,0.225],[0.357,0.2739],[0.3182,0.3182],[0.2739,0.357],[0.225,0.3897],[0.1722,0.4157],[0.1165,0.4347],[0.05874,0.4462],[2.755e-17,0.45],[-0.05874,0.4462],[-0.1165,0.4347],[-0.1722,0.4157],[-0.225,0.3897],[-0.2739,0.357],[-0.3182,0.3182],[-0.357,0.2739],[-0.3897,0.225],[-0.4157,0.1722],[-0.4347,0.1165],[-0.4462,0.05874],[-0.45,5.511e-17],[-0.4462,-0.05874],[-0.4347,-0.1165],[-0.4157,-0.1722],[-0.3897,-0.225],[-0.357,-0.2739],[-0.3182,-0.3182],[-0.2739,-0.357],[-0.225,-0.3897],[-0.1722,-0.4157],[-0.1165,-0.4347],[-0.05874,-0.4462],[-8.266e-17,-0.45],[0.05874,-0.4462],[0.1165,-0.4347],[0.1722,-0.4157],[0.225,-0.3897],[0.2739,-0.357],[0.3182,-0.3182],[0.357,-0.2739],[0.3897,-0.225],[0.4157,-0.1722],[0.4347,-0.1165],[0.4462,-0.05874],[0.45,-1.102e-16]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.45,0.45]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,0.158,0.4213]],"tone":"good"},{"type":"arrows","pairs":[[0,0,4.2,0.9]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,4.2,0.9]],"tone":"main"},{"type":"arrows","pairs":[[0,0,4.2,0.9]],"tone":"good"},{"type":"arrows","pairs":[[0,0,4.05,0.9]],"tone":"main"},{"type":"arrows","pairs":[[0,0,3.96,0.8486]],"tone":"good"},{"type":"arrows","pairs":[[0,0,3.6,0.9]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,3.52,0.7543]],"tone":"good"},{"type":"arrows","pairs":[[0,0,3.15,0.9]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,3.08,0.66]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2.7,0.9]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,2.64,0.5657]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2.25,0.9]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,2.2,0.4714]],"tone":"good"},{"type":"arrows","pairs":[[0,0,1.8,0.9]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,1.76,0.3772]],"tone":"good"},{"type":"arrows","pairs":[[0,0,1.35,0.9]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,1.32,0.2829]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.88,0.1886]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.44,0.09429]],"tone":"good"},{"type":"arrows","pairs":[[0,0,3,3]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,3,3]],"tone":"main"},{"type":"arrows","pairs":[[0,0,3,3]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2.864,2.864]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2.546,2.546]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2.227,2.227]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2.7,2.7]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.909,1.909]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2.25,2.25]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.591,1.591]],"tone":"good"},{"type":"arrows","pairs":[[0,0,1.8,1.8]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.273,1.273]],"tone":"good"},{"type":"arrows","pairs":[[0,0,1.35,1.35]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9546,0.9546]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.9,0.9]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.6364,0.6364]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.45,0.45]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.3182,0.3182]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Cap 4.50: the arrow is inside both the square and the circle, so nothing changes.","hi-Latn":"Rok 4.50: arrow square aur circle dono ke andar hai, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[0,1,2,3,4],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[1,1],"range":[0,1],"tones":["main","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.27","tone":"mute"},{"label":"Cosine, wall","value":"1.000","tone":"main"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 4.05: the wall gives (1.50, 4.00), the length cap gives (1.42, 3.79).","hi-Latn":"Rok 4.05: wall se (1.50, 4.00) mila, lambai ki rok se (1.42, 3.79)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[5,6,2,3,7],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[1,1],"range":[0,1],"tones":["main","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.27","tone":"mute"},{"label":"Cosine, wall","value":"1.000","tone":"main"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 3.60: the wall gives (1.50, 3.60), the length cap gives (1.26, 3.37).","hi-Latn":"Rok 3.60: wall se (1.50, 3.60) mila, lambai ki rok se (1.26, 3.37)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[8,9,2,10,11],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[0.9994,1],"range":[0,1],"tones":["bad","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.27","tone":"mute"},{"label":"Cosine, wall","value":"0.999","tone":"bad"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 3.15: the wall gives (1.50, 3.15), the length cap gives (1.11, 2.95).","hi-Latn":"Rok 3.15: wall se (1.50, 3.15) mila, lambai ki rok se (1.11, 2.95)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[12,13,2,14,15],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[0.9963,1],"range":[0,1],"tones":["bad","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.27","tone":"mute"},{"label":"Cosine, wall","value":"0.996","tone":"bad"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 2.70: the wall gives (1.50, 2.70), the length cap gives (0.95, 2.53).","hi-Latn":"Rok 2.70: wall se (1.50, 2.70) mila, lambai ki rok se (0.95, 2.53)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[16,17,2,18,19],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[0.989,1],"range":[0,1],"tones":["bad","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.27","tone":"mute"},{"label":"Cosine, wall","value":"0.989","tone":"bad"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 2.25: the wall gives (1.50, 2.25), the length cap gives (0.79, 2.11).","hi-Latn":"Rok 2.25: wall se (1.50, 2.25) mila, lambai ki rok se (0.79, 2.11)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[20,21,2,22,23],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[0.9738,1],"range":[0,1],"tones":["bad","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.27","tone":"mute"},{"label":"Cosine, wall","value":"0.974","tone":"bad"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 1.80: the wall gives (1.50, 1.80), the length cap gives (0.63, 1.69).","hi-Latn":"Rok 1.80: wall se (1.50, 1.80) mila, lambai ki rok se (0.63, 1.69)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[24,25,2,26,27],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[0.9441,1],"range":[0,1],"tones":["bad","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.27","tone":"mute"},{"label":"Cosine, wall","value":"0.944","tone":"bad"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 1.35: the wall gives (1.35, 1.35), the length cap gives (0.47, 1.26).","hi-Latn":"Rok 1.35: wall se (1.35, 1.35) mila, lambai ki rok se (0.47, 1.26)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[28,29,2,30,31],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[0.9104,1],"range":[0,1],"tones":["bad","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.27","tone":"mute"},{"label":"Cosine, wall","value":"0.910","tone":"bad"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 0.90: the wall gives (0.90, 0.90), the length cap gives (0.32, 0.84).","hi-Latn":"Rok 0.90: wall se (0.90, 0.90) mila, lambai ki rok se (0.32, 0.84)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[32,33,2,34,35],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[0.9104,1],"range":[0,1],"tones":["bad","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.27","tone":"mute"},{"label":"Cosine, wall","value":"0.910","tone":"bad"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 0.45: the wall gives (0.45, 0.45), the length cap gives (0.16, 0.42).","hi-Latn":"Rok 0.45: wall se (0.45, 0.45) mila, lambai ki rok se (0.16, 0.42)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[36,37,2,38,39],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[0.9104,1],"range":[0,1],"tones":["bad","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.27","tone":"mute"},{"label":"Cosine, wall","value":"0.910","tone":"bad"},{"label":"Cosine, length","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"Cap 4.50: the arrow is inside both the square and the circle, so nothing changes.","hi-Latn":"Rok 4.50: arrow square aur circle dono ke andar hai, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[0,1,40,41,42],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[1,1],"range":[0,1],"tones":["main","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.30","tone":"mute"},{"label":"Cosine, wall","value":"1.000","tone":"main"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 4.05: the wall gives (4.05, 0.90), the length cap gives (3.96, 0.85).","hi-Latn":"Rok 4.05: wall se (4.05, 0.90) mila, lambai ki rok se (3.96, 0.85)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[5,6,40,43,44],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[1,1],"range":[0,1],"tones":["main","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.30","tone":"mute"},{"label":"Cosine, wall","value":"1.000","tone":"main"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 3.60: the wall gives (3.60, 0.90), the length cap gives (3.52, 0.75).","hi-Latn":"Rok 3.60: wall se (3.60, 0.90) mila, lambai ki rok se (3.52, 0.75)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[8,9,40,45,46],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[0.9994,1],"range":[0,1],"tones":["bad","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.30","tone":"mute"},{"label":"Cosine, wall","value":"0.999","tone":"bad"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 3.15: the wall gives (3.15, 0.90), the length cap gives (3.08, 0.66).","hi-Latn":"Rok 3.15: wall se (3.15, 0.90) mila, lambai ki rok se (3.08, 0.66)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[12,13,40,47,48],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[0.9977,1],"range":[0,1],"tones":["bad","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.30","tone":"mute"},{"label":"Cosine, wall","value":"0.998","tone":"bad"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 2.70: the wall gives (2.70, 0.90), the length cap gives (2.64, 0.57).","hi-Latn":"Rok 2.70: wall se (2.70, 0.90) mila, lambai ki rok se (2.64, 0.57)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[16,17,40,49,50],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[0.9939,1],"range":[0,1],"tones":["bad","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.30","tone":"mute"},{"label":"Cosine, wall","value":"0.994","tone":"bad"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 2.25: the wall gives (2.25, 0.90), the length cap gives (2.20, 0.47).","hi-Latn":"Rok 2.25: wall se (2.25, 0.90) mila, lambai ki rok se (2.20, 0.47)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[20,21,40,51,52],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[0.9857,1],"range":[0,1],"tones":["bad","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.30","tone":"mute"},{"label":"Cosine, wall","value":"0.986","tone":"bad"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 1.80: the wall gives (1.80, 0.90), the length cap gives (1.76, 0.38).","hi-Latn":"Rok 1.80: wall se (1.80, 0.90) mila, lambai ki rok se (1.76, 0.38)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[24,25,40,53,54],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[0.9683,1],"range":[0,1],"tones":["bad","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.30","tone":"mute"},{"label":"Cosine, wall","value":"0.968","tone":"bad"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 1.35: the wall gives (1.35, 0.90), the length cap gives (1.32, 0.28).","hi-Latn":"Rok 1.35: wall se (1.35, 0.90) mila, lambai ki rok se (1.32, 0.28)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[28,29,40,55,56],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[0.9298,1],"range":[0,1],"tones":["bad","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.30","tone":"mute"},{"label":"Cosine, wall","value":"0.930","tone":"bad"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 0.90: the wall gives (0.90, 0.90), the length cap gives (0.88, 0.19).","hi-Latn":"Rok 0.90: wall se (0.90, 0.90) mila, lambai ki rok se (0.88, 0.19)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[32,33,40,34,57],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[0.8396,1],"range":[0,1],"tones":["bad","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.30","tone":"mute"},{"label":"Cosine, wall","value":"0.840","tone":"bad"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 0.45: the wall gives (0.45, 0.45), the length cap gives (0.44, 0.09).","hi-Latn":"Rok 0.45: wall se (0.45, 0.45) mila, lambai ki rok se (0.44, 0.09)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[36,37,40,38,58],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[0.8396,1],"range":[0,1],"tones":["bad","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.30","tone":"mute"},{"label":"Cosine, wall","value":"0.840","tone":"bad"},{"label":"Cosine, length","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"Cap 4.50: the arrow is inside both the square and the circle, so nothing changes.","hi-Latn":"Rok 4.50: arrow square aur circle dono ke andar hai, isliye kuch nahi badalta."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[0,1,59,60,61],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[1,1],"range":[0,1],"tones":["main","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.24","tone":"mute"},{"label":"Cosine, wall","value":"1.000","tone":"main"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 4.05: the wall gives (3.00, 3.00), the length cap gives (2.86, 2.86).","hi-Latn":"Rok 4.05: wall se (3.00, 3.00) mila, lambai ki rok se (2.86, 2.86)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[5,6,59,60,62],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[1,1],"range":[0,1],"tones":["main","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.24","tone":"mute"},{"label":"Cosine, wall","value":"1.000","tone":"main"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 3.60: the wall gives (3.00, 3.00), the length cap gives (2.55, 2.55).","hi-Latn":"Rok 3.60: wall se (3.00, 3.00) mila, lambai ki rok se (2.55, 2.55)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[8,9,59,60,63],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[1,1],"range":[0,1],"tones":["main","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.24","tone":"mute"},{"label":"Cosine, wall","value":"1.000","tone":"main"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 3.15: the wall gives (3.00, 3.00), the length cap gives (2.23, 2.23).","hi-Latn":"Rok 3.15: wall se (3.00, 3.00) mila, lambai ki rok se (2.23, 2.23)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[12,13,59,60,64],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[1,1],"range":[0,1],"tones":["main","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.24","tone":"mute"},{"label":"Cosine, wall","value":"1.000","tone":"main"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 2.70: the wall gives (2.70, 2.70), the length cap gives (1.91, 1.91).","hi-Latn":"Rok 2.70: wall se (2.70, 2.70) mila, lambai ki rok se (1.91, 1.91)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[16,17,59,65,66],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[1,1],"range":[0,1],"tones":["main","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.24","tone":"mute"},{"label":"Cosine, wall","value":"1.000","tone":"main"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 2.25: the wall gives (2.25, 2.25), the length cap gives (1.59, 1.59).","hi-Latn":"Rok 2.25: wall se (2.25, 2.25) mila, lambai ki rok se (1.59, 1.59)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[20,21,59,67,68],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[1,1],"range":[0,1],"tones":["main","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.24","tone":"mute"},{"label":"Cosine, wall","value":"1.000","tone":"main"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 1.80: the wall gives (1.80, 1.80), the length cap gives (1.27, 1.27).","hi-Latn":"Rok 1.80: wall se (1.80, 1.80) mila, lambai ki rok se (1.27, 1.27)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[24,25,59,69,70],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[1,1],"range":[0,1],"tones":["main","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.24","tone":"mute"},{"label":"Cosine, wall","value":"1.000","tone":"main"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 1.35: the wall gives (1.35, 1.35), the length cap gives (0.95, 0.95).","hi-Latn":"Rok 1.35: wall se (1.35, 1.35) mila, lambai ki rok se (0.95, 0.95)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[28,29,59,71,72],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[1,1],"range":[0,1],"tones":["main","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.24","tone":"mute"},{"label":"Cosine, wall","value":"1.000","tone":"main"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 0.90: the wall gives (0.90, 0.90), the length cap gives (0.64, 0.64).","hi-Latn":"Rok 0.90: wall se (0.90, 0.90) mila, lambai ki rok se (0.64, 0.64)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[32,33,59,73,74],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[1,1],"range":[0,1],"tones":["main","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.24","tone":"mute"},{"label":"Cosine, wall","value":"1.000","tone":"main"},{"label":"Cosine, length","value":"1.000","tone":"good"}]},{"caption":{"en":"Cap 0.45: the wall gives (0.45, 0.45), the length cap gives (0.32, 0.32).","hi-Latn":"Rok 0.45: wall se (0.45, 0.45) mila, lambai ki rok se (0.32, 0.32)."},"panels":[{"type":"plot","x":[-5,5],"y":[-5,5],"marks":[36,37,59,75,76],"xLabel":"number 1","yLabel":"number 2","equal":true},{"type":"bars","names":["each number","length"],"values":[1,1],"range":[0,1],"tones":["main","good"],"title":{"en":"Cosine with the old arrow","hi-Latn":"Purane arrow ke saath cosine"}}],"readouts":[{"label":"Old length","value":"4.24","tone":"mute"},{"label":"Cosine, wall","value":"1.000","tone":"main"},{"label":"Cosine, length","value":"1.000","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Clip by value or by global norm: which keeps the direction of the gradient?",
+    "back": "By global norm. One factor, limit over norm, scales every array, and only when the norm is over the limit. Clipping by value shortens only the big numbers and turns the gradient."
+  },
+  "related": [
+    "ml-warm-up-then-glide",
+    "ml-bigger-batch-same-journey"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bade gradient ko do tareeke se roko",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `k`, `wall` aur `limit` se shuru hota hai. Phir `k` mein se har array ki do lines hain: `rows` aur `cols`; phir uske numbers row by row. `cols` 0 ka matlab hai `rows` numbers ka 1-D array.",
+      "output_format": "Har case ke liye pehle cosine ki line, phir wall ke baad ki list ki `k` lines, phir lambai ki rok ke baad ki list ki `k` lines; ek line mein ek array, row by row, 6 decimals. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 20`\n- `1 ≤ rows ≤ 20000, 0 ≤ cols ≤ 1000`\n- `all arrays of all cases together hold ≤ 20000 numbers`\n- `-10000 ≤ each number ≤ 10000`\n- `0.01 ≤ wall, limit ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek array hamesha hota hai, jisme kam se kam ek number hota hai.",
+        "ties": "Norm limit ke barabar ho to kuch nahi badalta.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Lambai poori list ki hoti hai. Root lene se pehle har array apna hissa jod sakta hai.",
+        "Ek hi factor saare arrays ke liye hai. Wo factor theek 1 kab hota hai, aur norm 0 ho to division ka kya hota hai?",
+        "Squares ka sum array by array jodo aur ek hi root lo. Cosine ko aise teen sums chahiye: purana purane ke saath, naya naye ke saath, aur purana naye ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare numbers ek lambi list mein daalo, dono niyam number by number lagao, aur list ko wapas arrays mein kaato."
+        },
+        {
+          "name": "optimal",
+          "summary": "Wall ke liye har array ko clamp karo; lambai ke liye har array ke squares jodo, ek root lo aur saare arrays ko ek factor se scale karo; list par teen sums se cosine milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaaron numbers milkar lambai 13 dete hain, limit ka do guna, isliye har number aadha hota hai. Wall 3, 4 aur -12 ko barabar bada bana deti hai, aur cosine 0.843820 par aata hai."
+            },
+            {
+              "explanation": "Koi number wall 5 ke paar nahi jaata, isliye pehla result purana gradient hi hai. Lambai 5, 2.5 se zyada hai, isliye doosra result uska aadha hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Gradient ek arrow hai, shuru ke chaaron taraf ek square wall aur ek circle. Dono chhote hote hain to ek arrow square ke kone ki taraf mudta hai, doosra sirf chhota hota hai. Bars dono ka cosine dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Value se clip ya global norm se: gradient ki disha kaun bachata hai?",
+        "back": "Global norm. Ek factor, limit by norm, har array ko scale karta hai, aur sirf jab norm limit se bada ho. Value se clip sirf bade numbers ko chhota karta hai aur gradient ko modta hai."
+      }
+    }
+  }
+}

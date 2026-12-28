@@ -1,0 +1,442 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-runner-stuck-on-a-plateau",
+  "version": 1,
+  "title": "The runner stuck at the same time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "learning-rate",
+      "validation-loss"
+    ],
+    "patterns": [
+      "state-machine",
+      "simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of reducing the learning rate when the validation loss stops falling.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Learning rates",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `rate`, `factor`, `patience`, `gain`, `rest` and `smallest`; then the `n` losses, each a number or `nan`.",
+  "output_format": "For every case two lines: the `n` rates with 12 decimals; then how many check numbers the list has, followed by those numbers. A difference up to `0.000000001` is accepted for a rate.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `0.001 ≤ rate ≤ 10, 0.1 ≤ factor ≤ 0.99`\n- `0 ≤ patience, rest ≤ 1000`\n- `0 ≤ gain ≤ 0.5`\n- `0.000001 ≤ smallest ≤ rate`\n- `0 < loss ≤ 1000, or nan`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "factor",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "patience",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "gain",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "rest",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "smallest",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "loss",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one check. With no cut the second line is 0.",
+    "ties": "A loss equal to the target best times (1 - gain) is not an improvement. Such ties come only with gain 0.",
+    "floating": "Rates are compared with a tolerance of 0.000000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-creeps-down.py"
+      },
+      "expect": "WA",
+      "why": "Moves the best loss at every slightly smaller value, so a slow but steady fall never counts as an improvement."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rest-only-delays.py"
+      },
+      "expect": "WA",
+      "why": "Lets the wait counter grow during the rest, so the next cut comes too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nan-looks-like-progress.py"
+      },
+      "expect": "WA",
+      "why": "Asks whether the loss is not good enough; with nan that is false, so a broken check becomes the best loss."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-at-the-floor-too.py"
+      },
+      "expect": "WA",
+      "why": "Notes every cut, even when the rate was already the smallest one and did not move."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n7 0.8000 0.50 1 0.1000 1 0.100000\n1.0000 0.7000 0.6800 0.6600 0.9000 0.9000 0.9000\n",
+          "expected": "0.800000000000 0.800000000000 0.800000000000 0.400000000000 0.400000000000 0.400000000000 0.200000000000\n2 4 7\n",
+          "explanation": "0.68 and 0.66 are not under 0.63, so the second of them brings a cut at check 4. Check 5 is the rest, and checks 6 and 7 bring the next cut."
+        },
+        {
+          "input": "2\n4 1.0000 0.30 0 0.0000 0 0.200000\n2.0000 2.0000 1.5000 1.6000\n3 0.5000 0.50 1 0.0500 0 0.010000\n3.0000 2.0000 1.0000\n",
+          "expected": "1.000000000000 0.300000000000 0.300000000000 0.200000000000\n2 2 4\n0.500000000000 0.500000000000 0.500000000000\n0\n",
+          "explanation": "With patience 0 one flat check is enough, and 0.09 is raised to the smallest rate 0.2. In case 2 the loss always improves, so nothing is cut."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.1000 0.50 0 0.0000 0 0.010000\n5.0000\n",
+          "note": "one check"
+        },
+        {
+          "input": "1\n2 0.1000 0.50 0 0.0000 0 0.010000\n5.0000 5.0000\n",
+          "note": "two equal checks with no patience"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 0.5000 0.50 0 0.0000 1 0.500000\n1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000\n",
+          "note": "the rate starts at the smallest one, rests go on"
+        },
+        {
+          "input": "1\n6 10.0000 0.99 1000 0.5000 1000 0.000001\n1000.0000 1000.0000 999.0000 501.0000 499.0000 0.0010\n",
+          "note": "patience and rest longer than the run"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1.0000 0.50 1 0.1000 0 0.010000\nnan 3.0000 nan 2.9000 2.0000 nan\n",
+          "note": "the first check is broken"
+        },
+        {
+          "input": "1\n5 1.0000 0.50 1 0.0000 1 0.010000\nnan nan nan nan nan\n",
+          "note": "only broken checks"
+        },
+        {
+          "input": "1\n8 1.0000 0.50 2 0.1000 0 0.010000\n1.0000 0.9500 0.9100 0.8800 0.8400 0.8000 0.7800 0.7000\n",
+          "note": "a slow steady fall is an improvement in the end"
+        },
+        {
+          "input": "1\n9 1.0000 0.50 1 0.1000 3 0.010000\n1.0000 1.0000 1.0000 0.5000 0.6000 0.6000 0.6000 0.6000 0.6000\n",
+          "note": "an improvement during the rest moves the best"
+        },
+        {
+          "input": "1\n8 0.8000 0.50 0 0.0100 0 0.150000\n1.0000 2.0000 2.0000 2.0000 2.0000 2.0000 0.5000 2.0000\n",
+          "note": "cut after cut down to the smallest, and on"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          14,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          14,
+          "nan"
+        ],
+        [
+          14,
+          40,
+          16,
+          "creep"
+        ],
+        [
+          15,
+          40,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          25,
+          "nan"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          400,
+          "creep"
+        ],
+        [
+          32,
+          60,
+          400,
+          "nan"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 1e-9
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Four values carry everything from one check to the next: the rate, the best loss, and the two counters.",
+    "`best` moves only at a real improvement. A loss that is a little lower but not low enough leaves it alone.",
+    "Follow the three steps in their order. Ask whether the loss is an improvement, not whether it is not: every comparison with `nan` is false. Note a check only when the new rate is below the old one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Keep no counters: remember at which check the waiting last began and until which check the rest lasts, and work out both by subtraction."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Walk through the losses once with the rate, the best loss and two counters, applying the three steps in the given order and writing down the rate after each check."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Validation losses appear one by one above a dashed target line that a real improvement must pass. Below, boxes fill while the loss is stuck and other boxes empty during the rest; when the first row is full the rate is cut.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"patience","kind":"slider","label":{"en":"Patience","hi-Latn":"Patience"},"values":["1","2","3"],"start":1}],"marks":[{"type":"dots","points":[[1,1]],"tone":"good","big":true},{"type":"segments","pairs":[[0.5,0.9,14.5,0.9]],"tone":"second","dashed":true},{"type":"line","points":[[1,1],[2,0.72]],"tone":"mute"},{"type":"dots","points":[[2,0.72]],"tone":"good","big":true},{"type":"segments","pairs":[[0.5,0.648,14.5,0.648]],"tone":"second","dashed":true},{"type":"line","points":[[1,1],[2,0.72],[3,0.55]],"tone":"mute"},{"type":"dots","points":[[3,0.55]],"tone":"good","big":true},{"type":"segments","pairs":[[0.5,0.495,14.5,0.495]],"tone":"second","dashed":true},{"type":"line","points":[[1,1],[2,0.72],[3,0.55],[4,0.52]],"tone":"mute"},{"type":"dots","points":[[4,0.52]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,1],[2,0.72],[3,0.55],[4,0.52],[5,0.53]],"tone":"mute"},{"type":"dots","points":[[5,0.53]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,1],[2,0.72],[3,0.55],[4,0.52],[5,0.53],[6,0.51]],"tone":"mute"},{"type":"dots","points":[[6,0.51]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,1],[2,0.72],[3,0.55],[4,0.52],[5,0.53],[6,0.51],[7,0.54]],"tone":"mute"},{"type":"dots","points":[[7,0.54]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,1],[2,0.72],[3,0.55],[4,0.52],[5,0.53],[6,0.51],[7,0.54],[8,0.45]],"tone":"mute"},{"type":"dots","points":[[8,0.45]],"tone":"good","big":true},{"type":"segments","pairs":[[0.5,0.405,14.5,0.405]],"tone":"second","dashed":true},{"type":"line","points":[[1,1],[2,0.72],[3,0.55],[4,0.52],[5,0.53],[6,0.51],[7,0.54],[8,0.45],[9,0.43]],"tone":"mute"},{"type":"dots","points":[[9,0.43]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,1],[2,0.72],[3,0.55],[4,0.52],[5,0.53],[6,0.51],[7,0.54],[8,0.45],[9,0.43],[10,0.44]],"tone":"mute"},{"type":"dots","points":[[10,0.44]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,1],[2,0.72],[3,0.55],[4,0.52],[5,0.53],[6,0.51],[7,0.54],[8,0.45],[9,0.43],[10,0.44],[11,0.42]],"tone":"mute"},{"type":"dots","points":[[11,0.42]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,1],[2,0.72],[3,0.55],[4,0.52],[5,0.53],[6,0.51],[7,0.54],[8,0.45],[9,0.43],[10,0.44],[11,0.42],[12,0.43]],"tone":"mute"},{"type":"dots","points":[[12,0.43]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,1],[2,0.72],[3,0.55],[4,0.52],[5,0.53],[6,0.51],[7,0.54],[8,0.45],[9,0.43],[10,0.44],[11,0.42],[12,0.43],[13,0.41]],"tone":"mute"},{"type":"dots","points":[[13,0.41]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[1,1],[2,0.72],[3,0.55],[4,0.52],[5,0.53],[6,0.51],[7,0.54],[8,0.45],[9,0.43],[10,0.44],[11,0.42],[12,0.43],[13,0.41],[14,0.42]],"tone":"mute"},{"type":"dots","points":[[14,0.42]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Check 1: the first loss 1.00 is the best so far.","hi-Latn":"Check 1: pehla loss 1.00 ab tak ka best hai."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[0],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["",""],["",""]],"tones":[[null,null],[null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.8","tone":"main"},{"label":"Best","value":"1.00","tone":"good"}]},{"caption":{"en":"Check 2: loss 0.72 is under the target 0.900, a real improvement.","hi-Latn":"Check 2: loss 0.72 target 0.900 se neeche hai, asli sudhaar."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[1,2,3],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["",""],["",""]],"tones":[[null,null],[null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.8","tone":"main"},{"label":"Best","value":"0.72","tone":"good"}]},{"caption":{"en":"Check 3: loss 0.55 is under the target 0.648, a real improvement.","hi-Latn":"Check 3: loss 0.55 target 0.648 se neeche hai, asli sudhaar."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[4,5,6],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["",""],["",""]],"tones":[[null,null],[null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.8","tone":"main"},{"label":"Best","value":"0.55","tone":"good"}]},{"caption":{"en":"Check 4: loss 0.52 is not under the target 0.495. Stuck: 1.","hi-Latn":"Check 4: loss 0.52 target 0.495 se neeche nahi hai. Atka: 1."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[7,8,9],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x",""],["",""]],"tones":[["main",null],[null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.8","tone":"main"},{"label":"Best","value":"0.55","tone":"good"}]},{"caption":{"en":"Check 5: loss 0.53, stuck once too often. The rate is halved to 0.40 and a rest of 2 begins.","hi-Latn":"Check 5: loss 0.53, ek baar zyada atka. Rate aadha hokar 0.40 hua aur 2 checks ka rest shuru."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[7,10,11],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","x"],["z","z"]],"tones":[["bad","bad"],["third","third"]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Best","value":"0.55","tone":"good"}]},{"caption":{"en":"Check 6: loss 0.51 is not under 0.495, but during the rest nothing is counted.","hi-Latn":"Check 6: loss 0.51, 0.495 se neeche nahi hai, par rest mein kuch gina nahi jaata."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[7,12,13],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["",""],["z",""]],"tones":[[null,null],["third",null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Best","value":"0.55","tone":"good"}]},{"caption":{"en":"Check 7: loss 0.54 is not under 0.495, but during the rest nothing is counted.","hi-Latn":"Check 7: loss 0.54, 0.495 se neeche nahi hai, par rest mein kuch gina nahi jaata."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[7,14,15],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["",""],["",""]],"tones":[[null,null],[null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Best","value":"0.55","tone":"good"}]},{"caption":{"en":"Check 8: loss 0.45 is under the target 0.495, a real improvement.","hi-Latn":"Check 8: loss 0.45 target 0.495 se neeche hai, asli sudhaar."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[7,16,17],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["",""],["",""]],"tones":[[null,null],[null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 9: loss 0.43 is not under the target 0.405. Stuck: 1.","hi-Latn":"Check 9: loss 0.43 target 0.405 se neeche nahi hai. Atka: 1."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,19,20],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x",""],["",""]],"tones":[["main",null],[null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 10: loss 0.44, stuck once too often. The rate is halved to 0.20 and a rest of 2 begins.","hi-Latn":"Check 10: loss 0.44, ek baar zyada atka. Rate aadha hokar 0.20 hua aur 2 checks ka rest shuru."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,21,22],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","x"],["z","z"]],"tones":[["bad","bad"],["third","third"]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.2","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 11: loss 0.42 is not under 0.405, but during the rest nothing is counted.","hi-Latn":"Check 11: loss 0.42, 0.405 se neeche nahi hai, par rest mein kuch gina nahi jaata."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,23,24],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["",""],["z",""]],"tones":[[null,null],["third",null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.2","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 12: loss 0.43 is not under 0.405, but during the rest nothing is counted.","hi-Latn":"Check 12: loss 0.43, 0.405 se neeche nahi hai, par rest mein kuch gina nahi jaata."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,25,26],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["",""],["",""]],"tones":[[null,null],[null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.2","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 13: loss 0.41 is not under the target 0.405. Stuck: 1.","hi-Latn":"Check 13: loss 0.41 target 0.405 se neeche nahi hai. Atka: 1."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,27,28],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x",""],["",""]],"tones":[["main",null],[null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.2","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 14: loss 0.42, stuck once too often. The rate is halved to 0.10 and a rest of 2 begins.","hi-Latn":"Check 14: loss 0.42, ek baar zyada atka. Rate aadha hokar 0.10 hua aur 2 checks ka rest shuru."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,29,30],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","x"],["z","z"]],"tones":[["bad","bad"],["third","third"]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.1","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]}]},{"frames":[{"caption":{"en":"Check 1: the first loss 1.00 is the best so far.","hi-Latn":"Check 1: pehla loss 1.00 ab tak ka best hai."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[0],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["","",""],["","",null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.8","tone":"main"},{"label":"Best","value":"1.00","tone":"good"}]},{"caption":{"en":"Check 2: loss 0.72 is under the target 0.900, a real improvement.","hi-Latn":"Check 2: loss 0.72 target 0.900 se neeche hai, asli sudhaar."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[1,2,3],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["","",""],["","",null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.8","tone":"main"},{"label":"Best","value":"0.72","tone":"good"}]},{"caption":{"en":"Check 3: loss 0.55 is under the target 0.648, a real improvement.","hi-Latn":"Check 3: loss 0.55 target 0.648 se neeche hai, asli sudhaar."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[4,5,6],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["","",""],["","",null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.8","tone":"main"},{"label":"Best","value":"0.55","tone":"good"}]},{"caption":{"en":"Check 4: loss 0.52 is not under the target 0.495. Stuck: 1.","hi-Latn":"Check 4: loss 0.52 target 0.495 se neeche nahi hai. Atka: 1."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[7,8,9],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","",""],["","",null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.8","tone":"main"},{"label":"Best","value":"0.55","tone":"good"}]},{"caption":{"en":"Check 5: loss 0.53 is not under the target 0.495. Stuck: 2.","hi-Latn":"Check 5: loss 0.53 target 0.495 se neeche nahi hai. Atka: 2."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[7,10,11],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","x",""],["","",null]],"tones":[["main","main",null],[null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.8","tone":"main"},{"label":"Best","value":"0.55","tone":"good"}]},{"caption":{"en":"Check 6: loss 0.51, stuck once too often. The rate is halved to 0.40 and a rest of 2 begins.","hi-Latn":"Check 6: loss 0.51, ek baar zyada atka. Rate aadha hokar 0.40 hua aur 2 checks ka rest shuru."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[7,12,13],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","x","x"],["z","z",null]],"tones":[["bad","bad","bad"],["third","third",null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Best","value":"0.55","tone":"good"}]},{"caption":{"en":"Check 7: loss 0.54 is not under 0.495, but during the rest nothing is counted.","hi-Latn":"Check 7: loss 0.54, 0.495 se neeche nahi hai, par rest mein kuch gina nahi jaata."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[7,14,15],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["","",""],["z","",null]],"tones":[[null,null,null],["third",null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Best","value":"0.55","tone":"good"}]},{"caption":{"en":"Check 8: loss 0.45 is under the target 0.495, a real improvement.","hi-Latn":"Check 8: loss 0.45 target 0.495 se neeche hai, asli sudhaar."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[7,16,17],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["","",""],["","",null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 9: loss 0.43 is not under the target 0.405. Stuck: 1.","hi-Latn":"Check 9: loss 0.43 target 0.405 se neeche nahi hai. Atka: 1."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,19,20],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","",""],["","",null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 10: loss 0.44 is not under the target 0.405. Stuck: 2.","hi-Latn":"Check 10: loss 0.44 target 0.405 se neeche nahi hai. Atka: 2."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,21,22],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","x",""],["","",null]],"tones":[["main","main",null],[null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 11: loss 0.42, stuck once too often. The rate is halved to 0.20 and a rest of 2 begins.","hi-Latn":"Check 11: loss 0.42, ek baar zyada atka. Rate aadha hokar 0.20 hua aur 2 checks ka rest shuru."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,23,24],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","x","x"],["z","z",null]],"tones":[["bad","bad","bad"],["third","third",null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.2","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 12: loss 0.43 is not under 0.405, but during the rest nothing is counted.","hi-Latn":"Check 12: loss 0.43, 0.405 se neeche nahi hai, par rest mein kuch gina nahi jaata."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,25,26],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["","",""],["z","",null]],"tones":[[null,null,null],["third",null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.2","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 13: loss 0.41 is not under 0.405, but during the rest nothing is counted.","hi-Latn":"Check 13: loss 0.41, 0.405 se neeche nahi hai, par rest mein kuch gina nahi jaata."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,27,28],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["","",""],["","",null]],"tones":[[null,null,null],[null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.2","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 14: loss 0.42 is not under the target 0.405. Stuck: 1.","hi-Latn":"Check 14: loss 0.42 target 0.405 se neeche nahi hai. Atka: 1."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,29,30],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","",""],["","",null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.2","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]}]},{"frames":[{"caption":{"en":"Check 1: the first loss 1.00 is the best so far.","hi-Latn":"Check 1: pehla loss 1.00 ab tak ka best hai."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[0],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["","","",""],["","",null,null]],"tones":[[null,null,null,null],[null,null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.8","tone":"main"},{"label":"Best","value":"1.00","tone":"good"}]},{"caption":{"en":"Check 2: loss 0.72 is under the target 0.900, a real improvement.","hi-Latn":"Check 2: loss 0.72 target 0.900 se neeche hai, asli sudhaar."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[1,2,3],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["","","",""],["","",null,null]],"tones":[[null,null,null,null],[null,null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.8","tone":"main"},{"label":"Best","value":"0.72","tone":"good"}]},{"caption":{"en":"Check 3: loss 0.55 is under the target 0.648, a real improvement.","hi-Latn":"Check 3: loss 0.55 target 0.648 se neeche hai, asli sudhaar."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[4,5,6],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["","","",""],["","",null,null]],"tones":[[null,null,null,null],[null,null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.8","tone":"main"},{"label":"Best","value":"0.55","tone":"good"}]},{"caption":{"en":"Check 4: loss 0.52 is not under the target 0.495. Stuck: 1.","hi-Latn":"Check 4: loss 0.52 target 0.495 se neeche nahi hai. Atka: 1."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[7,8,9],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","","",""],["","",null,null]],"tones":[["main",null,null,null],[null,null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.8","tone":"main"},{"label":"Best","value":"0.55","tone":"good"}]},{"caption":{"en":"Check 5: loss 0.53 is not under the target 0.495. Stuck: 2.","hi-Latn":"Check 5: loss 0.53 target 0.495 se neeche nahi hai. Atka: 2."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[7,10,11],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","x","",""],["","",null,null]],"tones":[["main","main",null,null],[null,null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.8","tone":"main"},{"label":"Best","value":"0.55","tone":"good"}]},{"caption":{"en":"Check 6: loss 0.51 is not under the target 0.495. Stuck: 3.","hi-Latn":"Check 6: loss 0.51 target 0.495 se neeche nahi hai. Atka: 3."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[7,12,13],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","x","x",""],["","",null,null]],"tones":[["main","main","main",null],[null,null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.8","tone":"main"},{"label":"Best","value":"0.55","tone":"good"}]},{"caption":{"en":"Check 7: loss 0.54, stuck once too often. The rate is halved to 0.40 and a rest of 2 begins.","hi-Latn":"Check 7: loss 0.54, ek baar zyada atka. Rate aadha hokar 0.40 hua aur 2 checks ka rest shuru."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[7,14,15],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","x","x","x"],["z","z",null,null]],"tones":[["bad","bad","bad","bad"],["third","third",null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Best","value":"0.55","tone":"good"}]},{"caption":{"en":"Check 8: loss 0.45 is under the target 0.495, a real improvement.","hi-Latn":"Check 8: loss 0.45 target 0.495 se neeche hai, asli sudhaar."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[7,16,17],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["","","",""],["z","",null,null]],"tones":[[null,null,null,null],["third",null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 9: loss 0.43 is not under 0.405, but during the rest nothing is counted.","hi-Latn":"Check 9: loss 0.43, 0.405 se neeche nahi hai, par rest mein kuch gina nahi jaata."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,19,20],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["","","",""],["","",null,null]],"tones":[[null,null,null,null],[null,null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 10: loss 0.44 is not under the target 0.405. Stuck: 1.","hi-Latn":"Check 10: loss 0.44 target 0.405 se neeche nahi hai. Atka: 1."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,21,22],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","","",""],["","",null,null]],"tones":[["main",null,null,null],[null,null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 11: loss 0.42 is not under the target 0.405. Stuck: 2.","hi-Latn":"Check 11: loss 0.42 target 0.405 se neeche nahi hai. Atka: 2."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,23,24],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","x","",""],["","",null,null]],"tones":[["main","main",null,null],[null,null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 12: loss 0.43 is not under the target 0.405. Stuck: 3.","hi-Latn":"Check 12: loss 0.43 target 0.405 se neeche nahi hai. Atka: 3."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,25,26],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","x","x",""],["","",null,null]],"tones":[["main","main","main",null],[null,null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.4","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 13: loss 0.41, stuck once too often. The rate is halved to 0.20 and a rest of 2 begins.","hi-Latn":"Check 13: loss 0.41, ek baar zyada atka. Rate aadha hokar 0.20 hua aur 2 checks ka rest shuru."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,27,28],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["x","x","x","x"],["z","z",null,null]],"tones":[["bad","bad","bad","bad"],["third","third",null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.2","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]},{"caption":{"en":"Check 14: loss 0.42 is not under 0.405, but during the rest nothing is counted.","hi-Latn":"Check 14: loss 0.42, 0.405 se neeche nahi hai, par rest mein kuch gina nahi jaata."},"panels":[{"type":"plot","x":[0.5,14.5],"y":[0.3,1.1],"marks":[18,29,30],"xLabel":"check","yLabel":"loss"},{"type":"cells","rows":[["","","",""],["z","",null,null]],"tones":[[null,null,null,null],["third",null,null,null]],"rowNames":["stuck","rest"],"title":{"en":"The cut comes when the row stuck is full","hi-Latn":"Row stuck bharne par rate katta hai"}}],"readouts":[{"label":"Rate","value":"0.2","tone":"main"},{"label":"Best","value":"0.45","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What must a plateau rule remember between two checks of the validation loss?",
+    "back": "The rate, the best loss, how long it has been stuck, and how much rest is left. The best moves only at a real improvement, and during the rest nothing is counted."
+  },
+  "related": [
+    "ml-volume-down-by-notches",
+    "ml-warm-up-then-glide"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Runner jo ek hi time par atka hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `rate`, `factor`, `patience`, `gain`, `rest` aur `smallest`; phir `n` losses, har ek number ya `nan`.",
+      "output_format": "Har case ke liye do lines: `n` rates 12 decimals ke saath; phir list mein kitne check numbers hain, aur uske baad wo numbers. Rate mein `0.000000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `0.001 ≤ rate ≤ 10, 0.1 ≤ factor ≤ 0.99`\n- `0 ≤ patience, rest ≤ 1000`\n- `0 ≤ gain ≤ 0.5`\n- `0.000001 ≤ smallest ≤ rate`\n- `0 < loss ≤ 1000, or nan`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek check hamesha hota hai. Koi cut na ho to doosri line 0 hai.",
+        "ties": "Jo loss target best guna (1 - gain) ke barabar ho wo sudhaar nahi hai. Aise ties sirf gain 0 par aate hain.",
+        "floating": "Rates 0.000000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek check se agle tak sirf chaar values jaati hain: rate, best loss, aur dono counters.",
+        "`best` sirf asli sudhaar par hilta hai. Jo loss thoda kam ho par kaafi kam na ho, wo use nahi chhedta.",
+        "Teeno steps isi kram mein chalao. Ye pucho ki loss sudhaar hai ya nahi, ulta mat pucho: `nan` ke saath har comparison false hota hai. Check ko tabhi note karo jab naya rate purane se kam ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Counters mat rakho: yaad rakho ki intezaar pichhli baar kis check se shuru hua aur rest kis check tak hai, aur dono ghatakar nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Losses par ek baar chalo, saath mein rate, best loss aur do counters rakho, teeno steps diye gaye kram mein lagao aur har check ke baad ka rate likho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "0.68 aur 0.66, 0.63 se neeche nahi hain, isliye doosre par check 4 mein cut hota hai. Check 5 rest hai, aur checks 6 aur 7 se agla cut aata hai."
+            },
+            {
+              "explanation": "Patience 0 par ek hi flat check kaafi hai, aur 0.09 ki jagah sabse chhota rate 0.2 liya jaata hai. Case 2 mein loss har baar sudharta hai, isliye koi cut nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Validation losses ek ek karke aate hain, neeche ek dashed target line hai jise asli sudhaar ko paar karna hai. Neeche ke dabbe loss atakne par bharte hain aur rest mein doosre khaali hote hain; pehli row bharne par rate katta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Plateau ka niyam validation loss ke do checks ke beech kya yaad rakhta hai?",
+        "back": "Rate, best loss, kitni der se atka hai, aur kitna rest baaki hai. Best sirf asli sudhaar par hilta hai, aur rest mein kuch gina nahi jaata."
+      }
+    }
+  }
+}

@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-bigger-batch-same-journey",
+  "version": 1,
+  "title": "A bigger batch, the same journey",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "batch-size",
+      "learning-rate"
+    ],
+    "patterns": [
+      "integer-ceiling",
+      "unit-conversion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic linear and square-root rules for scaling the learning rate with the batch size.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Learning rates",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `samples`, `epochs`, `rate`, `rule`, `keep` and `warm`; then the old `batch` and `join` and the new `batch` and `join`; then `k` and the `k` values of `drops`.",
+  "output_format": "For every case one line: the new rate with 9 decimals, then `epoch=`, `warm=`, `drops=` and `run=` with their steps. The drops are separated by commas, and `-` stands for none. A difference up to `0.000000001` is accepted for the rate; the steps must be exact.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ samples ≤ 1000000000000000000`\n- `1 ≤ epochs ≤ 1000`\n- `0.0001 ≤ rate ≤ 10`\n- `0 ≤ warm ≤ epochs, a multiple of 0.5`\n- `1 ≤ batch ≤ 1000000, batch ≤ samples`\n- `1 ≤ join ≤ 64`\n- `0 ≤ k ≤ 20, 1 ≤ drop ≤ epochs, rising`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "samples",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "epochs",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "rule",
+      "type": "string",
+      "min": 4,
+      "max": 6
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "warm",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "batch",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "join",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "drop",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no drops the list is empty and is printed as -.",
+    "ties": "When the samples divide evenly there is no short batch, and keep changes nothing.",
+    "floating": "The rate is compared with a tolerance of 0.000000001; the steps are exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-joins.py"
+      },
+      "expect": "WA",
+      "why": "Compares the batches of the machine and not the effective batches, so joined gradients do not count for the rate."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loses-the-last-group.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the joined groups down, so the batches left at the end of an epoch never make their step."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-with-floats.py"
+      },
+      "expect": "WA",
+      "why": "Divides with floats and rounds up afterwards, which loses the short batch when the number of samples is huge."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-only-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Counts the steps of the whole run from all its samples at once, as if a short batch could borrow from the next epoch."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1000 10 0.1000 linear 1 2.5\n50 1 100 2\n2 4 8\n",
+          "expected": "0.400000000 epoch=5 warm=13 drops=20,40 run=50\n",
+          "explanation": "The effective batch goes from 50 to 200, so the rate is four times as big. An epoch has 10 batches, joined by twos into 5 steps, and 2.5 epochs are 12.5 steps, rounded up to 13."
+        },
+        {
+          "input": "1\n1003 3 0.0500 root 0 1.0\n16 4 64 4\n0\n",
+          "expected": "0.100000000 epoch=4 warm=4 drops=- run=12\n",
+          "explanation": "The effective batch goes from 64 to 256, and the root of 4 doubles the rate. There are 15 full batches; the last 3 of them still make a step, the fourth."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.1000 linear 1 0.0\n1 1 1 1\n0\n",
+          "note": "one sample, nothing changes"
+        },
+        {
+          "input": "1\n3 1 0.1000 root 1 0.5\n1 1 1 64\n1 1\n",
+          "note": "one short group is the whole epoch"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000000000000 1000 10.0000 linear 1 1000.0\n1 1 999999 1\n2 999 1000\n",
+          "note": "the largest counts, one sample over"
+        },
+        {
+          "input": "1\n64000001 1000 0.0001 root 1 0.5\n1000000 64 1 1\n1 500\n",
+          "note": "from the largest effective batch to the smallest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n23 4 0.2000 linear 0 1.5\n4 1 5 3\n2 1 3\n",
+          "note": "the short batch is thrown away, the short group is not"
+        },
+        {
+          "input": "1\n23 4 0.2000 linear 1 1.5\n4 1 5 3\n2 1 3\n",
+          "note": "the same sizes with the short batch used"
+        },
+        {
+          "input": "1\n100 6 0.8000 root 1 3.5\n32 2 8 2\n3 2 4 6\n",
+          "note": "a smaller batch than before"
+        },
+        {
+          "input": "1\n90 5 0.3000 linear 0 2.0\n8 4 16 2\n1 3\n",
+          "note": "the same effective batch in another way: the rate stays"
+        },
+        {
+          "input": "1\n40 7 0.0100 linear 0 0.5\n10 1 40 1\n2 1 7\n",
+          "note": "the batch is all samples"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          60,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          200,
+          "mix"
+        ],
+        [
+          14,
+          60,
+          80,
+          "even"
+        ],
+        [
+          15,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          1000000000000000000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          1000000000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          1000000000000000000,
+          "float"
+        ],
+        [
+          32,
+          60,
+          200,
+          "even"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 1e-9
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go in the order of the machine: samples to batches, batches to steps, steps to plan. Each arrow has its own rounding.",
+    "The rate looks only at the effective batches. The steps per epoch look only at the new sizes, and decide everything after them.",
+    "Round up with whole numbers only: add the divisor less one, then use whole division. A float loses the last digit of a big number. For the warm-up, count in half epochs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k)",
+      "space": "O(k)",
+      "summary": "Do each rounding with whole division and a look at the remainder, one line for each sentence of the statement."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k)",
+      "space": "O(k)",
+      "summary": "Find the steps per epoch with two whole-number roundings, one for batches and one for joins, multiply the plan by it, and scale the rate by the ratio of the effective batches."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two tracks over the same two epochs of 14 samples. The upper track is cut into small steps of 2 samples, the lower one into bigger steps. The lower track is walked step by step while bars compare the two rates.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"choice","label":{"en":"New batch","hi-Latn":"Naya batch"},"values":["4","6","8"],"start":0},{"id":"rule","kind":"choice","label":{"en":"Rule for the rate","hi-Latn":"Rate ka niyam"},"values":["linear","root"],"start":0}],"marks":[{"type":"rects","boxes":[[0,1.2,2,1.8],[2,1.2,4,1.8],[4,1.2,6,1.8],[6,1.2,8,1.8],[8,1.2,10,1.8],[10,1.2,12,1.8],[12,1.2,14,1.8],[14,1.2,16,1.8],[16,1.2,18,1.8],[18,1.2,20,1.8],[20,1.2,22,1.8],[22,1.2,24,1.8],[24,1.2,26,1.8],[26,1.2,28,1.8]],"tone":"mute"},{"type":"rects","boxes":[[0,0.2,4,0.8],[4,0.2,8,0.8],[8,0.2,12,0.8],[12,0.2,14,0.8],[14,0.2,18,0.8],[18,0.2,22,0.8],[22,0.2,26,0.8],[26,0.2,28,0.8]],"tone":"mute"},{"type":"rects","boxes":[[0,1.2,2,1.8],[2,1.2,4,1.8]],"tone":"second"},{"type":"rects","boxes":[[0,0.2,4,0.8]],"tone":"main"},{"type":"segments","pairs":[[14,0,14,2]],"tone":"third","dashed":true},{"type":"rects","boxes":[[4,1.2,6,1.8],[6,1.2,8,1.8]],"tone":"second"},{"type":"rects","boxes":[[4,0.2,8,0.8]],"tone":"main"},{"type":"rects","boxes":[[8,1.2,10,1.8],[10,1.2,12,1.8]],"tone":"second"},{"type":"rects","boxes":[[8,0.2,12,0.8]],"tone":"main"},{"type":"rects","boxes":[[12,1.2,14,1.8]],"tone":"second"},{"type":"rects","boxes":[[12,0.2,14,0.8]],"tone":"main"},{"type":"rects","boxes":[[14,1.2,16,1.8],[16,1.2,18,1.8]],"tone":"second"},{"type":"rects","boxes":[[14,0.2,18,0.8]],"tone":"main"},{"type":"rects","boxes":[[18,1.2,20,1.8],[20,1.2,22,1.8]],"tone":"second"},{"type":"rects","boxes":[[18,0.2,22,0.8]],"tone":"main"},{"type":"rects","boxes":[[22,1.2,24,1.8],[24,1.2,26,1.8]],"tone":"second"},{"type":"rects","boxes":[[22,0.2,26,0.8]],"tone":"main"},{"type":"rects","boxes":[[26,1.2,28,1.8]],"tone":"second"},{"type":"rects","boxes":[[26,0.2,28,0.8]],"tone":"main"},{"type":"rects","boxes":[[0,0.2,6,0.8],[6,0.2,12,0.8],[12,0.2,14,0.8],[14,0.2,20,0.8],[20,0.2,26,0.8],[26,0.2,28,0.8]],"tone":"mute"},{"type":"rects","boxes":[[0,1.2,2,1.8],[2,1.2,4,1.8],[4,1.2,6,1.8]],"tone":"second"},{"type":"rects","boxes":[[0,0.2,6,0.8]],"tone":"main"},{"type":"rects","boxes":[[6,1.2,8,1.8],[8,1.2,10,1.8],[10,1.2,12,1.8]],"tone":"second"},{"type":"rects","boxes":[[6,0.2,12,0.8]],"tone":"main"},{"type":"rects","boxes":[[14,1.2,16,1.8],[16,1.2,18,1.8],[18,1.2,20,1.8]],"tone":"second"},{"type":"rects","boxes":[[14,0.2,20,0.8]],"tone":"main"},{"type":"rects","boxes":[[20,1.2,22,1.8],[22,1.2,24,1.8],[24,1.2,26,1.8]],"tone":"second"},{"type":"rects","boxes":[[20,0.2,26,0.8]],"tone":"main"},{"type":"rects","boxes":[[0,0.2,8,0.8],[8,0.2,14,0.8],[14,0.2,22,0.8],[22,0.2,28,0.8]],"tone":"mute"},{"type":"rects","boxes":[[0,1.2,2,1.8],[2,1.2,4,1.8],[4,1.2,6,1.8],[6,1.2,8,1.8]],"tone":"second"},{"type":"rects","boxes":[[0,0.2,8,0.8]],"tone":"main"},{"type":"rects","boxes":[[8,1.2,10,1.8],[10,1.2,12,1.8],[12,1.2,14,1.8]],"tone":"second"},{"type":"rects","boxes":[[8,0.2,14,0.8]],"tone":"main"},{"type":"rects","boxes":[[14,1.2,16,1.8],[16,1.2,18,1.8],[18,1.2,20,1.8],[20,1.2,22,1.8]],"tone":"second"},{"type":"rects","boxes":[[14,0.2,22,0.8]],"tone":"main"},{"type":"rects","boxes":[[22,1.2,24,1.8],[24,1.2,26,1.8],[26,1.2,28,1.8]],"tone":"second"},{"type":"rects","boxes":[[22,0.2,28,0.8]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Step 1 takes 4 samples, epoch 1. The small batch needed 2 steps to get here.","hi-Latn":"Step 1 ne 4 samples liye, epoch 1. Chhote batch ko yahan tak 2 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,1,2,3,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 4","hi-Latn":"Upar: batch 2. Neeche: batch 4"}},{"type":"bars","names":["batch 2","batch 4"],"values":[0.1,0.2],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"1","tone":"main"},{"label":"Old steps","value":"2","tone":"second"},{"label":"New rate","value":"0.200","tone":"main"}]},{"caption":{"en":"Step 2 takes 4 samples, epoch 1. The small batch needed 4 steps to get here.","hi-Latn":"Step 2 ne 4 samples liye, epoch 1. Chhote batch ko yahan tak 4 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,1,2,5,3,6,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 4","hi-Latn":"Upar: batch 2. Neeche: batch 4"}},{"type":"bars","names":["batch 2","batch 4"],"values":[0.1,0.2],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"2","tone":"main"},{"label":"Old steps","value":"4","tone":"second"},{"label":"New rate","value":"0.200","tone":"main"}]},{"caption":{"en":"Step 3 takes 4 samples, epoch 1. The small batch needed 6 steps to get here.","hi-Latn":"Step 3 ne 4 samples liye, epoch 1. Chhote batch ko yahan tak 6 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,1,2,5,7,3,6,8,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 4","hi-Latn":"Upar: batch 2. Neeche: batch 4"}},{"type":"bars","names":["batch 2","batch 4"],"values":[0.1,0.2],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"3","tone":"main"},{"label":"Old steps","value":"6","tone":"second"},{"label":"New rate","value":"0.200","tone":"main"}]},{"caption":{"en":"Step 4 closes epoch 1 with a short batch of 2. The small batch needed 7 steps to get here.","hi-Latn":"Step 4 epoch 1 ko 2 ke chhote batch se khatam karta hai. Chhote batch ko yahan tak 7 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,1,2,5,7,9,3,6,8,10,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 4","hi-Latn":"Upar: batch 2. Neeche: batch 4"}},{"type":"bars","names":["batch 2","batch 4"],"values":[0.1,0.2],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"4","tone":"main"},{"label":"Old steps","value":"7","tone":"second"},{"label":"New rate","value":"0.200","tone":"main"}]},{"caption":{"en":"Step 5 takes 4 samples, epoch 2. The small batch needed 9 steps to get here.","hi-Latn":"Step 5 ne 4 samples liye, epoch 2. Chhote batch ko yahan tak 9 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,1,2,5,7,9,11,3,6,8,10,12,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 4","hi-Latn":"Upar: batch 2. Neeche: batch 4"}},{"type":"bars","names":["batch 2","batch 4"],"values":[0.1,0.2],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"5","tone":"main"},{"label":"Old steps","value":"9","tone":"second"},{"label":"New rate","value":"0.200","tone":"main"}]},{"caption":{"en":"Step 6 takes 4 samples, epoch 2. The small batch needed 11 steps to get here.","hi-Latn":"Step 6 ne 4 samples liye, epoch 2. Chhote batch ko yahan tak 11 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,1,2,5,7,9,11,13,3,6,8,10,12,14,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 4","hi-Latn":"Upar: batch 2. Neeche: batch 4"}},{"type":"bars","names":["batch 2","batch 4"],"values":[0.1,0.2],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"6","tone":"main"},{"label":"Old steps","value":"11","tone":"second"},{"label":"New rate","value":"0.200","tone":"main"}]},{"caption":{"en":"Step 7 takes 4 samples, epoch 2. The small batch needed 13 steps to get here.","hi-Latn":"Step 7 ne 4 samples liye, epoch 2. Chhote batch ko yahan tak 13 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,1,2,5,7,9,11,13,15,3,6,8,10,12,14,16,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 4","hi-Latn":"Upar: batch 2. Neeche: batch 4"}},{"type":"bars","names":["batch 2","batch 4"],"values":[0.1,0.2],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"7","tone":"main"},{"label":"Old steps","value":"13","tone":"second"},{"label":"New rate","value":"0.200","tone":"main"}]},{"caption":{"en":"Step 8 closes epoch 2 with a short batch of 2. The small batch needed 14 steps to get here.","hi-Latn":"Step 8 epoch 2 ko 2 ke chhote batch se khatam karta hai. Chhote batch ko yahan tak 14 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,1,2,5,7,9,11,13,15,17,3,6,8,10,12,14,16,18,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 4","hi-Latn":"Upar: batch 2. Neeche: batch 4"}},{"type":"bars","names":["batch 2","batch 4"],"values":[0.1,0.2],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"8","tone":"main"},{"label":"Old steps","value":"14","tone":"second"},{"label":"New rate","value":"0.200","tone":"main"}]}]},{"frames":[{"caption":{"en":"Step 1 takes 4 samples, epoch 1. The small batch needed 2 steps to get here.","hi-Latn":"Step 1 ne 4 samples liye, epoch 1. Chhote batch ko yahan tak 2 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,1,2,3,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 4","hi-Latn":"Upar: batch 2. Neeche: batch 4"}},{"type":"bars","names":["batch 2","batch 4"],"values":[0.1,0.1414],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"1","tone":"main"},{"label":"Old steps","value":"2","tone":"second"},{"label":"New rate","value":"0.141","tone":"main"}]},{"caption":{"en":"Step 2 takes 4 samples, epoch 1. The small batch needed 4 steps to get here.","hi-Latn":"Step 2 ne 4 samples liye, epoch 1. Chhote batch ko yahan tak 4 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,1,2,5,3,6,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 4","hi-Latn":"Upar: batch 2. Neeche: batch 4"}},{"type":"bars","names":["batch 2","batch 4"],"values":[0.1,0.1414],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"2","tone":"main"},{"label":"Old steps","value":"4","tone":"second"},{"label":"New rate","value":"0.141","tone":"main"}]},{"caption":{"en":"Step 3 takes 4 samples, epoch 1. The small batch needed 6 steps to get here.","hi-Latn":"Step 3 ne 4 samples liye, epoch 1. Chhote batch ko yahan tak 6 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,1,2,5,7,3,6,8,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 4","hi-Latn":"Upar: batch 2. Neeche: batch 4"}},{"type":"bars","names":["batch 2","batch 4"],"values":[0.1,0.1414],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"3","tone":"main"},{"label":"Old steps","value":"6","tone":"second"},{"label":"New rate","value":"0.141","tone":"main"}]},{"caption":{"en":"Step 4 closes epoch 1 with a short batch of 2. The small batch needed 7 steps to get here.","hi-Latn":"Step 4 epoch 1 ko 2 ke chhote batch se khatam karta hai. Chhote batch ko yahan tak 7 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,1,2,5,7,9,3,6,8,10,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 4","hi-Latn":"Upar: batch 2. Neeche: batch 4"}},{"type":"bars","names":["batch 2","batch 4"],"values":[0.1,0.1414],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"4","tone":"main"},{"label":"Old steps","value":"7","tone":"second"},{"label":"New rate","value":"0.141","tone":"main"}]},{"caption":{"en":"Step 5 takes 4 samples, epoch 2. The small batch needed 9 steps to get here.","hi-Latn":"Step 5 ne 4 samples liye, epoch 2. Chhote batch ko yahan tak 9 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,1,2,5,7,9,11,3,6,8,10,12,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 4","hi-Latn":"Upar: batch 2. Neeche: batch 4"}},{"type":"bars","names":["batch 2","batch 4"],"values":[0.1,0.1414],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"5","tone":"main"},{"label":"Old steps","value":"9","tone":"second"},{"label":"New rate","value":"0.141","tone":"main"}]},{"caption":{"en":"Step 6 takes 4 samples, epoch 2. The small batch needed 11 steps to get here.","hi-Latn":"Step 6 ne 4 samples liye, epoch 2. Chhote batch ko yahan tak 11 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,1,2,5,7,9,11,13,3,6,8,10,12,14,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 4","hi-Latn":"Upar: batch 2. Neeche: batch 4"}},{"type":"bars","names":["batch 2","batch 4"],"values":[0.1,0.1414],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"6","tone":"main"},{"label":"Old steps","value":"11","tone":"second"},{"label":"New rate","value":"0.141","tone":"main"}]},{"caption":{"en":"Step 7 takes 4 samples, epoch 2. The small batch needed 13 steps to get here.","hi-Latn":"Step 7 ne 4 samples liye, epoch 2. Chhote batch ko yahan tak 13 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,1,2,5,7,9,11,13,15,3,6,8,10,12,14,16,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 4","hi-Latn":"Upar: batch 2. Neeche: batch 4"}},{"type":"bars","names":["batch 2","batch 4"],"values":[0.1,0.1414],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"7","tone":"main"},{"label":"Old steps","value":"13","tone":"second"},{"label":"New rate","value":"0.141","tone":"main"}]},{"caption":{"en":"Step 8 closes epoch 2 with a short batch of 2. The small batch needed 14 steps to get here.","hi-Latn":"Step 8 epoch 2 ko 2 ke chhote batch se khatam karta hai. Chhote batch ko yahan tak 14 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,1,2,5,7,9,11,13,15,17,3,6,8,10,12,14,16,18,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 4","hi-Latn":"Upar: batch 2. Neeche: batch 4"}},{"type":"bars","names":["batch 2","batch 4"],"values":[0.1,0.1414],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"8","tone":"main"},{"label":"Old steps","value":"14","tone":"second"},{"label":"New rate","value":"0.141","tone":"main"}]}]},{"frames":[{"caption":{"en":"Step 1 takes 6 samples, epoch 1. The small batch needed 3 steps to get here.","hi-Latn":"Step 1 ne 6 samples liye, epoch 1. Chhote batch ko yahan tak 3 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,19,20,21,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 6","hi-Latn":"Upar: batch 2. Neeche: batch 6"}},{"type":"bars","names":["batch 2","batch 6"],"values":[0.1,0.3],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"1","tone":"main"},{"label":"Old steps","value":"3","tone":"second"},{"label":"New rate","value":"0.300","tone":"main"}]},{"caption":{"en":"Step 2 takes 6 samples, epoch 1. The small batch needed 6 steps to get here.","hi-Latn":"Step 2 ne 6 samples liye, epoch 1. Chhote batch ko yahan tak 6 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,19,20,22,21,23,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 6","hi-Latn":"Upar: batch 2. Neeche: batch 6"}},{"type":"bars","names":["batch 2","batch 6"],"values":[0.1,0.3],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"2","tone":"main"},{"label":"Old steps","value":"6","tone":"second"},{"label":"New rate","value":"0.300","tone":"main"}]},{"caption":{"en":"Step 3 closes epoch 1 with a short batch of 2. The small batch needed 7 steps to get here.","hi-Latn":"Step 3 epoch 1 ko 2 ke chhote batch se khatam karta hai. Chhote batch ko yahan tak 7 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,19,20,22,9,21,23,10,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 6","hi-Latn":"Upar: batch 2. Neeche: batch 6"}},{"type":"bars","names":["batch 2","batch 6"],"values":[0.1,0.3],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"3","tone":"main"},{"label":"Old steps","value":"7","tone":"second"},{"label":"New rate","value":"0.300","tone":"main"}]},{"caption":{"en":"Step 4 takes 6 samples, epoch 2. The small batch needed 10 steps to get here.","hi-Latn":"Step 4 ne 6 samples liye, epoch 2. Chhote batch ko yahan tak 10 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,19,20,22,9,24,21,23,10,25,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 6","hi-Latn":"Upar: batch 2. Neeche: batch 6"}},{"type":"bars","names":["batch 2","batch 6"],"values":[0.1,0.3],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"4","tone":"main"},{"label":"Old steps","value":"10","tone":"second"},{"label":"New rate","value":"0.300","tone":"main"}]},{"caption":{"en":"Step 5 takes 6 samples, epoch 2. The small batch needed 13 steps to get here.","hi-Latn":"Step 5 ne 6 samples liye, epoch 2. Chhote batch ko yahan tak 13 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,19,20,22,9,24,26,21,23,10,25,27,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 6","hi-Latn":"Upar: batch 2. Neeche: batch 6"}},{"type":"bars","names":["batch 2","batch 6"],"values":[0.1,0.3],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"5","tone":"main"},{"label":"Old steps","value":"13","tone":"second"},{"label":"New rate","value":"0.300","tone":"main"}]},{"caption":{"en":"Step 6 closes epoch 2 with a short batch of 2. The small batch needed 14 steps to get here.","hi-Latn":"Step 6 epoch 2 ko 2 ke chhote batch se khatam karta hai. Chhote batch ko yahan tak 14 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,19,20,22,9,24,26,17,21,23,10,25,27,18,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 6","hi-Latn":"Upar: batch 2. Neeche: batch 6"}},{"type":"bars","names":["batch 2","batch 6"],"values":[0.1,0.3],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"6","tone":"main"},{"label":"Old steps","value":"14","tone":"second"},{"label":"New rate","value":"0.300","tone":"main"}]}]},{"frames":[{"caption":{"en":"Step 1 takes 6 samples, epoch 1. The small batch needed 3 steps to get here.","hi-Latn":"Step 1 ne 6 samples liye, epoch 1. Chhote batch ko yahan tak 3 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,19,20,21,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 6","hi-Latn":"Upar: batch 2. Neeche: batch 6"}},{"type":"bars","names":["batch 2","batch 6"],"values":[0.1,0.1732],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"1","tone":"main"},{"label":"Old steps","value":"3","tone":"second"},{"label":"New rate","value":"0.173","tone":"main"}]},{"caption":{"en":"Step 2 takes 6 samples, epoch 1. The small batch needed 6 steps to get here.","hi-Latn":"Step 2 ne 6 samples liye, epoch 1. Chhote batch ko yahan tak 6 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,19,20,22,21,23,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 6","hi-Latn":"Upar: batch 2. Neeche: batch 6"}},{"type":"bars","names":["batch 2","batch 6"],"values":[0.1,0.1732],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"2","tone":"main"},{"label":"Old steps","value":"6","tone":"second"},{"label":"New rate","value":"0.173","tone":"main"}]},{"caption":{"en":"Step 3 closes epoch 1 with a short batch of 2. The small batch needed 7 steps to get here.","hi-Latn":"Step 3 epoch 1 ko 2 ke chhote batch se khatam karta hai. Chhote batch ko yahan tak 7 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,19,20,22,9,21,23,10,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 6","hi-Latn":"Upar: batch 2. Neeche: batch 6"}},{"type":"bars","names":["batch 2","batch 6"],"values":[0.1,0.1732],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"3","tone":"main"},{"label":"Old steps","value":"7","tone":"second"},{"label":"New rate","value":"0.173","tone":"main"}]},{"caption":{"en":"Step 4 takes 6 samples, epoch 2. The small batch needed 10 steps to get here.","hi-Latn":"Step 4 ne 6 samples liye, epoch 2. Chhote batch ko yahan tak 10 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,19,20,22,9,24,21,23,10,25,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 6","hi-Latn":"Upar: batch 2. Neeche: batch 6"}},{"type":"bars","names":["batch 2","batch 6"],"values":[0.1,0.1732],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"4","tone":"main"},{"label":"Old steps","value":"10","tone":"second"},{"label":"New rate","value":"0.173","tone":"main"}]},{"caption":{"en":"Step 5 takes 6 samples, epoch 2. The small batch needed 13 steps to get here.","hi-Latn":"Step 5 ne 6 samples liye, epoch 2. Chhote batch ko yahan tak 13 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,19,20,22,9,24,26,21,23,10,25,27,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 6","hi-Latn":"Upar: batch 2. Neeche: batch 6"}},{"type":"bars","names":["batch 2","batch 6"],"values":[0.1,0.1732],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"5","tone":"main"},{"label":"Old steps","value":"13","tone":"second"},{"label":"New rate","value":"0.173","tone":"main"}]},{"caption":{"en":"Step 6 closes epoch 2 with a short batch of 2. The small batch needed 14 steps to get here.","hi-Latn":"Step 6 epoch 2 ko 2 ke chhote batch se khatam karta hai. Chhote batch ko yahan tak 14 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,19,20,22,9,24,26,17,21,23,10,25,27,18,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 6","hi-Latn":"Upar: batch 2. Neeche: batch 6"}},{"type":"bars","names":["batch 2","batch 6"],"values":[0.1,0.1732],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"6","tone":"main"},{"label":"Old steps","value":"14","tone":"second"},{"label":"New rate","value":"0.173","tone":"main"}]}]},{"frames":[{"caption":{"en":"Step 1 takes 8 samples, epoch 1. The small batch needed 4 steps to get here.","hi-Latn":"Step 1 ne 8 samples liye, epoch 1. Chhote batch ko yahan tak 4 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,28,29,30,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 8","hi-Latn":"Upar: batch 2. Neeche: batch 8"}},{"type":"bars","names":["batch 2","batch 8"],"values":[0.1,0.4],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"1","tone":"main"},{"label":"Old steps","value":"4","tone":"second"},{"label":"New rate","value":"0.400","tone":"main"}]},{"caption":{"en":"Step 2 closes epoch 1 with a short batch of 6. The small batch needed 7 steps to get here.","hi-Latn":"Step 2 epoch 1 ko 6 ke chhote batch se khatam karta hai. Chhote batch ko yahan tak 7 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,28,29,31,30,32,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 8","hi-Latn":"Upar: batch 2. Neeche: batch 8"}},{"type":"bars","names":["batch 2","batch 8"],"values":[0.1,0.4],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"2","tone":"main"},{"label":"Old steps","value":"7","tone":"second"},{"label":"New rate","value":"0.400","tone":"main"}]},{"caption":{"en":"Step 3 takes 8 samples, epoch 2. The small batch needed 11 steps to get here.","hi-Latn":"Step 3 ne 8 samples liye, epoch 2. Chhote batch ko yahan tak 11 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,28,29,31,33,30,32,34,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 8","hi-Latn":"Upar: batch 2. Neeche: batch 8"}},{"type":"bars","names":["batch 2","batch 8"],"values":[0.1,0.4],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"3","tone":"main"},{"label":"Old steps","value":"11","tone":"second"},{"label":"New rate","value":"0.400","tone":"main"}]},{"caption":{"en":"Step 4 closes epoch 2 with a short batch of 6. The small batch needed 14 steps to get here.","hi-Latn":"Step 4 epoch 2 ko 6 ke chhote batch se khatam karta hai. Chhote batch ko yahan tak 14 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,28,29,31,33,35,30,32,34,36,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 8","hi-Latn":"Upar: batch 2. Neeche: batch 8"}},{"type":"bars","names":["batch 2","batch 8"],"values":[0.1,0.4],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"4","tone":"main"},{"label":"Old steps","value":"14","tone":"second"},{"label":"New rate","value":"0.400","tone":"main"}]}]},{"frames":[{"caption":{"en":"Step 1 takes 8 samples, epoch 1. The small batch needed 4 steps to get here.","hi-Latn":"Step 1 ne 8 samples liye, epoch 1. Chhote batch ko yahan tak 4 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,28,29,30,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 8","hi-Latn":"Upar: batch 2. Neeche: batch 8"}},{"type":"bars","names":["batch 2","batch 8"],"values":[0.1,0.2],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"1","tone":"main"},{"label":"Old steps","value":"4","tone":"second"},{"label":"New rate","value":"0.200","tone":"main"}]},{"caption":{"en":"Step 2 closes epoch 1 with a short batch of 6. The small batch needed 7 steps to get here.","hi-Latn":"Step 2 epoch 1 ko 6 ke chhote batch se khatam karta hai. Chhote batch ko yahan tak 7 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,28,29,31,30,32,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 8","hi-Latn":"Upar: batch 2. Neeche: batch 8"}},{"type":"bars","names":["batch 2","batch 8"],"values":[0.1,0.2],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"2","tone":"main"},{"label":"Old steps","value":"7","tone":"second"},{"label":"New rate","value":"0.200","tone":"main"}]},{"caption":{"en":"Step 3 takes 8 samples, epoch 2. The small batch needed 11 steps to get here.","hi-Latn":"Step 3 ne 8 samples liye, epoch 2. Chhote batch ko yahan tak 11 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,28,29,31,33,30,32,34,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 8","hi-Latn":"Upar: batch 2. Neeche: batch 8"}},{"type":"bars","names":["batch 2","batch 8"],"values":[0.1,0.2],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"3","tone":"main"},{"label":"Old steps","value":"11","tone":"second"},{"label":"New rate","value":"0.200","tone":"main"}]},{"caption":{"en":"Step 4 closes epoch 2 with a short batch of 6. The small batch needed 14 steps to get here.","hi-Latn":"Step 4 epoch 2 ko 6 ke chhote batch se khatam karta hai. Chhote batch ko yahan tak 14 steps lage."},"panels":[{"type":"plot","x":[0,28],"y":[0,2],"marks":[0,28,29,31,33,35,30,32,34,36,4],"xLabel":"samples seen","title":{"en":"Above: batch 2. Below: batch 8","hi-Latn":"Upar: batch 2. Neeche: batch 8"}},{"type":"bars","names":["batch 2","batch 8"],"values":[0.1,0.2],"range":[0,0.5],"tones":["second","main"],"title":{"en":"Rate of one step","hi-Latn":"Ek step ka rate"}}],"readouts":[{"label":"New steps","value":"4","tone":"main"},{"label":"Old steps","value":"14","tone":"second"},{"label":"New rate","value":"0.200","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What changes when a recipe moves to a batch that is k times as big?",
+    "back": "The rate grows by k, or by the root of k. A plan in epochs stays, but there are fewer steps per epoch, so warm-up and drops must be counted again in steps."
+  },
+  "related": [
+    "ml-warm-up-then-glide",
+    "ml-volume-down-by-notches"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bada batch, wahi safar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `samples`, `epochs`, `rate`, `rule`, `keep` aur `warm`; phir purane `batch` aur `join` aur naye `batch` aur `join`; phir `k` aur `drops` ki `k` values.",
+      "output_format": "Har case ke liye ek line: naya rate 9 decimals ke saath, phir `epoch=`, `warm=`, `drops=` aur `run=` apne steps ke saath. Drops ke beech comma hai, aur `-` ka matlab koi nahi. Rate mein `0.000000001` tak ka farq chalega; steps exact hone chahiye.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ samples ≤ 1000000000000000000`\n- `1 ≤ epochs ≤ 1000`\n- `0.0001 ≤ rate ≤ 10`\n- `0 ≤ warm ≤ epochs, a multiple of 0.5`\n- `1 ≤ batch ≤ 1000000, batch ≤ samples`\n- `1 ≤ join ≤ 64`\n- `0 ≤ k ≤ 20, 1 ≤ drop ≤ epochs, rising`",
+      "statement_rules": {
+        "output_when_empty": "Drops na hon to list khaali hai aur - print hoti hai.",
+        "ties": "Samples barabar bat jaayein to chhota batch hota hi nahi, aur keep se kuch nahi badalta.",
+        "floating": "Rate 0.000000001 ki chhoot ke saath dekha jaata hai; steps exact hain."
+      },
+      "hints": [
+        "Machine ke kram mein chalo: samples se batches, batches se steps, steps se plan. Har kadam ki apni rounding hai.",
+        "Rate sirf effective batches ko dekhta hai. Har epoch ke steps sirf naye sizes ko dekhte hain, aur aage sab kuch wahi tay karte hain.",
+        "Upar round sirf poore numbers se karo: divisor se ek kam jodo, phir whole division karo. Float bade number ka aakhri digit kho deta hai. Warm-up ke liye aadhe epochs gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har rounding whole division aur remainder dekh kar karo, statement ke har vaakya ke liye ek line."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do poore-number roundings se har epoch ke steps nikaalo, ek batches ki aur ek join ki, plan ko usse multiply karo, aur rate ko effective batches ke ratio se scale karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Effective batch 50 se 200 hua, isliye rate chaar guna hai. Ek epoch mein 10 batches hain, do do jud kar 5 steps, aur 2.5 epochs 12.5 steps hain, upar round karke 13."
+            },
+            {
+              "explanation": "Effective batch 64 se 256 hua, aur 4 ka root rate ko do guna karta hai. 15 poore batches hain; unmein se aakhri 3 se bhi ek step banta hai, chautha."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "14 samples ke wahi do epochs par do track. Upar wala 2 samples ke chhote steps mein kata hai, neeche wala bade steps mein. Neeche wale par step step chalte hain aur bars dono rates ki tulna karte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Recipe k guna bade batch par jaaye to kya badalta hai?",
+        "back": "Rate k guna badhta hai, ya k ke root jitna. Epochs mein likha plan wahi rehta hai, par har epoch mein steps kam hote hain, isliye warm-up aur drops ko steps mein dobara ginna padta hai."
+      }
+    }
+  }
+}
