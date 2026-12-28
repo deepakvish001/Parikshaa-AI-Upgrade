@@ -31,7 +31,7 @@ If one screen is opened every second and another once a month, build for the fir
 
 - **Three indexes of one field.** MongoDB as a rule uses one index for a query; the rest it filters and sorts by hand.
 - **`status` in front**, because the queue asks for it. Then `/numbers` has no beginning.
-- **Trusting IXSCAN.** An index was used, and still 500 documents may have been opened. Read `looked` and `keys`.
+- **Trusting IXSCAN.** An index was used, and still 300 documents may have been opened. Read `looked` and `keys`.
 
 ## The whole solution
 

@@ -31,7 +31,7 @@ Agar ek screen har second khulti hai aur doosri mahine me ek baar, to pehli ke l
 
 - **Ek-ek field ke teen indexes.** MongoDB aam taur par ek query ke liye ek hi index leta hai; baaki filter aur sort wo khud karta hai.
 - **`status` sabse aage**, kyunki queue use maangti hai. Phir `/numbers` ke liye shuruaat hi nahi bachti.
-- **IXSCAN par bharosa.** Index use hua, phir bhi 500 documents khule ho sakte hain. `looked` aur `keys` padho.
+- **IXSCAN par bharosa.** Index use hua, phir bhi 300 documents khule ho sakte hain. `looked` aur `keys` padho.
 
 ## Poora solution
 

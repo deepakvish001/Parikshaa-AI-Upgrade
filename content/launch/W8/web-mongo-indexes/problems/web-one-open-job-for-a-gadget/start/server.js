@@ -3,6 +3,7 @@ import express from "express";
 import { fill } from "./data.js";
 import { db, readMeter, startMeter } from "./db.js";
 import { closeJob, giveCode, jobOfCode, openJob, openJobs, prepare } from "./desk.js";
+import { way } from "./far.js";
 import { largestIndex, leftBySweep } from "./look.js";
 
 const app = express();
@@ -46,5 +47,6 @@ app.get("/codes/:code", async (req, res) => {
 await fill();
 await prepare();
 // Connections for both counters, open before the first customer comes.
-await Promise.all(Array.from({ length: 10 }, () => db.command({ ping: 1 })));
+way.ms = 15;
+await Promise.all(Array.from({ length: 5 }, () => db.command({ ping: 1 })));
 app.listen(process.env.PORT, () => console.log("Both counters are open"));

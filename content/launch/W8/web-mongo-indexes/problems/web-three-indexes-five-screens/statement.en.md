@@ -1,6 +1,6 @@
 The shop now has three branches and one collection, `jobs`. Its five screens are ready in `screens.js`, and all are slow. An index for each of them would do, but each new job must be written into every index. So the owner allows **three**, `_id_` not counted.
 
-**Write `prepare(db)` in `indexes.js`.** It runs at every start; the 1500 jobs are there by then. Every field has one plain value.
+**Write `prepare(db)` in `indexes.js`.** It runs at every start; the 900 jobs are there by then. Every field has one plain value.
 
 | Screen | What it asks for |
 |---|---|
@@ -15,7 +15,7 @@ The shop now has three branches and one collection, `jobs`. Its five screens are
 | Screen | `looked` | `keys` |
 |---|---|---|
 | `/queue` | 20 | 100 |
-| `/numbers` | 0 | 520 |
+| `/numbers` | 0 | 320 |
 | `/book` | 10 | 20 |
 | `/month` | 0 | 80 |
 | `/dear` | 25 | 30 |

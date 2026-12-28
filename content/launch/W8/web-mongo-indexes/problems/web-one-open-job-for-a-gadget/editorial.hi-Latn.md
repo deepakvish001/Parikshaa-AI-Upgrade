@@ -14,7 +14,7 @@ jobs.createIndex({ serial: 1 }, { unique: true, partialFilterExpression: { open:
 
 Job close hote hi uski entry index se nikal jaati hai, aur serial phir se free hai.
 
-**3. List ke liye chhota index.** Isi filter ke saath `{ takenOn: 1 }` me 15 entries hain, 1215 nahi. MongoDB use tabhi leta hai jab query **khud kahe** ki use aur kuch nahi chahiye: `{ open: true }`. `{ open: { $ne: false } }` me wo job bhi ginta jisme field hi nahi hai, aur wo index me nahi hai. Isliye index chhod diya jaata hai.
+**3. List ke liye chhota index.** Isi filter ke saath `{ takenOn: 1 }` me 15 entries hain, 315 nahi. MongoDB use tabhi leta hai jab query **khud kahe** ki use aur kuch nahi chahiye: `{ open: true }`. `{ open: { $ne: false } }` me wo job bhi ginta jisme field hi nahi hai, aur wo index me nahi hai. Isliye index chhod diya jaata hai.
 
 **4. Codes jo expire hote hain.** TTL index document ko uski field ki date ke itne seconds baad hatata hai. `expiresAt` khud khatam hone ka pal hai, isliye `expireAfterSeconds: 0`. Field `madeOn` hoti to 1800 hota.
 

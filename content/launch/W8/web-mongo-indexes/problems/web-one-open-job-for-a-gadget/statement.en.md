@@ -1,7 +1,7 @@
-Two counters, one mixer: last week it was taken in twice, and two technicians looked for it. **Rewrite `desk.js`**; the other files are ready. `prepare()` runs at every start, when 1200 closed and 15 open jobs are in the collection.
+Two counters, one mixer: last week it was taken in twice, and two technicians looked for it. **Rewrite `desk.js`**; the other files are ready. `prepare()` runs at every start, when 300 closed and 15 open jobs are in the collection.
 
 ```json
-{"_id": "K-1201", "serial": "SN-1201", "gadget": "Redmi Note 13", "takenOn": <date>, "open": true}
+{"_id": "K-0301", "serial": "SN-0301", "gadget": "Redmi Note 13", "takenOn": <date>, "open": true}
 {"_id": "4417", "job": "K-0031", "expiresAt": <date>}
 ```
 
@@ -10,7 +10,7 @@ These are a document of `jobs` and one of `codes`, the pickup codes.
 | Function | Used by | Gives |
 |---|---|---|
 | `openJob(job)` | `POST /jobs` | the job with `open: true`; `null` (`409`) if this `serial` has an open job |
-| `closeJob(no)` | `POST /jobs/K-1201/close` | the job, now `open: false`; `null` (`404`) |
+| `closeJob(no)` | `POST /jobs/K-0301/close` | the job, now `open: false`; `null` (`404`) |
 | `openJobs()` | `GET /jobs/open` | all open jobs, oldest `takenOn` first |
 | `giveCode(code, no)` | `POST /codes` | nothing; the code is good for 30 minutes |
 | `jobOfCode(code)` | `GET /codes/4417` | the job's number; `null` (`404`) for no such code or one past its time |

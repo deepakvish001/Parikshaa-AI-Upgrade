@@ -13,7 +13,7 @@
 
 **1. `$facet` saves a trip, not the reading.** The pipelines inside it cannot use an index. When it stands first, MongoDB reads the whole collection. Both sums want the same week, so choose it once, in front.
 
-**2. Begin from the small side.** "Ready, and not among 1000 phoned" grows for ever. "Of these 24 ready ones, who was phoned?" does not. `$nin` is rarely a help to an index either: almost everything is outside the list.
+**2. Begin from the small side.** "Ready, and not among 565 phoned" grows for ever. "Of these 24 ready ones, who was phoned?" does not. `$nin` is rarely a help to an index either: almost everything is outside the list.
 
 **3. Count once for all.** `$group` gives a line for each technician **who has open jobs**. Take the people from `technicians` and put the numbers beside them, with 0 where there is none.
 
