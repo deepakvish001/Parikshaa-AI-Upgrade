@@ -1,4 +1,4 @@
-import { isServerStep, readServerCheck, runPageStep, runServerCheck, type PageOwnStep, type WebStep, SERVER_PROGRAM_MS, type ServerCheck, type ServerHost, type ServerOutcome, type ServerRan, type ServerRun, type ServerSeen, type WebFiles, type WebWords } from "@parikshaa/core";
+import { isServerStep, readServerCheck, runPageStep, runServerCheck, type PageOwnStep, type WebStep, SERVER_PROGRAM_MS, type ServerCheck, type ServerDatabaseView, type ServerHost, type ServerOutcome, type ServerRan, type ServerRun, type ServerSeen, type WebFiles, type WebWords } from "@parikshaa/core";
 import { StopTracker, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "@parikshaa/runner";
 import { BrowserGone, CdpTimeout, PageHung } from "../cdp.js";
 import type { OpenPage } from "../page.js";
@@ -11,7 +11,7 @@ import { TEXT_BYTES, type Database, type Program, type Stage } from "./stage.js"
  * database if it has one, and their program started afresh in it. The checks and what they expect stay here; the
  * program sees requests as they come.
  *
- * A result's `stdout` holds, for the Requests panel, `{"message"?, "step"?, "seen": [each request and its answer], "log"}`.
+ * A result's `stdout` holds, for the Requests panel, `{"message"?, "step"?, "seen": [each request and its answer], "log", "db"?}`.
  */
 export const SERVER_WALL_MS = 60_000;
 const START_MS = 10_000;
@@ -59,8 +59,34 @@ function notUp(log: string, exit: number | null | undefined): WebWords {
   return words(`The server stopped before it was ready${said}`, `Server taiyaar hone se pehle hi ruk gaya${said}`);
 }
 
+/** What a learner is shown of their database: so many collections, so many documents of each, and for no longer than this. */
+const VIEW = { collections: 12, docs: 20, bytes: 30_000, ms: 2_000 } as const;
+/** The database as a check left it; undefined when it does not say. A problem's own verdict never hangs on it. */
+async function viewOf(db: Database): Promise<ServerDatabaseView | undefined> {
+  const look = async (): Promise<ServerDatabaseView> => {
+    const batch = (r: Record<string, unknown>) => (r["cursor"] as { firstBatch: unknown[] }).firstBatch;
+    const names = batch(await db.command({ listCollections: 1, nameOnly: true })).map((c) => String((c as { name: unknown }).name)).sort();
+    const all: [string, { count: number; docs: unknown[] }][] = [];
+    for (const name of names.slice(0, VIEW.collections)) {
+      const { n } = await db.command({ count: name });
+      all.push([name, { count: Number(n), docs: batch(await db.command({ find: name, limit: VIEW.docs, singleBatch: true })) }]);
+    }
+    // Too long: fewer of each, down to the counts alone.
+    for (let most: number = VIEW.docs; most > 0 && JSON.stringify(all).length > VIEW.bytes; ) {
+      most = Math.floor(most / 2);
+      for (const [, c] of all) c.docs.length = Math.min(c.docs.length, most);
+    }
+    return Object.fromEntries(all);
+  };
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<undefined>((resolve) => (timer = setTimeout(() => resolve(undefined), VIEW.ms)));
+  const view = look().catch(() => undefined);
+  return Promise.race([view, late]).finally(() => clearTimeout(timer));
+}
+
 interface Judged {
   readonly outcome: ServerOutcome;
+  readonly db?: ServerDatabaseView;
   readonly log: string;
 }
 
@@ -93,6 +119,8 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
   let exit: number | null | undefined;
   let address = "127.0.0.1";
   let page: OpenPage | null = null;
+  /** Files as they were read since the last deed: whatever is done may change them. */
+  const read = new Map<string, Promise<string | null>>();
 
   const ended = (p: Program): Promise<number | null> =>
     new Promise((resolve) => {
@@ -131,9 +159,10 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
   };
 
   const host: ServerHost = {
-    send: async (requests) => (over ? never() : stage.send(address, requests)),
-    restart: async () => (over ? never() : (await down(), over ? never() : up())),
+    send: async (requests) => (read.clear(), over ? never() : stage.send(address, requests)),
+    restart: async () => (read.clear(), over ? never() : (await down(), over ? never() : up())),
     run: async (args, stdin) => {
+      read.clear();
       if (over) return never();
       const now = stage.spawn([...argv, ...args], env);
       const [out, err] = [new Written(), new Written()];
@@ -152,14 +181,23 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
     },
     log: () => log.text() + note,
     ended: () => (exit === undefined ? null : { exit }),
-    file: async (path) => (over ? never() : stage.read(path)),
+    file: async (path, again = false) => {
+      if (over) return never();
+      // Each reading is a process in the sandbox: several expectations of one file, one after the other, share one.
+      if (again || !read.has(path)) read.set(path, stage.read(path));
+      return read.get(path)!;
+    },
     find: async (collection, filter) => {
       if (db === null) throw new Error("This problem has no database");
       return db.find(collection, filter);
     },
-    sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+    sleep: (ms) => {
+      read.clear();
+      return new Promise((r) => setTimeout(r, ms));
+    },
     // The address is one name for the browser, whichever of the two the server listens on.
     other: async (step) => {
+      read.clear();
       page ??= await browser.open(check, { origin: `http://localhost:${stage.port}`, path: check.path ?? "/", ask: askSite((requests) => stage.send(address, requests)) });
       return runPageStep(step as WebStep | PageOwnStep, page, files, PAGE_SETTLE_MS);
     },
@@ -190,7 +228,8 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
     // One still busy when the time ran out goes with its browser: closing its page could wait for it.
     if (page !== null) await (page as OpenPage).close().catch(() => browser.end());
   }
-  return { outcome, log: log.text() + note };
+  const view = db === null ? undefined : await viewOf(db);
+  return { outcome, log: log.text() + note, ...(view === undefined ? {} : { db: view }) };
 }
 
 const cut = (s: string, n: number): string => (s.length > n ? `${s.slice(0, n)}…` : s);
@@ -202,11 +241,11 @@ const brief = (s: ServerSeen, n: number): ServerSeen =>
         request: { ...s.request, ...(s.request.body === undefined ? {} : { body: cut(s.request.body, n) }) },
         ...(s.answer === undefined ? {} : { answer: { ...s.answer, headers: s.answer.headers.slice(0, 40).map(([name, v]) => [name, cut(v, HEADER)] as const), body: cut(s.answer.body, n) } }),
       };
-/** What a learner is shown of a check: why it failed, each request and its answer, and the end of the log. */
-export function shown({ message, step, seen }: ServerOutcome, log: string): string {
+/** What a learner is shown of a check: why it failed, each request and its answer, the end of the log, and what the database holds. */
+export function shown({ message, step, seen }: ServerOutcome, log: string, db?: ServerDatabaseView): string {
   let text = "";
   for (const n of SHOWN) {
-    text = JSON.stringify({ ...(message === undefined ? {} : { message }), ...(step === undefined ? {} : { step }), seen: seen.slice(0, 40).map((s) => brief(s, n)), log: log.length > 2 * n ? `…${log.slice(-2 * n)}` : log });
+    text = JSON.stringify({ ...(message === undefined ? {} : { message }), ...(step === undefined ? {} : { step }), seen: seen.slice(0, 40).map((s) => brief(s, n)), log: log.length > 2 * n ? `…${log.slice(-2 * n)}` : log, ...(db === undefined ? {} : { db }) });
     if (text.length <= SHOWN_BYTES) break;
   }
   return text;
@@ -240,8 +279,8 @@ async function judgeAll(files: WebFiles, run: ServerRun, request: RunRequest, st
     let found: TestResult;
     if (check === null) found = result("checker_error", "", "This check could not be read.");
     else {
-      const { outcome, log } = await judgeCheck(check, files, run, stage, browser);
-      found = result(outcome.ok ? "passed" : "wrong_answer", shown(outcome, log));
+      const { outcome, log, db } = await judgeCheck(check, files, run, stage, browser);
+      found = result(outcome.ok ? "passed" : "wrong_answer", shown(outcome, log, db));
     }
     tests.push(found);
     stop.record(index, found.status);

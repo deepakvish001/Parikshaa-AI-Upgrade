@@ -40,10 +40,27 @@ export function matchOptions(ctx: { scope: Scope; collated: Collated | undefined
   };
 }
 
-/** As the server does before it begins: matches side by side are one, and a sort is undone by the next. */
+/** Whether a stage after a `$lookup` could as well stand before it: it cuts, picks or sorts by what the join does not give. */
+function beforeJoin(s: Doc, as: string): boolean {
+  if ("$limit" in s || "$skip" in s) return true;
+  const given = s["$match"] ?? s["$sort"];
+  const touches = (v: Val): boolean =>
+    typeof v === "string" ? v.startsWith("$") && (v.startsWith("$$") || v.slice(1).split(".")[0] === as)
+    : Array.isArray(v) ? v.some(touches)
+    : isDoc(v) && Object.keys(v).some((k) => k === "$jsonSchema" || k === "$meta" || k.split(".")[0] === as || touches(v[k]));
+  return isDoc(given) && !touches(given);
+}
+
+/** As the server does before it begins: matches side by side are one, a sort is undone by the next, and what can goes before a join. */
 export function joined(stages: Doc[]): Doc[] {
   const out: Doc[] = [];
   for (const s of stages) {
+    const join = out.at(-1)?.["$lookup"];
+    if (isDoc(join) && typeof join["as"] === "string" && isDoc(s) && beforeJoin(s, join["as"].split(".")[0]!)) {
+      const moved = joined([...out.slice(0, -1), s]);
+      out.splice(0, out.length, ...moved, { $lookup: join });
+      continue;
+    }
     const last = out.at(-1);
     if (last && "$match" in s && "$match" in last) out[out.length - 1] = { $match: { $and: [last["$match"], s["$match"]] } };
     else if (last && "$sort" in s && "$sort" in last) out[out.length - 1] = s;

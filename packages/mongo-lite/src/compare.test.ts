@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { start } from "./server.js";
 import { CASES } from "./testing/all.js";
 import { fuzz } from "./testing/fuzz.js";
+import { plans } from "./testing/plans.js";
 import { KNOWN } from "./testing/known.js";
 import { runMongoose } from "./testing/mongoose.js";
 import { type Outcome, runAll } from "./testing/run.js";
@@ -49,6 +50,11 @@ describe.concurrent("compared with real MongoDB", () => {
     // Odd corners remain (README): at most one in five hundred. Reads and dates have none.
     if (show.length) console.warn(show.join("\n"));
     expect(show.length).toBeLessThanOrEqual(r.ran / 500);
+  });
+  it.skipIf(!LIVE)("reads an index as the real server does: the plan, the order, the keys looked at", { timeout: 120_000 }, async () => {
+    const r = await plans(LIVE!, seed, rounds * 5);
+    expect(r.asked).toBe(rounds * 15);
+    expect(r.differences).toEqual([]);
   });
   it.skipIf(!LIVE).each(["find", "dates", "positional"])("has no wrong answer in random %s", { timeout: 120_000 }, async (kind) => {
     const r = await fuzz(LIVE!, seed + 1000, rounds / 2, kind);

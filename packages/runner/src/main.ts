@@ -66,7 +66,7 @@ if (isolation === "gvisor") {
   if (!result.ok) fail(explainSelfTest(result, slot, workRoot));
   process.stdout.write(
     `sandbox self-test passed: a program ran from uid ${slot.uid}'s own directory under ${workRoot}, in fresh namespaces, ` +
-      "with no capabilities, no_new_privs, and no way to make a user namespace\n",
+      "with no capabilities, no_new_privs, no way to make a user namespace, and nowhere to write but its own places\n",
   );
 }
 
