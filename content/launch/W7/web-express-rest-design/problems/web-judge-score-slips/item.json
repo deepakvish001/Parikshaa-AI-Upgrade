@@ -1,0 +1,899 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-judge-score-slips",
+  "version": 1,
+  "title": "A judge hands in a score",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "error-statuses",
+      "order-of-checks"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, judges, rounds, API, checks and editorial; the common idea of choosing the right error status is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "REST and status codes",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Six questions, one after another, and each may end the matter. Write them in the order of the table and return at the first that fits.",
+    "In the starter one thing happens to every request before your route sees it. What does a caller without a token get if exactly that goes wrong?",
+    "The reader of the body need not stand at the top of the file: it can stand in this one route, behind the functions that ask who, where and whether they may. And a score of 0 is a score."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "judges.js",
+        "content": {
+          "$file": "start/judges.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rounds.js",
+        "content": {
+          "$file": "start/rounds.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "body-before-token",
+      "why": "Reads the body before it asks who is calling, so a stranger with a broken body gets 400 instead of 401.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/body-before-token/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-is-nothing",
+      "why": "Tests the score with `!score`, so a true 0 counts as missing.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/zero-is-nothing/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-slip-a-round",
+      "why": "Refuses the second judge, because it asks only whether the round has a slip.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-slip-a-round/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "known-but-401",
+      "why": "Answers 401 to a judge of another event, though the judge is known.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/known-but-401/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "good-slip",
+      "hidden": false,
+      "title": {
+        "en": "A good slip is saved",
+        "hg": "Sahi slip save hoti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-1/slips",
+          "headers": {
+            "authorization": "Bearer mk-red-61"
+          },
+          "json": {
+            "score": 8.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "round": "mk-1",
+            "judge": "Sunanda Patil",
+            "score": 8.5
+          }
+        },
+        {
+          "do": "request",
+          "path": "/rounds/mk-1/slips"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "round": "mk-1",
+              "judge": "Sunanda Patil",
+              "score": 8.5
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "who-and-where",
+      "hidden": false,
+      "title": {
+        "en": "Who, where, and may they",
+        "hg": "Kaun, kahan, aur ijaazat hai ya nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-1/slips",
+          "json": {
+            "score": 8
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-1/slips",
+          "headers": {
+            "authorization": "Bearer mk-red-99"
+          },
+          "json": {
+            "score": 8
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-7/slips",
+          "headers": {
+            "authorization": "Bearer mk-red-61"
+          },
+          "json": {
+            "score": 8
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/yg-1/slips",
+          "headers": {
+            "authorization": "Bearer mk-red-61"
+          },
+          "json": {
+            "score": 8
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "We know this judge, and the round is not of her event: 403.",
+            "hg": "Is judge ko hum jaante hain, par round uske event ka nahi hai: 403."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/rounds/mk-1/slips"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/rounds/yg-1/slips"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "not-readable",
+      "hidden": false,
+      "title": {
+        "en": "A slip that cannot be read",
+        "hg": "Jo slip padhi hi na ja sake"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-2/slips",
+          "headers": {
+            "authorization": "Bearer mk-blue-27",
+            "content-type": "application/json"
+          },
+          "body": "{\"score\": 8."
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-2/slips",
+          "headers": {
+            "authorization": "Bearer mk-blue-27"
+          },
+          "json": {
+            "score": "8.5"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-2/slips",
+          "headers": {
+            "authorization": "Bearer mk-blue-27"
+          },
+          "json": {
+            "points": 8
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-2/slips",
+          "headers": {
+            "authorization": "Bearer mk-blue-27"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A request without any body: 400.",
+            "hg": "Request me body hi nahi: 400."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-2/slips",
+          "headers": {
+            "authorization": "Bearer mk-blue-27"
+          },
+          "json": {
+            "score": 9
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/rounds/mk-2/slips"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "round": "mk-2",
+              "judge": "Arjun Khot",
+              "score": 9
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "against-the-rule",
+      "hidden": false,
+      "title": {
+        "en": "Readable, but against the rule",
+        "hg": "Padhi ja sakti hai, par niyam ke khilaaf"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-1/slips",
+          "headers": {
+            "authorization": "Bearer mk-red-61"
+          },
+          "json": {
+            "score": 10.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-1/slips",
+          "headers": {
+            "authorization": "Bearer mk-red-61"
+          },
+          "json": {
+            "score": 8.3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/rounds/mk-1/slips"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-1/slips",
+          "headers": {
+            "authorization": "Bearer mk-red-61"
+          },
+          "json": {
+            "score": 10
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "The highest score itself is allowed, and the refused slips were not saved.",
+            "hg": "Sabse bada score khud chalta hai, aur mana ki gayi slips save nahi hui thi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "twice",
+      "hidden": false,
+      "title": {
+        "en": "One slip for each judge",
+        "hg": "Har judge ki ek slip"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-1/slips",
+          "headers": {
+            "authorization": "Bearer mk-red-61"
+          },
+          "json": {
+            "score": 8.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-1/slips",
+          "headers": {
+            "authorization": "Bearer mk-red-61"
+          },
+          "json": {
+            "score": 9
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-1/slips",
+          "headers": {
+            "authorization": "Bearer mk-blue-27"
+          },
+          "json": {
+            "score": 7.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "Another judge of the event may score the same round.",
+            "hg": "Event ka doosra judge isi round ko score de sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-2/slips",
+          "headers": {
+            "authorization": "Bearer mk-red-61"
+          },
+          "json": {
+            "score": 6
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/rounds/mk-1/slips"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "round": "mk-1",
+              "judge": "Sunanda Patil",
+              "score": 8.5
+            },
+            {
+              "round": "mk-1",
+              "judge": "Arjun Khot",
+              "score": 7.5
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "two-faults",
+      "hidden": true,
+      "title": {
+        "en": "Two faults in one slip",
+        "hg": "Ek slip me do galtiyan"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/yg-1/slips",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"score\": 8."
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "No token and a broken body: who is calling comes first, so 401.",
+            "hg": "Token nahi aur body bhi tooti: pehle ye ki kaun hai, isliye 401."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/yg-9/slips",
+          "json": {
+            "score": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-1/slips",
+          "headers": {
+            "authorization": "Bearer yg-green-88"
+          },
+          "json": {
+            "score": "7"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "Another event and a score as text: 403 comes before 400.",
+            "hg": "Doosra event aur score text me: 403 pehle, 400 baad me."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/yg-1/slips",
+          "headers": {
+            "authorization": "Bearer yg-green-88"
+          },
+          "json": {
+            "score": 12
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/yg-1/slips",
+          "headers": {
+            "authorization": "Bearer yg-green-88"
+          },
+          "json": {
+            "score": "12"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A second slip with a score as text: 400 comes before 409.",
+            "hg": "Doosri slip aur score text me: 400 pehle, 409 baad me."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/yg-1/slips",
+          "headers": {
+            "authorization": "Bearer yg-green-88"
+          },
+          "json": {
+            "score": 20.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "A second slip with too high a score: 422 comes before 409.",
+            "hg": "Doosri slip aur score had se upar: 422 pehle, 409 baad me."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/rounds/yg-1/slips"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "round": "yg-1",
+              "judge": "R. Meenakshi",
+              "score": 12
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "the-edges",
+      "hidden": true,
+      "title": {
+        "en": "The lowest, the highest and just past them",
+        "hg": "Sabse kam, sabse zyada, aur zara sa aage"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/yg-1/slips",
+          "headers": {
+            "authorization": "Bearer yg-green-88"
+          },
+          "json": {
+            "score": -0.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/yg-1/slips",
+          "headers": {
+            "authorization": "Bearer yg-green-88"
+          },
+          "json": {
+            "score": 20.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/yg-1/slips",
+          "headers": {
+            "authorization": "Bearer yg-green-88"
+          },
+          "json": {
+            "score": 19.75
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/yg-1/slips",
+          "headers": {
+            "authorization": "Bearer yg-green-88"
+          },
+          "json": {
+            "score": 20
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "In this round the highest score is 20.",
+            "hg": "Is round me sabse bada score 20 hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-2/slips",
+          "headers": {
+            "authorization": "Bearer mk-red-61"
+          },
+          "json": {
+            "score": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "0 is a score like any other.",
+            "hg": "0 bhi baaki jaisa hi ek score hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "round": "mk-2",
+            "judge": "Sunanda Patil",
+            "score": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rounds/mk-2/slips",
+          "headers": {
+            "authorization": "Bearer mk-red-61"
+          },
+          "json": {
+            "score": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-meet-office-addresses",
+    "web-prize-money-ledger"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Judge ne score bheja",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Chhe sawaal, ek ke baad ek, aur har sawaal par baat khatam ho sakti hai. Unhe table ke kram me likho aur jo pehla lage wahin return karo.",
+        "Starter me aapke route se pehle har request ke saath ek kaam hota hai. Agar wahi kaam bigad jaaye, to bina token wale ko kya jawab milega?",
+        "Body padhne wala file me sabse upar ho, ye zaroori nahi: wo isi ek route me, kaun, kahan aur ijaazat poochne wale functions ke peeche khada ho sakta hai. Aur 0 bhi ek score hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

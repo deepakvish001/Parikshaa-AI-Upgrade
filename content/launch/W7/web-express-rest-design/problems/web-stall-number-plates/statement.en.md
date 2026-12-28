@@ -1,4 +1,4 @@
-At the sports meet every food stall has a painted number plate, such as `T-07`. The volunteer at the gate chooses the plate and sends the stall in. The first version of the API went wrong twice: on a poor line one stall was sent two times and stood in the list twice, and a program that only opened every link emptied the whole list. **Rewrite `server.js`** so that it has these four addresses and no others. `stalls.js` holds the first stalls; you cannot change it. The server listens on `process.env.PORT`.
+At the sports meet every food stall has a number plate, such as `T-07`, chosen by the volunteer at the gate. The first API went wrong twice: a stall sent again on a poor line stood in the list two times, and a program that only opened every link emptied the list. **Rewrite `server.js`** with these four addresses and no others. The first stalls are in `stalls.js` (read-only). The server listens on `process.env.PORT`.
 
 | Request | Answer |
 |---|---|
@@ -8,11 +8,10 @@ At the sports meet every food stall has a painted number plate, such as `T-07`. 
 | `DELETE /stalls/:plate` | `204`, no body |
 
 - A stall has exactly these fields: `plate`, `owner`, `food`, `phone`, `tables`.
-- What `PUT` sends is the **whole** stall. `owner` and `food` are always sent. Without `phone` it is `null`, without `tables` it is `0`, whatever stood there before.
-- The plate is the one in the address. A `plate` in the body does not count.
-- The same `PUT` sent again changes nothing more.
-- No `GET` changes anything.
-- `GET` or `DELETE` of a plate that is not there, or not there any more: `404` and `{"error": "..."}`, in your own words.
+- `PUT` sends the **whole** stall, always with `owner` and `food`. A missing `phone` is `null` and a missing `tables` is `0`, whatever stood there before.
+- The plate in the address counts, never a `plate` in the body.
+- The same `PUT` again changes nothing more. A `GET` never changes anything.
+- `GET` or `DELETE` of a plate that is not there (any more): `404` and `{"error": "..."}`, in your own words.
 - `POST /stalls` and `GET /stalls/:plate/remove` are gone: `404`.
 
 **Example.** `PUT /stalls/T-31` with `{"owner": "Nasreen Bano", "food": "poha", "tables": 3}` gives `201` and
