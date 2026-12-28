@@ -39,7 +39,7 @@ for _ in range(t):
     need(len(row) == 7, "seven values")
     n, d, p, most = int(row[0]), int(row[1]), int(row[2]), int(row[6])
     s0, q, c = float(row[3]), float(row[4]), float(row[5])
-    need(1 <= n <= 100 and 1 <= d <= 6 and 1 <= p <= 4000 and 0 <= most <= 60, "a size is out of range")
+    need(1 <= n <= 200 and 1 <= d <= 6 and 1 <= p <= 4000 and 0 <= most <= 60, "a size is out of range")
     need(0.01 <= s0 <= 1000 and 0.1 <= q <= 0.9 and 0.01 <= c <= 0.9, "s0, q or c is out of range")
     total += p
     for i in range(n + p):

@@ -32,7 +32,7 @@ Loss 0.25, slope 0.6, square 0.36, c 0.5, q 0.5. Step 4 ke liye loss zyada se zy
 
 ### Brute force
 
-Har start aur har step ke liye loss rows se nikalo. 4,000 starts, 61 steps, 100 rows aur 6 features par ye lagbhag 150 million chhote steps hain, plain Python mein bahut dheema.
+Har start aur har step ke liye loss rows se nikalo. 4,000 starts, 61 steps, 200 rows aur 6 features par ye lagbhag 300 million chhote steps hain, plain Python mein bahut dheema.
 
 ### Optimal
 

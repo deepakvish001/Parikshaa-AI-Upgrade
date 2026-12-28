@@ -1,6 +1,6 @@
 The loss of a model with one weight $x$ is a bowl:
 
-$$f(x) = a \, (x - c)^2$$
+$$f(x) = a (x - c)^2$$
 
 Its bottom is at $c$, and $a > 0$ says how steep it is. We start at `start` and take steps against the slope $f'(x)$, each with the same `rate`:
 

@@ -2,7 +2,7 @@ Every night Farhan starts many training runs, and in the morning he reads their 
 
 1. `broken`: is some loss not a finite number (`nan`, or `inf` for endless)?
 2. `runaway`: is the last loss larger than the first one?
-3. `bouncing`: are there too many turns? Step $i$, with $1 \le i \le m-2$, is a **turn** when the loss goes strictly up on one side of it and strictly down on the other: down to it and up after it, or the other way. The run bounces when **more than half** of these $m-2$ steps are turns.
+3. `bouncing`: are there too many turns? Step $i$, with $1 \le i \le m-2$, is a **turn** when the loss goes strictly up on one side of it and strictly down on the other: down to it and up after it, or the other way. The run bounces when **more than half** of these $m-2$ inner steps are turns.
 4. `stuck`: is the last loss above half of the first one, while among the last `window` losses the largest minus the smallest is below one hundredth of the first loss?
 
 If every answer is no, the run is `healthy`. With the name he writes one whole number:

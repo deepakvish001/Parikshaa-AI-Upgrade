@@ -32,7 +32,7 @@ Loss 0.25, slope 0.6, squared 0.36, c 0.5, q 0.5. Step 4 would need a loss of at
 
 ### Brute force
 
-For each start and each step, compute the loss from the rows. With 4,000 starts, 61 steps, 100 rows and 6 features that is about 150 million small steps, too slow in plain Python.
+For each start and each step, compute the loss from the rows. With 4,000 starts, 61 steps, 200 rows and 6 features that is about 300 million small steps, too slow in plain Python.
 
 ### Optimal
 

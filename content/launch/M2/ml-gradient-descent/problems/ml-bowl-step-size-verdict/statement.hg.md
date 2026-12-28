@@ -1,6 +1,6 @@
 Ek weight $x$ wale model ka loss ek katore jaisa hai:
 
-$$f(x) = a \, (x - c)^2$$
+$$f(x) = a (x - c)^2$$
 
 Uska tala $c$ par hai, aur $a > 0$ batata hai ki wo kitna khada hai. Hum `start` se shuru karte hain aur slope $f'(x)$ ke ulte kadam lete hain, har kadam usi `rate` ke saath:
 
