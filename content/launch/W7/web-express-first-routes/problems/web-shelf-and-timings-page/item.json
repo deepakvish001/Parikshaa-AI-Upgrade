@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-shelf-and-timings-page",
+  "version": 1,
+  "title": "The shelf and the timings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "express",
+      "http"
+    ],
+    "patterns": [
+      "json-response"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own library data, addresses, checks and editorial; the common idea of sending an array and an object as JSON is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "First routes",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "All three values are imported already. You do not have to build, join or count anything.",
+    "A browser and a program both read the content type to learn what came. One call sets it for JSON and turns the value into text as well.",
+    "Give res.json the array or the object itself, not a text made from it. For the empty list do the same: no if is needed."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "sends-a-string",
+      "why": "Makes the JSON text by hand and gives it to `res.send`, which calls every string `text/html`.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/sends-a-string/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-is-404",
+      "why": "Answers 404 when there are no new books, although the empty list is the right answer.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/nothing-is-404/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "copies-the-data",
+      "why": "Types today's data into the routes, so a change in `data.js` is never seen.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/copies-the-data/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-shelf",
+      "hidden": false,
+      "title": {
+        "en": "GET /shelf is the list of books",
+        "hg": "GET /shelf books ki list hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/shelf"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "title": "Godan",
+              "author": "Premchand",
+              "copies": 3
+            },
+            {
+              "title": "Wings of Fire",
+              "author": "A. P. J. Abdul Kalam",
+              "copies": 2
+            },
+            {
+              "title": "Malgudi Days",
+              "author": "R. K. Narayan",
+              "copies": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-timings",
+      "hidden": false,
+      "title": {
+        "en": "GET /timings is one object",
+        "hg": "GET /timings ek object hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/timings"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "opens": "08:00",
+            "closes": "20:00",
+            "closedOn": "Monday"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-new-books",
+      "hidden": false,
+      "title": {
+        "en": "No new books: an empty list, status 200",
+        "hg": "Nayi book nahi: khaali list, status 200"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/new-books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "said-to-be-json",
+      "hidden": false,
+      "title": {
+        "en": "Each answer says that it is JSON",
+        "hg": "Har jawab batata hai ki wo JSON hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/shelf"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json",
+          "say": {
+            "en": "GET /shelf does not say that it is JSON: its content type is not application/json.",
+            "hg": "GET /shelf nahi batata ki wo JSON hai: uska content type application/json nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/timings"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json",
+          "say": {
+            "en": "GET /timings does not say that it is JSON: its content type is not application/json.",
+            "hg": "GET /timings nahi batata ki wo JSON hai: uska content type application/json nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/new-books"
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json",
+          "say": {
+            "en": "GET /new-books does not say that it is JSON: its content type is not application/json.",
+            "hg": "GET /new-books nahi batata ki wo JSON hai: uska content type application/json nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-day",
+      "hidden": true,
+      "title": {
+        "en": "Another day, other data",
+        "hg": "Doosra din, doosra data"
+      },
+      "files": {
+        "data.js": "export const shelf = [\n  { title: \"Gitanjali\", author: \"Rabindranath Tagore\", copies: 4 },\n  { title: \"Raag Darbari\", author: \"Shrilal Shukla\", copies: 0 },\n];\n\nexport const timings = { opens: \"10:00\", closes: \"17:30\", closedOn: null };\n\nexport const newBooks = [{ title: \"Train to Pakistan\", author: \"Khushwant Singh\", copies: 1 }];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/shelf"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "title": "Gitanjali",
+              "author": "Rabindranath Tagore",
+              "copies": 4
+            },
+            {
+              "title": "Raag Darbari",
+              "author": "Shrilal Shukla",
+              "copies": 0
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/timings"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "opens": "10:00",
+            "closes": "17:30",
+            "closedOn": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/new-books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "title": "Train to Pakistan",
+              "author": "Khushwant Singh",
+              "copies": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bare-shelf",
+      "hidden": true,
+      "title": {
+        "en": "All books are out, two are new",
+        "hg": "Saari books bahar hain, do nayi hain"
+      },
+      "files": {
+        "data.js": "export const shelf = [];\n\nexport const timings = { opens: \"09:00\", closes: \"13:00\", closedOn: \"Friday\" };\n\nexport const newBooks = [\n  { title: \"Tamas\", author: \"Bhisham Sahni\", copies: 2 },\n  { title: \"Nirmala\", author: \"Premchand\", copies: 5 },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/shelf"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/new-books"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].title",
+          "is": [
+            "Tamas",
+            "Nirmala"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/timings"
+        },
+        {
+          "expect": "json",
+          "at": "$.closedOn",
+          "is": "Friday"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Shelf aur khulne ka samay",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teeno values pehle se import hain. Aapko kuch banana, jodna ya ginna nahi hai.",
+        "Browser aur program dono content type padh kar jaante hain ki kya aaya. Ek hi call use JSON ke liye set karti hai, aur value ko text me bhi badalti hai.",
+        "res.json ko array ya object hi do, usse bana text nahi. Khaali list ke liye bhi yahi karo: if ki zaroorat nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

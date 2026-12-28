@@ -1,0 +1,463 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-book-from-another-village",
+  "version": 1,
+  "title": "A book from another village",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "node",
+      "http"
+    ],
+    "patterns": [
+      "fetch-response-ok",
+      "partial-failure"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, villages, files, checks and editorial; the common idea of asking several other servers and joining what they say is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "A web server by hand",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write a function that asks one village and always comes back with one of three results. What does fetch do on a 404, on a 500, and when the other side hangs up?",
+    "Look at the status before you read the body: 404 is a clear no, every other failing status means that nobody knows. A cut line and broken JSON arrive as errors.",
+    "Put fetch and the awaited json() into one try whose catch gives \"could not ask\". Let URL write the title into the address. Start all calls with map and wait for them with Promise.all."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "villages.js",
+        "content": {
+          "$file": "start/villages.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "shelves.json",
+        "content": {
+          "$file": "start/shelves.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "every-failure-means-no",
+      "why": "Takes every status that is not ok for \"not there\", so a village whose server is broken seems to have no such book.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/every-failure-means-no/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "title-as-it-is",
+      "why": "Glues the title into the address without encoding it, so it ends at the first & or #.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/title-as-it-is/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-404-is-looked-at",
+      "why": "Looks for 404 alone and reads any other answer as a book, also a 503 whose body is JSON.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-404-is-looked-at/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-after-another",
+      "why": "Awaits each village inside a loop, so the reader waits for all of them one by one.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-after-another/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "two-have-it",
+      "hidden": false,
+      "title": {
+        "en": "Two villages have the book",
+        "hg": "Kitaab do gaon me hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/find?title=Boats%20of%20Kerala"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "title": "Boats of Kerala",
+            "found": [
+              {
+                "village": "Devgaon",
+                "copies": 2
+              },
+              {
+                "village": "Sonpur",
+                "copies": 1
+              }
+            ],
+            "couldNotAsk": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/find?title=The%20Last%20Tonga"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "title": "The Last Tonga",
+            "found": [],
+            "couldNotAsk": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-is-broken",
+      "hidden": false,
+      "title": {
+        "en": "Sonpur's server is broken",
+        "hg": "Sonpur ka server kharaab hai"
+      },
+      "env": {
+        "SONPUR": "broken"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/find?title=Boats%20of%20Kerala"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "title": "Boats of Kerala",
+            "found": [
+              {
+                "village": "Devgaon",
+                "copies": 2
+              }
+            ],
+            "couldNotAsk": [
+              "Sonpur"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "which-book",
+      "hidden": false,
+      "title": {
+        "en": "No title, or an empty one",
+        "hg": "Title nahi, ya khaali title"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/find"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/find?title="
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/books"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/find?title=Boats%20of%20Kerala"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "same-moment",
+      "hidden": false,
+      "title": {
+        "en": "All villages are asked at the same moment",
+        "hg": "Saare gaon se ek hi pal me poocha jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/find?title=The%20Potter's%20Daughter"
+        },
+        {
+          "expect": "json",
+          "at": "$.found",
+          "is": [
+            {
+              "village": "Rampur",
+              "copies": 3
+            }
+          ]
+        },
+        {
+          "expect": "log",
+          "has": "All 3 villages are being asked at the same moment",
+          "say": {
+            "en": "The villages were asked one after another. Start all the calls first, then wait for them.",
+            "hg": "Gaon se ek ke baad ek poocha gaya. Pehle saari calls shuru karo, phir unka intezaar karo."
+          }
+        }
+      ]
+    },
+    {
+      "id": "line-is-cut",
+      "hidden": true,
+      "title": {
+        "en": "One village hangs up, twice",
+        "hg": "Ek gaon line kaat deta hai, do baar"
+      },
+      "env": {
+        "DEVGAON": "closed"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/find?title=Boats%20of%20Kerala"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "title": "Boats of Kerala",
+            "found": [
+              {
+                "village": "Sonpur",
+                "copies": 1
+              }
+            ],
+            "couldNotAsk": [
+              "Devgaon"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/find?title=The%20Potter's%20Daughter"
+        },
+        {
+          "expect": "json",
+          "at": "$.couldNotAsk",
+          "is": [
+            "Devgaon"
+          ]
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "nobody-can-say",
+      "hidden": true,
+      "title": {
+        "en": "Three villages, three kinds of trouble",
+        "hg": "Teen gaon, teen tarah ki mushkil"
+      },
+      "env": {
+        "DEVGAON": "garbled",
+        "RAMPUR": "counting",
+        "SONPUR": "closed"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/find?title=Boats%20of%20Kerala"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "title": "Boats of Kerala",
+            "found": [],
+            "couldNotAsk": [
+              "Devgaon",
+              "Rampur",
+              "Sonpur"
+            ]
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "odd-titles",
+      "hidden": true,
+      "title": {
+        "en": "Titles with signs and Hindi letters",
+        "hg": "Title me nishaan aur Hindi letters"
+      },
+      "files": {
+        "shelves.json": "[\n  {\n    \"village\": \"Rampur\",\n    \"title\": \"Rain & Rice: 100+ meals? #1\",\n    \"copies\": 4\n  },\n  {\n    \"village\": \"Devgaon\",\n    \"title\": \"Rain \",\n    \"copies\": 9\n  },\n  {\n    \"village\": \"Sonpur\",\n    \"title\": \"मिट्टी का घोड़ा\",\n    \"copies\": 1\n  },\n  {\n    \"village\": \"Rampur\",\n    \"title\": \"मिट्टी का घोड़ा\",\n    \"copies\": 6\n  },\n  {\n    \"village\": \"Devgaon\",\n    \"title\": \"मिट्टी का घोड़ा\",\n    \"copies\": 5\n  }\n]\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/find?title=Rain%20%26%20Rice%3A%20100%2B%20meals%3F%20%231"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "title": "Rain & Rice: 100+ meals? #1",
+            "found": [
+              {
+                "village": "Rampur",
+                "copies": 4
+              }
+            ],
+            "couldNotAsk": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/find?title=%E0%A4%AE%E0%A4%BF%E0%A4%9F%E0%A5%8D%E0%A4%9F%E0%A5%80%20%E0%A4%95%E0%A4%BE%20%E0%A4%98%E0%A5%8B%E0%A4%A1%E0%A4%BC%E0%A4%BE"
+        },
+        {
+          "expect": "json",
+          "at": "$.found",
+          "is": [
+            {
+              "village": "Devgaon",
+              "copies": 5
+            },
+            {
+              "village": "Rampur",
+              "copies": 6
+            },
+            {
+              "village": "Sonpur",
+              "copies": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Doosre gaon ki kitaab",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek function likho jo ek gaon se pooche aur hamesha teen me se ek result lekar laute. 404 par, 500 par, aur saamne wala line kaat de tab fetch kya karta hai?",
+        "Body padhne se pehle status dekho: 404 saaf nahi hai, baaki har fail hota status matlab kisi ko nahi pata. Kati line aur toota JSON error ban kar aate hain.",
+        "fetch aur await kiya hua json() ek hi try me rakho, jiska catch \"pooch nahi paaye\" de. Title ko address me URL se likhwao. Saari calls map se shuru karo aur Promise.all se unka intezaar karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

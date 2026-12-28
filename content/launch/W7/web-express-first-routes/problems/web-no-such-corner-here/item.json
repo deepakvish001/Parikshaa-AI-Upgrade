@@ -1,0 +1,343 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-no-such-corner-here",
+  "version": 1,
+  "title": "No such corner here",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "express",
+      "http"
+    ],
+    "patterns": [
+      "not-found-handler",
+      "send-status"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own reading room, addresses, checks and editorial; the common idea of one last answer for unknown addresses is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "First routes",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Express goes through your file from the top and stops at the first answer. Who is left when all the routes have been asked?",
+    "The bell needs a route like any other, for POST. The answer for unknown addresses needs no address and no method of its own, only the right place.",
+    "Put app.use with a function of req and res just above app.listen, below the bell. Inside: status 404, then json with the error, req.method and req.path."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "bell-below-the-last",
+      "why": "Adds the bell's route below the answer for unknown addresses, so the bell is never reached.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/bell-below-the-last/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "query-in-the-path",
+      "why": "Uses `req.url`, which still holds the query, so the path is not the plain one.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/query-in-the-path/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-for-get",
+      "why": "Catches unknown addresses with `app.get`, so an unknown POST still gets Express's own page.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-for-get/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-found-with-200",
+      "why": "Sends the right JSON but no status, so the caller reads 200: all is well.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/not-found-with-200/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "unknown-corner",
+      "hidden": false,
+      "title": {
+        "en": "GET /maps is told that it does not exist",
+        "hg": "GET /maps ko pata chalta hai ki wo hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/maps"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json",
+          "say": {
+            "en": "The answer for /maps is not JSON: Express's own page came.",
+            "hg": "/maps ka jawab JSON nahi hai: Express ka apna page aaya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such corner",
+            "method": "GET",
+            "path": "/maps"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-bell",
+      "hidden": false,
+      "title": {
+        "en": "POST /bell answers 202 and Accepted",
+        "hg": "POST /bell ka jawab 202 aur Accepted"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bell"
+        },
+        {
+          "expect": "status",
+          "is": 202,
+          "say": {
+            "en": "POST /bell must answer 202. Is its route there, and above the last answer?",
+            "hg": "POST /bell ko 202 dena chahiye. Kya uska route hai, aur aakhri jawab ke upar hai?"
+          }
+        },
+        {
+          "expect": "body",
+          "is": "Accepted"
+        }
+      ]
+    },
+    {
+      "id": "old-corners",
+      "hidden": false,
+      "title": {
+        "en": "The two old addresses answer as before",
+        "hg": "Dono purane address pehle jaise jawab dete hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "Welcome to the reading room"
+        },
+        {
+          "do": "request",
+          "path": "/corners"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "newspapers",
+            "children",
+            "exam books"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "with-a-query",
+      "hidden": true,
+      "title": {
+        "en": "The path is named without its query",
+        "hg": "Path query ke bina aata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/maps/old?floor=2&lang=hi"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such corner",
+            "method": "GET",
+            "path": "/maps/old"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bell?loud=yes"
+        },
+        {
+          "expect": "status",
+          "is": 202
+        }
+      ]
+    },
+    {
+      "id": "other-methods",
+      "hidden": true,
+      "title": {
+        "en": "A known address with an unknown method",
+        "hg": "Jaana address, anjaana method"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/bell"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such corner",
+            "method": "GET",
+            "path": "/bell"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/corners"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such corner",
+            "method": "POST",
+            "path": "/corners"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/chairs/7"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such corner",
+            "method": "DELETE",
+            "path": "/chairs/7"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/corners"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Aisa koi kona yahan nahi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Express aapki file me upar se chalta hai aur pehle jawab par ruk jaata hai. Saare routes se poochhne ke baad kaun bachta hai?",
+        "Ghanti ko baaki sab jaisa route chahiye, POST ke liye. Anjaane address ke jawab ko na apna address chahiye na method, bas sahi jagah.",
+        "app.listen ke theek upar, ghanti ke neeche, app.use me req aur res wala function rakho. Andar: status 404, phir json me error, req.method aur req.path."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
