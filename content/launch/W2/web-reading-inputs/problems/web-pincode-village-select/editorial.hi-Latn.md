@@ -28,7 +28,7 @@ village.value = "";
 ## Aam galtiyan
 
 - **Sirf options jodna.** Akele `append` se Nashik ki jagahein Satara wali jagahon ke neeche lag jaati hain.
-- **Purana address reh jaata hai.** List nayi hai, par envelope ab bhi `Wai, Satara 412803` kehta hai. Koi use aise hi post kar dega.
+- **Purana address reh jaata hai.** List nayi hai, par envelope ab bhi `Dhom, Satara 412803` kehta hai. Koi use aise hi post kar dega.
 - **Pin code se dhoondhna.** Panchgani aur Bhilar dono ka pin `412805` hai. Pin se khoj hamesha pehle wale ko paati hai, isliye Bhilar ko koi likh hi nahi sakta. Aisi cheez lo jo har entry me alag ho.
 - **Sirf unlock karna.** Wapas `Choose a district` par jaane ke baad bhi khaali select khula rehta hai.
 

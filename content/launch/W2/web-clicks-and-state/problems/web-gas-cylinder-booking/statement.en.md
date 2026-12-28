@@ -1,6 +1,6 @@
 The gas agency answers slowly, so people press twice and get two cylinders. **Write `script.js`** so that no booking is sent twice and every card shows how far it is.
 
-Each `.card` has a `data-id`, a line `.state` and a button `.book`. `agency.js` gives you `sendBooking(id, done)`. It sends one request. When the answer comes, it calls your function `done` with an object: `{ ok: true, number: 4071 }` or `{ ok: false, reason: "The line is busy" }`.
+Each `.card` has a `data-id`, a line `.state` and a button `.book`. `agency.js` gives you `sendBooking(id, done)`. It sends one request. When the answer comes, it calls your function `done` with an object: `{ ok: true, number: 4071 }` or `{ ok: false, reason: "The line is busy" }`. That takes 3 seconds, or a click on `Answer now` at the top.
 
 **The four states of a card**
 

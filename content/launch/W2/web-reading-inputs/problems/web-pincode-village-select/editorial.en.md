@@ -28,7 +28,7 @@ village.value = "";
 ## Common mistakes
 
 - **Only adding options.** With `append` alone, the places of Nashik stand under those of Satara.
-- **The old address stays.** The list is new, but the envelope still says `Wai, Satara 412803`. Someone will post it like that.
+- **The old address stays.** The list is new, but the envelope still says `Dhom, Satara 412803`. Someone will post it like that.
 - **Looking up by pin code.** Panchgani and Bhilar share `412805`. A search by pin always finds the first one, so nobody can write to Bhilar. Use something that is different for each entry.
 - **Only unlocking.** After going back to `Choose a district`, an empty select stays open.
 

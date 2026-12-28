@@ -10,7 +10,7 @@ Page par do selects hain, `#district` (District) aur `#village` (Village or town
 
 **Line `#address`**
 
-- Jab koi jagah chuni ho: uska naam, district aur pin code, jaise `Wai, Satara 412803`.
+- Jab koi jagah chuni ho: uska naam, district aur pin code, jaise `Dhom, Satara 412803`.
 - Baaki har haalat me: `Choose a district and a village`. Yaani doosra district chunte hi purana address bhi hat jaata hai.
 
-**Example.** Bhejne wala `Satara` chunta hai, aur `#village` me `Wai`, `Panchgani`, `Bhilar` aur `Mahabaleshwar` milte hain. Wo `Wai` chunta hai: envelope par `Wai, Satara 412803` aata hai. Wo district badalkar `Nashik` karta hai: envelope kehta hai `Choose a district and a village`.
+**Example.** Bhejne wala `Satara` chunta hai, aur `#village` me `Dhom`, `Panchgani`, `Bhilar` aur `Mahabaleshwar` milte hain. Wo `Dhom` chunta hai: envelope par `Dhom, Satara 412803` aata hai. Wo district badalkar `Nashik` karta hai: envelope kehta hai `Choose a district and a village`.

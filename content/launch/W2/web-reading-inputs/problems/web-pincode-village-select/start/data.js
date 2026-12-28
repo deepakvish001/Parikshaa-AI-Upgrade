@@ -1,7 +1,7 @@
 // Every village or town with its pin code. Two places can share one post office, and so one pin code.
 const PLACES = {
   Satara: [
-    { name: "Wai", pin: "412803" },
+    { name: "Dhom", pin: "412803" },
     { name: "Panchgani", pin: "412805" },
     { name: "Bhilar", pin: "412805" },
     { name: "Mahabaleshwar", pin: "412806" },
