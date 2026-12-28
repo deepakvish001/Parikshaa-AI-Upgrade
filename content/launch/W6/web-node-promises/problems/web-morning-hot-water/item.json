@@ -1,0 +1,318 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-morning-hot-water",
+  "version": 1,
+  "title": "Hot water in the morning",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "promises"
+    ],
+    "patterns": [
+      "first-success-and-abort"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own geyser story, helper with states, messages, checks and editorial; only the built-in promise tools and AbortController are shared.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Promises and await",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "There are two jobs here: to know which geyser is ready first, and to put the others out. A promise can do only the first.",
+    "Of the four tools for a list of promises, one passes over those that reject and takes the first that succeeds. Give every geyser the same signal, and the time limit can use it too.",
+    "When the limit has put all geysers out, the promises reject just as they do when all are broken. The signal knows which of the two happened. What must be done on every way out belongs in finally."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "morning.js",
+    "start": "node morning.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "water.js",
+        "content": {
+          "$file": "start/water.js"
+        }
+      },
+      {
+        "path": "morning.js",
+        "content": {
+          "$file": "start/morning.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "geyser.js",
+        "content": {
+          "$file": "start/geyser.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "geysers.json",
+        "content": {
+          "$file": "start/geysers.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "water.js",
+      "content": {
+        "$file": "reference/water.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "first-to-settle",
+      "why": "Uses Promise.race, so a geyser that breaks first ends the wait.",
+      "files": [
+        {
+          "path": "water.js",
+          "content": {
+            "$file": "wrong/first-to-settle/water.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "others-left-on",
+      "why": "Takes the first ready geyser but never aborts, so the others heat on.",
+      "files": [
+        {
+          "path": "water.js",
+          "content": {
+            "$file": "wrong/others-left-on/water.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "limit-stops-nothing",
+      "why": "The limit only rejects a promise; no geyser hears of it, and all heat on.",
+      "files": [
+        {
+          "path": "water.js",
+          "content": {
+            "$file": "wrong/limit-stops-nothing/water.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-words-for-both",
+      "why": "Takes every rejection for the time limit, so broken geysers are reported with the wrong message.",
+      "files": [
+        {
+          "path": "water.js",
+          "content": {
+            "$file": "wrong/same-words-for-both/water.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-ready",
+      "hidden": false,
+      "title": {
+        "en": "The first one that is ready",
+        "hg": "Jo sabse pehle ready ho"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "300"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Hot water from B\nA: off\nB: ready\nC: broken\nD: off"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "limit",
+      "hidden": false,
+      "title": {
+        "en": "Nothing is ready in time",
+        "hg": "Samay par kuch ready nahi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "120"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "No hot water: Nothing ready in 120 ms\nA: off\nB: off\nC: broken\nD: off"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "all-work",
+      "hidden": false,
+      "title": {
+        "en": "All geysers work",
+        "hg": "Saare geysers theek hain"
+      },
+      "files": {
+        "geysers.json": "[\n  {\"name\":\"A\",\"ms\":240},\n  {\"name\":\"B\",\"ms\":180},\n  {\"name\":\"C\",\"ms\":120}\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "300"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Hot water from C\nA: off\nB: off\nC: ready"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "another-morning",
+      "hidden": true,
+      "title": {
+        "en": "Another morning",
+        "hg": "Ek aur subah"
+      },
+      "files": {
+        "geysers.json": "[\n  {\"name\":\"North\",\"ms\":300},\n  {\"name\":\"Kitchen\",\"ms\":60,\"broken\":true},\n  {\"name\":\"South\",\"ms\":120},\n  {\"name\":\"Guest\",\"ms\":200,\"broken\":true}\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "280"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "Hot water from South\nNorth: off\nKitchen: broken\nSouth: ready\nGuest: off"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "cold-morning",
+      "hidden": true,
+      "title": {
+        "en": "A cold morning",
+        "hg": "Thandi subah"
+      },
+      "files": {
+        "geysers.json": "[\n  {\"name\":\"A\",\"ms\":60,\"broken\":true},\n  {\"name\":\"B\",\"ms\":180,\"broken\":true},\n  {\"name\":\"C\",\"ms\":120,\"broken\":true}\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "300"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "No hot water: All are broken\nA: broken\nB: broken\nC: broken"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "last-hope",
+      "hidden": true,
+      "title": {
+        "en": "Only one geyser is left",
+        "hg": "Sirf ek geyser bacha hai"
+      },
+      "files": {
+        "geysers.json": "[\n  {\"name\":\"A\",\"ms\":60,\"broken\":true},\n  {\"name\":\"B\",\"ms\":280},\n  {\"name\":\"C\",\"ms\":80,\"broken\":true}\n]\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "180"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "No hot water: Nothing ready in 180 ms\nA: broken\nB: off\nC: broken"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-three-washing-machines",
+    "web-blocks-dinner-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Subah ka garam paani",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Yahan do kaam hain: ye jaanna ki kaun sa geyser pehle ready hua, aur baaki ko bujhana. Promise sirf pehla kaam kar sakta hai.",
+        "Promises ki list ke chaar tools me se ek unhe chhod deta hai jo reject hote hain, aur pehla safal wala leta hai. Har geyser ko wahi ek signal do, phir time limit bhi use kaam me le sakti hai.",
+        "Jab limit saare geysers bujha deti hai, promises waise hi reject hote hain jaise sabke kharab hone par. Signal jaanta hai ki dono me se kya hua. Jo kaam bahar jaane ke har raaste par hona hai wo finally me jaata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
