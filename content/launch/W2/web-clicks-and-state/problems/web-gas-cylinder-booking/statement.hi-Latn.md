@@ -1,6 +1,6 @@
 Gas agency der se jawab deti hai, isliye log do baar dabate hain aur do cylinder aa jaate hain. **`script.js` likho** taaki koi booking do baar na jaaye aur har card apna haal bataye.
 
-Har `.card` me `data-id`, ek line `.state` aur ek button `.book` hai. `agency.js` tumhe `sendBooking(id, done)` deta hai. Ye ek request bhejta hai. Jawab aane par ye tumhare function `done` ko ek object deta hai: `{ ok: true, number: 4071 }` ya `{ ok: false, reason: "The line is busy" }`.
+Har `.card` me `data-id`, ek line `.state` aur ek button `.book` hai. `agency.js` tumhe `sendBooking(id, done)` deta hai. Ye ek request bhejta hai. Jawab aane par ye tumhare function `done` ko ek object deta hai: `{ ok: true, number: 4071 }` ya `{ ok: false, reason: "The line is busy" }`. Isme 3 seconds lagte hain, ya upar `Answer now` par ek click.
 
 **Card ki chaar states**
 

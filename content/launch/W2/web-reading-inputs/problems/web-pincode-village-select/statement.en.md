@@ -10,7 +10,7 @@ The page has two selects, `#district` (District) and `#village` (Village or town
 
 **The line `#address`**
 
-- When a place is chosen: its name, the district and the pin code, as `Wai, Satara 412803`.
+- When a place is chosen: its name, the district and the pin code, as `Dhom, Satara 412803`.
 - In every other case: `Choose a district and a village`. So the old address also goes away as soon as another district is chosen.
 
-**Example.** The sender chooses `Satara`, and `#village` offers `Wai`, `Panchgani`, `Bhilar` and `Mahabaleshwar`. They choose `Wai`: the envelope says `Wai, Satara 412803`. They change the district to `Nashik`: the envelope says `Choose a district and a village`.
+**Example.** The sender chooses `Satara`, and `#village` offers `Dhom`, `Panchgani`, `Bhilar` and `Mahabaleshwar`. They choose `Dhom`: the envelope says `Dhom, Satara 412803`. They change the district to `Nashik`: the envelope says `Choose a district and a village`.
