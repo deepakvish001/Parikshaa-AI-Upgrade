@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-how-mixed-is-this-loan-pile",
+  "version": 1,
+  "title": "How mixed is this pile of loans?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "decision-trees",
+      "impurity"
+    ],
+    "patterns": [
+      "impurity-measures",
+      "masking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is measuring the impurity of one tree node by entropy, Gini and variance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Decision trees",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `k` and `m`; then the `k` counts; then the `m` amounts, in thousands of rupees.",
+  "output_format": "For every case one line: `E`, `G` and `V` with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 1000`\n- `1 ≤ m, the sum of m over all cases ≤ 50000`\n- `0 ≤ counts[c] ≤ 1000000, at least one count is above 0`\n- `0 ≤ amount ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "counts",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "amounts",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every pile has at least one file and one amount.",
+    "floating": "All three numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-an-empty-result.py"
+      },
+      "expect": "WA",
+      "why": "Takes the logarithm of every share, so one empty result turns the whole sum into nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-natural-log.py"
+      },
+      "expect": "WA",
+      "why": "Uses the natural logarithm, so the first number is not in bits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-one-less.py"
+      },
+      "expect": "WA",
+      "why": "Divides the squared distances by m - 1, the formula for a sample, and has nothing to divide by when there is one amount."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 4\n4 0 4\n10.00 20.00 20.00 30.00\n2 3\n1 3\n5.00 5.00 8.00\n",
+          "expected": "1.000000 0.500000 50.000000\n0.811278 0.375000 2.000000\n",
+          "explanation": "In case 1 two results share the pile equally and the empty one adds nothing: 1 bit, and 1 - 1/4 - 1/4 = 0.5. The mean amount is 20, so the third number is (100 + 0 + 0 + 100) / 4 = 50."
+        },
+        {
+          "input": "1\n4 2\n2 2 2 2\n0.00 9.00\n",
+          "expected": "2.000000 0.750000 20.250000\n",
+          "explanation": "Four equal results need 2 bits. The two amounts are both 4.5 away from their mean, and 4.5 squared is 20.25."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n0.00\n",
+          "note": "one result, one file, one amount"
+        },
+        {
+          "input": "1\n2 1\n1 2\n7.50\n",
+          "note": "one amount, two results"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4\n1000000 1000000 1000000\n0.00 1000.00 0.00 1000.00\n",
+          "note": "the largest counts and amounts at both ends"
+        },
+        {
+          "input": "1\n2 2\n1 1000000\n999.99 1000.00\n",
+          "note": "one file against a million"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3\n0 0 7 0 0\n4.00 4.00 4.00\n",
+          "note": "a pure pile with empty results around it"
+        },
+        {
+          "input": "1\n4 3\n0 3 5 0\n1.00 2.00 4.00\n",
+          "note": "empty results first and last"
+        },
+        {
+          "input": "1\n2 6\n5 5\n33.33 33.33 33.33 33.33 33.33 33.33\n",
+          "note": "all amounts equal and not round"
+        },
+        {
+          "input": "1\n2 2\n1 7\n100.00 300.00\n",
+          "note": "two amounts, where dividing by one less doubles the answer"
+        },
+        {
+          "input": "1\n10 5\n1 1 1 1 1 1 1 1 1 1\n0.01 0.02 0.03 0.04 0.05\n",
+          "note": "many small results"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          8,
+          "plain"
+        ],
+        [
+          12,
+          30,
+          6,
+          8,
+          "holes"
+        ],
+        [
+          13,
+          30,
+          6,
+          5,
+          "pure"
+        ],
+        [
+          14,
+          40,
+          3,
+          2,
+          "holes"
+        ],
+        [
+          15,
+          40,
+          8,
+          10,
+          "skew"
+        ],
+        [
+          16,
+          60,
+          12,
+          20,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          1000,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          1000,
+          800,
+          "holes"
+        ],
+        [
+          32,
+          60,
+          1000,
+          800,
+          "skew"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn the counts into shares first. What should the shares add up to?",
+    "The squares need no care, but the logarithm of 0 is minus infinity, and 0 times that is not a number.",
+    "Keep only the shares above 0 before you take the logarithm. Base 2 matters. For the amounts, take the distances from the mean, square them and take the mean again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k + m)",
+      "space": "O(k)",
+      "summary": "Walk over the counts and the amounts with plain loops and skip every empty result."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k + m)",
+      "space": "O(k + m)",
+      "summary": "Divide the counts by their sum, keep the shares above 0 for the logarithm, and use whole-array sums and means for the rest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twenty loan files as coloured cells, and two curves that say how mixed the pile is. Moving the slider changes how many files are late, and a point travels along both curves.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"late","kind":"slider","label":{"en":"Late files","hi-Latn":"Late files"},"values":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"start":4}],"marks":[{"type":"line","points":[[0,0],[0.0125,0.09694],[0.025,0.1687],[0.0375,0.2307],[0.05,0.2864],[0.0625,0.3373],[0.075,0.3843],[0.0875,0.4281],[0.1,0.469],[0.1125,0.5074],[0.125,0.5436],[0.1375,0.5777],[0.15,0.6098],[0.1625,0.6403],[0.175,0.669],[0.1875,0.6962],[0.2,0.7219],[0.2125,0.7462],[0.225,0.7692],[0.2375,0.7909],[0.25,0.8113],[0.2625,0.8305],[0.275,0.8485],[0.2875,0.8655],[0.3,0.8813],[0.3125,0.896],[0.325,0.9097],[0.3375,0.9224],[0.35,0.9341],[0.3625,0.9447],[0.375,0.9544],[0.3875,0.9632],[0.4,0.971],[0.4125,0.9778],[0.425,0.9837],[0.4375,0.9887],[0.45,0.9928],[0.4625,0.9959],[0.475,0.9982],[0.4875,0.9995],[0.5,1],[0.5125,0.9995],[0.525,0.9982],[0.5375,0.9959],[0.55,0.9928],[0.5625,0.9887],[0.575,0.9837],[0.5875,0.9778],[0.6,0.971],[0.6125,0.9632],[0.625,0.9544],[0.6375,0.9447],[0.65,0.9341],[0.6625,0.9224],[0.675,0.9097],[0.6875,0.896],[0.7,0.8813],[0.7125,0.8655],[0.725,0.8485],[0.7375,0.8305],[0.75,0.8113],[0.7625,0.7909],[0.775,0.7692],[0.7875,0.7462],[0.8,0.7219],[0.8125,0.6962],[0.825,0.669],[0.8375,0.6403],[0.85,0.6098],[0.8625,0.5777],[0.875,0.5436],[0.8875,0.5074],[0.9,0.469],[0.9125,0.4281],[0.925,0.3843],[0.9375,0.3373],[0.95,0.2864],[0.9625,0.2307],[0.975,0.1687],[0.9875,0.09694],[1,0]],"tone":"main"},{"type":"line","points":[[0,0],[0.0125,0.02469],[0.025,0.04875],[0.0375,0.07219],[0.05,0.095],[0.0625,0.1172],[0.075,0.1387],[0.0875,0.1597],[0.1,0.18],[0.1125,0.1997],[0.125,0.2188],[0.1375,0.2372],[0.15,0.255],[0.1625,0.2722],[0.175,0.2888],[0.1875,0.3047],[0.2,0.32],[0.2125,0.3347],[0.225,0.3487],[0.2375,0.3622],[0.25,0.375],[0.2625,0.3872],[0.275,0.3987],[0.2875,0.4097],[0.3,0.42],[0.3125,0.4297],[0.325,0.4387],[0.3375,0.4472],[0.35,0.455],[0.3625,0.4622],[0.375,0.4688],[0.3875,0.4747],[0.4,0.48],[0.4125,0.4847],[0.425,0.4888],[0.4375,0.4922],[0.45,0.495],[0.4625,0.4972],[0.475,0.4988],[0.4875,0.4997],[0.5,0.5],[0.5125,0.4997],[0.525,0.4988],[0.5375,0.4972],[0.55,0.495],[0.5625,0.4922],[0.575,0.4888],[0.5875,0.4847],[0.6,0.48],[0.6125,0.4747],[0.625,0.4688],[0.6375,0.4622],[0.65,0.455],[0.6625,0.4472],[0.675,0.4387],[0.6875,0.4297],[0.7,0.42],[0.7125,0.4097],[0.725,0.3987],[0.7375,0.3872],[0.75,0.375],[0.7625,0.3622],[0.775,0.3487],[0.7875,0.3347],[0.8,0.32],[0.8125,0.3047],[0.825,0.2888],[0.8375,0.2722],[0.85,0.255],[0.8625,0.2372],[0.875,0.2188],[0.8875,0.1997],[0.9,0.18],[0.9125,0.1597],[0.925,0.1387],[0.9375,0.1172],[0.95,0.095],[0.9625,0.07219],[0.975,0.04875],[0.9875,0.02469],[1,0]],"tone":"third"},{"type":"words","at":[0.1,0.72],"text":{"en":"E"},"tone":"main"},{"type":"words","at":[0.925,0.28],"text":{"en":"G"},"tone":"third"},{"type":"segments","pairs":[[0,0,0,0]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"dots","points":[[0,0]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.05,0,0.05,0.2864]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.05,0.2864]],"tone":"main","big":true},{"type":"dots","points":[[0.05,0.095]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.1,0,0.1,0.469]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.1,0.469]],"tone":"main","big":true},{"type":"dots","points":[[0.1,0.18]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.15,0,0.15,0.6098]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.15,0.6098]],"tone":"main","big":true},{"type":"dots","points":[[0.15,0.255]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.2,0,0.2,0.7219]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.2,0.7219]],"tone":"main","big":true},{"type":"dots","points":[[0.2,0.32]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.25,0,0.25,0.8113]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.25,0.8113]],"tone":"main","big":true},{"type":"dots","points":[[0.25,0.375]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.3,0,0.3,0.8813]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.3,0.8813]],"tone":"main","big":true},{"type":"dots","points":[[0.3,0.42]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.35,0,0.35,0.9341]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.35,0.9341]],"tone":"main","big":true},{"type":"dots","points":[[0.35,0.455]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.4,0,0.4,0.971]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.4,0.971]],"tone":"main","big":true},{"type":"dots","points":[[0.4,0.48]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.45,0,0.45,0.9928]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.45,0.9928]],"tone":"main","big":true},{"type":"dots","points":[[0.45,0.495]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.5,0,0.5,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.5,1]],"tone":"main","big":true},{"type":"dots","points":[[0.5,0.5]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.55,0,0.55,0.9928]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.55,0.9928]],"tone":"main","big":true},{"type":"dots","points":[[0.55,0.495]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.6,0,0.6,0.971]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.6,0.971]],"tone":"main","big":true},{"type":"dots","points":[[0.6,0.48]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.65,0,0.65,0.9341]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.65,0.9341]],"tone":"main","big":true},{"type":"dots","points":[[0.65,0.455]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.7,0,0.7,0.8813]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.7,0.8813]],"tone":"main","big":true},{"type":"dots","points":[[0.7,0.42]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.75,0,0.75,0.8113]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.75,0.8113]],"tone":"main","big":true},{"type":"dots","points":[[0.75,0.375]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.8,0,0.8,0.7219]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.8,0.7219]],"tone":"main","big":true},{"type":"dots","points":[[0.8,0.32]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.85,0,0.85,0.6098]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.85,0.6098]],"tone":"main","big":true},{"type":"dots","points":[[0.85,0.255]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.9,0,0.9,0.469]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.9,0.469]],"tone":"main","big":true},{"type":"dots","points":[[0.9,0.18]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0.95,0,0.95,0.2864]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.95,0.2864]],"tone":"main","big":true},{"type":"dots","points":[[0.95,0.095]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[1,0,1,0]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,0]],"tone":"main","big":true},{"type":"dots","points":[[1,0]],"tone":"third","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"0 late and 20 paid: E is 0.000 and G is 0.000. Only one kind is left, so both are 0.","hi-Latn":"0 late aur 20 paid: E 0.000 hai aur G 0.000 hai. Ek hi tarah ki files hain, isliye dono 0 hain."},"panels":[{"type":"cells","rows":[["paid","paid","paid","paid","paid","paid","paid","paid","paid","paid"],["paid","paid","paid","paid","paid","paid","paid","paid","paid","paid"]],"tones":[["second","second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,4,5,6],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.00","tone":"bad"},{"label":"E","value":"0.000","tone":"main"},{"label":"G","value":"0.000","tone":"third"}]}]},{"frames":[{"caption":{"en":"1 late and 19 paid: E is 0.286 and G is 0.095.","hi-Latn":"1 late aur 19 paid: E 0.286 hai aur G 0.095 hai."},"panels":[{"type":"cells","rows":[["late","paid","paid","paid","paid","paid","paid","paid","paid","paid"],["paid","paid","paid","paid","paid","paid","paid","paid","paid","paid"]],"tones":[["bad","second","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,7,8,9],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.05","tone":"bad"},{"label":"E","value":"0.286","tone":"main"},{"label":"G","value":"0.095","tone":"third"}]}]},{"frames":[{"caption":{"en":"2 late and 18 paid: E is 0.469 and G is 0.180.","hi-Latn":"2 late aur 18 paid: E 0.469 hai aur G 0.180 hai."},"panels":[{"type":"cells","rows":[["late","late","paid","paid","paid","paid","paid","paid","paid","paid"],["paid","paid","paid","paid","paid","paid","paid","paid","paid","paid"]],"tones":[["bad","bad","second","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,10,11,12],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.10","tone":"bad"},{"label":"E","value":"0.469","tone":"main"},{"label":"G","value":"0.180","tone":"third"}]}]},{"frames":[{"caption":{"en":"3 late and 17 paid: E is 0.610 and G is 0.255.","hi-Latn":"3 late aur 17 paid: E 0.610 hai aur G 0.255 hai."},"panels":[{"type":"cells","rows":[["late","late","late","paid","paid","paid","paid","paid","paid","paid"],["paid","paid","paid","paid","paid","paid","paid","paid","paid","paid"]],"tones":[["bad","bad","bad","second","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,13,14,15],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.15","tone":"bad"},{"label":"E","value":"0.610","tone":"main"},{"label":"G","value":"0.255","tone":"third"}]}]},{"frames":[{"caption":{"en":"4 late and 16 paid: E is 0.722 and G is 0.320.","hi-Latn":"4 late aur 16 paid: E 0.722 hai aur G 0.320 hai."},"panels":[{"type":"cells","rows":[["late","late","late","late","paid","paid","paid","paid","paid","paid"],["paid","paid","paid","paid","paid","paid","paid","paid","paid","paid"]],"tones":[["bad","bad","bad","bad","second","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,16,17,18],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.20","tone":"bad"},{"label":"E","value":"0.722","tone":"main"},{"label":"G","value":"0.320","tone":"third"}]}]},{"frames":[{"caption":{"en":"5 late and 15 paid: E is 0.811 and G is 0.375.","hi-Latn":"5 late aur 15 paid: E 0.811 hai aur G 0.375 hai."},"panels":[{"type":"cells","rows":[["late","late","late","late","late","paid","paid","paid","paid","paid"],["paid","paid","paid","paid","paid","paid","paid","paid","paid","paid"]],"tones":[["bad","bad","bad","bad","bad","second","second","second","second","second"],["second","second","second","second","second","second","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,19,20,21],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.25","tone":"bad"},{"label":"E","value":"0.811","tone":"main"},{"label":"G","value":"0.375","tone":"third"}]}]},{"frames":[{"caption":{"en":"6 late and 14 paid: E is 0.881 and G is 0.420.","hi-Latn":"6 late aur 14 paid: E 0.881 hai aur G 0.420 hai."},"panels":[{"type":"cells","rows":[["late","late","late","late","late","late","paid","paid","paid","paid"],["paid","paid","paid","paid","paid","paid","paid","paid","paid","paid"]],"tones":[["bad","bad","bad","bad","bad","bad","second","second","second","second"],["second","second","second","second","second","second","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,22,23,24],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.30","tone":"bad"},{"label":"E","value":"0.881","tone":"main"},{"label":"G","value":"0.420","tone":"third"}]}]},{"frames":[{"caption":{"en":"7 late and 13 paid: E is 0.934 and G is 0.455.","hi-Latn":"7 late aur 13 paid: E 0.934 hai aur G 0.455 hai."},"panels":[{"type":"cells","rows":[["late","late","late","late","late","late","late","paid","paid","paid"],["paid","paid","paid","paid","paid","paid","paid","paid","paid","paid"]],"tones":[["bad","bad","bad","bad","bad","bad","bad","second","second","second"],["second","second","second","second","second","second","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,25,26,27],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.35","tone":"bad"},{"label":"E","value":"0.934","tone":"main"},{"label":"G","value":"0.455","tone":"third"}]}]},{"frames":[{"caption":{"en":"8 late and 12 paid: E is 0.971 and G is 0.480.","hi-Latn":"8 late aur 12 paid: E 0.971 hai aur G 0.480 hai."},"panels":[{"type":"cells","rows":[["late","late","late","late","late","late","late","late","paid","paid"],["paid","paid","paid","paid","paid","paid","paid","paid","paid","paid"]],"tones":[["bad","bad","bad","bad","bad","bad","bad","bad","second","second"],["second","second","second","second","second","second","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,28,29,30],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.40","tone":"bad"},{"label":"E","value":"0.971","tone":"main"},{"label":"G","value":"0.480","tone":"third"}]}]},{"frames":[{"caption":{"en":"9 late and 11 paid: E is 0.993 and G is 0.495.","hi-Latn":"9 late aur 11 paid: E 0.993 hai aur G 0.495 hai."},"panels":[{"type":"cells","rows":[["late","late","late","late","late","late","late","late","late","paid"],["paid","paid","paid","paid","paid","paid","paid","paid","paid","paid"]],"tones":[["bad","bad","bad","bad","bad","bad","bad","bad","bad","second"],["second","second","second","second","second","second","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,31,32,33],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.45","tone":"bad"},{"label":"E","value":"0.993","tone":"main"},{"label":"G","value":"0.495","tone":"third"}]}]},{"frames":[{"caption":{"en":"10 late and 10 paid: E is 1.000 and G is 0.500. Half and half is the most mixed pile.","hi-Latn":"10 late aur 10 paid: E 1.000 hai aur G 0.500 hai. Aadha-aadha sabse zyada mila-jula dher hai."},"panels":[{"type":"cells","rows":[["late","late","late","late","late","late","late","late","late","late"],["paid","paid","paid","paid","paid","paid","paid","paid","paid","paid"]],"tones":[["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],["second","second","second","second","second","second","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,34,35,36],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.50","tone":"bad"},{"label":"E","value":"1.000","tone":"main"},{"label":"G","value":"0.500","tone":"third"}]}]},{"frames":[{"caption":{"en":"11 late and 9 paid: E is 0.993 and G is 0.495.","hi-Latn":"11 late aur 9 paid: E 0.993 hai aur G 0.495 hai."},"panels":[{"type":"cells","rows":[["late","late","late","late","late","late","late","late","late","late"],["late","paid","paid","paid","paid","paid","paid","paid","paid","paid"]],"tones":[["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],["bad","second","second","second","second","second","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,37,38,39],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.55","tone":"bad"},{"label":"E","value":"0.993","tone":"main"},{"label":"G","value":"0.495","tone":"third"}]}]},{"frames":[{"caption":{"en":"12 late and 8 paid: E is 0.971 and G is 0.480.","hi-Latn":"12 late aur 8 paid: E 0.971 hai aur G 0.480 hai."},"panels":[{"type":"cells","rows":[["late","late","late","late","late","late","late","late","late","late"],["late","late","paid","paid","paid","paid","paid","paid","paid","paid"]],"tones":[["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],["bad","bad","second","second","second","second","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,40,41,42],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.60","tone":"bad"},{"label":"E","value":"0.971","tone":"main"},{"label":"G","value":"0.480","tone":"third"}]}]},{"frames":[{"caption":{"en":"13 late and 7 paid: E is 0.934 and G is 0.455.","hi-Latn":"13 late aur 7 paid: E 0.934 hai aur G 0.455 hai."},"panels":[{"type":"cells","rows":[["late","late","late","late","late","late","late","late","late","late"],["late","late","late","paid","paid","paid","paid","paid","paid","paid"]],"tones":[["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],["bad","bad","bad","second","second","second","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,43,44,45],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.65","tone":"bad"},{"label":"E","value":"0.934","tone":"main"},{"label":"G","value":"0.455","tone":"third"}]}]},{"frames":[{"caption":{"en":"14 late and 6 paid: E is 0.881 and G is 0.420.","hi-Latn":"14 late aur 6 paid: E 0.881 hai aur G 0.420 hai."},"panels":[{"type":"cells","rows":[["late","late","late","late","late","late","late","late","late","late"],["late","late","late","late","paid","paid","paid","paid","paid","paid"]],"tones":[["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],["bad","bad","bad","bad","second","second","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,46,47,48],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.70","tone":"bad"},{"label":"E","value":"0.881","tone":"main"},{"label":"G","value":"0.420","tone":"third"}]}]},{"frames":[{"caption":{"en":"15 late and 5 paid: E is 0.811 and G is 0.375.","hi-Latn":"15 late aur 5 paid: E 0.811 hai aur G 0.375 hai."},"panels":[{"type":"cells","rows":[["late","late","late","late","late","late","late","late","late","late"],["late","late","late","late","late","paid","paid","paid","paid","paid"]],"tones":[["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],["bad","bad","bad","bad","bad","second","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,49,50,51],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.75","tone":"bad"},{"label":"E","value":"0.811","tone":"main"},{"label":"G","value":"0.375","tone":"third"}]}]},{"frames":[{"caption":{"en":"16 late and 4 paid: E is 0.722 and G is 0.320.","hi-Latn":"16 late aur 4 paid: E 0.722 hai aur G 0.320 hai."},"panels":[{"type":"cells","rows":[["late","late","late","late","late","late","late","late","late","late"],["late","late","late","late","late","late","paid","paid","paid","paid"]],"tones":[["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],["bad","bad","bad","bad","bad","bad","second","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,52,53,54],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.80","tone":"bad"},{"label":"E","value":"0.722","tone":"main"},{"label":"G","value":"0.320","tone":"third"}]}]},{"frames":[{"caption":{"en":"17 late and 3 paid: E is 0.610 and G is 0.255.","hi-Latn":"17 late aur 3 paid: E 0.610 hai aur G 0.255 hai."},"panels":[{"type":"cells","rows":[["late","late","late","late","late","late","late","late","late","late"],["late","late","late","late","late","late","late","paid","paid","paid"]],"tones":[["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],["bad","bad","bad","bad","bad","bad","bad","second","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,55,56,57],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.85","tone":"bad"},{"label":"E","value":"0.610","tone":"main"},{"label":"G","value":"0.255","tone":"third"}]}]},{"frames":[{"caption":{"en":"18 late and 2 paid: E is 0.469 and G is 0.180.","hi-Latn":"18 late aur 2 paid: E 0.469 hai aur G 0.180 hai."},"panels":[{"type":"cells","rows":[["late","late","late","late","late","late","late","late","late","late"],["late","late","late","late","late","late","late","late","paid","paid"]],"tones":[["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],["bad","bad","bad","bad","bad","bad","bad","bad","second","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,58,59,60],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.90","tone":"bad"},{"label":"E","value":"0.469","tone":"main"},{"label":"G","value":"0.180","tone":"third"}]}]},{"frames":[{"caption":{"en":"19 late and 1 paid: E is 0.286 and G is 0.095.","hi-Latn":"19 late aur 1 paid: E 0.286 hai aur G 0.095 hai."},"panels":[{"type":"cells","rows":[["late","late","late","late","late","late","late","late","late","late"],["late","late","late","late","late","late","late","late","late","paid"]],"tones":[["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],["bad","bad","bad","bad","bad","bad","bad","bad","bad","second"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,61,62,63],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"0.95","tone":"bad"},{"label":"E","value":"0.286","tone":"main"},{"label":"G","value":"0.095","tone":"third"}]}]},{"frames":[{"caption":{"en":"20 late and 0 paid: E is 0.000 and G is 0.000. Only one kind is left, so both are 0.","hi-Latn":"20 late aur 0 paid: E 0.000 hai aur G 0.000 hai. Ek hi tarah ki files hain, isliye dono 0 hain."},"panels":[{"type":"cells","rows":[["late","late","late","late","late","late","late","late","late","late"],["late","late","late","late","late","late","late","late","late","late"]],"tones":[["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"],["bad","bad","bad","bad","bad","bad","bad","bad","bad","bad"]],"title":{"en":"The pile of 20 files","hi-Latn":"20 files ka dher"}},{"type":"plot","x":[0,1],"y":[0,1.1],"marks":[0,1,2,3,64,65,66],"xLabel":"share of late files","yLabel":"how mixed"}],"readouts":[{"label":"Late share","value":"1.00","tone":"bad"},{"label":"E","value":"0.000","tone":"main"},{"label":"G","value":"0.000","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do entropy and Gini say about a tree node, and what is the trap in the code?",
+    "back": "Both are 0 for one class and largest when all classes are equal. Entropy needs a logarithm, so drop the empty classes first. For numbers use the variance with division by m."
+  },
+  "related": [
+    "ml-when-to-stop-asking-questions",
+    "ml-best-cut-on-battery-age",
+    "ml-walk-loans-down-the-tree"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Loan ka ye dher kitna mila-jula hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `k` aur `m`; phir `k` counts; phir `m` amounts, hazaar rupaye mein.",
+      "output_format": "Har case ke liye ek line: `E`, `G` aur `V`, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 1000`\n- `1 ≤ m, the sum of m over all cases ≤ 50000`\n- `0 ≤ counts[c] ≤ 1000000, at least one count is above 0`\n- `0 ≤ amount ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Har dher mein kam se kam ek file aur ek amount hota hai.",
+        "floating": "Teeno numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle counts ko hisson mein badlo. Saare hisson ka jod kitna hona chahiye?",
+        "Square mein koi dikkat nahi, par 0 ka logarithm minus infinity hai, aur 0 guna wo koi number nahi hota.",
+        "Logarithm lene se pehle sirf 0 se bade hisse rakho. Base 2 zaroori hai. Amounts ke liye mean se doori lo, square karo aur phir se mean lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Counts aur amounts par seedhe loop chalao aur har khaali result ko chhod do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Counts ko unke jod se divide karo, logarithm ke liye 0 se bade hisse rakho, aur baaki sab poore array ke sum aur mean se nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein do results ka barabar hissa hai aur khaali wala kuch nahi jodta: 1 bit, aur 1 - 1/4 - 1/4 = 0.5. Amounts ka mean 20 hai, isliye teesra number (100 + 0 + 0 + 100) / 4 = 50 hai."
+            },
+            {
+              "explanation": "Chaar barabar results ke liye 2 bits chahiye. Dono amounts apne mean se 4.5 door hain, aur 4.5 ka square 20.25 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Bees loan files rangeen cells mein, aur do curves jo batate hain ki dher kitna mila-jula hai. Slider se late files ki ginti badalti hai aur dono curves par ek point chalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Entropy aur Gini tree node ke baare mein kya batate hain, aur code mein kya phanda hai?",
+        "back": "Ek hi class ho to dono 0, sab classes barabar ho to sabse bade. Entropy mein logarithm hai, isliye khaali classes pehle hatao. Numbers ke liye variance lo, m se divide karke."
+      }
+    }
+  }
+}

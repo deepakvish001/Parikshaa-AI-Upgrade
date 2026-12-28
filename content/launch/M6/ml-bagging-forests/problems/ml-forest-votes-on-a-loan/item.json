@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-forest-votes-on-a-loan",
+  "version": 1,
+  "title": "Many small advisers, one answer for a loan",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "voting",
+      "random-forest"
+    ],
+    "patterns": [
+      "majority-vote",
+      "mean-over-axis"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of joining many trees by votes and by the mean of their probabilities.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Bagging and random forests",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `T n C`: trees, loans, classes. Then come `T` blocks, one per tree, each with `n` lines of `C` chances.",
+  "output_format": "For every loan one line: the class by votes, the class by the mean, and the mean chance of the second one with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T, n ≤ 300`\n- `2 ≤ C ≤ 8`\n- `the sum of T · n · C over all cases ≤ 100000`\n- `0 ≤ chance ≤ 1, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 2,
+      "max": 8,
+      "note": "the sum of T * n * C is at most 100000"
+    },
+    {
+      "name": "chance",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one tree and one loan.",
+    "ties": "The smallest class number, for a tree's own vote, for the vote counts and for the means.",
+    "floating": "Means closer than 1e-9 are equal; the printed mean is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-rule-for-both.py"
+      },
+      "expect": "WA",
+      "why": "Uses the mean of the chances for both answers, as if votes and means could never disagree."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-class-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Gives an equal number of votes to the largest class number and not to the smallest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-most-certain-tree-decides.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the largest chance that any single tree gives, so one very sure tree beats all the others."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 2\n0.6000 0.4000\n0.2000 0.8000\n0.5500 0.4500\n0.5000 0.5000\n0.1000 0.9000\n0.3000 0.7000\n",
+          "expected": "0 1 0.583333\n1 1 0.666667\n",
+          "explanation": "Loan 0 gets votes 0, 0, 1, so votes choose class 0; the means are 0.416667 and 0.583333, so the mean chooses class 1. For loan 1 the second tree is tied and votes 0, but class 1 still wins 2 to 1."
+        },
+        {
+          "input": "1\n2 1 3\n0.1000 0.2000 0.7000\n0.2000 0.7000 0.1000\n",
+          "expected": "1 1 0.450000\n",
+          "explanation": "Classes 1 and 2 have one vote each, and the smaller number wins. The means are 0.15, 0.45 and 0.40."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2\n0.3000 0.7000\n",
+          "note": "one tree, one loan"
+        },
+        {
+          "input": "1\n1 1 2\n0.5000 0.5000\n",
+          "note": "one tree with equal chances"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 3\n0.0000 0.0000 1.0000\n0.0000 1.0000 0.0000\n0.0000 0.0000 1.0000\n",
+          "note": "chances of exactly 0 and 1"
+        },
+        {
+          "input": "1\n1 2 8\n0.1250 0.1250 0.1250 0.1250 0.1250 0.1250 0.1250 0.1250\n0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 1.0000\n",
+          "note": "eight classes, one tree, two loans"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 2\n0.5100 0.4900\n0.5100 0.4900\n0.0000 1.0000\n",
+          "note": "one very sure tree against two unsure ones"
+        },
+        {
+          "input": "1\n3 1 2\n0.1000 0.9000\n0.6000 0.4000\n0.8000 0.2000\n",
+          "note": "equal means that rounding may split"
+        },
+        {
+          "input": "1\n3 1 3\n0.2000 0.2000 0.6000\n0.2000 0.6000 0.2000\n0.6000 0.2000 0.2000\n",
+          "note": "a tie of votes between all classes"
+        },
+        {
+          "input": "1\n3 1 3\n0.0000 0.0500 0.9500\n0.5000 0.5000 0.0000\n0.9000 0.1000 0.0000\n",
+          "note": "the surest tree is wrong for the mean"
+        },
+        {
+          "input": "1\n2 2 2\n0.9000 0.1000\n0.2000 0.8000\n0.4000 0.6000\n0.3000 0.7000\n",
+          "note": "as many loans as trees, so a wrong axis still runs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          4,
+          4,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          6,
+          5,
+          3,
+          "coarse"
+        ],
+        [
+          14,
+          40,
+          7,
+          4,
+          3,
+          "sure"
+        ],
+        [
+          15,
+          50,
+          4,
+          3,
+          8,
+          "tie"
+        ],
+        [
+          16,
+          40,
+          9,
+          5,
+          5,
+          "sure"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          160,
+          2,
+          "full"
+        ],
+        [
+          22,
+          5,
+          50,
+          50,
+          8,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          10,
+          6,
+          "sure"
+        ],
+        [
+          32,
+          60,
+          10,
+          12,
+          6,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The array has three axes. Which axis must disappear when a tree picks its class, and which one when all the trees are joined?",
+    "First get one class number for each tree and loan. Then, for each class, count along the trees how often that number appears.",
+    "For equal means, do not trust the plain largest value: mark every class whose mean is at least the largest minus `1e-9`, and take the first mark."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T n C)",
+      "space": "O(C)",
+      "summary": "For every loan, walk over the trees with plain loops, count the votes and add up the chances."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T n C)",
+      "space": "O(T n + n C)",
+      "summary": "Take the largest class along the last axis to get the votes, count each class along the tree axis, and take the mean of the chances along the tree axis."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven trees give their chances for one loan, one row at a time. Beside them, two groups of bars grow: the share of votes and the mean chance of each class. For some loans the two groups end with different winners.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"loan","kind":"choice","label":{"en":"Whose loan","hi-Latn":"Kiska loan"},"values":["Asha","Bablu","Chitra"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Tree 1 votes for 'pays' (0.80). Votes say 'pays', the mean says 'pays'.","hi-Latn":"Tree 1 ka vote 'pays' ko (0.80). Votes kehte hain 'pays', mean kehta hai 'pays'."},"panels":[{"type":"cells","rows":[["0.80","0.10","0.10"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[1,0,0,0.8,0.1,0.1],"range":[0,1],"tones":["good","second","second","good","third","third"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"1 / 0 / 0","tone":"main"},{"label":"Largest mean","value":"0.80","tone":"third"}]},{"caption":{"en":"Tree 2 votes for 'pays' (0.70). Votes say 'pays', the mean says 'pays'.","hi-Latn":"Tree 2 ka vote 'pays' ko (0.70). Votes kehte hain 'pays', mean kehta hai 'pays'."},"panels":[{"type":"cells","rows":[["0.80","0.10","0.10"],["0.70","0.20","0.10"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["second",null,null],["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[1,0,0,0.75,0.15,0.1],"range":[0,1],"tones":["good","second","second","good","third","third"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"2 / 0 / 0","tone":"main"},{"label":"Largest mean","value":"0.75","tone":"third"}]},{"caption":{"en":"Tree 3 votes for 'late' (0.50). Votes say 'pays', the mean says 'pays'.","hi-Latn":"Tree 3 ka vote 'late' ko (0.50). Votes kehte hain 'pays', mean kehta hai 'pays'."},"panels":[{"type":"cells","rows":[["0.80","0.10","0.10"],["0.70","0.20","0.10"],["0.30","0.50","0.20"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["second",null,null],["second",null,null],[null,"main",null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0.67,0.33,0,0.6,0.27,0.13],"range":[0,1],"tones":["good","second","second","good","third","third"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"2 / 1 / 0","tone":"main"},{"label":"Largest mean","value":"0.60","tone":"third"}]},{"caption":{"en":"Tree 4 votes for 'pays' (0.90). Votes say 'pays', the mean says 'pays'.","hi-Latn":"Tree 4 ka vote 'pays' ko (0.90). Votes kehte hain 'pays', mean kehta hai 'pays'."},"panels":[{"type":"cells","rows":[["0.80","0.10","0.10"],["0.70","0.20","0.10"],["0.30","0.50","0.20"],["0.90","0.10","0.00"],[null,null,null],[null,null,null],[null,null,null]],"tones":[["second",null,null],["second",null,null],[null,"second",null],["main",null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0.75,0.25,0,0.68,0.23,0.1],"range":[0,1],"tones":["good","second","second","good","third","third"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"3 / 1 / 0","tone":"main"},{"label":"Largest mean","value":"0.68","tone":"third"}]},{"caption":{"en":"Tree 5 votes for 'pays' (0.60). Votes say 'pays', the mean says 'pays'.","hi-Latn":"Tree 5 ka vote 'pays' ko (0.60). Votes kehte hain 'pays', mean kehta hai 'pays'."},"panels":[{"type":"cells","rows":[["0.80","0.10","0.10"],["0.70","0.20","0.10"],["0.30","0.50","0.20"],["0.90","0.10","0.00"],["0.60","0.20","0.20"],[null,null,null],[null,null,null]],"tones":[["second",null,null],["second",null,null],[null,"second",null],["second",null,null],["main",null,null],[null,null,null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0.8,0.2,0,0.66,0.22,0.12],"range":[0,1],"tones":["good","second","second","good","third","third"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"4 / 1 / 0","tone":"main"},{"label":"Largest mean","value":"0.66","tone":"third"}]},{"caption":{"en":"Tree 6 votes for 'late' (0.50). Votes say 'pays', the mean says 'pays'.","hi-Latn":"Tree 6 ka vote 'late' ko (0.50). Votes kehte hain 'pays', mean kehta hai 'pays'."},"panels":[{"type":"cells","rows":[["0.80","0.10","0.10"],["0.70","0.20","0.10"],["0.30","0.50","0.20"],["0.90","0.10","0.00"],["0.60","0.20","0.20"],["0.40","0.50","0.10"],[null,null,null]],"tones":[["second",null,null],["second",null,null],[null,"second",null],["second",null,null],["second",null,null],[null,"main",null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0.67,0.33,0,0.62,0.27,0.12],"range":[0,1],"tones":["good","second","second","good","third","third"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"4 / 2 / 0","tone":"main"},{"label":"Largest mean","value":"0.62","tone":"third"}]},{"caption":{"en":"Tree 7 votes for 'pays' (0.70). Votes say 'pays', the mean says 'pays'.","hi-Latn":"Tree 7 ka vote 'pays' ko (0.70). Votes kehte hain 'pays', mean kehta hai 'pays'."},"panels":[{"type":"cells","rows":[["0.80","0.10","0.10"],["0.70","0.20","0.10"],["0.30","0.50","0.20"],["0.90","0.10","0.00"],["0.60","0.20","0.20"],["0.40","0.50","0.10"],["0.70","0.20","0.10"]],"tones":[["second",null,null],["second",null,null],[null,"second",null],["second",null,null],["second",null,null],[null,"second",null],["main",null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0.71,0.29,0,0.63,0.26,0.11],"range":[0,1],"tones":["good","second","second","good","third","third"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"5 / 2 / 0","tone":"main"},{"label":"Largest mean","value":"0.63","tone":"third"}]}]},{"frames":[{"caption":{"en":"Tree 1 votes for 'pays' (0.52). Votes say 'pays', the mean says 'pays'.","hi-Latn":"Tree 1 ka vote 'pays' ko (0.52). Votes kehte hain 'pays', mean kehta hai 'pays'."},"panels":[{"type":"cells","rows":[["0.52","0.08","0.40"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[1,0,0,0.52,0.08,0.4],"range":[0,1],"tones":["good","second","second","good","third","third"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"1 / 0 / 0","tone":"main"},{"label":"Largest mean","value":"0.52","tone":"third"}]},{"caption":{"en":"Tree 2 votes for 'pays' (0.50). Votes say 'pays', the mean says 'pays'.","hi-Latn":"Tree 2 ka vote 'pays' ko (0.50). Votes kehte hain 'pays', mean kehta hai 'pays'."},"panels":[{"type":"cells","rows":[["0.52","0.08","0.40"],["0.50","0.05","0.45"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["second",null,null],["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[1,0,0,0.51,0.07,0.43],"range":[0,1],"tones":["good","second","second","good","third","third"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"2 / 0 / 0","tone":"main"},{"label":"Largest mean","value":"0.51","tone":"third"}]},{"caption":{"en":"Tree 3 votes for 'never' (0.95). Votes say 'pays', the mean says 'never': they disagree.","hi-Latn":"Tree 3 ka vote 'never' ko (0.95). Votes kehte hain 'pays', mean kehta hai 'never': dono alag hain."},"panels":[{"type":"cells","rows":[["0.52","0.08","0.40"],["0.50","0.05","0.45"],["0.02","0.03","0.95"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["second",null,null],["second",null,null],[null,null,"main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0.67,0,0.33,0.35,0.05,0.6],"range":[0,1],"tones":["good","second","second","third","third","good"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"2 / 0 / 1","tone":"main"},{"label":"Largest mean","value":"0.60","tone":"third"}]},{"caption":{"en":"Tree 4 votes for 'pays' (0.51). Votes say 'pays', the mean says 'never': they disagree.","hi-Latn":"Tree 4 ka vote 'pays' ko (0.51). Votes kehte hain 'pays', mean kehta hai 'never': dono alag hain."},"panels":[{"type":"cells","rows":[["0.52","0.08","0.40"],["0.50","0.05","0.45"],["0.02","0.03","0.95"],["0.51","0.09","0.40"],[null,null,null],[null,null,null],[null,null,null]],"tones":[["second",null,null],["second",null,null],[null,null,"second"],["main",null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0.75,0,0.25,0.39,0.06,0.55],"range":[0,1],"tones":["good","second","second","third","third","good"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"3 / 0 / 1","tone":"main"},{"label":"Largest mean","value":"0.55","tone":"third"}]},{"caption":{"en":"Tree 5 votes for 'never' (0.90). Votes say 'pays', the mean says 'never': they disagree.","hi-Latn":"Tree 5 ka vote 'never' ko (0.90). Votes kehte hain 'pays', mean kehta hai 'never': dono alag hain."},"panels":[{"type":"cells","rows":[["0.52","0.08","0.40"],["0.50","0.05","0.45"],["0.02","0.03","0.95"],["0.51","0.09","0.40"],["0.05","0.05","0.90"],[null,null,null],[null,null,null]],"tones":[["second",null,null],["second",null,null],[null,null,"second"],["second",null,null],[null,null,"main"],[null,null,null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0.6,0,0.4,0.32,0.06,0.62],"range":[0,1],"tones":["good","second","second","third","third","good"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"3 / 0 / 2","tone":"main"},{"label":"Largest mean","value":"0.62","tone":"third"}]},{"caption":{"en":"Tree 6 votes for 'pays' (0.50). Votes say 'pays', the mean says 'never': they disagree.","hi-Latn":"Tree 6 ka vote 'pays' ko (0.50). Votes kehte hain 'pays', mean kehta hai 'never': dono alag hain."},"panels":[{"type":"cells","rows":[["0.52","0.08","0.40"],["0.50","0.05","0.45"],["0.02","0.03","0.95"],["0.51","0.09","0.40"],["0.05","0.05","0.90"],["0.50","0.10","0.40"],[null,null,null]],"tones":[["second",null,null],["second",null,null],[null,null,"second"],["second",null,null],[null,null,"second"],["main",null,null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0.67,0,0.33,0.35,0.07,0.58],"range":[0,1],"tones":["good","second","second","third","third","good"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"4 / 0 / 2","tone":"main"},{"label":"Largest mean","value":"0.58","tone":"third"}]},{"caption":{"en":"Tree 7 votes for 'never' (0.90). Votes say 'pays', the mean says 'never': they disagree.","hi-Latn":"Tree 7 ka vote 'never' ko (0.90). Votes kehte hain 'pays', mean kehta hai 'never': dono alag hain."},"panels":[{"type":"cells","rows":[["0.52","0.08","0.40"],["0.50","0.05","0.45"],["0.02","0.03","0.95"],["0.51","0.09","0.40"],["0.05","0.05","0.90"],["0.50","0.10","0.40"],["0.04","0.06","0.90"]],"tones":[["second",null,null],["second",null,null],[null,null,"second"],["second",null,null],[null,null,"second"],["second",null,null],[null,null,"main"]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0.57,0,0.43,0.31,0.07,0.63],"range":[0,1],"tones":["good","second","second","third","third","good"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"4 / 0 / 3","tone":"main"},{"label":"Largest mean","value":"0.63","tone":"third"}]}]},{"frames":[{"caption":{"en":"Tree 1 votes for 'late' (0.50). Votes say 'late', the mean says 'late'.","hi-Latn":"Tree 1 ka vote 'late' ko (0.50). Votes kehte hain 'late', mean kehta hai 'late'."},"panels":[{"type":"cells","rows":[["0.20","0.50","0.30"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,"main",null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0,1,0,0.2,0.5,0.3],"range":[0,1],"tones":["second","good","second","third","good","third"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"0 / 1 / 0","tone":"main"},{"label":"Largest mean","value":"0.50","tone":"third"}]},{"caption":{"en":"Tree 2 votes for 'pays' (0.45). Votes say 'pays', the mean says 'late': they disagree.","hi-Latn":"Tree 2 ka vote 'pays' ko (0.45). Votes kehte hain 'pays', mean kehta hai 'late': dono alag hain."},"panels":[{"type":"cells","rows":[["0.20","0.50","0.30"],["0.45","0.40","0.15"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,"second",null],["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0.5,0.5,0,0.33,0.45,0.22],"range":[0,1],"tones":["good","second","second","third","good","third"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"1 / 1 / 0","tone":"main"},{"label":"Largest mean","value":"0.45","tone":"third"}]},{"caption":{"en":"Tree 3 votes for 'late' (0.70). Votes say 'late', the mean says 'late'.","hi-Latn":"Tree 3 ka vote 'late' ko (0.70). Votes kehte hain 'late', mean kehta hai 'late'."},"panels":[{"type":"cells","rows":[["0.20","0.50","0.30"],["0.45","0.40","0.15"],["0.10","0.70","0.20"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,"second",null],["second",null,null],[null,"main",null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0.33,0.67,0,0.25,0.53,0.22],"range":[0,1],"tones":["second","good","second","third","good","third"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"1 / 2 / 0","tone":"main"},{"label":"Largest mean","value":"0.53","tone":"third"}]},{"caption":{"en":"Tree 4 votes for 'never' (0.40). Votes say 'late', the mean says 'late'.","hi-Latn":"Tree 4 ka vote 'never' ko (0.40). Votes kehte hain 'late', mean kehta hai 'late'."},"panels":[{"type":"cells","rows":[["0.20","0.50","0.30"],["0.45","0.40","0.15"],["0.10","0.70","0.20"],["0.30","0.30","0.40"],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,"second",null],["second",null,null],[null,"second",null],[null,null,"main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0.25,0.5,0.25,0.26,0.47,0.26],"range":[0,1],"tones":["second","good","second","third","good","third"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"1 / 2 / 1","tone":"main"},{"label":"Largest mean","value":"0.47","tone":"third"}]},{"caption":{"en":"Tree 5 votes for 'pays' (0.50). Votes say 'pays', the mean says 'late': they disagree.","hi-Latn":"Tree 5 ka vote 'pays' ko (0.50). Votes kehte hain 'pays', mean kehta hai 'late': dono alag hain."},"panels":[{"type":"cells","rows":[["0.20","0.50","0.30"],["0.45","0.40","0.15"],["0.10","0.70","0.20"],["0.30","0.30","0.40"],["0.50","0.40","0.10"],[null,null,null],[null,null,null]],"tones":[[null,"second",null],["second",null,null],[null,"second",null],[null,null,"second"],["main",null,null],[null,null,null],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0.4,0.4,0.2,0.31,0.46,0.23],"range":[0,1],"tones":["good","second","second","third","good","third"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"2 / 2 / 1","tone":"main"},{"label":"Largest mean","value":"0.46","tone":"third"}]},{"caption":{"en":"Tree 6 votes for 'never' (0.50). Votes say 'pays', the mean says 'late': they disagree.","hi-Latn":"Tree 6 ka vote 'never' ko (0.50). Votes kehte hain 'pays', mean kehta hai 'late': dono alag hain."},"panels":[{"type":"cells","rows":[["0.20","0.50","0.30"],["0.45","0.40","0.15"],["0.10","0.70","0.20"],["0.30","0.30","0.40"],["0.50","0.40","0.10"],["0.20","0.30","0.50"],[null,null,null]],"tones":[[null,"second",null],["second",null,null],[null,"second",null],[null,null,"second"],["second",null,null],[null,null,"main"],[null,null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0.33,0.33,0.33,0.29,0.43,0.27],"range":[0,1],"tones":["good","second","second","third","good","third"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"2 / 2 / 2","tone":"main"},{"label":"Largest mean","value":"0.43","tone":"third"}]},{"caption":{"en":"Tree 7 votes for 'pays' (0.60). Votes say 'pays', the mean says 'late': they disagree.","hi-Latn":"Tree 7 ka vote 'pays' ko (0.60). Votes kehte hain 'pays', mean kehta hai 'late': dono alag hain."},"panels":[{"type":"cells","rows":[["0.20","0.50","0.30"],["0.45","0.40","0.15"],["0.10","0.70","0.20"],["0.30","0.30","0.40"],["0.50","0.40","0.10"],["0.20","0.30","0.50"],["0.60","0.30","0.10"]],"tones":[[null,"second",null],["second",null,null],[null,"second",null],[null,null,"second"],["second",null,null],[null,null,"second"],["main",null,null]],"rowNames":["tree 1","tree 2","tree 3","tree 4","tree 5","tree 6","tree 7"],"colNames":["pays","late","never"],"title":{"en":"Chances from each tree","hi-Latn":"Har tree ke chances"}},{"type":"bars","names":["vote pays","vote late","vote never","mean pays","mean late","mean never"],"values":[0.43,0.29,0.29,0.34,0.41,0.25],"range":[0,1],"tones":["good","second","second","third","good","third"],"title":{"en":"Share of votes, and mean chance","hi-Latn":"Vote ka hissa, aur mean chance"}}],"readouts":[{"label":"Votes","value":"3 / 2 / 2","tone":"main"},{"label":"Largest mean","value":"0.41","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can a forest join its trees, and when do the two ways differ?",
+    "back": "Count the trees' own choices, or take the mean of their chances. They differ when a few trees are very sure and many trees are only just on the other side."
+  },
+  "related": [
+    "ml-lucky-draw-of-loan-files",
+    "ml-forest-score-too-good",
+    "ml-why-more-trees-stop-helping"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai chhote salahkaar, loan ka ek jawab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `T n C` hai: trees, loans, classes. Phir `T` blocks aate hain, har tree ka ek, aur har block mein `C` chances wali `n` lines hain.",
+      "output_format": "Har loan ke liye ek line: vote wali class, mean wali class, aur doosri wali ka mean chance 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T, n ≤ 300`\n- `2 ≤ C ≤ 8`\n- `the sum of T · n · C over all cases ≤ 100000`\n- `0 ≤ chance ≤ 1, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek tree aur ek loan hamesha hota hai.",
+        "ties": "Sabse chhota class number, tree ke apne vote mein, vote ki ginti mein aur means mein.",
+        "floating": "1e-9 se kam farq wale means barabar hain; print hua mean 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Array ke teen axes hain. Tree apni class chunta hai to kaunsa axis khatam hona chahiye, aur saare trees judte hain to kaunsa?",
+        "Pehle har tree aur loan ke liye ek class number nikalo. Phir har class ke liye trees ke saath saath gino ki wo number kitni baar aaya.",
+        "Barabar means ke liye seedhe sabse badi value par bharosa mat karo: jis class ka mean sabse bade mean minus `1e-9` se kam nahi hai, use mark karo aur pehla mark lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har loan ke liye simple loops se trees par chalo, vote gino aur chances jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri axis par sabse badi class lekar vote nikalo, har class ko tree axis par gino, aur chances ka mean bhi tree axis par lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Loan 0 ko vote 0, 0, 1 milte hain, isliye vote class 0 chunte hain; means 0.416667 aur 0.583333 hain, isliye mean class 1 chunta hai. Loan 1 mein doosra tree tie hai aur 0 ko vote deta hai, phir bhi class 1 2-1 se jeetti hai."
+            },
+            {
+              "explanation": "Class 1 aur 2 ko ek ek vote mila, aur chhota number jeetta hai. Means 0.15, 0.45 aur 0.40 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat trees ek loan ke liye apne chances dete hain, ek ek row karke. Saath mein bars ke do group badhte hain: har class ke vote ka hissa aur uska mean chance. Kuch loans mein dono group alag jeetne wala dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Forest apne trees ko kaise jodta hai, aur dono tareeke kab alag hote hain?",
+        "back": "Trees ki apni pasand gino, ya unke chances ka mean lo. Dono tab alag hote hain jab kuch trees bahut pakke hon aur baaki trees bas zara sa doosri taraf hon."
+      }
+    }
+  }
+}

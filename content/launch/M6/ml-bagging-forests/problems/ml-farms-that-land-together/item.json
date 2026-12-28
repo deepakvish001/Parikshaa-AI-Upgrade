@@ -1,0 +1,457 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-farms-that-land-together",
+  "version": 1,
+  "title": "Fill the gap from farms that land together",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "random-forest",
+      "proximity"
+    ],
+    "patterns": [
+      "forest-proximity",
+      "grouped-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of random forest proximity and proximity-weighted filling, by Breiman and Cutler.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Bagging and random forests",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `n`, `B` and `d`. Then `n` lines with the `B` leaf numbers of a farm, and `n` lines with its `d` readings, `nan` for a missing one.",
+  "output_format": "For every case one line for each column: the filled values of its gaps in the order of the farms, with 8 decimals, or `none` if the column had no gap. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, the sum of n over all cases ≤ 20000`\n- `1 ≤ B ≤ 50, 1 ≤ d ≤ 6, the sum of n · B over all cases ≤ 200000`\n- `0 ≤ leaf ≤ 1000000`\n- `-1000 ≤ x ≤ 1000, at most 2 decimals, or nan`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "the sum of n times B is at most 200000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "leaf",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000,
+      "note": "or nan"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A column without a known reading is filled with 0. A farm that shares no leaf with a known reading gets the plain mean of the column.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gaps-count-as-zero.py"
+      },
+      "expect": "WA",
+      "why": "Counts the farms with a missing reading in the bottom of the fraction too, so the filled value is pulled towards 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-leaf-means.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean in each tree's leaf and then the mean of those, so a leaf with one farm weighs as much as a leaf with fifty."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-numbering-for-all-trees.py"
+      },
+      "expect": "WA",
+      "why": "Puts equal leaf numbers of different trees together, as if leaf 7 were one place in the whole forest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lonely-farm-gets-zero.py"
+      },
+      "expect": "WA",
+      "why": "Fills with 0 when no known farm shares a leaf, although the column has a mean to fall back on."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3 2\n1 5 2\n1 5 3\n1 6 2\n2 6 3\nnan 1\n10 2\n40 nan\n90 8\n",
+          "expected": "25.00000000\n3.00000000\n",
+          "explanation": "Farm 0 shares 2 leaves with farm 1, 2 with farm 2 and 0 with farm 3: (2 · 10 + 2 · 40) / 4 = 25. For the gap of farm 2 the counts are 2, 1 and 1: (2 · 1 + 1 · 2 + 1 · 8) / 4 = 3."
+        },
+        {
+          "input": "2\n3 2 1\n7 1\n8 2\n2 7\nnan\n30\n50\n2 1 2\n4\n4\nnan 5\nnan 6\n",
+          "expected": "40.00000000\n0.00000000 0.00000000\nnone\n",
+          "explanation": "Farm 0 shares no leaf: the 7 of the last farm belongs to another tree. So it gets the plain mean 40. In case 2 the first column has no reading, so both gaps get 0, and the second has no gap."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0\nnan\n",
+          "note": "one farm, one gap"
+        },
+        {
+          "input": "1\n1 2 2\n3 3\n-1000 1000\n",
+          "note": "one farm, nothing missing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 1\n1000000 0\n1000000 1000000\n0 0\n0 1000000\nnan\n1000\n-1000\n-999.99\n",
+          "note": "largest leaf numbers and readings"
+        },
+        {
+          "input": "1\n5 3 1\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n0 0 0\nnan\n1\n2\n3\nnan\n",
+          "note": "everybody in one leaf: the plain mean"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 1\n3\n3\n3\n3\nnan\nnan\nnan\n60\n",
+          "note": "the farms in the leaf have gaps of their own"
+        },
+        {
+          "input": "1\n7 2 1\n1 9\n1 8\n1 8\n1 8\n1 8\n2 9\n3 7\nnan\n10\n10\n10\n10\n100\n500\n",
+          "note": "leaves of very different size"
+        },
+        {
+          "input": "1\n4 3 1\n1 2 3\n2 3 1\n3 1 2\n1 1 1\nnan\n100\n200\n300\n",
+          "note": "the same number in different trees"
+        },
+        {
+          "input": "1\n4 2 2\n1 1\n1 2\n2 1\n2 2\nnan 0\n0 nan\n0 4\n9 nan\n",
+          "note": "a known reading of 0 is not a gap"
+        },
+        {
+          "input": "1\n4 2 1\n1 1\n1 2\n3 2\n4 4\nnan\nnan\n80\n20\n",
+          "note": "a chain: a filled value must not fill the next one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          4,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          4,
+          3,
+          4,
+          "shared"
+        ],
+        [
+          13,
+          40,
+          9,
+          3,
+          3,
+          4,
+          "alone"
+        ],
+        [
+          14,
+          40,
+          12,
+          5,
+          4,
+          6,
+          "skew"
+        ],
+        [
+          15,
+          40,
+          12,
+          6,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          14,
+          4,
+          4,
+          8,
+          "shared"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          10,
+          2,
+          60,
+          "full"
+        ],
+        [
+          22,
+          1,
+          4000,
+          50,
+          6,
+          90,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          10000,
+          8,
+          2,
+          4000,
+          "wide"
+        ],
+        [
+          32,
+          60,
+          60,
+          20,
+          4,
+          20,
+          "skew"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The number of trees cancels between the top and the bottom of the fraction. So count shared leaves instead of shares.",
+    "Write closeness as a sum over trees and change the order of the two sums. For one tree and one farm, what does the sum over all other farms ask for?",
+    "For one tree it asks only for the total and the number of known readings in the farm's own leaf. Work these out once a leaf, look them up for every farm, and add over the trees. Divide at the very end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · (B + d))",
+      "space": "O(n · d)",
+      "summary": "For every gap go through all farms with a known reading, count the trees where both share a leaf, and take the weighted mean."
+    },
+    {
+      "name": "optimal",
+      "time": "O(B · (n log n + n · d))",
+      "space": "O(n · d)",
+      "summary": "For each tree add up the known readings and their number in every leaf, and give each farm the two totals of its own leaf. The sums over the trees are the top and the bottom of the weighted mean."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A heat map of the closeness of ten farms that fills in tree by tree, and bars with the closeness of one chosen farm to the others. The farm's missing water depth is filled again after every tree.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"farm","kind":"choice","label":{"en":"Farm with the gap","hi-Latn":"Kis khet ka gap"},"values":["F1","F8"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Tree 1 puts F1 with F0, F2, F3, F4, F5, F6, F7. The water depth of F1 is filled with 22.3.","hi-Latn":"Tree 1 mein F1 ke saath: F0, F2, F3, F4, F5, F6, F7. F1 ki paani ki gehrai 22.3 se bharti hai."},"panels":[{"type":"cells","rows":[[1,1,1,1,1,1,1,1,0,0],[1,1,1,1,1,1,1,1,0,0],[1,1,1,1,1,1,1,1,0,0],[1,1,1,1,1,1,1,1,0,0],[1,1,1,1,1,1,1,1,0,0],[1,1,1,1,1,1,1,1,0,0],[1,1,1,1,1,1,1,1,0,0],[1,1,1,1,1,1,1,1,0,0],[0,0,0,0,0,0,0,0,1,1],[0,0,0,0,0,0,0,0,1,1]],"tones":[[null,null,null,null,null,null,null,null,null,null],["main",null,"main","main","main","main","main","main","main","main"],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"heat":[0,1],"rowNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"colNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"title":{"en":"Closeness after 1 trees","hi-Latn":"1 trees ke baad nazdeeki"}},{"type":"bars","names":["F0: 12m","F2: 11m","F3: 17m","F4: 25m","F5: 27m","F6: 24m","F7: 40m","F8: 43m","F9: 38m"],"values":[1,1,1,1,1,1,1,0,0],"range":[0,1],"tones":["main","main","main","main","main","main","main","second","second"],"title":{"en":"Closeness to F1, and water depth","hi-Latn":"F1 se nazdeeki, aur paani ki gehrai"}}],"readouts":[{"label":"Filled value","value":"22.3 m","tone":"main"},{"label":"Plain mean","value":"26.3 m","tone":"mute"},{"label":"Hidden true value","value":"14 m","tone":"good"}]},{"caption":{"en":"Tree 2 puts F1 with F0, F2, F3, F4, F5. The water depth of F1 is filled with 20.7.","hi-Latn":"Tree 2 mein F1 ke saath: F0, F2, F3, F4, F5. F1 ki paani ki gehrai 20.7 se bharti hai."},"panels":[{"type":"cells","rows":[[1,1,1,1,1,1,0.5,0.5,0,0],[1,1,1,1,1,1,0.5,0.5,0,0],[1,1,1,1,1,1,0.5,0.5,0,0],[1,1,1,1,1,1,0.5,0.5,0,0],[1,1,1,1,1,1,0.5,0.5,0,0],[1,1,1,1,1,1,0.5,0.5,0,0],[0.5,0.5,0.5,0.5,0.5,0.5,1,1,0,0],[0.5,0.5,0.5,0.5,0.5,0.5,1,1,0,0],[0,0,0,0,0,0,0,0,1,1],[0,0,0,0,0,0,0,0,1,1]],"tones":[[null,null,null,null,null,null,null,null,null,null],["main",null,"main","main","main","main","main","main","main","main"],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"heat":[0,1],"rowNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"colNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"title":{"en":"Closeness after 2 trees","hi-Latn":"2 trees ke baad nazdeeki"}},{"type":"bars","names":["F0: 12m","F2: 11m","F3: 17m","F4: 25m","F5: 27m","F6: 24m","F7: 40m","F8: 43m","F9: 38m"],"values":[1,1,1,1,1,0.5,0.5,0,0],"range":[0,1],"tones":["main","main","main","main","main","second","second","second","second"],"title":{"en":"Closeness to F1, and water depth","hi-Latn":"F1 se nazdeeki, aur paani ki gehrai"}}],"readouts":[{"label":"Filled value","value":"20.7 m","tone":"main"},{"label":"Plain mean","value":"26.3 m","tone":"mute"},{"label":"Hidden true value","value":"14 m","tone":"good"}]},{"caption":{"en":"Tree 3 puts F1 with nobody. The water depth of F1 is filled with 20.7.","hi-Latn":"Tree 3 mein F1 ke saath: koi nahi. F1 ki paani ki gehrai 20.7 se bharti hai."},"panels":[{"type":"cells","rows":[[1,0.7,1,0.7,0.7,0.7,0.3,0.3,0,0],[0.7,1,0.7,0.7,0.7,0.7,0.3,0.3,0,0],[1,0.7,1,0.7,0.7,0.7,0.3,0.3,0,0],[0.7,0.7,0.7,1,1,0.7,0.3,0.3,0,0],[0.7,0.7,0.7,1,1,0.7,0.3,0.3,0,0],[0.7,0.7,0.7,0.7,0.7,1,0.7,0.7,0.3,0.3],[0.3,0.3,0.3,0.3,0.3,0.7,1,1,0.3,0.3],[0.3,0.3,0.3,0.3,0.3,0.7,1,1,0.3,0.3],[0,0,0,0,0,0.3,0.3,0.3,1,1],[0,0,0,0,0,0.3,0.3,0.3,1,1]],"tones":[[null,null,null,null,null,null,null,null,null,null],["main",null,"main","main","main","main","main","main","main","main"],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"heat":[0,1],"rowNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"colNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"title":{"en":"Closeness after 3 trees","hi-Latn":"3 trees ke baad nazdeeki"}},{"type":"bars","names":["F0: 12m","F2: 11m","F3: 17m","F4: 25m","F5: 27m","F6: 24m","F7: 40m","F8: 43m","F9: 38m"],"values":[0.6667,0.6667,0.6667,0.6667,0.6667,0.3333,0.3333,0,0],"range":[0,1],"tones":["second","second","second","second","second","second","second","second","second"],"title":{"en":"Closeness to F1, and water depth","hi-Latn":"F1 se nazdeeki, aur paani ki gehrai"}}],"readouts":[{"label":"Filled value","value":"20.7 m","tone":"main"},{"label":"Plain mean","value":"26.3 m","tone":"mute"},{"label":"Hidden true value","value":"14 m","tone":"good"}]},{"caption":{"en":"Tree 4 puts F1 with F0. The water depth of F1 is filled with 20.0.","hi-Latn":"Tree 4 mein F1 ke saath: F0. F1 ki paani ki gehrai 20.0 se bharti hai."},"panels":[{"type":"cells","rows":[[1,0.8,0.8,0.5,0.5,0.5,0.2,0.2,0,0],[0.8,1,0.5,0.5,0.5,0.5,0.2,0.2,0,0],[0.8,0.5,1,0.8,0.8,0.5,0.2,0.2,0,0],[0.5,0.5,0.8,1,1,0.5,0.2,0.2,0,0],[0.5,0.5,0.8,1,1,0.5,0.2,0.2,0,0],[0.5,0.5,0.5,0.5,0.5,1,0.8,0.8,0.5,0.5],[0.2,0.2,0.2,0.2,0.2,0.8,1,1,0.5,0.5],[0.2,0.2,0.2,0.2,0.2,0.8,1,1,0.5,0.5],[0,0,0,0,0,0.5,0.5,0.5,1,1],[0,0,0,0,0,0.5,0.5,0.5,1,1]],"tones":[[null,null,null,null,null,null,null,null,null,null],["main",null,"main","main","main","main","main","main","main","main"],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"heat":[0,1],"rowNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"colNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"title":{"en":"Closeness after 4 trees","hi-Latn":"4 trees ke baad nazdeeki"}},{"type":"bars","names":["F0: 12m","F2: 11m","F3: 17m","F4: 25m","F5: 27m","F6: 24m","F7: 40m","F8: 43m","F9: 38m"],"values":[0.75,0.5,0.5,0.5,0.5,0.25,0.25,0,0],"range":[0,1],"tones":["main","second","second","second","second","second","second","second","second"],"title":{"en":"Closeness to F1, and water depth","hi-Latn":"F1 se nazdeeki, aur paani ki gehrai"}}],"readouts":[{"label":"Filled value","value":"20.0 m","tone":"main"},{"label":"Plain mean","value":"26.3 m","tone":"mute"},{"label":"Hidden true value","value":"14 m","tone":"good"}]},{"caption":{"en":"Tree 5 puts F1 with F2. The water depth of F1 is filled with 19.4.","hi-Latn":"Tree 5 mein F1 ke saath: F2. F1 ki paani ki gehrai 19.4 se bharti hai."},"panels":[{"type":"cells","rows":[[1,0.6,0.6,0.4,0.4,0.4,0.2,0.2,0,0],[0.6,1,0.6,0.4,0.4,0.4,0.2,0.2,0,0],[0.6,0.6,1,0.6,0.6,0.4,0.2,0.2,0,0],[0.4,0.4,0.6,1,1,0.6,0.4,0.2,0,0],[0.4,0.4,0.6,1,1,0.6,0.4,0.2,0,0],[0.4,0.4,0.4,0.6,0.6,1,0.8,0.6,0.4,0.4],[0.2,0.2,0.2,0.4,0.4,0.8,1,0.8,0.4,0.4],[0.2,0.2,0.2,0.2,0.2,0.6,0.8,1,0.6,0.4],[0,0,0,0,0,0.4,0.4,0.6,1,0.8],[0,0,0,0,0,0.4,0.4,0.4,0.8,1]],"tones":[[null,null,null,null,null,null,null,null,null,null],["main",null,"main","main","main","main","main","main","main","main"],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"heat":[0,1],"rowNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"colNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"title":{"en":"Closeness after 5 trees","hi-Latn":"5 trees ke baad nazdeeki"}},{"type":"bars","names":["F0: 12m","F2: 11m","F3: 17m","F4: 25m","F5: 27m","F6: 24m","F7: 40m","F8: 43m","F9: 38m"],"values":[0.6,0.6,0.4,0.4,0.4,0.2,0.2,0,0],"range":[0,1],"tones":["second","main","second","second","second","second","second","second","second"],"title":{"en":"Closeness to F1, and water depth","hi-Latn":"F1 se nazdeeki, aur paani ki gehrai"}}],"readouts":[{"label":"Filled value","value":"19.4 m","tone":"main"},{"label":"Plain mean","value":"26.3 m","tone":"mute"},{"label":"Hidden true value","value":"14 m","tone":"good"}]},{"caption":{"en":"Tree 6 puts F1 with F0, F2, F3, F5. The water depth of F1 is filled with 18.8.","hi-Latn":"Tree 6 mein F1 ke saath: F0, F2, F3, F5. F1 ki paani ki gehrai 18.8 se bharti hai."},"panels":[{"type":"cells","rows":[[1,0.7,0.7,0.5,0.3,0.5,0.2,0.2,0,0],[0.7,1,0.7,0.5,0.3,0.5,0.2,0.2,0,0],[0.7,0.7,1,0.7,0.5,0.5,0.2,0.2,0,0],[0.5,0.5,0.7,1,0.8,0.7,0.3,0.2,0,0],[0.3,0.3,0.5,0.8,1,0.5,0.5,0.3,0,0],[0.5,0.5,0.5,0.7,0.5,1,0.7,0.5,0.3,0.3],[0.2,0.2,0.2,0.3,0.5,0.7,1,0.8,0.3,0.3],[0.2,0.2,0.2,0.2,0.3,0.5,0.8,1,0.5,0.3],[0,0,0,0,0,0.3,0.3,0.5,1,0.8],[0,0,0,0,0,0.3,0.3,0.3,0.8,1]],"tones":[[null,null,null,null,null,null,null,null,null,null],["main",null,"main","main","main","main","main","main","main","main"],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"heat":[0,1],"rowNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"colNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"title":{"en":"Closeness after 6 trees","hi-Latn":"6 trees ke baad nazdeeki"}},{"type":"bars","names":["F0: 12m","F2: 11m","F3: 17m","F4: 25m","F5: 27m","F6: 24m","F7: 40m","F8: 43m","F9: 38m"],"values":[0.6667,0.6667,0.5,0.3333,0.5,0.1667,0.1667,0,0],"range":[0,1],"tones":["main","main","main","second","main","second","second","second","second"],"title":{"en":"Closeness to F1, and water depth","hi-Latn":"F1 se nazdeeki, aur paani ki gehrai"}}],"readouts":[{"label":"Filled value","value":"18.8 m","tone":"main"},{"label":"Plain mean","value":"26.3 m","tone":"mute"},{"label":"Hidden true value","value":"14 m","tone":"good"}]},{"caption":{"en":"Tree 7 puts F1 with F0, F2, F3, F4. The water depth of F1 is filled with 18.3.","hi-Latn":"Tree 7 mein F1 ke saath: F0, F2, F3, F4. F1 ki paani ki gehrai 18.3 se bharti hai."},"panels":[{"type":"cells","rows":[[1,0.7,0.7,0.6,0.4,0.4,0.1,0.1,0,0],[0.7,1,0.7,0.6,0.4,0.4,0.1,0.1,0,0],[0.7,0.7,1,0.7,0.6,0.4,0.1,0.1,0,0],[0.6,0.6,0.7,1,0.9,0.6,0.3,0.1,0,0],[0.4,0.4,0.6,0.9,1,0.4,0.4,0.3,0,0],[0.4,0.4,0.4,0.6,0.4,1,0.7,0.6,0.3,0.3],[0.1,0.1,0.1,0.3,0.4,0.7,1,0.9,0.3,0.3],[0.1,0.1,0.1,0.1,0.3,0.6,0.9,1,0.4,0.3],[0,0,0,0,0,0.3,0.3,0.4,1,0.9],[0,0,0,0,0,0.3,0.3,0.3,0.9,1]],"tones":[[null,null,null,null,null,null,null,null,null,null],["main",null,"main","main","main","main","main","main","main","main"],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"heat":[0,1],"rowNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"colNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"title":{"en":"Closeness after 7 trees","hi-Latn":"7 trees ke baad nazdeeki"}},{"type":"bars","names":["F0: 12m","F2: 11m","F3: 17m","F4: 25m","F5: 27m","F6: 24m","F7: 40m","F8: 43m","F9: 38m"],"values":[0.7143,0.7143,0.5714,0.4286,0.4286,0.1429,0.1429,0,0],"range":[0,1],"tones":["main","main","main","main","second","second","second","second","second"],"title":{"en":"Closeness to F1, and water depth","hi-Latn":"F1 se nazdeeki, aur paani ki gehrai"}}],"readouts":[{"label":"Filled value","value":"18.3 m","tone":"main"},{"label":"Plain mean","value":"26.3 m","tone":"mute"},{"label":"Hidden true value","value":"14 m","tone":"good"}]},{"caption":{"en":"Tree 8 puts F1 with F2, F3, F4, F5. The water depth of F1 is filled with 18.6.","hi-Latn":"Tree 8 mein F1 ke saath: F2, F3, F4, F5. F1 ki paani ki gehrai 18.6 se bharti hai."},"panels":[{"type":"cells","rows":[[1,0.6,0.6,0.5,0.4,0.4,0.1,0.1,0,0],[0.6,1,0.8,0.6,0.5,0.5,0.1,0.1,0,0],[0.6,0.8,1,0.8,0.6,0.5,0.1,0.1,0,0],[0.5,0.6,0.8,1,0.9,0.6,0.2,0.1,0,0],[0.4,0.5,0.6,0.9,1,0.5,0.4,0.2,0,0],[0.4,0.5,0.5,0.6,0.5,1,0.6,0.5,0.2,0.2],[0.1,0.1,0.1,0.2,0.4,0.6,1,0.8,0.2,0.2],[0.1,0.1,0.1,0.1,0.2,0.5,0.8,1,0.5,0.4],[0,0,0,0,0,0.2,0.2,0.5,1,0.9],[0,0,0,0,0,0.2,0.2,0.4,0.9,1]],"tones":[[null,null,null,null,null,null,null,null,null,null],["main",null,"main","main","main","main","main","main","main","main"],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null]],"heat":[0,1],"rowNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"colNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"title":{"en":"Closeness after 8 trees","hi-Latn":"8 trees ke baad nazdeeki"}},{"type":"bars","names":["F0: 12m","F2: 11m","F3: 17m","F4: 25m","F5: 27m","F6: 24m","F7: 40m","F8: 43m","F9: 38m"],"values":[0.625,0.75,0.625,0.5,0.5,0.125,0.125,0,0],"range":[0,1],"tones":["second","main","main","main","main","second","second","second","second"],"title":{"en":"Closeness to F1, and water depth","hi-Latn":"F1 se nazdeeki, aur paani ki gehrai"}}],"readouts":[{"label":"Filled value","value":"18.6 m","tone":"main"},{"label":"Plain mean","value":"26.3 m","tone":"mute"},{"label":"Hidden true value","value":"14 m","tone":"good"}]}]},{"frames":[{"caption":{"en":"Tree 1 puts F8 with F9. The water depth of F8 is filled with 38.0.","hi-Latn":"Tree 1 mein F8 ke saath: F9. F8 ki paani ki gehrai 38.0 se bharti hai."},"panels":[{"type":"cells","rows":[[1,1,1,1,1,1,1,1,0,0],[1,1,1,1,1,1,1,1,0,0],[1,1,1,1,1,1,1,1,0,0],[1,1,1,1,1,1,1,1,0,0],[1,1,1,1,1,1,1,1,0,0],[1,1,1,1,1,1,1,1,0,0],[1,1,1,1,1,1,1,1,0,0],[1,1,1,1,1,1,1,1,0,0],[0,0,0,0,0,0,0,0,1,1],[0,0,0,0,0,0,0,0,1,1]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main",null,"main"],[null,null,null,null,null,null,null,null,null,null]],"heat":[0,1],"rowNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"colNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"title":{"en":"Closeness after 1 trees","hi-Latn":"1 trees ke baad nazdeeki"}},{"type":"bars","names":["F0: 12m","F1: 14m","F2: 11m","F3: 17m","F4: 25m","F5: 27m","F6: 24m","F7: 40m","F9: 38m"],"values":[0,0,0,0,0,0,0,0,1],"range":[0,1],"tones":["second","second","second","second","second","second","second","second","main"],"title":{"en":"Closeness to F8, and water depth","hi-Latn":"F8 se nazdeeki, aur paani ki gehrai"}}],"readouts":[{"label":"Filled value","value":"38.0 m","tone":"main"},{"label":"Plain mean","value":"23.1 m","tone":"mute"},{"label":"Hidden true value","value":"43 m","tone":"good"}]},{"caption":{"en":"Tree 2 puts F8 with F9. The water depth of F8 is filled with 38.0.","hi-Latn":"Tree 2 mein F8 ke saath: F9. F8 ki paani ki gehrai 38.0 se bharti hai."},"panels":[{"type":"cells","rows":[[1,1,1,1,1,1,0.5,0.5,0,0],[1,1,1,1,1,1,0.5,0.5,0,0],[1,1,1,1,1,1,0.5,0.5,0,0],[1,1,1,1,1,1,0.5,0.5,0,0],[1,1,1,1,1,1,0.5,0.5,0,0],[1,1,1,1,1,1,0.5,0.5,0,0],[0.5,0.5,0.5,0.5,0.5,0.5,1,1,0,0],[0.5,0.5,0.5,0.5,0.5,0.5,1,1,0,0],[0,0,0,0,0,0,0,0,1,1],[0,0,0,0,0,0,0,0,1,1]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main",null,"main"],[null,null,null,null,null,null,null,null,null,null]],"heat":[0,1],"rowNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"colNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"title":{"en":"Closeness after 2 trees","hi-Latn":"2 trees ke baad nazdeeki"}},{"type":"bars","names":["F0: 12m","F1: 14m","F2: 11m","F3: 17m","F4: 25m","F5: 27m","F6: 24m","F7: 40m","F9: 38m"],"values":[0,0,0,0,0,0,0,0,1],"range":[0,1],"tones":["second","second","second","second","second","second","second","second","main"],"title":{"en":"Closeness to F8, and water depth","hi-Latn":"F8 se nazdeeki, aur paani ki gehrai"}}],"readouts":[{"label":"Filled value","value":"38.0 m","tone":"main"},{"label":"Plain mean","value":"23.1 m","tone":"mute"},{"label":"Hidden true value","value":"43 m","tone":"good"}]},{"caption":{"en":"Tree 3 puts F8 with F5, F6, F7, F9. The water depth of F8 is filled with 34.2.","hi-Latn":"Tree 3 mein F8 ke saath: F5, F6, F7, F9. F8 ki paani ki gehrai 34.2 se bharti hai."},"panels":[{"type":"cells","rows":[[1,0.7,1,0.7,0.7,0.7,0.3,0.3,0,0],[0.7,1,0.7,0.7,0.7,0.7,0.3,0.3,0,0],[1,0.7,1,0.7,0.7,0.7,0.3,0.3,0,0],[0.7,0.7,0.7,1,1,0.7,0.3,0.3,0,0],[0.7,0.7,0.7,1,1,0.7,0.3,0.3,0,0],[0.7,0.7,0.7,0.7,0.7,1,0.7,0.7,0.3,0.3],[0.3,0.3,0.3,0.3,0.3,0.7,1,1,0.3,0.3],[0.3,0.3,0.3,0.3,0.3,0.7,1,1,0.3,0.3],[0,0,0,0,0,0.3,0.3,0.3,1,1],[0,0,0,0,0,0.3,0.3,0.3,1,1]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main",null,"main"],[null,null,null,null,null,null,null,null,null,null]],"heat":[0,1],"rowNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"colNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"title":{"en":"Closeness after 3 trees","hi-Latn":"3 trees ke baad nazdeeki"}},{"type":"bars","names":["F0: 12m","F1: 14m","F2: 11m","F3: 17m","F4: 25m","F5: 27m","F6: 24m","F7: 40m","F9: 38m"],"values":[0,0,0,0,0,0.3333,0.3333,0.3333,1],"range":[0,1],"tones":["second","second","second","second","second","main","main","main","main"],"title":{"en":"Closeness to F8, and water depth","hi-Latn":"F8 se nazdeeki, aur paani ki gehrai"}}],"readouts":[{"label":"Filled value","value":"34.2 m","tone":"main"},{"label":"Plain mean","value":"23.1 m","tone":"mute"},{"label":"Hidden true value","value":"43 m","tone":"good"}]},{"caption":{"en":"Tree 4 puts F8 with F5, F6, F7, F9. The water depth of F8 is filled with 33.4.","hi-Latn":"Tree 4 mein F8 ke saath: F5, F6, F7, F9. F8 ki paani ki gehrai 33.4 se bharti hai."},"panels":[{"type":"cells","rows":[[1,0.8,0.8,0.5,0.5,0.5,0.2,0.2,0,0],[0.8,1,0.5,0.5,0.5,0.5,0.2,0.2,0,0],[0.8,0.5,1,0.8,0.8,0.5,0.2,0.2,0,0],[0.5,0.5,0.8,1,1,0.5,0.2,0.2,0,0],[0.5,0.5,0.8,1,1,0.5,0.2,0.2,0,0],[0.5,0.5,0.5,0.5,0.5,1,0.8,0.8,0.5,0.5],[0.2,0.2,0.2,0.2,0.2,0.8,1,1,0.5,0.5],[0.2,0.2,0.2,0.2,0.2,0.8,1,1,0.5,0.5],[0,0,0,0,0,0.5,0.5,0.5,1,1],[0,0,0,0,0,0.5,0.5,0.5,1,1]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main",null,"main"],[null,null,null,null,null,null,null,null,null,null]],"heat":[0,1],"rowNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"colNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"title":{"en":"Closeness after 4 trees","hi-Latn":"4 trees ke baad nazdeeki"}},{"type":"bars","names":["F0: 12m","F1: 14m","F2: 11m","F3: 17m","F4: 25m","F5: 27m","F6: 24m","F7: 40m","F9: 38m"],"values":[0,0,0,0,0,0.5,0.5,0.5,1],"range":[0,1],"tones":["second","second","second","second","second","main","main","main","main"],"title":{"en":"Closeness to F8, and water depth","hi-Latn":"F8 se nazdeeki, aur paani ki gehrai"}}],"readouts":[{"label":"Filled value","value":"33.4 m","tone":"main"},{"label":"Plain mean","value":"23.1 m","tone":"mute"},{"label":"Hidden true value","value":"43 m","tone":"good"}]},{"caption":{"en":"Tree 5 puts F8 with F7. The water depth of F8 is filled with 34.0.","hi-Latn":"Tree 5 mein F8 ke saath: F7. F8 ki paani ki gehrai 34.0 se bharti hai."},"panels":[{"type":"cells","rows":[[1,0.6,0.6,0.4,0.4,0.4,0.2,0.2,0,0],[0.6,1,0.6,0.4,0.4,0.4,0.2,0.2,0,0],[0.6,0.6,1,0.6,0.6,0.4,0.2,0.2,0,0],[0.4,0.4,0.6,1,1,0.6,0.4,0.2,0,0],[0.4,0.4,0.6,1,1,0.6,0.4,0.2,0,0],[0.4,0.4,0.4,0.6,0.6,1,0.8,0.6,0.4,0.4],[0.2,0.2,0.2,0.4,0.4,0.8,1,0.8,0.4,0.4],[0.2,0.2,0.2,0.2,0.2,0.6,0.8,1,0.6,0.4],[0,0,0,0,0,0.4,0.4,0.6,1,0.8],[0,0,0,0,0,0.4,0.4,0.4,0.8,1]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main",null,"main"],[null,null,null,null,null,null,null,null,null,null]],"heat":[0,1],"rowNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"colNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"title":{"en":"Closeness after 5 trees","hi-Latn":"5 trees ke baad nazdeeki"}},{"type":"bars","names":["F0: 12m","F1: 14m","F2: 11m","F3: 17m","F4: 25m","F5: 27m","F6: 24m","F7: 40m","F9: 38m"],"values":[0,0,0,0,0,0.4,0.4,0.6,0.8],"range":[0,1],"tones":["second","second","second","second","second","second","second","main","second"],"title":{"en":"Closeness to F8, and water depth","hi-Latn":"F8 se nazdeeki, aur paani ki gehrai"}}],"readouts":[{"label":"Filled value","value":"34.0 m","tone":"main"},{"label":"Plain mean","value":"23.1 m","tone":"mute"},{"label":"Hidden true value","value":"43 m","tone":"good"}]},{"caption":{"en":"Tree 6 puts F8 with F9. The water depth of F8 is filled with 34.3.","hi-Latn":"Tree 6 mein F8 ke saath: F9. F8 ki paani ki gehrai 34.3 se bharti hai."},"panels":[{"type":"cells","rows":[[1,0.7,0.7,0.5,0.3,0.5,0.2,0.2,0,0],[0.7,1,0.7,0.5,0.3,0.5,0.2,0.2,0,0],[0.7,0.7,1,0.7,0.5,0.5,0.2,0.2,0,0],[0.5,0.5,0.7,1,0.8,0.7,0.3,0.2,0,0],[0.3,0.3,0.5,0.8,1,0.5,0.5,0.3,0,0],[0.5,0.5,0.5,0.7,0.5,1,0.7,0.5,0.3,0.3],[0.2,0.2,0.2,0.3,0.5,0.7,1,0.8,0.3,0.3],[0.2,0.2,0.2,0.2,0.3,0.5,0.8,1,0.5,0.3],[0,0,0,0,0,0.3,0.3,0.5,1,0.8],[0,0,0,0,0,0.3,0.3,0.3,0.8,1]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main",null,"main"],[null,null,null,null,null,null,null,null,null,null]],"heat":[0,1],"rowNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"colNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"title":{"en":"Closeness after 6 trees","hi-Latn":"6 trees ke baad nazdeeki"}},{"type":"bars","names":["F0: 12m","F1: 14m","F2: 11m","F3: 17m","F4: 25m","F5: 27m","F6: 24m","F7: 40m","F9: 38m"],"values":[0,0,0,0,0,0.3333,0.3333,0.5,0.8333],"range":[0,1],"tones":["second","second","second","second","second","second","second","second","main"],"title":{"en":"Closeness to F8, and water depth","hi-Latn":"F8 se nazdeeki, aur paani ki gehrai"}}],"readouts":[{"label":"Filled value","value":"34.3 m","tone":"main"},{"label":"Plain mean","value":"23.1 m","tone":"mute"},{"label":"Hidden true value","value":"43 m","tone":"good"}]},{"caption":{"en":"Tree 7 puts F8 with F9. The water depth of F8 is filled with 34.6.","hi-Latn":"Tree 7 mein F8 ke saath: F9. F8 ki paani ki gehrai 34.6 se bharti hai."},"panels":[{"type":"cells","rows":[[1,0.7,0.7,0.6,0.4,0.4,0.1,0.1,0,0],[0.7,1,0.7,0.6,0.4,0.4,0.1,0.1,0,0],[0.7,0.7,1,0.7,0.6,0.4,0.1,0.1,0,0],[0.6,0.6,0.7,1,0.9,0.6,0.3,0.1,0,0],[0.4,0.4,0.6,0.9,1,0.4,0.4,0.3,0,0],[0.4,0.4,0.4,0.6,0.4,1,0.7,0.6,0.3,0.3],[0.1,0.1,0.1,0.3,0.4,0.7,1,0.9,0.3,0.3],[0.1,0.1,0.1,0.1,0.3,0.6,0.9,1,0.4,0.3],[0,0,0,0,0,0.3,0.3,0.4,1,0.9],[0,0,0,0,0,0.3,0.3,0.3,0.9,1]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main",null,"main"],[null,null,null,null,null,null,null,null,null,null]],"heat":[0,1],"rowNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"colNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"title":{"en":"Closeness after 7 trees","hi-Latn":"7 trees ke baad nazdeeki"}},{"type":"bars","names":["F0: 12m","F1: 14m","F2: 11m","F3: 17m","F4: 25m","F5: 27m","F6: 24m","F7: 40m","F9: 38m"],"values":[0,0,0,0,0,0.2857,0.2857,0.4286,0.8571],"range":[0,1],"tones":["second","second","second","second","second","second","second","second","main"],"title":{"en":"Closeness to F8, and water depth","hi-Latn":"F8 se nazdeeki, aur paani ki gehrai"}}],"readouts":[{"label":"Filled value","value":"34.6 m","tone":"main"},{"label":"Plain mean","value":"23.1 m","tone":"mute"},{"label":"Hidden true value","value":"43 m","tone":"good"}]},{"caption":{"en":"Tree 8 puts F8 with F7, F9. The water depth of F8 is filled with 35.2.","hi-Latn":"Tree 8 mein F8 ke saath: F7, F9. F8 ki paani ki gehrai 35.2 se bharti hai."},"panels":[{"type":"cells","rows":[[1,0.6,0.6,0.5,0.4,0.4,0.1,0.1,0,0],[0.6,1,0.8,0.6,0.5,0.5,0.1,0.1,0,0],[0.6,0.8,1,0.8,0.6,0.5,0.1,0.1,0,0],[0.5,0.6,0.8,1,0.9,0.6,0.2,0.1,0,0],[0.4,0.5,0.6,0.9,1,0.5,0.4,0.2,0,0],[0.4,0.5,0.5,0.6,0.5,1,0.6,0.5,0.2,0.2],[0.1,0.1,0.1,0.2,0.4,0.6,1,0.8,0.2,0.2],[0.1,0.1,0.1,0.1,0.2,0.5,0.8,1,0.5,0.4],[0,0,0,0,0,0.2,0.2,0.5,1,0.9],[0,0,0,0,0,0.2,0.2,0.4,0.9,1]],"tones":[[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main",null,"main"],[null,null,null,null,null,null,null,null,null,null]],"heat":[0,1],"rowNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"colNames":["F0","F1","F2","F3","F4","F5","F6","F7","F8","F9"],"title":{"en":"Closeness after 8 trees","hi-Latn":"8 trees ke baad nazdeeki"}},{"type":"bars","names":["F0: 12m","F1: 14m","F2: 11m","F3: 17m","F4: 25m","F5: 27m","F6: 24m","F7: 40m","F9: 38m"],"values":[0,0,0,0,0,0.25,0.25,0.5,0.875],"range":[0,1],"tones":["second","second","second","second","second","second","second","main","main"],"title":{"en":"Closeness to F8, and water depth","hi-Latn":"F8 se nazdeeki, aur paani ki gehrai"}}],"readouts":[{"label":"Filled value","value":"35.2 m","tone":"main"},{"label":"Plain mean","value":"23.1 m","tone":"mute"},{"label":"Hidden true value","value":"43 m","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you use forest closeness as a weight without a table of all pairs?",
+    "back": "Closeness is a sum over trees of \"same leaf\". Swap the sums: in each tree a row needs only the total and count of its own leaf. Add these over the trees and divide once at the end."
+  },
+  "related": [
+    "ml-forest-votes-on-a-loan",
+    "ml-cuts-thrown-at-random",
+    "ml-lucky-draw-of-loan-files"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saath girne wale kheton se khaali jagah bharo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `B` aur `d` se shuru hota hai. Phir `n` lines, har ek mein khet ke `B` leaf numbers, aur `n` lines, har ek mein uski `d` readings, gayab ho to `nan`.",
+      "output_format": "Har case mein har column ke liye ek line: uski khaali jagahon ki bhari hui values, kheton ke kram mein, 8 decimals ke saath, ya `none` agar column mein koi khaali jagah nahi thi. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, the sum of n over all cases ≤ 20000`\n- `1 ≤ B ≤ 50, 1 ≤ d ≤ 6, the sum of n · B over all cases ≤ 200000`\n- `0 ≤ leaf ≤ 1000000`\n- `-1000 ≤ x ≤ 1000, at most 2 decimals, or nan`",
+      "statement_rules": {
+        "output_when_empty": "Jis column mein koi reading pata nahi, wo 0 se bharta hai. Jo khet kisi pata reading ke saath leaf nahi baantta, use column ka saada mean milta hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Fraction ke upar aur neeche se trees ki ginti kat jaati hai. Isliye hisse ki jagah saajhe leaves gino.",
+        "Nazdeeki ko trees par sum ki tarah likho aur dono sums ka kram badlo. Ek tree aur ek khet ke liye baaki saare kheton par sum kya maang raha hai?",
+        "Ek tree ke liye wo sirf khet ke apne leaf mein pata readings ka total aur unki ginti maangta hai. Inhe har leaf ke liye ek baar nikaalo, har khet ke liye dekh lo, aur trees par jodo. Bhaag bilkul ant mein do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har khaali jagah ke liye pata reading wale saare kheton se guzro, wo trees gino jinme dono ek leaf mein hain, aur weighted mean lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har tree ke liye har leaf mein pata readings aur unki ginti jodo, aur har khet ko uske apne leaf ke dono totals do. Trees par inke sums hi weighted mean ke upar aur neeche wale hisse hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Khet 0 ke khet 1 ke saath 2 saajhe leaves hain, khet 2 ke saath 2 aur khet 3 ke saath 0: (2 · 10 + 2 · 40) / 4 = 25. Khet 2 ki khaali jagah ke liye ginti 2, 1 aur 1 hai: (2 · 1 + 1 · 2 + 1 · 8) / 4 = 3."
+            },
+            {
+              "explanation": "Khet 0 kisi ke saath leaf nahi baantta: aakhri khet ka 7 doosre tree ka hai. Isliye use saada mean 40 milta hai. Case 2 mein pehle column mein koi reading nahi, isliye dono jagah 0, aur doosre mein koi khaali jagah nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das kheton ki nazdeeki ka heat map jo tree dar tree bharta hai, aur bars jo chune hue khet ki doosron se nazdeeki dikhate hain. Us khet ki gayab paani ki gehrai har tree ke baad phir se bhari jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Saare jodon ki table ke bina forest ki nazdeeki ko weight ki tarah kaise use karte hain?",
+        "back": "Nazdeeki trees par \"ek hi leaf\" ka sum hai. Sums ka kram badlo: har tree mein row ko sirf apne leaf ka total aur ginti chahiye. Inhe trees par jodo aur ant mein ek baar bhaag do."
+      }
+    }
+  }
+}

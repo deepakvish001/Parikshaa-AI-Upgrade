@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-depth-where-the-yield-tree-overfits",
+  "version": 1,
+  "title": "How deep should the yield tree go",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "decision-trees",
+      "overfitting"
+    ],
+    "patterns": [
+      "level-by-level",
+      "vectorised-walk"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a validation curve over the depth of a tree.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Decision trees",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `nodes`, `p`, `n` and `m`. Then `nodes` lines, one a node: feature, threshold, left, right, value. Then `n` training farms and then `m` new farms, one a line: `p` numbers and the true yield.",
+  "output_format": "For every case three lines: the training errors, the errors on the new farms, both with 6 decimals, and the chosen depth. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ nodes ≤ 3999, odd; the sum over all cases ≤ 6000`\n- `0 ≤ D ≤ 200`\n- `1 ≤ p ≤ 6`\n- `1 ≤ n, m; the sum of n + m over all cases ≤ 20000`\n- `-1000 ≤ features, thresholds ≤ 1000, at most 1 decimal`\n- `0 ≤ value, yield ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "nodes",
+      "type": "int",
+      "min": 1,
+      "max": 3999,
+      "note": "odd; the sum over all cases is at most 6000"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of n and m over all cases is at most 20000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "yield",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always a root and at least one farm of each kind; a tree of one node has D = 0.",
+    "ties": "The smallest depth whose error is within 1e-9 of the smallest.",
+    "floating": "Errors are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaf-walks-on.py"
+      },
+      "expect": "WA",
+      "why": "Follows the child of a leaf too; -1 is a legal index in NumPy, so the farm jumps to the last node without any error."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-training-farms.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the depth by the error on the training farms, which nearly always asks for the deepest tree."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-rise.py"
+      },
+      "expect": "WA",
+      "why": "Stops looking as soon as the error on new farms goes up once, though it may fall lower later."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 1 3 2\n0 50 1 2 30\n-1 0 -1 -1 20\n0 80 4 3 35\n-1 0 -1 -1 50\n-1 0 -1 -1 30\n40 22\n70 31\n90 47\n60 36\n95 38\n",
+          "expected": "118.000000 54.666667 4.666667\n50.000000 5.000000 90.000000\n1\n",
+          "explanation": "At depth 1 the new farms get 35 and 35, errors 1 and 9, mean 5. At depth 2 they get 30 and 50, errors 36 and 144. The training error still falls, but depth 1 is best for new farms."
+        },
+        {
+          "input": "2\n1 2 1 2\n-1 0 -1 -1 12.5\n3 4 10\n1 1 12.5\n2 2 14.5\n3 2 2 1\n1 -2.5 2 1 10\n-1 0 -1 -1 14\n-1 0 -1 -1 6\n9 -3 6\n9 0 14\n0 -2.5 8\n",
+          "expected": "6.250000\n2.000000\n0\n16.000000 0.000000\n4.000000 4.000000\n0\n",
+          "explanation": "The first tree is a root alone, so there is one depth. In the second, the new farm has error 4 at both depths: the smaller depth 0 is chosen."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n-1 0 -1 -1 0\n0 0\n0 0\n",
+          "note": "a root alone, one farm of each kind"
+        },
+        {
+          "input": "1\n3 1 1 1\n0 0 1 2 5\n-1 0 -1 -1 4\n-1 0 -1 -1 6\n0 4\n0.1 5\n",
+          "note": "one question, one farm of each kind"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1 2 2\n0 -1000 1 2 50\n-1 0 -1 -1 0\n0 1000 3 4 100\n-1 0 -1 -1 100\n-1 0 -1 -1 7\n-1000 0\n1000 100\n-1000 100\n1000 0\n",
+          "note": "readings and thresholds at the ends of the range"
+        },
+        {
+          "input": "1\n3 6 1 2\n5 0.5 2 1 1\n-1 0 -1 -1 2\n-1 0 -1 -1 3\n1 1 1 1 1 0 3\n0 0 0 0 0 0.5 3\n0 0 0 0 0 0.6 2\n",
+          "note": "six features, the sixth is asked"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 1 2 1\n0 0 1 2 5\n-1 0 -1 -1 1\n0 10 3 4 9\n-1 0 -1 -1 8\n0 20 5 6 12\n-1 0 -1 -1 11\n-1 0 -1 -1 13\n-5 1\n-6 2\n-1 0\n",
+          "note": "no farm walks to the deepest node, its depth still counts"
+        },
+        {
+          "input": "1\n7 2 2 2\n0 5 1 2 10\n1 5 3 4 0\n-1 0 -1 -1 10\n-1 0 -1 -1 12\n1 9 5 6 14\n-1 0 -1 -1 16\n-1 0 -1 -1 18\n1 1 12\n1 6 16\n1 7 16\n1 10 18\n",
+          "note": "the error on new farms goes up once and then falls far lower"
+        },
+        {
+          "input": "1\n5 1 1 1\n0 3 3 1 2\n0 7 2 4 4\n-1 0 -1 -1 5\n-1 0 -1 -1 1\n-1 0 -1 -1 9\n7 5\n3 1\n",
+          "note": "a farm on a threshold goes left at every step"
+        },
+        {
+          "input": "1\n5 1 2 2\n0 1 1 2 7\n0 0 3 4 7\n-1 0 -1 -1 7\n-1 0 -1 -1 7\n-1 0 -1 -1 7\n0 5\n2 9\n1 7\n3 6\n",
+          "note": "every value is the same: all depths are equal, the smallest wins"
+        },
+        {
+          "input": "1\n5 1 2 3\n0 0 2 1 50\n-1 0 -1 -1 90\n0 -10 3 4 20\n-1 0 -1 -1 10\n-1 0 -1 -1 30\n-20 10\n5 90\n-10 10\n-9.9 30\n0.1 90\n",
+          "note": "the deepest tree is the best for new farms too"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          8,
+          "small"
+        ],
+        [
+          12,
+          40,
+          12,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          25,
+          12,
+          "chain"
+        ],
+        [
+          14,
+          40,
+          5,
+          5,
+          "small"
+        ],
+        [
+          15,
+          40,
+          20,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          15,
+          20,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1999,
+          10000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          500,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1000,
+          10000,
+          "deep"
+        ],
+        [
+          32,
+          4,
+          300,
+          2500,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The walk for depth 5 passes the place where the walk for depth 4 ended. What do you already know when you take one more step?",
+    "Keep one array with the present node of every farm. After step $d$ it holds just the nodes where the tree cut at depth $d$ ends.",
+    "Before each step read the error from `value[node]`. Farms on a leaf must stay there; stop when no node of the whole tree is left below, even if no farm walks that far."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((n + m) · D^2)",
+      "space": "O(n + m)",
+      "summary": "For every depth walk every farm again from the root and add up the squared errors."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) · D + nodes)",
+      "space": "O(n + m + nodes)",
+      "summary": "Move all farms one level at a time and read both errors from the present nodes before each step; one walk to the bottom gives the errors of every depth."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Training farms as filled dots and new farms as squares, yield against rain, with the tree's prediction as a line of steps. The slider makes the tree deeper; below, the training error keeps falling while the error on new farms turns up again.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"depth","kind":"slider","label":{"en":"Depth of the cut tree","hi-Latn":"Kati hui tree ki depth"},"values":["0","1","2","3","4","5","6","7"],"start":0}],"marks":[{"type":"dots","points":[[4.971,18.19],[5.948,8.068],[10.3,21.04],[18.9,18.1],[33.71,36.62],[33.91,27.61],[38.31,26.47],[40.9,31.49],[41.35,36.79],[44.17,47.73],[50.61,42.28],[56.16,45.57],[56.69,35.68],[57.17,37.2],[59.8,37.8],[63.69,43.58],[70.37,31.47],[73.28,30],[79.08,34.48],[80.76,22.58],[85.92,25.3],[92.52,19.04]],"tone":"second"},{"type":"dots","points":[[11.22,12.56],[11.83,11.82],[25.35,14.02],[25.65,25.34],[26.13,20.54],[26.57,19.86],[31.82,25.53],[33.94,32.56],[65.56,35.18],[67.99,36.64],[70.95,29.95],[77.79,29.35],[80.26,25.22],[81.42,28.73],[83.56,18.6],[88.94,21.47]],"tone":"third","shape":"square"},{"type":"line","points":[[0,30.78],[100,30.78]],"tone":"main"},{"type":"line","points":[[0,99.81],[1,53.55],[2,29.36],[3,17.85],[4,7.687],[5,4.804],[6,0.7943],[7,0.2541]],"tone":"second"},{"type":"line","points":[[0,98.93],[1,59.74],[2,45.65],[3,37.64],[4,51.34],[5,52.76],[6,55.68],[7,55.68]],"tone":"third","dashed":true},{"type":"dots","points":[[0,99.81]],"tone":"second","big":true},{"type":"dots","points":[[0,98.93]],"tone":"third","shape":"square","big":true},{"type":"line","points":[[0,16.35],[26.3,16.35],[26.3,33.98],[100,33.98]],"tone":"main"},{"type":"dots","points":[[1,53.55]],"tone":"second","big":true},{"type":"dots","points":[[1,59.74]],"tone":"third","shape":"square","big":true},{"type":"line","points":[[0,13.13],[8.123,13.13],[8.123,19.57],[26.3,19.57],[26.3,36.32],[79.92,36.32],[79.92,22.31],[100,22.31]],"tone":"main"},{"type":"dots","points":[[2,29.36]],"tone":"second","big":true},{"type":"dots","points":[[2,45.65]],"tone":"third","shape":"square","big":true},{"type":"line","points":[[0,18.19],[5.46,18.19],[5.46,8.068],[8.123,8.068],[8.123,21.04],[14.6,21.04],[14.6,18.1],[26.3,18.1],[26.3,30.55],[41.12,30.55],[41.12,38.42],[79.92,38.42],[79.92,23.94],[89.22,23.94],[89.22,19.04],[100,19.04]],"tone":"main"},{"type":"dots","points":[[3,17.85]],"tone":"second","big":true},{"type":"dots","points":[[3,37.64]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,18.19],[5.46,18.19],[5.46,8.068],[8.123,8.068],[8.123,21.04],[14.6,21.04],[14.6,18.1],[26.3,18.1],[26.3,36.62],[33.81,36.62],[33.81,28.52],[41.12,28.52],[41.12,40.83],[67.03,40.83],[67.03,31.98],[79.92,31.98],[79.92,22.58],[83.34,22.58],[83.34,25.3],[89.22,25.3],[89.22,19.04],[100,19.04]],"tone":"main"},{"type":"dots","points":[[4,7.687]],"tone":"second","big":true},{"type":"dots","points":[[4,51.34]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,18.19],[5.46,18.19],[5.46,8.068],[8.123,8.068],[8.123,21.04],[14.6,21.04],[14.6,18.1],[26.3,18.1],[26.3,36.62],[33.81,36.62],[33.81,27.04],[39.61,27.04],[39.61,31.49],[41.12,31.49],[41.12,43.09],[56.43,43.09],[56.43,38.57],[67.03,38.57],[67.03,30.73],[76.18,30.73],[76.18,34.48],[79.92,34.48],[79.92,22.58],[83.34,22.58],[83.34,25.3],[89.22,25.3],[89.22,19.04],[100,19.04]],"tone":"main"},{"type":"dots","points":[[5,4.804]],"tone":"second","big":true},{"type":"dots","points":[[5,52.76]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,18.19],[5.46,18.19],[5.46,8.068],[8.123,8.068],[8.123,21.04],[14.6,21.04],[14.6,18.1],[26.3,18.1],[26.3,36.62],[33.81,36.62],[33.81,27.61],[36.11,27.61],[36.11,26.47],[39.61,26.47],[39.61,31.49],[41.12,31.49],[41.12,36.79],[42.76,36.79],[42.76,45.19],[56.43,45.19],[56.43,36.9],[61.74,36.9],[61.74,43.58],[67.03,43.58],[67.03,31.47],[71.82,31.47],[71.82,30],[76.18,30],[76.18,34.48],[79.92,34.48],[79.92,22.58],[83.34,22.58],[83.34,25.3],[89.22,25.3],[89.22,19.04],[100,19.04]],"tone":"main"},{"type":"dots","points":[[6,0.7943]],"tone":"second","big":true},{"type":"dots","points":[[6,55.68]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,18.19],[5.46,18.19],[5.46,8.068],[8.123,8.068],[8.123,21.04],[14.6,21.04],[14.6,18.1],[26.3,18.1],[26.3,36.62],[33.81,36.62],[33.81,27.61],[36.11,27.61],[36.11,26.47],[39.61,26.47],[39.61,31.49],[41.12,31.49],[41.12,36.79],[42.76,36.79],[42.76,47.73],[47.39,47.73],[47.39,43.92],[56.43,43.92],[56.43,35.68],[56.93,35.68],[56.93,37.5],[61.74,37.5],[61.74,43.58],[67.03,43.58],[67.03,31.47],[71.82,31.47],[71.82,30],[76.18,30],[76.18,34.48],[79.92,34.48],[79.92,22.58],[83.34,22.58],[83.34,25.3],[89.22,25.3],[89.22,19.04],[100,19.04]],"tone":"main"},{"type":"dots","points":[[7,0.2541]],"tone":"second","big":true},{"type":"dots","points":[[7,55.68]],"tone":"bad","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Depth 0: one value for every farm. Training 99.8, new 98.9.","hi-Latn":"Depth 0: har khet ke liye ek hi value. Training 99.8, naye 98.9."},"panels":[{"type":"plot","x":[0,100],"y":[0,50.73],"marks":[0,1,2],"xLabel":"rain, cm","yLabel":"yield","title":{"en":"Circles: training, squares: new","hi-Latn":"Gol: training, square: naye"}},{"type":"plot","x":[-0.2,7.2],"y":[0,107.8],"marks":[3,4,5,6],"xLabel":"depth","yLabel":"error","title":{"en":"Solid: training, dashed: new farms","hi-Latn":"Seedhi: training, dashed: naye khet"}}],"readouts":[{"label":"Leaves","value":"1"},{"label":"Training error","value":"99.8","tone":"second"},{"label":"New farms' error","value":"98.9","tone":"third"}]}]},{"frames":[{"caption":{"en":"Depth 1: the steps follow the real shape, both errors fall. Training 53.6, new 59.7.","hi-Latn":"Depth 1: seedhiyan asli shape pakad rahi hain, dono errors girte hain. Training 53.6, naye 59.7."},"panels":[{"type":"plot","x":[0,100],"y":[0,50.73],"marks":[0,1,7],"xLabel":"rain, cm","yLabel":"yield","title":{"en":"Circles: training, squares: new","hi-Latn":"Gol: training, square: naye"}},{"type":"plot","x":[-0.2,7.2],"y":[0,107.8],"marks":[3,4,8,9],"xLabel":"depth","yLabel":"error","title":{"en":"Solid: training, dashed: new farms","hi-Latn":"Seedhi: training, dashed: naye khet"}}],"readouts":[{"label":"Leaves","value":"2"},{"label":"Training error","value":"53.6","tone":"second"},{"label":"New farms' error","value":"59.7","tone":"third"}]}]},{"frames":[{"caption":{"en":"Depth 2: the steps follow the real shape, both errors fall. Training 29.4, new 45.6.","hi-Latn":"Depth 2: seedhiyan asli shape pakad rahi hain, dono errors girte hain. Training 29.4, naye 45.6."},"panels":[{"type":"plot","x":[0,100],"y":[0,50.73],"marks":[0,1,10],"xLabel":"rain, cm","yLabel":"yield","title":{"en":"Circles: training, squares: new","hi-Latn":"Gol: training, square: naye"}},{"type":"plot","x":[-0.2,7.2],"y":[0,107.8],"marks":[3,4,11,12],"xLabel":"depth","yLabel":"error","title":{"en":"Solid: training, dashed: new farms","hi-Latn":"Seedhi: training, dashed: naye khet"}}],"readouts":[{"label":"Leaves","value":"4"},{"label":"Training error","value":"29.4","tone":"second"},{"label":"New farms' error","value":"45.6","tone":"third"}]}]},{"frames":[{"caption":{"en":"Depth 3: the new farms' error is at its lowest here. Training 17.9, new 37.6.","hi-Latn":"Depth 3: naye kheton ka error yahan sabse kam hai. Training 17.9, naye 37.6."},"panels":[{"type":"plot","x":[0,100],"y":[0,50.73],"marks":[0,1,13],"xLabel":"rain, cm","yLabel":"yield","title":{"en":"Circles: training, squares: new","hi-Latn":"Gol: training, square: naye"}},{"type":"plot","x":[-0.2,7.2],"y":[0,107.8],"marks":[3,4,14,15],"xLabel":"depth","yLabel":"error","title":{"en":"Solid: training, dashed: new farms","hi-Latn":"Seedhi: training, dashed: naye khet"}}],"readouts":[{"label":"Leaves","value":"8"},{"label":"Training error","value":"17.9","tone":"second"},{"label":"New farms' error","value":"37.6","tone":"good"}]}]},{"frames":[{"caption":{"en":"Depth 4: steps now chase single training farms. Their error falls, the new farms' does not. Training 7.7, new 51.3.","hi-Latn":"Depth 4: ab seedhiyan akele training kheton ke peeche hain. Unka error girta hai, naye kheton ka nahi. Training 7.7, naye 51.3."},"panels":[{"type":"plot","x":[0,100],"y":[0,50.73],"marks":[0,1,16],"xLabel":"rain, cm","yLabel":"yield","title":{"en":"Circles: training, squares: new","hi-Latn":"Gol: training, square: naye"}},{"type":"plot","x":[-0.2,7.2],"y":[0,107.8],"marks":[3,4,17,18],"xLabel":"depth","yLabel":"error","title":{"en":"Solid: training, dashed: new farms","hi-Latn":"Seedhi: training, dashed: naye khet"}}],"readouts":[{"label":"Leaves","value":"11"},{"label":"Training error","value":"7.7","tone":"second"},{"label":"New farms' error","value":"51.3","tone":"third"}]}]},{"frames":[{"caption":{"en":"Depth 5: steps now chase single training farms. Their error falls, the new farms' does not. Training 4.8, new 52.8.","hi-Latn":"Depth 5: ab seedhiyan akele training kheton ke peeche hain. Unka error girta hai, naye kheton ka nahi. Training 4.8, naye 52.8."},"panels":[{"type":"plot","x":[0,100],"y":[0,50.73],"marks":[0,1,19],"xLabel":"rain, cm","yLabel":"yield","title":{"en":"Circles: training, squares: new","hi-Latn":"Gol: training, square: naye"}},{"type":"plot","x":[-0.2,7.2],"y":[0,107.8],"marks":[3,4,20,21],"xLabel":"depth","yLabel":"error","title":{"en":"Solid: training, dashed: new farms","hi-Latn":"Seedhi: training, dashed: naye khet"}}],"readouts":[{"label":"Leaves","value":"14"},{"label":"Training error","value":"4.8","tone":"second"},{"label":"New farms' error","value":"52.8","tone":"third"}]}]},{"frames":[{"caption":{"en":"Depth 6: steps now chase single training farms. Their error falls, the new farms' does not. Training 0.8, new 55.7.","hi-Latn":"Depth 6: ab seedhiyan akele training kheton ke peeche hain. Unka error girta hai, naye kheton ka nahi. Training 0.8, naye 55.7."},"panels":[{"type":"plot","x":[0,100],"y":[0,50.73],"marks":[0,1,22],"xLabel":"rain, cm","yLabel":"yield","title":{"en":"Circles: training, squares: new","hi-Latn":"Gol: training, square: naye"}},{"type":"plot","x":[-0.2,7.2],"y":[0,107.8],"marks":[3,4,23,24],"xLabel":"depth","yLabel":"error","title":{"en":"Solid: training, dashed: new farms","hi-Latn":"Seedhi: training, dashed: naye khet"}}],"readouts":[{"label":"Leaves","value":"18"},{"label":"Training error","value":"0.8","tone":"second"},{"label":"New farms' error","value":"55.7","tone":"third"}]}]},{"frames":[{"caption":{"en":"Depth 7: steps now chase single training farms. Their error falls, the new farms' does not. Training 0.3, new 55.7.","hi-Latn":"Depth 7: ab seedhiyan akele training kheton ke peeche hain. Unka error girta hai, naye kheton ka nahi. Training 0.3, naye 55.7."},"panels":[{"type":"plot","x":[0,100],"y":[0,50.73],"marks":[0,1,25],"xLabel":"rain, cm","yLabel":"yield","title":{"en":"Circles: training, squares: new","hi-Latn":"Gol: training, square: naye"}},{"type":"plot","x":[-0.2,7.2],"y":[0,107.8],"marks":[3,4,26,27],"xLabel":"depth","yLabel":"error","title":{"en":"Solid: training, dashed: new farms","hi-Latn":"Seedhi: training, dashed: naye khet"}}],"readouts":[{"label":"Leaves","value":"20"},{"label":"Training error","value":"0.3","tone":"second"},{"label":"New farms' error","value":"55.7","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the error of a tree at every depth without growing or walking it again each time?",
+    "back": "Keep a value at every node and move all rows one level at a time. Before each step the present nodes give the error for that depth. Choose the depth on rows the tree has not seen."
+  },
+  "related": [
+    "ml-walk-loans-down-the-tree",
+    "ml-when-to-stop-asking-questions",
+    "ml-price-per-leaf-prunes-the-tree"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Yield tree kitni gehri honi chahiye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `nodes`, `p`, `n` aur `m` se shuru hota hai. Phir `nodes` lines, har node ki ek: feature, threshold, left, right, value. Phir `n` training khet aur phir `m` naye khet, har line mein ek: `p` numbers aur asli yield.",
+      "output_format": "Har case ke liye teen lines: training errors, naye kheton ke errors, dono 6 decimals ke saath, aur chuni hui depth. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ nodes ≤ 3999, odd; the sum over all cases ≤ 6000`\n- `0 ≤ D ≤ 200`\n- `1 ≤ p ≤ 6`\n- `1 ≤ n, m; the sum of n + m over all cases ≤ 20000`\n- `-1000 ≤ features, thresholds ≤ 1000, at most 1 decimal`\n- `0 ≤ value, yield ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Root aur dono tarah ka kam se kam ek khet hamesha hota hai; ek node wali tree ka D = 0 hai.",
+        "ties": "Wo sabse chhoti depth jiska error sabse chhote error se 1e-9 ke andar hai.",
+        "floating": "Errors 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Depth 5 ka safar us jagah se guzarta hai jahan depth 4 ka safar khatam hua tha. Ek aur kadam lete samay tumhe kya pehle se pata hai?",
+        "Ek array rakho jisme har khet ka abhi ka node ho. Kadam $d$ ke baad usme wahi nodes hain jahan depth $d$ par kati tree khatam hoti hai.",
+        "Har kadam se pehle `value[node]` se error padho. Leaf par khade khet wahin rahein; tab ruko jab poori tree mein neeche koi node na bache, chahe koi khet utna neeche na jaaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har depth ke liye har khet ko phir se root se chalao aur squared errors jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare kheton ko ek ek level neeche le jao aur har kadam se pehle abhi ke nodes se dono errors padho; neeche tak ek hi safar har depth ka error de deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Depth 1 par naye kheton ko 35 aur 35 milta hai, errors 1 aur 9, mean 5. Depth 2 par 30 aur 50, errors 36 aur 144. Training error girta rehta hai, par naye kheton ke liye depth 1 sabse achhi hai."
+            },
+            {
+              "explanation": "Pehli tree sirf root hai, isliye ek hi depth hai. Doosri mein naye khet ka error dono depths par 4 hai: chhoti depth 0 chuni jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Training khet gol dots aur naye khet square hain, rain ke saamne yield, aur tree ki prediction seedhiyon jaisi line. Slider tree ko gehra karta hai; neeche training error girta rehta hai par naye kheton ka error phir badhne lagta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Tree ko har baar dobara banaye ya chalaye bina har depth ka error kaise milta hai?",
+        "back": "Har node par value rakho aur saari rows ko ek ek level neeche le jao. Har kadam se pehle abhi ke nodes us depth ka error dete hain. Depth un rows par chuno jo tree ne nahi dekhi."
+      }
+    }
+  }
+}

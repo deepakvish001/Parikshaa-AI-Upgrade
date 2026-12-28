@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-lucky-draw-of-loan-files",
+  "version": 1,
+  "title": "A lucky draw of loan files",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "bootstrap",
+      "random-forest"
+    ],
+    "patterns": [
+      "counting-with-offsets",
+      "sampling-with-replacement"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a bootstrap sample and the share of rows it holds.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Bagging and random forests",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `T m n`: trees, draws per tree, files. Then come `T` lines with `m` file numbers each.",
+  "output_format": "For every case: `T` lines, each with the `n` counts of a tree and then its share; one line with the `n` values of `missed`; one line with the chance. Shares and chances have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T ≤ 500`\n- `1 ≤ m, n ≤ 50000`\n- `0 ≤ file number < n`\n- `the sum of T · m and the sum of T · n over all cases ≤ 100000 each`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum of T * m is at most 100000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum of T * n is at most 100000"
+    },
+    {
+      "name": "draw",
+      "type": "int",
+      "min": 0,
+      "max": 49999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one tree, one draw and one file.",
+    "floating": "Shares and chances are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeated-place-adds-once.py"
+      },
+      "expect": "WA",
+      "why": "Adds 1 at a list of places; NumPy does it only once for a file that is in the list twice, so no count passes 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-files-as-the-power.py"
+      },
+      "expect": "WA",
+      "why": "Uses the number of files as the power, which is right only when a tree makes exactly as many draws as there are files."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-of-the-draws.py"
+      },
+      "expect": "WA",
+      "why": "Divides the different files by the number of draws and not by the number of files."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 5 4\n2 0 2 3 2\n1 1 0 1 0\n",
+          "expected": "1 0 3 1 0.750000\n2 3 0 0 0.500000\n0 1 1 1\n0.762695\n",
+          "explanation": "The first tree drew file 2 three times and never file 1, so it holds 3 of the 4 files. Files 1, 2 and 3 were each missed by one tree. The chance is 1 - 0.75 to the power 5."
+        },
+        {
+          "input": "1\n1 3 3\n0 2 1\n",
+          "expected": "1 1 1 1.000000\n0 0 0\n0.703704\n",
+          "explanation": "Three draws happened to be three different files, although this is expected only for 0.703704 of the files."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0\n",
+          "note": "one file, one draw"
+        },
+        {
+          "input": "1\n1 1 2\n1\n",
+          "note": "one draw from two files"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 6 1\n0 0 0 0 0 0\n0 0 0 0 0 0\n",
+          "note": "one file drawn many times"
+        },
+        {
+          "input": "1\n1 4 9\n8 0 8 0\n",
+          "note": "first and last file only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 5\n2 2 2 2\n2 2 2 2\n2 2 2 2\n",
+          "note": "the same file every time"
+        },
+        {
+          "input": "1\n2 3 7\n0 1 0\n1 0 1\n",
+          "note": "files with the highest numbers are never drawn"
+        },
+        {
+          "input": "1\n3 2 3\n0 0\n0 1\n0 1\n",
+          "note": "as many trees as files, so a wrong axis still runs"
+        },
+        {
+          "input": "1\n1 12 2\n0 1 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "many more draws than files"
+        },
+        {
+          "input": "2\n1 2 6\n5 5\n2 1 2\n1\n0\n",
+          "note": "two cases of different sizes, one after the other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          8,
+          8,
+          "square"
+        ],
+        [
+          13,
+          30,
+          6,
+          10,
+          5,
+          "few"
+        ],
+        [
+          14,
+          40,
+          4,
+          4,
+          12,
+          "high"
+        ],
+        [
+          15,
+          40,
+          7,
+          12,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          50,
+          3,
+          6,
+          15,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2,
+          50000,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          500,
+          200,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          400,
+          250,
+          40,
+          "full"
+        ],
+        [
+          32,
+          1,
+          5,
+          3000,
+          20000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What happens in NumPy when you add 1 to an array at a list of places and the same place is in the list twice? Try it on a tiny array.",
+    "NumPy has a function that counts how often each whole number appears in a flat list. How could the files of different trees get different numbers?",
+    "Give file `f` of tree `k` the number `k · n + f`, count all of them at once and give the result its shape back. The other answers come from asking where the counts are zero."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T (m + n))",
+      "space": "O(T n)",
+      "summary": "Keep one list of counters per tree, walk over its draws one by one and then look at every counter."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T (m + n))",
+      "space": "O(T (m + n))",
+      "summary": "Shift each tree's file numbers into its own range, count the flat list once and reshape; zero counts give the share and the missed trees."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve files in a grid and one clerk who draws a number again and again. Each draw raises the count of one file. The plot beside it shows how the share of different files climbs with every draw, next to the expected curve.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"clerk","kind":"choice","label":{"en":"Who draws","hi-Latn":"Kaun nikaalta hai"},"values":["Meena","Ravi"],"start":0}],"marks":[{"type":"line","points":[[0,0],[0.5,0.04257],[1,0.08333],[1.5,0.1224],[2,0.1597],[2.5,0.1955],[3,0.2297],[3.5,0.2625],[4,0.2939],[4.5,0.324],[5,0.3528],[5.5,0.3803],[6,0.4067],[6.5,0.432],[7,0.4561],[7.5,0.4793],[8,0.5015],[8.5,0.5227],[9,0.543],[9.5,0.5625],[10,0.5811],[10.5,0.5989],[11,0.616],[11.5,0.6324],[12,0.648],[12.5,0.663],[13,0.6773],[13.5,0.6911],[14,0.7042],[14.5,0.7168],[15,0.7289]],"tone":"third","dashed":true},{"type":"line","points":[[0,0],[1,0.08333]],"tone":"main"},{"type":"dots","points":[[1,0.08333]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667]],"tone":"main"},{"type":"dots","points":[[2,0.1667]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25]],"tone":"main"},{"type":"dots","points":[[3,0.25]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333]],"tone":"main"},{"type":"dots","points":[[4,0.3333]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333]],"tone":"main"},{"type":"dots","points":[[5,0.3333]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333]],"tone":"main"},{"type":"dots","points":[[6,0.3333]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333],[7,0.3333]],"tone":"main"},{"type":"dots","points":[[7,0.3333]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333],[7,0.3333],[8,0.4167]],"tone":"main"},{"type":"dots","points":[[8,0.4167]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333],[7,0.3333],[8,0.4167],[9,0.5]],"tone":"main"},{"type":"dots","points":[[9,0.5]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333],[7,0.3333],[8,0.4167],[9,0.5],[10,0.5833]],"tone":"main"},{"type":"dots","points":[[10,0.5833]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333],[7,0.3333],[8,0.4167],[9,0.5],[10,0.5833],[11,0.6667]],"tone":"main"},{"type":"dots","points":[[11,0.6667]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333],[7,0.3333],[8,0.4167],[9,0.5],[10,0.5833],[11,0.6667],[12,0.75]],"tone":"main"},{"type":"dots","points":[[12,0.75]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333],[7,0.3333],[8,0.4167],[9,0.5],[10,0.5833],[11,0.6667],[12,0.75],[13,0.75]],"tone":"main"},{"type":"dots","points":[[13,0.75]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333],[7,0.3333],[8,0.4167],[9,0.5],[10,0.5833],[11,0.6667],[12,0.75],[13,0.75],[14,0.8333]],"tone":"main"},{"type":"dots","points":[[14,0.8333]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333],[7,0.4167]],"tone":"main"},{"type":"dots","points":[[7,0.4167]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333],[7,0.4167],[8,0.4167]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333],[7,0.4167],[8,0.4167],[9,0.5]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333],[7,0.4167],[8,0.4167],[9,0.5],[10,0.5833]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333],[7,0.4167],[8,0.4167],[9,0.5],[10,0.5833],[11,0.5833]],"tone":"main"},{"type":"dots","points":[[11,0.5833]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333],[7,0.4167],[8,0.4167],[9,0.5],[10,0.5833],[11,0.5833],[12,0.5833]],"tone":"main"},{"type":"dots","points":[[12,0.5833]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333],[7,0.4167],[8,0.4167],[9,0.5],[10,0.5833],[11,0.5833],[12,0.5833],[13,0.6667]],"tone":"main"},{"type":"dots","points":[[13,0.6667]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.08333],[2,0.1667],[3,0.25],[4,0.3333],[5,0.3333],[6,0.3333],[7,0.4167],[8,0.4167],[9,0.5],[10,0.5833],[11,0.5833],[12,0.5833],[13,0.6667],[14,0.75]],"tone":"main"},{"type":"dots","points":[[14,0.75]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Draw 1 is file 8, new in the pile. The pile holds 1 of 12 files; 11 are still left out.","hi-Latn":"Draw 1 mein file 8 aayi, dher mein nayi. Dher mein 12 mein se 1 files hain; 11 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 0","#1: 0","#2: 0"],["#3: 0","#4: 0","#5: 0"],["#6: 0","#7: 0","#8: 1"],["#9: 0","#10: 0","#11: 0"]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","main"],["mute","mute","mute"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,1,2],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.083","tone":"main"},{"label":"Expected","value":"0.083","tone":"third"},{"label":"Left out","value":"11","tone":"mute"}]},{"caption":{"en":"Draw 2 is file 11, new in the pile. The pile holds 2 of 12 files; 10 are still left out.","hi-Latn":"Draw 2 mein file 11 aayi, dher mein nayi. Dher mein 12 mein se 2 files hain; 10 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 0","#1: 0","#2: 0"],["#3: 0","#4: 0","#5: 0"],["#6: 0","#7: 0","#8: 1"],["#9: 0","#10: 0","#11: 1"]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","second"],["mute","mute","main"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,3,4],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.167","tone":"main"},{"label":"Expected","value":"0.160","tone":"third"},{"label":"Left out","value":"10","tone":"mute"}]},{"caption":{"en":"Draw 3 is file 10, new in the pile. The pile holds 3 of 12 files; 9 are still left out.","hi-Latn":"Draw 3 mein file 10 aayi, dher mein nayi. Dher mein 12 mein se 3 files hain; 9 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 0","#1: 0","#2: 0"],["#3: 0","#4: 0","#5: 0"],["#6: 0","#7: 0","#8: 1"],["#9: 0","#10: 1","#11: 1"]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","second"],["mute","main","second"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,5,6],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.250","tone":"main"},{"label":"Expected","value":"0.230","tone":"third"},{"label":"Left out","value":"9","tone":"mute"}]},{"caption":{"en":"Draw 4 is file 6, new in the pile. The pile holds 4 of 12 files; 8 are still left out.","hi-Latn":"Draw 4 mein file 6 aayi, dher mein nayi. Dher mein 12 mein se 4 files hain; 8 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 0","#1: 0","#2: 0"],["#3: 0","#4: 0","#5: 0"],["#6: 1","#7: 0","#8: 1"],["#9: 0","#10: 1","#11: 1"]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["main","mute","second"],["mute","second","second"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,7,8],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.333","tone":"main"},{"label":"Expected","value":"0.294","tone":"third"},{"label":"Left out","value":"8","tone":"mute"}]},{"caption":{"en":"Draw 5 is file 11, already there, now 2 times. The pile holds 4 of 12 files; 8 are still left out.","hi-Latn":"Draw 5 mein file 11 aayi, pehle se thi, ab 2 baar. Dher mein 12 mein se 4 files hain; 8 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 0","#1: 0","#2: 0"],["#3: 0","#4: 0","#5: 0"],["#6: 1","#7: 0","#8: 1"],["#9: 0","#10: 1","#11: 2"]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["second","mute","second"],["mute","second","main"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,9,10],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.333","tone":"main"},{"label":"Expected","value":"0.353","tone":"third"},{"label":"Left out","value":"8","tone":"mute"}]},{"caption":{"en":"Draw 6 is file 11, already there, now 3 times. The pile holds 4 of 12 files; 8 are still left out.","hi-Latn":"Draw 6 mein file 11 aayi, pehle se thi, ab 3 baar. Dher mein 12 mein se 4 files hain; 8 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 0","#1: 0","#2: 0"],["#3: 0","#4: 0","#5: 0"],["#6: 1","#7: 0","#8: 1"],["#9: 0","#10: 1","#11: 3"]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["second","mute","second"],["mute","second","main"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,11,12],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.333","tone":"main"},{"label":"Expected","value":"0.407","tone":"third"},{"label":"Left out","value":"8","tone":"mute"}]},{"caption":{"en":"Draw 7 is file 11, already there, now 4 times. The pile holds 4 of 12 files; 8 are still left out.","hi-Latn":"Draw 7 mein file 11 aayi, pehle se thi, ab 4 baar. Dher mein 12 mein se 4 files hain; 8 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 0","#1: 0","#2: 0"],["#3: 0","#4: 0","#5: 0"],["#6: 1","#7: 0","#8: 1"],["#9: 0","#10: 1","#11: 4"]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["second","mute","second"],["mute","second","main"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,13,14],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.333","tone":"main"},{"label":"Expected","value":"0.456","tone":"third"},{"label":"Left out","value":"8","tone":"mute"}]},{"caption":{"en":"Draw 8 is file 0, new in the pile. The pile holds 5 of 12 files; 7 are still left out.","hi-Latn":"Draw 8 mein file 0 aayi, dher mein nayi. Dher mein 12 mein se 5 files hain; 7 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 1","#1: 0","#2: 0"],["#3: 0","#4: 0","#5: 0"],["#6: 1","#7: 0","#8: 1"],["#9: 0","#10: 1","#11: 4"]],"tones":[["main","mute","mute"],["mute","mute","mute"],["second","mute","second"],["mute","second","second"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,15,16],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.417","tone":"main"},{"label":"Expected","value":"0.501","tone":"third"},{"label":"Left out","value":"7","tone":"mute"}]},{"caption":{"en":"Draw 9 is file 5, new in the pile. The pile holds 6 of 12 files; 6 are still left out.","hi-Latn":"Draw 9 mein file 5 aayi, dher mein nayi. Dher mein 12 mein se 6 files hain; 6 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 1","#1: 0","#2: 0"],["#3: 0","#4: 0","#5: 1"],["#6: 1","#7: 0","#8: 1"],["#9: 0","#10: 1","#11: 4"]],"tones":[["second","mute","mute"],["mute","mute","main"],["second","mute","second"],["mute","second","second"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,17,18],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.500","tone":"main"},{"label":"Expected","value":"0.543","tone":"third"},{"label":"Left out","value":"6","tone":"mute"}]},{"caption":{"en":"Draw 10 is file 7, new in the pile. The pile holds 7 of 12 files; 5 are still left out.","hi-Latn":"Draw 10 mein file 7 aayi, dher mein nayi. Dher mein 12 mein se 7 files hain; 5 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 1","#1: 0","#2: 0"],["#3: 0","#4: 0","#5: 1"],["#6: 1","#7: 1","#8: 1"],["#9: 0","#10: 1","#11: 4"]],"tones":[["second","mute","mute"],["mute","mute","second"],["second","main","second"],["mute","second","second"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,19,20],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.583","tone":"main"},{"label":"Expected","value":"0.581","tone":"third"},{"label":"Left out","value":"5","tone":"mute"}]},{"caption":{"en":"Draw 11 is file 3, new in the pile. The pile holds 8 of 12 files; 4 are still left out.","hi-Latn":"Draw 11 mein file 3 aayi, dher mein nayi. Dher mein 12 mein se 8 files hain; 4 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 1","#1: 0","#2: 0"],["#3: 1","#4: 0","#5: 1"],["#6: 1","#7: 1","#8: 1"],["#9: 0","#10: 1","#11: 4"]],"tones":[["second","mute","mute"],["main","mute","second"],["second","second","second"],["mute","second","second"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,21,22],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.667","tone":"main"},{"label":"Expected","value":"0.616","tone":"third"},{"label":"Left out","value":"4","tone":"mute"}]},{"caption":{"en":"Draw 12 is file 4, new in the pile. The pile holds 9 of 12 files; 3 are still left out.","hi-Latn":"Draw 12 mein file 4 aayi, dher mein nayi. Dher mein 12 mein se 9 files hain; 3 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 1","#1: 0","#2: 0"],["#3: 1","#4: 1","#5: 1"],["#6: 1","#7: 1","#8: 1"],["#9: 0","#10: 1","#11: 4"]],"tones":[["second","mute","mute"],["second","main","second"],["second","second","second"],["mute","second","second"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,23,24],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.750","tone":"main"},{"label":"Expected","value":"0.648","tone":"third"},{"label":"Left out","value":"3","tone":"mute"}]},{"caption":{"en":"Draw 13 is file 7, already there, now 2 times. The pile holds 9 of 12 files; 3 are still left out.","hi-Latn":"Draw 13 mein file 7 aayi, pehle se thi, ab 2 baar. Dher mein 12 mein se 9 files hain; 3 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 1","#1: 0","#2: 0"],["#3: 1","#4: 1","#5: 1"],["#6: 1","#7: 2","#8: 1"],["#9: 0","#10: 1","#11: 4"]],"tones":[["second","mute","mute"],["second","second","second"],["second","main","second"],["mute","second","second"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,25,26],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.750","tone":"main"},{"label":"Expected","value":"0.677","tone":"third"},{"label":"Left out","value":"3","tone":"mute"}]},{"caption":{"en":"Draw 14 is file 9, new in the pile. The pile holds 10 of 12 files; 2 are still left out.","hi-Latn":"Draw 14 mein file 9 aayi, dher mein nayi. Dher mein 12 mein se 10 files hain; 2 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 1","#1: 0","#2: 0"],["#3: 1","#4: 1","#5: 1"],["#6: 1","#7: 2","#8: 1"],["#9: 1","#10: 1","#11: 4"]],"tones":[["second","mute","mute"],["second","second","second"],["second","second","second"],["main","second","second"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,27,28],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.833","tone":"main"},{"label":"Expected","value":"0.704","tone":"third"},{"label":"Left out","value":"2","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Draw 1 is file 6, new in the pile. The pile holds 1 of 12 files; 11 are still left out.","hi-Latn":"Draw 1 mein file 6 aayi, dher mein nayi. Dher mein 12 mein se 1 files hain; 11 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 0","#1: 0","#2: 0"],["#3: 0","#4: 0","#5: 0"],["#6: 1","#7: 0","#8: 0"],["#9: 0","#10: 0","#11: 0"]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["main","mute","mute"],["mute","mute","mute"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,1,2],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.083","tone":"main"},{"label":"Expected","value":"0.083","tone":"third"},{"label":"Left out","value":"11","tone":"mute"}]},{"caption":{"en":"Draw 2 is file 2, new in the pile. The pile holds 2 of 12 files; 10 are still left out.","hi-Latn":"Draw 2 mein file 2 aayi, dher mein nayi. Dher mein 12 mein se 2 files hain; 10 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 0","#1: 0","#2: 1"],["#3: 0","#4: 0","#5: 0"],["#6: 1","#7: 0","#8: 0"],["#9: 0","#10: 0","#11: 0"]],"tones":[["mute","mute","main"],["mute","mute","mute"],["second","mute","mute"],["mute","mute","mute"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,3,4],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.167","tone":"main"},{"label":"Expected","value":"0.160","tone":"third"},{"label":"Left out","value":"10","tone":"mute"}]},{"caption":{"en":"Draw 3 is file 8, new in the pile. The pile holds 3 of 12 files; 9 are still left out.","hi-Latn":"Draw 3 mein file 8 aayi, dher mein nayi. Dher mein 12 mein se 3 files hain; 9 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 0","#1: 0","#2: 1"],["#3: 0","#4: 0","#5: 0"],["#6: 1","#7: 0","#8: 1"],["#9: 0","#10: 0","#11: 0"]],"tones":[["mute","mute","second"],["mute","mute","mute"],["second","mute","main"],["mute","mute","mute"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,5,6],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.250","tone":"main"},{"label":"Expected","value":"0.230","tone":"third"},{"label":"Left out","value":"9","tone":"mute"}]},{"caption":{"en":"Draw 4 is file 10, new in the pile. The pile holds 4 of 12 files; 8 are still left out.","hi-Latn":"Draw 4 mein file 10 aayi, dher mein nayi. Dher mein 12 mein se 4 files hain; 8 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 0","#1: 0","#2: 1"],["#3: 0","#4: 0","#5: 0"],["#6: 1","#7: 0","#8: 1"],["#9: 0","#10: 1","#11: 0"]],"tones":[["mute","mute","second"],["mute","mute","mute"],["second","mute","second"],["mute","main","mute"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,7,8],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.333","tone":"main"},{"label":"Expected","value":"0.294","tone":"third"},{"label":"Left out","value":"8","tone":"mute"}]},{"caption":{"en":"Draw 5 is file 2, already there, now 2 times. The pile holds 4 of 12 files; 8 are still left out.","hi-Latn":"Draw 5 mein file 2 aayi, pehle se thi, ab 2 baar. Dher mein 12 mein se 4 files hain; 8 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 0","#1: 0","#2: 2"],["#3: 0","#4: 0","#5: 0"],["#6: 1","#7: 0","#8: 1"],["#9: 0","#10: 1","#11: 0"]],"tones":[["mute","mute","main"],["mute","mute","mute"],["second","mute","second"],["mute","second","mute"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,9,10],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.333","tone":"main"},{"label":"Expected","value":"0.353","tone":"third"},{"label":"Left out","value":"8","tone":"mute"}]},{"caption":{"en":"Draw 6 is file 6, already there, now 2 times. The pile holds 4 of 12 files; 8 are still left out.","hi-Latn":"Draw 6 mein file 6 aayi, pehle se thi, ab 2 baar. Dher mein 12 mein se 4 files hain; 8 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 0","#1: 0","#2: 2"],["#3: 0","#4: 0","#5: 0"],["#6: 2","#7: 0","#8: 1"],["#9: 0","#10: 1","#11: 0"]],"tones":[["mute","mute","second"],["mute","mute","mute"],["main","mute","second"],["mute","second","mute"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,11,12],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.333","tone":"main"},{"label":"Expected","value":"0.407","tone":"third"},{"label":"Left out","value":"8","tone":"mute"}]},{"caption":{"en":"Draw 7 is file 4, new in the pile. The pile holds 5 of 12 files; 7 are still left out.","hi-Latn":"Draw 7 mein file 4 aayi, dher mein nayi. Dher mein 12 mein se 5 files hain; 7 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 0","#1: 0","#2: 2"],["#3: 0","#4: 1","#5: 0"],["#6: 2","#7: 0","#8: 1"],["#9: 0","#10: 1","#11: 0"]],"tones":[["mute","mute","second"],["mute","main","mute"],["second","mute","second"],["mute","second","mute"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,29,30],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.417","tone":"main"},{"label":"Expected","value":"0.456","tone":"third"},{"label":"Left out","value":"7","tone":"mute"}]},{"caption":{"en":"Draw 8 is file 10, already there, now 2 times. The pile holds 5 of 12 files; 7 are still left out.","hi-Latn":"Draw 8 mein file 10 aayi, pehle se thi, ab 2 baar. Dher mein 12 mein se 5 files hain; 7 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 0","#1: 0","#2: 2"],["#3: 0","#4: 1","#5: 0"],["#6: 2","#7: 0","#8: 1"],["#9: 0","#10: 2","#11: 0"]],"tones":[["mute","mute","second"],["mute","second","mute"],["second","mute","second"],["mute","main","mute"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,31,16],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.417","tone":"main"},{"label":"Expected","value":"0.501","tone":"third"},{"label":"Left out","value":"7","tone":"mute"}]},{"caption":{"en":"Draw 9 is file 0, new in the pile. The pile holds 6 of 12 files; 6 are still left out.","hi-Latn":"Draw 9 mein file 0 aayi, dher mein nayi. Dher mein 12 mein se 6 files hain; 6 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 1","#1: 0","#2: 2"],["#3: 0","#4: 1","#5: 0"],["#6: 2","#7: 0","#8: 1"],["#9: 0","#10: 2","#11: 0"]],"tones":[["main","mute","second"],["mute","second","mute"],["second","mute","second"],["mute","second","mute"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,32,18],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.500","tone":"main"},{"label":"Expected","value":"0.543","tone":"third"},{"label":"Left out","value":"6","tone":"mute"}]},{"caption":{"en":"Draw 10 is file 5, new in the pile. The pile holds 7 of 12 files; 5 are still left out.","hi-Latn":"Draw 10 mein file 5 aayi, dher mein nayi. Dher mein 12 mein se 7 files hain; 5 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 1","#1: 0","#2: 2"],["#3: 0","#4: 1","#5: 1"],["#6: 2","#7: 0","#8: 1"],["#9: 0","#10: 2","#11: 0"]],"tones":[["second","mute","second"],["mute","second","main"],["second","mute","second"],["mute","second","mute"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,33,20],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.583","tone":"main"},{"label":"Expected","value":"0.581","tone":"third"},{"label":"Left out","value":"5","tone":"mute"}]},{"caption":{"en":"Draw 11 is file 10, already there, now 3 times. The pile holds 7 of 12 files; 5 are still left out.","hi-Latn":"Draw 11 mein file 10 aayi, pehle se thi, ab 3 baar. Dher mein 12 mein se 7 files hain; 5 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 1","#1: 0","#2: 2"],["#3: 0","#4: 1","#5: 1"],["#6: 2","#7: 0","#8: 1"],["#9: 0","#10: 3","#11: 0"]],"tones":[["second","mute","second"],["mute","second","second"],["second","mute","second"],["mute","main","mute"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,34,35],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.583","tone":"main"},{"label":"Expected","value":"0.616","tone":"third"},{"label":"Left out","value":"5","tone":"mute"}]},{"caption":{"en":"Draw 12 is file 5, already there, now 2 times. The pile holds 7 of 12 files; 5 are still left out.","hi-Latn":"Draw 12 mein file 5 aayi, pehle se thi, ab 2 baar. Dher mein 12 mein se 7 files hain; 5 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 1","#1: 0","#2: 2"],["#3: 0","#4: 1","#5: 2"],["#6: 2","#7: 0","#8: 1"],["#9: 0","#10: 3","#11: 0"]],"tones":[["second","mute","second"],["mute","second","main"],["second","mute","second"],["mute","second","mute"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,36,37],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.583","tone":"main"},{"label":"Expected","value":"0.648","tone":"third"},{"label":"Left out","value":"5","tone":"mute"}]},{"caption":{"en":"Draw 13 is file 1, new in the pile. The pile holds 8 of 12 files; 4 are still left out.","hi-Latn":"Draw 13 mein file 1 aayi, dher mein nayi. Dher mein 12 mein se 8 files hain; 4 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 1","#1: 1","#2: 2"],["#3: 0","#4: 1","#5: 2"],["#6: 2","#7: 0","#8: 1"],["#9: 0","#10: 3","#11: 0"]],"tones":[["second","main","second"],["mute","second","second"],["second","mute","second"],["mute","second","mute"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,38,39],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.667","tone":"main"},{"label":"Expected","value":"0.677","tone":"third"},{"label":"Left out","value":"4","tone":"mute"}]},{"caption":{"en":"Draw 14 is file 9, new in the pile. The pile holds 9 of 12 files; 3 are still left out.","hi-Latn":"Draw 14 mein file 9 aayi, dher mein nayi. Dher mein 12 mein se 9 files hain; 3 abhi bhi baahar hain."},"panels":[{"type":"cells","rows":[["#0: 1","#1: 1","#2: 2"],["#3: 0","#4: 1","#5: 2"],["#6: 2","#7: 0","#8: 1"],["#9: 1","#10: 3","#11: 0"]],"tones":[["second","second","second"],["mute","second","second"],["second","mute","second"],["main","second","mute"]],"title":{"en":"File number: times drawn","hi-Latn":"File number: kitni baar nikli"}},{"type":"plot","x":[0,15],"y":[0,1],"marks":[0,40,41],"xLabel":"draws","yLabel":"share of files","title":{"en":"In the pile, and expected (dashed)","hi-Latn":"Dher mein, aur expected (dashed)"}}],"readouts":[{"label":"Share","value":"0.750","tone":"main"},{"label":"Expected","value":"0.704","tone":"third"},{"label":"Left out","value":"3","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Out of n rows, what share does a bootstrap sample of n draws hold, and how do you count the draws of all trees at once?",
+    "back": "About 63 percent for a large n: 1 - (1 - 1/n)^n. Shift tree k's row numbers by k · n, count the flat list once and reshape."
+  },
+  "related": [
+    "ml-forest-votes-on-a-loan",
+    "ml-forest-score-too-good",
+    "ml-few-questions-at-each-split"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Loan files ka lucky draw",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `T m n` hai: trees, har tree ke draws, files. Phir `T` lines aati hain, har ek mein `m` file numbers.",
+      "output_format": "Har case ke liye: `T` lines, har ek mein ek tree ke `n` counts aur phir uska share; ek line mein `missed` ki `n` values; ek line mein chance. Share aur chance 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T ≤ 500`\n- `1 ≤ m, n ≤ 50000`\n- `0 ≤ file number < n`\n- `the sum of T · m and the sum of T · n over all cases ≤ 100000 each`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek tree, ek draw aur ek file hamesha hota hai.",
+        "floating": "Share aur chance 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "NumPy mein jab ek array ki kai jagahon par 1 jodo aur list mein wahi jagah do baar ho, to kya hota hai? Chhote array par karke dekho.",
+        "NumPy mein ek function hai jo flat list mein har poore number ki ginti karta hai. Alag trees ki files ko alag number kaise mil sakte hain?",
+        "Tree `k` ki file `f` ko number `k · n + f` do, sabko ek saath gino aur result ko wapas uska shape do. Baaki jawab ye poochne se milte hain ki counts kahan zero hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tree ke liye counters ki ek list rakho, uske draws par ek ek karke chalo aur phir har counter dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har tree ke file numbers ko uski apni range mein khiskao, flat list ko ek baar gino aur reshape karo; zero counts se share aur missed mil jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle tree ne file 2 teen baar nikaali aur file 1 kabhi nahi, isliye uske paas 4 mein se 3 files hain. File 1, 2 aur 3 ek ek tree se chhooti. Chance 1 - 0.75 ki power 5 hai."
+            },
+            {
+              "explanation": "Teen draws mein teen alag files aa gayi, jabki umeed sirf 0.703704 hisse ki thi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek grid mein barah files hain aur ek clerk baar baar number nikaalta hai. Har draw ek file ki ginti badhata hai. Saath ka plot dikhata hai ki alag files ka hissa har draw ke saath kaise badhta hai, expected curve ke saath."
+        }
+      ],
+      "revision_card": {
+        "front": "n rows mein se n draws ka bootstrap sample kitna hissa rakhta hai, aur saare trees ke draws ek saath kaise ginte hain?",
+        "back": "Bade n ke liye lagbhag 63 percent: 1 - (1 - 1/n)^n. Tree k ke row numbers ko k · n se khiskao, flat list ek baar gino aur reshape karo."
+      }
+    }
+  }
+}

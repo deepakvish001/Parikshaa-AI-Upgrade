@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-walk-loans-down-the-tree",
+  "version": 1,
+  "title": "Which answer does each loan reach?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1260,
+  "tags": {
+    "topics": [
+      "numpy",
+      "decision-trees",
+      "prediction"
+    ],
+    "patterns": [
+      "tree-in-arrays",
+      "level-by-level"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is predicting many rows with a decision tree that is stored in arrays.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Decision trees",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d m`. Then come `m` lines, one for each node: `feature threshold left right value`. Then come `n` lines with `d` numbers each, the rows of `X`.",
+  "output_format": "For every row of every case one line: its answer with 6 decimals and its number of questions. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all cases ≤ 20000`\n- `1 ≤ d ≤ 6`\n- `1 ≤ m, the sum of m over all cases ≤ 2500`\n- `-1000 ≤ x, threshold, value ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2500,
+      "note": "the sum over all cases is at most 2500"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "threshold",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one node.",
+    "ties": "A row equal to the threshold goes left.",
+    "floating": "The answers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-goes-right.py"
+      },
+      "expect": "WA",
+      "why": "Sends a row that is equal to the threshold to the right child."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-leaf.py"
+      },
+      "expect": "WA",
+      "why": "Ends the whole walk as soon as one row is at a leaf, so the other rows stay at a question."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-everybody-each-level.py"
+      },
+      "expect": "WA",
+      "why": "Adds one question for every row at each level, also for the rows that already have their answer."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 5\n0 30.00 3 1 0\n1 5.50 2 4 0\n-1 0 -1 -1 0.40\n-1 0 -1 -1 0.90\n-1 0 -1 -1 0.10\n30.00 9.00\n42.00 5.50\n31.00 8.00\n",
+          "expected": "0.900000 1\n0.400000 2\n0.100000 2\n",
+          "explanation": "Row 0 has 30 in column 0, which is not above the limit 30, so it goes left to node 3 after one question. Rows 1 and 2 go right to node 1, which looks at column 1: 5.5 goes left to 0.4 and 8 goes right to 0.1."
+        },
+        {
+          "input": "2\n2 1 1\n-1 0 -1 -1 7.25\n1.00\n-1.00\n2 1 3\n0 -2.50 2 1 0\n-1 0 -1 -1 -4.00\n-1 0 -1 -1 6.00\n-3.00\n0.00\n",
+          "expected": "7.250000 0\n7.250000 0\n6.000000 1\n-4.000000 1\n",
+          "explanation": "In case 1 the top is already a leaf, so nobody is asked anything. In case 2 the left child is node 2 and the right child is node 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n-1 0 -1 -1 0\n0\n",
+          "note": "one row, one leaf"
+        },
+        {
+          "input": "1\n1 1 3\n0 1 1 2 0\n-1 0 -1 -1 5\n-1 0 -1 -1 6\n2\n",
+          "note": "one row, one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 3\n0 1000 1 2 0\n-1 0 -1 -1 -1000\n-1 0 -1 -1 1000\n1000\n999.99\n-1000\n",
+          "note": "the largest numbers, equal to the limit"
+        },
+        {
+          "input": "1\n3 1 3\n0 -1000 1 2 0\n-1 0 -1 -1 -1000\n-1 0 -1 -1 1000\n-1000\n-999.99\n1000\n",
+          "note": "the smallest limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 7\n0 1 1 2 0\n1 1 3 4 0\n1 2 5 6 0\n-1 0 -1 -1 10\n-1 0 -1 -1 20\n-1 0 -1 -1 30\n-1 0 -1 -1 40\n1 1\n2 2\n1 2\n",
+          "note": "rows equal to every limit on the way"
+        },
+        {
+          "input": "1\n4 1 5\n0 0 4 3 0\n-1 0 -1 -1 11\n-1 0 -1 -1 22\n-1 0 -1 -1 33\n0 -5 1 2 0\n-5\n-4.99\n0\n0.01\n",
+          "note": "a child with a smaller number than its parent"
+        },
+        {
+          "input": "1\n4 1 7\n0 1 1 2 0\n-1 0 -1 -1 1\n0 2 3 4 0\n-1 0 -1 -1 2\n0 3 5 6 0\n-1 0 -1 -1 3\n-1 0 -1 -1 4\n4\n3\n2\n1\n",
+          "note": "one long branch, rows leave it at different depths"
+        },
+        {
+          "input": "1\n3 4 5\n2 5 1 2 0\n2 3 3 4 0\n-1 0 -1 -1 9\n-1 0 -1 -1 7\n-1 0 -1 -1 8\n9 9 3 9\n0 0 4 0\n1 1 6 1\n",
+          "note": "the same column is asked twice, other columns never"
+        },
+        {
+          "input": "1\n3 3 5\n0 5 1 2 0\n-1 0 -1 -1 0\n2 5 3 4 0\n-1 0 -1 -1 -1\n-1 0 -1 -1 1\n5 9 9\n6 0 5\n6 9 6\n",
+          "note": "a real answer of 0, and as many rows as columns"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          3,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          3,
+          15,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          8,
+          2,
+          11,
+          "chain"
+        ],
+        [
+          14,
+          60,
+          10,
+          1,
+          9,
+          "mix"
+        ],
+        [
+          15,
+          60,
+          5,
+          5,
+          21,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          12,
+          4,
+          31,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          4,
+          2499,
+          "full"
+        ],
+        [
+          22,
+          1,
+          20000,
+          2,
+          511,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          3,
+          1501,
+          "deep"
+        ],
+        [
+          32,
+          60,
+          300,
+          3,
+          41,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one row, keep a single number: the node where it stands now. What changes at each step?",
+    "For all rows keep an array of such numbers, all 0 at the start. One step moves every row that is not yet at a leaf.",
+    "With an array `at` of nodes, `feature[at]` gives each row its own column, and a pair of index arrays picks one number from each row. Go on until no row stands at a question."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * depth)",
+      "space": "O(1)",
+      "summary": "Take the rows one after another and follow the questions of each one until a leaf."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * depth)",
+      "space": "O(n)",
+      "summary": "Keep the present node of every row in one array and move all rows that are still at a question by one level with whole-array indexing."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A chart of five questions with six answers. Pick a loan and press Play: its path lights up from the top to one answer, and the number it is asked for lights up in its row.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"loan","kind":"choice","label":{"en":"Loan","hi-Latn":"Loan"},"values":["A","B","C"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Is income 22 at most 30? Yes, so loan A goes left.","hi-Latn":"Kya income 22 zyada se zyada 30 hai? Haan, isliye loan A left jaata hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"income ≤ 30","tone":"main"},{"id":"1","x":0.24,"y":0.32,"text":"dues ≤ 2","tone":"mute"},{"id":"2","x":0.76,"y":0.32,"text":"age ≤ 25","tone":"mute"},{"id":"3","x":0.09,"y":0.6,"text":"0.2","tone":"mute"},{"id":"4","x":0.36,"y":0.6,"text":"age ≤ 40","tone":"mute"},{"id":"5","x":0.62,"y":0.6,"text":"0.4","tone":"mute"},{"id":"6","x":0.88,"y":0.6,"text":"dues ≤ 5","tone":"mute"},{"id":"7","x":0.24,"y":0.92,"text":"0.9","tone":"mute"},{"id":"8","x":0.48,"y":0.92,"text":"0.6","tone":"mute"},{"id":"9","x":0.74,"y":0.92,"text":"0.1","tone":"mute"},{"id":"10","x":0.94,"y":0.92,"text":"0.5","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"yes","tone":"mute"},{"from":"0","to":"2","text":"no","tone":"mute"},{"from":"1","to":"3","text":"yes","tone":"mute"},{"from":"1","to":"4","text":"no","tone":"mute"},{"from":"2","to":"5","text":"yes","tone":"mute"},{"from":"2","to":"6","text":"no","tone":"mute"},{"from":"4","to":"7","text":"yes","tone":"mute"},{"from":"4","to":"8","text":"no","tone":"mute"},{"from":"6","to":"9","text":"yes","tone":"mute"},{"from":"6","to":"10","text":"no","tone":"mute"}]},{"type":"cells","rows":[[33,22,4]],"tones":[[null,"main",null]],"rowNames":["loan A"],"colNames":["age","income","dues"]}],"readouts":[{"label":"Questions so far","value":"0","tone":"main"}]},{"caption":{"en":"Is dues 4 at most 2? No, so loan A goes right.","hi-Latn":"Kya dues 4 zyada se zyada 2 hai? Nahi, isliye loan A right jaata hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"income ≤ 30","tone":"second"},{"id":"1","x":0.24,"y":0.32,"text":"dues ≤ 2","tone":"main"},{"id":"2","x":0.76,"y":0.32,"text":"age ≤ 25","tone":"mute"},{"id":"3","x":0.09,"y":0.6,"text":"0.2","tone":"mute"},{"id":"4","x":0.36,"y":0.6,"text":"age ≤ 40","tone":"mute"},{"id":"5","x":0.62,"y":0.6,"text":"0.4","tone":"mute"},{"id":"6","x":0.88,"y":0.6,"text":"dues ≤ 5","tone":"mute"},{"id":"7","x":0.24,"y":0.92,"text":"0.9","tone":"mute"},{"id":"8","x":0.48,"y":0.92,"text":"0.6","tone":"mute"},{"id":"9","x":0.74,"y":0.92,"text":"0.1","tone":"mute"},{"id":"10","x":0.94,"y":0.92,"text":"0.5","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"yes","tone":"second"},{"from":"0","to":"2","text":"no","tone":"mute"},{"from":"1","to":"3","text":"yes","tone":"mute"},{"from":"1","to":"4","text":"no","tone":"mute"},{"from":"2","to":"5","text":"yes","tone":"mute"},{"from":"2","to":"6","text":"no","tone":"mute"},{"from":"4","to":"7","text":"yes","tone":"mute"},{"from":"4","to":"8","text":"no","tone":"mute"},{"from":"6","to":"9","text":"yes","tone":"mute"},{"from":"6","to":"10","text":"no","tone":"mute"}]},{"type":"cells","rows":[[33,22,4]],"tones":[[null,null,"main"]],"rowNames":["loan A"],"colNames":["age","income","dues"]}],"readouts":[{"label":"Questions so far","value":"1","tone":"main"}]},{"caption":{"en":"Is age 33 at most 40? Yes, so loan A goes left.","hi-Latn":"Kya age 33 zyada se zyada 40 hai? Haan, isliye loan A left jaata hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"income ≤ 30","tone":"second"},{"id":"1","x":0.24,"y":0.32,"text":"dues ≤ 2","tone":"second"},{"id":"2","x":0.76,"y":0.32,"text":"age ≤ 25","tone":"mute"},{"id":"3","x":0.09,"y":0.6,"text":"0.2","tone":"mute"},{"id":"4","x":0.36,"y":0.6,"text":"age ≤ 40","tone":"main"},{"id":"5","x":0.62,"y":0.6,"text":"0.4","tone":"mute"},{"id":"6","x":0.88,"y":0.6,"text":"dues ≤ 5","tone":"mute"},{"id":"7","x":0.24,"y":0.92,"text":"0.9","tone":"mute"},{"id":"8","x":0.48,"y":0.92,"text":"0.6","tone":"mute"},{"id":"9","x":0.74,"y":0.92,"text":"0.1","tone":"mute"},{"id":"10","x":0.94,"y":0.92,"text":"0.5","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"yes","tone":"second"},{"from":"0","to":"2","text":"no","tone":"mute"},{"from":"1","to":"3","text":"yes","tone":"mute"},{"from":"1","to":"4","text":"no","tone":"second"},{"from":"2","to":"5","text":"yes","tone":"mute"},{"from":"2","to":"6","text":"no","tone":"mute"},{"from":"4","to":"7","text":"yes","tone":"mute"},{"from":"4","to":"8","text":"no","tone":"mute"},{"from":"6","to":"9","text":"yes","tone":"mute"},{"from":"6","to":"10","text":"no","tone":"mute"}]},{"type":"cells","rows":[[33,22,4]],"tones":[["main",null,null]],"rowNames":["loan A"],"colNames":["age","income","dues"]}],"readouts":[{"label":"Questions so far","value":"2","tone":"main"}]},{"caption":{"en":"Loan A has reached a box with no question. Its answer is 0.9 after 3 questions.","hi-Latn":"Loan A aise box par hai jahan koi sawaal nahi. Uska jawab 0.9 hai, 3 sawaalon ke baad."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"income ≤ 30","tone":"second"},{"id":"1","x":0.24,"y":0.32,"text":"dues ≤ 2","tone":"second"},{"id":"2","x":0.76,"y":0.32,"text":"age ≤ 25","tone":"mute"},{"id":"3","x":0.09,"y":0.6,"text":"0.2","tone":"mute"},{"id":"4","x":0.36,"y":0.6,"text":"age ≤ 40","tone":"second"},{"id":"5","x":0.62,"y":0.6,"text":"0.4","tone":"mute"},{"id":"6","x":0.88,"y":0.6,"text":"dues ≤ 5","tone":"mute"},{"id":"7","x":0.24,"y":0.92,"text":"0.9","tone":"good"},{"id":"8","x":0.48,"y":0.92,"text":"0.6","tone":"mute"},{"id":"9","x":0.74,"y":0.92,"text":"0.1","tone":"mute"},{"id":"10","x":0.94,"y":0.92,"text":"0.5","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"yes","tone":"second"},{"from":"0","to":"2","text":"no","tone":"mute"},{"from":"1","to":"3","text":"yes","tone":"mute"},{"from":"1","to":"4","text":"no","tone":"second"},{"from":"2","to":"5","text":"yes","tone":"mute"},{"from":"2","to":"6","text":"no","tone":"mute"},{"from":"4","to":"7","text":"yes","tone":"second"},{"from":"4","to":"8","text":"no","tone":"mute"},{"from":"6","to":"9","text":"yes","tone":"mute"},{"from":"6","to":"10","text":"no","tone":"mute"}]},{"type":"cells","rows":[[33,22,4]],"tones":[[null,null,null]],"rowNames":["loan A"],"colNames":["age","income","dues"]}],"readouts":[{"label":"Questions so far","value":"3","tone":"main"}]}]},{"frames":[{"caption":{"en":"Is income 48 at most 30? No, so loan B goes right.","hi-Latn":"Kya income 48 zyada se zyada 30 hai? Nahi, isliye loan B right jaata hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"income ≤ 30","tone":"main"},{"id":"1","x":0.24,"y":0.32,"text":"dues ≤ 2","tone":"mute"},{"id":"2","x":0.76,"y":0.32,"text":"age ≤ 25","tone":"mute"},{"id":"3","x":0.09,"y":0.6,"text":"0.2","tone":"mute"},{"id":"4","x":0.36,"y":0.6,"text":"age ≤ 40","tone":"mute"},{"id":"5","x":0.62,"y":0.6,"text":"0.4","tone":"mute"},{"id":"6","x":0.88,"y":0.6,"text":"dues ≤ 5","tone":"mute"},{"id":"7","x":0.24,"y":0.92,"text":"0.9","tone":"mute"},{"id":"8","x":0.48,"y":0.92,"text":"0.6","tone":"mute"},{"id":"9","x":0.74,"y":0.92,"text":"0.1","tone":"mute"},{"id":"10","x":0.94,"y":0.92,"text":"0.5","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"yes","tone":"mute"},{"from":"0","to":"2","text":"no","tone":"mute"},{"from":"1","to":"3","text":"yes","tone":"mute"},{"from":"1","to":"4","text":"no","tone":"mute"},{"from":"2","to":"5","text":"yes","tone":"mute"},{"from":"2","to":"6","text":"no","tone":"mute"},{"from":"4","to":"7","text":"yes","tone":"mute"},{"from":"4","to":"8","text":"no","tone":"mute"},{"from":"6","to":"9","text":"yes","tone":"mute"},{"from":"6","to":"10","text":"no","tone":"mute"}]},{"type":"cells","rows":[[25,48,1]],"tones":[[null,"main",null]],"rowNames":["loan B"],"colNames":["age","income","dues"]}],"readouts":[{"label":"Questions so far","value":"0","tone":"main"}]},{"caption":{"en":"Is age 25 at most 25? Yes, so loan B goes left.","hi-Latn":"Kya age 25 zyada se zyada 25 hai? Haan, isliye loan B left jaata hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"income ≤ 30","tone":"second"},{"id":"1","x":0.24,"y":0.32,"text":"dues ≤ 2","tone":"mute"},{"id":"2","x":0.76,"y":0.32,"text":"age ≤ 25","tone":"main"},{"id":"3","x":0.09,"y":0.6,"text":"0.2","tone":"mute"},{"id":"4","x":0.36,"y":0.6,"text":"age ≤ 40","tone":"mute"},{"id":"5","x":0.62,"y":0.6,"text":"0.4","tone":"mute"},{"id":"6","x":0.88,"y":0.6,"text":"dues ≤ 5","tone":"mute"},{"id":"7","x":0.24,"y":0.92,"text":"0.9","tone":"mute"},{"id":"8","x":0.48,"y":0.92,"text":"0.6","tone":"mute"},{"id":"9","x":0.74,"y":0.92,"text":"0.1","tone":"mute"},{"id":"10","x":0.94,"y":0.92,"text":"0.5","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"yes","tone":"mute"},{"from":"0","to":"2","text":"no","tone":"second"},{"from":"1","to":"3","text":"yes","tone":"mute"},{"from":"1","to":"4","text":"no","tone":"mute"},{"from":"2","to":"5","text":"yes","tone":"mute"},{"from":"2","to":"6","text":"no","tone":"mute"},{"from":"4","to":"7","text":"yes","tone":"mute"},{"from":"4","to":"8","text":"no","tone":"mute"},{"from":"6","to":"9","text":"yes","tone":"mute"},{"from":"6","to":"10","text":"no","tone":"mute"}]},{"type":"cells","rows":[[25,48,1]],"tones":[["main",null,null]],"rowNames":["loan B"],"colNames":["age","income","dues"]}],"readouts":[{"label":"Questions so far","value":"1","tone":"main"}]},{"caption":{"en":"Loan B has reached a box with no question. Its answer is 0.4 after 2 questions.","hi-Latn":"Loan B aise box par hai jahan koi sawaal nahi. Uska jawab 0.4 hai, 2 sawaalon ke baad."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"income ≤ 30","tone":"second"},{"id":"1","x":0.24,"y":0.32,"text":"dues ≤ 2","tone":"mute"},{"id":"2","x":0.76,"y":0.32,"text":"age ≤ 25","tone":"second"},{"id":"3","x":0.09,"y":0.6,"text":"0.2","tone":"mute"},{"id":"4","x":0.36,"y":0.6,"text":"age ≤ 40","tone":"mute"},{"id":"5","x":0.62,"y":0.6,"text":"0.4","tone":"good"},{"id":"6","x":0.88,"y":0.6,"text":"dues ≤ 5","tone":"mute"},{"id":"7","x":0.24,"y":0.92,"text":"0.9","tone":"mute"},{"id":"8","x":0.48,"y":0.92,"text":"0.6","tone":"mute"},{"id":"9","x":0.74,"y":0.92,"text":"0.1","tone":"mute"},{"id":"10","x":0.94,"y":0.92,"text":"0.5","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"yes","tone":"mute"},{"from":"0","to":"2","text":"no","tone":"second"},{"from":"1","to":"3","text":"yes","tone":"mute"},{"from":"1","to":"4","text":"no","tone":"mute"},{"from":"2","to":"5","text":"yes","tone":"second"},{"from":"2","to":"6","text":"no","tone":"mute"},{"from":"4","to":"7","text":"yes","tone":"mute"},{"from":"4","to":"8","text":"no","tone":"mute"},{"from":"6","to":"9","text":"yes","tone":"mute"},{"from":"6","to":"10","text":"no","tone":"mute"}]},{"type":"cells","rows":[[25,48,1]],"tones":[[null,null,null]],"rowNames":["loan B"],"colNames":["age","income","dues"]}],"readouts":[{"label":"Questions so far","value":"2","tone":"main"}]}]},{"frames":[{"caption":{"en":"Is income 60 at most 30? No, so loan C goes right.","hi-Latn":"Kya income 60 zyada se zyada 30 hai? Nahi, isliye loan C right jaata hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"income ≤ 30","tone":"main"},{"id":"1","x":0.24,"y":0.32,"text":"dues ≤ 2","tone":"mute"},{"id":"2","x":0.76,"y":0.32,"text":"age ≤ 25","tone":"mute"},{"id":"3","x":0.09,"y":0.6,"text":"0.2","tone":"mute"},{"id":"4","x":0.36,"y":0.6,"text":"age ≤ 40","tone":"mute"},{"id":"5","x":0.62,"y":0.6,"text":"0.4","tone":"mute"},{"id":"6","x":0.88,"y":0.6,"text":"dues ≤ 5","tone":"mute"},{"id":"7","x":0.24,"y":0.92,"text":"0.9","tone":"mute"},{"id":"8","x":0.48,"y":0.92,"text":"0.6","tone":"mute"},{"id":"9","x":0.74,"y":0.92,"text":"0.1","tone":"mute"},{"id":"10","x":0.94,"y":0.92,"text":"0.5","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"yes","tone":"mute"},{"from":"0","to":"2","text":"no","tone":"mute"},{"from":"1","to":"3","text":"yes","tone":"mute"},{"from":"1","to":"4","text":"no","tone":"mute"},{"from":"2","to":"5","text":"yes","tone":"mute"},{"from":"2","to":"6","text":"no","tone":"mute"},{"from":"4","to":"7","text":"yes","tone":"mute"},{"from":"4","to":"8","text":"no","tone":"mute"},{"from":"6","to":"9","text":"yes","tone":"mute"},{"from":"6","to":"10","text":"no","tone":"mute"}]},{"type":"cells","rows":[[41,60,5]],"tones":[[null,"main",null]],"rowNames":["loan C"],"colNames":["age","income","dues"]}],"readouts":[{"label":"Questions so far","value":"0","tone":"main"}]},{"caption":{"en":"Is age 41 at most 25? No, so loan C goes right.","hi-Latn":"Kya age 41 zyada se zyada 25 hai? Nahi, isliye loan C right jaata hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"income ≤ 30","tone":"second"},{"id":"1","x":0.24,"y":0.32,"text":"dues ≤ 2","tone":"mute"},{"id":"2","x":0.76,"y":0.32,"text":"age ≤ 25","tone":"main"},{"id":"3","x":0.09,"y":0.6,"text":"0.2","tone":"mute"},{"id":"4","x":0.36,"y":0.6,"text":"age ≤ 40","tone":"mute"},{"id":"5","x":0.62,"y":0.6,"text":"0.4","tone":"mute"},{"id":"6","x":0.88,"y":0.6,"text":"dues ≤ 5","tone":"mute"},{"id":"7","x":0.24,"y":0.92,"text":"0.9","tone":"mute"},{"id":"8","x":0.48,"y":0.92,"text":"0.6","tone":"mute"},{"id":"9","x":0.74,"y":0.92,"text":"0.1","tone":"mute"},{"id":"10","x":0.94,"y":0.92,"text":"0.5","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"yes","tone":"mute"},{"from":"0","to":"2","text":"no","tone":"second"},{"from":"1","to":"3","text":"yes","tone":"mute"},{"from":"1","to":"4","text":"no","tone":"mute"},{"from":"2","to":"5","text":"yes","tone":"mute"},{"from":"2","to":"6","text":"no","tone":"mute"},{"from":"4","to":"7","text":"yes","tone":"mute"},{"from":"4","to":"8","text":"no","tone":"mute"},{"from":"6","to":"9","text":"yes","tone":"mute"},{"from":"6","to":"10","text":"no","tone":"mute"}]},{"type":"cells","rows":[[41,60,5]],"tones":[["main",null,null]],"rowNames":["loan C"],"colNames":["age","income","dues"]}],"readouts":[{"label":"Questions so far","value":"1","tone":"main"}]},{"caption":{"en":"Is dues 5 at most 5? Yes, so loan C goes left.","hi-Latn":"Kya dues 5 zyada se zyada 5 hai? Haan, isliye loan C left jaata hai."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"income ≤ 30","tone":"second"},{"id":"1","x":0.24,"y":0.32,"text":"dues ≤ 2","tone":"mute"},{"id":"2","x":0.76,"y":0.32,"text":"age ≤ 25","tone":"second"},{"id":"3","x":0.09,"y":0.6,"text":"0.2","tone":"mute"},{"id":"4","x":0.36,"y":0.6,"text":"age ≤ 40","tone":"mute"},{"id":"5","x":0.62,"y":0.6,"text":"0.4","tone":"mute"},{"id":"6","x":0.88,"y":0.6,"text":"dues ≤ 5","tone":"main"},{"id":"7","x":0.24,"y":0.92,"text":"0.9","tone":"mute"},{"id":"8","x":0.48,"y":0.92,"text":"0.6","tone":"mute"},{"id":"9","x":0.74,"y":0.92,"text":"0.1","tone":"mute"},{"id":"10","x":0.94,"y":0.92,"text":"0.5","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"yes","tone":"mute"},{"from":"0","to":"2","text":"no","tone":"second"},{"from":"1","to":"3","text":"yes","tone":"mute"},{"from":"1","to":"4","text":"no","tone":"mute"},{"from":"2","to":"5","text":"yes","tone":"mute"},{"from":"2","to":"6","text":"no","tone":"second"},{"from":"4","to":"7","text":"yes","tone":"mute"},{"from":"4","to":"8","text":"no","tone":"mute"},{"from":"6","to":"9","text":"yes","tone":"mute"},{"from":"6","to":"10","text":"no","tone":"mute"}]},{"type":"cells","rows":[[41,60,5]],"tones":[[null,null,"main"]],"rowNames":["loan C"],"colNames":["age","income","dues"]}],"readouts":[{"label":"Questions so far","value":"2","tone":"main"}]},{"caption":{"en":"Loan C has reached a box with no question. Its answer is 0.1 after 3 questions.","hi-Latn":"Loan C aise box par hai jahan koi sawaal nahi. Uska jawab 0.1 hai, 3 sawaalon ke baad."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.5,"y":0.06,"text":"income ≤ 30","tone":"second"},{"id":"1","x":0.24,"y":0.32,"text":"dues ≤ 2","tone":"mute"},{"id":"2","x":0.76,"y":0.32,"text":"age ≤ 25","tone":"second"},{"id":"3","x":0.09,"y":0.6,"text":"0.2","tone":"mute"},{"id":"4","x":0.36,"y":0.6,"text":"age ≤ 40","tone":"mute"},{"id":"5","x":0.62,"y":0.6,"text":"0.4","tone":"mute"},{"id":"6","x":0.88,"y":0.6,"text":"dues ≤ 5","tone":"second"},{"id":"7","x":0.24,"y":0.92,"text":"0.9","tone":"mute"},{"id":"8","x":0.48,"y":0.92,"text":"0.6","tone":"mute"},{"id":"9","x":0.74,"y":0.92,"text":"0.1","tone":"good"},{"id":"10","x":0.94,"y":0.92,"text":"0.5","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"yes","tone":"mute"},{"from":"0","to":"2","text":"no","tone":"second"},{"from":"1","to":"3","text":"yes","tone":"mute"},{"from":"1","to":"4","text":"no","tone":"mute"},{"from":"2","to":"5","text":"yes","tone":"mute"},{"from":"2","to":"6","text":"no","tone":"second"},{"from":"4","to":"7","text":"yes","tone":"mute"},{"from":"4","to":"8","text":"no","tone":"mute"},{"from":"6","to":"9","text":"yes","tone":"second"},{"from":"6","to":"10","text":"no","tone":"mute"}]},{"type":"cells","rows":[[41,60,5]],"tones":[[null,null,null]],"rowNames":["loan C"],"colNames":["age","income","dues"]}],"readouts":[{"label":"Questions so far","value":"3","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you predict many rows at once with a tree kept in arrays?",
+    "back": "Keep one array with the present node of every row, all 0. While some row is at a question, pick its own column with paired indexing and move it to left or right. Then read the leaf values."
+  },
+  "related": [
+    "ml-reasons-behind-one-loan-answer",
+    "ml-how-mixed-is-this-loan-pile",
+    "ml-depth-where-the-yield-tree-overfits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har loan kis jawab tak pahunchta hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d m` wali line se shuru hota hai. Phir `m` lines aati hain, har node ki ek: `feature threshold left right value`. Phir `n` lines, har ek mein `d` numbers, yaani `X` ki rows.",
+      "output_format": "Har case ki har row ke liye ek line: uska jawab 6 decimals ke saath aur uske sawaalon ki ginti. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all cases ≤ 20000`\n- `1 ≤ d ≤ 6`\n- `1 ≤ m, the sum of m over all cases ≤ 2500`\n- `-1000 ≤ x, threshold, value ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek node hamesha hota hai.",
+        "ties": "Threshold ke barabar wali row left jaati hai.",
+        "floating": "Jawab 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek row ke liye sirf ek number rakho: wo abhi kis node par khadi hai. Har step mein kya badalta hai?",
+        "Saari rows ke liye aise numbers ka array rakho, shuru mein sab 0. Ek step har us row ko aage badhata hai jo abhi leaf par nahi hai.",
+        "Nodes ke array `at` se `feature[at]` har row ko uska apna column deta hai, aur do index arrays har row se ek number uthate hain. Tab tak chalo jab tak koi row sawaal par khadi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rows ko ek ke baad ek lo aur har ek ke sawaalon par leaf tak chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ka abhi ka node ek array mein rakho, aur jo rows ab bhi sawaal par hain un sabko poore array ki indexing se ek level neeche le jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 0 ke column 0 mein 30 hai, jo limit 30 se upar nahi, isliye wo ek sawaal ke baad left mein node 3 par jaati hai. Rows 1 aur 2 right mein node 1 par jaati hain, jo column 1 dekhta hai: 5.5 left mein 0.4 par aur 8 right mein 0.1 par."
+            },
+            {
+              "explanation": "Case 1 mein sabse upar hi leaf hai, isliye kisi se kuch nahi poocha jaata. Case 2 mein left child node 2 hai aur right child node 1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch sawaalon aur chhe jawabon ka chart. Ek loan chuno aur Play dabao: upar se ek jawab tak uska raasta roshan hota hai, aur uski row mein jo number poocha gaya wo bhi."
+        }
+      ],
+      "revision_card": {
+        "front": "Arrays mein rakhe tree se bahut saari rows ka prediction ek saath kaise karte hain?",
+        "back": "Ek array mein har row ka abhi ka node rakho, sab 0. Jab tak koi row sawaal par hai, paired indexing se uska column uthao aur use left ya right bhejo. Phir leaf ki value padho."
+      }
+    }
+  }
+}

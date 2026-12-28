@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-reasons-behind-one-loan-answer",
+  "version": 1,
+  "title": "Why did my loan get this answer?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1320,
+  "tags": {
+    "topics": [
+      "numpy",
+      "decision-trees",
+      "explanations"
+    ],
+    "patterns": [
+      "tree-in-arrays",
+      "running-min-max"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is reading a decision path as one interval for each feature.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Decision trees",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `d m`. Then come `m` lines, one for each node: `feature threshold left right value`. The last line of the case holds the `d` numbers of `x`.",
+  "output_format": "For every case first one line with the answer, then `d` lines with `low[j]` and `high[j]`. All numbers have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 200`\n- `1 ≤ m, the sum of m over all cases ≤ 20001`\n- `-1000 ≤ x, threshold, value ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20001,
+      "note": "the sum over all cases is at most 20001"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "threshold",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the top is a leaf, every range is open: -1000000 and 1000000.",
+    "ties": "A value equal to the threshold goes left, so the upper end belongs to the range and the lower end does not.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-question-wins.py"
+      },
+      "expect": "WA",
+      "why": "Writes every new limit over the old one, so a later question that says less makes the range wider again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-the-wrong-way-round.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the widest limit in place of the narrowest once a column has been asked before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-uses-the-whole-tree.py"
+      },
+      "expect": "WA",
+      "why": "Takes the nearest limits from all questions of the tree, also from branches this person never saw."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 9\n0 35.00 1 2 0\n2 10.00 3 4 0\n-1 0 -1 -1 0.10\n-1 0 -1 -1 0.20\n0 20.00 5 6 0\n-1 0 -1 -1 0.90\n0 50.00 7 8 0\n-1 0 -1 -1 0.60\n-1 0 -1 -1 0.30\n28.00 41.00 12.50\n",
+          "expected": "0.600000\n20.000000 35.000000\n-1000000.000000 1000000.000000\n10.000000 1000000.000000\n",
+          "explanation": "The way is node 0 (at most 35), node 1 (column 2 above 10), node 4 (above 20) and node 6 (at most 50). The last question says less than \"at most 35\", so 35 stays. Column 1 was never asked."
+        },
+        {
+          "input": "2\n2 1\n-1 0 -1 -1 4.50\n1.00 2.00\n1 3\n0 -2.00 2 1 0\n-1 0 -1 -1 8.00\n-1 0 -1 -1 9.00\n-2.00\n",
+          "expected": "4.500000\n-1000000.000000 1000000.000000\n-1000000.000000 1000000.000000\n9.000000\n-1000000.000000 -2.000000\n",
+          "explanation": "In case 1 nothing was asked, so both ranges are open. In case 2 the value is equal to the limit: it goes left, and -2 is the upper end."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n-1 0 -1 -1 1\n0\n",
+          "note": "one column, one leaf"
+        },
+        {
+          "input": "1\n1 3\n0 3 1 2 0\n-1 0 -1 -1 1\n-1 0 -1 -1 2\n4\n",
+          "note": "one question, answer no"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5\n0 1000 1 2 0\n1 -1000 3 4 0\n-1 0 -1 -1 1000\n-1 0 -1 -1 -1000\n-1 0 -1 -1 7\n1000 -999.99\n",
+          "note": "limits at the two ends of what is allowed"
+        },
+        {
+          "input": "1\n1 3\n0 -1000 1 2 0\n-1 0 -1 -1 -1000\n-1 0 -1 -1 1000\n-1000\n",
+          "note": "equal to the smallest limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 7\n0 5 1 2 0\n0 8 3 4 0\n-1 0 -1 -1 1\n0 9 5 6 0\n-1 0 -1 -1 2\n-1 0 -1 -1 3\n-1 0 -1 -1 4\n2\n",
+          "note": "each later limit on the same column says less"
+        },
+        {
+          "input": "1\n1 7\n0 5 1 2 0\n-1 0 -1 -1 1\n0 3 3 4 0\n-1 0 -1 -1 2\n0 -4 5 6 0\n-1 0 -1 -1 3\n-1 0 -1 -1 4\n6\n",
+          "note": "lower ends that get looser"
+        },
+        {
+          "input": "1\n2 7\n0 0 1 2 0\n1 10 3 4 0\n1 4 5 6 0\n-1 0 -1 -1 1\n-1 0 -1 -1 2\n-1 0 -1 -1 3\n-1 0 -1 -1 4\n-1 3\n",
+          "note": "a nearer limit stands in a branch that is never seen"
+        },
+        {
+          "input": "1\n2 5\n1 2 1 2 0\n1 2 3 4 0\n-1 0 -1 -1 1\n-1 0 -1 -1 2\n-1 0 -1 -1 3\n0 2\n",
+          "note": "the same question twice"
+        },
+        {
+          "input": "1\n3 7\n2 0 6 5 0\n-1 0 -1 -1 1\n-1 0 -1 -1 2\n-1 0 -1 -1 3\n-1 0 -1 -1 4\n0 0 1 2 0\n1 0 4 3 0\n1 0 0.5\n",
+          "note": "limits of 0, and children before parents"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          2,
+          15,
+          "chain"
+        ],
+        [
+          13,
+          50,
+          1,
+          11,
+          "chain"
+        ],
+        [
+          14,
+          60,
+          4,
+          21,
+          "mix"
+        ],
+        [
+          15,
+          60,
+          6,
+          31,
+          "chain"
+        ],
+        [
+          16,
+          60,
+          2,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          20001,
+          "full"
+        ],
+        [
+          22,
+          1,
+          20,
+          19999,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          3,
+          301,
+          "chain"
+        ],
+        [
+          32,
+          1,
+          5,
+          20001,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does one step to the left tell you about one column? And one step to the right?",
+    "Start with every range fully open and walk down. Each question can touch only one end of one range.",
+    "A new limit counts only when it makes the range narrower: compare it with the end you already have before you write it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d * depth)",
+      "space": "O(depth)",
+      "summary": "Write down all questions of the way, then for each column go through the whole list and keep the best lower and upper limit."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d + depth)",
+      "space": "O(d)",
+      "summary": "Walk down once; a step left can only lower the upper end of its column, a step right can only raise the lower end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A plane with income across and age up, and one person as a point. With every question a part of the plane is ruled out, and the box that is left around the person shrinks. The person can be changed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"who","kind":"choice","label":{"en":"Person","hi-Latn":"Insaan"},"values":["Asha","Bala","Charu"],"start":1}],"marks":[{"type":"rects","boxes":[[0,18,80,70]],"tone":"mute"},{"type":"rects","boxes":[[0,18,80,70]],"tone":"main"},{"type":"segments","pairs":[[40,18,40,70]],"tone":"bad"},{"type":"dots","points":[[28,36]],"tone":"second","big":true},{"type":"rects","boxes":[[0,18,40,70]],"tone":"main"},{"type":"segments","pairs":[[40,18,40,70]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0,45,80,45]],"tone":"bad"},{"type":"rects","boxes":[[0,18,40,45]],"tone":"main"},{"type":"segments","pairs":[[40,18,40,70],[0,45,80,45]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[15,18,15,70]],"tone":"bad"},{"type":"rects","boxes":[[15,18,40,45]],"tone":"main"},{"type":"segments","pairs":[[40,18,40,70],[0,45,80,45],[15,18,15,70]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0,60,80,60]],"tone":"bad"},{"type":"rects","boxes":[[15,18,40,45]],"tone":"good"},{"type":"segments","pairs":[[40,18,40,70],[0,45,80,45],[15,18,15,70],[0,60,80,60]],"tone":"mute","dashed":true},{"type":"dots","points":[[56,55]],"tone":"second","big":true},{"type":"rects","boxes":[[40,18,80,70]],"tone":"main"},{"type":"segments","pairs":[[0,30,80,30]],"tone":"bad"},{"type":"rects","boxes":[[40,30,80,70]],"tone":"main"},{"type":"segments","pairs":[[40,18,40,70],[0,30,80,30]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[65,18,65,70]],"tone":"bad"},{"type":"rects","boxes":[[40,30,65,70]],"tone":"main"},{"type":"segments","pairs":[[40,18,40,70],[0,30,80,30],[65,18,65,70]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0,50,80,50]],"tone":"bad"},{"type":"rects","boxes":[[40,50,65,70]],"tone":"main"},{"type":"segments","pairs":[[40,18,40,70],[0,30,80,30],[65,18,65,70],[0,50,80,50]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[50,18,50,70]],"tone":"bad"},{"type":"rects","boxes":[[50,50,65,70]],"tone":"good"},{"type":"segments","pairs":[[40,18,40,70],[0,30,80,30],[65,18,65,70],[0,50,80,50],[50,18,50,70]],"tone":"mute","dashed":true},{"type":"dots","points":[[72,24]],"tone":"second","big":true},{"type":"rects","boxes":[[40,18,80,30]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"The next question is the red line: is income at most 40? Asha has 28, so the answer is yes.","hi-Latn":"Agla sawaal laal line hai: kya income zyada se zyada 40 hai? Asha ka 28 hai, isliye jawab haan hai."},"panels":[{"type":"plot","x":[0,80],"y":[18,70],"marks":[0,1,2,3],"xLabel":"income (thousand)","yLabel":"age"}],"readouts":[{"label":"Income","value":"0 to 80"},{"label":"Age","value":"18 to 70"},{"label":"Part of the plane","value":"100%","tone":"main"}]},{"caption":{"en":"The next question is the red line: is age at most 45? Asha has 36, so the answer is yes.","hi-Latn":"Agla sawaal laal line hai: kya age zyada se zyada 45 hai? Asha ka 36 hai, isliye jawab haan hai."},"panels":[{"type":"plot","x":[0,80],"y":[18,70],"marks":[0,4,5,6,3],"xLabel":"income (thousand)","yLabel":"age"}],"readouts":[{"label":"Income","value":"0 to 40"},{"label":"Age","value":"18 to 70"},{"label":"Part of the plane","value":"50%","tone":"main"}]},{"caption":{"en":"The next question is the red line: is income at most 15? Asha has 28, so the answer is no.","hi-Latn":"Agla sawaal laal line hai: kya income zyada se zyada 15 hai? Asha ka 28 hai, isliye jawab nahi hai."},"panels":[{"type":"plot","x":[0,80],"y":[18,70],"marks":[0,7,8,9,3],"xLabel":"income (thousand)","yLabel":"age"}],"readouts":[{"label":"Income","value":"0 to 40"},{"label":"Age","value":"18 to 45"},{"label":"Part of the plane","value":"26%","tone":"main"}]},{"caption":{"en":"The next question is the red line: is age at most 60? Asha has 36, so the answer is yes. The box already knew that.","hi-Latn":"Agla sawaal laal line hai: kya age zyada se zyada 60 hai? Asha ka 36 hai, isliye jawab haan hai. Box ko ye pehle se pata tha."},"panels":[{"type":"plot","x":[0,80],"y":[18,70],"marks":[0,10,11,12,3],"xLabel":"income (thousand)","yLabel":"age"}],"readouts":[{"label":"Income","value":"15 to 40"},{"label":"Age","value":"18 to 45"},{"label":"Part of the plane","value":"16%","tone":"main"}]},{"caption":{"en":"No more questions. What is proved about Asha: income 15 to 40 and age 18 to 45.","hi-Latn":"Ab koi sawaal nahi. Asha ke baare mein itna saabit hai: income 15 se 40 aur age 18 se 45."},"panels":[{"type":"plot","x":[0,80],"y":[18,70],"marks":[0,13,14,3],"xLabel":"income (thousand)","yLabel":"age"}],"readouts":[{"label":"Income","value":"15 to 40"},{"label":"Age","value":"18 to 45"},{"label":"Part of the plane","value":"16%","tone":"main"}]}]},{"frames":[{"caption":{"en":"The next question is the red line: is income at most 40? Bala has 56, so the answer is no.","hi-Latn":"Agla sawaal laal line hai: kya income zyada se zyada 40 hai? Bala ka 56 hai, isliye jawab nahi hai."},"panels":[{"type":"plot","x":[0,80],"y":[18,70],"marks":[0,1,2,15],"xLabel":"income (thousand)","yLabel":"age"}],"readouts":[{"label":"Income","value":"0 to 80"},{"label":"Age","value":"18 to 70"},{"label":"Part of the plane","value":"100%","tone":"main"}]},{"caption":{"en":"The next question is the red line: is age at most 30? Bala has 55, so the answer is no.","hi-Latn":"Agla sawaal laal line hai: kya age zyada se zyada 30 hai? Bala ka 55 hai, isliye jawab nahi hai."},"panels":[{"type":"plot","x":[0,80],"y":[18,70],"marks":[0,16,5,17,15],"xLabel":"income (thousand)","yLabel":"age"}],"readouts":[{"label":"Income","value":"40 to 80"},{"label":"Age","value":"18 to 70"},{"label":"Part of the plane","value":"50%","tone":"main"}]},{"caption":{"en":"The next question is the red line: is income at most 65? Bala has 56, so the answer is yes.","hi-Latn":"Agla sawaal laal line hai: kya income zyada se zyada 65 hai? Bala ka 56 hai, isliye jawab haan hai."},"panels":[{"type":"plot","x":[0,80],"y":[18,70],"marks":[0,18,19,20,15],"xLabel":"income (thousand)","yLabel":"age"}],"readouts":[{"label":"Income","value":"40 to 80"},{"label":"Age","value":"30 to 70"},{"label":"Part of the plane","value":"38%","tone":"main"}]},{"caption":{"en":"The next question is the red line: is age at most 50? Bala has 55, so the answer is no.","hi-Latn":"Agla sawaal laal line hai: kya age zyada se zyada 50 hai? Bala ka 55 hai, isliye jawab nahi hai."},"panels":[{"type":"plot","x":[0,80],"y":[18,70],"marks":[0,21,22,23,15],"xLabel":"income (thousand)","yLabel":"age"}],"readouts":[{"label":"Income","value":"40 to 65"},{"label":"Age","value":"30 to 70"},{"label":"Part of the plane","value":"24%","tone":"main"}]},{"caption":{"en":"The next question is the red line: is income at most 50? Bala has 56, so the answer is no.","hi-Latn":"Agla sawaal laal line hai: kya income zyada se zyada 50 hai? Bala ka 56 hai, isliye jawab nahi hai."},"panels":[{"type":"plot","x":[0,80],"y":[18,70],"marks":[0,24,25,26,15],"xLabel":"income (thousand)","yLabel":"age"}],"readouts":[{"label":"Income","value":"40 to 65"},{"label":"Age","value":"50 to 70"},{"label":"Part of the plane","value":"12%","tone":"main"}]},{"caption":{"en":"No more questions. What is proved about Bala: income 50 to 65 and age 50 to 70.","hi-Latn":"Ab koi sawaal nahi. Bala ke baare mein itna saabit hai: income 50 se 65 aur age 50 se 70."},"panels":[{"type":"plot","x":[0,80],"y":[18,70],"marks":[0,27,28,15],"xLabel":"income (thousand)","yLabel":"age"}],"readouts":[{"label":"Income","value":"50 to 65"},{"label":"Age","value":"50 to 70"},{"label":"Part of the plane","value":"7%","tone":"main"}]}]},{"frames":[{"caption":{"en":"The next question is the red line: is income at most 40? Charu has 72, so the answer is no.","hi-Latn":"Agla sawaal laal line hai: kya income zyada se zyada 40 hai? Charu ka 72 hai, isliye jawab nahi hai."},"panels":[{"type":"plot","x":[0,80],"y":[18,70],"marks":[0,1,2,29],"xLabel":"income (thousand)","yLabel":"age"}],"readouts":[{"label":"Income","value":"0 to 80"},{"label":"Age","value":"18 to 70"},{"label":"Part of the plane","value":"100%","tone":"main"}]},{"caption":{"en":"The next question is the red line: is age at most 30? Charu has 24, so the answer is yes.","hi-Latn":"Agla sawaal laal line hai: kya age zyada se zyada 30 hai? Charu ka 24 hai, isliye jawab haan hai."},"panels":[{"type":"plot","x":[0,80],"y":[18,70],"marks":[0,16,5,17,29],"xLabel":"income (thousand)","yLabel":"age"}],"readouts":[{"label":"Income","value":"40 to 80"},{"label":"Age","value":"18 to 70"},{"label":"Part of the plane","value":"50%","tone":"main"}]},{"caption":{"en":"No more questions. What is proved about Charu: income 40 to 80 and age 18 to 30.","hi-Latn":"Ab koi sawaal nahi. Charu ke baare mein itna saabit hai: income 40 se 80 aur age 18 se 30."},"panels":[{"type":"plot","x":[0,80],"y":[18,70],"marks":[0,30,19,29],"xLabel":"income (thousand)","yLabel":"age"}],"readouts":[{"label":"Income","value":"40 to 80"},{"label":"Age","value":"18 to 30"},{"label":"Part of the plane","value":"12%","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you turn the path of one row in a decision tree into a short reason?",
+    "back": "Keep a lower and an upper end for each feature, open at the start. A step left can only lower the upper end, a step right can only raise the lower end. Use min and max, never the last limit."
+  },
+  "related": [
+    "ml-walk-loans-down-the-tree",
+    "ml-best-cut-on-battery-age",
+    "ml-when-to-stop-asking-questions"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mere loan ko ye jawab kyun mila?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `d m` wali line se shuru hota hai. Phir `m` lines aati hain, har node ki ek: `feature threshold left right value`. Case ki aakhri line mein `x` ke `d` numbers hain.",
+      "output_format": "Har case ke liye pehle ek line mein jawab, phir `d` lines mein `low[j]` aur `high[j]`. Saare numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 200`\n- `1 ≤ m, the sum of m over all cases ≤ 20001`\n- `-1000 ≤ x, threshold, value ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Agar sabse upar hi leaf hai, to har range khuli hai: -1000000 aur 1000000.",
+        "ties": "Threshold ke barabar value left jaati hai, isliye upar ka sira range mein hai aur neeche ka nahi.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Left ka ek step ek column ke baare mein kya batata hai? Aur right ka ek step?",
+        "Har range ko poora khula rakh kar shuru karo aur neeche chalo. Har sawaal sirf ek range ke ek sire ko chhoo sakta hai.",
+        "Nayi limit tabhi ginti mein aati hai jab wo range ko tang kare: likhne se pehle use apne paas wale sire se compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Raaste ke saare sawaal likh lo, phir har column ke liye poori list dekho aur sabse achhi neeche aur upar ki limit rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar neeche chalo; left ka step apne column ka upar wala sira sirf ghata sakta hai, right ka step neeche wala sira sirf badha sakta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Raasta hai node 0 (zyada se zyada 35), node 1 (column 2 10 se upar), node 4 (20 se upar) aur node 6 (zyada se zyada 50). Aakhri sawaal \"zyada se zyada 35\" se kam batata hai, isliye 35 rehta hai. Column 1 kabhi poocha nahi gaya."
+            },
+            {
+              "explanation": "Case 1 mein kuch nahi poocha gaya, isliye dono range khuli hain. Case 2 mein value limit ke barabar hai: wo left jaati hai, aur -2 upar ka sira hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek plane jisme income aage aur age upar hai, aur ek insaan ek point hai. Har sawaal ke saath plane ka ek hissa hat jaata hai, aur insaan ke aas paas bacha box chhota hota jaata hai. Insaan badla ja sakta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Decision tree mein ek row ke raaste ko chhoti si wajah mein kaise badalte hain?",
+        "back": "Har feature ke liye neeche aur upar ka sira rakho, shuru mein khula. Left ka step upar wale sire ko sirf ghata sakta hai, right ka step neeche wale ko sirf badha sakta hai. Min aur max lo, aakhri limit nahi."
+      }
+    }
+  }
+}

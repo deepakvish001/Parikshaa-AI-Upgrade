@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-when-to-stop-asking-questions",
+  "version": 1,
+  "title": "When should the chart stop asking?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1390,
+  "tags": {
+    "topics": [
+      "numpy",
+      "decision-trees",
+      "stopping"
+    ],
+    "patterns": [
+      "first-matching-rule",
+      "weighted-average"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the set of stopping rules used while a decision tree grows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Decision trees",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `m total max_depth min_rows min_part min_fall`. Then come `m` lines, one for each pile: `depth rows left_rows mix left_mix right_mix`.",
+  "output_format": "For every pile of every case one line: the reason as a whole number and the fall with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, the sum of m over all cases ≤ 20000`\n- `2 ≤ rows ≤ total ≤ 50000, 1 ≤ left_rows < rows`\n- `0 ≤ depth, max_depth ≤ 50`\n- `1 ≤ min_rows, min_part ≤ 50000`\n- `0 ≤ mix, left_mix, right_mix ≤ 100 and 0 ≤ min_fall ≤ 100, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "total",
+      "type": "int",
+      "min": 2,
+      "max": 50000
+    },
+    {
+      "name": "max_depth",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    },
+    {
+      "name": "min_rows",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "min_part",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "min_fall",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "mix",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pile, and both parts of a pile hold at least one bill.",
+    "ties": "When several rules are true, the one with the smallest number is the reason.",
+    "floating": "The falls are compared with a tolerance of 0.000001; a fall within 1e-9 of min_fall is large enough."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-share-of-the-shop.py"
+      },
+      "expect": "WA",
+      "why": "Measures the fall inside the pile only, so a tiny pile looks as useful as the whole shop."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-mean-of-the-parts.py"
+      },
+      "expect": "WA",
+      "why": "Takes the plain mean of the two parts, so a part with one bill counts as much as all the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-rule-wins.py"
+      },
+      "expect": "WA",
+      "why": "Lets a later rule write over an earlier one, so a pile that breaks two rules gets the wrong reason."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-one-level-late.py"
+      },
+      "expect": "WA",
+      "why": "Lets a pile at the largest depth be split once more."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 40 3 6 2 0.1000\n0 40 10 0.5000 0.2000 0.4000\n1 10 4 0.5000 0.2500 0.5000\n2 12 1 0.5000 0.0000 0.4000\n3 5 1 0.2000 0.0000 0.2000\n3 8 4 0.0000 0.0000 0.0000\n",
+          "expected": "0 0.150000\n5 0.025000\n4 0.040000\n2 0.005000\n1 0.000000\n",
+          "explanation": "Pile 0 falls by 0.5 - 0.25 x 0.2 - 0.75 x 0.4 = 0.15 and has all bills, so it is split. Pile 1 falls by 0.1 inside, but it has a quarter of the bills: 0.025 is too small. Pile 3 breaks rules 2, 3, 4 and 5, and rule 2 comes first."
+        },
+        {
+          "input": "1\n2 10 5 4 1 0.2000\n1 4 2 1.0000 0.5000 0.5000\n1 3 1 2.0000 0.5000 0.5000\n",
+          "expected": "0 0.200000\n3 0.450000\n",
+          "explanation": "The first pile falls by 0.4 x 0.5 = 0.2, exactly the smallest fall that counts, so it goes on. The second pile would help more, but it has only 3 bills."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 2 1 0\n0 2 1 0.5 0 0\n",
+          "note": "two bills that can be told apart"
+        },
+        {
+          "input": "1\n1 2 0 1 1 0\n0 2 1 0.5 0 0\n",
+          "note": "a depth of 0 allows no question at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 50000 50 50000 1 100\n0 50000 25000 100 0 0\n50 50000 1 100 0 0\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n3 10 5 6 3 0\n4 6 3 1 0.5 0.5\n4 5 2 1 0.5 0.5\n4 7 5 1 0.5 0.5\n",
+          "note": "exactly at the limits of rows and parts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 100 2 10 5 0.5\n3 4 1 0 0 0\n",
+          "note": "one pile that breaks every rule"
+        },
+        {
+          "input": "1\n3 20 9 2 4 0\n1 10 7 1 0.2 0.9\n1 10 3 1 0.9 0.2\n1 8 4 1 0.2 0.9\n",
+          "note": "the small side is on the right, then on the left"
+        },
+        {
+          "input": "1\n2 8 9 2 1 0\n0 8 4 0.5 0.5 0.5\n0 8 6 0.5 0.4 0.8\n",
+          "note": "a question that makes things no better, with no smallest fall"
+        },
+        {
+          "input": "1\n1 8 9 2 1 0\n0 8 4 0.5 0.75 0.75\n",
+          "note": "a question that makes things worse: the fall is below 0"
+        },
+        {
+          "input": "1\n3 30 9 2 1 0.1\n2 3 1 1 0 0\n2 10 5 0.3 0 0\n2 9 3 0.3333 0 0\n",
+          "note": "falls that hit the smallest fall exactly"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          10,
+          "fall"
+        ],
+        [
+          14,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          60,
+          12,
+          "fall"
+        ],
+        [
+          16,
+          60,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          4000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "fall"
+        ],
+        [
+          32,
+          60,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each rule is a comparison of whole arrays that gives True or False for every pile. Write the five answers down first.",
+    "For the fall, weigh each part by its share of the pile, and only then weigh the pile by its share of the shop.",
+    "A pile may break three rules at once. Give the reasons in an order such that the rule with the smallest number has the last word, or pick the first true one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "Look at the piles one by one and go through the five rules with if and elif."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "Work out the fall of all piles at once, turn each rule into an array of True and False, and take the first true rule of each pile."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight piles of bills go through five rules, one row of a table for each pile. Below, a bar shows how much each question would help the whole shop, against a line that the slider moves.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"least","kind":"slider","label":{"en":"Smallest useful fall","hi-Latn":"Sabse chhota fall"},"values":["0.02","0.05","0.1"],"start":1}],"marks":[{"type":"rects","boxes":[[0.7,0,1.3,0.158]],"tone":"good"},{"type":"segments","pairs":[[0.4,0.02,8.6,0.02]],"tone":"second","dashed":true},{"type":"rects","boxes":[[1.7,0,2.3,0.039]],"tone":"bad"},{"type":"rects","boxes":[[0.7,0,1.3,0.158],[2.7,0,3.3,0.066]],"tone":"good"},{"type":"rects","boxes":[[1.7,0,2.3,0.039],[3.7,0,4.3,0]],"tone":"bad"},{"type":"rects","boxes":[[0.7,0,1.3,0.158],[2.7,0,3.3,0.066],[4.7,0,5.3,0.0294]],"tone":"good"},{"type":"rects","boxes":[[1.7,0,2.3,0.039],[3.7,0,4.3,0],[5.7,0,6.3,0.0156]],"tone":"bad"},{"type":"rects","boxes":[[0.7,0,1.3,0.158],[2.7,0,3.3,0.066],[4.7,0,5.3,0.0294],[6.7,0,7.3,0.036]],"tone":"good"},{"type":"rects","boxes":[[1.7,0,2.3,0.039],[3.7,0,4.3,0],[5.7,0,6.3,0.0156],[7.7,0,8.3,0.014]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.05,8.6,0.05]],"tone":"second","dashed":true},{"type":"rects","boxes":[[1.7,0,2.3,0.039],[3.7,0,4.3,0],[4.7,0,5.3,0.0294]],"tone":"bad"},{"type":"rects","boxes":[[1.7,0,2.3,0.039],[3.7,0,4.3,0],[4.7,0,5.3,0.0294],[5.7,0,6.3,0.0156]],"tone":"bad"},{"type":"rects","boxes":[[1.7,0,2.3,0.039],[3.7,0,4.3,0],[4.7,0,5.3,0.0294],[5.7,0,6.3,0.0156],[6.7,0,7.3,0.036]],"tone":"bad"},{"type":"rects","boxes":[[1.7,0,2.3,0.039],[3.7,0,4.3,0],[4.7,0,5.3,0.0294],[5.7,0,6.3,0.0156],[6.7,0,7.3,0.036],[7.7,0,8.3,0.014]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.1,8.6,0.1]],"tone":"second","dashed":true},{"type":"rects","boxes":[[1.7,0,2.3,0.039],[2.7,0,3.3,0.066]],"tone":"bad"},{"type":"rects","boxes":[[1.7,0,2.3,0.039],[2.7,0,3.3,0.066],[3.7,0,4.3,0]],"tone":"bad"},{"type":"rects","boxes":[[1.7,0,2.3,0.039],[2.7,0,3.3,0.066],[3.7,0,4.3,0],[4.7,0,5.3,0.0294]],"tone":"bad"},{"type":"rects","boxes":[[1.7,0,2.3,0.039],[2.7,0,3.3,0.066],[3.7,0,4.3,0],[4.7,0,5.3,0.0294],[5.7,0,6.3,0.0156]],"tone":"bad"},{"type":"rects","boxes":[[1.7,0,2.3,0.039],[2.7,0,3.3,0.066],[3.7,0,4.3,0],[4.7,0,5.3,0.0294],[5.7,0,6.3,0.0156],[6.7,0,7.3,0.036]],"tone":"bad"},{"type":"rects","boxes":[[1.7,0,2.3,0.039],[2.7,0,3.3,0.066],[3.7,0,4.3,0],[4.7,0,5.3,0.0294],[5.7,0,6.3,0.0156],[6.7,0,7.3,0.036],[7.7,0,8.3,0.014]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Pile 1: depth 0, 100 bills, split 40 and 60, fall 0.158. No rule stops it: ask.","hi-Latn":"Dher 1: depth 0, 100 bills, hisse 40 aur 60, fall 0.158. Koi rule nahi rokta: poochho."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[0,1],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.02","tone":"second"},{"label":"Questions asked","value":"1","tone":"good"}]},{"caption":{"en":"Pile 2: depth 1, 40 bills, split 37 and 3, fall 0.039. It stops: one part has fewer than 4 bills.","hi-Latn":"Dher 2: depth 1, 40 bills, hisse 37 aur 3, fall 0.039. Ruko: ek hisse mein 4 se kam bills hain."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[0,2,1],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.02","tone":"second"},{"label":"Questions asked","value":"1","tone":"good"}]},{"caption":{"en":"Pile 3: depth 1, 60 bills, split 30 and 30, fall 0.066. No rule stops it: ask.","hi-Latn":"Dher 3: depth 1, 60 bills, hisse 30 aur 30, fall 0.066. Koi rule nahi rokta: poochho."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","ok"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","good"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[3,2,1],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.02","tone":"second"},{"label":"Questions asked","value":"2","tone":"good"}]},{"caption":{"en":"Pile 4: depth 2, 30 bills, split 15 and 15, fall 0.000. It stops: it is pure.","hi-Latn":"Dher 4: depth 2, 30 bills, hisse 15 aur 15, fall 0.000. Ruko: wo shuddh hai."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","ok"],["stop","-","-","-","-"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","good"],["bad","mute","mute","mute","mute"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[3,4,1],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.02","tone":"second"},{"label":"Questions asked","value":"2","tone":"good"}]},{"caption":{"en":"Pile 5: depth 2, 30 bills, split 12 and 18, fall 0.029. No rule stops it: ask.","hi-Latn":"Dher 5: depth 2, 30 bills, hisse 12 aur 18, fall 0.029. Koi rule nahi rokta: poochho."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","ok"],["stop","-","-","-","-"],["ok","ok","ok","ok","ok"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","good"],["bad","mute","mute","mute","mute"],["good","good","good","good","good"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[5,4,1],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.02","tone":"second"},{"label":"Questions asked","value":"3","tone":"good"}]},{"caption":{"en":"Pile 6: depth 3, 12 bills, split 6 and 6, fall 0.016. It stops: it has fewer than 15 bills.","hi-Latn":"Dher 6: depth 3, 12 bills, hisse 6 aur 6, fall 0.016. Ruko: usme 15 se kam bills hain."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","ok"],["stop","-","-","-","-"],["ok","ok","ok","ok","ok"],["ok","ok","stop","-","-"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","good"],["bad","mute","mute","mute","mute"],["good","good","good","good","good"],["good","good","bad","mute","mute"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[5,6,1],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.02","tone":"second"},{"label":"Questions asked","value":"3","tone":"good"}]},{"caption":{"en":"Pile 7: depth 3, 18 bills, split 9 and 9, fall 0.036. No rule stops it: ask.","hi-Latn":"Dher 7: depth 3, 18 bills, hisse 9 aur 9, fall 0.036. Koi rule nahi rokta: poochho."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","ok"],["stop","-","-","-","-"],["ok","ok","ok","ok","ok"],["ok","ok","stop","-","-"],["ok","ok","ok","ok","ok"],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","good"],["bad","mute","mute","mute","mute"],["good","good","good","good","good"],["good","good","bad","mute","mute"],["good","good","good","good","good"],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[7,6,1],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.02","tone":"second"},{"label":"Questions asked","value":"4","tone":"good"}]},{"caption":{"en":"Pile 8: depth 4, 9 bills, split 5 and 4, fall 0.014. It stops: it is at depth 4.","hi-Latn":"Dher 8: depth 4, 9 bills, hisse 5 aur 4, fall 0.014. Ruko: wo depth 4 par hai."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","ok"],["stop","-","-","-","-"],["ok","ok","ok","ok","ok"],["ok","ok","stop","-","-"],["ok","ok","ok","ok","ok"],["ok","stop","-","-","-"]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","good"],["bad","mute","mute","mute","mute"],["good","good","good","good","good"],["good","good","bad","mute","mute"],["good","good","good","good","good"],["good","bad","mute","mute","mute"]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[7,8,1],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.02","tone":"second"},{"label":"Questions asked","value":"4","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pile 1: depth 0, 100 bills, split 40 and 60, fall 0.158. No rule stops it: ask.","hi-Latn":"Dher 1: depth 0, 100 bills, hisse 40 aur 60, fall 0.158. Koi rule nahi rokta: poochho."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[0,9],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.05","tone":"second"},{"label":"Questions asked","value":"1","tone":"good"}]},{"caption":{"en":"Pile 2: depth 1, 40 bills, split 37 and 3, fall 0.039. It stops: one part has fewer than 4 bills.","hi-Latn":"Dher 2: depth 1, 40 bills, hisse 37 aur 3, fall 0.039. Ruko: ek hisse mein 4 se kam bills hain."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[0,2,9],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.05","tone":"second"},{"label":"Questions asked","value":"1","tone":"good"}]},{"caption":{"en":"Pile 3: depth 1, 60 bills, split 30 and 30, fall 0.066. No rule stops it: ask.","hi-Latn":"Dher 3: depth 1, 60 bills, hisse 30 aur 30, fall 0.066. Koi rule nahi rokta: poochho."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","ok"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","good"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[3,2,9],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.05","tone":"second"},{"label":"Questions asked","value":"2","tone":"good"}]},{"caption":{"en":"Pile 4: depth 2, 30 bills, split 15 and 15, fall 0.000. It stops: it is pure.","hi-Latn":"Dher 4: depth 2, 30 bills, hisse 15 aur 15, fall 0.000. Ruko: wo shuddh hai."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","ok"],["stop","-","-","-","-"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","good"],["bad","mute","mute","mute","mute"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[3,4,9],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.05","tone":"second"},{"label":"Questions asked","value":"2","tone":"good"}]},{"caption":{"en":"Pile 5: depth 2, 30 bills, split 12 and 18, fall 0.029. It stops: the question helps too little.","hi-Latn":"Dher 5: depth 2, 30 bills, hisse 12 aur 18, fall 0.029. Ruko: sawaal bahut kam madad karta hai."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","ok"],["stop","-","-","-","-"],["ok","ok","ok","ok","stop"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","good"],["bad","mute","mute","mute","mute"],["good","good","good","good","bad"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[3,10,9],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.05","tone":"second"},{"label":"Questions asked","value":"2","tone":"good"}]},{"caption":{"en":"Pile 6: depth 3, 12 bills, split 6 and 6, fall 0.016. It stops: it has fewer than 15 bills.","hi-Latn":"Dher 6: depth 3, 12 bills, hisse 6 aur 6, fall 0.016. Ruko: usme 15 se kam bills hain."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","ok"],["stop","-","-","-","-"],["ok","ok","ok","ok","stop"],["ok","ok","stop","-","-"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","good"],["bad","mute","mute","mute","mute"],["good","good","good","good","bad"],["good","good","bad","mute","mute"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[3,11,9],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.05","tone":"second"},{"label":"Questions asked","value":"2","tone":"good"}]},{"caption":{"en":"Pile 7: depth 3, 18 bills, split 9 and 9, fall 0.036. It stops: the question helps too little.","hi-Latn":"Dher 7: depth 3, 18 bills, hisse 9 aur 9, fall 0.036. Ruko: sawaal bahut kam madad karta hai."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","ok"],["stop","-","-","-","-"],["ok","ok","ok","ok","stop"],["ok","ok","stop","-","-"],["ok","ok","ok","ok","stop"],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","good"],["bad","mute","mute","mute","mute"],["good","good","good","good","bad"],["good","good","bad","mute","mute"],["good","good","good","good","bad"],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[3,12,9],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.05","tone":"second"},{"label":"Questions asked","value":"2","tone":"good"}]},{"caption":{"en":"Pile 8: depth 4, 9 bills, split 5 and 4, fall 0.014. It stops: it is at depth 4.","hi-Latn":"Dher 8: depth 4, 9 bills, hisse 5 aur 4, fall 0.014. Ruko: wo depth 4 par hai."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","ok"],["stop","-","-","-","-"],["ok","ok","ok","ok","stop"],["ok","ok","stop","-","-"],["ok","ok","ok","ok","stop"],["ok","stop","-","-","-"]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","good"],["bad","mute","mute","mute","mute"],["good","good","good","good","bad"],["good","good","bad","mute","mute"],["good","good","good","good","bad"],["good","bad","mute","mute","mute"]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[3,13,9],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.05","tone":"second"},{"label":"Questions asked","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Pile 1: depth 0, 100 bills, split 40 and 60, fall 0.158. No rule stops it: ask.","hi-Latn":"Dher 1: depth 0, 100 bills, hisse 40 aur 60, fall 0.158. Koi rule nahi rokta: poochho."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[0,14],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.10","tone":"second"},{"label":"Questions asked","value":"1","tone":"good"}]},{"caption":{"en":"Pile 2: depth 1, 40 bills, split 37 and 3, fall 0.039. It stops: one part has fewer than 4 bills.","hi-Latn":"Dher 2: depth 1, 40 bills, hisse 37 aur 3, fall 0.039. Ruko: ek hisse mein 4 se kam bills hain."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[0,2,14],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.10","tone":"second"},{"label":"Questions asked","value":"1","tone":"good"}]},{"caption":{"en":"Pile 3: depth 1, 60 bills, split 30 and 30, fall 0.066. It stops: the question helps too little.","hi-Latn":"Dher 3: depth 1, 60 bills, hisse 30 aur 30, fall 0.066. Ruko: sawaal bahut kam madad karta hai."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","stop"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","bad"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[0,15,14],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.10","tone":"second"},{"label":"Questions asked","value":"1","tone":"good"}]},{"caption":{"en":"Pile 4: depth 2, 30 bills, split 15 and 15, fall 0.000. It stops: it is pure.","hi-Latn":"Dher 4: depth 2, 30 bills, hisse 15 aur 15, fall 0.000. Ruko: wo shuddh hai."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","stop"],["stop","-","-","-","-"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","bad"],["bad","mute","mute","mute","mute"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[0,16,14],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.10","tone":"second"},{"label":"Questions asked","value":"1","tone":"good"}]},{"caption":{"en":"Pile 5: depth 2, 30 bills, split 12 and 18, fall 0.029. It stops: the question helps too little.","hi-Latn":"Dher 5: depth 2, 30 bills, hisse 12 aur 18, fall 0.029. Ruko: sawaal bahut kam madad karta hai."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","stop"],["stop","-","-","-","-"],["ok","ok","ok","ok","stop"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","bad"],["bad","mute","mute","mute","mute"],["good","good","good","good","bad"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[0,17,14],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.10","tone":"second"},{"label":"Questions asked","value":"1","tone":"good"}]},{"caption":{"en":"Pile 6: depth 3, 12 bills, split 6 and 6, fall 0.016. It stops: it has fewer than 15 bills.","hi-Latn":"Dher 6: depth 3, 12 bills, hisse 6 aur 6, fall 0.016. Ruko: usme 15 se kam bills hain."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","stop"],["stop","-","-","-","-"],["ok","ok","ok","ok","stop"],["ok","ok","stop","-","-"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","bad"],["bad","mute","mute","mute","mute"],["good","good","good","good","bad"],["good","good","bad","mute","mute"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[0,18,14],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.10","tone":"second"},{"label":"Questions asked","value":"1","tone":"good"}]},{"caption":{"en":"Pile 7: depth 3, 18 bills, split 9 and 9, fall 0.036. It stops: the question helps too little.","hi-Latn":"Dher 7: depth 3, 18 bills, hisse 9 aur 9, fall 0.036. Ruko: sawaal bahut kam madad karta hai."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","stop"],["stop","-","-","-","-"],["ok","ok","ok","ok","stop"],["ok","ok","stop","-","-"],["ok","ok","ok","ok","stop"],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","bad"],["bad","mute","mute","mute","mute"],["good","good","good","good","bad"],["good","good","bad","mute","mute"],["good","good","good","good","bad"],[null,null,null,null,null]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[0,19,14],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.10","tone":"second"},{"label":"Questions asked","value":"1","tone":"good"}]},{"caption":{"en":"Pile 8: depth 4, 9 bills, split 5 and 4, fall 0.014. It stops: it is at depth 4.","hi-Latn":"Dher 8: depth 4, 9 bills, hisse 5 aur 4, fall 0.014. Ruko: wo depth 4 par hai."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok"],["ok","ok","ok","stop","-"],["ok","ok","ok","ok","stop"],["stop","-","-","-","-"],["ok","ok","ok","ok","stop"],["ok","ok","stop","-","-"],["ok","ok","ok","ok","stop"],["ok","stop","-","-","-"]],"tones":[["good","good","good","good","good"],["good","good","good","bad","mute"],["good","good","good","good","bad"],["bad","mute","mute","mute","mute"],["good","good","good","good","bad"],["good","good","bad","mute","mute"],["good","good","good","good","bad"],["good","bad","mute","mute","mute"]],"rowNames":["pile 1","pile 2","pile 3","pile 4","pile 5","pile 6","pile 7","pile 8"],"colNames":["pure","depth","rows","part","fall"]},{"type":"plot","x":[0.4,8.6],"y":[0,0.1896],"marks":[0,20,14],"xLabel":"pile","yLabel":"fall"}],"readouts":[{"label":"Least fall","value":"0.10","tone":"second"},{"label":"Questions asked","value":"1","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which rules stop a decision tree from growing, and why is the impurity fall weighed by N_node / N_total?",
+    "back": "Pure node, max depth, too few rows, too small a child, too small a fall. The weight makes falls of small and large nodes comparable: a big fall in a tiny node helps few rows."
+  },
+  "related": [
+    "ml-how-mixed-is-this-loan-pile",
+    "ml-best-cut-on-battery-age",
+    "ml-depth-where-the-yield-tree-overfits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chart sawaal poochna kab band kare?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `m total max_depth min_rows min_part min_fall` wali line se shuru hota hai. Phir `m` lines aati hain, har dher ki ek: `depth rows left_rows mix left_mix right_mix`.",
+      "output_format": "Har case ke har dher ke liye ek line: wajah, ek poora number, aur fall 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, the sum of m over all cases ≤ 20000`\n- `2 ≤ rows ≤ total ≤ 50000, 1 ≤ left_rows < rows`\n- `0 ≤ depth, max_depth ≤ 50`\n- `1 ≤ min_rows, min_part ≤ 50000`\n- `0 ≤ mix, left_mix, right_mix ≤ 100 and 0 ≤ min_fall ≤ 100, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek dher hamesha hota hai, aur dher ke dono hisson mein kam se kam ek bill hota hai.",
+        "ties": "Kai rules sach hon to sabse chhote number wala rule wajah hai.",
+        "floating": "Falls 0.000001 ki chhoot ke saath dekhe jaate hain; jo fall min_fall se 1e-9 ke andar hai wo kaafi bada hai."
+      },
+      "hints": [
+        "Har rule poore arrays ka ek comparison hai jo har dher ke liye True ya False deta hai. Pehle paanchon jawab likh lo.",
+        "Fall ke liye har hisse ko dher mein uske hisse se tolo, aur uske baad hi dher ko dukaan mein uske hisse se tolo.",
+        "Ek dher teen rules ek saath tod sakta hai. Wajah aise kram mein do ki sabse chhote number wale rule ki baat aakhri ho, ya pehla sach wala chuno."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dheron ko ek ek karke dekho aur if aur elif se paanchon rules par chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare dheron ka fall ek saath nikalo, har rule ko True aur False ke array mein badlo, aur har dher ka pehla sach rule lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dher 0 ka fall 0.5 - 0.25 x 0.2 - 0.75 x 0.4 = 0.15 hai aur usme saare bills hain, isliye wo bantta hai. Dher 1 ka fall apne andar 0.1 hai, par usme chauthai bills hain: 0.025 bahut kam hai. Dher 3 rules 2, 3, 4 aur 5 todta hai, aur rule 2 pehle aata hai."
+            },
+            {
+              "explanation": "Pehle dher ka fall 0.4 x 0.5 = 0.2 hai, theek utna jitna kam se kam chahiye, isliye wo aage badhta hai. Doosra dher zyada madad karta, par usme sirf 3 bills hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Bills ke aath dher paanch rules se guzarte hain, table mein har dher ki ek row. Neeche ek bar dikhata hai ki har sawaal poori dukaan ki kitni madad karega, ek line ke saamne jise slider hilata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Decision tree ko badhne se kaunse rules rokte hain, aur impurity fall ko N_node / N_total se kyun tolte hain?",
+        "back": "Pure node, max depth, kam rows, bahut chhota child, bahut kam fall. Is weight se chhote aur bade nodes ke fall ek hi paimane par aate hain: chhote node ka bada fall kam rows ki madad karta hai."
+      }
+    }
+  }
+}

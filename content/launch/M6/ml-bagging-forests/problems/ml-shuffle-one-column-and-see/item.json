@@ -1,0 +1,468 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shuffle-one-column-and-see",
+  "version": 1,
+  "title": "Mix up one column and watch the error",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "numpy",
+      "random-forest",
+      "feature-importance"
+    ],
+    "patterns": [
+      "permutation-importance",
+      "vectorised-prediction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of measuring a column by shuffling it, from Breiman's paper on random forests.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Bagging and random forests",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `n`, `d`, `B` (trees) and `R`. Then `n` lines with the `d` values of a row, and one line with the `n` values of `y`. Then `R` lines, each an order of the rows `0` to `n-1`. Then the `B` trees: a line with the number of nodes `m`, and five lines with `feature`, `threshold`, `left`, `right` and `value`.",
+  "output_format": "For every case one line: the `d` worths with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 3000, the sum of n over all cases ≤ 3000`\n- `1 ≤ d ≤ 8, 1 ≤ B ≤ 15, 1 ≤ R ≤ 5`\n- `1 ≤ m ≤ 511, a path has at most 8 splits`\n- `0 ≤ x, threshold ≤ 10 and -100 ≤ y, value ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum over all cases is at most 3000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 15
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 511
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row, one column, one tree and one repeat.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-column-not-put-back.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the earlier columns mixed, so each later column is blamed for the damage of the ones before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-tree-at-a-time.py"
+      },
+      "expect": "WA",
+      "why": "Takes the error of every tree alone and then the mean, which is not the error of the forest's mean prediction."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-read-backwards.py"
+      },
+      "expect": "WA",
+      "why": "Sends row i's value to row perms[r][i] instead of taking it from there; the two agree only for simple swaps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 1 1\n2 7\n4 1\n6 3\n9 8\n10 10 20 20\n2 1 0 3\n3\n0 -1 -1\n5 0 0\n1 -1 -1\n2 -1 -1\n0 10 20\n",
+          "expected": "50.00000000 0.00000000\n",
+          "explanation": "The tree is right on every row. With column 0 mixed the rows read 6, 4, 2, 9, so rows 0 and 2 are each wrong by 10: the error is 200/4 = 50. The tree never asks about column 1."
+        },
+        {
+          "input": "1\n3 2 2 2\n1 9\n8 2\n6 6\n8 12 14\n1 0 2\n2 0 1\n3\n0 -1 -1\n5 0 0\n1 -1 -1\n2 -1 -1\n0 10 20\n3\n1 -1 -1\n4 0 0\n1 -1 -1\n2 -1 -1\n0 0 8\n",
+          "expected": "26.66666667 4.00000000\n",
+          "explanation": "The clean error is 5/3. Mixing column 0 gives 85/3 with both orders. Mixing column 1 gives 13/3 and 21/3, so the mean rise is (8/3 + 16/3) / 2 = 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n4\n7\n0\n1\n-1\n0\n-1\n-1\n3\n",
+          "note": "one row: nothing can be mixed"
+        },
+        {
+          "input": "1\n3 2 1 1\n1 2\n3 4\n5 6\n1 2 3\n2 0 1\n1\n-1\n0\n-1\n-1\n2\n",
+          "note": "the tree is a single leaf"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 1 1\n5\n5.01\n10\n-100 100 100\n1 2 0\n3\n0 -1 -1\n5 0 0\n1 -1 -1\n2 -1 -1\n0 -100 100\n",
+          "note": "a value equal to the threshold goes left"
+        },
+        {
+          "input": "1\n3 2 1 2\n0 10\n10 0\n5 5\n1 2 3\n0 1 2\n0 1 2\n3\n1 -1 -1\n5 0 0\n1 -1 -1\n2 -1 -1\n0 1 9\n",
+          "note": "the order that moves nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1\n2\n8\n20 10\n1 0\n3\n0 -1 -1\n5 0 0\n1 -1 -1\n2 -1 -1\n0 10 20\n",
+          "note": "a worth below zero: mixing makes the forest better"
+        },
+        {
+          "input": "1\n3 1 1 1\n1\n5\n9\n0 10 40\n1 2 0\n5\n0 -1 0 -1 -1\n3 0 7 0 0\n1 -1 3 -1 -1\n2 -1 4 -1 -1\n0 0 0 10 40\n",
+          "note": "a circle of three rows, where the direction of the order matters"
+        },
+        {
+          "input": "1\n4 2 1 1\n1 1\n2 9\n8 1\n9 9\n0 0 5 50\n3 2 1 0\n5\n0 -1 1 -1 -1\n5 0 5 0 0\n1 -1 3 -1 -1\n2 -1 4 -1 -1\n0 0 0 5 50\n",
+          "note": "the first column matters, the second is only looked at after it"
+        },
+        {
+          "input": "1\n4 2 2 1\n1 1\n9 1\n1 9\n9 9\n10 10 10 10\n1 2 3 0\n3\n0 -1 -1\n5 0 0\n1 -1 -1\n2 -1 -1\n0 0 20\n3\n0 -1 -1\n5 0 0\n1 -1 -1\n2 -1 -1\n0 20 0\n",
+          "note": "two trees that are wrong in opposite ways"
+        },
+        {
+          "input": "1\n4 3 1 2\n5 1 2\n5 2 2\n5 3 9\n5 4 9\n1 2 3 4\n3 0 1 2\n2 3 0 1\n5\n0 1 -1 -1 -1\n5 2 0 0 0\n1 3 -1 -1 -1\n2 4 -1 -1 -1\n0 0 7 1 4\n",
+          "note": "all values of a column are equal"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          6,
+          3,
+          3,
+          2,
+          2,
+          "coarse"
+        ],
+        [
+          12,
+          20,
+          8,
+          4,
+          4,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          6,
+          3,
+          2,
+          2,
+          3,
+          "flat"
+        ],
+        [
+          14,
+          20,
+          8,
+          3,
+          3,
+          3,
+          2,
+          "wrongy"
+        ],
+        [
+          15,
+          20,
+          7,
+          4,
+          3,
+          2,
+          3,
+          "first"
+        ],
+        [
+          16,
+          30,
+          12,
+          5,
+          5,
+          4,
+          4,
+          "coarse"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          3000,
+          8,
+          15,
+          5,
+          7,
+          "full"
+        ],
+        [
+          22,
+          6,
+          500,
+          8,
+          15,
+          5,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          50,
+          6,
+          8,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          50,
+          8,
+          6,
+          5,
+          4,
+          "coarse"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First work out the error of the untouched table. You need it once only.",
+    "For one column and one order, make a table where that column alone is taken in the new order, and ask the forest again. What must be true of the table before you go to the next column?",
+    "Indexing a column with an order gives the mixed column in one step. Work on a copy, put the old column back afterwards, and take the mean of the rises over the repeats."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d · R · B · n · depth)",
+      "space": "O(n · d)",
+      "summary": "For each column and order, build the mixed rows one by one, walk every tree from the root for each row, and add up the squared errors."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d · R · B · n · depth)",
+      "space": "O(n · d)",
+      "summary": "Take the base error once. For each column, write the column in the new order into one copy of the table, predict all rows together, then put the old column back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of eight farms with three columns, and bars for the forest's error. Choose a column, press Play, and its cells take values from other farms one by one while the error bar moves away from the error of the clean table.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"column","kind":"choice","label":{"en":"Column to mix","hi-Latn":"Kaunsa column milana hai"},"values":["rain","soil","house no"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The clean table: the forest's error is 2.40. The column rain is still in its own order.","hi-Latn":"Saaf table: forest ka error 2.40 hai. Column rain abhi apne hi kram mein hai."},"panels":[{"type":"cells","rows":[[2,3,41,"13.7",13],[8,6,12,"26.0",28],[5,8,77,"24.3",24],[9,2,30,"24.7",25],[1,7,58,"17.0",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,2.403],"range":[0,80],"tones":["mute","good"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"0.00","tone":"good"}]},{"caption":{"en":"Farm 0 now shows the rain of farm 3: 9, not 2. The error is 19.36.","hi-Latn":"Khet 0 ab khet 3 ka rain dikhata hai: 9, 2 nahi. Error 19.36 hai."},"panels":[{"type":"cells","rows":[[9,3,41,"24.7",13],[8,6,12,"26.0",28],[5,8,77,"24.3",24],[9,2,30,"24.7",25],[1,7,58,"17.0",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[["main",null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,19.36],"range":[0,80],"tones":["mute","bad"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"16.96","tone":"bad"}]},{"caption":{"en":"Farm 1 now shows the rain of farm 4: 1, not 8. The error is 38.92.","hi-Latn":"Khet 1 ab khet 4 ka rain dikhata hai: 1, 8 nahi. Error 38.92 hai."},"panels":[{"type":"cells","rows":[[9,3,41,"24.7",13],[1,6,12,"15.3",28],[5,8,77,"24.3",24],[9,2,30,"24.7",25],[1,7,58,"17.0",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[["second",null,null,null,null],["main",null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,38.92],"range":[0,80],"tones":["mute","bad"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"36.51","tone":"bad"}]},{"caption":{"en":"Farm 2 now shows the rain of farm 0: 2, not 5. The error is 45.03.","hi-Latn":"Khet 2 ab khet 0 ka rain dikhata hai: 2, 5 nahi. Error 45.03 hai."},"panels":[{"type":"cells","rows":[[9,3,41,"24.7",13],[1,6,12,"15.3",28],[2,8,77,"17.0",24],[9,2,30,"24.7",25],[1,7,58,"17.0",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[["second",null,null,null,null],["second",null,null,null,null],["main",null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,45.03],"range":[0,80],"tones":["mute","bad"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"42.62","tone":"bad"}]},{"caption":{"en":"Farm 3 now shows the rain of farm 6: 3, not 9. The error is 61.07.","hi-Latn":"Khet 3 ab khet 6 ka rain dikhata hai: 3, 9 nahi. Error 61.07 hai."},"panels":[{"type":"cells","rows":[[9,3,41,"24.7",13],[1,6,12,"15.3",28],[2,8,77,"17.0",24],[3,2,30,"13.7",25],[1,7,58,"17.0",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[["second",null,null,null,null],["second",null,null,null,null],["second",null,null,null,null],["main",null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,61.07],"range":[0,80],"tones":["mute","bad"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"58.67","tone":"bad"}]},{"caption":{"en":"Farm 4 now shows the rain of farm 1: 8, not 1. The error is 69.62.","hi-Latn":"Khet 4 ab khet 1 ka rain dikhata hai: 8, 1 nahi. Error 69.62 hai."},"panels":[{"type":"cells","rows":[[9,3,41,"24.7",13],[1,6,12,"15.3",28],[2,8,77,"17.0",24],[3,2,30,"13.7",25],[8,7,58,"24.3",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[["second",null,null,null,null],["second",null,null,null,null],["second",null,null,null,null],["second",null,null,null,null],["main",null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,69.62],"range":[0,80],"tones":["mute","bad"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"67.22","tone":"bad"}]},{"caption":{"en":"Farm 5 now shows the rain of farm 2: 5, not 6. The error is 69.62.","hi-Latn":"Khet 5 ab khet 2 ka rain dikhata hai: 5, 6 nahi. Error 69.62 hai."},"panels":[{"type":"cells","rows":[[9,3,41,"24.7",13],[1,6,12,"15.3",28],[2,8,77,"17.0",24],[3,2,30,"13.7",25],[8,7,58,"24.3",16],[5,4,19,"21.3",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[["second",null,null,null,null],["second",null,null,null,null],["second",null,null,null,null],["second",null,null,null,null],["second",null,null,null,null],["main",null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,69.62],"range":[0,80],"tones":["mute","bad"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"67.22","tone":"bad"}]},{"caption":{"en":"Farm 6 now shows the rain of farm 7: 7, not 3. The error is 70.85.","hi-Latn":"Khet 6 ab khet 7 ka rain dikhata hai: 7, 3 nahi. Error 70.85 hai."},"panels":[{"type":"cells","rows":[[9,3,41,"24.7",13],[1,6,12,"15.3",28],[2,8,77,"17.0",24],[3,2,30,"13.7",25],[8,7,58,"24.3",16],[5,4,19,"21.3",23],[7,9,64,"24.3",20],[7,5,25,"24.7",26]],"tones":[["second",null,null,null,null],["second",null,null,null,null],["second",null,null,null,null],["second",null,null,null,null],["second",null,null,null,null],["second",null,null,null,null],["main",null,null,"main",null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,70.85],"range":[0,80],"tones":["mute","bad"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"68.44","tone":"bad"}]},{"caption":{"en":"Farm 7 now shows the rain of farm 5: 6, not 7. The error is 70.85. The whole column is mixed.","hi-Latn":"Khet 7 ab khet 5 ka rain dikhata hai: 6, 7 nahi. Error 70.85 hai. Poora column mil gaya."},"panels":[{"type":"cells","rows":[[9,3,41,"24.7",13],[1,6,12,"15.3",28],[2,8,77,"17.0",24],[3,2,30,"13.7",25],[8,7,58,"24.3",16],[5,4,19,"21.3",23],[7,9,64,"24.3",20],[6,5,25,"24.7",26]],"tones":[["second",null,null,null,null],["second",null,null,null,null],["second",null,null,null,null],["second",null,null,null,null],["second",null,null,null,null],["second",null,null,null,null],["second",null,null,null,null],["main",null,null,"main",null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,70.85],"range":[0,80],"tones":["mute","bad"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"68.44","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The clean table: the forest's error is 2.40. The column soil is still in its own order.","hi-Latn":"Saaf table: forest ka error 2.40 hai. Column soil abhi apne hi kram mein hai."},"panels":[{"type":"cells","rows":[[2,3,41,"13.7",13],[8,6,12,"26.0",28],[5,8,77,"24.3",24],[9,2,30,"24.7",25],[1,7,58,"17.0",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,2.403],"range":[0,80],"tones":["mute","good"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"0.00","tone":"good"}]},{"caption":{"en":"Farm 0 now shows the soil of farm 3: 2, not 3. The error is 2.40.","hi-Latn":"Khet 0 ab khet 3 ka soil dikhata hai: 2, 3 nahi. Error 2.40 hai."},"panels":[{"type":"cells","rows":[[2,2,41,"13.7",13],[8,6,12,"26.0",28],[5,8,77,"24.3",24],[9,2,30,"24.7",25],[1,7,58,"17.0",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[[null,"main",null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,2.403],"range":[0,80],"tones":["mute","good"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"0.00","tone":"good"}]},{"caption":{"en":"Farm 1 now shows the soil of farm 4: 7, not 6. The error is 3.58.","hi-Latn":"Khet 1 ab khet 4 ka soil dikhata hai: 7, 6 nahi. Error 3.58 hai."},"panels":[{"type":"cells","rows":[[2,2,41,"13.7",13],[8,7,12,"24.3",28],[5,8,77,"24.3",24],[9,2,30,"24.7",25],[1,7,58,"17.0",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[[null,"second",null,null,null],[null,"main",null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,3.583],"range":[0,80],"tones":["mute","bad"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"1.18","tone":"bad"}]},{"caption":{"en":"Farm 2 now shows the soil of farm 0: 3, not 8. The error is 4.46.","hi-Latn":"Khet 2 ab khet 0 ka soil dikhata hai: 3, 8 nahi. Error 4.46 hai."},"panels":[{"type":"cells","rows":[[2,2,41,"13.7",13],[8,7,12,"24.3",28],[5,3,77,"21.3",24],[9,2,30,"24.7",25],[1,7,58,"17.0",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[[null,"second",null,null,null],[null,"second",null,null,null],[null,"main",null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,4.458],"range":[0,80],"tones":["mute","bad"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"2.06","tone":"bad"}]},{"caption":{"en":"Farm 3 now shows the soil of farm 6: 9, not 2. The error is 4.50.","hi-Latn":"Khet 3 ab khet 6 ka soil dikhata hai: 9, 2 nahi. Error 4.50 hai."},"panels":[{"type":"cells","rows":[[2,2,41,"13.7",13],[8,7,12,"24.3",28],[5,3,77,"21.3",24],[9,9,30,"24.3",25],[1,7,58,"17.0",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[[null,"second",null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,"main",null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,4.5],"range":[0,80],"tones":["mute","bad"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"2.10","tone":"bad"}]},{"caption":{"en":"Farm 4 now shows the soil of farm 1: 6, not 7. The error is 4.43.","hi-Latn":"Khet 4 ab khet 1 ka soil dikhata hai: 6, 7 nahi. Error 4.43 hai."},"panels":[{"type":"cells","rows":[[2,2,41,"13.7",13],[8,7,12,"24.3",28],[5,3,77,"21.3",24],[9,9,30,"24.3",25],[1,6,58,"15.3",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[[null,"second",null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,"main",null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,4.431],"range":[0,80],"tones":["mute","bad"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"2.03","tone":"bad"}]},{"caption":{"en":"Farm 5 now shows the soil of farm 2: 8, not 4. The error is 4.31.","hi-Latn":"Khet 5 ab khet 2 ka soil dikhata hai: 8, 4 nahi. Error 4.31 hai."},"panels":[{"type":"cells","rows":[[2,2,41,"13.7",13],[8,7,12,"24.3",28],[5,3,77,"21.3",24],[9,9,30,"24.3",25],[1,6,58,"15.3",16],[6,8,19,"24.3",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[[null,"second",null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,"main",null,"main",null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,4.306],"range":[0,80],"tones":["mute","bad"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"1.90","tone":"bad"}]},{"caption":{"en":"Farm 6 now shows the soil of farm 7: 5, not 9. The error is 8.19.","hi-Latn":"Khet 6 ab khet 7 ka soil dikhata hai: 5, 9 nahi. Error 8.19 hai."},"panels":[{"type":"cells","rows":[[2,2,41,"13.7",13],[8,7,12,"24.3",28],[5,3,77,"21.3",24],[9,9,30,"24.3",25],[1,6,58,"15.3",16],[6,8,19,"24.3",23],[3,5,64,"13.7",20],[7,5,25,"24.7",26]],"tones":[[null,"second",null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,"main",null,"main",null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,8.194],"range":[0,80],"tones":["mute","bad"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"5.79","tone":"bad"}]},{"caption":{"en":"Farm 7 now shows the soil of farm 5: 4, not 5. The error is 8.19. The whole column is mixed.","hi-Latn":"Khet 7 ab khet 5 ka soil dikhata hai: 4, 5 nahi. Error 8.19 hai. Poora column mil gaya."},"panels":[{"type":"cells","rows":[[2,2,41,"13.7",13],[8,7,12,"24.3",28],[5,3,77,"21.3",24],[9,9,30,"24.3",25],[1,6,58,"15.3",16],[6,8,19,"24.3",23],[3,5,64,"13.7",20],[7,4,25,"24.7",26]],"tones":[[null,"second",null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,"second",null,null,null],[null,"main",null,"main",null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,8.194],"range":[0,80],"tones":["mute","bad"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"5.79","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The clean table: the forest's error is 2.40. The column house no is still in its own order.","hi-Latn":"Saaf table: forest ka error 2.40 hai. Column house no abhi apne hi kram mein hai."},"panels":[{"type":"cells","rows":[[2,3,41,"13.7",13],[8,6,12,"26.0",28],[5,8,77,"24.3",24],[9,2,30,"24.7",25],[1,7,58,"17.0",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,2.403],"range":[0,80],"tones":["mute","good"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"0.00","tone":"good"}]},{"caption":{"en":"Farm 0 now shows the house no of farm 3: 30, not 41. The error is 2.40.","hi-Latn":"Khet 0 ab khet 3 ka house no dikhata hai: 30, 41 nahi. Error 2.40 hai."},"panels":[{"type":"cells","rows":[[2,3,30,"13.7",13],[8,6,12,"26.0",28],[5,8,77,"24.3",24],[9,2,30,"24.7",25],[1,7,58,"17.0",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[[null,null,"main","main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,2.403],"range":[0,80],"tones":["mute","good"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"0.00","tone":"good"}]},{"caption":{"en":"Farm 1 now shows the house no of farm 4: 58, not 12. The error is 2.40.","hi-Latn":"Khet 1 ab khet 4 ka house no dikhata hai: 58, 12 nahi. Error 2.40 hai."},"panels":[{"type":"cells","rows":[[2,3,30,"13.7",13],[8,6,58,"26.0",28],[5,8,77,"24.3",24],[9,2,30,"24.7",25],[1,7,58,"17.0",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[[null,null,"second",null,null],[null,null,"main","main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,2.403],"range":[0,80],"tones":["mute","good"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"0.00","tone":"good"}]},{"caption":{"en":"Farm 2 now shows the house no of farm 0: 41, not 77. The error is 2.40.","hi-Latn":"Khet 2 ab khet 0 ka house no dikhata hai: 41, 77 nahi. Error 2.40 hai."},"panels":[{"type":"cells","rows":[[2,3,30,"13.7",13],[8,6,58,"26.0",28],[5,8,41,"24.3",24],[9,2,30,"24.7",25],[1,7,58,"17.0",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"main","main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,2.403],"range":[0,80],"tones":["mute","good"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"0.00","tone":"good"}]},{"caption":{"en":"Farm 3 now shows the house no of farm 6: 64, not 30. The error is 2.40.","hi-Latn":"Khet 3 ab khet 6 ka house no dikhata hai: 64, 30 nahi. Error 2.40 hai."},"panels":[{"type":"cells","rows":[[2,3,30,"13.7",13],[8,6,58,"26.0",28],[5,8,41,"24.3",24],[9,2,64,"24.7",25],[1,7,58,"17.0",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"main","main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,2.403],"range":[0,80],"tones":["mute","good"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"0.00","tone":"good"}]},{"caption":{"en":"Farm 4 now shows the house no of farm 1: 12, not 58. The error is 2.40.","hi-Latn":"Khet 4 ab khet 1 ka house no dikhata hai: 12, 58 nahi. Error 2.40 hai."},"panels":[{"type":"cells","rows":[[2,3,30,"13.7",13],[8,6,58,"26.0",28],[5,8,41,"24.3",24],[9,2,64,"24.7",25],[1,7,12,"17.0",16],[6,4,19,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"main","main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,2.403],"range":[0,80],"tones":["mute","good"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"0.00","tone":"good"}]},{"caption":{"en":"Farm 5 now shows the house no of farm 2: 77, not 19. The error is 2.40.","hi-Latn":"Khet 5 ab khet 2 ka house no dikhata hai: 77, 19 nahi. Error 2.40 hai."},"panels":[{"type":"cells","rows":[[2,3,30,"13.7",13],[8,6,58,"26.0",28],[5,8,41,"24.3",24],[9,2,64,"24.7",25],[1,7,12,"17.0",16],[6,4,77,"24.7",23],[3,9,64,"17.0",20],[7,5,25,"24.7",26]],"tones":[[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"main","main",null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,2.403],"range":[0,80],"tones":["mute","good"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"0.00","tone":"good"}]},{"caption":{"en":"Farm 6 now shows the house no of farm 7: 25, not 64. The error is 2.40.","hi-Latn":"Khet 6 ab khet 7 ka house no dikhata hai: 25, 64 nahi. Error 2.40 hai."},"panels":[{"type":"cells","rows":[[2,3,30,"13.7",13],[8,6,58,"26.0",28],[5,8,41,"24.3",24],[9,2,64,"24.7",25],[1,7,12,"17.0",16],[6,4,77,"24.7",23],[3,9,25,"17.0",20],[7,5,25,"24.7",26]],"tones":[[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"main","main",null],[null,null,null,null,null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,2.403],"range":[0,80],"tones":["mute","good"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"0.00","tone":"good"}]},{"caption":{"en":"Farm 7 now shows the house no of farm 5: 19, not 25. The error is 2.40. The whole column is mixed.","hi-Latn":"Khet 7 ab khet 5 ka house no dikhata hai: 19, 25 nahi. Error 2.40 hai. Poora column mil gaya."},"panels":[{"type":"cells","rows":[[2,3,30,"13.7",13],[8,6,58,"26.0",28],[5,8,41,"24.3",24],[9,2,64,"24.7",25],[1,7,12,"17.0",16],[6,4,77,"24.7",23],[3,9,25,"17.0",20],[7,5,19,"24.7",26]],"tones":[[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,"main","main",null]],"rowNames":["0","1","2","3","4","5","6","7"],"colNames":["rain","soil","house no","guess","yield"],"title":{"en":"Farms","hi-Latn":"Khet"}},{"type":"bars","names":["clean","now"],"values":[2.403,2.403],"range":[0,80],"tones":["mute","good"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"Rise","value":"0.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you measure what a column is worth to a finished forest, without training again?",
+    "back": "Mix that one column among the rows, predict again and take the rise in error over the clean table. Repeat with other orders, take the mean, and put the column back before the next one."
+  },
+  "related": [
+    "ml-which-column-did-the-cutting",
+    "ml-forest-score-too-good",
+    "ml-few-questions-at-each-split"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek column ko mila do aur error dekho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d`, `B` (trees) aur `R` se shuru hota hai. Phir `n` lines, har ek mein row ki `d` values, aur ek line mein `y` ki `n` values. Phir `R` lines, har ek rows `0` se `n-1` ka ek kram. Phir `B` trees: ek line mein nodes ki ginti `m`, aur paanch lines mein `feature`, `threshold`, `left`, `right` aur `value`.",
+      "output_format": "Har case ke liye ek line: `d` worths, 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 3000, the sum of n over all cases ≤ 3000`\n- `1 ≤ d ≤ 8, 1 ≤ B ≤ 15, 1 ≤ R ≤ 5`\n- `1 ≤ m ≤ 511, a path has at most 8 splits`\n- `0 ≤ x, threshold ≤ 10 and -100 ≤ y, value ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row, ek column, ek tree aur ek repeat hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle bina chhedi table ka error nikaalo. Wo sirf ek baar chahiye.",
+        "Ek column aur ek kram ke liye aisi table banao jisme sirf wahi column naye kram mein ho, aur forest se phir poocho. Agle column par jaane se pehle table kaisi honi chahiye?",
+        "Column ko kram se index karo to mila hua column ek hi step mein mil jaata hai. Copy par kaam karo, baad mein purana column wapas rakho, aur repeats par badhat ka mean lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har column aur kram ke liye mili hui rows ek ek karke banao, har row ko har tree mein root se chalao, aur squared errors jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Base error ek baar nikaalo. Har column ke liye table ki ek copy mein column ko naye kram mein likho, saari rows ek saath predict karo, phir purana column wapas rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Tree har row par sahi hai. Column 0 milane par rows 6, 4, 2, 9 padhti hain, isliye row 0 aur 2 dono 10 se galat hain: error 200/4 = 50. Tree column 1 ke baare mein kabhi nahi poochta."
+            },
+            {
+              "explanation": "Saaf error 5/3 hai. Column 0 milane par dono kram mein 85/3 aata hai. Column 1 milane par 13/3 aur 21/3, isliye badhat ka mean (8/3 + 16/3) / 2 = 4 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath kheton ki table jisme teen columns hain, aur forest ke error ke bars. Ek column chuno, Play dabao, aur uske cells ek ek karke doosre kheton ki value lete hain jabki error bar saaf table ke error se door jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Taiyaar forest ke liye ek column ki worth bina dobara train kiye kaise naapte hain?",
+        "back": "Us ek column ko rows ke beech milao, phir predict karo aur saaf table se error ki badhat lo. Doosre kram se dohrao, mean lo, aur agle column se pehle ise wapas rakho."
+      }
+    }
+  }
+}

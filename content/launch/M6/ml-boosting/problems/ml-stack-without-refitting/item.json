@@ -1,0 +1,449 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-stack-without-refitting",
+  "version": 1,
+  "title": "Six advisers, four hundred villages, one afternoon",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "stacking",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "block-leave-out-identity",
+      "singular-value-decomposition",
+      "simplex-weights"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are stacked regressions and the leave-group-out identity of ridge.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Boosting",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d`, `K`, `B`, `q`, `mu` and a line with the `B` values of $\\lambda$. Then come `n` lines with the `d` numbers of a field, its yield and its village; then `q` lines with the `d` numbers of a new field.",
+  "output_format": "For every case three lines: the `B` errors, the `B` weights, the `q` final answers, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `2 ≤ n ≤ 800, 1 ≤ d ≤ 150, and over all cases the sum of n · d is at most 120000`\n- `2 ≤ K ≤ n`\n- `1 ≤ B ≤ 6`\n- `1 ≤ q ≤ 50`\n- `-10 ≤ X ≤ 10, -100 ≤ y ≤ 100, at most 1 decimal`\n- `1 ≤ lam ≤ 10000, all different within a case`\n- `1 ≤ mu ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 800
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 2,
+      "max": 800
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "mu",
+      "type": "float",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two rows in two villages and one new field.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-judged-on-its-own-lessons.py"
+      },
+      "expect": "WA",
+      "why": "Fills the table with guesses for rows the adviser learned from, so the least careful adviser always looks best."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-out-one-field.py"
+      },
+      "expect": "WA",
+      "why": "Divides by one minus the diagonal, which leaves out a single field; its neighbours of the same village still teach."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-negatives-afterwards.py"
+      },
+      "expect": "WA",
+      "why": "Solves for the weights without the sign rule, then sets negative ones to 0 and scales the rest; that is not the smallest value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-best-adviser.py"
+      },
+      "expect": "WA",
+      "why": "Gives the whole weight to the adviser with the smallest error, although a mix can be better than each one alone."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1 2 2 1 2\n2.0 6.0\n1.0 4.0 0\n1.0 6.0 1\n1.0 4.0 0\n1.0 10.0 1\n2.0\n",
+          "expected": "4.472136 5.338539\n1.000000 0.000000\n8.000000\n",
+          "explanation": "Without village 0 the first adviser finds 16 / (2 + 2) = 4, without village 1 it finds 8 / 4 = 2; its misses are 0, 4, 0, 8. The second one is worse everywhere. Trained on all: 24 / (4 + 2) = 4, times 2."
+        },
+        {
+          "input": "1\n5 1 3 2 2 1\n1.0 10.0\n1.0 2.0 2\n2.0 5.0 0\n1.0 6.0 1\n1.0 4.0 0\n3.0 5.0 2\n1.0\n-1.0\n",
+          "expected": "2.671894 2.867531\n0.585495 0.414505\n1.864185 -1.864185\n",
+          "explanation": "Over the five fields the mix misses by about 2.48, less than each adviser alone. The new field -1 gets exactly the opposite answer of the field 1, because no constant is added."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 1 1 1\n1.0\n2.0 5.0 1\n1.0 3.0 0\n1.0\n",
+          "note": "two rows, two villages, one adviser"
+        },
+        {
+          "input": "1\n3 2 2 3 1 1\n1.0 2.0 3.0\n0.0 0.0 5.0 0\n0.0 0.0 -3.0 1\n0.0 0.0 1.0 1\n4.0 4.0\n",
+          "note": "every field is zero: all guesses are 0 and all weights equal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 2 2 100\n1.0 10000.0\n10.0 -10.0 100.0 0\n-10.0 10.0 -100.0 1\n10.0 10.0 100.0 1\n-10.0 -10.0 -100.0 0\n10.0 10.0\n-10.0 0.0\n",
+          "note": "smallest and largest pull, values at the ends"
+        },
+        {
+          "input": "1\n3 5 3 2 1 1\n1.0 50.0\n1.0 0.5 -2.0 3.0 1.5 12.0 2\n2.0 -1.5 0.0 1.0 2.5 9.0 0\n0.0 2.0 1.0 -1.0 4.0 -6.0 1\n1.0 1.0 1.0 1.0 1.0\n",
+          "note": "more numbers than fields"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2 2 3 1 1\n1.0 20.0 200.0\n1.0 2.0 9.0 1\n2.0 1.0 7.0 1\n3.0 1.0 10.0 1\n1.0 4.0 15.0 1\n2.0 2.0 12.0 1\n3.0 3.0 11.0 0\n2.0 3.0\n",
+          "note": "one village has almost all fields"
+        },
+        {
+          "input": "1\n5 1 2 2 1 1\n2.0 9.0\n2.0 8.0 0\n2.0 8.0 0\n2.0 5.0 1\n2.0 8.0 1\n1.0 1.0 1\n3.0\n",
+          "note": "the same field in two villages, and twice in one"
+        },
+        {
+          "input": "1\n6 2 3 3 2 1\n1.0 100.0 5000.0\n3.0 -1.0 4.0 0\n-2.0 2.0 5.0 0\n1.0 3.0 -6.0 1\n-3.0 -2.0 -4.0 1\n2.0 1.0 -5.0 2\n-1.0 -3.0 6.0 2\n1.0 0.0\n0.0 1.0\n",
+          "note": "the most careful adviser is right: the yield has nothing to do with the field"
+        },
+        {
+          "input": "1\n4 3 2 2 1 2\n1.0 8.0\n1.0 0.0 1.0 3.0 0\n2.0 0.0 2.0 5.0 1\n3.0 0.0 3.0 7.0 0\n-1.0 0.0 -1.0 -4.0 1\n1.0 5.0 2.0\n",
+          "note": "a column that is always 0 and one that is a copy"
+        },
+        {
+          "input": "1\n5 2 5 4 1 1\n40.0 1.0 300.0 6.0\n1.0 1.0 5.0 4\n2.0 -1.0 1.0 2\n0.0 3.0 11.0 0\n3.0 0.0 8.0 3\n-1.0 2.0 2.0 1\n2.0 2.0\n",
+          "note": "pulls not in order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          10,
+          "wide"
+        ],
+        [
+          14,
+          30,
+          9,
+          "alone"
+        ],
+        [
+          15,
+          20,
+          16,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          800,
+          "full"
+        ],
+        [
+          22,
+          5,
+          600,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          800,
+          "halves"
+        ],
+        [
+          32,
+          4,
+          799,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Trained on all rows, an adviser's guesses for those rows are $Hy$, where the matrix $H$ depends on $X$ and $\\lambda$ only. One factorisation of $X$ gives $H$ for every $\\lambda$.",
+    "Suppose the yields of village `v` were replaced by its fair guesses. Training on all rows would then give the same adviser as training without `v`. Write that sentence as an equation in the block of $H$ that belongs to `v`.",
+    "For the weights, guess which advisers have a weight above 0. With the sum fixed to 1, that is one small linear system. There are at most 63 such groups: keep the best answer without a negative weight."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K · B · (n·d^2 + d^3))",
+      "space": "O(d^2 + n·B)",
+      "summary": "Follow the plan word by word: train every adviser again for every village by elimination, then try every group of advisers for the weights."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d · min(n, d) + B · Σ m_v^3 + 2^B · B^3)",
+      "space": "O(n · d)",
+      "summary": "One singular value decomposition serves all advisers; the fair errors of a village of m rows come from an m × m system in its block of the hat matrix; the weights come from trying every set of positive ones."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Nine fields of three villages. One village after the other is hidden, two advisers learn from the rest and fill its rows of a table with fair guesses. Then the mix moves from adviser A to B and a curve shows the error.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"strong","kind":"choice","label":{"en":"Pull of adviser B","hi-Latn":"Salahkaar B ki pull"},"values":["15","40"],"start":1}],"marks":[{"type":"dots","points":[[1.5,3.5],[2.5,5],[4,9.5],[2,2.5],[3.5,5],[4.5,7]],"tone":"mute"},{"type":"dots","points":[[1,3],[2,7],[3,9]],"tone":"main","shape":"cross","big":true},{"type":"line","points":[[0,0],[5,8.851]],"tone":"second"},{"type":"line","points":[[0,0],[5,7.22]],"tone":"third","dashed":true},{"type":"dots","points":[[1,3],[2,7],[3,9],[2,2.5],[3.5,5],[4.5,7]],"tone":"mute"},{"type":"dots","points":[[1.5,3.5],[2.5,5],[4,9.5]],"tone":"main","shape":"cross","big":true},{"type":"line","points":[[0,0],[5,9.515]],"tone":"second"},{"type":"line","points":[[0,0],[5,7.481]],"tone":"third","dashed":true},{"type":"dots","points":[[1,3],[2,7],[3,9],[1.5,3.5],[2.5,5],[4,9.5]],"tone":"mute"},{"type":"dots","points":[[2,2.5],[3.5,5],[4.5,7]],"tone":"main","shape":"cross","big":true},{"type":"line","points":[[0,0],[5,12.63]],"tone":"second"},{"type":"line","points":[[0,0],[5,9.322]],"tone":"third","dashed":true},{"type":"line","points":[[0,2.817],[0.025,2.802],[0.05,2.788],[0.075,2.774],[0.1,2.761],[0.125,2.748],[0.15,2.735],[0.175,2.723],[0.2,2.712],[0.225,2.701],[0.25,2.69],[0.275,2.68],[0.3,2.671],[0.325,2.662],[0.35,2.654],[0.375,2.646],[0.4,2.639],[0.425,2.632],[0.45,2.626],[0.475,2.62],[0.5,2.615],[0.525,2.61],[0.55,2.607],[0.575,2.603],[0.6,2.6],[0.625,2.598],[0.65,2.596],[0.675,2.595],[0.7,2.595],[0.725,2.595],[0.75,2.596],[0.775,2.597],[0.8,2.599],[0.825,2.601],[0.85,2.604],[0.875,2.607],[0.9,2.611],[0.925,2.616],[0.95,2.621],[0.975,2.627],[1,2.633]],"tone":"mute"},{"type":"dots","points":[[0,2.817]],"tone":"main","big":true},{"type":"dots","points":[[0.1,2.761]],"tone":"main","big":true},{"type":"dots","points":[[0.2,2.712]],"tone":"main","big":true},{"type":"dots","points":[[0.3,2.671]],"tone":"main","big":true},{"type":"dots","points":[[0.4,2.639]],"tone":"main","big":true},{"type":"dots","points":[[0.5,2.615]],"tone":"main","big":true},{"type":"dots","points":[[0.6,2.6]],"tone":"main","big":true},{"type":"dots","points":[[0.7,2.595]],"tone":"good","big":true},{"type":"dots","points":[[0.8,2.599]],"tone":"main","big":true},{"type":"dots","points":[[0.9,2.611]],"tone":"main","big":true},{"type":"dots","points":[[1,2.633]],"tone":"main","big":true},{"type":"line","points":[[0,0],[5,5.433]],"tone":"third","dashed":true},{"type":"line","points":[[0,0],[5,5.414]],"tone":"third","dashed":true},{"type":"line","points":[[0,0],[5,6.354]],"tone":"third","dashed":true},{"type":"line","points":[[0,2.817],[0.025,2.791],[0.05,2.767],[0.075,2.744],[0.1,2.724],[0.125,2.705],[0.15,2.688],[0.175,2.674],[0.2,2.661],[0.225,2.65],[0.25,2.642],[0.275,2.635],[0.3,2.631],[0.325,2.629],[0.35,2.629],[0.375,2.631],[0.4,2.635],[0.425,2.641],[0.45,2.649],[0.475,2.66],[0.5,2.672],[0.525,2.687],[0.55,2.703],[0.575,2.722],[0.6,2.742],[0.625,2.764],[0.65,2.788],[0.675,2.814],[0.7,2.842],[0.725,2.871],[0.75,2.902],[0.775,2.934],[0.8,2.968],[0.825,3.004],[0.85,3.04],[0.875,3.079],[0.9,3.118],[0.925,3.159],[0.95,3.201],[0.975,3.244],[1,3.289]],"tone":"mute"},{"type":"dots","points":[[0.1,2.724]],"tone":"main","big":true},{"type":"dots","points":[[0.2,2.661]],"tone":"main","big":true},{"type":"dots","points":[[0.3,2.631]],"tone":"good","big":true},{"type":"dots","points":[[0.4,2.635]],"tone":"main","big":true},{"type":"dots","points":[[0.5,2.672]],"tone":"main","big":true},{"type":"dots","points":[[0.6,2.742]],"tone":"main","big":true},{"type":"dots","points":[[0.7,2.842]],"tone":"main","big":true},{"type":"dots","points":[[0.8,2.968]],"tone":"main","big":true},{"type":"dots","points":[[0.9,3.118]],"tone":"main","big":true},{"type":"dots","points":[[1,3.289]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Village P is hidden (crosses). A learns the slope 1.77 from the other two, B 1.44, and both guess the hidden fields.","hi-Latn":"Gaon P chhupa hai (cross). A baaki do se slope 1.77 seekhta hai, B 1.44, aur dono chhupe kheton ka andaaza lagate hain."},"panels":[{"type":"plot","x":[0,5],"y":[0,13],"marks":[0,1,2,3],"xLabel":"rain","yLabel":"yield","title":{"en":"A: full line, B: dashed","hi-Latn":"A: poori line, B: dashed"}},{"type":"cells","rows":[["3.0","1.8","1.4"],["7.0","3.5","2.9"],["9.0","5.3","4.3"],["3.5",null,null],["5.0",null,null],["9.5",null,null],["2.5",null,null],["5.0",null,null],["7.0",null,null]],"tones":[["main","second","third"],["main","second","third"],["main","second","third"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Pull of A","value":"1","tone":"second"},{"label":"Pull of B","value":"15","tone":"third"},{"label":"Rows filled","value":"3"}]},{"caption":{"en":"Village Q is hidden (crosses). A learns the slope 1.90 from the other two, B 1.50, and both guess the hidden fields.","hi-Latn":"Gaon Q chhupa hai (cross). A baaki do se slope 1.90 seekhta hai, B 1.50, aur dono chhupe kheton ka andaaza lagate hain."},"panels":[{"type":"plot","x":[0,5],"y":[0,13],"marks":[4,5,6,7],"xLabel":"rain","yLabel":"yield","title":{"en":"A: full line, B: dashed","hi-Latn":"A: poori line, B: dashed"}},{"type":"cells","rows":[["3.0","1.8","1.4"],["7.0","3.5","2.9"],["9.0","5.3","4.3"],["3.5","2.9","2.2"],["5.0","4.8","3.7"],["9.5","7.6","6.0"],["2.5",null,null],["5.0",null,null],["7.0",null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","second","third"],["main","second","third"],["main","second","third"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Pull of A","value":"1","tone":"second"},{"label":"Pull of B","value":"15","tone":"third"},{"label":"Rows filled","value":"6"}]},{"caption":{"en":"Village R is hidden (crosses). A learns the slope 2.53 from the other two, B 1.86, and both guess the hidden fields.","hi-Latn":"Gaon R chhupa hai (cross). A baaki do se slope 2.53 seekhta hai, B 1.86, aur dono chhupe kheton ka andaaza lagate hain."},"panels":[{"type":"plot","x":[0,5],"y":[0,13],"marks":[8,9,10,11],"xLabel":"rain","yLabel":"yield","title":{"en":"A: full line, B: dashed","hi-Latn":"A: poori line, B: dashed"}},{"type":"cells","rows":[["3.0","1.8","1.4"],["7.0","3.5","2.9"],["9.0","5.3","4.3"],["3.5","2.9","2.2"],["5.0","4.8","3.7"],["9.5","7.6","6.0"],["2.5","5.1","3.7"],["5.0","8.8","6.5"],["7.0","11.4","8.4"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","second","third"],["main","second","third"],["main","second","third"]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Pull of A","value":"1","tone":"second"},{"label":"Pull of B","value":"15","tone":"third"},{"label":"Rows filled","value":"9"}]},{"caption":{"en":"The mix takes 100% of A and 0% of B: error 2.817.","hi-Latn":"Mix mein A ka 100% aur B ka 0% hai: error 2.817."},"panels":[{"type":"plot","x":[0,1],"y":[2.465,2.902],"marks":[12,13],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.4"],["7.0","3.5","2.9"],["9.0","5.3","4.3"],["3.5","2.9","2.2"],["5.0","4.8","3.7"],["9.5","7.6","6.0"],["2.5","5.1","3.7"],["5.0","8.8","6.5"],["7.0","11.4","8.4"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.0","tone":"third"},{"label":"Error","value":"2.817","tone":"main"}]},{"caption":{"en":"The mix takes 90% of A and 10% of B: error 2.761.","hi-Latn":"Mix mein A ka 90% aur B ka 10% hai: error 2.761."},"panels":[{"type":"plot","x":[0,1],"y":[2.465,2.902],"marks":[12,14],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.4"],["7.0","3.5","2.9"],["9.0","5.3","4.3"],["3.5","2.9","2.2"],["5.0","4.8","3.7"],["9.5","7.6","6.0"],["2.5","5.1","3.7"],["5.0","8.8","6.5"],["7.0","11.4","8.4"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.1","tone":"third"},{"label":"Error","value":"2.761","tone":"main"}]},{"caption":{"en":"The mix takes 80% of A and 20% of B: error 2.712.","hi-Latn":"Mix mein A ka 80% aur B ka 20% hai: error 2.712."},"panels":[{"type":"plot","x":[0,1],"y":[2.465,2.902],"marks":[12,15],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.4"],["7.0","3.5","2.9"],["9.0","5.3","4.3"],["3.5","2.9","2.2"],["5.0","4.8","3.7"],["9.5","7.6","6.0"],["2.5","5.1","3.7"],["5.0","8.8","6.5"],["7.0","11.4","8.4"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.2","tone":"third"},{"label":"Error","value":"2.712","tone":"main"}]},{"caption":{"en":"The mix takes 70% of A and 30% of B: error 2.671.","hi-Latn":"Mix mein A ka 70% aur B ka 30% hai: error 2.671."},"panels":[{"type":"plot","x":[0,1],"y":[2.465,2.902],"marks":[12,16],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.4"],["7.0","3.5","2.9"],["9.0","5.3","4.3"],["3.5","2.9","2.2"],["5.0","4.8","3.7"],["9.5","7.6","6.0"],["2.5","5.1","3.7"],["5.0","8.8","6.5"],["7.0","11.4","8.4"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.3","tone":"third"},{"label":"Error","value":"2.671","tone":"main"}]},{"caption":{"en":"The mix takes 60% of A and 40% of B: error 2.639.","hi-Latn":"Mix mein A ka 60% aur B ka 40% hai: error 2.639."},"panels":[{"type":"plot","x":[0,1],"y":[2.465,2.902],"marks":[12,17],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.4"],["7.0","3.5","2.9"],["9.0","5.3","4.3"],["3.5","2.9","2.2"],["5.0","4.8","3.7"],["9.5","7.6","6.0"],["2.5","5.1","3.7"],["5.0","8.8","6.5"],["7.0","11.4","8.4"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.4","tone":"third"},{"label":"Error","value":"2.639","tone":"main"}]},{"caption":{"en":"The mix takes 50% of A and 50% of B: error 2.615.","hi-Latn":"Mix mein A ka 50% aur B ka 50% hai: error 2.615."},"panels":[{"type":"plot","x":[0,1],"y":[2.465,2.902],"marks":[12,18],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.4"],["7.0","3.5","2.9"],["9.0","5.3","4.3"],["3.5","2.9","2.2"],["5.0","4.8","3.7"],["9.5","7.6","6.0"],["2.5","5.1","3.7"],["5.0","8.8","6.5"],["7.0","11.4","8.4"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.5","tone":"third"},{"label":"Error","value":"2.615","tone":"main"}]},{"caption":{"en":"The mix takes 40% of A and 60% of B: error 2.600.","hi-Latn":"Mix mein A ka 40% aur B ka 60% hai: error 2.600."},"panels":[{"type":"plot","x":[0,1],"y":[2.465,2.902],"marks":[12,19],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.4"],["7.0","3.5","2.9"],["9.0","5.3","4.3"],["3.5","2.9","2.2"],["5.0","4.8","3.7"],["9.5","7.6","6.0"],["2.5","5.1","3.7"],["5.0","8.8","6.5"],["7.0","11.4","8.4"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.6","tone":"third"},{"label":"Error","value":"2.600","tone":"main"}]},{"caption":{"en":"The mix takes 30% of A and 70% of B: error 2.595. This is the lowest of these mixes.","hi-Latn":"Mix mein A ka 30% aur B ka 70% hai: error 2.595. In mixes mein ye sabse kam hai."},"panels":[{"type":"plot","x":[0,1],"y":[2.465,2.902],"marks":[12,20],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.4"],["7.0","3.5","2.9"],["9.0","5.3","4.3"],["3.5","2.9","2.2"],["5.0","4.8","3.7"],["9.5","7.6","6.0"],["2.5","5.1","3.7"],["5.0","8.8","6.5"],["7.0","11.4","8.4"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.7","tone":"third"},{"label":"Error","value":"2.595","tone":"good"}]},{"caption":{"en":"The mix takes 20% of A and 80% of B: error 2.599.","hi-Latn":"Mix mein A ka 20% aur B ka 80% hai: error 2.599."},"panels":[{"type":"plot","x":[0,1],"y":[2.465,2.902],"marks":[12,21],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.4"],["7.0","3.5","2.9"],["9.0","5.3","4.3"],["3.5","2.9","2.2"],["5.0","4.8","3.7"],["9.5","7.6","6.0"],["2.5","5.1","3.7"],["5.0","8.8","6.5"],["7.0","11.4","8.4"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.8","tone":"third"},{"label":"Error","value":"2.599","tone":"main"}]},{"caption":{"en":"The mix takes 10% of A and 90% of B: error 2.611.","hi-Latn":"Mix mein A ka 10% aur B ka 90% hai: error 2.611."},"panels":[{"type":"plot","x":[0,1],"y":[2.465,2.902],"marks":[12,22],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.4"],["7.0","3.5","2.9"],["9.0","5.3","4.3"],["3.5","2.9","2.2"],["5.0","4.8","3.7"],["9.5","7.6","6.0"],["2.5","5.1","3.7"],["5.0","8.8","6.5"],["7.0","11.4","8.4"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.9","tone":"third"},{"label":"Error","value":"2.611","tone":"main"}]},{"caption":{"en":"The mix takes 0% of A and 100% of B: error 2.633.","hi-Latn":"Mix mein A ka 0% aur B ka 100% hai: error 2.633."},"panels":[{"type":"plot","x":[0,1],"y":[2.465,2.902],"marks":[12,23],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.4"],["7.0","3.5","2.9"],["9.0","5.3","4.3"],["3.5","2.9","2.2"],["5.0","4.8","3.7"],["9.5","7.6","6.0"],["2.5","5.1","3.7"],["5.0","8.8","6.5"],["7.0","11.4","8.4"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"1.0","tone":"third"},{"label":"Error","value":"2.633","tone":"main"}]}]},{"frames":[{"caption":{"en":"Village P is hidden (crosses). A learns the slope 1.77 from the other two, B 1.09, and both guess the hidden fields.","hi-Latn":"Gaon P chhupa hai (cross). A baaki do se slope 1.77 seekhta hai, B 1.09, aur dono chhupe kheton ka andaaza lagate hain."},"panels":[{"type":"plot","x":[0,5],"y":[0,13],"marks":[0,1,2,24],"xLabel":"rain","yLabel":"yield","title":{"en":"A: full line, B: dashed","hi-Latn":"A: poori line, B: dashed"}},{"type":"cells","rows":[["3.0","1.8","1.1"],["7.0","3.5","2.2"],["9.0","5.3","3.3"],["3.5",null,null],["5.0",null,null],["9.5",null,null],["2.5",null,null],["5.0",null,null],["7.0",null,null]],"tones":[["main","second","third"],["main","second","third"],["main","second","third"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Pull of A","value":"1","tone":"second"},{"label":"Pull of B","value":"40","tone":"third"},{"label":"Rows filled","value":"3"}]},{"caption":{"en":"Village Q is hidden (crosses). A learns the slope 1.90 from the other two, B 1.08, and both guess the hidden fields.","hi-Latn":"Gaon Q chhupa hai (cross). A baaki do se slope 1.90 seekhta hai, B 1.08, aur dono chhupe kheton ka andaaza lagate hain."},"panels":[{"type":"plot","x":[0,5],"y":[0,13],"marks":[4,5,6,25],"xLabel":"rain","yLabel":"yield","title":{"en":"A: full line, B: dashed","hi-Latn":"A: poori line, B: dashed"}},{"type":"cells","rows":[["3.0","1.8","1.1"],["7.0","3.5","2.2"],["9.0","5.3","3.3"],["3.5","2.9","1.6"],["5.0","4.8","2.7"],["9.5","7.6","4.3"],["2.5",null,null],["5.0",null,null],["7.0",null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","second","third"],["main","second","third"],["main","second","third"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Pull of A","value":"1","tone":"second"},{"label":"Pull of B","value":"40","tone":"third"},{"label":"Rows filled","value":"6"}]},{"caption":{"en":"Village R is hidden (crosses). A learns the slope 2.53 from the other two, B 1.27, and both guess the hidden fields.","hi-Latn":"Gaon R chhupa hai (cross). A baaki do se slope 2.53 seekhta hai, B 1.27, aur dono chhupe kheton ka andaaza lagate hain."},"panels":[{"type":"plot","x":[0,5],"y":[0,13],"marks":[8,9,10,26],"xLabel":"rain","yLabel":"yield","title":{"en":"A: full line, B: dashed","hi-Latn":"A: poori line, B: dashed"}},{"type":"cells","rows":[["3.0","1.8","1.1"],["7.0","3.5","2.2"],["9.0","5.3","3.3"],["3.5","2.9","1.6"],["5.0","4.8","2.7"],["9.5","7.6","4.3"],["2.5","5.1","2.5"],["5.0","8.8","4.4"],["7.0","11.4","5.7"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","second","third"],["main","second","third"],["main","second","third"]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Pull of A","value":"1","tone":"second"},{"label":"Pull of B","value":"40","tone":"third"},{"label":"Rows filled","value":"9"}]},{"caption":{"en":"The mix takes 100% of A and 0% of B: error 2.817.","hi-Latn":"Mix mein A ka 100% aur B ka 0% hai: error 2.817."},"panels":[{"type":"plot","x":[0,1],"y":[2.499,3.387],"marks":[27,13],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.1"],["7.0","3.5","2.2"],["9.0","5.3","3.3"],["3.5","2.9","1.6"],["5.0","4.8","2.7"],["9.5","7.6","4.3"],["2.5","5.1","2.5"],["5.0","8.8","4.4"],["7.0","11.4","5.7"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.0","tone":"third"},{"label":"Error","value":"2.817","tone":"main"}]},{"caption":{"en":"The mix takes 90% of A and 10% of B: error 2.724.","hi-Latn":"Mix mein A ka 90% aur B ka 10% hai: error 2.724."},"panels":[{"type":"plot","x":[0,1],"y":[2.499,3.387],"marks":[27,28],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.1"],["7.0","3.5","2.2"],["9.0","5.3","3.3"],["3.5","2.9","1.6"],["5.0","4.8","2.7"],["9.5","7.6","4.3"],["2.5","5.1","2.5"],["5.0","8.8","4.4"],["7.0","11.4","5.7"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.1","tone":"third"},{"label":"Error","value":"2.724","tone":"main"}]},{"caption":{"en":"The mix takes 80% of A and 20% of B: error 2.661.","hi-Latn":"Mix mein A ka 80% aur B ka 20% hai: error 2.661."},"panels":[{"type":"plot","x":[0,1],"y":[2.499,3.387],"marks":[27,29],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.1"],["7.0","3.5","2.2"],["9.0","5.3","3.3"],["3.5","2.9","1.6"],["5.0","4.8","2.7"],["9.5","7.6","4.3"],["2.5","5.1","2.5"],["5.0","8.8","4.4"],["7.0","11.4","5.7"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.2","tone":"third"},{"label":"Error","value":"2.661","tone":"main"}]},{"caption":{"en":"The mix takes 70% of A and 30% of B: error 2.631. This is the lowest of these mixes.","hi-Latn":"Mix mein A ka 70% aur B ka 30% hai: error 2.631. In mixes mein ye sabse kam hai."},"panels":[{"type":"plot","x":[0,1],"y":[2.499,3.387],"marks":[27,30],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.1"],["7.0","3.5","2.2"],["9.0","5.3","3.3"],["3.5","2.9","1.6"],["5.0","4.8","2.7"],["9.5","7.6","4.3"],["2.5","5.1","2.5"],["5.0","8.8","4.4"],["7.0","11.4","5.7"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.3","tone":"third"},{"label":"Error","value":"2.631","tone":"good"}]},{"caption":{"en":"The mix takes 60% of A and 40% of B: error 2.635.","hi-Latn":"Mix mein A ka 60% aur B ka 40% hai: error 2.635."},"panels":[{"type":"plot","x":[0,1],"y":[2.499,3.387],"marks":[27,31],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.1"],["7.0","3.5","2.2"],["9.0","5.3","3.3"],["3.5","2.9","1.6"],["5.0","4.8","2.7"],["9.5","7.6","4.3"],["2.5","5.1","2.5"],["5.0","8.8","4.4"],["7.0","11.4","5.7"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.4","tone":"third"},{"label":"Error","value":"2.635","tone":"main"}]},{"caption":{"en":"The mix takes 50% of A and 50% of B: error 2.672.","hi-Latn":"Mix mein A ka 50% aur B ka 50% hai: error 2.672."},"panels":[{"type":"plot","x":[0,1],"y":[2.499,3.387],"marks":[27,32],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.1"],["7.0","3.5","2.2"],["9.0","5.3","3.3"],["3.5","2.9","1.6"],["5.0","4.8","2.7"],["9.5","7.6","4.3"],["2.5","5.1","2.5"],["5.0","8.8","4.4"],["7.0","11.4","5.7"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.5","tone":"third"},{"label":"Error","value":"2.672","tone":"main"}]},{"caption":{"en":"The mix takes 40% of A and 60% of B: error 2.742.","hi-Latn":"Mix mein A ka 40% aur B ka 60% hai: error 2.742."},"panels":[{"type":"plot","x":[0,1],"y":[2.499,3.387],"marks":[27,33],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.1"],["7.0","3.5","2.2"],["9.0","5.3","3.3"],["3.5","2.9","1.6"],["5.0","4.8","2.7"],["9.5","7.6","4.3"],["2.5","5.1","2.5"],["5.0","8.8","4.4"],["7.0","11.4","5.7"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.6","tone":"third"},{"label":"Error","value":"2.742","tone":"main"}]},{"caption":{"en":"The mix takes 30% of A and 70% of B: error 2.842.","hi-Latn":"Mix mein A ka 30% aur B ka 70% hai: error 2.842."},"panels":[{"type":"plot","x":[0,1],"y":[2.499,3.387],"marks":[27,34],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.1"],["7.0","3.5","2.2"],["9.0","5.3","3.3"],["3.5","2.9","1.6"],["5.0","4.8","2.7"],["9.5","7.6","4.3"],["2.5","5.1","2.5"],["5.0","8.8","4.4"],["7.0","11.4","5.7"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.7","tone":"third"},{"label":"Error","value":"2.842","tone":"main"}]},{"caption":{"en":"The mix takes 20% of A and 80% of B: error 2.968.","hi-Latn":"Mix mein A ka 20% aur B ka 80% hai: error 2.968."},"panels":[{"type":"plot","x":[0,1],"y":[2.499,3.387],"marks":[27,35],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.1"],["7.0","3.5","2.2"],["9.0","5.3","3.3"],["3.5","2.9","1.6"],["5.0","4.8","2.7"],["9.5","7.6","4.3"],["2.5","5.1","2.5"],["5.0","8.8","4.4"],["7.0","11.4","5.7"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.8","tone":"third"},{"label":"Error","value":"2.968","tone":"main"}]},{"caption":{"en":"The mix takes 10% of A and 90% of B: error 3.118.","hi-Latn":"Mix mein A ka 10% aur B ka 90% hai: error 3.118."},"panels":[{"type":"plot","x":[0,1],"y":[2.499,3.387],"marks":[27,36],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.1"],["7.0","3.5","2.2"],["9.0","5.3","3.3"],["3.5","2.9","1.6"],["5.0","4.8","2.7"],["9.5","7.6","4.3"],["2.5","5.1","2.5"],["5.0","8.8","4.4"],["7.0","11.4","5.7"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"0.9","tone":"third"},{"label":"Error","value":"3.118","tone":"main"}]},{"caption":{"en":"The mix takes 0% of A and 100% of B: error 3.289.","hi-Latn":"Mix mein A ka 0% aur B ka 100% hai: error 3.289."},"panels":[{"type":"plot","x":[0,1],"y":[2.499,3.387],"marks":[27,37],"xLabel":"share of B","yLabel":"error","title":{"en":"Error of the mix","hi-Latn":"Mix ka error"}},{"type":"cells","rows":[["3.0","1.8","1.1"],["7.0","3.5","2.2"],["9.0","5.3","3.3"],["3.5","2.9","1.6"],["5.0","4.8","2.7"],["9.5","7.6","4.3"],["2.5","5.1","2.5"],["5.0","8.8","4.4"],["7.0","11.4","5.7"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["P1","P2","P3","Q1","Q2","Q3","R1","R2","R3"],"colNames":["yield","A","B"],"title":{"en":"Fair guesses","hi-Latn":"Imaandaar andaaze"}}],"readouts":[{"label":"Share of B","value":"1.0","tone":"third"},{"label":"Error","value":"3.289","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the guesses of a ridge model for a hidden group of rows without training again?",
+    "back": "Train once on all rows: $r = y - Hy$. The misses of the group when it is hidden are $(I - H_{vv})^{-1} r_v$, with the group's block of $H$. One SVD gives $H$ for every pull."
+  },
+  "related": [
+    "ml-any-loss-one-recipe",
+    "ml-stop-before-the-yield-gets-worse",
+    "ml-yield-with-broken-scales"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhe salahkaar, chaar sau gaon, ek dopahar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n`, `d`, `K`, `B`, `q`, `mu` se shuru hota hai, phir $\\lambda$ ki `B` values ki line. Phir `n` lines, har ek mein khet ke `d` numbers, uski yield aur uska gaon; phir `q` lines, har ek mein naye khet ke `d` numbers.",
+      "output_format": "Har case ke liye teen lines: `B` errors, `B` weights, `q` final jawab, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `2 ≤ n ≤ 800, 1 ≤ d ≤ 150, and over all cases the sum of n · d is at most 120000`\n- `2 ≤ K ≤ n`\n- `1 ≤ B ≤ 6`\n- `1 ≤ q ≤ 50`\n- `-10 ≤ X ≤ 10, -100 ≤ y ≤ 100, at most 1 decimal`\n- `1 ≤ lam ≤ 10000, all different within a case`\n- `1 ≤ mu ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Do gaon mein kam se kam do rows aur ek naya khet hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Saari rows par train hone ke baad unhi rows ke andaaze $Hy$ hote hain, jahan matrix $H$ sirf $X$ aur $\\lambda$ par nirbhar hai. $X$ ki ek factorisation har $\\lambda$ ke liye $H$ de deti hai.",
+        "Socho ki gaon `v` ki yields ki jagah uske imaandaar andaaze rakh diye. Tab saari rows par training wahi salahkaar degi jo `v` ke bina training deti hai. Is baat ko $H$ ke us block mein equation bana kar likho jo `v` ka hai.",
+        "Weights ke liye maan lo ki kin salahkaaron ka weight 0 se upar hai. Sum 1 par pakka ho to ye ek chhota linear system hai. Aise zyada se zyada 63 groups hain: bina negative weight wala sabse accha jawab rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Plan ko shabd ke hisaab se karo: har gaon ke liye har salahkaar ko elimination se dobara train karo, phir weights ke liye salahkaaron ka har group aazmao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek singular value decomposition saare salahkaaron ke kaam aati hai; m rows wale gaon ke imaandaar errors hat matrix ke uske block ke m × m system se milte hain; weights positive walon ka har set aazma kar milte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gaon 0 ke bina pehla salahkaar 16 / (2 + 2) = 4 paata hai, gaon 1 ke bina 8 / 4 = 2; uske errors 0, 4, 0, 8 hain. Doosra har jagah kharab hai. Sab par train: 24 / (4 + 2) = 4, guna 2."
+            },
+            {
+              "explanation": "Paanch kheton par mix ka error lagbhag 2.48 hai, har akele salahkaar se kam. Naye khet -1 ko khet 1 ka theek ulta jawab milta hai, kyunki koi constant nahi judta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen gaon ke nau khet. Ek ek karke gaon chhupta hai, do salahkaar baaki se seekhte hain aur table mein uski rows imaandaar andaazon se bharte hain. Phir mix salahkaar A se B ki taraf jaata hai aur curve error dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Rows ke chhupe group ke liye ridge model ke andaaze dobara train kiye bina kaise milte hain?",
+        "back": "Ek baar saari rows par train karo: $r = y - Hy$. Group chhupane par uske errors $(I - H_{vv})^{-1} r_v$ hain, jahan $H_{vv}$ group ka block hai. Ek SVD har pull ke liye $H$ deti hai."
+      }
+    }
+  }
+}

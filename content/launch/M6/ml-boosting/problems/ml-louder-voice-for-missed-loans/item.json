@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-louder-voice-for-missed-loans",
+  "version": 1,
+  "title": "A louder voice for the loans we missed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "boosting",
+      "weights"
+    ],
+    "patterns": [
+      "reweighting",
+      "weighted-vote"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the weight update of AdaBoost (Freund and Schapire).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Boosting",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n` and `T`. The next line holds the `n` true answers. Then come `T` lines of `n` answers, one line a rule.",
+  "output_format": "For every case three lines: the `T` voices with 9 decimals; the `n` final weights, each **multiplied by `n`**, with 9 decimals; the `n` final answers as `1` or `-1`. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ T ≤ 500`\n- the sum of `n · T` over all cases is at most `250000`\n- every answer is `1` or `-1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "the sum of n * T is at most 250000"
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -1,
+      "max": 1
+    },
+    {
+      "name": "answer",
+      "type": "int",
+      "min": -1,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one loan and one rule.",
+    "ties": "A score of zero (down to -0.000000001) gives the final answer 1.",
+    "floating": "Voices and weights are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-misses-equally.py"
+      },
+      "expect": "WA",
+      "why": "Takes the plain share of wrong loans as the error in every round, so the weights never change how a rule is judged."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-half.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the one half in front of the log, so every voice is twice as loud and the weights move too far."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weights-never-add-to-one.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the sum only at the very end, so from the second round on the error is not a share of the whole."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2\n1 1 -1 -1\n1 -1 -1 -1\n1 1 1 -1\n",
+          "expected": "0.549306144 0.804718956\n0.400000000 1.200000000 2.000000000 0.400000000\n1 1 1 -1\n",
+          "explanation": "Rule 1 misses loan 2: error 0.25, and loan 2 then weighs 1/2, the others 1/6 each. Rule 2 misses loan 3: error 1/6. The end weights 0.1, 0.3, 0.5, 0.1 are printed times 4."
+        },
+        {
+          "input": "2\n2 1\n1 -1\n1 1\n3 1\n-1 1 1\n-1 1 1\n",
+          "expected": "0.000000000\n1.000000000 1.000000000\n1 1\n6.907754779\n1.000000000 1.000000000 1.000000000\n-1 1 1\n",
+          "explanation": "Case 1 has error 0.5, so the voice is 0 and both scores are zero: the answer is 1. In case 2 the rule is never wrong, so the error is lifted to 0.000001."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n-1\n-1\n",
+          "note": "one loan, one rule that is right"
+        },
+        {
+          "input": "1\n1 1\n1\n-1\n",
+          "note": "one loan, one rule that is wrong"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n1 -1 1\n-1 1 -1\n1 -1 1\n",
+          "note": "a rule that is always wrong, then one that is always right"
+        },
+        {
+          "input": "1\n1 6\n1\n1\n-1\n-1\n1\n1\n-1\n",
+          "note": "one loan and many rules"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2\n1 1 1 -1 -1\n1 1 -1 -1 1\n1 1 -1 -1 1\n",
+          "note": "the same rule twice: the second time its error is one half"
+        },
+        {
+          "input": "1\n4 2\n1 -1 1 -1\n1 -1 1 1\n-1 1 -1 -1\n",
+          "note": "a rule and its opposite"
+        },
+        {
+          "input": "1\n5 3\n1 1 -1 -1 -1\n1 1 1 1 1\n-1 -1 -1 -1 -1\n1 1 1 1 1\n",
+          "note": "rules that say the same for every loan"
+        },
+        {
+          "input": "1\n6 2\n1 -1 1 -1 1 -1\n1 1 1 1 1 1\n-1 -1 -1 -1 -1 -1\n",
+          "note": "error one half in the first round, votes that end at zero"
+        },
+        {
+          "input": "1\n5 3\n1 1 1 -1 -1\n-1 -1 -1 1 -1\n-1 -1 1 1 1\n1 -1 -1 1 1\n",
+          "note": "mostly wrong rules get a negative voice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          6,
+          "same"
+        ],
+        [
+          13,
+          40,
+          6,
+          5,
+          "sure"
+        ],
+        [
+          14,
+          40,
+          5,
+          5,
+          "flat"
+        ],
+        [
+          15,
+          40,
+          9,
+          9,
+          "one"
+        ],
+        [
+          16,
+          50,
+          12,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          500,
+          500,
+          "full"
+        ],
+        [
+          22,
+          1,
+          5000,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          700,
+          350,
+          "one"
+        ],
+        [
+          32,
+          60,
+          60,
+          60,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Only the list of weights goes from one round to the next. Which loans add to the error of this round, and with how much?",
+    "The product of truth and answer is `+1` where the rule is right and `-1` where it is wrong. One formula then covers both kinds of loan.",
+    "Limit the error first, then work out the voice, then update and divide by the sum. Keep all voices: the final score is the voices times the table of answers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n T)",
+      "space": "O(n + T)",
+      "summary": "Follow the three steps loan by loan with plain loops, one round after another."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n T)",
+      "space": "O(n T)",
+      "summary": "Turn the table into right or wrong as +1 and -1 once; each round is then one masked sum, one log and one array update, and the final scores are a single product of voices and answers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten loans on a plane of income and loan size, each drawn in a square whose area is its weight. Rules come one by one as a line; the loans a rule gets wrong grow, the others shrink, and at the end the rules vote together.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"order","kind":"choice","label":{"en":"Order of the rules","hi-Latn":"Rules ka order"},"values":["A B C","C B A","B A C"],"start":0}],"marks":[{"type":"rects","boxes":[[1.036,1.836,1.764,2.564]],"tone":"third"},{"type":"rects","boxes":[[1.836,4.036,2.564,4.764]],"tone":"third"},{"type":"rects","boxes":[[1.236,7.936,1.964,8.664]],"tone":"third"},{"type":"rects","boxes":[[3.736,8.236,4.464,8.964]],"tone":"third"},{"type":"rects","boxes":[[5.436,7.036,6.164,7.764]],"tone":"third"},{"type":"rects","boxes":[[3.636,1.236,4.364,1.964]],"tone":"second"},{"type":"rects","boxes":[[4.836,3.736,5.564,4.464]],"tone":"second"},{"type":"rects","boxes":[[5.836,1.536,6.564,2.264]],"tone":"second"},{"type":"rects","boxes":[[8.036,7.636,8.764,8.364]],"tone":"second"},{"type":"rects","boxes":[[8.436,2.636,9.164,3.364]],"tone":"second"},{"type":"dots","points":[[4,1.6],[5.2,4.1],[6.2,1.9],[8.4,8],[8.8,3]],"tone":"second"},{"type":"dots","points":[[1.4,2.2],[2.2,4.4],[1.6,8.3],[4.1,8.6],[5.8,7.4]],"tone":"third","shape":"cross"},{"type":"rects","boxes":[[3,0,10,10]],"tone":"mute"},{"type":"segments","pairs":[[3,0,3,10]],"tone":"main"},{"type":"rects","boxes":[[3.736,8.236,4.464,8.964]],"tone":"bad"},{"type":"rects","boxes":[[5.436,7.036,6.164,7.764]],"tone":"bad"},{"type":"rects","boxes":[[1.112,1.913,1.688,2.488]],"tone":"third"},{"type":"rects","boxes":[[1.913,4.113,2.488,4.688]],"tone":"third"},{"type":"rects","boxes":[[1.312,8.013,1.888,8.588]],"tone":"third"},{"type":"rects","boxes":[[3.525,8.025,4.675,9.175]],"tone":"bad"},{"type":"rects","boxes":[[5.225,6.825,6.375,7.975]],"tone":"bad"},{"type":"rects","boxes":[[3.712,1.312,4.287,1.888]],"tone":"second"},{"type":"rects","boxes":[[4.913,3.812,5.487,4.387]],"tone":"second"},{"type":"rects","boxes":[[5.913,1.612,6.487,2.188]],"tone":"second"},{"type":"rects","boxes":[[8.113,7.713,8.688,8.287]],"tone":"second"},{"type":"rects","boxes":[[8.513,2.712,9.088,3.288]],"tone":"second"},{"type":"rects","boxes":[[0,0,10,6]],"tone":"mute"},{"type":"segments","pairs":[[0,6,10,6]],"tone":"main"},{"type":"rects","boxes":[[1.112,1.913,1.688,2.488]],"tone":"bad"},{"type":"rects","boxes":[[1.913,4.113,2.488,4.688]],"tone":"bad"},{"type":"rects","boxes":[[3.525,8.025,4.675,9.175]],"tone":"third"},{"type":"rects","boxes":[[5.225,6.825,6.375,7.975]],"tone":"third"},{"type":"rects","boxes":[[8.113,7.713,8.688,8.287]],"tone":"bad"},{"type":"rects","boxes":[[0.9305,1.731,1.869,2.669]],"tone":"bad"},{"type":"rects","boxes":[[1.731,3.931,2.669,4.869]],"tone":"bad"},{"type":"rects","boxes":[[1.374,8.074,1.826,8.526]],"tone":"third"},{"type":"rects","boxes":[[3.649,8.149,4.551,9.051]],"tone":"third"},{"type":"rects","boxes":[[5.349,6.949,6.251,7.851]],"tone":"third"},{"type":"rects","boxes":[[3.774,1.374,4.226,1.826]],"tone":"second"},{"type":"rects","boxes":[[4.974,3.874,5.426,4.326]],"tone":"second"},{"type":"rects","boxes":[[5.974,1.674,6.426,2.126]],"tone":"second"},{"type":"rects","boxes":[[7.931,7.531,8.869,8.469]],"tone":"bad"},{"type":"rects","boxes":[[8.574,2.774,9.026,3.226]],"tone":"second"},{"type":"rects","boxes":[[7.2,0,10,10]],"tone":"mute"},{"type":"segments","pairs":[[7.2,0,7.2,10]],"tone":"main"},{"type":"rects","boxes":[[0.9305,1.731,1.869,2.669]],"tone":"third"},{"type":"rects","boxes":[[1.731,3.931,2.669,4.869]],"tone":"third"},{"type":"rects","boxes":[[3.774,1.374,4.226,1.826]],"tone":"bad"},{"type":"rects","boxes":[[4.974,3.874,5.426,4.326]],"tone":"bad"},{"type":"rects","boxes":[[5.974,1.674,6.426,2.126]],"tone":"bad"},{"type":"rects","boxes":[[7.931,7.531,8.869,8.469]],"tone":"second"},{"type":"rects","boxes":[[1.047,1.847,1.753,2.553]],"tone":"third"},{"type":"rects","boxes":[[1.847,4.047,2.553,4.753]],"tone":"third"},{"type":"rects","boxes":[[1.43,8.13,1.77,8.47]],"tone":"third"},{"type":"rects","boxes":[[3.761,8.261,4.439,8.939]],"tone":"third"},{"type":"rects","boxes":[[5.461,7.061,6.139,7.739]],"tone":"third"},{"type":"rects","boxes":[[3.531,1.131,4.469,2.069]],"tone":"bad"},{"type":"rects","boxes":[[4.731,3.631,5.669,4.569]],"tone":"bad"},{"type":"rects","boxes":[[5.731,1.431,6.669,2.369]],"tone":"bad"},{"type":"rects","boxes":[[8.047,7.647,8.753,8.353]],"tone":"second"},{"type":"rects","boxes":[[8.63,2.83,8.97,3.17]],"tone":"second"},{"type":"rects","boxes":[[3.531,1.131,4.469,2.069]],"tone":"second"},{"type":"rects","boxes":[[4.731,3.631,5.669,4.569]],"tone":"second"},{"type":"rects","boxes":[[5.731,1.431,6.669,2.369]],"tone":"second"},{"type":"rects","boxes":[[3.636,1.236,4.364,1.964]],"tone":"bad"},{"type":"rects","boxes":[[4.836,3.736,5.564,4.464]],"tone":"bad"},{"type":"rects","boxes":[[5.836,1.536,6.564,2.264]],"tone":"bad"},{"type":"rects","boxes":[[1.093,1.893,1.707,2.507]],"tone":"third"},{"type":"rects","boxes":[[1.893,4.093,2.507,4.707]],"tone":"third"},{"type":"rects","boxes":[[1.293,7.993,1.907,8.607]],"tone":"third"},{"type":"rects","boxes":[[3.793,8.293,4.407,8.907]],"tone":"third"},{"type":"rects","boxes":[[5.493,7.093,6.107,7.707]],"tone":"third"},{"type":"rects","boxes":[[8.093,7.693,8.707,8.307]],"tone":"second"},{"type":"rects","boxes":[[8.493,2.693,9.107,3.307]],"tone":"second"},{"type":"rects","boxes":[[1.093,1.893,1.707,2.507]],"tone":"bad"},{"type":"rects","boxes":[[1.893,4.093,2.507,4.707]],"tone":"bad"},{"type":"rects","boxes":[[8.093,7.693,8.707,8.307]],"tone":"bad"},{"type":"rects","boxes":[[1.355,8.055,1.845,8.545]],"tone":"third"},{"type":"rects","boxes":[[3.855,8.355,4.345,8.845]],"tone":"third"},{"type":"rects","boxes":[[5.555,7.155,6.045,7.645]],"tone":"third"},{"type":"rects","boxes":[[3.625,1.225,4.375,1.975]],"tone":"second"},{"type":"rects","boxes":[[4.825,3.725,5.575,4.475]],"tone":"second"},{"type":"rects","boxes":[[5.825,1.525,6.575,2.275]],"tone":"second"},{"type":"rects","boxes":[[8.555,2.755,9.045,3.245]],"tone":"second"},{"type":"rects","boxes":[[3.855,8.355,4.345,8.845]],"tone":"bad"},{"type":"rects","boxes":[[5.555,7.155,6.045,7.645]],"tone":"bad"},{"type":"rects","boxes":[[1.052,1.852,1.748,2.548]],"tone":"third"},{"type":"rects","boxes":[[1.852,4.052,2.548,4.748]],"tone":"third"},{"type":"rects","boxes":[[1.418,8.118,1.782,8.482]],"tone":"third"},{"type":"rects","boxes":[[3.722,1.322,4.278,1.878]],"tone":"second"},{"type":"rects","boxes":[[4.922,3.822,5.478,4.378]],"tone":"second"},{"type":"rects","boxes":[[5.922,1.622,6.478,2.178]],"tone":"second"},{"type":"rects","boxes":[[8.052,7.652,8.748,8.348]],"tone":"second"},{"type":"rects","boxes":[[8.618,2.818,8.982,3.182]],"tone":"second"},{"type":"rects","boxes":[[1.036,1.836,1.764,2.564]],"tone":"bad"},{"type":"rects","boxes":[[1.836,4.036,2.564,4.764]],"tone":"bad"},{"type":"rects","boxes":[[8.036,7.636,8.764,8.364]],"tone":"bad"},{"type":"rects","boxes":[[3.693,1.293,4.307,1.907]],"tone":"second"},{"type":"rects","boxes":[[4.893,3.793,5.507,4.407]],"tone":"second"},{"type":"rects","boxes":[[5.893,1.593,6.507,2.207]],"tone":"second"},{"type":"rects","boxes":[[3.793,8.293,4.407,8.907]],"tone":"bad"},{"type":"rects","boxes":[[5.493,7.093,6.107,7.707]],"tone":"bad"},{"type":"rects","boxes":[[1.041,1.841,1.759,2.559]],"tone":"third"},{"type":"rects","boxes":[[1.841,4.041,2.559,4.759]],"tone":"third"},{"type":"rects","boxes":[[1.365,8.065,1.835,8.535]],"tone":"third"},{"type":"rects","boxes":[[3.765,1.365,4.235,1.835]],"tone":"second"},{"type":"rects","boxes":[[4.965,3.865,5.435,4.335]],"tone":"second"},{"type":"rects","boxes":[[5.965,1.665,6.435,2.135]],"tone":"second"},{"type":"rects","boxes":[[8.041,7.641,8.759,8.359]],"tone":"second"},{"type":"rects","boxes":[[8.565,2.765,9.035,3.235]],"tone":"second"},{"type":"rects","boxes":[[3.765,1.365,4.235,1.835]],"tone":"bad"},{"type":"rects","boxes":[[4.965,3.865,5.435,4.335]],"tone":"bad"},{"type":"rects","boxes":[[5.965,1.665,6.435,2.135]],"tone":"bad"},{"type":"rects","boxes":[[1.129,1.929,1.671,2.471]],"tone":"third"},{"type":"rects","boxes":[[1.929,4.129,2.471,4.671]],"tone":"third"},{"type":"rects","boxes":[[1.423,8.123,1.777,8.477]],"tone":"third"},{"type":"rects","boxes":[[3.665,8.165,4.535,9.035]],"tone":"third"},{"type":"rects","boxes":[[5.365,6.965,6.235,7.835]],"tone":"third"},{"type":"rects","boxes":[[8.129,7.729,8.671,8.271]],"tone":"second"},{"type":"rects","boxes":[[8.623,2.823,8.977,3.177]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"Circles paid back, crosses did not. All ten loans start with the same weight, 0.10.","hi-Latn":"Gol wale loan wapas aaye, cross wale nahi. Dason loan ek hi weight 0.10 se shuru hote hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Before the first rule","hi-Latn":"Pehle rule se pehle"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1],"range":[0,0.5],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"0"}]},{"caption":{"en":"Rule A: 2 loans wrong, in red. Together they weigh 0.20: that is its error.","hi-Latn":"Rule A: 2 loans galat, red mein. Unka kul weight 0.20 hai: yahi iska error hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[12,13,0,1,2,14,15,5,6,7,8,9,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule A: paid if income over 3","hi-Latn":"Rule A: haan agar income over 3"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1],"range":[0,0.5],"tones":["mute","mute","mute","bad","bad","mute","mute","mute","mute","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"1"},{"label":"Error","value":"0.200","tone":"bad"},{"label":"Voice","value":"0.693","tone":"main"}]},{"caption":{"en":"The missed loans grew and the others shrank. The heaviest is now loan 4 with 0.25.","hi-Latn":"Chhoote hue loans bade hue aur baaki chhote. Ab loan 4 sabse bhaari hai: 0.25."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[12,13,16,17,18,19,20,21,22,23,24,25,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule A: paid if income over 3","hi-Latn":"Rule A: haan agar income over 3"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.06,0.06,0.06,0.25,0.25,0.06,0.06,0.06,0.06,0.06],"range":[0,0.5],"tones":["mute","mute","mute","bad","bad","mute","mute","mute","mute","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"1"},{"label":"Voice","value":"0.693","tone":"main"},{"label":"Heaviest","value":"0.25","tone":"bad"}]},{"caption":{"en":"Rule B: 3 loans wrong, in red. Together they weigh 0.19: that is its error.","hi-Latn":"Rule B: 3 loans galat, red mein. Unka kul weight 0.19 hai: yahi iska error hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[26,27,28,29,18,30,31,21,22,23,32,25,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule B: paid if size under 6","hi-Latn":"Rule B: haan agar size under 6"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.06,0.06,0.06,0.25,0.25,0.06,0.06,0.06,0.06,0.06],"range":[0,0.5],"tones":["bad","bad","mute","mute","mute","mute","mute","mute","bad","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"2"},{"label":"Error","value":"0.188","tone":"bad"},{"label":"Voice","value":"0.733","tone":"main"}]},{"caption":{"en":"The missed loans grew and the others shrank. The heaviest is now loan 1 with 0.17.","hi-Latn":"Chhoote hue loans bade hue aur baaki chhote. Ab loan 1 sabse bhaari hai: 0.17."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[26,27,33,34,35,36,37,38,39,40,41,42,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule B: paid if size under 6","hi-Latn":"Rule B: haan agar size under 6"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.17,0.17,0.04,0.15,0.15,0.04,0.04,0.04,0.17,0.04],"range":[0,0.5],"tones":["bad","bad","mute","mute","mute","mute","mute","mute","bad","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"2"},{"label":"Voice","value":"0.733","tone":"main"},{"label":"Heaviest","value":"0.17","tone":"bad"}]},{"caption":{"en":"Rule C: 3 loans wrong, in red. Together they weigh 0.12: that is its error.","hi-Latn":"Rule C: 3 loans galat, red mein. Unka kul weight 0.12 hai: yahi iska error hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[43,44,45,46,35,36,37,47,48,49,50,42,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule C: paid if income over 7.2","hi-Latn":"Rule C: haan agar income over 7.2"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.17,0.17,0.04,0.15,0.15,0.04,0.04,0.04,0.17,0.04],"range":[0,0.5],"tones":["mute","mute","mute","mute","mute","bad","bad","bad","mute","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"3"},{"label":"Error","value":"0.115","tone":"bad"},{"label":"Voice","value":"1.018","tone":"main"}]},{"caption":{"en":"The missed loans grew and the others shrank. The heaviest is now loan 6 with 0.17.","hi-Latn":"Chhoote hue loans bade hue aur baaki chhote. Ab loan 6 sabse bhaari hai: 0.17."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[43,44,51,52,53,54,55,56,57,58,59,60,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule C: paid if income over 7.2","hi-Latn":"Rule C: haan agar income over 7.2"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.09,0.09,0.02,0.09,0.09,0.17,0.17,0.17,0.09,0.02],"range":[0,0.5],"tones":["mute","mute","mute","mute","mute","bad","bad","bad","mute","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"3"},{"label":"Voice","value":"1.018","tone":"main"},{"label":"Heaviest","value":"0.17","tone":"bad"}]},{"caption":{"en":"All rules vote, each with its own voice. Above zero means paid back. Wrong loans now: 0 of 10.","hi-Latn":"Sab rules apni apni voice se vote karte hain. Zero se upar matlab wapas aayega. Ab galat loans: 0, kul 10 mein se."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[51,52,53,54,55,61,62,63,59,60,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"After the last rule","hi-Latn":"Aakhri rule ke baad"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[-0.98,-0.98,-2.44,-1.06,-1.06,0.41,0.41,0.41,0.98,2.44],"range":[-2.689,2.689],"tones":["third","third","third","third","third","second","second","second","second","second"],"title":{"en":"Final score of each loan","hi-Latn":"Har loan ka final score"}}],"readouts":[{"label":"Rules used","value":"3"},{"label":"Wrong","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Circles paid back, crosses did not. All ten loans start with the same weight, 0.10.","hi-Latn":"Gol wale loan wapas aaye, cross wale nahi. Dason loan ek hi weight 0.10 se shuru hote hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Before the first rule","hi-Latn":"Pehle rule se pehle"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1],"range":[0,0.5],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"0"}]},{"caption":{"en":"Rule C: 3 loans wrong, in red. Together they weigh 0.30: that is its error.","hi-Latn":"Rule C: 3 loans galat, red mein. Unka kul weight 0.30 hai: yahi iska error hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[43,44,0,1,2,3,4,64,65,66,8,9,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule C: paid if income over 7.2","hi-Latn":"Rule C: haan agar income over 7.2"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1],"range":[0,0.5],"tones":["mute","mute","mute","mute","mute","bad","bad","bad","mute","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"1"},{"label":"Error","value":"0.300","tone":"bad"},{"label":"Voice","value":"0.424","tone":"main"}]},{"caption":{"en":"The missed loans grew and the others shrank. The heaviest is now loan 6 with 0.17.","hi-Latn":"Chhoote hue loans bade hue aur baaki chhote. Ab loan 6 sabse bhaari hai: 0.17."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[43,44,67,68,69,70,71,56,57,58,72,73,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule C: paid if income over 7.2","hi-Latn":"Rule C: haan agar income over 7.2"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.07,0.07,0.07,0.07,0.07,0.17,0.17,0.17,0.07,0.07],"range":[0,0.5],"tones":["mute","mute","mute","mute","mute","bad","bad","bad","mute","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"1"},{"label":"Voice","value":"0.424","tone":"main"},{"label":"Heaviest","value":"0.17","tone":"bad"}]},{"caption":{"en":"Rule B: 3 loans wrong, in red. Together they weigh 0.21: that is its error.","hi-Latn":"Rule B: 3 loans galat, red mein. Unka kul weight 0.21 hai: yahi iska error hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[26,27,74,75,69,70,71,61,62,63,76,73,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule B: paid if size under 6","hi-Latn":"Rule B: haan agar size under 6"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.07,0.07,0.07,0.07,0.07,0.17,0.17,0.17,0.07,0.07],"range":[0,0.5],"tones":["bad","bad","mute","mute","mute","mute","mute","mute","bad","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"2"},{"label":"Error","value":"0.214","tone":"bad"},{"label":"Voice","value":"0.650","tone":"main"}]},{"caption":{"en":"The missed loans grew and the others shrank. The heaviest is now loan 1 with 0.17.","hi-Latn":"Chhoote hue loans bade hue aur baaki chhote. Ab loan 1 sabse bhaari hai: 0.17."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[26,27,33,34,77,78,79,80,81,82,41,83,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule B: paid if size under 6","hi-Latn":"Rule B: haan agar size under 6"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.17,0.17,0.05,0.05,0.05,0.11,0.11,0.11,0.17,0.05],"range":[0,0.5],"tones":["bad","bad","mute","mute","mute","mute","mute","mute","bad","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"2"},{"label":"Voice","value":"0.650","tone":"main"},{"label":"Heaviest","value":"0.17","tone":"bad"}]},{"caption":{"en":"Rule A: 2 loans wrong, in red. Together they weigh 0.09: that is its error.","hi-Latn":"Rule A: 2 loans galat, red mein. Unka kul weight 0.09 hai: yahi iska error hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[12,13,45,46,77,84,85,80,81,82,50,83,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule A: paid if income over 3","hi-Latn":"Rule A: haan agar income over 3"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.17,0.17,0.05,0.05,0.05,0.11,0.11,0.11,0.17,0.05],"range":[0,0.5],"tones":["mute","mute","mute","bad","bad","mute","mute","mute","mute","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"3"},{"label":"Error","value":"0.091","tone":"bad"},{"label":"Voice","value":"1.151","tone":"main"}]},{"caption":{"en":"The missed loans grew and the others shrank. The heaviest is now loan 4 with 0.25.","hi-Latn":"Chhoote hue loans bade hue aur baaki chhote. Ab loan 4 sabse bhaari hai: 0.25."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[12,13,86,87,88,19,20,89,90,91,92,93,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule A: paid if income over 3","hi-Latn":"Rule A: haan agar income over 3"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.09,0.09,0.03,0.25,0.25,0.06,0.06,0.06,0.09,0.03],"range":[0,0.5],"tones":["mute","mute","mute","bad","bad","mute","mute","mute","mute","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"3"},{"label":"Voice","value":"1.151","tone":"main"},{"label":"Heaviest","value":"0.25","tone":"bad"}]},{"caption":{"en":"All rules vote, each with its own voice. Above zero means paid back. Wrong loans now: 2 of 10.","hi-Latn":"Sab rules apni apni voice se vote karte hain. Zero se upar matlab wapas aayega. Ab galat loans: 2, kul 10 mein se."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[86,87,88,19,20,89,90,91,92,93,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"After the last rule","hi-Latn":"Aakhri rule ke baad"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[-0.93,-0.93,-2.22,0.08,0.08,1.38,1.38,1.38,0.93,2.22],"range":[-2.447,2.447],"tones":["third","third","third","bad","bad","second","second","second","second","second"],"title":{"en":"Final score of each loan","hi-Latn":"Har loan ka final score"}}],"readouts":[{"label":"Rules used","value":"3"},{"label":"Wrong","value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Circles paid back, crosses did not. All ten loans start with the same weight, 0.10.","hi-Latn":"Gol wale loan wapas aaye, cross wale nahi. Dason loan ek hi weight 0.10 se shuru hote hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Before the first rule","hi-Latn":"Pehle rule se pehle"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1],"range":[0,0.5],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"0"}]},{"caption":{"en":"Rule B: 3 loans wrong, in red. Together they weigh 0.30: that is its error.","hi-Latn":"Rule B: 3 loans galat, red mein. Unka kul weight 0.30 hai: yahi iska error hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[26,27,94,95,2,3,4,5,6,7,96,9,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule B: paid if size under 6","hi-Latn":"Rule B: haan agar size under 6"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1],"range":[0,0.5],"tones":["bad","bad","mute","mute","mute","mute","mute","mute","bad","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"1"},{"label":"Error","value":"0.300","tone":"bad"},{"label":"Voice","value":"0.424","tone":"main"}]},{"caption":{"en":"The missed loans grew and the others shrank. The heaviest is now loan 1 with 0.17.","hi-Latn":"Chhoote hue loans bade hue aur baaki chhote. Ab loan 1 sabse bhaari hai: 0.17."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[26,27,33,34,69,70,71,97,98,99,41,73,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule B: paid if size under 6","hi-Latn":"Rule B: haan agar size under 6"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.17,0.17,0.07,0.07,0.07,0.07,0.07,0.07,0.17,0.07],"range":[0,0.5],"tones":["bad","bad","mute","mute","mute","mute","mute","mute","bad","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"1"},{"label":"Voice","value":"0.424","tone":"main"},{"label":"Heaviest","value":"0.17","tone":"bad"}]},{"caption":{"en":"Rule A: 2 loans wrong, in red. Together they weigh 0.14: that is its error.","hi-Latn":"Rule A: 2 loans galat, red mein. Unka kul weight 0.14 hai: yahi iska error hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[12,13,45,46,69,100,101,97,98,99,50,73,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule A: paid if income over 3","hi-Latn":"Rule A: haan agar income over 3"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.17,0.17,0.07,0.07,0.07,0.07,0.07,0.07,0.17,0.07],"range":[0,0.5],"tones":["mute","mute","mute","bad","bad","mute","mute","mute","mute","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"2"},{"label":"Error","value":"0.143","tone":"bad"},{"label":"Voice","value":"0.896","tone":"main"}]},{"caption":{"en":"The missed loans grew and the others shrank. The heaviest is now loan 4 with 0.25.","hi-Latn":"Chhoote hue loans bade hue aur baaki chhote. Ab loan 4 sabse bhaari hai: 0.25."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[12,13,102,103,104,19,20,105,106,107,108,109,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule A: paid if income over 3","hi-Latn":"Rule A: haan agar income over 3"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.1,0.1,0.04,0.25,0.25,0.04,0.04,0.04,0.1,0.04],"range":[0,0.5],"tones":["mute","mute","mute","bad","bad","mute","mute","mute","mute","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"2"},{"label":"Voice","value":"0.896","tone":"main"},{"label":"Heaviest","value":"0.25","tone":"bad"}]},{"caption":{"en":"Rule C: 3 loans wrong, in red. Together they weigh 0.12: that is its error.","hi-Latn":"Rule C: 3 loans galat, red mein. Unka kul weight 0.12 hai: yahi iska error hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[43,44,102,103,104,30,31,110,111,112,108,109,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule C: paid if income over 7.2","hi-Latn":"Rule C: haan agar income over 7.2"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.1,0.1,0.04,0.25,0.25,0.04,0.04,0.04,0.1,0.04],"range":[0,0.5],"tones":["mute","mute","mute","mute","mute","bad","bad","bad","mute","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"3"},{"label":"Error","value":"0.125","tone":"bad"},{"label":"Voice","value":"0.973","tone":"main"}]},{"caption":{"en":"The missed loans grew and the others shrank. The heaviest is now loan 6 with 0.17.","hi-Latn":"Chhoote hue loans bade hue aur baaki chhote. Ab loan 6 sabse bhaari hai: 0.17."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[43,44,113,114,115,116,117,56,57,58,118,119,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"Rule C: paid if income over 7.2","hi-Latn":"Rule C: haan agar income over 7.2"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.06,0.06,0.02,0.14,0.14,0.17,0.17,0.17,0.06,0.02],"range":[0,0.5],"tones":["mute","mute","mute","mute","mute","bad","bad","bad","mute","mute"],"title":{"en":"Weight of each loan","hi-Latn":"Har loan ka weight"}}],"readouts":[{"label":"Rules used","value":"3"},{"label":"Voice","value":"0.973","tone":"main"},{"label":"Heaviest","value":"0.17","tone":"bad"}]},{"caption":{"en":"All rules vote, each with its own voice. Above zero means paid back. Wrong loans now: 0 of 10.","hi-Latn":"Sab rules apni apni voice se vote karte hain. Zero se upar matlab wapas aayega. Ab galat loans: 0, kul 10 mein se."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[113,114,115,116,117,61,62,63,118,119,10,11],"xLabel":"income","yLabel":"loan size","title":{"en":"After the last rule","hi-Latn":"Aakhri rule ke baad"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[-1.45,-1.45,-2.29,-0.5,-0.5,0.35,0.35,0.35,1.45,2.29],"range":[-2.522,2.522],"tones":["third","third","third","third","third","second","second","second","second","second"],"title":{"en":"Final score of each loan","hi-Latn":"Har loan ka final score"}}],"readouts":[{"label":"Rules used","value":"3"},{"label":"Wrong","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In boosting with weights, how loud is each rule and how do the weights change?",
+    "back": "The error is the weight of the rows it got wrong. Its voice is half the log of right over wrong. Weights of missed rows go up by exp(voice), the others go down, then all are divided by their sum."
+  },
+  "related": [
+    "ml-fit-what-is-left-over",
+    "ml-any-loss-one-recipe",
+    "ml-small-steps-many-rounds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo loan chhoot gaye, unki awaaz tez karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `T` wali line se shuru hota hai. Agli line mein `n` sahi jawab hain. Phir `T` lines hain, har line mein ek rule ke `n` jawab.",
+      "output_format": "Har case ke liye teen lines: `T` voices 9 decimals ke saath; `n` final weights, har ek **`n` se multiply karke**, 9 decimals ke saath; `n` final jawab `1` ya `-1`. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ T ≤ 500`\n- sab cases ka `n · T` milakar zyada se zyada `250000`\n- har jawab `1` ya `-1` hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek loan aur ek rule hamesha hota hai.",
+        "ties": "Zero score (-0.000000001 tak) par final jawab 1 hai.",
+        "floating": "Voices aur weights 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek round se agle round mein sirf weights ki list jaati hai. Is round ke error mein kaunse loans judte hain, aur kitna?",
+        "Sach aur jawab ka product wahan `+1` hai jahan rule sahi hai aur wahan `-1` jahan galat. Phir ek hi formula dono tarah ke loans sambhal leta hai.",
+        "Pehle error ko limit karo, phir voice nikalo, phir update karke sum se divide karo. Saari voices rakho: final score voices guna jawabon ki table hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Teeno steps ko loan dar loan simple loops se karo, ek round ke baad doosra."
+        },
+        {
+          "name": "optimal",
+          "summary": "Table ko ek baar mein sahi ya galat yaani +1 aur -1 mein badlo; phir har round ek masked sum, ek log aur ek array update hai, aur final scores voices aur jawabon ka ek hi product hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rule 1 loan 2 par galat hai: error 0.25, phir loan 2 ka weight 1/2 aur baaki ka 1/6. Rule 2 loan 3 par galat hai: error 1/6. Aakhri weights 0.1, 0.3, 0.5, 0.1 ko 4 se multiply karke print kiya hai."
+            },
+            {
+              "explanation": "Case 1 mein error 0.5 hai, isliye voice 0 aur dono score zero hain: jawab 1. Case 2 mein rule kabhi galat nahi, isliye error ko 0.000001 kar dete hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Income aur loan size ke plane par das loans, har loan ek square hai jiska area uska weight hai. Rules ek ek karke line ban kar aate hain; jin loans par rule galat ho wo bade hote hain, baaki chhote, aur ant mein sab rules milkar vote karte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Weights wali boosting mein har rule ki voice kitni hoti hai aur weights kaise badalte hain?",
+        "back": "Error un rows ka weight hai jin par rule galat tha. Voice sahi bata galat ke log ka aadha hai. Chhooti rows ka weight exp(voice) se badhta hai, baaki ka ghatta hai, phir sab ko sum se divide karte hain."
+      }
+    }
+  }
+}
