@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-centre-litres",
+  "version": 1,
+  "title": "Litres at each centre",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "aggregation"
+    ],
+    "patterns": [
+      "match-then-group"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Reports, stage by stage",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at what the address answers now. Those documents go into the next stage; what should come out of it?",
+    "One stage puts together all documents that share a value. Its `_id` says which value.",
+    "In the group, add up the field with the litres. For the count, add up the number 1 for each document."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "pours": [
+        {
+          "member": 14,
+          "centre": "Kagal",
+          "day": "2026-12-01",
+          "session": "morning",
+          "litres": 6.5
+        },
+        {
+          "member": 21,
+          "centre": "Kagal",
+          "day": "2026-12-01",
+          "session": "morning",
+          "litres": 3
+        },
+        {
+          "member": 27,
+          "centre": "Kagal",
+          "day": "2026-12-01",
+          "session": "evening",
+          "litres": 5
+        },
+        {
+          "member": 33,
+          "centre": "Murgud",
+          "day": "2026-12-01",
+          "session": "morning",
+          "litres": 9
+        },
+        {
+          "member": 14,
+          "centre": "Kagal",
+          "day": "2026-12-02",
+          "session": "morning",
+          "litres": 7
+        },
+        {
+          "member": 40,
+          "centre": "Bidri",
+          "day": "2026-12-02",
+          "session": "evening",
+          "litres": 4.5
+        },
+        {
+          "member": 33,
+          "centre": "Murgud",
+          "day": "2026-12-02",
+          "session": "morning",
+          "litres": 8.5
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reports.js",
+        "content": {
+          "$file": "start/reports.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reports.js",
+      "content": {
+        "$file": "reference/reports.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "all-days",
+      "why": "Has no filter, so every day of the books is added up.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/all-days/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "filter-too-late",
+      "why": "Filters after the group, when `day` is no longer there: always an empty list.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/filter-too-late/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-as-litres",
+      "why": "Adds up a field `pours` that no pour has, so the count is always 0.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/counts-as-litres/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "by-member",
+      "why": "Counts the members and not the pours, so one who came twice counts once.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/by-member/reports.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-day",
+      "hidden": false,
+      "title": {
+        "en": "1 December, as in the example",
+        "hg": "1 December, jaise example me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/centres?day=2026-12-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "Kagal",
+              "litres": 14.5,
+              "pours": 3
+            },
+            {
+              "_id": "Murgud",
+              "litres": 9,
+              "pours": 1
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "next-day",
+      "hidden": false,
+      "title": {
+        "en": "2 December: another centre, other litres",
+        "hg": "2 December: doosra centre, doosre litres"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/centres?day=2026-12-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "Kagal",
+              "litres": 7,
+              "pours": 1
+            },
+            {
+              "_id": "Murgud",
+              "litres": 8.5,
+              "pours": 1
+            },
+            {
+              "_id": "Bidri",
+              "litres": 4.5,
+              "pours": 1
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "no-pours",
+      "hidden": false,
+      "title": {
+        "en": "A day with no pours",
+        "hg": "Jis din koi pour nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/centres?day=2026-12-09"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/reports/centres?day=2026-12-01"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "other-books",
+      "hidden": true,
+      "title": {
+        "en": "The books of another cooperative",
+        "hg": "Doosri cooperative ke khaate"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 1,
+            "centre": "Anand",
+            "day": "2027-01-14",
+            "session": "evening",
+            "litres": 20
+          },
+          {
+            "member": 2,
+            "centre": "Borsad",
+            "day": "2027-01-14",
+            "session": "morning",
+            "litres": 0.5
+          },
+          {
+            "member": 1,
+            "centre": "Anand",
+            "day": "2027-01-14",
+            "session": "morning",
+            "litres": 12
+          },
+          {
+            "member": 3,
+            "centre": "Anand",
+            "day": "2027-01-14",
+            "session": "morning",
+            "litres": 7.5
+          },
+          {
+            "member": 3,
+            "centre": "Anand",
+            "day": "2027-01-14",
+            "session": "evening",
+            "litres": 1.5
+          },
+          {
+            "member": 2,
+            "centre": "Borsad",
+            "day": "2027-01-13",
+            "session": "morning",
+            "litres": 30
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/centres?day=2027-01-14"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "Anand",
+              "litres": 41,
+              "pours": 4
+            },
+            {
+              "_id": "Borsad",
+              "litres": 0.5,
+              "pours": 1
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "one-big-centre",
+      "hidden": true,
+      "title": {
+        "en": "One centre, one member, both sessions",
+        "hg": "Ek centre, ek member, dono waqt"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 9,
+            "centre": "Kini",
+            "day": "2026-12-05",
+            "session": "morning",
+            "litres": 3
+          },
+          {
+            "member": 9,
+            "centre": "Kini",
+            "day": "2026-12-05",
+            "session": "evening",
+            "litres": 3
+          },
+          {
+            "member": 9,
+            "centre": "Kini",
+            "day": "2026-12-06",
+            "session": "evening",
+            "litres": 3
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/centres?day=2026-12-05"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "Kini",
+              "litres": 6,
+              "pours": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "In a `$group`, what is the difference between `$sum: \"$litres\"` and `$sum: 1`?",
+    "back": "The first adds up that field over the group. The second adds 1 for each document, so it counts them."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har centre ke litres",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dekho ye address abhi kya bhejta hai. Wahi documents agle stage me jaate hain; usme se kya nikalna chahiye?",
+        "Ek stage un sab documents ko saath rakhta hai jinki koi value ek hai. Kaunsi value, ye uska `_id` batata hai.",
+        "Group me litres wali field ko jodo. Ginti ke liye har document par number 1 jodo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`$group` me `$sum: \"$litres\"` aur `$sum: 1` me kya fark hai?",
+        "back": "Pehla group me us field ko jodta hai. Doosra har document ke liye 1 jodta hai, yaani unhe ginta hai."
+      }
+    }
+  }
+}
