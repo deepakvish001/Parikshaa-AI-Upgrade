@@ -1,0 +1,432 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-parcel-nearest-depot-table",
+  "version": 1,
+  "title": "Every parcel to its closest depot",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1360,
+  "tags": {
+    "topics": [
+      "numpy",
+      "vectorising",
+      "distance",
+      "memory"
+    ],
+    "patterns": [
+      "distance-expansion",
+      "matrix-product"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a squared distance table written as one matrix product.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Faster and cheaper",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n m d`. Then come `n` lines with the `d` numbers of a parcel, then `m` lines with the `d` numbers of a depot.",
+  "output_format": "For every parcel of every case one line: its depot number and the squared distance, both whole numbers.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, the sum of n over all cases ≤ 20000`\n- `1 ≤ m ≤ 1000, the sum of m over all cases ≤ 2000`\n- `1 ≤ d ≤ 8`\n- `-999 ≤ every number ≤ 9999`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum over all cases is at most 2000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -999,
+      "max": 9999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one parcel and one depot.",
+    "ties": "The smallest depot number among the closest ones.",
+    "floating": "All answers are whole numbers and must match exactly."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-product-wins.py"
+      },
+      "expect": "WA",
+      "why": "Treats the depot's own squared length as if it were the same for all depots, so a far away depot with big numbers wins."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-precision-table.py"
+      },
+      "expect": "WA",
+      "why": "Uses float32 to save memory, but products of this size need more digits than float32 has."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-depot-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the last of the equally close depots and not the one with the smallest number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 2 2\n1 2\n5 1\n3 4\n0 0\n6 0\n1 3 1\n7\n10\n3\n8\n",
+          "expected": "0 5\n1 2\n0 25\n2 1\n",
+          "explanation": "In case 1 the third parcel is 25 away from both depots, so depot 0 wins. In case 2 the gaps are 9, 16 and 1."
+        },
+        {
+          "input": "1\n2 3 3\n2 -1 4\n0 0 0\n1 1 1\n9 9 9\n2 0 3\n",
+          "expected": "2 2\n0 3\n",
+          "explanation": "The first parcel has squared distances 14, 174 and 2; the second one 3, 243 and 13."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n5\n5\n",
+          "note": "one parcel on its only depot"
+        },
+        {
+          "input": "1\n1 1 2\n0 -3\n4 0\n",
+          "note": "one parcel, one depot, two numbers"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 8\n-999 -999 -999 -999 -999 -999 -999 -999\n9999 9999 9999 9999 9999 9999 9999 9999\n9999 9999 9999 9999 9999 9999 9999 9998\n",
+          "note": "the largest gap in all eight numbers"
+        },
+        {
+          "input": "1\n3 3 2\n9999 9999\n9998 9997\n9997 9999\n9999 9998\n9998 9999\n9996 9997\n",
+          "note": "neighbours at the top of the range, where small gaps hide in big products"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4 2\n3 3\n-1 0\n2 2\n2 2\n2 2\n2 2\n",
+          "note": "all depots are the same place"
+        },
+        {
+          "input": "1\n4 1 3\n1 2 3\n0 0 0\n-5 5 -5\n9 9 9\n1 1 1\n",
+          "note": "one depot for many parcels"
+        },
+        {
+          "input": "1\n1 5 1\n0\n9\n-8\n7\n-6\n5\n",
+          "note": "many depots for one parcel, the closest is last"
+        },
+        {
+          "input": "1\n3 3 3\n1 0 0\n0 5 0\n0 0 9\n0 0 8\n1 1 1\n0 6 1\n",
+          "note": "square shapes, where a wrong axis does not crash"
+        },
+        {
+          "input": "1\n1 4 2\n0 0\n5 5\n3 4\n6 0\n-4 3\n",
+          "note": "a tie between the second and the last depot"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          6,
+          2,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          8,
+          8,
+          1,
+          "tie"
+        ],
+        [
+          14,
+          30,
+          5,
+          7,
+          4,
+          "far"
+        ],
+        [
+          15,
+          30,
+          6,
+          6,
+          8,
+          "any"
+        ],
+        [
+          16,
+          60,
+          9,
+          4,
+          3,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          1000,
+          8,
+          "full"
+        ],
+        [
+          22,
+          4,
+          5000,
+          400,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          1000,
+          8,
+          "bigfew"
+        ],
+        [
+          32,
+          60,
+          300,
+          30,
+          2,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Write $(p - q)^2$ out for one number. Which pieces depend on the parcel only, which on the depot only, and which on both?",
+    "The piece that needs both is a sum of products over `d`. For all pairs at once that is something NumPy does in a single step, and it never makes an array of three axes.",
+    "Take the table of products of every parcel with every depot, multiply by `-2`, add the squared length of each depot along the columns and of each parcel along the rows. The smallest place in every row is the answer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n m d)",
+      "space": "O(1)",
+      "summary": "For every parcel walk over all depots, add up the squared differences and keep the first smallest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n m d)",
+      "space": "O(n m)",
+      "summary": "Open the square, so the only part that joins a parcel and a depot is one matrix product; then add the squared lengths and take the smallest place of each row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A map with four parcels as circles and eight depots as squares. For the chosen parcel an arrow visits the depots one by one, and its row in the table of squared distances fills up while the closest depot so far stays marked.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"parcel","kind":"choice","label":{"en":"Parcel","hi-Latn":"Parcel"},"values":["P1","P2","P3","P4"],"start":0}],"marks":[{"type":"dots","points":[[2,3],[7,2],[5,5],[9,8]],"tone":"second"},{"type":"dots","points":[[1,1],[4,2],[8,1],[3,5],[7,5],[2,9],[6,9],[9,6]],"tone":"mute","shape":"square","labels":["D0","D1","D2","D3","D4","D5","D6","D7"]},{"type":"dots","points":[[2,3]],"tone":"main","big":true},{"type":"arrows","pairs":[[2,3,1,1]],"tone":"good"},{"type":"arrows","pairs":[[2,3,4,2]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[2,3,8,1]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[2,3,3,5]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[2,3,7,5]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[2,3,2,9]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[2,3,6,9]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[2,3,9,6]],"tone":"main","dashed":true},{"type":"dots","points":[[7,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[7,2,1,1]],"tone":"good"},{"type":"arrows","pairs":[[7,2,4,2]],"tone":"good"},{"type":"arrows","pairs":[[7,2,8,1]],"tone":"good"},{"type":"arrows","pairs":[[7,2,3,5]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[7,2,7,5]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[7,2,2,9]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[7,2,6,9]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[7,2,9,6]],"tone":"main","dashed":true},{"type":"dots","points":[[5,5]],"tone":"main","big":true},{"type":"arrows","pairs":[[5,5,1,1]],"tone":"good"},{"type":"arrows","pairs":[[5,5,4,2]],"tone":"good"},{"type":"arrows","pairs":[[5,5,8,1]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[5,5,3,5]],"tone":"good"},{"type":"arrows","pairs":[[5,5,7,5]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[5,5,2,9]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[5,5,6,9]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[5,5,9,6]],"tone":"main","dashed":true},{"type":"dots","points":[[9,8]],"tone":"main","big":true},{"type":"arrows","pairs":[[9,8,1,1]],"tone":"good"},{"type":"arrows","pairs":[[9,8,4,2]],"tone":"good"},{"type":"arrows","pairs":[[9,8,8,1]],"tone":"good"},{"type":"arrows","pairs":[[9,8,3,5]],"tone":"good"},{"type":"arrows","pairs":[[9,8,7,5]],"tone":"good"},{"type":"arrows","pairs":[[9,8,2,9]],"tone":"main","dashed":true},{"type":"arrows","pairs":[[9,8,6,9]],"tone":"good"},{"type":"arrows","pairs":[[9,8,9,6]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"P1 to D0: 1² + 2² = 5. This is the closest so far.","hi-Latn":"P1 se D0: 1² + 2² = 5. Ye ab tak sabse paas hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"5","tone":"main"},{"label":"Closest","value":"D0","tone":"good"},{"label":"Its squared distance","value":"5","tone":"good"}]},{"caption":{"en":"P1 to D1: 2² + 1² = 5. Equal to D0, but D0 has the smaller number and stays.","hi-Latn":"P1 se D1: 2² + 1² = 5. D0 ke barabar, par D0 ka number chhota hai, wahi rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good","main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"5","tone":"main"},{"label":"Closest","value":"D0","tone":"good"},{"label":"Its squared distance","value":"5","tone":"good"}]},{"caption":{"en":"P1 to D2: 6² + 2² = 40. D0 with 5 stays the closest.","hi-Latn":"P1 se D2: 6² + 2² = 40. D0, 5 ke saath, sabse paas rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,5],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,"main",null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"40","tone":"main"},{"label":"Closest","value":"D0","tone":"good"},{"label":"Its squared distance","value":"5","tone":"good"}]},{"caption":{"en":"P1 to D3: 1² + 2² = 5. Equal to D0, but D0 has the smaller number and stays.","hi-Latn":"P1 se D3: 1² + 2² = 5. D0 ke barabar, par D0 ka number chhota hai, wahi rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,6],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"5","tone":"main"},{"label":"Closest","value":"D0","tone":"good"},{"label":"Its squared distance","value":"5","tone":"good"}]},{"caption":{"en":"P1 to D4: 5² + 2² = 29. D0 with 5 stays the closest.","hi-Latn":"P1 se D4: 5² + 2² = 29. D0, 5 ke saath, sabse paas rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,7],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,"main",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"29","tone":"main"},{"label":"Closest","value":"D0","tone":"good"},{"label":"Its squared distance","value":"5","tone":"good"}]},{"caption":{"en":"P1 to D5: 0² + 6² = 36. D0 with 5 stays the closest.","hi-Latn":"P1 se D5: 0² + 6² = 36. D0, 5 ke saath, sabse paas rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,8],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"36","tone":"main"},{"label":"Closest","value":"D0","tone":"good"},{"label":"Its squared distance","value":"5","tone":"good"}]},{"caption":{"en":"P1 to D6: 4² + 6² = 52. D0 with 5 stays the closest.","hi-Latn":"P1 se D6: 4² + 6² = 52. D0, 5 ke saath, sabse paas rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,9],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"52","tone":"main"},{"label":"Closest","value":"D0","tone":"good"},{"label":"Its squared distance","value":"5","tone":"good"}]},{"caption":{"en":"P1 to D7: 7² + 3² = 58. D0 with 5 stays the closest.","hi-Latn":"P1 se D7: 7² + 3² = 58. D0, 5 ke saath, sabse paas rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,10],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"58","tone":"main"},{"label":"Closest","value":"D0","tone":"good"},{"label":"Its squared distance","value":"5","tone":"good"}]}]},{"frames":[{"caption":{"en":"P2 to D0: 6² + 1² = 37. This is the closest so far.","hi-Latn":"P2 se D0: 6² + 1² = 37. Ye ab tak sabse paas hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,11,12],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"37","tone":"main"},{"label":"Closest","value":"D0","tone":"good"},{"label":"Its squared distance","value":"37","tone":"good"}]},{"caption":{"en":"P2 to D1: 3² + 0² = 9. This is the closest so far.","hi-Latn":"P2 se D1: 3² + 0² = 9. Ye ab tak sabse paas hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,11,13],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,"good",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"9","tone":"main"},{"label":"Closest","value":"D1","tone":"good"},{"label":"Its squared distance","value":"9","tone":"good"}]},{"caption":{"en":"P2 to D2: 1² + 1² = 2. This is the closest so far.","hi-Latn":"P2 se D2: 1² + 1² = 2. Ye ab tak sabse paas hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,11,14],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"2","tone":"main"},{"label":"Closest","value":"D2","tone":"good"},{"label":"Its squared distance","value":"2","tone":"good"}]},{"caption":{"en":"P2 to D3: 4² + 3² = 25. D2 with 2 stays the closest.","hi-Latn":"P2 se D3: 4² + 3² = 25. D2, 2 ke saath, sabse paas rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,11,14,15],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good","main",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"25","tone":"main"},{"label":"Closest","value":"D2","tone":"good"},{"label":"Its squared distance","value":"2","tone":"good"}]},{"caption":{"en":"P2 to D4: 0² + 3² = 9. D2 with 2 stays the closest.","hi-Latn":"P2 se D4: 0² + 3² = 9. D2, 2 ke saath, sabse paas rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,11,14,16],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,"main",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"9","tone":"main"},{"label":"Closest","value":"D2","tone":"good"},{"label":"Its squared distance","value":"2","tone":"good"}]},{"caption":{"en":"P2 to D5: 5² + 7² = 74. D2 with 2 stays the closest.","hi-Latn":"P2 se D5: 5² + 7² = 74. D2, 2 ke saath, sabse paas rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,11,14,17],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,"main",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"74","tone":"main"},{"label":"Closest","value":"D2","tone":"good"},{"label":"Its squared distance","value":"2","tone":"good"}]},{"caption":{"en":"P2 to D6: 1² + 7² = 50. D2 with 2 stays the closest.","hi-Latn":"P2 se D6: 1² + 7² = 50. D2, 2 ke saath, sabse paas rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,11,14,18],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,"main",null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"50","tone":"main"},{"label":"Closest","value":"D2","tone":"good"},{"label":"Its squared distance","value":"2","tone":"good"}]},{"caption":{"en":"P2 to D7: 2² + 4² = 20. D2 with 2 stays the closest.","hi-Latn":"P2 se D7: 2² + 4² = 20. D2, 2 ke saath, sabse paas rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,11,14,19],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,"main"],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"20","tone":"main"},{"label":"Closest","value":"D2","tone":"good"},{"label":"Its squared distance","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"P3 to D0: 4² + 4² = 32. This is the closest so far.","hi-Latn":"P3 se D0: 4² + 4² = 32. Ye ab tak sabse paas hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,20,21],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[32,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],["good",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"32","tone":"main"},{"label":"Closest","value":"D0","tone":"good"},{"label":"Its squared distance","value":"32","tone":"good"}]},{"caption":{"en":"P3 to D1: 1² + 3² = 10. This is the closest so far.","hi-Latn":"P3 se D1: 1² + 3² = 10. Ye ab tak sabse paas hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,20,22],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[32,10,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,"good",null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"10","tone":"main"},{"label":"Closest","value":"D1","tone":"good"},{"label":"Its squared distance","value":"10","tone":"good"}]},{"caption":{"en":"P3 to D2: 3² + 4² = 25. D1 with 10 stays the closest.","hi-Latn":"P3 se D2: 3² + 4² = 25. D1, 10 ke saath, sabse paas rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,20,22,23],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[32,10,25,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,"good","main",null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"25","tone":"main"},{"label":"Closest","value":"D1","tone":"good"},{"label":"Its squared distance","value":"10","tone":"good"}]},{"caption":{"en":"P3 to D3: 2² + 0² = 4. This is the closest so far.","hi-Latn":"P3 se D3: 2² + 0² = 4. Ye ab tak sabse paas hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,20,24],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[32,10,25,4,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,null,"good",null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"4","tone":"main"},{"label":"Closest","value":"D3","tone":"good"},{"label":"Its squared distance","value":"4","tone":"good"}]},{"caption":{"en":"P3 to D4: 2² + 0² = 4. Equal to D3, but D3 has the smaller number and stays.","hi-Latn":"P3 se D4: 2² + 0² = 4. D3 ke barabar, par D3 ka number chhota hai, wahi rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,20,24,25],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[32,10,25,4,4,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,null,"good","main",null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"4","tone":"main"},{"label":"Closest","value":"D3","tone":"good"},{"label":"Its squared distance","value":"4","tone":"good"}]},{"caption":{"en":"P3 to D5: 3² + 4² = 25. D3 with 4 stays the closest.","hi-Latn":"P3 se D5: 3² + 4² = 25. D3, 4 ke saath, sabse paas rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,20,24,26],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[32,10,25,4,4,25,null,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,null,"good",null,"main",null,null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"25","tone":"main"},{"label":"Closest","value":"D3","tone":"good"},{"label":"Its squared distance","value":"4","tone":"good"}]},{"caption":{"en":"P3 to D6: 1² + 4² = 17. D3 with 4 stays the closest.","hi-Latn":"P3 se D6: 1² + 4² = 17. D3, 4 ke saath, sabse paas rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,20,24,27],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[32,10,25,4,4,25,17,null],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,null,"good",null,null,"main",null],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"17","tone":"main"},{"label":"Closest","value":"D3","tone":"good"},{"label":"Its squared distance","value":"4","tone":"good"}]},{"caption":{"en":"P3 to D7: 4² + 1² = 17. D3 with 4 stays the closest.","hi-Latn":"P3 se D7: 4² + 1² = 17. D3, 4 ke saath, sabse paas rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,20,24,28],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[32,10,25,4,4,25,17,17],[null,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,null,"good",null,null,null,"main"],[null,null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"17","tone":"main"},{"label":"Closest","value":"D3","tone":"good"},{"label":"Its squared distance","value":"4","tone":"good"}]}]},{"frames":[{"caption":{"en":"P4 to D0: 8² + 7² = 113. This is the closest so far.","hi-Latn":"P4 se D0: 8² + 7² = 113. Ye ab tak sabse paas hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,29,30],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[32,10,25,4,4,25,17,17],[113,null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,null,"good",null,null,null,null],["good",null,null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"113","tone":"main"},{"label":"Closest","value":"D0","tone":"good"},{"label":"Its squared distance","value":"113","tone":"good"}]},{"caption":{"en":"P4 to D1: 5² + 6² = 61. This is the closest so far.","hi-Latn":"P4 se D1: 5² + 6² = 61. Ye ab tak sabse paas hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,29,31],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[32,10,25,4,4,25,17,17],[113,61,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,null,"good",null,null,null,null],[null,"good",null,null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"61","tone":"main"},{"label":"Closest","value":"D1","tone":"good"},{"label":"Its squared distance","value":"61","tone":"good"}]},{"caption":{"en":"P4 to D2: 1² + 7² = 50. This is the closest so far.","hi-Latn":"P4 se D2: 1² + 7² = 50. Ye ab tak sabse paas hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,29,32],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[32,10,25,4,4,25,17,17],[113,61,50,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,null,"good",null,null,null,null],[null,null,"good",null,null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"50","tone":"main"},{"label":"Closest","value":"D2","tone":"good"},{"label":"Its squared distance","value":"50","tone":"good"}]},{"caption":{"en":"P4 to D3: 6² + 3² = 45. This is the closest so far.","hi-Latn":"P4 se D3: 6² + 3² = 45. Ye ab tak sabse paas hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,29,33],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[32,10,25,4,4,25,17,17],[113,61,50,45,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,null,"good",null,null,null,null],[null,null,null,"good",null,null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"45","tone":"main"},{"label":"Closest","value":"D3","tone":"good"},{"label":"Its squared distance","value":"45","tone":"good"}]},{"caption":{"en":"P4 to D4: 2² + 3² = 13. This is the closest so far.","hi-Latn":"P4 se D4: 2² + 3² = 13. Ye ab tak sabse paas hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,29,34],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[32,10,25,4,4,25,17,17],[113,61,50,45,13,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,null,"good",null,null,null,null],[null,null,null,null,"good",null,null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"13","tone":"main"},{"label":"Closest","value":"D4","tone":"good"},{"label":"Its squared distance","value":"13","tone":"good"}]},{"caption":{"en":"P4 to D5: 7² + 1² = 50. D4 with 13 stays the closest.","hi-Latn":"P4 se D5: 7² + 1² = 50. D4, 13 ke saath, sabse paas rehta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,29,34,35],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[32,10,25,4,4,25,17,17],[113,61,50,45,13,50,null,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,null,"good",null,null,null,null],[null,null,null,null,"good","main",null,null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"50","tone":"main"},{"label":"Closest","value":"D4","tone":"good"},{"label":"Its squared distance","value":"13","tone":"good"}]},{"caption":{"en":"P4 to D6: 3² + 1² = 10. This is the closest so far.","hi-Latn":"P4 se D6: 3² + 1² = 10. Ye ab tak sabse paas hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,29,36],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[32,10,25,4,4,25,17,17],[113,61,50,45,13,50,10,null]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,null,"good",null,null,null,null],[null,null,null,null,null,null,"good",null]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"10","tone":"main"},{"label":"Closest","value":"D6","tone":"good"},{"label":"Its squared distance","value":"10","tone":"good"}]},{"caption":{"en":"P4 to D7: 0² + 2² = 4. This is the closest so far.","hi-Latn":"P4 se D7: 0² + 2² = 4. Ye ab tak sabse paas hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,29,37],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[5,5,40,5,29,36,52,58],[37,9,2,25,9,74,50,20],[32,10,25,4,4,25,17,17],[113,61,50,45,13,50,10,4]],"tones":[["good",null,null,null,null,null,null,null],[null,null,"good",null,null,null,null,null],[null,null,null,"good",null,null,null,null],[null,null,null,null,null,null,null,"good"]],"rowNames":["P1","P2","P3","P4"],"colNames":["D0","D1","D2","D3","D4","D5","D6","D7"],"title":{"en":"Squared distances","hi-Latn":"Squared distances"}}],"readouts":[{"label":"Now","value":"4","tone":"main"},{"label":"Closest","value":"D7","tone":"good"},{"label":"Its squared distance","value":"4","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get all squared distances between two sets of points without an array of three axes?",
+    "back": "Open the square: the squared length of each row point, plus that of each column point, minus twice the matrix product. Only a table of n by m is made."
+  },
+  "related": [
+    "ml-belt-weight-window-spread",
+    "ml-app-model-row-floor"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har parcel apne sabse paas wale depot ko",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki shuruaat line `n m d` se hoti hai. Phir `n` lines mein ek ek parcel ke `d` numbers, phir `m` lines mein ek ek depot ke `d` numbers.",
+      "output_format": "Har case ke har parcel ke liye ek line: uska depot number aur squared distance, dono whole numbers.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, the sum of n over all cases ≤ 20000`\n- `1 ≤ m ≤ 1000, the sum of m over all cases ≤ 2000`\n- `1 ≤ d ≤ 8`\n- `-999 ≤ every number ≤ 9999`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek parcel aur ek depot hamesha hota hai.",
+        "ties": "Sabse paas wale depots mein sabse chhota number.",
+        "floating": "Saare jawab whole numbers hain aur bilkul same hone chahiye."
+      },
+      "hints": [
+        "Ek number ke liye $(p - q)^2$ ko khol kar likho. Kaunse hisse sirf parcel par, kaunse sirf depot par, aur kaunse dono par depend karte hain?",
+        "Jis hisse ko dono chahiye, wo `d` par products ka sum hai. Saare pairs ke liye NumPy ise ek hi step mein karta hai, aur teen axes wala array kabhi nahi banta.",
+        "Har parcel aur har depot ke products ki table lo, `-2` se multiply karo, columns par har depot ki squared length aur rows par har parcel ki squared length jodo. Har row ki sabse chhoti jagah hi jawab hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har parcel ke liye saare depots par jao, squared differences jodo aur pehla sabse chhota rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Square ko kholo, to parcel aur depot ko jodne wala hissa sirf ek matrix product hai; phir squared lengths jodo aur har row ki sabse chhoti jagah lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein teesra parcel dono depots se 25 par hai, isliye depot 0 jeetta hai. Case 2 mein distances 9, 16 aur 1 hain."
+            },
+            {
+              "explanation": "Pehle parcel ke squared distances 14, 174 aur 2 hain; doosre ke 3, 243 aur 13."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek map par chaar parcel gol aur aath depot square hain. Chune hue parcel se ek arrow ek ek karke depots par jaata hai, aur squared distance ki table mein uski row bharti hai; ab tak ka sabse paas wala depot mark rehta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Points ke do sets ke beech saare squared distances teen axes wale array ke bina kaise nikaalein?",
+        "back": "Square ko kholo: har row point ki squared length, plus har column point ki squared length, minus do guna matrix product. Sirf n by m ki table banti hai."
+      }
+    }
+  }
+}

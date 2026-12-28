@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-thin-layers-route",
+  "version": 1,
+  "title": "Two thin layers in place of a thick one",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1720,
+  "tags": {
+    "topics": [
+      "numpy",
+      "low-rank",
+      "linear-algebra",
+      "cost"
+    ],
+    "patterns": [
+      "singular-value-decomposition",
+      "tail-energy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the classic result of Eckart and Young on the best approximation of a given rank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Faster and cheaper",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `m n eps batch`, then come the `m` rows of `W`.",
+  "output_format": "For every case one line: the width `k`, then `1` if `thin` is true and `0` if not, the multiplications, and the relative error with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 400, the sum of m · n over all cases ≤ 80000`\n- `0.01 ≤ eps ≤ 0.95, at most 2 decimals`\n- `1 ≤ batch ≤ 1000`\n- `-100 ≤ weight ≤ 100, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.01 to 0.95"
+    },
+    {
+      "name": "batch",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A matrix of zeros gives width 1 and error 0.",
+    "ties": "Equal cost does not count as saving, so thin is false.",
+    "multiple_answers": "Any pair with the smallest error is right; only its width and its error are printed.",
+    "floating": "The error is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-without-squares.py"
+      },
+      "expect": "WA",
+      "why": "Measures the part left out by the plain sum of the strengths and not by the root of the sum of their squares."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-root.py"
+      },
+      "expect": "WA",
+      "why": "Compares the share of squared size with eps, so it stops at a width whose error is still too big."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-cost-is-saving.py"
+      },
+      "expect": "WA",
+      "why": "Says the pair saves work when both ways cost the same."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-next-strength.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the strongest layer left out and forgets that many weak layers add up."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2 0.7 5\n4 0\n0 3\n3 4 0.1 10\n1 2 0 1\n2 4 0 2\n3 6 0 3\n",
+          "expected": "1 0 20 0.600000\n1 1 70 0.000000\n",
+          "explanation": "In case 1 keeping only the 4 leaves an error of 3 / 5 = 0.6, but 1 · (2 + 2) = 4 is not less than 4. In case 2 all rows are multiples of one row, so width 1 is exact and costs 7 and not 12 for each input."
+        },
+        {
+          "input": "2\n3 3 0.5 1\n6 0 0\n0 3 0\n0 0 2\n4 5 0.25 5\n2 2 0 0 0\n0 0 3 0 0\n0 0 0 1 0\n0 0 0 0 0\n",
+          "expected": "2 0 9 0.285714\n2 1 90 0.235702\n",
+          "explanation": "In case 1 width 1 leaves the root of 9 + 4 over 7, about 0.515, which is too much; width 2 leaves 2 / 7. In case 2 the strengths are 3, the root of 8, and 1, so width 2 leaves 1 over the root of 18."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.5 3\n-7\n",
+          "note": "one weight"
+        },
+        {
+          "input": "1\n1 4 0.1 2\n1 2 3 4\n",
+          "note": "one row can never save"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 0.95 1000\n100 -100 100\n-100 100 100\n100 100 -100\n",
+          "note": "the loosest eps and the largest weights"
+        },
+        {
+          "input": "1\n2 3 0.01 1\n1 0 0\n0 0.02 0\n",
+          "note": "the tightest eps needs every strength"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 5 0.1 4\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n",
+          "note": "all zeros"
+        },
+        {
+          "input": "1\n2 6 0.6 7\n4 0 0 0 0 0\n0 3 0 0 0 0\n",
+          "note": "the error is exactly eps"
+        },
+        {
+          "input": "1\n4 4 0.1 10\n1 0 1 0\n0 1 0 1\n1 0 1 0\n0 1 0 1\n",
+          "note": "the same cost both ways is no saving: 2 times 8 is 16"
+        },
+        {
+          "input": "1\n5 2 0.5 1\n1 0\n0 1\n1 0\n0 1\n0 0\n",
+          "note": "equal strengths, tall shape"
+        },
+        {
+          "input": "1\n6 6 0.3 1\n9 0 0 0 0 0\n0 2 0 0 0 0\n0 0 2 0 0 0\n0 0 0 2 0 0\n0 0 0 0 2 0\n0 0 0 0 0 2\n",
+          "note": "many weak layers together matter"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          5,
+          "low"
+        ],
+        [
+          13,
+          40,
+          5,
+          5,
+          "loose"
+        ],
+        [
+          14,
+          30,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          4,
+          9,
+          "loose"
+        ],
+        [
+          16,
+          30,
+          8,
+          8,
+          "low"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          400,
+          "full"
+        ],
+        [
+          22,
+          4,
+          100,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          280,
+          280,
+          "fullnoise"
+        ],
+        [
+          32,
+          60,
+          30,
+          40,
+          "loose"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Any product `A @ B` of width `k` has rank at most `k`. So the question is how close a matrix of rank `k` can come to `W`.",
+    "Write `W` as a sum of simple layers, each one column times one row, ordered by strength, with columns and rows at right angles. Keeping the `k` strongest is the best you can do. What is left over then?",
+    "The squared error is the sum of the squares of the strengths left out. Add these squares from the weakest end, take the root, divide by the norm of `W`, and take the first width that is small enough."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m n^2) for each round of turns",
+      "space": "O(m n)",
+      "summary": "Turn pairs of columns until all columns stand at right angles; their lengths are the strengths. Then try the widths one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m n min(m, n))",
+      "space": "O(m n)",
+      "summary": "Split W into orthogonal layers by strength; the root of the sum of the left-out squares is the best error of every width, so one split answers all widths."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A heat map of an eight by ten layer rebuilt from a pair of growing width. Next to it a line shows how the relative error falls with the width, with the allowed error as a dashed level.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"kind","kind":"choice","label":{"en":"Layer","hi-Latn":"Layer"},"values":["calm","mixed","pure noise"],"start":0}],"marks":[{"type":"segments","pairs":[[0.5,0.2,8.5,0.2]],"tone":"second","dashed":true},{"type":"line","points":[[1,0.347],[2,0.01166],[3,0.009325],[4,0.00717],[5,0.004737],[6,0.00329],[7,0.001022],[8,4.495e-16]],"tone":"mute"},{"type":"dots","points":[[1,0.347],[2,0.01166],[3,0.009325],[4,0.00717],[5,0.004737],[6,0.00329],[7,0.001022],[8,4.495e-16]],"tone":"mute"},{"type":"dots","points":[[1,0.347]],"tone":"bad","big":true},{"type":"dots","points":[[2,0.01166]],"tone":"good","big":true},{"type":"dots","points":[[3,0.009325]],"tone":"good","big":true},{"type":"dots","points":[[4,0.00717]],"tone":"good","big":true},{"type":"dots","points":[[5,0.004737]],"tone":"good","big":true},{"type":"dots","points":[[6,0.00329]],"tone":"good","big":true},{"type":"dots","points":[[7,0.001022]],"tone":"good","big":true},{"type":"dots","points":[[8,4.495e-16]],"tone":"good","big":true},{"type":"line","points":[[1,0.3663],[2,0.1048],[3,0.08362],[4,0.06445],[5,0.04241],[6,0.02803],[7,0.007762],[8,3.867e-15]],"tone":"mute"},{"type":"dots","points":[[1,0.3663],[2,0.1048],[3,0.08362],[4,0.06445],[5,0.04241],[6,0.02803],[7,0.007762],[8,3.867e-15]],"tone":"mute"},{"type":"dots","points":[[1,0.3663]],"tone":"bad","big":true},{"type":"dots","points":[[2,0.1048]],"tone":"good","big":true},{"type":"dots","points":[[3,0.08362]],"tone":"good","big":true},{"type":"dots","points":[[4,0.06445]],"tone":"good","big":true},{"type":"dots","points":[[5,0.04241]],"tone":"good","big":true},{"type":"dots","points":[[6,0.02803]],"tone":"good","big":true},{"type":"dots","points":[[7,0.007762]],"tone":"good","big":true},{"type":"dots","points":[[8,3.867e-15]],"tone":"good","big":true},{"type":"line","points":[[1,0.8318],[2,0.6861],[3,0.5505],[4,0.4176],[5,0.285],[6,0.1116],[7,0.05225],[8,1.041e-15]],"tone":"mute"},{"type":"dots","points":[[1,0.8318],[2,0.6861],[3,0.5505],[4,0.4176],[5,0.285],[6,0.1116],[7,0.05225],[8,1.041e-15]],"tone":"mute"},{"type":"dots","points":[[1,0.8318]],"tone":"bad","big":true},{"type":"dots","points":[[2,0.6861]],"tone":"bad","big":true},{"type":"dots","points":[[3,0.5505]],"tone":"bad","big":true},{"type":"dots","points":[[4,0.4176]],"tone":"bad","big":true},{"type":"dots","points":[[5,0.285]],"tone":"bad","big":true},{"type":"dots","points":[[6,0.1116]],"tone":"good","big":true},{"type":"dots","points":[[7,0.05225]],"tone":"good","big":true},{"type":"dots","points":[[8,1.041e-15]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Width 1: error 0.35, above 0.20. Cost 18 against 80, a saving.","hi-Latn":"Width 1: error 0.35, 0.20 se upar. Kharch 18, moti layer ka 80, bachat hai."},"panels":[{"type":"cells","rows":[[11,10.3,9.1,7.6,5.8,3.8,1.9,0.2,-1,-1.9],[11.7,10.9,9.7,8.1,6.2,4.1,2.1,0.2,-1.1,-2],[11.9,11.1,9.9,8.3,6.3,4.2,2.1,0.2,-1.1,-2.1],[11.2,10.5,9.3,7.8,5.9,3.9,2,0.2,-1,-1.9],[9.5,8.9,7.9,6.6,5,3.3,1.7,0.2,-0.9,-1.6],[6.8,6.4,5.7,4.8,3.6,2.4,1.2,0.1,-0.6,-1.2],[3.6,3.4,3,2.5,1.9,1.3,0.6,0.1,-0.3,-0.6],[0.2,0.1,0.1,0.1,0.1,0.1,0,0,0,0]],"heat":[-12.44,12.44],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,0.449],"marks":[0,1,2,3],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.347","tone":"bad"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"18","tone":"good"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 2: error 0.01, within 0.20. Cost 36 against 80, a saving. First width that fits.","hi-Latn":"Width 2: error 0.01, 0.20 ke andar. Kharch 36, moti layer ka 80, bachat hai. Pehli width jo chalti hai."},"panels":[{"type":"cells","rows":[[12.2,10.6,8.8,6.8,4.4,2.1,-0.4,-2.6,-4.5,-6.1],[12.4,11.2,9.5,7.6,5.4,3,0.7,-1.4,-3.1,-4.5],[12.1,11.2,9.8,8.1,6.1,3.9,1.8,-0.2,-1.6,-2.7],[10.9,10.4,9.3,8,6.2,4.3,2.5,0.9,-0.2,-0.9],[8.8,8.7,8.1,7.1,5.8,4.4,3,1.9,1.2,0.9],[5.7,6.1,6,5.5,4.9,4.1,3.4,2.8,2.7,2.8],[2.2,3,3.4,3.5,3.6,3.4,3.4,3.5,4,4.5],[-1.7,-0.4,0.6,1.3,2.1,2.7,3.4,4.2,5.2,6.2]],"heat":[-12.44,12.44],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,0.449],"marks":[0,1,2,4],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.012","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"36","tone":"good"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 3: error 0.01, within 0.20. Cost 54 against 80, a saving.","hi-Latn":"Width 3: error 0.01, 0.20 ke andar. Kharch 54, moti layer ka 80, bachat hai."},"panels":[{"type":"cells","rows":[[12.2,10.6,8.8,6.8,4.4,2.1,-0.4,-2.6,-4.5,-6.1],[12.5,11.1,9.5,7.7,5.3,3,0.8,-1.4,-3.1,-4.5],[12,11.3,9.9,8.1,6.1,4,1.7,-0.1,-1.6,-2.7],[10.8,10.4,9.3,7.9,6.3,4.4,2.5,0.9,-0.2,-0.9],[8.8,8.7,8.1,7.1,5.8,4.4,3.1,1.9,1.2,0.9],[5.8,6,5.9,5.6,4.9,4,3.5,2.8,2.8,2.8],[2.1,3,3.4,3.5,3.6,3.4,3.4,3.5,4,4.5],[-1.7,-0.4,0.6,1.3,2.1,2.7,3.4,4.2,5.2,6.2]],"heat":[-12.44,12.44],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,0.449],"marks":[0,1,2,5],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.009","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"54","tone":"good"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 4: error 0.01, within 0.20. Cost 72 against 80, a saving.","hi-Latn":"Width 4: error 0.01, 0.20 ke andar. Kharch 72, moti layer ka 80, bachat hai."},"panels":[{"type":"cells","rows":[[12.2,10.6,8.9,6.8,4.5,2,-0.4,-2.6,-4.5,-6.2],[12.5,11.1,9.5,7.7,5.3,3,0.8,-1.4,-3.1,-4.5],[12,11.3,9.9,8.1,6.1,4,1.7,-0.1,-1.6,-2.7],[10.8,10.4,9.4,7.9,6.3,4.4,2.5,0.9,-0.2,-0.9],[8.8,8.7,7.9,7.2,5.8,4.4,3.1,1.8,1.2,0.9],[5.7,5.9,6,5.5,4.9,4,3.5,2.8,2.8,2.8],[2.2,3,3.4,3.5,3.6,3.5,3.4,3.5,4,4.5],[-1.7,-0.4,0.6,1.3,2.2,2.7,3.4,4.2,5.2,6.2]],"heat":[-12.44,12.44],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,0.449],"marks":[0,1,2,6],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.007","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"72","tone":"good"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 5: error 0.00, within 0.20. Cost 90 against 80, no saving.","hi-Latn":"Width 5: error 0.00, 0.20 ke andar. Kharch 90, moti layer ka 80, bachat nahi."},"panels":[{"type":"cells","rows":[[12.2,10.6,8.8,6.8,4.5,2,-0.4,-2.6,-4.5,-6.1],[12.5,11.1,9.5,7.7,5.4,2.9,0.8,-1.4,-3.1,-4.5],[12,11.3,9.9,8.1,6.1,4,1.7,-0.1,-1.6,-2.7],[10.8,10.4,9.4,7.9,6.2,4.4,2.5,0.9,-0.2,-0.9],[8.8,8.7,7.9,7.2,5.8,4.4,3.1,1.8,1.2,0.9],[5.8,6,6.1,5.5,4.8,4,3.5,2.9,2.8,2.8],[2.1,3,3.3,3.6,3.6,3.4,3.4,3.4,4,4.5],[-1.7,-0.4,0.6,1.3,2.3,2.6,3.3,4.1,5.2,6.3]],"heat":[-12.44,12.44],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,0.449],"marks":[0,1,2,7],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.005","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"90","tone":"bad"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 6: error 0.00, within 0.20. Cost 108 against 80, no saving.","hi-Latn":"Width 6: error 0.00, 0.20 ke andar. Kharch 108, moti layer ka 80, bachat nahi."},"panels":[{"type":"cells","rows":[[12.2,10.6,8.8,6.8,4.5,2,-0.4,-2.6,-4.5,-6.1],[12.5,11.1,9.5,7.7,5.4,2.9,0.8,-1.4,-3.1,-4.5],[12,11.3,9.9,8.1,6.1,4,1.7,-0.1,-1.7,-2.7],[10.8,10.4,9.4,7.9,6.2,4.4,2.5,0.9,-0.1,-0.9],[8.8,8.7,7.9,7.2,5.7,4.4,3.1,1.8,1.2,0.9],[5.8,5.9,6.1,5.5,4.8,4,3.5,2.9,2.8,2.8],[2.2,3,3.3,3.5,3.7,3.4,3.4,3.5,3.9,4.5],[-1.7,-0.4,0.6,1.4,2.2,2.6,3.3,4.1,5.3,6.3]],"heat":[-12.44,12.44],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,0.449],"marks":[0,1,2,8],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.003","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"108","tone":"bad"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 7: error 0.00, within 0.20. Cost 126 against 80, no saving.","hi-Latn":"Width 7: error 0.00, 0.20 ke andar. Kharch 126, moti layer ka 80, bachat nahi."},"panels":[{"type":"cells","rows":[[12.2,10.6,8.8,6.8,4.5,2,-0.4,-2.6,-4.5,-6.1],[12.4,11.1,9.5,7.8,5.4,2.9,0.8,-1.4,-3.1,-4.5],[12,11.3,9.9,8,6.1,4,1.7,-0.1,-1.7,-2.7],[10.8,10.4,9.4,8,6.2,4.4,2.5,0.9,-0.1,-1],[8.9,8.7,7.9,7.1,5.7,4.5,3.1,1.8,1.2,0.9],[5.8,5.9,6.1,5.5,4.9,4,3.5,2.9,2.8,2.8],[2.2,3,3.3,3.6,3.7,3.4,3.4,3.5,3.9,4.5],[-1.7,-0.4,0.6,1.3,2.2,2.7,3.3,4.1,5.3,6.3]],"heat":[-12.44,12.44],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,0.449],"marks":[0,1,2,9],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.001","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"126","tone":"bad"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 8: error 0.00, within 0.20. Cost 144 against 80, no saving.","hi-Latn":"Width 8: error 0.00, 0.20 ke andar. Kharch 144, moti layer ka 80, bachat nahi."},"panels":[{"type":"cells","rows":[[12.2,10.6,8.8,6.8,4.5,2,-0.4,-2.7,-4.5,-6.1],[12.4,11.1,9.5,7.8,5.4,2.9,0.8,-1.4,-3.1,-4.5],[12,11.3,9.9,8.1,6.1,4,1.7,-0.1,-1.7,-2.7],[10.8,10.4,9.4,8,6.2,4.4,2.5,0.9,-0.1,-1],[8.9,8.7,7.9,7.1,5.7,4.5,3.1,1.8,1.2,0.9],[5.8,5.9,6.1,5.5,4.9,4,3.5,2.9,2.8,2.8],[2.1,3,3.3,3.5,3.7,3.4,3.4,3.5,3.9,4.5],[-1.7,-0.4,0.6,1.4,2.2,2.6,3.3,4.1,5.3,6.3]],"heat":[-12.44,12.44],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,0.449],"marks":[0,1,2,10],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.000","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"144","tone":"bad"},{"label":"Thick cost","value":"80","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Width 1: error 0.37, above 0.20. Cost 18 against 80, a saving.","hi-Latn":"Width 1: error 0.37, 0.20 se upar. Kharch 18, moti layer ka 80, bachat hai."},"panels":[{"type":"cells","rows":[[10.8,9.9,8.6,7.6,5.8,3.5,1.6,-0.5,-0.9,-1.9],[11.7,10.7,9.3,8.3,6.2,3.8,1.7,-0.5,-1,-2.1],[12,11,9.5,8.5,6.4,3.9,1.7,-0.5,-1,-2.1],[10.8,9.9,8.6,7.6,5.7,3.5,1.6,-0.5,-0.9,-1.9],[9.6,8.8,7.6,6.8,5.1,3.1,1.4,-0.4,-0.8,-1.7],[6.6,6.1,5.3,4.7,3.5,2.2,1,-0.3,-0.5,-1.2],[4,3.7,3.2,2.8,2.1,1.3,0.6,-0.2,-0.3,-0.7],[-0.1,-0.1,-0.1,-0.1,0,0,0,0,0,0]],"heat":[-12.66,12.66],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,0.4713],"marks":[0,11,12,13],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.366","tone":"bad"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"18","tone":"good"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 2: error 0.10, within 0.20. Cost 36 against 80, a saving. First width that fits.","hi-Latn":"Width 2: error 0.10, 0.20 ke andar. Kharch 36, moti layer ka 80, bachat hai. Pehli width jo chalti hai."},"panels":[{"type":"cells","rows":[[11.4,10,8.3,7.4,4.6,2.4,-0.3,-2.6,-4.2,-5.1],[12.2,10.8,9.1,8.1,5.2,2.9,0.1,-2.3,-3.7,-4.8],[12.1,11,9.5,8.4,6.1,3.6,1.3,-1.1,-1.8,-2.9],[10.7,9.9,8.6,7.7,5.9,3.7,1.9,-0.2,-0.4,-1.4],[9.2,8.8,7.8,6.9,5.8,3.8,2.5,0.8,1.2,0.2],[5.6,6,5.7,5.1,5.3,3.9,3.9,2.9,4.5,3.7],[3,3.5,3.6,3.2,3.9,3.1,3.6,3.2,4.8,4.3],[-1.2,-0.2,0.4,0.4,2,2,3.3,3.7,5.8,5.6]],"heat":[-12.66,12.66],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,0.4713],"marks":[0,11,12,14],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.105","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"36","tone":"good"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 3: error 0.08, within 0.20. Cost 54 against 80, a saving.","hi-Latn":"Width 3: error 0.08, 0.20 ke andar. Kharch 54, moti layer ka 80, bachat hai."},"panels":[{"type":"cells","rows":[[11.4,10,8.4,7.4,4.6,2.4,-0.4,-2.6,-4.2,-5.1],[13,10.2,8.8,8.5,4.9,2.1,0.9,-2.5,-3.5,-4.9],[11.1,11.8,9.8,7.9,6.5,4.5,0.2,-0.9,-2.1,-2.8],[10.3,10.2,8.8,7.5,6.1,4.1,1.4,-0.1,-0.5,-1.4],[9.5,8.5,7.7,7.1,5.7,3.5,2.9,0.8,1.2,0.2],[6.3,5.5,5.5,5.4,5,3.3,4.6,2.8,4.6,3.6],[2.9,3.6,3.6,3.2,4,3.2,3.5,3.2,4.8,4.3],[-1.6,0.1,0.5,0.2,2.1,2.3,3,3.8,5.7,5.6]],"heat":[-12.66,12.66],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,0.4713],"marks":[0,11,12,15],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.084","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"54","tone":"good"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 4: error 0.06, within 0.20. Cost 72 against 80, a saving.","hi-Latn":"Width 4: error 0.06, 0.20 ke andar. Kharch 72, moti layer ka 80, bachat hai."},"panels":[{"type":"cells","rows":[[11.3,9.7,8.9,7.3,5,2,-0.6,-2.6,-4,-5.2],[13,10,9.1,8.4,5.1,1.9,0.8,-2.5,-3.5,-4.9],[11.2,11.8,9.7,7.9,6.5,4.6,0.3,-0.9,-2.1,-2.8],[10.2,10.1,8.9,7.4,6.2,4,1.4,-0.1,-0.5,-1.4],[9.7,9.3,6.3,7.4,4.9,4.5,3.3,0.7,0.9,0.4],[6.2,5.1,6,5.3,5.4,2.9,4.4,2.8,4.8,3.5],[2.9,3.7,3.4,3.2,3.9,3.3,3.6,3.2,4.8,4.3],[-1.7,-0.3,1.1,0.1,2.5,1.9,2.8,3.8,5.8,5.5]],"heat":[-12.66,12.66],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,0.4713],"marks":[0,11,12,16],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.064","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"72","tone":"good"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 5: error 0.04, within 0.20. Cost 90 against 80, no saving.","hi-Latn":"Width 5: error 0.04, 0.20 ke andar. Kharch 90, moti layer ka 80, bachat nahi."},"panels":[{"type":"cells","rows":[[11.2,9.7,8.6,7.5,5.4,1.9,-0.7,-2.8,-4,-5],[12.9,10,8.7,8.7,5.6,1.7,0.7,-2.7,-3.5,-4.7],[11.2,11.8,9.9,7.8,6.2,4.7,0.3,-0.8,-2.1,-2.9],[10.3,10.1,9.2,7.2,5.7,4.2,1.6,0.2,-0.4,-1.6],[9.7,9.3,6.2,7.5,5,4.4,3.3,0.6,0.8,0.5],[6.3,5.1,6.7,4.8,4.5,3.3,4.7,3.3,4.9,3.2],[2.8,3.7,3,3.5,4.4,3.1,3.4,2.9,4.7,4.5],[-1.8,-0.3,0.5,0.5,3.2,1.6,2.5,3.4,5.8,5.8]],"heat":[-12.66,12.66],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,0.4713],"marks":[0,11,12,17],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.042","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"90","tone":"bad"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 6: error 0.03, within 0.20. Cost 108 against 80, no saving.","hi-Latn":"Width 6: error 0.03, 0.20 ke andar. Kharch 108, moti layer ka 80, bachat nahi."},"panels":[{"type":"cells","rows":[[11.2,9.7,8.7,7.6,5.3,1.9,-0.8,-2.9,-3.9,-5],[13,10,8.7,8.7,5.7,1.7,0.7,-2.6,-3.6,-4.7],[11.4,11.7,9.8,7.6,6.5,4.7,0.4,-0.3,-2.4,-3],[10.1,10.3,9.4,7.4,5.3,4.2,1.5,-0.4,0,-1.5],[9.6,9.4,6.3,7.6,4.8,4.4,3.2,0.3,1,0.5],[6.4,5.1,6.7,4.8,4.6,3.3,4.7,3.4,4.8,3.2],[3,3.6,2.9,3.4,4.7,3.1,3.5,3.4,4.3,4.5],[-1.9,-0.2,0.7,0.7,3,1.6,2.4,3.1,6.1,5.9]],"heat":[-12.66,12.66],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,0.4713],"marks":[0,11,12,18],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.028","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"108","tone":"bad"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 7: error 0.01, within 0.20. Cost 126 against 80, no saving.","hi-Latn":"Width 7: error 0.01, 0.20 ke andar. Kharch 126, moti layer ka 80, bachat nahi."},"panels":[{"type":"cells","rows":[[11.6,9.6,8.7,7.1,5.4,2.1,-0.9,-3.2,-4,-4.7],[12.7,10.1,8.7,9,5.6,1.6,0.8,-2.4,-3.6,-5],[11.4,11.7,9.8,7.5,6.5,4.7,0.4,-0.3,-2.4,-2.9],[9.7,10.4,9.4,7.7,5.3,4,1.6,-0.1,0,-1.8],[9.8,9.3,6.3,7.4,4.9,4.5,3.2,0.2,1,0.7],[6.6,5,6.7,4.6,4.6,3.3,4.7,3.3,4.8,3.3],[2.8,3.7,2.9,3.5,4.7,3,3.5,3.5,4.3,4.3],[-1.9,-0.2,0.7,0.6,3,1.7,2.4,3,6.1,5.9]],"heat":[-12.66,12.66],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,0.4713],"marks":[0,11,12,19],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.008","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"126","tone":"bad"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 8: error 0.00, within 0.20. Cost 144 against 80, no saving.","hi-Latn":"Width 8: error 0.00, 0.20 ke andar. Kharch 144, moti layer ka 80, bachat nahi."},"panels":[{"type":"cells","rows":[[11.6,9.5,8.6,7.1,5.4,2.1,-0.8,-3.3,-3.9,-4.8],[12.7,10.1,8.7,9,5.6,1.5,0.7,-2.3,-3.6,-4.9],[11.4,11.7,9.8,7.6,6.5,4.7,0.4,-0.3,-2.5,-2.8],[9.7,10.4,9.4,7.7,5.3,4.1,1.6,-0.2,0.1,-1.8],[9.8,9.3,6.3,7.4,4.9,4.5,3.2,0.2,1,0.7],[6.6,5,6.7,4.6,4.6,3.3,4.7,3.3,4.8,3.3],[2.8,3.6,2.8,3.5,4.8,3.1,3.6,3.5,4.4,4.2],[-1.8,-0.2,0.7,0.7,2.9,1.6,2.4,3.1,6,6]],"heat":[-12.66,12.66],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,0.4713],"marks":[0,11,12,20],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.000","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"144","tone":"bad"},{"label":"Thick cost","value":"80","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Width 1: error 0.83, above 0.20. Cost 18 against 80, a saving.","hi-Latn":"Width 1: error 0.83, 0.20 se upar. Kharch 18, moti layer ka 80, bachat hai."},"panels":[{"type":"cells","rows":[[0.1,-0.2,0.3,-0.1,0.1,0,0.3,0.4,0.3,0.2],[-0.7,0.9,-1.5,0.8,-0.4,0,-1.8,-2.1,-1.9,-1.1],[-0.7,1,-1.6,0.9,-0.4,0,-2,-2.2,-2,-1.2],[-0.8,1.1,-1.8,1,-0.4,0,-2.2,-2.5,-2.3,-1.4],[-1,1.3,-2.2,1.2,-0.5,0,-2.7,-3,-2.8,-1.7],[1.5,-2.1,3.4,-1.9,0.9,-0.1,4.2,4.7,4.3,2.6],[0.1,-0.1,0.1,-0.1,0,0,0.2,0.2,0.2,0.1],[-0.3,0.4,-0.7,0.4,-0.2,0,-0.8,-0.9,-0.9,-0.5]],"heat":[-7.295,7.295],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.007],"marks":[0,21,22,23],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.832","tone":"bad"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"18","tone":"good"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 2: error 0.69, above 0.20. Cost 36 against 80, a saving.","hi-Latn":"Width 2: error 0.69, 0.20 se upar. Kharch 36, moti layer ka 80, bachat hai."},"panels":[{"type":"cells","rows":[[0.9,-1,-0.5,0.2,0.1,-1.5,0.7,-0.9,1.4,0.2],[1.2,-1.1,-3.4,1.7,-0.2,-3.6,-0.8,-5.2,0.8,-1.1],[-1.9,2.3,-0.4,0.3,-0.5,2.4,-2.6,-0.2,-3.7,-1.3],[-0.5,0.8,-2.1,1.1,-0.4,-0.6,-2,-3,-1.8,-1.4],[0.3,-0.1,-3.5,1.8,-0.5,-2.6,-2,-5.3,-0.9,-1.6],[2.9,-3.6,1.9,-1.2,1,-2.8,4.9,2.3,6.3,2.7],[0.6,-0.7,-0.5,0.2,0.1,-1.1,0.5,-0.8,1,0.1],[0.8,-0.8,-1.8,0.9,-0.1,-2.1,-0.3,-2.8,0.7,-0.5]],"heat":[-7.295,7.295],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.007],"marks":[0,21,22,24],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.686","tone":"bad"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"36","tone":"good"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 3: error 0.55, above 0.20. Cost 54 against 80, a saving.","hi-Latn":"Width 3: error 0.55, 0.20 se upar. Kharch 54, moti layer ka 80, bachat hai."},"panels":[{"type":"cells","rows":[[-1.9,-2.3,1.1,-1,2.3,-2.2,-2.1,-1.8,2.9,1.1],[1.5,-1,-3.6,1.8,-0.5,-3.6,-0.5,-5.2,0.6,-1.2],[-3.5,1.6,0.5,-0.4,0.7,2,-4.2,-0.7,-2.9,-0.8],[-2.1,0,-1.2,0.4,0.8,-1,-3.6,-3.5,-1,-0.9],[2.8,1,-4.9,2.9,-2.4,-1.9,0.5,-4.5,-2.2,-2.4],[2.8,-3.7,2,-1.2,1.1,-2.8,4.8,2.3,6.4,2.7],[0.9,-0.6,-0.6,0.3,-0.1,-1,0.8,-0.7,0.8,0],[-2,-2,-0.3,-0.3,2,-2.8,-3,-3.7,2.1,0.3]],"heat":[-7.295,7.295],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.007],"marks":[0,21,22,25],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.550","tone":"bad"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"54","tone":"good"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 4: error 0.42, above 0.20. Cost 72 against 80, a saving.","hi-Latn":"Width 4: error 0.42, 0.20 se upar. Kharch 72, moti layer ka 80, bachat hai."},"panels":[{"type":"cells","rows":[[-2.5,-4.3,0.7,1.7,3.5,-2,-1.7,-1.2,1.2,2.7],[0.9,-3.1,-4,4.6,0.7,-3.4,-0.1,-4.5,-1,0.5],[-3.4,2,0.6,-0.9,0.5,1.9,-4.3,-0.8,-2.6,-1.1],[-1.7,1.6,-0.9,-1.6,-0.1,-1.1,-3.9,-4,0.2,-2.1],[3.1,2.1,-4.8,1.6,-3,-2,0.3,-4.8,-1.3,-3.2],[3.1,-2.4,2.2,-2.9,0.4,-2.9,4.5,1.9,7.4,1.7],[1.1,0.1,-0.5,-0.6,-0.5,-1.1,0.6,-0.9,1.4,-0.5],[-1.5,-0.3,0,-2.6,1,-2.9,-3.4,-4.2,3.5,-1]],"heat":[-7.295,7.295],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.007],"marks":[0,21,22,26],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.418","tone":"bad"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"72","tone":"good"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 5: error 0.28, above 0.20. Cost 90 against 80, no saving.","hi-Latn":"Width 5: error 0.28, 0.20 se upar. Kharch 90, moti layer ka 80, bachat nahi."},"panels":[{"type":"cells","rows":[[-2.1,-3.9,0.4,1.6,4.2,-1.9,-1.8,-1.1,1.2,2.8],[0.5,-3.5,-3.7,4.6,-0.1,-3.5,-0.1,-4.6,-1.1,0.3],[-2.9,2.5,0.2,-0.9,1.5,2,-4.4,-0.8,-2.6,-0.9],[-3.3,-0.1,0.1,-1.4,-3.4,-1.4,-3.6,-4.2,0.1,-2.8],[3.4,2.4,-5,1.5,-2.4,-2,0.3,-4.8,-1.3,-3],[2.5,-3,2.6,-2.8,-0.8,-3,4.6,1.8,7.3,1.5],[3.1,2.3,-1.9,-0.8,3.5,-0.7,0.2,-0.7,1.5,0.3],[-0.8,0.5,-0.5,-2.7,2.5,-2.8,-3.5,-4.1,3.5,-0.7]],"heat":[-7.295,7.295],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.007],"marks":[0,21,22,27],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.285","tone":"bad"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"90","tone":"bad"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 6: error 0.11, within 0.20. Cost 108 against 80, no saving. First width that fits.","hi-Latn":"Width 6: error 0.11, 0.20 ke andar. Kharch 108, moti layer ka 80, bachat nahi. Pehli width jo chalti hai."},"panels":[{"type":"cells","rows":[[-2.1,-4.1,-0.7,1,3.3,0.2,-1.8,-2.3,2,5],[0.5,-3.4,-2.8,5.1,0.6,-5.2,0,-3.6,-1.7,-1.4],[-2.9,2.5,0,-1.1,1.3,2.5,-4.4,-1,-2.4,-0.4],[-3.3,-0.1,0.2,-1.4,-3.3,-1.5,-3.6,-4.1,0.1,-2.9],[3.4,2.2,-6.1,0.9,-3.3,0.2,0.2,-6,-0.6,-0.9],[2.5,-3.1,2.4,-2.9,-1,-2.6,4.6,1.5,7.5,2],[3.1,2.4,-1.4,-0.6,3.9,-1.6,0.3,-0.2,1.2,-0.6],[-0.8,0.6,-0.1,-2.4,2.8,-3.6,-3.5,-3.7,3.3,-1.5]],"heat":[-7.295,7.295],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.007],"marks":[0,21,22,28],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.112","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"108","tone":"bad"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 7: error 0.05, within 0.20. Cost 126 against 80, no saving.","hi-Latn":"Width 7: error 0.05, 0.20 ke andar. Kharch 126, moti layer ka 80, bachat nahi."},"panels":[{"type":"cells","rows":[[-2.4,-4,-0.7,1.3,3.4,0.3,-1.7,-2.4,2.2,4.9],[0.8,-3.6,-2.7,4.9,0.6,-5.3,-0.2,-3.6,-1.9,-1.3],[-2.2,2,0.2,-1.6,1.1,2.3,-4.8,-1,-3.1,-0.2],[-3.9,0.2,0.1,-0.8,-3.2,-1.3,-3.2,-4.2,0.6,-3.1],[3.5,2.1,-6,0.8,-3.3,0.1,0.1,-5.9,-0.7,-0.8],[2.9,-3.3,2.4,-3.2,-1,-2.7,4.4,1.6,7.2,2.2],[2.5,2.8,-1.6,-0.1,4,-1.4,0.6,-0.2,1.7,-0.8],[-0.4,0.4,0,-2.7,2.8,-3.7,-3.7,-3.7,3,-1.4]],"heat":[-7.295,7.295],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.007],"marks":[0,21,22,29],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.052","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"126","tone":"bad"},{"label":"Thick cost","value":"80","tone":"mute"}]},{"caption":{"en":"Width 8: error 0.00, within 0.20. Cost 144 against 80, no saving.","hi-Latn":"Width 8: error 0.00, 0.20 ke andar. Kharch 144, moti layer ka 80, bachat nahi."},"panels":[{"type":"cells","rows":[[-2.4,-4,-0.7,1.3,3.4,0.3,-1.7,-2.4,2.2,4.9],[0.8,-3.7,-2.9,4.8,0.6,-5.2,-0.3,-3.5,-1.9,-1.5],[-2.1,1.7,-0.2,-1.8,1.2,2.5,-4.9,-0.8,-2.9,-0.5],[-3.9,0.1,-0.1,-0.9,-3.1,-1.2,-3.3,-4.1,0.7,-3.3],[3.5,2.1,-6,0.8,-3.3,0.1,0.1,-6,-0.7,-0.8],[2.9,-3.5,2.2,-3.3,-1,-2.5,4.3,1.7,7.3,1.9],[2.5,2.5,-1.8,-0.2,4.1,-1.2,0.6,-0.1,1.8,-1.1],[-0.5,0.7,0.3,-2.6,2.7,-3.9,-3.6,-3.8,2.9,-1.1]],"heat":[-7.295,7.295],"title":{"en":"Rebuilt layer","hi-Latn":"Dobara bani layer"}},{"type":"plot","x":[0.5,8.5],"y":[0,1.007],"marks":[0,21,22,30],"xLabel":"width k","yLabel":"relative error"}],"readouts":[{"label":"Error","value":"0.000","tone":"good"},{"label":"Allowed","value":"0.20","tone":"second"},{"label":"Pair cost","value":"144","tone":"bad"},{"label":"Thick cost","value":"80","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the smallest error of a rank-k copy of a matrix, and which copy has it?",
+    "back": "Keep the k strongest singular layers. The error is the root of the sum of the squares of the singular values left out. It pays only when k(m + n) is below mn."
+  },
+  "related": [
+    "ml-app-model-row-floor",
+    "ml-small-app-softened-lessons"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek moti layer ki jagah do patli layers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki shuruaat line `m n eps batch` se hoti hai, phir `W` ki `m` rows aati hain.",
+      "output_format": "Har case ke liye ek line: width `k`, phir `thin` true ho to `1` warna `0`, multiplications, aur 6 decimals ke saath relative error. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 400, the sum of m · n over all cases ≤ 80000`\n- `0.01 ≤ eps ≤ 0.95, at most 2 decimals`\n- `1 ≤ batch ≤ 1000`\n- `-100 ≤ weight ≤ 100, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Zeros ki matrix par width 1 aur error 0 hai.",
+        "ties": "Barabar kharch bachat nahi gina jaata, isliye thin false hai.",
+        "multiple_answers": "Sabse kam error wala koi bhi pair sahi hai; sirf uski width aur error print hote hain.",
+        "floating": "Error 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Width `k` ke kisi bhi product `A @ B` ka rank zyada se zyada `k` hota hai. To sawaal ye hai ki rank `k` ki matrix `W` ke kitne kareeb aa sakti hai.",
+        "`W` ko simple layers ke sum ki tarah likho, har ek layer ek column guna ek row, taakat ke kram mein, jahan columns aur rows right angle par hon. Sabse taakatwar `k` rakhna sabse achha hai. Tab kya bachta hai?",
+        "Squared error chhodi hui taakaton ke squares ka sum hai. Ye squares kamzor sire se jodo, root lo, `W` ke norm se divide karo, aur pehli width lo jo kaafi chhoti ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Columns ke pairs ko ghumao jab tak saare columns right angle par na hon; unki lengths hi taakat hain. Phir width ek ek karke try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "W ko taakat ke hisaab se right angle wali layers mein todo; chhode hue squares ke sum ka root har width ka sabse kam error hai, isliye ek split saari widths ka jawab deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein sirf 4 rakhne par error 3 / 5 = 0.6 hai, par 1 · (2 + 2) = 4, 4 se kam nahi hai. Case 2 mein saari rows ek hi row ke multiples hain, isliye width 1 exact hai aur har input par 12 nahi, 7 lagta hai."
+            },
+            {
+              "explanation": "Case 1 mein width 1 par 9 + 4 ka root bata 7 bachta hai, lagbhag 0.515, jo zyada hai; width 2 par 2 / 7. Case 2 mein taakat 3, 8 ka root, aur 1 hain, isliye width 2 par 1 bata 18 ka root bachta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath by das ki layer ka heat map jo badhti width ke pair se dobara banta hai. Saath mein ek line dikhati hai ki width ke saath relative error kaise girta hai; ijaazat wala error dashed level hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Matrix ki rank-k copy ka sabse kam error kya hai, aur kaunsi copy use paati hai?",
+        "back": "Sabse taakatwar k singular layers rakho. Error chhodi hui singular values ke squares ke sum ka root hai. Faayda tabhi hai jab k(m + n), mn se kam ho."
+      }
+    }
+  }
+}

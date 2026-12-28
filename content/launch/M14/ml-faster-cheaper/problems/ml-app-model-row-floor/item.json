@@ -1,0 +1,458 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-app-model-row-floor",
+  "version": 1,
+  "title": "A lighter app model where no row goes empty",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "numpy",
+      "pruning",
+      "sorting",
+      "cost"
+    ],
+    "patterns": [
+      "partial-sort",
+      "masking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rule, numbers and tests; the classic idea of pruning a layer's smallest weights, with a floor for every row.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Faster and cheaper",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `m n b keep r`. Then come the `m` rows of `W`, then the `b` rows of `X`.",
+  "output_format": "For every case first a line with the saved multiplications and the loss with 6 decimals, then the `m` rows of the new weights. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 400, the sum of m · n over all cases ≤ 60000`\n- `1 ≤ b ≤ 20`\n- `0 ≤ r ≤ n`\n- `max(1, m · r) ≤ keep ≤ m · n`\n- `-10 < weight < 10, at most 3 decimals`\n- `-5 ≤ input ≤ 5, at most 1 decimal`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 400
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "input",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one weight and one input row.",
+    "ties": "Inside a row the smaller column first; over the whole layer the smaller row, then the smaller column.",
+    "floating": "The loss and the weights are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-floor-for-a-row.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the largest weights of the whole layer and forgets the safe ones, so a row of small weights can go empty."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-sign.py"
+      },
+      "expect": "WA",
+      "why": "Orders by the plain value, so large negative weights are thrown out first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-safe-ones-on-top.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the largest weights of the whole layer and adds the safe ones on top, so more than keep weights stay."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-one-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Sorts upwards and turns the order round, so of equal weights the later place stays."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 2 3 1\n5 -4 3\n1 -2 0.5\n1 1 1\n0 2 -1\n",
+          "expected": "6 5.125000\n5 -4 0\n0 -2 0\n",
+          "explanation": "5 and -2 are safe, and -4 is the largest of the rest. Three weights go, so two inputs save 6. The outputs change by 3, 1.5, -3 and -0.5, and the mean of their squares is 20.5 / 4."
+        },
+        {
+          "input": "1\n2 3 1 4 1\n2 -2 2\n2 2 -2\n1 2 3\n",
+          "expected": "2 2.000000\n2 -2 2\n2 0 0\n",
+          "explanation": "All sizes are equal. Column 0 is safe in both rows, then row 0 comes first and takes the two free places. Row 1 loses 2 · 2 - 2 · 3 = -2, so the loss is (0 + 4) / 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n3\n2\n",
+          "note": "one weight that stays"
+        },
+        {
+          "input": "1\n1 2 1 1 0\n1 -4\n3 1\n",
+          "note": "one row, one of two weights"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1 6 0\n1 2 3\n-4 -5 -6\n1 1 1\n",
+          "note": "everything stays"
+        },
+        {
+          "input": "1\n3 2 2 3 1\n9.999 -9.999\n0.001 0.002\n-0.5 0.5\n5 -5\n-5 5\n",
+          "note": "the safe weights use up the whole budget"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4 1 3 1\n9 8 7 6\n0.1 -0.3 0.2 0.1\n1 1 1 1\n",
+          "note": "a row of tiny weights must keep its best"
+        },
+        {
+          "input": "1\n2 2 3 3 1\n0 0\n5 1\n1 2\n3 4\n0 1\n",
+          "note": "a kept weight with value 0 still costs its multiplication"
+        },
+        {
+          "input": "1\n2 2 1 2 0\n0 0\n0 0\n1 -1\n",
+          "note": "all weights 0"
+        },
+        {
+          "input": "1\n4 1 2 1 0\n1\n-3\n2\n2.5\n2\n-1\n",
+          "note": "one column, no floor, the negative one is the largest"
+        },
+        {
+          "input": "1\n2 5 2 5 1\n1 -1 1 1 -1\n1 1 -1 1 3\n1 2 3 4 5\n0.5 0 -0.5 1 2\n",
+          "note": "more columns than rows with ties between the rows"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          5,
+          3,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          5,
+          6,
+          3,
+          "uneven"
+        ],
+        [
+          14,
+          20,
+          4,
+          4,
+          2,
+          "all"
+        ],
+        [
+          15,
+          40,
+          6,
+          3,
+          4,
+          "tie"
+        ],
+        [
+          16,
+          40,
+          5,
+          7,
+          5,
+          "uneven"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          300,
+          20,
+          "full"
+        ],
+        [
+          22,
+          3,
+          50,
+          400,
+          10,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          300,
+          200,
+          20,
+          "fulltie"
+        ],
+        [
+          32,
+          60,
+          20,
+          40,
+          5,
+          "uneven"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep one table of True and False for \"this weight stays\". Fill it in two rounds, one for each rule.",
+    "For the first round order every row by falling absolute value; for the second, flatten the table and order what is left. Which kind of sort leaves equal values in their old order?",
+    "Before the second round give the safe weights a value below every absolute value, for example `-1`, so they come last. Then the first `keep - m * r` places of the flat order also stay."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m n keep + b m n)",
+      "space": "O(m n)",
+      "summary": "Pick the weights one at a time: look through all open places for the largest absolute value, first inside every row, then in the whole layer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m n log(m n) + b m n)",
+      "space": "O(m n)",
+      "summary": "Mark the first r places of every row's stable order by falling absolute value, then mark the first places of the flat order of the rest; the loss needs only the removed weights."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A layer of four rows and six weights. Step by step the weakest weight that may go is crossed out, while each row's safe weights are marked. Bars show how many weights each row still has.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"floor","kind":"slider","label":{"en":"Safe weights in a row","hi-Latn":"Row mein safe weights"},"values":["0","1","2"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"All 24 weights are here. Each row has 0 safe.","hi-Latn":"Saare 24 weights yahan hain. Har row mein 0 safe hain."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0.3","-0.5","0.2","0.7","-0.1","0.4"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,6,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"24","tone":"main"},{"label":"Saved per input","value":"0","tone":"good"},{"label":"Largest one gone","value":"0.0","tone":"bad"}]},{"caption":{"en":"The weakest that may go is -0.1 in row 1. It has 5 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 1 ka -0.1 hai. Usmein 5 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0.3","-0.5","0.2","0.7","0","0.4"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,"bad",null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,5,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"23","tone":"main"},{"label":"Saved per input","value":"1","tone":"good"},{"label":"Largest one gone","value":"0.1","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 0.2 in row 1. It has 4 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 1 ka 0.2 hai. Usmein 4 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0.3","-0.5","0","0.7","0","0.4"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[[null,null,null,null,null,null],[null,null,"bad",null,"mute",null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,4,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"22","tone":"main"},{"label":"Saved per input","value":"2","tone":"good"},{"label":"Largest one gone","value":"0.2","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 0.3 in row 1. It has 3 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 1 ka 0.3 hai. Usmein 3 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0","-0.5","0","0.7","0","0.4"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[[null,null,null,null,null,null],["bad",null,"mute",null,"mute",null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,3,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"21","tone":"main"},{"label":"Saved per input","value":"3","tone":"good"},{"label":"Largest one gone","value":"0.3","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 0.4 in row 1. It has 2 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 1 ka 0.4 hai. Usmein 2 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0","-0.5","0","0.7","0","0"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[[null,null,null,null,null,null],["mute",null,"mute",null,"mute","bad"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,2,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"20","tone":"main"},{"label":"Saved per input","value":"4","tone":"good"},{"label":"Largest one gone","value":"0.4","tone":"bad"}]},{"caption":{"en":"The weakest that may go is -0.5 in row 1. It has 1 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 1 ka -0.5 hai. Usmein 1 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0","0","0","0.7","0","0"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[[null,null,null,null,null,null],["mute","bad","mute",null,"mute","mute"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,1,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"19","tone":"main"},{"label":"Saved per input","value":"5","tone":"good"},{"label":"Largest one gone","value":"0.5","tone":"bad"}]},{"caption":{"en":"The weakest that may go is -0.6 in row 3. It has 5 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 3 ka -0.6 hai. Usmein 5 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0","0","0","0.7","0","0"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","0","-1.9","3.1","1.6"]],"tones":[[null,null,null,null,null,null],["mute","mute","mute",null,"mute","mute"],[null,null,null,null,null,null],[null,null,"bad",null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,1,6,5],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"18","tone":"main"},{"label":"Saved per input","value":"6","tone":"good"},{"label":"Largest one gone","value":"0.6","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 0.7 in row 1. It has 0 left. This row is empty: its output is always 0.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 1 ka 0.7 hai. Usmein 0 bache. Ye row khaali hai: iska output hamesha 0 hai."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0","0","0","0","0","0"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","0","-1.9","3.1","1.6"]],"tones":[[null,null,null,null,null,null],["mute","mute","mute","bad","mute","mute"],[null,null,null,null,null,null],[null,null,"mute",null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,0,6,5],"range":[0,6],"tones":["main","bad","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"17","tone":"main"},{"label":"Saved per input","value":"7","tone":"good"},{"label":"Largest one gone","value":"0.7","tone":"bad"}]},{"caption":{"en":"The weakest that may go is -0.8 in row 2. It has 5 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 2 ka -0.8 hai. Usmein 5 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0","0","0","0","0","0"],["-2.8","1.2","3.9","0","2.1","-1.4"],["1.1","2.3","0","-1.9","3.1","1.6"]],"tones":[[null,null,null,null,null,null],["mute","mute","mute","mute","mute","mute"],[null,null,null,"bad",null,null],[null,null,"mute",null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,0,5,5],"range":[0,6],"tones":["main","bad","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"16","tone":"main"},{"label":"Saved per input","value":"8","tone":"good"},{"label":"Largest one gone","value":"0.8","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 0.9 in row 0. It has 5 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 0 ka 0.9 hai. Usmein 5 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0","2.6","-1.7","3.5"],["0","0","0","0","0","0"],["-2.8","1.2","3.9","0","2.1","-1.4"],["1.1","2.3","0","-1.9","3.1","1.6"]],"tones":[[null,null,"bad",null,null,null],["mute","mute","mute","mute","mute","mute"],[null,null,null,"mute",null,null],[null,null,"mute",null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[5,0,5,5],"range":[0,6],"tones":["main","bad","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"15","tone":"main"},{"label":"Saved per input","value":"9","tone":"good"},{"label":"Largest one gone","value":"0.9","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 1.1 in row 3. It has 4 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 3 ka 1.1 hai. Usmein 4 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0","2.6","-1.7","3.5"],["0","0","0","0","0","0"],["-2.8","1.2","3.9","0","2.1","-1.4"],["0","2.3","0","-1.9","3.1","1.6"]],"tones":[[null,null,"mute",null,null,null],["mute","mute","mute","mute","mute","mute"],[null,null,null,"mute",null,null],["bad",null,"mute",null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[5,0,5,4],"range":[0,6],"tones":["main","bad","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"14","tone":"main"},{"label":"Saved per input","value":"10","tone":"good"},{"label":"Largest one gone","value":"1.1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"All 24 weights are here. Each row has 1 safe.","hi-Latn":"Saare 24 weights yahan hain. Har row mein 1 safe hain."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0.3","-0.5","0.2","0.7","-0.1","0.4"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[["good",null,null,null,null,null],[null,null,null,"good",null,null],[null,null,"good",null,null,null],[null,null,null,null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,6,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"24","tone":"main"},{"label":"Saved per input","value":"0","tone":"good"},{"label":"Largest one gone","value":"0.0","tone":"bad"}]},{"caption":{"en":"The weakest that may go is -0.1 in row 1. It has 5 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 1 ka -0.1 hai. Usmein 5 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0.3","-0.5","0.2","0.7","0","0.4"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[["good",null,null,null,null,null],[null,null,null,"good","bad",null],[null,null,"good",null,null,null],[null,null,null,null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,5,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"23","tone":"main"},{"label":"Saved per input","value":"1","tone":"good"},{"label":"Largest one gone","value":"0.1","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 0.2 in row 1. It has 4 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 1 ka 0.2 hai. Usmein 4 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0.3","-0.5","0","0.7","0","0.4"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[["good",null,null,null,null,null],[null,null,"bad","good","mute",null],[null,null,"good",null,null,null],[null,null,null,null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,4,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"22","tone":"main"},{"label":"Saved per input","value":"2","tone":"good"},{"label":"Largest one gone","value":"0.2","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 0.3 in row 1. It has 3 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 1 ka 0.3 hai. Usmein 3 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0","-0.5","0","0.7","0","0.4"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[["good",null,null,null,null,null],["bad",null,"mute","good","mute",null],[null,null,"good",null,null,null],[null,null,null,null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,3,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"21","tone":"main"},{"label":"Saved per input","value":"3","tone":"good"},{"label":"Largest one gone","value":"0.3","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 0.4 in row 1. It has 2 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 1 ka 0.4 hai. Usmein 2 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0","-0.5","0","0.7","0","0"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[["good",null,null,null,null,null],["mute",null,"mute","good","mute","bad"],[null,null,"good",null,null,null],[null,null,null,null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,2,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"20","tone":"main"},{"label":"Saved per input","value":"4","tone":"good"},{"label":"Largest one gone","value":"0.4","tone":"bad"}]},{"caption":{"en":"The weakest that may go is -0.5 in row 1. It has 1 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 1 ka -0.5 hai. Usmein 1 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0","0","0","0.7","0","0"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[["good",null,null,null,null,null],["mute","bad","mute","good","mute","mute"],[null,null,"good",null,null,null],[null,null,null,null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,1,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"19","tone":"main"},{"label":"Saved per input","value":"5","tone":"good"},{"label":"Largest one gone","value":"0.5","tone":"bad"}]},{"caption":{"en":"The weakest that may go is -0.6 in row 3. It has 5 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 3 ka -0.6 hai. Usmein 5 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0","0","0","0.7","0","0"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","0","-1.9","3.1","1.6"]],"tones":[["good",null,null,null,null,null],["mute","mute","mute","good","mute","mute"],[null,null,"good",null,null,null],[null,null,"bad",null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,1,6,5],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"18","tone":"main"},{"label":"Saved per input","value":"6","tone":"good"},{"label":"Largest one gone","value":"0.6","tone":"bad"}]},{"caption":{"en":"The weakest that may go is -0.8 in row 2. It has 5 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 2 ka -0.8 hai. Usmein 5 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0","0","0","0.7","0","0"],["-2.8","1.2","3.9","0","2.1","-1.4"],["1.1","2.3","0","-1.9","3.1","1.6"]],"tones":[["good",null,null,null,null,null],["mute","mute","mute","good","mute","mute"],[null,null,"good","bad",null,null],[null,null,"mute",null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,1,5,5],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"17","tone":"main"},{"label":"Saved per input","value":"7","tone":"good"},{"label":"Largest one gone","value":"0.8","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 0.9 in row 0. It has 5 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 0 ka 0.9 hai. Usmein 5 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0","2.6","-1.7","3.5"],["0","0","0","0.7","0","0"],["-2.8","1.2","3.9","0","2.1","-1.4"],["1.1","2.3","0","-1.9","3.1","1.6"]],"tones":[["good",null,"bad",null,null,null],["mute","mute","mute","good","mute","mute"],[null,null,"good","mute",null,null],[null,null,"mute",null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[5,1,5,5],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"16","tone":"main"},{"label":"Saved per input","value":"8","tone":"good"},{"label":"Largest one gone","value":"0.9","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 1.1 in row 3. It has 4 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 3 ka 1.1 hai. Usmein 4 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0","2.6","-1.7","3.5"],["0","0","0","0.7","0","0"],["-2.8","1.2","3.9","0","2.1","-1.4"],["0","2.3","0","-1.9","3.1","1.6"]],"tones":[["good",null,"mute",null,null,null],["mute","mute","mute","good","mute","mute"],[null,null,"good","mute",null,null],["bad",null,"mute",null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[5,1,5,4],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"15","tone":"main"},{"label":"Saved per input","value":"9","tone":"good"},{"label":"Largest one gone","value":"1.1","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 1.2 in row 2. It has 4 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 2 ka 1.2 hai. Usmein 4 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0","2.6","-1.7","3.5"],["0","0","0","0.7","0","0"],["-2.8","0","3.9","0","2.1","-1.4"],["0","2.3","0","-1.9","3.1","1.6"]],"tones":[["good",null,"mute",null,null,null],["mute","mute","mute","good","mute","mute"],[null,"bad","good","mute",null,null],["mute",null,"mute",null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[5,1,4,4],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"14","tone":"main"},{"label":"Saved per input","value":"10","tone":"good"},{"label":"Largest one gone","value":"1.2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"All 24 weights are here. Each row has 2 safe.","hi-Latn":"Saare 24 weights yahan hain. Har row mein 2 safe hain."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0.3","-0.5","0.2","0.7","-0.1","0.4"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[["good",null,null,null,null,"good"],[null,"good",null,"good",null,null],["good",null,"good",null,null,null],[null,"good",null,null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,6,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"24","tone":"main"},{"label":"Saved per input","value":"0","tone":"good"},{"label":"Largest one gone","value":"0.0","tone":"bad"}]},{"caption":{"en":"The weakest that may go is -0.1 in row 1. It has 5 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 1 ka -0.1 hai. Usmein 5 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0.3","-0.5","0.2","0.7","0","0.4"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[["good",null,null,null,null,"good"],[null,"good",null,"good","bad",null],["good",null,"good",null,null,null],[null,"good",null,null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,5,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"23","tone":"main"},{"label":"Saved per input","value":"1","tone":"good"},{"label":"Largest one gone","value":"0.1","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 0.2 in row 1. It has 4 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 1 ka 0.2 hai. Usmein 4 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0.3","-0.5","0","0.7","0","0.4"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[["good",null,null,null,null,"good"],[null,"good","bad","good","mute",null],["good",null,"good",null,null,null],[null,"good",null,null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,4,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"22","tone":"main"},{"label":"Saved per input","value":"2","tone":"good"},{"label":"Largest one gone","value":"0.2","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 0.3 in row 1. It has 3 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 1 ka 0.3 hai. Usmein 3 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0","-0.5","0","0.7","0","0.4"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[["good",null,null,null,null,"good"],["bad","good","mute","good","mute",null],["good",null,"good",null,null,null],[null,"good",null,null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,3,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"21","tone":"main"},{"label":"Saved per input","value":"3","tone":"good"},{"label":"Largest one gone","value":"0.3","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 0.4 in row 1. It has 2 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 1 ka 0.4 hai. Usmein 2 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0","-0.5","0","0.7","0","0"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","-0.6","-1.9","3.1","1.6"]],"tones":[["good",null,null,null,null,"good"],["mute","good","mute","good","mute","bad"],["good",null,"good",null,null,null],[null,"good",null,null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,2,6,6],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"20","tone":"main"},{"label":"Saved per input","value":"4","tone":"good"},{"label":"Largest one gone","value":"0.4","tone":"bad"}]},{"caption":{"en":"The weakest that may go is -0.6 in row 3. It has 5 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 3 ka -0.6 hai. Usmein 5 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0","-0.5","0","0.7","0","0"],["-2.8","1.2","3.9","-0.8","2.1","-1.4"],["1.1","2.3","0","-1.9","3.1","1.6"]],"tones":[["good",null,null,null,null,"good"],["mute","good","mute","good","mute","mute"],["good",null,"good",null,null,null],[null,"good","bad",null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,2,6,5],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"19","tone":"main"},{"label":"Saved per input","value":"5","tone":"good"},{"label":"Largest one gone","value":"0.6","tone":"bad"}]},{"caption":{"en":"The weakest that may go is -0.8 in row 2. It has 5 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 2 ka -0.8 hai. Usmein 5 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0.9","2.6","-1.7","3.5"],["0","-0.5","0","0.7","0","0"],["-2.8","1.2","3.9","0","2.1","-1.4"],["1.1","2.3","0","-1.9","3.1","1.6"]],"tones":[["good",null,null,null,null,"good"],["mute","good","mute","good","mute","mute"],["good",null,"good","bad",null,null],[null,"good","mute",null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[6,2,5,5],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"18","tone":"main"},{"label":"Saved per input","value":"6","tone":"good"},{"label":"Largest one gone","value":"0.8","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 0.9 in row 0. It has 5 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 0 ka 0.9 hai. Usmein 5 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0","2.6","-1.7","3.5"],["0","-0.5","0","0.7","0","0"],["-2.8","1.2","3.9","0","2.1","-1.4"],["1.1","2.3","0","-1.9","3.1","1.6"]],"tones":[["good",null,"bad",null,null,"good"],["mute","good","mute","good","mute","mute"],["good",null,"good","mute",null,null],[null,"good","mute",null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[5,2,5,5],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"17","tone":"main"},{"label":"Saved per input","value":"7","tone":"good"},{"label":"Largest one gone","value":"0.9","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 1.1 in row 3. It has 4 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 3 ka 1.1 hai. Usmein 4 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0","2.6","-1.7","3.5"],["0","-0.5","0","0.7","0","0"],["-2.8","1.2","3.9","0","2.1","-1.4"],["0","2.3","0","-1.9","3.1","1.6"]],"tones":[["good",null,"mute",null,null,"good"],["mute","good","mute","good","mute","mute"],["good",null,"good","mute",null,null],["bad","good","mute",null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[5,2,5,4],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"16","tone":"main"},{"label":"Saved per input","value":"8","tone":"good"},{"label":"Largest one gone","value":"1.1","tone":"bad"}]},{"caption":{"en":"The weakest that may go is 1.2 in row 2. It has 4 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 2 ka 1.2 hai. Usmein 4 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0","2.6","-1.7","3.5"],["0","-0.5","0","0.7","0","0"],["-2.8","0","3.9","0","2.1","-1.4"],["0","2.3","0","-1.9","3.1","1.6"]],"tones":[["good",null,"mute",null,null,"good"],["mute","good","mute","good","mute","mute"],["good","bad","good","mute",null,null],["mute","good","mute",null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[5,2,4,4],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"15","tone":"main"},{"label":"Saved per input","value":"9","tone":"good"},{"label":"Largest one gone","value":"1.2","tone":"bad"}]},{"caption":{"en":"The weakest that may go is -1.4 in row 2. It has 3 left.","hi-Latn":"Sabse kamzor jo ja sakta hai, row 2 ka -1.4 hai. Usmein 3 bache."},"panels":[{"type":"cells","rows":[["4.1","-3.2","0","2.6","-1.7","3.5"],["0","-0.5","0","0.7","0","0"],["-2.8","0","3.9","0","2.1","0"],["0","2.3","0","-1.9","3.1","1.6"]],"tones":[["good",null,"mute",null,null,"good"],["mute","good","mute","good","mute","mute"],["good","mute","good","mute",null,"bad"],["mute","good","mute",null,"good",null]],"rowNames":["row 0","row 1","row 2","row 3"],"title":{"en":"Weights","hi-Latn":"Weights"}},{"type":"bars","names":["row 0","row 1","row 2","row 3"],"values":[5,2,3,4],"range":[0,6],"tones":["main","main","main","main"],"title":{"en":"Weights left in a row","hi-Latn":"Row mein bache weights"}}],"readouts":[{"label":"Kept","value":"14","tone":"main"},{"label":"Saved per input","value":"10","tone":"good"},{"label":"Largest one gone","value":"1.4","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you prune a layer to a fixed number of weights when every row must keep at least r?",
+    "back": "Mark the r largest by absolute value in each row first. Then sort all the unmarked ones together and mark the largest until the budget is used."
+  },
+  "related": [
+    "ml-parcel-nearest-depot-table",
+    "ml-two-thin-layers-route"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Halka app model jismein koi row khaali na ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki shuruaat line `m n b keep r` se hoti hai. Phir `W` ki `m` rows, phir `X` ki `b` rows.",
+      "output_format": "Har case ke liye pehle ek line mein bachi hui multiplications aur 6 decimals ke saath loss, phir naye weights ki `m` rows. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 400, the sum of m · n over all cases ≤ 60000`\n- `1 ≤ b ≤ 20`\n- `0 ≤ r ≤ n`\n- `max(1, m · r) ≤ keep ≤ m · n`\n- `-10 < weight < 10, at most 3 decimals`\n- `-5 ≤ input ≤ 5, at most 1 decimal`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek weight aur ek input row hamesha hoti hai.",
+        "ties": "Row ke andar pehle chhota column; poori layer mein pehle chhoti row, phir chhota column.",
+        "floating": "Loss aur weights 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "\"Ye weight rehta hai\" ke liye True aur False ki ek table rakho. Use do rounds mein bharo, har rule ke liye ek.",
+        "Pehle round mein har row ko ghatti absolute value ke kram mein lagao; doosre mein table ko flat karke bache hue ko kram mein lagao. Kaunsa sort barabar values ko purane kram mein rehne deta hai?",
+        "Doosre round se pehle safe weights ko har absolute value se chhoti value do, jaise `-1`, taaki wo sabse ant mein aayein. Phir flat kram ki pehli `keep - m * r` jagah bhi rehti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Weights ek ek karke chuno: saari khuli jagahon mein sabse badi absolute value dhoondho, pehle har row mein, phir poori layer mein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ke ghatti absolute value wale stable kram ki pehli r jagah mark karo, phir bache hue ke flat kram ki pehli jagah mark karo; loss ko sirf hataaye gaye weights chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 aur -2 safe hain, aur baaki mein -4 sabse bada hai. Teen weights jaate hain, isliye do inputs par 6 bachte hain. Outputs 3, 1.5, -3 aur -0.5 se badalte hain, aur unke squares ka mean 20.5 / 4 hai."
+            },
+            {
+              "explanation": "Saare sizes barabar hain. Dono rows mein column 0 safe hai, phir row 0 pehle aati hai aur dono khaali jagah leti hai. Row 1 ka nuksaan 2 · 2 - 2 · 3 = -2 hai, isliye loss (0 + 4) / 2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar rows aur chhe weights ki ek layer. Har step mein sabse kamzor weight jo ja sakta hai, hat jaata hai, aur har row ke safe weights mark rehte hain. Bars dikhate hain ki har row mein kitne weights bache hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Layer ko tay ginti ke weights tak kaise prune karein jab har row ko kam se kam r rakhne hain?",
+        "back": "Pehle har row mein absolute value ke r sabse bade mark karo. Phir saare bina mark wale ek saath sort karo aur budget poora hone tak sabse bade mark karo."
+      }
+    }
+  }
+}
