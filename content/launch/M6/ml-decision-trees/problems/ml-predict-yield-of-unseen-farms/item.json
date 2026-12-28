@@ -1,0 +1,470 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-predict-yield-of-unseen-farms",
+  "version": 1,
+  "title": "Yields of farms nobody has measured",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2080,
+  "tags": {
+    "topics": [
+      "numpy",
+      "decision-trees",
+      "missing-values",
+      "overfitting"
+    ],
+    "patterns": [
+      "recursive-partitioning",
+      "hold-out"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, hidden rules, numbers and tests; the classic idea is a regression tree grown greedily with its size chosen on held-out rows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Decision trees",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `district`, `n`, `m` and `p`; the district number is only a label for the judge. Then `n` training farms, one a line: `p` readings (or `nan`) and the yield. Then `m` new farms: `p` readings (or `nan`).",
+  "output_format": "For every case one line with the `m` predictions, 3 decimals each. Any predictions that reach the bar are accepted.",
+  "constraints": "- `1 ≤ t ≤ 8`\n- `600 ≤ n ≤ 3000, 200 ≤ m ≤ 1000, 3 ≤ p ≤ 6` in a real district\n- `8 ≤ n ≤ 40, 1 ≤ m ≤ 40, 1 ≤ p ≤ 6` in district 0\n- the sum of `n + m` over all cases `≤ 12000`\n- `0 ≤ reading ≤ 100`, at most 1 decimal, or `nan`\n- `0 ≤ district ≤ 9999`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "district",
+      "type": "int",
+      "min": 0,
+      "max": 9999
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 8,
+      "max": 3000,
+      "note": "the sum of n and m over all cases is at most 12000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "reading",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "or nan"
+    },
+    {
+      "name": "yield",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one new farm.",
+    "multiple_answers": "Any predictions with a mean absolute error of at most 2.8 in every case are accepted.",
+    "floating": "Predictions are read as decimal numbers; nan and inf are refused."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-yield-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Gives every new farm the mean yield of the training farms."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-only-once.py"
+      },
+      "expect": "WA",
+      "why": "Stops after a single question, so it misses that the next question depends on the answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-grows-to-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Grows until each training farm is alone in a leaf and so repeats the luck of single farms."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-missing-as-the-mean.py"
+      },
+      "expect": "WA",
+      "why": "Fills every missing reading with the mean of its column, which puts these farms close to the line and often on the wrong side."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n0 12 4 2\n10 55 20\n20 nan 20\n30 15 20\n15 80 20\n25 35 20\n35 60 20\n90 20 40\n80 75 40\nnan 40 40\n70 nan 40\nnan 10 40\n75 65 40\n12 90\n88 30\nnan 50\n33 nan\n",
+          "expected": "20.000 40.000 40.000 20.000\n",
+          "explanation": "District 0 has no luck. Farms with the first reading up to 35 have 20, from 70 on 40, and the farms without it 40 as well. The second reading does not matter."
+        },
+        {
+          "input": "1\n0 9 3 1\n5 20\n95 40\n12 20\n85 40\nnan 40\n22 20\nnan 40\n66 40\n28 20\nnan\n9\n91\n",
+          "expected": "40.000 20.000 40.000\n",
+          "explanation": "One reading decides: 28 and less gives 20, 66 and more gives 40, and a missing reading behaves like a high one."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 8 1 1\n10 20\n90 40\n20 20\n80 40\n30 20\n70 40\n15 20\n85 40\n25\n",
+          "note": "eight farms and one new one"
+        },
+        {
+          "input": "1\n0 10 2 1\nnan 40\n11 20\nnan 40\n12 20\n75 40\nnan 40\n30 20\n88 40\n20 20\n77 40\nnan\nnan\n",
+          "note": "only new farms without a reading"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1,
+          600,
+          200,
+          "three"
+        ],
+        [
+          42,
+          1,
+          3000,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          6,
+          40,
+          40,
+          "practice"
+        ],
+        [
+          52,
+          2,
+          600,
+          300,
+          "clean"
+        ],
+        [
+          53,
+          3,
+          800,
+          300,
+          "gaps"
+        ],
+        [
+          54,
+          3,
+          700,
+          200,
+          "whole"
+        ],
+        [
+          55,
+          3,
+          600,
+          400,
+          "three"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2,
+          600,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          700,
+          200,
+          "mix"
+        ],
+        [
+          13,
+          3,
+          600,
+          200,
+          "mix"
+        ],
+        [
+          14,
+          2,
+          600,
+          300,
+          "gaps"
+        ],
+        [
+          15,
+          3,
+          700,
+          200,
+          "three"
+        ],
+        [
+          16,
+          2,
+          900,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3,
+          3000,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          1600,
+          500,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          8,
+          1000,
+          300,
+          "gaps"
+        ],
+        [
+          32,
+          8,
+          1000,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The hidden rule asks yes/no questions, one after the other. Which model does exactly that, and how does it choose a question when the answer is a number and not a class?",
+    "For each feature and each cut, try the farms without that reading on both sides and keep the side with the larger fall of the squared error. Remember the side for the new farms.",
+    "Keep every third training farm aside, grow trees of depth 0, 1, 2, ... on the rest, and take the depth with the smallest error on the farms kept aside. Then grow once more with all farms."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p · n log n) a level",
+      "space": "O(n)",
+      "summary": "The same kind of tree in plain Python with a fixed depth of 3 and at least 5 farms in a leaf, sorting each feature again in every node."
+    },
+    {
+      "name": "optimal",
+      "time": "O(depth^2 · p · n log n)",
+      "space": "O(p · n)",
+      "summary": "Grow regression trees with a learned side for missing readings, pick the depth on every third farm kept aside, then grow the final tree of that depth on all farms."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A square of rain against soil with 70 farms as dots. Leaf by leaf the square is cut into boxes, each with its predicted yield, and a plot below follows the error on the training farms and on farms never seen. A choice sets how much luck is in the yields.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"luck","kind":"choice","label":{"en":"Luck in the yield","hi-Latn":"Yield mein kismat"},"values":["0","5","10"],"start":1}],"marks":[{"type":"dots","points":[[78.7,78.9],[51.4,29.9],[8.1,39],[41.4,7.3],[7.6,96.9],[64.3,25],[43.9,94.6],[87.4,82.4],[39.9,49.3],[66.6,8.7],[55.2,28.5],[85.7,9],[66.8,84.8],[24.4,87.2],[85,4.7],[69.5,3.1],[50.3,44],[22.1,33.5],[78.8,32.7],[17,68.7],[45.2,78.1],[25.1,33.1],[78.2,50.7],[50.6,25.2],[4.4,90.7],[11.1,82.4],[37.6,92.4],[40.5,91],[55.3,25.6],[72.7,66.4],[67.3,46.6],[23.9,63.2],[13.1,68.1],[62.7,38.4],[78.1,21.2],[39.7,78],[38.8,70],[60.6,91.5],[96.2,71],[79,17.4],[70,82.7],[40.7,55],[48.1,93.1],[32.8,40.8],[3.1,42.5],[62.4,90.9],[89.8,33.8],[96,20.6],[80.4,17.8],[41.1,9.9],[83.7,80.9],[16.1,52.5],[27.3,49.2],[55,13],[84.3,29.2],[45,8.4],[3.3,21.3],[35.1,90.2],[86.6,48.2],[45.7,65.7],[83.7,34.7],[77.6,40.5],[58.8,72.3],[50.1,67.9],[68.5,3.5],[6.7,17],[23.1,22.1],[7.6,23.4],[59.5,86.3],[35.9,37.4]],"tone":"mute"},{"type":"rects","boxes":[[0,0,100,100]],"tone":"third","labels":["28"]},{"type":"line","points":[[1,9.033],[2,6.665],[3,2.96],[4,0]],"tone":"second"},{"type":"line","points":[[1,9.931],[2,6.704],[3,2.719],[4,0.11]],"tone":"third","dashed":true},{"type":"dots","points":[[1,9.033]],"tone":"second","big":true},{"type":"dots","points":[[1,9.931]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[0,0,55.1,100]],"tone":"second","labels":["20"]},{"type":"rects","boxes":[[55.1,0,100,100]],"tone":"main","labels":["38"]},{"type":"dots","points":[[2,6.665]],"tone":"second","big":true},{"type":"dots","points":[[2,6.704]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[0,0,55.1,64.45]],"tone":"second","labels":["14"]},{"type":"rects","boxes":[[0,64.45,55.1,100]],"tone":"third","labels":["28"]},{"type":"dots","points":[[3,2.96]],"tone":"second","big":true},{"type":"dots","points":[[3,2.719]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[0,64.45,55.1,100],[55.1,0,100,39.45]],"tone":"third","labels":["28","32"]},{"type":"rects","boxes":[[55.1,39.45,100,100]],"tone":"main","labels":["45"]},{"type":"dots","points":[[4,0]],"tone":"second","big":true},{"type":"dots","points":[[4,0.11]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[1,10.23],[2,7.399],[3,5.894],[4,4.491],[5,4.271],[6,3.992],[7,3.81],[8,3.59],[9,3.476],[10,3.411],[11,3.208],[12,3.042]],"tone":"second"},{"type":"line","points":[[1,9.969],[2,7.069],[3,5.267],[4,1.932],[5,1.349],[6,1.924],[7,2.293],[8,2.56],[9,2.676],[10,2.821],[11,2.868],[12,3.099]],"tone":"third","dashed":true},{"type":"dots","points":[[1,10.23]],"tone":"second","big":true},{"type":"dots","points":[[1,9.969]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[0,0,57.05,100]],"tone":"second","labels":["21"]},{"type":"rects","boxes":[[57.05,0,100,100]],"tone":"main","labels":["39"]},{"type":"dots","points":[[2,7.399]],"tone":"second","big":true},{"type":"dots","points":[[2,7.069]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[57.05,0,100,43.55]],"tone":"third","labels":["31"]},{"type":"rects","boxes":[[57.05,43.55,100,100]],"tone":"main","labels":["47"]},{"type":"dots","points":[[3,5.894]],"tone":"second","big":true},{"type":"dots","points":[[3,5.267]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[0,0,57.05,64.45]],"tone":"second","labels":["16"]},{"type":"rects","boxes":[[0,64.45,57.05,100],[57.05,0,100,43.55]],"tone":"third","labels":["28","31"]},{"type":"dots","points":[[4,4.491]],"tone":"second","big":true},{"type":"dots","points":[[4,1.932]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[0,0,55.1,64.45]],"tone":"second","labels":["15"]},{"type":"rects","boxes":[[55.1,0,57.05,64.45],[0,64.45,57.05,100],[57.05,0,100,43.55]],"tone":"third","labels":["","28","31"]},{"type":"dots","points":[[5,4.271]],"tone":"second","big":true},{"type":"dots","points":[[5,1.349]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[55.1,0,57.05,64.45],[0,64.45,42.2,100],[42.2,64.45,57.05,100],[57.05,0,100,43.55]],"tone":"third","labels":["","26","34","31"]},{"type":"dots","points":[[6,3.992]],"tone":"second","big":true},{"type":"dots","points":[[6,1.924]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[55.1,0,57.05,64.45],[0,64.45,42.2,100],[42.2,64.45,57.05,100],[57.05,0,100,8.85],[57.05,8.85,100,43.55]],"tone":"third","labels":["","26","34","","29"]},{"type":"dots","points":[[7,3.81]],"tone":"second","big":true},{"type":"dots","points":[[7,2.293]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[0,0,55.1,9.15],[0,9.15,55.1,64.45]],"tone":"second","labels":["23","14"]},{"type":"dots","points":[[8,3.59]],"tone":"second","big":true},{"type":"dots","points":[[8,2.56]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[55.1,0,57.05,64.45],[0,64.45,42.2,100],[42.2,64.45,57.05,100],[57.05,0,100,8.85],[57.05,8.85,100,36.55],[57.05,36.55,100,43.55]],"tone":"third","labels":["","26","34","","28",""]},{"type":"dots","points":[[9,3.476]],"tone":"second","big":true},{"type":"dots","points":[[9,2.676]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[57.05,43.55,100,88.6],[57.05,88.6,100,100]],"tone":"main","labels":["46","53"]},{"type":"dots","points":[[10,3.411]],"tone":"second","big":true},{"type":"dots","points":[[10,2.821]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[55.1,0,57.05,64.45],[0,64.45,42.2,100],[42.2,64.45,57.05,100],[57.05,0,100,3.3],[57.05,8.85,100,36.55],[57.05,36.55,100,43.55]],"tone":"third","labels":["","26","34","","28",""]},{"type":"rects","boxes":[[57.05,3.3,100,8.85],[57.05,43.55,100,88.6],[57.05,88.6,100,100]],"tone":"main","labels":["","46","53"]},{"type":"dots","points":[[11,3.208]],"tone":"second","big":true},{"type":"dots","points":[[11,2.868]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[0,0,55.1,9.15],[0,9.15,55.1,64.45],[57.05,8.85,78.45,36.55]],"tone":"second","labels":["23","14","22"]},{"type":"rects","boxes":[[55.1,0,57.05,64.45],[0,64.45,42.2,100],[42.2,64.45,57.05,100],[57.05,0,100,3.3],[78.45,8.85,100,36.55],[57.05,36.55,100,43.55]],"tone":"third","labels":["","26","34","","29",""]},{"type":"dots","points":[[12,3.042]],"tone":"second","big":true},{"type":"dots","points":[[12,3.099]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[0,0,100,100]],"tone":"third","labels":["29"]},{"type":"line","points":[[1,12.65],[2,10.22],[3,8.924],[4,8.497],[5,7.939],[6,7.527],[7,7.193],[8,6.938],[9,6.809],[10,6.401],[11,6.134],[12,5.822]],"tone":"second"},{"type":"line","points":[[1,10.01],[2,7.108],[3,6.031],[4,2.841],[5,3.99],[6,4.721],[7,5.117],[8,5.387],[9,5.677],[10,5.771],[11,5.924],[12,5.994]],"tone":"third","dashed":true},{"type":"dots","points":[[1,12.65]],"tone":"second","big":true},{"type":"dots","points":[[1,10.01]],"tone":"third","shape":"square","big":true},{"type":"dots","points":[[2,10.22]],"tone":"second","big":true},{"type":"dots","points":[[2,7.108]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[57.05,0,100,43.55]],"tone":"third","labels":["29"]},{"type":"rects","boxes":[[57.05,43.55,100,100]],"tone":"main","labels":["49"]},{"type":"dots","points":[[3,8.924]],"tone":"second","big":true},{"type":"dots","points":[[3,6.031]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[0,64.45,57.05,100],[57.05,0,100,43.55]],"tone":"third","labels":["28","29"]},{"type":"dots","points":[[4,8.497]],"tone":"second","big":true},{"type":"dots","points":[[4,2.841]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[0,64.45,42.2,100],[57.05,0,100,43.55]],"tone":"third","labels":["23","29"]},{"type":"rects","boxes":[[42.2,64.45,57.05,100],[57.05,43.55,100,100]],"tone":"main","labels":["40","49"]},{"type":"dots","points":[[5,7.939]],"tone":"second","big":true},{"type":"dots","points":[[5,3.99]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[0,64.45,42.2,100],[57.05,8.85,100,43.55]],"tone":"third","labels":["23","26"]},{"type":"rects","boxes":[[42.2,64.45,57.05,100],[57.05,0,100,8.85],[57.05,43.55,100,100]],"tone":"main","labels":["40","","49"]},{"type":"dots","points":[[6,7.527]],"tone":"second","big":true},{"type":"dots","points":[[6,4.721]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[0,0,40.3,64.45],[40.3,0,57.05,64.45]],"tone":"second","labels":["12","22"]},{"type":"dots","points":[[7,7.193]],"tone":"second","big":true},{"type":"dots","points":[[7,5.117]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[0,64.45,42.2,100],[63.5,8.85,100,43.55]],"tone":"third","labels":["23","24"]},{"type":"rects","boxes":[[42.2,64.45,57.05,100],[57.05,0,100,8.85],[57.05,8.85,63.5,43.55],[57.05,43.55,100,100]],"tone":"main","labels":["40","","","49"]},{"type":"dots","points":[[8,6.938]],"tone":"second","big":true},{"type":"dots","points":[[8,5.387]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[42.2,64.45,57.05,100],[57.05,0,100,8.85],[57.05,8.85,63.5,43.55],[57.05,43.55,100,88.6],[57.05,88.6,100,100]],"tone":"main","labels":["40","","","47","62"]},{"type":"dots","points":[[9,6.809]],"tone":"second","big":true},{"type":"dots","points":[[9,5.677]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[0,64.45,42.2,100],[57.05,0,100,3.3],[63.5,8.85,100,43.55]],"tone":"third","labels":["23","","24"]},{"type":"rects","boxes":[[42.2,64.45,57.05,100],[57.05,3.3,100,8.85],[57.05,8.85,63.5,43.55],[57.05,43.55,100,88.6],[57.05,88.6,100,100]],"tone":"main","labels":["40","","","47","62"]},{"type":"dots","points":[[10,6.401]],"tone":"second","big":true},{"type":"dots","points":[[10,5.771]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[0,0,40.3,64.45],[47.65,0,57.05,64.45]],"tone":"second","labels":["12","17"]},{"type":"rects","boxes":[[40.3,0,47.65,64.45],[0,64.45,42.2,100],[57.05,0,100,3.3],[63.5,8.85,100,43.55]],"tone":"third","labels":["","23","","24"]},{"type":"dots","points":[[11,6.134]],"tone":"second","big":true},{"type":"dots","points":[[11,5.924]],"tone":"third","shape":"square","big":true},{"type":"rects","boxes":[[40.3,0,47.65,64.45],[0,64.45,42.2,100],[42.2,64.45,57.05,85.6],[57.05,0,100,3.3],[63.5,8.85,100,43.55]],"tone":"third","labels":["","23","34","","24"]},{"type":"rects","boxes":[[42.2,85.6,57.05,100],[57.05,3.3,100,8.85],[57.05,8.85,63.5,43.55],[57.05,43.55,100,88.6],[57.05,88.6,100,100]],"tone":"main","labels":["49","","","47","62"]},{"type":"dots","points":[[12,5.822]],"tone":"second","big":true},{"type":"dots","points":[[12,5.994]],"tone":"third","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"1 leaf, farms in the smallest: 70. Error: training 9.0, unseen 9.9.","hi-Latn":"1 leaf, sabse chhoti mein khet: 70. Error: training 9.0, anjaan 9.9."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[1,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,10.92],"marks":[2,3,4,5],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"1","tone":"main"},{"label":"Training error","value":"9.0","tone":"second"},{"label":"Unseen farms","value":"9.9","tone":"third"}]},{"caption":{"en":"2 leaves, farms in the smallest: 32. Error: training 6.7, unseen 6.7.","hi-Latn":"2 leaves, sabse chhoti mein khet: 32. Error: training 6.7, anjaan 6.7."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[6,7,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,10.92],"marks":[2,3,8,9],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"2","tone":"main"},{"label":"Training error","value":"6.7","tone":"second"},{"label":"Unseen farms","value":"6.7","tone":"third"}]},{"caption":{"en":"3 leaves, farms in the smallest: 16. Error: training 3.0, unseen 2.7.","hi-Latn":"3 leaves, sabse chhoti mein khet: 16. Error: training 3.0, anjaan 2.7."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[10,11,7,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,10.92],"marks":[2,3,12,13],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"3","tone":"main"},{"label":"Training error","value":"3.0","tone":"second"},{"label":"Unseen farms","value":"2.7","tone":"third"}]},{"caption":{"en":"4 leaves, farms in the smallest: 15. Error: training 0.0, unseen 0.1. Best for unseen farms.","hi-Latn":"4 leaves, sabse chhoti mein khet: 15. Error: training 0.0, anjaan 0.1. Anjaan kheton ke liye yahi sabse achha hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[10,14,15,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,10.92],"marks":[2,3,16,17],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"4","tone":"main"},{"label":"Training error","value":"0.0","tone":"second"},{"label":"Unseen farms","value":"0.1","tone":"good"}]}]},{"frames":[{"caption":{"en":"1 leaf, farms in the smallest: 70. Error: training 10.2, unseen 10.0.","hi-Latn":"1 leaf, sabse chhoti mein khet: 70. Error: training 10.2, anjaan 10.0."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[1,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,11.26],"marks":[18,19,20,21],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"1","tone":"main"},{"label":"Training error","value":"10.2","tone":"second"},{"label":"Unseen farms","value":"10.0","tone":"third"}]},{"caption":{"en":"2 leaves, farms in the smallest: 30. Error: training 7.4, unseen 7.1.","hi-Latn":"2 leaves, sabse chhoti mein khet: 30. Error: training 7.4, anjaan 7.1."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[22,23,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,11.26],"marks":[18,19,24,25],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"2","tone":"main"},{"label":"Training error","value":"7.4","tone":"second"},{"label":"Unseen farms","value":"7.1","tone":"third"}]},{"caption":{"en":"3 leaves, farms in the smallest: 14. Error: training 5.9, unseen 5.3.","hi-Latn":"3 leaves, sabse chhoti mein khet: 14. Error: training 5.9, anjaan 5.3."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[22,26,27,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,11.26],"marks":[18,19,28,29],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"3","tone":"main"},{"label":"Training error","value":"5.9","tone":"second"},{"label":"Unseen farms","value":"5.3","tone":"third"}]},{"caption":{"en":"4 leaves, farms in the smallest: 14. Error: training 4.5, unseen 1.9.","hi-Latn":"4 leaves, sabse chhoti mein khet: 14. Error: training 4.5, anjaan 1.9."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[30,31,27,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,11.26],"marks":[18,19,32,33],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"4","tone":"main"},{"label":"Training error","value":"4.5","tone":"second"},{"label":"Unseen farms","value":"1.9","tone":"third"}]},{"caption":{"en":"5 leaves, farms in the smallest: 2. Error: training 4.3, unseen 1.3. Best for unseen farms.","hi-Latn":"5 leaves, sabse chhoti mein khet: 2. Error: training 4.3, anjaan 1.3. Anjaan kheton ke liye yahi sabse achha hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[34,35,27,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,11.26],"marks":[18,19,36,37],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"5","tone":"main"},{"label":"Training error","value":"4.3","tone":"second"},{"label":"Unseen farms","value":"1.3","tone":"good"}]},{"caption":{"en":"6 leaves, farms in the smallest: 2. Error: training 4.0, unseen 1.9.","hi-Latn":"6 leaves, sabse chhoti mein khet: 2. Error: training 4.0, anjaan 1.9."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[34,38,27,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,11.26],"marks":[18,19,39,40],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"6","tone":"main"},{"label":"Training error","value":"4.0","tone":"second"},{"label":"Unseen farms","value":"1.9","tone":"third"}]},{"caption":{"en":"7 leaves, farms in the smallest: 2. Error: training 3.8, unseen 2.3.","hi-Latn":"7 leaves, sabse chhoti mein khet: 2. Error: training 3.8, anjaan 2.3."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[34,41,27,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,11.26],"marks":[18,19,42,43],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"7","tone":"main"},{"label":"Training error","value":"3.8","tone":"second"},{"label":"Unseen farms","value":"2.3","tone":"third"}]},{"caption":{"en":"8 leaves, farms in the smallest: 2. Error: training 3.6, unseen 2.6.","hi-Latn":"8 leaves, sabse chhoti mein khet: 2. Error: training 3.6, anjaan 2.6."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[44,41,27,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,11.26],"marks":[18,19,45,46],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"8","tone":"main"},{"label":"Training error","value":"3.6","tone":"second"},{"label":"Unseen farms","value":"2.6","tone":"third"}]},{"caption":{"en":"9 leaves, farms in the smallest: 2. Error: training 3.5, unseen 2.7.","hi-Latn":"9 leaves, sabse chhoti mein khet: 2. Error: training 3.5, anjaan 2.7."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[44,47,27,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,11.26],"marks":[18,19,48,49],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"9","tone":"main"},{"label":"Training error","value":"3.5","tone":"second"},{"label":"Unseen farms","value":"2.7","tone":"third"}]},{"caption":{"en":"10 leaves, farms in the smallest: 2. Error: training 3.4, unseen 2.8.","hi-Latn":"10 leaves, sabse chhoti mein khet: 2. Error: training 3.4, anjaan 2.8."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[44,47,50,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,11.26],"marks":[18,19,51,52],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"10","tone":"main"},{"label":"Training error","value":"3.4","tone":"second"},{"label":"Unseen farms","value":"2.8","tone":"third"}]},{"caption":{"en":"11 leaves, farms in the smallest: 1. Error: training 3.2, unseen 2.9.","hi-Latn":"11 leaves, sabse chhoti mein khet: 1. Error: training 3.2, anjaan 2.9."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[44,53,54,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,11.26],"marks":[18,19,55,56],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"11","tone":"main"},{"label":"Training error","value":"3.2","tone":"second"},{"label":"Unseen farms","value":"2.9","tone":"third"}]},{"caption":{"en":"12 leaves, farms in the smallest: 1. Error: training 3.0, unseen 3.1.","hi-Latn":"12 leaves, sabse chhoti mein khet: 1. Error: training 3.0, anjaan 3.1."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[57,58,54,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,11.26],"marks":[18,19,59,60],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"12","tone":"main"},{"label":"Training error","value":"3.0","tone":"second"},{"label":"Unseen farms","value":"3.1","tone":"third"}]}]},{"frames":[{"caption":{"en":"1 leaf, farms in the smallest: 70. Error: training 12.6, unseen 10.0.","hi-Latn":"1 leaf, sabse chhoti mein khet: 70. Error: training 12.6, anjaan 10.0."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[61,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,13.91],"marks":[62,63,64,65],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"1","tone":"main"},{"label":"Training error","value":"12.6","tone":"second"},{"label":"Unseen farms","value":"10.0","tone":"third"}]},{"caption":{"en":"2 leaves, farms in the smallest: 30. Error: training 10.2, unseen 7.1.","hi-Latn":"2 leaves, sabse chhoti mein khet: 30. Error: training 10.2, anjaan 7.1."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[22,23,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,13.91],"marks":[62,63,66,67],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"2","tone":"main"},{"label":"Training error","value":"10.2","tone":"second"},{"label":"Unseen farms","value":"7.1","tone":"third"}]},{"caption":{"en":"3 leaves, farms in the smallest: 14. Error: training 8.9, unseen 6.0.","hi-Latn":"3 leaves, sabse chhoti mein khet: 14. Error: training 8.9, anjaan 6.0."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[22,68,69,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,13.91],"marks":[62,63,70,71],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"3","tone":"main"},{"label":"Training error","value":"8.9","tone":"second"},{"label":"Unseen farms","value":"6.0","tone":"third"}]},{"caption":{"en":"4 leaves, farms in the smallest: 14. Error: training 8.5, unseen 2.8. Best for unseen farms.","hi-Latn":"4 leaves, sabse chhoti mein khet: 14. Error: training 8.5, anjaan 2.8. Anjaan kheton ke liye yahi sabse achha hai."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[30,72,69,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,13.91],"marks":[62,63,73,74],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"4","tone":"main"},{"label":"Training error","value":"8.5","tone":"second"},{"label":"Unseen farms","value":"2.8","tone":"good"}]},{"caption":{"en":"5 leaves, farms in the smallest: 5. Error: training 7.9, unseen 4.0.","hi-Latn":"5 leaves, sabse chhoti mein khet: 5. Error: training 7.9, anjaan 4.0."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[30,75,76,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,13.91],"marks":[62,63,77,78],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"5","tone":"main"},{"label":"Training error","value":"7.9","tone":"second"},{"label":"Unseen farms","value":"4.0","tone":"third"}]},{"caption":{"en":"6 leaves, farms in the smallest: 4. Error: training 7.5, unseen 4.7.","hi-Latn":"6 leaves, sabse chhoti mein khet: 4. Error: training 7.5, anjaan 4.7."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[30,79,80,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,13.91],"marks":[62,63,81,82],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"6","tone":"main"},{"label":"Training error","value":"7.5","tone":"second"},{"label":"Unseen farms","value":"4.7","tone":"third"}]},{"caption":{"en":"7 leaves, farms in the smallest: 4. Error: training 7.2, unseen 5.1.","hi-Latn":"7 leaves, sabse chhoti mein khet: 4. Error: training 7.2, anjaan 5.1."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[83,79,80,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,13.91],"marks":[62,63,84,85],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"7","tone":"main"},{"label":"Training error","value":"7.2","tone":"second"},{"label":"Unseen farms","value":"5.1","tone":"third"}]},{"caption":{"en":"8 leaves, farms in the smallest: 1. Error: training 6.9, unseen 5.4.","hi-Latn":"8 leaves, sabse chhoti mein khet: 1. Error: training 6.9, anjaan 5.4."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[83,86,87,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,13.91],"marks":[62,63,88,89],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"8","tone":"main"},{"label":"Training error","value":"6.9","tone":"second"},{"label":"Unseen farms","value":"5.4","tone":"third"}]},{"caption":{"en":"9 leaves, farms in the smallest: 1. Error: training 6.8, unseen 5.7.","hi-Latn":"9 leaves, sabse chhoti mein khet: 1. Error: training 6.8, anjaan 5.7."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[83,86,90,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,13.91],"marks":[62,63,91,92],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"9","tone":"main"},{"label":"Training error","value":"6.8","tone":"second"},{"label":"Unseen farms","value":"5.7","tone":"third"}]},{"caption":{"en":"10 leaves, farms in the smallest: 1. Error: training 6.4, unseen 5.8.","hi-Latn":"10 leaves, sabse chhoti mein khet: 1. Error: training 6.4, anjaan 5.8."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[83,93,94,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,13.91],"marks":[62,63,95,96],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"10","tone":"main"},{"label":"Training error","value":"6.4","tone":"second"},{"label":"Unseen farms","value":"5.8","tone":"third"}]},{"caption":{"en":"11 leaves, farms in the smallest: 1. Error: training 6.1, unseen 5.9.","hi-Latn":"11 leaves, sabse chhoti mein khet: 1. Error: training 6.1, anjaan 5.9."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[97,98,94,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,13.91],"marks":[62,63,99,100],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"11","tone":"main"},{"label":"Training error","value":"6.1","tone":"second"},{"label":"Unseen farms","value":"5.9","tone":"third"}]},{"caption":{"en":"12 leaves, farms in the smallest: 1. Error: training 5.8, unseen 6.0.","hi-Latn":"12 leaves, sabse chhoti mein khet: 1. Error: training 5.8, anjaan 6.0."},"panels":[{"type":"plot","x":[0,100],"y":[0,100],"marks":[97,101,102,0],"xLabel":"rain","yLabel":"soil","title":{"en":"Predicted yield in each box","hi-Latn":"Har box ki predicted yield"}},{"type":"plot","x":[0.5,12.5],"y":[0,13.91],"marks":[62,63,103,104],"xLabel":"leaves","yLabel":"error","title":{"en":"Solid: training, dashed: unseen farms","hi-Latn":"Seedhi: training, dashed: anjaan khet"}}],"readouts":[{"label":"Leaves","value":"12","tone":"main"},{"label":"Training error","value":"5.8","tone":"second"},{"label":"Unseen farms","value":"6.0","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which three choices make a single regression tree useful on noisy rows with gaps?",
+    "back": "Cuts by the fall of the squared error, a learned side for missing values at each cut, and a depth picked on rows kept aside. Then grow again on all rows."
+  },
+  "related": [
+    "ml-odometer-reading-is-missing",
+    "ml-depth-where-the-yield-tree-overfits",
+    "ml-best-cut-on-battery-age"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Un kheton ki yield jo kisi ne naapi nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `district`, `n`, `m` aur `p` se shuru hota hai; district number sirf judge ke liye ek label hai. Phir `n` training khet, har line mein ek: `p` readings (ya `nan`) aur yield. Phir `m` naye khet: `p` readings (ya `nan`).",
+      "output_format": "Har case ke liye ek line mein `m` predictions, har ek 3 decimals ke saath. Jo bhi predictions had tak pahunchti hain wo accept hoti hain.",
+      "constraints": "- `1 ≤ t ≤ 8`\n- `600 ≤ n ≤ 3000, 200 ≤ m ≤ 1000, 3 ≤ p ≤ 6` asli district mein\n- `8 ≤ n ≤ 40, 1 ≤ m ≤ 40, 1 ≤ p ≤ 6` district 0 mein\n- saare cases ka `n + m` jodkar `≤ 12000`\n- `0 ≤ reading ≤ 100`, zyada se zyada 1 decimal, ya `nan`\n- `0 ≤ district ≤ 9999`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek naya khet hamesha hota hai.",
+        "multiple_answers": "Jo bhi predictions har case mein zyada se zyada 2.8 mean absolute error rakhti hain, wo accept hoti hain.",
+        "floating": "Predictions decimal numbers ki tarah padhi jaati hain; nan aur inf manzoor nahi."
+      },
+      "hints": [
+        "Chhupa hua rule ek ke baad ek haan/nahi wale sawaal poochta hai. Kaunsa model theek yahi karta hai, aur jab jawab class nahi number ho to wo sawaal kaise chunta hai?",
+        "Har feature aur har cut ke liye bina reading wale kheton ko dono taraf try karo aur wo side rakho jisme squared error zyada girta hai. Naye kheton ke liye side yaad rakho.",
+        "Har teesra training khet alag rakho, baaki par depth 0, 1, 2, ... ki trees banao, aur wo depth lo jiska error alag rakhe kheton par sabse kam hai. Phir saare kheton ke saath ek baar aur banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Plain Python mein waisi hi tree, depth 3 fixed aur leaf mein kam se kam 5 khet, har node mein har feature ko phir se sort karke."
+        },
+        {
+          "name": "optimal",
+          "summary": "Gayab readings ke liye seekhi hui side ke saath regression trees banao, har teesre alag rakhe khet par depth chuno, phir us depth ki aakhri tree saare kheton par banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "District 0 mein kismat nahi hai. Jinki pehli reading 35 tak hai unki yield 20, 70 se upar 40, aur jinki reading gayab hai unki bhi 40. Doosri reading matter nahi karti."
+            },
+            {
+              "explanation": "Ek hi reading tay karti hai: 28 aur usse kam par 20, 66 aur usse zyada par 40, aur gayab reading badi reading ki tarah chalti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Rain aur mitti ka ek square jisme 70 khet dots hain. Leaf dar leaf square boxes mein kat ta hai, har box mein uski predicted yield hai, aur neeche ka plot training kheton aur anjaan kheton ka error dikhata hai. Ek choice batati hai ki yield mein kitni kismat hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Noisy aur gayab readings wali rows par ek regression tree ko kaunse teen faisle kaam ka banate hain?",
+        "back": "Squared error ke fall se cuts, har cut par gayab values ke liye seekhi hui side, aur alag rakhi rows par chuni hui depth. Phir saari rows par ek baar aur banao."
+      }
+    }
+  }
+}

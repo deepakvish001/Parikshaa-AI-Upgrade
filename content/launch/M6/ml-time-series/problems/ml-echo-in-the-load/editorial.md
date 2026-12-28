@@ -29,7 +29,7 @@ Loads 2, 4, 6, 4, 4 with order 1. The mean is 4 and the distances are -2, 0, 2, 
 
 ### Brute force
 
-Plain loops add `n` products for each of up to 500 shifts. With 100,000 loads that is about 50 million products, too slow in plain Python.
+Plain loops add `n` products for each of up to 1000 shifts. With 100,000 loads that is about 100 million products, too slow in plain Python.
 
 ### Optimal
 

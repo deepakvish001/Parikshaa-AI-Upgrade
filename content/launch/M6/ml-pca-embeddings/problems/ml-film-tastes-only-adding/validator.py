@@ -38,7 +38,7 @@ for _ in range(t):
     head = line().split()
     need(len(head) == 5, "m n k steps eps")
     m, n, k, steps = map(int, head[:4])
-    need(1 <= m <= 300 and 1 <= n <= 300 and 1 <= k <= 8 and 0 <= steps <= 60, "sizes in range")
+    need(1 <= m <= 500 and 1 <= n <= 500 and 1 <= k <= 8 and 0 <= steps <= 60, "sizes in range")
     need(1e-9 <= float(head[4]) <= 1, "eps in range")
     total += m * n
     for _ in range(m):
@@ -47,6 +47,6 @@ for _ in range(t):
         for _ in range(rows):
             row = line().split()
             need(len(row) == cols and all(0 <= float(x) <= 5 for x in row), "start values from 0 to 5")
-need(total <= 60000, "the sum of m * n is at most 60000")
+need(total <= 200000, "the sum of m * n is at most 200000")
 
 need(AT == len(DATA), "extra lines at the end")

@@ -36,7 +36,7 @@ t = ints(1, 1, 40)[0]
 total = 0
 for _ in range(t):
     n, k, m, p, least = ints(5, 1, 2147483647)
-    need(n <= 200 and k <= 8 and m <= 64 and least <= m and p >= 257, "sizes in range")
+    need(n <= 200 and k <= 8 and m <= 128 and least <= m and p >= 257, "sizes in range")
     d = 2
     while d * d <= p:
         need(p % d != 0, "p is prime")
@@ -47,6 +47,6 @@ for _ in range(t):
         s = line()
         need(len(s) > 0 and all(w and all("a" <= c <= "z" for c in w) for w in s.split(" ")), "small letters with single spaces")
         total += len(s)
-need(total <= 100000, "at most 100000 characters")
+need(total <= 400000, "at most 400000 characters")
 
 need(AT == len(DATA), "extra lines at the end")

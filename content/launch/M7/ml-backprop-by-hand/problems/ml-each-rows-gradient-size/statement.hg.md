@@ -16,6 +16,6 @@ Jis row ka size `limit` se zyada hai, uska poora $g_i$ itna chhota kiya jaata ha
 
 **`calm_gradient(X, Ws, bs, y, limit)` likho.** Teen cheezein return karo: chhota karne se **pehle** ke `n` sizes $\|g_i\|$ ka array, phir do lists `dWs` aur `dbs`, jinme har layer ka joda hua gradient ho, `Ws` aur `bs` ke shapes mein. Inputs ko mat badalna.
 
-20,000 rows aur 20,000 weights par har row ka alag gradient 3 GB lega; tumhare paas 1 GB hai.
+20,000 rows aur 20,000 weights par har row ka alag gradient 3 GB lega; tumhare paas 512 MB hain.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

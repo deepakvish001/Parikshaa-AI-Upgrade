@@ -37,7 +37,7 @@ Take `lo` = `hi` = 3 and the new name `om`. Marked, it is `<om>`, with pieces `<
 
 ### Brute force
 
-Build each vector number by number and compare every pair in loops. With 300 names asked, 300 known and 32 numbers, that is about 2.9 million products for the comparison alone, slow in plain Python.
+Build each vector number by number and compare every pair in loops. With 300 names asked, 300 known and 32 numbers, that is about 2.9 million products for the comparison alone, all done one by one.
 
 ### Optimal
 

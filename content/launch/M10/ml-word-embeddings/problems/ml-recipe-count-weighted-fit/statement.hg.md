@@ -16,6 +16,6 @@ Starter mein ek saathi ka program hai. Wo bina error ke chalta hai, par site ki 
 
 - bahut aam jodiyan, jo `top` se kaafi upar hain, poore fit par raaj karti hain;
 - pehle hi step mein `U` aur `c` thode galat aate hain, jabki `W` aur `b` sahi hain jab koi count `top` se upar na ho;
-- baad ke steps bahut bade hain, jaise sirf sabse naya wala yaad rakha gaya ho.
+- doosre step se numbers har step mein jitna chahiye usse zyada door hilte hain.
 
 **`fit_counts(X, W, b, U, c, top, power, rate, steps)` ko theek karo** (ya naya likho). Ye `steps + 1` losses ki list (pehle step se pehle aur har step ke baad) aur aakhri `W`, `b`, `U`, `c` return karta hai. Inputs ko mat badalna.

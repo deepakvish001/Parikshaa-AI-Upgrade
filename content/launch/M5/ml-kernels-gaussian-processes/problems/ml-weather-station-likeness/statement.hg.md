@@ -10,4 +10,4 @@ Yahan $a \cdot b$ dot product hai, $\|a - b\|^2$ readings ke farq ke squares ka 
 
 `rbf` value kabhi 1 se upar nahi hoti, aur office ke agle steps isi par tike hain: tumhari `rbf` table ki **koi bhi** value 1 se upar nahi honi chahiye, sabse chhoti rounding error se bhi nahi. Program aisi values ginta hai.
 
-Table mein 6 million values ho sakti hain, isliye us par Python loop bahut dheema hai, aur saare `n × m × d` differences ka array 512 MB ki memory limit mein nahi aata.
+Table mein 7.5 million values ho sakti hain, isliye us par Python loop bahut dheema hai, aur saare `n × m × d` differences ka array 512 MB ki memory limit mein nahi aata.

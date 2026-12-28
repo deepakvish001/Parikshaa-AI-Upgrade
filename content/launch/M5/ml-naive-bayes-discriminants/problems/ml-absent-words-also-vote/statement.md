@@ -1,4 +1,4 @@
-A phone sorts SMS into folders. For each SMS it only notes which words of a fixed list are present: `1` for present, `0` for absent. A word that is **absent** also tells something: an offer without the word "win" is a little less likely to be an offer.
+A phone sorts SMS into folders. For each SMS it only notes which words of a fixed list are present: `1` for present, `0` for absent. A word that is **absent** also tells something: an SMS without the word "win" is a little less likely to be an offer.
 
 Let $n_c$ be the number of training SMS in folder $c$, $n$ the number of all training SMS, and $m_{c,w}$ the number of SMS in folder $c$ that have word $w$. First find the chance that an SMS of folder $c$ has word $w$, where $\alpha$ is a small number that keeps every chance away from 0 and 1:
 
