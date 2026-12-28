@@ -40,7 +40,7 @@ Of the rows that came after it, take the first one still in the page. With `null
 
 **4. Move the focus before hiding.** A hidden button cannot hold the focus. The new row's `Delete` button is a good place, and a screen reader reads it: `Delete Dal dhokli` says that the row is back.
 
-`#message` holds only the words and stands in the HTML from the start, so each message is heard. The buttons are beside it, not in the live region. On a real page give more time than 1500 ms, or let the message stay.
+`#message` holds only the words and stands in the HTML from the start, so each message is heard. The buttons are beside it, not in the live region. 8000 ms is not long for someone who reads slowly. On a real page give even more, or let the message stay.
 
 ## Common mistakes
 
