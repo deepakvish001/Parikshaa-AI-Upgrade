@@ -30,7 +30,7 @@ If the name is empty, the jersey gets the words `YOUR NAME`; if not, it gets the
 
 ## Common mistakes
 
-- **The `change` event.** Its name sounds right, but it waits until the player leaves the field or presses Enter. While he types, the jersey stands still.
+- **The `change` event.** Its name sounds right, but it waits until the player leaves the field or presses Enter. While they type, the jersey stands still.
 - **Reading the value once, at the top.** `const name = field.value` keeps the text of the moment the page opened, which is empty. It does not follow the field.
 - **Forgetting the empty field.** The name is taken away, and the back of the jersey is blank instead of saying `YOUR NAME`.
 - **No `trim()`.** Press the space bar three times, and the jersey shows a name that nobody can see.
