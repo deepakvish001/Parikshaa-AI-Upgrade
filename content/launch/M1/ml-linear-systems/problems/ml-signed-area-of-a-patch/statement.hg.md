@@ -10,6 +10,6 @@ Doosra arrow pehle se baayein mude to ye positive hai, daayein mude to negative,
 
 Bade `n` par ye number float mein nahi samata, isliye hum uska sign aur uske size ka natural log maangte hain.
 
-**`patch_size(A)` likho.** `A` ek `n × n` float array hai, har row mein ek arrow. Do numbers return karo: sign (`1`, `-1` ya `0`) aur $\ln |\det A|$. Chapta patch, jiska sign wala volume 0 hai, uske liye `0` aur `0.0` return karo. Input ko mat badalna.
+**`patch_size(A)` likho.** `A` ek `n × n` float array hai, har row mein ek arrow. Do numbers return karo: sign (`1`, `-1` ya `0`) aur $\ln |\det A|$. Chapta patch, jiska sign wala volume 0 hai, uske liye `0` aur `0.0` return karo. NumPy ke taiyaar calls ki ijaazat hai, par chapte patch pakadna tumhara kaam hai. Input ko mat badalna.
 
 Rounding asli 0 ko `1e-15` jaisa bana sakti hai. Isliye jis number se divide karna ho, uska size `A` ke sabse bade size ke $10^{-9}$ guna ya kam ho to use 0 maano. Agar har baar milne wala sabse bada number divisor lo, to koi test is seema ke paas nahi aata.

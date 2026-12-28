@@ -8,6 +8,6 @@ $$\sum_{j=0}^{n-1} A_{ij} \cdot x_j = b_i$$
 
 Exactly one answer exists in every test. Some numbers in `A` are zero and some are as tiny as `1e-20`: a sensor that hardly sees an ink. The answer itself is steady: when the steps are taken in a sensible order, ordinary floats give it with many digits to spare.
 
-Build the steps yourself instead of calling a ready solver: the next problems need them. Do not change the inputs.
+A ready solver from NumPy is allowed and passes here. Still, build the steps yourself once: the next problems need them. Do not change the inputs.
 
 The program around your function reads the cases and prints the results.

@@ -6,6 +6,6 @@ Bajane wale ke paas `k` dhunein hain. Table `B` ka column $c$ batata hai ki dhun
 
 $$\sum_{j=i}^{n-1} U_{ij} \cdot X_{jc} = B_{ic}$$
 
-**`peg_turns(U, B)` likho.** `U` ek `n × n` float array hai aur `B` ek `n × k` float array. `n × k` array `X` return karo. Ghumaav negative ya fraction bhi ho sakta hai. Har dhun usi bina chhue baaje se shuru hoti hai. Inputs ko mat badalna.
+**`peg_turns(U, B)` likho.** `U` ek `n × n` float array hai aur `B` ek `n × k` float array. `n × k` array `X` return karo. Ghumaav negative ya fraction bhi ho sakta hai. Har dhun usi bina chhue baaje se shuru hoti hai. NumPy ke taiyaar calls ki ijaazat hai, par unhe pencil notes ka kuch pata nahi. Inputs ko mat badalna.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

@@ -6,6 +6,6 @@ The player has `k` tunes. Column $c$ of the table `B` says how far each string m
 
 $$\sum_{j=i}^{n-1} U_{ij} \cdot X_{jc} = B_{ic}$$
 
-**Write `peg_turns(U, B)`.** `U` is an `n × n` float array and `B` is an `n × k` float array. Return the `n × k` array `X`. A turn may be negative or a fraction. Each tune starts from the same untouched instrument. Do not change the inputs.
+**Write `peg_turns(U, B)`.** `U` is an `n × n` float array and `B` is an `n × k` float array. Return the `n × k` array `X`. A turn may be negative or a fraction. Each tune starts from the same untouched instrument. Ready NumPy calls are allowed, but they know nothing about the pencil notes. Do not change the inputs.
 
 The program around your function reads the cases and prints the results.

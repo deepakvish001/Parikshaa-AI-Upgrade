@@ -17,6 +17,8 @@ Kram ek rule se tay hai. Step $c$ par (0 se ginti) pehle $c$ columns saaf ho chu
 - `split(A)` return karta hai `order` (1-D integer array), `L` aur `U`.
 - `solve_days(order, L, U, B)` ko ye hisse aur `n × k` array `B` milta hai, har din ka ek column, aur wo `n × k` array `X` return karta hai jisme $A X = B$. Use `A` kabhi nahi dikhti.
 
+Dono functions mein NumPy ke taiyaar calls ki ijaazat hai, par `split` ke liye NumPy mein koi taiyaar call nahi hai.
+
 `A` ke liye har din theek ek jawab hota hai. Inputs ko mat badalna.
 
 Functions ke aas paas ka program cases padhta hai aur result print karta hai.

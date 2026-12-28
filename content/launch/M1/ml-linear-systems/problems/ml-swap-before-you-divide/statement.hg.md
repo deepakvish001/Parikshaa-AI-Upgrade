@@ -8,6 +8,6 @@ $$\sum_{j=0}^{n-1} A_{ij} \cdot x_j = b_i$$
 
 Har test mein theek ek jawab hai. `A` ke kuch numbers zero hain aur kuch `1e-20` jitne chhote: wo sensor us ink ko lagbhag dekhta hi nahi. Jawab khud tika hua hai: steps samajhdaari ke kram mein hon to aam floats use kaafi digits tak sahi dete hain.
 
-Taiyaar solver bulane ke bajay steps khud banao: agle problems mein inki zaroorat hai. Inputs ko mat badalna.
+NumPy ka taiyaar solver allowed hai aur yahan pass hota hai. Phir bhi steps ek baar khud banao: agle problems mein inki zaroorat hai. Inputs ko mat badalna.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

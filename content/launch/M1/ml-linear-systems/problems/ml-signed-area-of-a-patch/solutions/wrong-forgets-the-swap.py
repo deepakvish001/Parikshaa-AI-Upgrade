@@ -29,8 +29,11 @@ def main():
         at += 1
         A = np.array(data[at:at + n * n], dtype=np.float64).reshape(n, n)
         at += n * n
+        A0 = A.copy()
         sign, size = patch_size(A)
         print("%d %.6f" % (sign, size))
+        if not np.array_equal(A, A0):
+            print("the inputs were changed")
 
 
 main()

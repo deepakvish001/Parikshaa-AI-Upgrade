@@ -27,7 +27,10 @@ def main():
         at += n * n
         b = np.array(data[at:at + n], dtype=np.float64)
         at += n
+        A0, b0 = A.copy(), b.copy()
         print(" ".join("%.6f" % v for v in ink_amounts(A, b)))
+        if not (np.array_equal(A, A0) and np.array_equal(b, b0)):
+            print("the inputs were changed")
 
 
 main()

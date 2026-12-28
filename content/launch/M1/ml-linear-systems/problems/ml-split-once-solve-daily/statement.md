@@ -17,6 +17,8 @@ The order is fixed by one rule. At step $c$ (from 0), the first $c$ columns are 
 - `split(A)` returns `order` (a 1-D integer array), `L` and `U`.
 - `solve_days(order, L, U, B)` gets the parts and the `n × k` array `B`, one column for each day, and returns the `n × k` array `X` with $A X = B$. It never sees `A`.
 
+Ready NumPy calls are allowed in both functions, but NumPy has no ready call for `split`.
+
 `A` always has exactly one answer for each day. Do not change the inputs.
 
 The program around your functions reads the cases and prints the results.

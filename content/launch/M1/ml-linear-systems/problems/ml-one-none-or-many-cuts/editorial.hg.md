@@ -36,7 +36,7 @@ Clues x + y = 3, x + 2y = 5 aur 2x + 3y = 8. Doosre se pehla ghatao: y = 2. Tees
 
 ### Brute force
 
-Whole numbers mein cross-multiply karo, jo exact hai. Har step par numbers ke digits badhte hain, isliye badi parchi dheemi ho jaati hai.
+Whole numbers mein cross-multiply karo, jo exact hai. Har step par numbers ke digits badhte hain, isliye har step pichhle se mehnga hota hai.
 
 ### Optimal
 

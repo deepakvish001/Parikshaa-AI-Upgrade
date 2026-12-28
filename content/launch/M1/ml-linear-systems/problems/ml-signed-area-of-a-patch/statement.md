@@ -10,6 +10,6 @@ It is positive when the second arrow is a left turn from the first, negative whe
 
 For large `n` this number does not fit into a float, so we ask for its sign and the natural log of its size.
 
-**Write `patch_size(A)`.** `A` is an `n × n` float array, one arrow in each row. Return two numbers: the sign (`1`, `-1` or `0`) and $\ln |\det A|$. For a flat patch, whose signed volume is 0, return `0` and `0.0`. Do not change the input.
+**Write `patch_size(A)`.** `A` is an `n × n` float array, one arrow in each row. Return two numbers: the sign (`1`, `-1` or `0`) and $\ln |\det A|$. For a flat patch, whose signed volume is 0, return `0` and `0.0`. Ready NumPy calls are allowed, but the flat patches stay your job. Do not change the input.
 
 Rounding can turn a true 0 into something like `1e-15`. So treat a number you would divide by as 0 when its size is at most $10^{-9}$ times the largest size in `A`. If you always pick the largest number available as divisor, no test comes near this line.

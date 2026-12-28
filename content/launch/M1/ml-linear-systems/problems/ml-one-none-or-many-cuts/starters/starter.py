@@ -14,13 +14,16 @@ def main():
         at += 2
         T = np.array(data[at:at + m * (n + 1)], dtype=np.int64).reshape(m, n + 1)
         at += m * (n + 1)
-        kind, more = read_the_slip(T[:, :n].copy(), T[:, n].copy())
+        A, b = T[:, :n].copy(), T[:, n].copy()
+        kind, more = read_the_slip(A, b)
         if kind == "one":
             print("one " + " ".join("%.6f" % x for x in more))
         elif kind == "many":
             print("many %d" % more)
         else:
             print("none")
+        if not (np.array_equal(A, T[:, :n]) and np.array_equal(b, T[:, n])):
+            print("the inputs were changed")
 
 
 main()

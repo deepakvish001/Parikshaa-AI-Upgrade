@@ -36,7 +36,7 @@ Clues x + y = 3, x + 2y = 5 and 2x + 3y = 8. Take the first off the second: y = 
 
 ### Brute force
 
-Cross-multiply in whole numbers, which is exact. The numbers gain digits at every step, so big slips get slow.
+Cross-multiply in whole numbers, which is exact. The numbers gain digits at every step, so each step costs more than the one before.
 
 ### Optimal
 
