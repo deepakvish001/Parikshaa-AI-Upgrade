@@ -8,7 +8,7 @@ $$s_k(x) = b_k + w_{k1} x_1 + \dots + w_{kd} x_d, \quad p_k(x) = \frac{1}{1 + e^
 
 $$b_k^{\text{new}} = b_k - \frac{r}{n} \sum_{i} (p_k(x_i) - y_{ik}), \quad w_{kj}^{\text{new}} = w_{kj} - \frac{r}{n} \sum_{i} (p_k(x_i) - y_{ik}) \, x_{ij}$$
 
-where $r$ is `rate` and all chances of a step are worked out before anything changes.
+where $x_{ij}$ is clue $j$ of mango $i$, $r$ is `rate`, and all chances of a step are worked out before anything changes.
 
 **Answering.** For each of the `m` new mangoes take the **best score**, the largest of its $K$ scores.
 

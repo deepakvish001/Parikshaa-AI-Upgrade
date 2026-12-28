@@ -24,6 +24,7 @@ Pehla aur teesra naya aam kism 1 ki tarah halka aur khatta hai, doosra kism 2 ki
 - Har kism ka apna base aur apne weights hain, aur sab ek saath train hote hain.
 - Jawab ke liye sirf scores ki aapas ki tulna maayne rakhti hai.
 - Expert ki galtiyan zyada tar kismon ke beech mein hoti hain aur har taraf khinchti hain.
+- Kai naap saath badhte aur ghatte hain, isliye jis kism ka average aam sabse paas ho wo bolne se mushkil cases mein lagbhag aadhe hi jawab sahi aate hain.
 
 > **Note:** 90% har case mein alag gina jaata hai. Jo model saat cases mein perfect ho aur aathve mein fail, wo pass nahi hota.
 
@@ -41,7 +42,7 @@ Usi scaling ke saath seedhe loops chhote cases par wahi jawab dete hain. 8000 aa
 
 ### Optimal
 
-Naapi hui rows se har column ka mean aur deviation nikaalo aur dono tables ko unhi se scale karo; deviation 0 ho to 1 lo. 1 ka ek column jodo. Har step scores banata hai, exponentials se pehle har row ka sabse bada score ghatata hai, row ke sum se bhaag karta hai, aur weights ko `A.T @ (P - Y) / n` ke ulta chalata hai. Pichhle step ki thodi yaad ise tez karti hai. Lagbhag 300 steps kaafi hain. Newton ke steps ya exact solver bhi bar tak pahunchte hain.
+Naapi hui rows se har column ka mean aur deviation nikaalo aur dono tables ko unhi se scale karo; deviation 0 ho to 1 lo. 1 ka ek column jodo. Har step scores banata hai, exponentials se pehle har row ka sabse bada score ghatata hai, row ke sum se bhaag karta hai, aur weights ko `A.T @ (P - Y) / n` ke ulta chalata hai. Weights ko un naapon ke chhote farq seekhne hote hain jo saath chalte hain, isliye bahut kam ya bahut chhote steps kaafi nahi. Pichhle steps ki yaad ise tez karti hai: tab lagbhag 300 steps kaafi hain. Newton ke steps ya exact solver bhi bar tak pahunchte hain.
 
 ## Code likho
 

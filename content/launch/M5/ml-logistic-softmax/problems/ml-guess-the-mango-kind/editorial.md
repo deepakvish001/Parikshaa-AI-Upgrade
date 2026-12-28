@@ -24,6 +24,7 @@ The first and the third new mango are light and sour like kind 1, the second is 
 - Every kind has its own base and weights, and all are trained together.
 - Only the comparison of the scores matters for the answer.
 - The expert's mistakes sit mostly between the kinds and pull in all directions.
+- Many measurements rise and fall together, so naming the kind whose average mango is nearest gets only about half of the hard cases right.
 
 > **Note:** 90% is counted in each case. A model that is perfect on seven cases and fails on the eighth does not pass.
 
@@ -41,7 +42,7 @@ Plain loops with the same scaling give the same answers on small cases. At 8000 
 
 ### Optimal
 
-Work out the mean and the deviation of each column from the measured rows and scale both tables with them; use 1 for a deviation of 0. Add a column of ones. Each step makes the scores, takes the largest one off each row before the exponentials, divides by the row sum, and moves the weights against `A.T @ (P - Y) / n`. A little memory of the last step makes it faster. About 300 steps are plenty. Newton's steps or an exact solver reach the bar too.
+Work out the mean and the deviation of each column from the measured rows and scale both tables with them; use 1 for a deviation of 0. Add a column of ones. Each step makes the scores, takes the largest one off each row before the exponentials, divides by the row sum, and moves the weights against `A.T @ (P - Y) / n`. The weights must learn small differences between measurements that move together, so too few steps, or steps that are too small, are not enough. A memory of the last steps makes it faster: about 300 steps are plenty then. Newton's steps or an exact solver reach the bar too.
 
 ## Writing The Solution
 

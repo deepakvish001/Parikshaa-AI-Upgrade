@@ -8,12 +8,12 @@ $$s_k(x) = b_k + w_{k1} x_1 + \dots + w_{kd} x_d, \quad p_k(x) = \frac{1}{1 + e^
 
 $$b_k^{\text{new}} = b_k - \frac{r}{n} \sum_{i} (p_k(x_i) - y_{ik}), \quad w_{kj}^{\text{new}} = w_{kj} - \frac{r}{n} \sum_{i} (p_k(x_i) - y_{ik}) \, x_{ij}$$
 
-jahan $r$ `rate` hai aur ek step ke saare chances kuch bhi badalne se pehle nikaale jaate hain.
+jahan $x_{ij}$ aam $i$ ka clue $j$ hai, $r$ `rate` hai, aur ek step ke saare chances kuch bhi badalne se pehle nikaale jaate hain.
 
 **Jawab dena.** `m` naye aamon mein se har ek ke liye **best score** lo, yaani uske $K$ scores mein sabse bada.
 
-- Agar best score 0 se kam ho, to har model nahi bolta hai, aur jawab `0` hai: pata nahi.
-- Warna jawab best score wali kism hai. Jo scores best se `0.000000001` se kam neeche hain wo uske barabar maane jaate hain, aur barabar walon mein **sabse chhota** kism number jeetta hai.
+- Agar best score 0 se kam ho, to har model "nahi" bolta hai, aur jawab `0` hai: pata nahi.
+- Warna jawab best score wali kism hai. Jo scores best se neeche hain par `0.000000001` se kam, wo uske barabar maane jaate hain, aur barabar walon mein **sabse chhota** kism number jeetta hai.
 
 Aisa ho sakta hai ki kisi kism ka ek bhi aam likha na gaya ho. Us kism ka bhi apna model hota hai.
 

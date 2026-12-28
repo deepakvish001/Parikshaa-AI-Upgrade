@@ -20,7 +20,7 @@ def main():
             wide.append(v if v > 1e-9 * (1 + abs(mean[j])) else 1.0)
         scaled = [[1.0] + [(r[j] - mean[j]) / wide[j] for j in range(d)] for r in rows]
         W = [[0.0] * (d + 1) for _ in range(K)]
-        for _ in range(60):
+        for _ in range(200):
             down = [[0.0] * (d + 1) for _ in range(K)]
             for x, c in zip(scaled, kinds):
                 s = [sum(a * b for a, b in zip(w, x)) for w in W]
