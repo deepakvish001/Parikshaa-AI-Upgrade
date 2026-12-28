@@ -13,3 +13,5 @@ Song $j$ ka apna `cuts[j]` hai:
 3. unmein se sabse chhoti length $\|x\|$ wala $x$ lo
 
 **`set_faders(A, B, cuts)` likho.** `A` ek `(m, n)` float array hai, `B` `(m, songs)` hai aur `cuts` mein `songs` numbers hain. Do arrays return karo: faders `X`, shape `(n, songs)`, har song ka ek column, aur har song ke liye rakhi gayi layers ki ginti. Zeros ki table mein koi layer nahi hoti, tab saare faders 0 par rehte hain.
+
+`np.linalg` ka har ready call use kar sakte ho.

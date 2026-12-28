@@ -13,3 +13,5 @@ Song $j$ has its own `cuts[j]`:
 3. of these take the $x$ with the smallest length $\|x\|$
 
 **Write `set_faders(A, B, cuts)`.** `A` is an `(m, n)` float array, `B` is `(m, songs)` and `cuts` has `songs` numbers. Return two arrays: the faders `X` of shape `(n, songs)`, one column per song, and the number of layers kept for each song. A table of zeros has no layers, and then all faders stay at 0.
+
+Every ready call of `np.linalg` is allowed.

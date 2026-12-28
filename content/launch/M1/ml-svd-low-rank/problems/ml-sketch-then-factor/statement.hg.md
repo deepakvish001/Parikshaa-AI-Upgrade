@@ -14,3 +14,5 @@ $T$ wo reachable table hai jisme zyada se zyada `k` layers hain aur jo $A$ ke sa
 **`sketch_layers(A, G, p, k)` likho** aur `k` strengths ka array aur khoya hua hissa return karo. Zeros ki table ke liye hissa 0 hai.
 
 Shop ke pehle program ne $Y$ ko theek waise hi nikala jaise likha hai. Zyada passes par uske jawab aur kharab hue: $Y$ ke saare columns ek hi taraf point karne lage. Formula batata hai ki kaunsi $T$ chahiye; wahan kaise pahunchna hai, ye tumhare upar hai. Ye $T$ reachable shabd ke bina wali `k` layers ki sabse achhi table nahi hai.
+
+Tests ke album chhote hain, aur `np.linalg` ka har ready call use kar sakte ho, wo bhi jo columns ko right angle par laate hain ya strengths nikalte hain.

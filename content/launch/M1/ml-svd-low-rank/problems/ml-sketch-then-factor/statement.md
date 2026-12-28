@@ -14,3 +14,5 @@ Let $T$ be the reachable table with at most `k` layers that is closest to $A$, s
 **Write `sketch_layers(A, G, p, k)`** and return the array of `k` strengths and the lost share. For a table of zeros the share is 0.
 
 The first program of the shop computed $Y$ exactly as it is written. With more passes its answers got worse: all columns of $Y$ came out pointing the same way. The formula tells which $T$ is meant; how you get there is up to you. This $T$ is not the best table of `k` layers without the word reachable.
+
+The albums in the tests are small, and every ready call of `np.linalg` is allowed, those that square up columns or find strengths too.

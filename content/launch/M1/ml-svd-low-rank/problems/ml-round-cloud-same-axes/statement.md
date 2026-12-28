@@ -12,3 +12,5 @@ Many tables $W$ do that, and most of them also turn the cloud of customers, so t
 - $v^\top W v > 0$ for every $v$ that is not zero
 
 **Write `even_out(X, Z, eps)`.** `X` is an `(n, d)` float array and `Z` a `(q, d)` float array with new customers. Find $\mu$ and $W$ from `X` only. Return the `(q, d)` array of the evened out rows of `Z`.
+
+Every ready call of `np.linalg` is allowed.

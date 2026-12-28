@@ -12,3 +12,5 @@ Aisi kai tables $W$ hain, aur unmein se zyadatar customers ke cloud ko ghuma bhi
 - har $v$ jo zero nahi hai uske liye $v^\top W v > 0$
 
 **`even_out(X, Z, eps)` likho.** `X` ek `(n, d)` float array hai aur `Z` naye customers ka `(q, d)` float array. $\mu$ aur $W$ sirf `X` se nikalo. `Z` ki barabar ki hui rows ka `(q, d)` array return karo.
+
+`np.linalg` ka har ready call use kar sakte ho.
