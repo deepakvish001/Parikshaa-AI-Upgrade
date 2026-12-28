@@ -1,0 +1,846 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-report-card-window",
+  "version": 1,
+  "title": "The report card window",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express",
+      "security"
+    ],
+    "patterns": [
+      "operator-injection",
+      "error-handler"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "MongoDB behind an API",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A caller can send any JSON, not only text and numbers. What does the filter look like when `code` is an object?",
+    "Decide about the request before the database hears of it: look at the type of both values. And remember the request that has no body.",
+    "`typeof` tells you what came. For errors nobody expected, Express has one place: a function with four arguments after the routes. Write the error to the log there, and answer with the fixed sentence."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "cards": [
+        {
+          "_id": 14,
+          "name": "Tashi Dorjee",
+          "cls": "8B",
+          "code": "mango-tree",
+          "marks": {
+            "Maths": 71,
+            "Hindi": 64
+          },
+          "opened": 2
+        },
+        {
+          "_id": 15,
+          "name": "Nandini Gowda",
+          "cls": "8B",
+          "code": "blue-kite",
+          "marks": {
+            "Maths": 88,
+            "Hindi": 79
+          },
+          "opened": 0
+        },
+        {
+          "_id": 19,
+          "name": "Faizan Qureshi",
+          "cls": "9A",
+          "code": "paper-boat",
+          "marks": {
+            "Maths": 56,
+            "Hindi": 81
+          },
+          "opened": "many"
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "no-check",
+      "why": "Puts whatever came into the filter, so an object in place of the code opens any card.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/no-check/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-code",
+      "why": "Checks the type of `code` but not of `roll`, so an object in place of the roll number goes through.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-the-code/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "error-words-go-out",
+      "why": "Sends the message of the database's error to the parent.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/error-words-go-out/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-made-text",
+      "why": "Turns whatever came into text and a number: a broken request becomes a wrong code, 401 in place of 400.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/all-made-text/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "right-code",
+      "hidden": false,
+      "title": {
+        "en": "The right code opens the card",
+        "hg": "Sahi code se card khulta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": 14,
+            "code": "mango-tree"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "roll": 14,
+            "name": "Tashi Dorjee",
+            "cls": "8B",
+            "marks": {
+              "Maths": 71,
+              "Hindi": 64
+            }
+          }
+        },
+        {
+          "expect": "db",
+          "in": "cards",
+          "find": {
+            "_id": 14,
+            "opened": 3
+          },
+          "count": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": 14,
+            "code": "mango-tree"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "db",
+          "in": "cards",
+          "find": {
+            "_id": 14,
+            "opened": 4
+          },
+          "count": 1
+        },
+        {
+          "expect": "db",
+          "in": "cards",
+          "find": {
+            "_id": 15,
+            "opened": 0
+          },
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "wrong-pair",
+      "hidden": false,
+      "title": {
+        "en": "A wrong code and an unknown roll number sound the same",
+        "hg": "Galat code aur anjaan roll number ka ek hi jawab"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": 14,
+            "code": "blue-kite"
+          },
+          "save": {
+            "words": "$.error"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": 77,
+            "code": "mango-tree"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "{{words}}"
+          },
+          "say": {
+            "en": "The answer for an unknown roll number is not the same as for a wrong code.",
+            "hg": "Anjaan roll number ka jawab galat code ke jawab jaisa nahi hai."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "cards",
+          "find": {
+            "_id": 14,
+            "opened": 2
+          },
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "no-code",
+      "hidden": false,
+      "title": {
+        "en": "Opening a card without the code",
+        "hg": "Bina code ke card kholna"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": 14,
+            "code": {
+              "$ne": null
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "An object came in place of the code: expected 400.",
+            "hg": "Code ki jagah object aaya: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": 14
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The code is missing: expected 400.",
+            "hg": "Code nahi bheja gaya: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "code": "mango-tree"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The roll number is missing: expected 400.",
+            "hg": "Roll number nahi bheja gaya: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "db",
+          "in": "cards",
+          "find": {
+            "_id": 14,
+            "opened": 2
+          },
+          "count": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": 15,
+            "code": "blue-kite"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "old-card",
+      "hidden": false,
+      "title": {
+        "en": "The database refuses",
+        "hg": "Database mana karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": 19,
+            "code": "paper-boat"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "non-numeric",
+          "say": {
+            "en": "The error of the database, with its message, is not in the server's log.",
+            "hg": "Database ka error, apne message ke saath, server ke log me nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": 14,
+            "code": "mango-tree"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Tashi Dorjee"
+        }
+      ]
+    },
+    {
+      "id": "other-tricks",
+      "hidden": true,
+      "title": {
+        "en": "Other things in place of text and number",
+        "hg": "Text aur number ki jagah aur cheezein"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": {
+              "$gt": 0
+            },
+            "code": "mango-tree"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "An object came in place of the roll number: expected 400.",
+            "hg": "Roll number ki jagah object aaya: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": {
+              "$in": [
+                14,
+                15
+              ]
+            },
+            "code": "blue-kite"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "An object came in place of the roll number: expected 400.",
+            "hg": "Roll number ki jagah object aaya: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": "14",
+            "code": "mango-tree"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The roll number came as text: expected 400.",
+            "hg": "Roll number text ban kar aaya: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": 14,
+            "code": 14
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A number came in place of the code: expected 400.",
+            "hg": "Code ki jagah number aaya: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": 14,
+            "code": [
+              "mango-tree"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "A list came in place of the code: expected 400.",
+            "hg": "Code ki jagah list aayi: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": null,
+            "code": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "Both are null: expected 400.",
+            "hg": "Dono null hain: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "There is no body: expected 400.",
+            "hg": "Body hi nahi hai: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "db",
+          "in": "cards",
+          "find": {
+            "_id": 14,
+            "opened": 2
+          },
+          "count": 1
+        },
+        {
+          "expect": "db",
+          "in": "cards",
+          "find": {
+            "_id": 15,
+            "opened": 0
+          },
+          "count": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": 14,
+            "code": "mango-tree"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "other-cards",
+      "hidden": true,
+      "title": {
+        "en": "Other cards, several parents at once",
+        "hg": "Doosre cards, kai parents ek saath"
+      },
+      "seed": {
+        "cards": [
+          {
+            "_id": 31,
+            "opened": 0,
+            "marks": {},
+            "cls": "6A",
+            "name": "Jignesh Solanki"
+          },
+          {
+            "_id": 8,
+            "opened": 10,
+            "code": "red-lantern",
+            "marks": {
+              "Mizo": 90
+            },
+            "cls": "10C",
+            "name": "Lalrinpuii"
+          },
+          {
+            "_id": 5,
+            "code": "big-drum",
+            "opened": {
+              "times": 3
+            },
+            "cls": "7D",
+            "marks": {
+              "Odia": 45
+            },
+            "name": "Subrat Sahoo"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": 31
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The code is missing, and this card has none yet: expected 400.",
+            "hg": "Code nahi bheja gaya, aur is card ka code abhi bana nahi: 400 aana chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": 31,
+            "code": "null"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "db",
+          "in": "cards",
+          "find": {
+            "_id": 31,
+            "opened": 0
+          },
+          "count": 1
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/report-cards/open",
+              "json": {
+                "roll": 8,
+                "code": "red-lantern"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/report-cards/open",
+              "json": {
+                "roll": 8,
+                "code": "red-lantern"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/report-cards/open",
+              "json": {
+                "roll": 8,
+                "code": "red-lantern"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/report-cards/open",
+              "json": {
+                "roll": 8,
+                "code": "red-lantern"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "roll": 8,
+            "name": "Lalrinpuii",
+            "cls": "10C",
+            "marks": {
+              "Mizo": 90
+            }
+          }
+        },
+        {
+          "expect": "db",
+          "in": "cards",
+          "find": {
+            "_id": 8,
+            "opened": 14
+          },
+          "count": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/report-cards/open",
+          "json": {
+            "roll": 5,
+            "code": "big-drum"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong"
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Report card ki khidki",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Bhejne wala koi bhi JSON bhej sakta hai, sirf text aur number nahi. Jab `code` ek object ho, tab filter kaisa dikhta hai?",
+        "Database tak baat pahunchne se pehle request par faisla karo: dono values ka type dekho. Aur us request ko yaad rakho jisme body hi nahi hai.",
+        "`typeof` batata hai ki kya aaya. Jin errors ki kisi ko ummeed nahi thi, unke liye Express me ek jagah hai: routes ke baad chaar arguments wala function. Wahan error ko log me likho, aur tay sentence se jawab do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
