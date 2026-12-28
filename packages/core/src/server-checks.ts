@@ -303,6 +303,22 @@ export function readServerCheck(text: string): ServerCheck | null {
   }
 }
 
+/** The steps a learner may ask for in one go, in the Requests panel. */
+export const OWN_STEPS = 10;
+/**
+ * A learner's own requests (or runs) as a check the judge can do, or what is wrong with them. `ask` is a check's form with
+ * its deeds alone: `{"cookies": true, "steps": [{"do": "request", "path": "/orders"}]}`; what an answer saves works in it too.
+ */
+export function ownServerCheck(ask: unknown, runs: ServerRuns): ServerCheck | { readonly problems: readonly string[] } {
+  if (!isRecord(ask) || !Array.isArray(ask["steps"]) || ask["steps"].length === 0 || ask["steps"].length > OWN_STEPS) return { problems: [`steps: 1 to ${OWN_STEPS}`] };
+  if (Object.keys(ask).some((k) => k !== "steps" && k !== "cookies")) return { problems: ["only cookies and steps"] };
+  if (!ask["steps"].every((s) => isRecord(s) && "do" in s && !("say" in s))) return { problems: ["steps: only what is to be done"] };
+  // A check wants something expected: that nothing out there can fail.
+  const check = { ...ask, title: { en: "Your request", hg: "Aapki request" }, steps: [...(ask["steps"] as unknown[]), runs === "server" ? { expect: "log", lacks: "\u0000\u0000" } : { expect: "exit", not: 256 }] };
+  const problems = serverCheckProblems(check, runs);
+  return problems.length > 0 ? { problems } : (check as unknown as ServerCheck);
+}
+
 // --- running one -----------------------------------------------------------------------------------------------------
 
 /** A request ready to be sent: nothing left to fill in, nothing of what is expected. */
@@ -344,7 +360,7 @@ export interface ServerHost {
   ended(): { readonly exit: number | null } | null;
   /** A file's text; null when there is none. */
   file(path: string): Promise<string | null>;
-  /** The documents a filter finds, in plain extended JSON (relaxed). */
+  /** The documents a filter finds, in plain extended JSON (relaxed); it throws when the database refuses or has stopped. */
   find(collection: string, filter: Readonly<Record<string, unknown>>): Promise<readonly unknown[]>;
   sleep(ms: number): Promise<void>;
   /** A step that is not a server problem's (a Next.js check's, for its browser: next-checks.ts), saved names filled in: what is wrong, or null. */
@@ -643,7 +659,13 @@ export async function runServerCheck(check: ServerCheck, host: ServerHost, files
         return json === null ? words(`${step.path} is not JSON.`, `${step.path} JSON nahi hai.`) : valueProblem(`${step.path} ${step.at}`, valueAt(json.value, step.at), step as Value);
       }
       case "db": {
-        const got = await host.find(step.in, step.find ?? {});
+        let got: readonly unknown[];
+        try {
+          got = await host.find(step.in, step.find ?? {});
+        } catch (error) {
+          const why = cut(error instanceof Error ? error.message : String(error));
+          return words(`The database did not answer: ${why}`, `Database ne jawab nahi diya: ${why}`);
+        }
         const what = `${step.in}${step.find === undefined ? "" : ` ${shown(step.find)}`}`;
         const n = `${got.length} documents`;
         if (step.count !== undefined && got.length !== step.count) return wanted(what, `${step.count} documents`, n);
@@ -668,7 +690,8 @@ export async function runServerCheck(check: ServerCheck, host: ServerHost, files
       // What should not be there may still be on its way, too.
       if (step.expect === "log" && (step.lacks !== undefined || step.times !== undefined)) await host.sleep(100);
       wrong = await look(step);
-      for (let waited = 0; wrong !== null && late && waited < settleMs; waited += 50) {
+      // By the clock, for a look may itself take long.
+      for (const until = Date.now() + settleMs; wrong !== null && late && Date.now() < until; ) {
         await host.sleep(50);
         wrong = await look(step);
       }

@@ -1,0 +1,85 @@
+import { Binary, Decimal128, Long, ObjectId, Timestamp, MaxKey, MinKey } from "mongodb";
+
+// The fixed documents every compared operation starts from. A write gets them fresh.
+
+const d = (s: string): Date => new Date(s);
+export const oid = (n: number): ObjectId => new ObjectId(n.toString(16).padStart(24, "0"));
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const DATA: Record<string, any[]> = {
+  people: [
+    { _id: 1, name: "Asha", age: 31, city: "Pune", tags: ["a", "b"], address: { pin: 411001, area: "Kothrud" }, scores: [{ s: "math", v: 80 }, { s: "sci", v: 65 }], active: true },
+    { _id: 2, name: "Bilal", age: 25, city: "Delhi", tags: ["b"], address: { pin: 110001 }, scores: [{ s: "math", v: 45 }], active: false },
+    { _id: 3, name: "Chitra", age: 42, city: "Pune", tags: [], address: { pin: 411045, area: "Baner" }, scores: [], active: true, manager: 1 },
+    { _id: 4, name: "Dev", age: null, city: "Mumbai", tags: ["c", "a", "b"], scores: [{ s: "sci", v: 91 }, { s: "eng", v: 70 }, { s: "math", v: 91 }], manager: 1 },
+    { _id: 5, name: "eshan", city: "delhi", tags: "a", address: null, age: 25.5, manager: 3 },
+    { _id: 6, name: "Farah", age: 31, city: "Chennai", tags: [["a", "b"], "c"], address: { pin: 600001, area: null }, scores: [{ s: "math" }], active: null, manager: 2 },
+  ],
+  orders: [
+    { _id: 1, item: "chai", qty: 2, price: 10, who: 1, at: d("2026-01-05T10:30:00Z"), status: "paid" },
+    { _id: 2, item: "dosa", qty: 1, price: 60.5, who: 2, at: d("2026-01-15T23:45:10.250Z"), status: "paid" },
+    { _id: 3, item: "chai", qty: 5, price: 10, who: 1, at: d("2026-02-01T00:00:00Z"), status: "due" },
+    { _id: 4, item: "idli", qty: 3, price: 25.25, who: 4, at: d("2026-02-14T18:20:00Z"), status: "paid" },
+    { _id: 5, item: "dosa", qty: 2, price: 60.5, who: 9, at: d("2026-03-29T01:30:00Z"), status: "cancelled" },
+    { _id: 6, item: "vada", qty: 0, price: 15, who: null, at: d("2025-12-31T23:59:59.999Z"), status: "paid" },
+    { _id: 7, item: "chai", qty: 1, price: 12, at: d("2026-03-01T06:00:00Z"), status: "due" },
+  ],
+  items: [
+    { _id: "chai", kind: "drink", stock: 100, sizes: ["s", "m"] },
+    { _id: "dosa", kind: "food", stock: 20, sizes: ["m"] },
+    { _id: "idli", kind: "food", stock: 0, sizes: [] },
+    { _id: "lassi", kind: "drink", stock: 7 },
+  ],
+  mixed: [
+    { _id: 1, v: 5 },
+    { _id: 2, v: 5.5 },
+    { _id: 3, v: "5" },
+    { _id: 4, v: null },
+    { _id: 5 },
+    { _id: 6, v: true },
+    { _id: 7, v: false },
+    { _id: 8, v: [1, 5, 9] },
+    { _id: 9, v: [] },
+    { _id: 10, v: {} },
+    { _id: 11, v: { a: 1, b: 2 } },
+    { _id: 12, v: { b: 2, a: 1 } },
+    { _id: 13, v: d("2026-01-01T00:00:00Z") },
+    { _id: 14, v: oid(7) },
+    { _id: 15, v: /ab+c/i },
+    { _id: 16, v: [[1, 2], [3]] },
+    { _id: 17, v: "abc" },
+    { _id: 18, v: "ABCD" },
+    { _id: 19, v: -3 },
+    { _id: 20, v: [null] },
+    { _id: 21, v: [{ a: 1 }, { a: 2, b: 3 }, 4] },
+    { _id: 22, v: new Binary(Buffer.from("hey"), 0) },
+    { _id: 23, v: Decimal128.fromString("5.0") },
+    { _id: 24, v: Long.fromString("9007199254740993") },
+    { _id: 25, v: NaN },
+    { _id: 26, v: new Timestamp({ t: 100, i: 2 }) },
+    { _id: 27, v: new MinKey() },
+    { _id: 28, v: new MaxKey() },
+    { _id: 29, v: 0 },
+    { _id: 30, v: "" },
+    { _id: 31, v: [[]] },
+    { _id: 32, v: { a: [1, 2, { c: 3 }] } },
+  ],
+  tree: [
+    { _id: "all", up: null },
+    { _id: "food", up: "all" },
+    { _id: "sweet", up: "food" },
+    { _id: "ladoo", up: "sweet" },
+    { _id: "barfi", up: "sweet" },
+    { _id: "loop1", up: "loop2" },
+    { _id: "loop2", up: "loop1" },
+  ],
+  sales: [
+    { _id: 1, shop: "A", day: d("2026-01-01T00:00:00Z"), n: 10 },
+    { _id: 2, shop: "A", day: d("2026-01-02T00:00:00Z"), n: 20 },
+    { _id: 3, shop: "A", day: d("2026-01-04T00:00:00Z"), n: 5 },
+    { _id: 4, shop: "B", day: d("2026-01-01T00:00:00Z"), n: 7 },
+    { _id: 5, shop: "B", day: d("2026-01-03T00:00:00Z"), n: 7 },
+    { _id: 6, shop: "B", day: d("2026-01-09T00:00:00Z"), n: 30 },
+    { _id: 7, shop: "A", day: d("2026-01-05T00:00:00Z"), n: 20 },
+  ],
+};
