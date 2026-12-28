@@ -1,0 +1,1175 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-delivery-pass-ten-minutes",
+  "version": 1,
+  "title": "A delivery pass for ten minutes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "login",
+      "jwt",
+      "dates"
+    ],
+    "patterns": [
+      "token-expiry",
+      "seconds-not-milliseconds"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Tokens: JWT",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The end has to stand inside the pass, under the signature, so that nobody can move it. By which clock is it written, and by which is it read?",
+    "`now()` gives milliseconds, a pass counts whole seconds. Write `iat` and `exp` into the data yourself, and tell `jwt.verify` what time it is with its option `clockTimestamp`.",
+    "Let `iat` be `Math.floor(now() / 1000)` and `exp` be `iat + 600`. In `catch`, an error whose `name` is `TokenExpiredError` means `expired`, every other one `invalid`. After `verify`, look whether the pass has an `exp` at all."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "jsonwebtoken"
+    ],
+    "env": {
+      "PASS_SECRET": "example-only-not-a-real-secret"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "pass.js",
+        "content": {
+          "$file": "start/pass.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "practice.js",
+        "content": {
+          "$file": "start/practice.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "pass.js",
+      "content": {
+        "$file": "reference/pass.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "in-milliseconds",
+      "why": "Counts in milliseconds on both sides: it fits its own passes and no others.",
+      "files": [
+        {
+          "path": "pass.js",
+          "content": {
+            "$file": "wrong/in-milliseconds/pass.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-real-clock",
+      "why": "Leaves the time to the package, which asks the computer's clock and not the server's now().",
+      "files": [
+        {
+          "path": "pass.js",
+          "content": {
+            "$file": "wrong/the-real-clock/pass.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-end-no-problem",
+      "why": "Trusts verify alone, which lets a pass without exp live for ever.",
+      "files": [
+        {
+          "path": "pass.js",
+          "content": {
+            "$file": "wrong/no-end-no-problem/pass.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "late-means-invalid",
+      "why": "Asks for JsonWebTokenError first. A late pass is one of those too, so it is called invalid.",
+      "files": [
+        {
+          "path": "pass.js",
+          "content": {
+            "$file": "wrong/late-means-invalid/pass.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "up-the-lift",
+      "hidden": false,
+      "title": {
+        "en": "A pass opens the lift, also after five minutes",
+        "hg": "Pass lift kholta hai, paanch minute baad bhi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/deliveries",
+          "json": {
+            "flat": "B-204",
+            "from": "Milk booth"
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "B-204",
+            "from": "Milk booth"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The pass is not over yet by the server's clock, now() in clock.js, and it was refused.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se pass abhi khatam nahi hua, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "B-204",
+            "from": "Milk booth"
+          }
+        }
+      ]
+    },
+    {
+      "id": "what-is-inside",
+      "hidden": false,
+      "title": {
+        "en": "The two times in the pass",
+        "hg": "Pass ke andar ke do time"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/deliveries",
+          "json": {
+            "flat": "B-204",
+            "from": "Milk booth"
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/look",
+          "json": {
+            "pass": "{{pass}}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.payload",
+          "is": {
+            "flat": "B-204",
+            "from": "Milk booth",
+            "iat": 1770003000,
+            "exp": 1770003600
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "seconds": 90
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/deliveries",
+          "json": {
+            "flat": "D-512",
+            "from": "Cake shop"
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/look",
+          "json": {
+            "pass": "{{pass}}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.payload",
+          "is": {
+            "flat": "D-512",
+            "from": "Cake shop",
+            "iat": 1770003090,
+            "exp": 1770003690
+          }
+        }
+      ]
+    },
+    {
+      "id": "ten-minutes",
+      "hidden": false,
+      "title": {
+        "en": "One second before the end, and the end",
+        "hg": "End se ek second pehle, aur theek end par"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/deliveries",
+          "json": {
+            "flat": "A-006",
+            "from": "Medicine shop"
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 9,
+            "seconds": 59
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The pass is not over yet by the server's clock, now() in clock.js, and it was refused.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se pass abhi khatam nahi hua, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "A-006",
+            "from": "Medicine shop"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "seconds": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The time of this pass is over by the server's clock, now() in clock.js. The answer should be 401 with the error expired.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se is pass ka time khatam ho chuka hai. Jawab 401 aur error expired hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "expired"
+          },
+          "say": {
+            "en": "The time of this pass is over by the server's clock, now() in clock.js. The answer should be 401 with the error expired.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se is pass ka time khatam ho chuka hai. Jawab 401 aur error expired hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 60
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The time of this pass is over by the server's clock, now() in clock.js. The answer should be 401 with the error expired.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se is pass ka time khatam ho chuka hai. Jawab 401 aur error expired hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "expired"
+          },
+          "say": {
+            "en": "The time of this pass is over by the server's clock, now() in clock.js. The answer should be 401 with the error expired.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se is pass ka time khatam ho chuka hai. Jawab 401 aur error expired hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/deliveries",
+          "json": {
+            "flat": "A-006",
+            "from": "Medicine shop"
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The pass is not over yet by the server's clock, now() in clock.js, and it was refused.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se pass abhi khatam nahi hua, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "A-006",
+            "from": "Medicine shop"
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-ours",
+      "hidden": false,
+      "title": {
+        "en": "No pass, junk, and a stranger's pass",
+        "hg": "Pass nahi, kachra, aur anjaan ka pass"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "invalid"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer let.me.up"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "invalid"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "flat": "D-512",
+              "from": "Cake shop",
+              "iat": 1770003000,
+              "exp": 1770003600
+            },
+            "by": "stranger"
+          },
+          "save": {
+            "strange": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{strange}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Our office did not sign this pass, so it is invalid, whatever time stands in it.",
+            "hg": "Yeh pass hamare office ne sign nahi kiya, isliye yeh invalid hai, chahe usme koi bhi time likha ho."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "invalid"
+          },
+          "say": {
+            "en": "Our office did not sign this pass, so it is invalid, whatever time stands in it.",
+            "hg": "Yeh pass hamare office ne sign nahi kiya, isliye yeh invalid hai, chahe usme koi bhi time likha ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/deliveries",
+          "json": {
+            "flat": "D-512",
+            "from": "Cake shop"
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "D-512",
+            "from": "Cake shop"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-pass-without-an-end",
+      "hidden": true,
+      "title": {
+        "en": "A pass that has no end",
+        "hg": "Pass jiska koi end nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "flat": "B-204",
+              "from": "Milk booth",
+              "iat": 1770003000
+            },
+            "by": "office"
+          },
+          "save": {
+            "endless": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{endless}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This pass has no exp, so it would open the lift for ever. It should be invalid.",
+            "hg": "Is pass me exp nahi hai, yaani yeh lift hamesha kholta rahega. Ise invalid hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "invalid"
+          },
+          "say": {
+            "en": "This pass has no exp, so it would open the lift for ever. It should be invalid.",
+            "hg": "Is pass me exp nahi hai, yaani yeh lift hamesha kholta rahega. Ise invalid hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 1440
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{endless}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This pass has no exp, so it would open the lift for ever. It should be invalid.",
+            "hg": "Is pass me exp nahi hai, yaani yeh lift hamesha kholta rahega. Ise invalid hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "invalid"
+          },
+          "say": {
+            "en": "This pass has no exp, so it would open the lift for ever. It should be invalid.",
+            "hg": "Is pass me exp nahi hai, yaani yeh lift hamesha kholta rahega. Ise invalid hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/deliveries",
+          "json": {
+            "flat": "B-204",
+            "from": "Milk booth"
+          },
+          "save": {
+            "pass": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{pass}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "B-204",
+            "from": "Milk booth"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-end-in-the-pass",
+      "hidden": true,
+      "title": {
+        "en": "A shorter pass and a longer one",
+        "hg": "Ek chhota pass aur ek lamba"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "flat": "A-006",
+              "from": "Medicine shop",
+              "iat": 1770003000,
+              "exp": 1770003120
+            },
+            "by": "office"
+          },
+          "save": {
+            "short": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "flat": "D-512",
+              "from": "Cake shop",
+              "iat": 1770003000,
+              "exp": 1770004800
+            },
+            "by": "office"
+          },
+          "save": {
+            "long": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "seconds": 119
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{short}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The pass is not over yet by the server's clock, now() in clock.js, and it was refused.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se pass abhi khatam nahi hua, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "A-006",
+            "from": "Medicine shop"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "seconds": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{short}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The time of this pass is over by the server's clock, now() in clock.js. The answer should be 401 with the error expired.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se is pass ka time khatam ho chuka hai. Jawab 401 aur error expired hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "expired"
+          },
+          "say": {
+            "en": "The time of this pass is over by the server's clock, now() in clock.js. The answer should be 401 with the error expired.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se is pass ka time khatam ho chuka hai. Jawab 401 aur error expired hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 27,
+            "seconds": 59
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{long}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The pass is not over yet by the server's clock, now() in clock.js, and it was refused.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se pass abhi khatam nahi hua, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "D-512",
+            "from": "Cake shop"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "seconds": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{long}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The time of this pass is over by the server's clock, now() in clock.js. The answer should be 401 with the error expired.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se is pass ka time khatam ho chuka hai. Jawab 401 aur error expired hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "expired"
+          },
+          "say": {
+            "en": "The time of this pass is over by the server's clock, now() in clock.js. The answer should be 401 with the error expired.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se is pass ka time khatam ho chuka hai. Jawab 401 aur error expired hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "each-its-own-time",
+      "hidden": true,
+      "title": {
+        "en": "Two deliveries, and a false pass that is late",
+        "hg": "Do deliveries, aur ek jhootha pass jo late bhi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/deliveries",
+          "json": {
+            "flat": "D-512",
+            "from": "Cake shop"
+          },
+          "save": {
+            "first": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/pass",
+          "json": {
+            "claims": {
+              "flat": "B-204",
+              "from": "Milk booth",
+              "iat": 1770002100,
+              "exp": 1770002700
+            },
+            "by": "stranger"
+          },
+          "save": {
+            "strange": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{strange}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Our office did not sign this pass, so it is invalid, whatever time stands in it.",
+            "hg": "Yeh pass hamare office ne sign nahi kiya, isliye yeh invalid hai, chahe usme koi bhi time likha ho."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "invalid"
+          },
+          "say": {
+            "en": "Our office did not sign this pass, so it is invalid, whatever time stands in it.",
+            "hg": "Yeh pass hamare office ne sign nahi kiya, isliye yeh invalid hai, chahe usme koi bhi time likha ho."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/deliveries",
+          "json": {
+            "flat": "B-204",
+            "from": "Milk booth"
+          },
+          "save": {
+            "second": "$.pass"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 6
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{first}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The time of this pass is over by the server's clock, now() in clock.js. The answer should be 401 with the error expired.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se is pass ka time khatam ho chuka hai. Jawab 401 aur error expired hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "expired"
+          },
+          "say": {
+            "en": "The time of this pass is over by the server's clock, now() in clock.js. The answer should be 401 with the error expired.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se is pass ka time khatam ho chuka hai. Jawab 401 aur error expired hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{second}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The pass is not over yet by the server's clock, now() in clock.js, and it was refused.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se pass abhi khatam nahi hua, phir bhi mana ho gaya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "open": true,
+            "flat": "B-204",
+            "from": "Milk booth"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lift",
+          "headers": {
+            "authorization": "Bearer {{second}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The time of this pass is over by the server's clock, now() in clock.js. The answer should be 401 with the error expired.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se is pass ka time khatam ho chuka hai. Jawab 401 aur error expired hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "expired"
+          },
+          "say": {
+            "en": "The time of this pass is over by the server's clock, now() in clock.js. The answer should be 401 with the error expired.",
+            "hg": "Server ki ghadi, yaani clock.js ke now(), ke hisaab se is pass ka time khatam ho chuka hai. Jawab 401 aur error expired hona chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Das minute ka delivery pass",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "End pass ke andar likha hona chahiye, signature ke neeche, taaki koi use aage na badha sake. Wo kis ghadi se likha jaata hai, aur kis ghadi se padha jaata hai?",
+        "`now()` milliseconds deta hai, pass poore seconds ginta hai. `iat` aur `exp` khud data me likho, aur `jwt.verify` ko uske option `clockTimestamp` se batao ki abhi kitna time hua hai.",
+        "`iat` ko `Math.floor(now() / 1000)` rakho aur `exp` ko `iat + 600`. `catch` me jis error ka `name` `TokenExpiredError` hai wo `expired` hai, baaki sab `invalid`. `verify` ke baad dekho ki pass me `exp` hai bhi ya nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
