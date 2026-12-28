@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { encodeWebFiles, type ServerSeen, type WebFiles, type WebWords } from "@parikshaa/core/web";
+import { encodeWebFiles, type ServerDatabaseView, type ServerSeen, type WebFiles, type WebWords } from "@parikshaa/core/web";
 import type { PracticeClient } from "../../practice/client.ts";
 import type { CheckResult } from "./run.ts";
 
@@ -11,6 +11,8 @@ export interface Seen {
   /** Each request with its answer, or each run with what it printed. */
   readonly seen: readonly ServerSeen[];
   readonly log: string;
+  /** The database as it stood when the check ended; null where there is none, or it did not answer. */
+  readonly db: ServerDatabaseView | null;
 }
 
 const NOTHING: WebWords = { en: "The judge said nothing of this check. Run it again.", hg: "Judge ne is jaanch ke baare me kuchh nahi bataya. Dobara Run karo." };
@@ -20,6 +22,7 @@ interface Said {
   readonly message?: Partial<WebWords>;
   readonly seen?: unknown;
   readonly log?: unknown;
+  readonly db?: unknown;
 }
 const said = (stdout: string): Said | null => {
   try {
@@ -41,6 +44,7 @@ export function seenOf(status: string, stdout: string): Seen {
     result: status === "passed" || (status === "ran" && told?.message === undefined && told !== null) ? { state: "passed" } : { state: "failed", message },
     seen,
     log: typeof told?.log === "string" ? told.log : "",
+    db: typeof told?.db === "object" ? (told.db as ServerDatabaseView | null) : null,
   };
 }
 

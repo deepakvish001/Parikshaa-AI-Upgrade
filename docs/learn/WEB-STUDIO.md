@@ -196,7 +196,7 @@ The format of part one (`title`, `steps`, `hidden`, `say`) with new steps:
 The learner sees each request, the answer it got, and their own logs. The Requests panel sends up to ten of their own the same way, in one start of the server, under the same limit.
 
 In the Studio (`packages/web/src/learn/studio/Requests.tsx`, `judged-run.ts`, a chunk of their own): the panel stands where a page has its preview, Run and Send say how many are before them in the queue, and a program has arguments and input in
-place of requests. A Next.js site has no Run, and says so there. The documents of the database after a Run are not shown yet: the judge does not send them.
+place of requests. A Next.js site has no Run, and says so there. Under each check stands the database as it was when the check ended.
 
 ### MongoDB
 

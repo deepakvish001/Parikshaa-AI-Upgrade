@@ -382,8 +382,8 @@ export interface ServerHost {
   log(): string;
   /** How it ended, or null while it runs. */
   ended(): { readonly exit: number | null } | null;
-  /** A file's text; null when there is none. */
-  file(path: string): Promise<string | null>;
+  /** A file's text; null when there is none. `again`: as it is now, whatever an earlier look saw. */
+  file(path: string, again?: boolean): Promise<string | null>;
   /** The documents a filter finds, in plain extended JSON (relaxed); it throws when the database refuses or has stopped. */
   find(collection: string, filter: Readonly<Record<string, unknown>>): Promise<readonly unknown[]>;
   sleep(ms: number): Promise<void>;
@@ -517,8 +517,8 @@ const headerOf = (a: ServerAnswer, name: string): string | undefined => {
   return all.length === 0 ? undefined : all.join(", ");
 };
 
-/** The value of a cookie an answer sets. */
-const cookieOf = (a: ServerAnswer, name: string): string | undefined => a.headers.find(([n, v]) => n === "set-cookie" && v.startsWith(`${name}=`))?.[1].slice(name.length + 1).split(";")[0];
+/** The value of a cookie an answer sets: the last, as a browser keeps it (one path's may be cleared before another's is set). */
+const cookieOf = (a: ServerAnswer, name: string): string | undefined => a.headers.filter(([n, v]) => n === "set-cookie" && v.startsWith(`${name}=`)).at(-1)?.[1].slice(name.length + 1).split(";")[0];
 
 /** The cookies of a check, as a browser keeps them for one site: by name and path, gone when they expire. */
 class Jar {
@@ -655,7 +655,7 @@ export async function runServerCheck(check: ServerCheck, host: ServerHost, files
     return step.expect === "body" ? textProblem(`${what} body`, answer.body, step) : null;
   };
 
-  const look = async (step: ServerExpectation): Promise<Bad> => {
+  const look = async (step: ServerExpectation, again = false): Promise<Bad> => {
     switch (step.expect) {
       case "status":
       case "header":
@@ -685,7 +685,7 @@ export async function runServerCheck(check: ServerCheck, host: ServerHost, files
         return step.not !== undefined && got === step.not ? words(`The exit code should not be ${step.not}.`, `Exit code ${step.not} nahi hona chahiye.`) : null;
       }
       case "file": {
-        const got = await host.file(step.path);
+        const got = await host.file(step.path, again);
         if (step.absent === true) return got === null ? null : words(`${step.path} should not be there.`, `${step.path} nahi honi chahiye.`);
         if (got === null) return words(`There is no file ${step.path}.`, `${step.path} naam ki file nahi hai.`);
         if (step.at === undefined) return textProblem(step.path, got, step);
@@ -723,14 +723,15 @@ export async function runServerCheck(check: ServerCheck, host: ServerHost, files
     else {
       const { say: _say, ...rest } = raw;
       const step = fill(rest as ServerExpectation, saved);
-      const late = step.expect === "log" || step.expect === "file" || step.expect === "db";
+      // A program has ended, and all it wrote is there.
+      const late = step.expect === "log" || ((step.expect === "file" || step.expect === "db") && ran === null);
       // What should not be there may still be on its way, too.
       if (step.expect === "log" && (step.lacks !== undefined || step.times !== undefined)) await host.sleep(100);
       wrong = await look(step);
       // By the clock, for a look may itself take long.
       for (const until = Date.now() + settleMs; wrong !== null && late && Date.now() < until; ) {
         await host.sleep(50);
-        wrong = await look(step);
+        wrong = await look(step, true);
       }
     }
     if (wrong !== null) return { ok: false, step: i, message: raw.say ?? wrong, seen };

@@ -1,7 +1,5 @@
-import { chmod, chown, mkdtemp, rm } from "node:fs/promises";
-import { join } from "node:path";
 import { decodeRun, decodeWebFiles, readWebCheck, runWebCheck, WEB_SCREEN, webFileKind, type ServerRuns, type WebFiles } from "@parikshaa/core";
-import { StopTracker, sweep, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "@parikshaa/runner";
+import { runDirectory, StopTracker, sweep, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "@parikshaa/runner";
 import { startBrowser, type Browser } from "./browser.js";
 import { buildProject } from "./build.js";
 import { BrowserGone, CdpTimeout, PageHung } from "./cdp.js";
@@ -58,7 +56,6 @@ export function webJudge(chromium: () => string, server?: (options: SandboxOptio
     }
     const entry = files === null ? undefined : entryOf(files);
     if (files === null || entry === undefined) return { compiled: false, compileOutput: "The project could not be read: it needs an index.html, and only html, css, js, jsx, ts, tsx, json, svg and txt files." };
-    if (options.slot !== null) await chmod(options.workRoot, 0o711);
     // Built once, before any check: a project that does not build is judged by that alone, as a program that does not compile.
     const built = await buildProject(files, options);
     if ("errors" in built) return { compiled: false, compileOutput: built.errors };
@@ -66,20 +63,19 @@ export function webJudge(chromium: () => string, server?: (options: SandboxOptio
     const tests: TestResult[] = [];
     const stop = new StopTracker({ ...request.stop, wallMs: Math.min(request.stop?.wallMs ?? WALL_MS, WALL_MS) }, () => performance.now(), { testMs: 3_000 });
     let browser: Browser | null = null;
-    let dir: string | null = null;
+    let own: Awaited<ReturnType<typeof runDirectory>> | null = null;
     const end = async () => {
       const last = browser;
       browser = null;
       await last?.stop();
       await sweep(options.slot);
-      if (dir !== null) await rm(dir, { recursive: true, force: true, maxRetries: 3 });
-      dir = null;
+      await own?.remove();
+      own = null;
     };
     const start = async (): Promise<Browser> => {
       if (browser !== null) return browser;
-      dir = await mkdtemp(join(options.workRoot, "web-"));
-      if (options.slot !== null) await chown(dir, options.slot.uid, options.slot.gid);
-      return (browser = await startBrowser({ dir, slot: options.slot, path: chromium() }));
+      own = await runDirectory(options.workRoot, "web-", options.slot);
+      return (browser = await startBrowser({ dir: own.dir, slot: options.slot, path: chromium() }));
     };
 
     try {

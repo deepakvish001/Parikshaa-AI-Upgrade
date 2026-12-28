@@ -1,10 +1,8 @@
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { chown, mkdtemp, rm } from "node:fs/promises";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { needsBuild, webFileKind, type WebFiles } from "@parikshaa/core";
-import { sandboxed, sweep, type SandboxOptions } from "@parikshaa/runner";
+import { runDirectory, sandboxed, sweep, type SandboxOptions } from "@parikshaa/runner";
 import { reactModules, usesReact, type ReactKit } from "@parikshaa/studio-kit";
 
 /** What a browser is given of a project: its files as modules, and React's where it imports it. */
@@ -37,9 +35,8 @@ const reactKit = (): ReactKit => (react ??= JSON.parse(readFileSync(fileURLToPat
  */
 export async function buildProject(files: WebFiles, options: SandboxOptions): Promise<BuildOutcome> {
   if (!needsBuild(files)) return { project: asIs(files) };
-  const dir = await mkdtemp(join(options.workRoot, "build-"));
+  const { dir, remove } = await runDirectory(options.workRoot, "build-", options.slot);
   try {
-    if (options.slot !== null) await chown(dir, options.slot.uid, options.slot.gid);
     const said = await run(files, dir, options);
     if (said === null) return { errors: TOO_LONG };
     const answer = JSON.parse(said) as { errors?: unknown; files?: Record<string, unknown>; lines?: Record<string, unknown> };
@@ -64,7 +61,7 @@ export async function buildProject(files: WebFiles, options: SandboxOptions): Pr
     };
   } finally {
     await sweep(options.slot);
-    await rm(dir, { recursive: true, force: true, maxRetries: 3 });
+    await remove();
   }
 }
 

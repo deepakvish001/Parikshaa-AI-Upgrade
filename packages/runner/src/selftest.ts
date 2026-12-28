@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { chmod, chown, copyFile, mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { DEFAULT_LIMITS, sandboxed, truncate, type Slot } from "./execute.js";
+import { DEFAULT_LIMITS, runDirectory, sandboxed, truncate, type Slot } from "./execute.js";
 
 /**
  * The sandbox, tried once before the runner serves (`main.ts`, under gVisor).
@@ -24,14 +24,15 @@ import { DEFAULT_LIMITS, sandboxed, truncate, type Slot } from "./execute.js";
  *     program in the image (su, mount, passwd) would make it root again, with
  *     the container's CAP_SYS_ADMIN;
  *   - unable to make a user namespace: the run's seccomp filter (execute.ts)
- *     is in place, since the container's own profile allows it.
+ *     is in place, since the container's own profile allows it;
+ *   - able to write in its own places alone (ROOM, execute.ts).
  *
  * Anything it cannot see counts as a failure: a probe that reports no
  * capability sets has proved nothing.
  */
 
 /** Where it failed: a layer of the wrapper, the work directory, the probe's own report, or the clock. */
-export type SelfTestStep = "unshare" | "prlimit" | "setpriv" | "seccomp" | "workdir" | "probe" | "timeout";
+export type SelfTestStep = "unshare" | "room" | "prlimit" | "setpriv" | "seccomp" | "workdir" | "probe" | "timeout";
 
 export type SelfTestResult =
   | { readonly ok: true }
@@ -62,10 +63,20 @@ const MARK = "parikshaa-sandbox-probe";
 export const PROBE_SHELL = "/bin/sh";
 export const PROBE_PROGRAM = "./probe";
 const USERNS_REFUSED = "userns: refused";
+const WRITABLE = "writable: ";
+/** Where a run may write, each place its own (ROOM in execute.ts), besides its directory. */
+const OWN_PLACES: ReadonlySet<string> = new Set(["/tmp", "/var/tmp", "/dev/shm", "/run/lock", "/run/shm"]);
+/**
+ * Every directory and file on a file system mounted for writing that the probe may write in, one to a line; the
+ * container's own root is mounted read-only, so this looks through little. /proc and /sys hold no file of anyone's.
+ */
+const FIND_WRITABLE =
+  'while read -r _ at _ how _; do case "$at,$how," in /proc,*|/proc/*|/sys,*|/sys/*|*,ro,*) ;; ' +
+  `*) find "$at" -xdev "(" -type d -o -type f ")" -writable -printf "${WRITABLE}%p\\n" 2>/dev/null;; esac; done < /proc/self/mounts; echo "${WRITABLE}end"`;
 /**
  * What the probe prints: a mark; its uid, gid, groups and pid; its capability
- * sets and no_new_privs as /proc reports them; and whether it could make a user
- * namespace. No single quote in it, so its command line quotes simply.
+ * sets and no_new_privs as /proc reports them; whether it could make a user
+ * namespace; its directory, and all it may write in. No single quote in it, so its command line quotes simply.
  */
 export const PROBE: readonly string[] = [
   PROBE_PROGRAM,
@@ -78,6 +89,8 @@ export const PROBE: readonly string[] = [
     "echo $$",
     'grep -E "^(Cap(Inh|Prm|Eff|Amb)|NoNewPrivs):" /proc/self/status',
     `if unshare --user true 2>/dev/null; then echo "userns: made"; else echo "${USERNS_REFUSED}"; fi`,
+    'echo "own: $(pwd -P)"',
+    FIND_WRITABLE,
   ].join("; "),
 ];
 export const PROBE_TIMEOUT_MS = 15_000;
@@ -121,8 +134,11 @@ const NOEXEC =
   "\"Permission denied\" too. Most likely the work root is on a noexec mount: Docker mounts every tmpfs noexec unless told exec. " +
   "Give the runner's /tmp exec (docker-compose.yml: - /tmp:size=512m,mode=1777,exec; parikshaa-start: --tmpfs /tmp:exec,size=512m,mode=1777). " +
   "Otherwise the work root's permissions keep the slot out: it must be 0711.";
-const HINTS: Record<"unshare" | "prlimit" | "setpriv" | "seccomp", string> = {
+const HINTS: Record<"unshare" | "room" | "prlimit" | "setpriv" | "seccomp", string> = {
   unshare: "unshare could not make the run's namespaces. Check the container's capabilities (it needs CAP_SYS_ADMIN under gVisor).",
+  room:
+    "The run could not be given a /tmp of its own (ROOM in packages/runner/src/execute.ts), and without one it does not start. It mounts tmpfs and proc " +
+    "in the run's own mount namespace, which needs CAP_SYS_ADMIN in gVisor's kernel (cap_add: [SYS_ADMIN] next to runtime: runsc).",
   prlimit:
     "prlimit could not set the run's limits: a hard limit on the container itself (docker run --ulimit) may be lower than the runner's, " +
     "and raising one needs CAP_SYS_RESOURCE. Remove that ulimit.",
@@ -134,7 +150,7 @@ const HINTS: Record<"unshare" | "prlimit" | "setpriv" | "seccomp", string> = {
 };
 
 /** The wrapper's own complaint: util-linux prefixes each with the tool's name, and the run's filter with "seccomp". */
-const COMPLAINT = /^(unshare|prlimit|setpriv|seccomp): (.*)$/m;
+const COMPLAINT = /^(unshare|room|prlimit|setpriv|seccomp): (.*)$/m;
 const LAYERS: readonly string[] = ["unshare", "prlimit", "setpriv"];
 
 /** Why a probe that did not exit cleanly failed. */
@@ -258,6 +274,22 @@ export function judgeProbe(outcome: ProbeOutcome, slot: Slot): SelfTestResult {
         `and reach far more of gVisor's kernel. ${NEVER}`,
     };
   }
+  const own = lines.find((line) => line.startsWith("own: "))?.slice(5);
+  const writable = lines.filter((line) => line.startsWith(WRITABLE)).map((line) => line.slice(WRITABLE.length));
+  if (own === undefined || writable.at(-1) !== "end") {
+    return { ok: false, step: "room", detail: "the probe did not say where it may write", hint: `Nothing shows that a run's places are its own. ${NEVER}` };
+  }
+  const shared = [...new Set(writable.slice(0, -1))].filter((at) => at !== own && !at.startsWith(`${own}/`) && !OWN_PLACES.has(at));
+  if (shared.length > 0) {
+    return {
+      ok: false,
+      step: "room",
+      detail: `the probe may write outside its own places: ${truncate(shared.slice(0, 8).join(", "), 512)}`,
+      hint:
+        "Each run has places of its own. Run the container read-only, or add the place to ROOM " +
+        `(packages/runner/src/execute.ts). ${NEVER}`,
+    };
+  }
   return { ok: true };
 }
 
@@ -291,10 +323,20 @@ export async function sandboxSelfTest(slot: Slot, workRoot: string, spawn: Probe
     };
   }
   try {
-    return judgeProbe(spawn(probeCommand(slot), dir), slot);
+    const probed = judgeProbe(spawn(probeCommand(slot), dir), slot);
+    if (!probed.ok) return probed;
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+  // A run's directory is a file system of its own (`runDirectory`), made by the runner itself.
+  if (process.getuid?.() === 0) {
+    try {
+      await (await runDirectory(workRoot, "selftest-", slot)).remove();
+    } catch (error) {
+      return { ok: false, step: "room", detail: (error as Error).message, hint: `${HINTS.room} The runner mounts one for each run with mount(8), which Dockerfile.runner installs.` };
+    }
+  }
+  return { ok: true };
 }
 
 /** The message `main.ts` exits with: what failed, why, and the probe's command line to paste into a shell. */
