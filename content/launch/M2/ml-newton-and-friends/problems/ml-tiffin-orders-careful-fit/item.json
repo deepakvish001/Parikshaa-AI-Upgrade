@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-tiffin-orders-careful-fit",
+  "version": 1,
+  "title": "The fit that learns from a bad jump",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "optimisation",
+      "curve-fitting"
+    ],
+    "patterns": [
+      "levenberg-marquardt",
+      "damped-least-squares"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the classic idea is least squares with a damping number that rises and falls.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Newton and friends",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `n`, `tries` and `damp`; then the start values `a b c`; then the `n` values of `x`; then the `n` values of `y`.",
+  "output_format": "For every case one line: `a`, `b`, `c`, the miss and the last `damp`, each with 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000`\n- `the sum of n over all cases ≤ 40000`\n- `1 ≤ tries ≤ 40`\n- `0.0001 ≤ damp ≤ 1000`\n- `0 ≤ x ≤ 3, -100 ≤ y ≤ 1000`\n- `-20 ≤ a, c ≤ 20, -2 ≤ b ≤ 1.5 at the start`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "damp",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.0001"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one reading.",
+    "ties": "A true drop of exactly a tenth of the promised drop is a good try.",
+    "floating": "All numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-bad-jump.py"
+      },
+      "expect": "WA",
+      "why": "Raises the damping after a bad try but still moves to the worse place."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-drop-is-good.py"
+      },
+      "expect": "WA",
+      "why": "Calls a try good as soon as the miss falls a little, without comparing it with the promised drop."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-damping-turned-round.py"
+      },
+      "expect": "WA",
+      "why": "Raises the damping after a good try and lowers it after a bad one, so it repeats bad jumps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-promise-forgets-damping.py"
+      },
+      "expect": "WA",
+      "why": "Works out the promised drop with a short formula that holds only without damping."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 1 1\n1 0 0\n0 1\n2 4\n2 1 1\n0 0 1\n2 2\n3 5\n",
+          "expected": "1.625000000 0.875000000 0.625000000 0.336209311 0.333333333\n1.200000000 0.000000000 2.200000000 2.720000000 0.333333333\n",
+          "explanation": "In case 1 the model is 1 everywhere, the miss is 1 + 9 = 10 and the jump (0.625, 0.875, 0.625) is good: move, and `damp` is 1 / 3. In case 2 the column of `b` is all zeros, so `b` stays 0 while `a` and `c` share the work."
+        },
+        {
+          "input": "1\n4 3 100\n1 0.5 1\n0 1 2 3\n2 4 9 21\n",
+          "expected": "1.158035470 0.956733238 1.034092960 0.267182399 44.444444444\n",
+          "explanation": "The first jump would raise the miss from 270.5 to 697.3, so nothing moves and `damp` becomes 400. The next two tries are good: 22.0, then 0.267, and `damp` ends at 400 / 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1 0 0\n0\n2\n",
+          "note": "one reading, one try"
+        },
+        {
+          "input": "1\n3 5 2\n2 0 1\n0 1 2\n3 3 3\n",
+          "note": "already perfect: stops at once and leaves the damping"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 40 1000\n3 0.5 2\n0 0.5 1 2 3\n4 5.5 8 17 45\n",
+          "note": "largest first damping, and the most tries"
+        },
+        {
+          "input": "1\n6 40 0.0001\n2 0.6 1\n0 0.6 1.2 1.8 2.4 3\n3 3.9 5.2 7.1 9.8 14\n",
+          "note": "the damping stops falling at its floor"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 12 0.01\n0 0.5 1\n0 1 1.5 2 3\n3 5 7 9 18\n",
+          "note": "a starts at 0, so one column of slopes is all zeros"
+        },
+        {
+          "input": "1\n4 9 0.1\n2 0.3 1\n1.5 1.5 1.5 1.5\n7 8 9 10\n",
+          "note": "all times equal: three unknowns, one kind of row"
+        },
+        {
+          "input": "1\n4 14 0.0001\n0.01 0 0\n1 2 2.5 3\n40 60 80 100\n",
+          "note": "a tiny a sends the first jump of b so far that the curve is not finite"
+        },
+        {
+          "input": "1\n3 8 0.5\n1 1 1\n0 0 0\n5 6 9\n",
+          "note": "all readings at time 0: b has no effect at all"
+        },
+        {
+          "input": "1\n6 20 1\n5 0.4 3\n0 0.5 1 1.5 2 3\n22 13 9 6 5 3.5\n",
+          "note": "the curve falls instead of rising"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "near"
+        ],
+        [
+          12,
+          40,
+          8,
+          "zero"
+        ],
+        [
+          13,
+          40,
+          8,
+          "samex"
+        ],
+        [
+          14,
+          40,
+          8,
+          "wild"
+        ],
+        [
+          15,
+          40,
+          8,
+          "few"
+        ],
+        [
+          16,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          8,
+          5000,
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          600,
+          "wild"
+        ],
+        [
+          32,
+          60,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one small helper that gives `r` and the miss for any `p`. You need it at the old place and at the new place, and the old one must survive a bad try.",
+    "The three columns of `J` are `exp(b*x)`, `a*x*exp(b*x)` and a column of ones. A column of zeros is no trouble, because `damp` on the diagonal keeps the 3 by 3 system solvable.",
+    "Keep `p` and its miss as the current state. Build a new `p` beside it, compare the true drop with a tenth of the promised one, and only then replace the state. A comparison with `nan` is false, so write the test as \"good if\", not \"bad if\"."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(tries * n)",
+      "space": "O(n)",
+      "summary": "Follow the four rules with plain loops: add up the nine sums of the 3 by 3 system reading by reading and solve it by elimination."
+    },
+    {
+      "name": "optimal",
+      "time": "O(tries * n)",
+      "space": "O(n)",
+      "summary": "Build the three slope columns at once, solve the damped 3 by 3 system, and replace the state only after the true drop has been compared with the promised one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven readings and the curve so far. Each step shows the curve that a jump would give, dashed, and whether it is kept. A second plot shows the damping falling after good tries and rising after bad ones.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"damp","kind":"choice","label":{"en":"First damping","hi-Latn":"Pehla damping"},"values":["0.01","1","100"],"start":0}],"marks":[{"type":"dots","points":[[0,4],[0.4,4.9],[0.8,5.7],[1.2,7.6],[1.6,10.1],[2,14.2],[2.4,19.5]],"tone":"second","big":true},{"type":"line","points":[[0,6.4],[0.125,6.415],[0.25,6.431],[0.375,6.448],[0.5,6.465],[0.625,6.482],[0.75,6.501],[0.875,6.52],[1,6.54],[1.125,6.561],[1.25,6.582],[1.375,6.604],[1.5,6.627],[1.625,6.651],[1.75,6.676],[1.875,6.702],[2,6.729],[2.125,6.757],[2.25,6.786],[2.375,6.816],[2.5,6.847]],"tone":"main"},{"type":"dots","points":[[0,-2]],"tone":"main"},{"type":"dots","points":[[0,-2]],"tone":"main","big":true},{"type":"line","points":[[0,0],[0.01,0]],"tone":"bad","dashed":true},{"type":"line","points":[[0,-2],[1,-1.398]],"tone":"main"},{"type":"dots","points":[[1,-1.398]],"tone":"bad","big":true},{"type":"line","points":[[0,3.146],[0.125,1.7],[0.25,-2.443]],"tone":"bad","dashed":true},{"type":"line","points":[[0,-2],[1,-1.398],[2,-0.7959]],"tone":"main"},{"type":"dots","points":[[2,-0.7959]],"tone":"bad","big":true},{"type":"line","points":[[0,3.46],[0.125,3.99],[0.25,5.336],[0.375,8.757],[0.5,17.45]],"tone":"bad","dashed":true},{"type":"line","points":[[0,-2],[1,-1.398],[2,-0.7959],[3,-0.1938]],"tone":"main"},{"type":"dots","points":[[3,-0.1938]],"tone":"bad","big":true},{"type":"line","points":[[0,4.502],[0.125,5.452],[0.25,7.483],[0.375,11.83],[0.5,21.13]],"tone":"bad","dashed":true},{"type":"line","points":[[0,-2],[1,-1.398],[2,-0.7959],[3,-0.1938],[4,0.4082]],"tone":"main"},{"type":"dots","points":[[4,0.4082]],"tone":"bad","big":true},{"type":"line","points":[[0,6.281],[0.125,7.045],[0.25,8.282],[0.375,10.28],[0.5,13.52],[0.625,18.76]],"tone":"bad","dashed":true},{"type":"line","points":[[0,-2],[1,-1.398],[2,-0.7959],[3,-0.1938],[4,0.4082],[5,1.01]],"tone":"main"},{"type":"dots","points":[[5,1.01]],"tone":"bad","big":true},{"type":"line","points":[[0,7.366],[0.125,7.735],[0.25,8.206],[0.375,8.808],[0.5,9.578],[0.625,10.56],[0.75,11.82],[0.875,13.43],[1,15.5],[1.125,18.13],[1.25,21.5],[1.375,25.81]],"tone":"bad","dashed":true},{"type":"line","points":[[0,-2],[1,-1.398],[2,-0.7959],[3,-0.1938],[4,0.4082],[5,1.01],[6,1.612]],"tone":"main"},{"type":"dots","points":[[6,1.612]],"tone":"bad","big":true},{"type":"line","points":[[0,7.183],[0.125,7.308],[0.25,7.449],[0.375,7.608],[0.5,7.788],[0.625,7.991],[0.75,8.221],[0.875,8.479],[1,8.771],[1.125,9.101],[1.25,9.473],[1.375,9.893],[1.5,10.37],[1.625,10.9],[1.75,11.51],[1.875,12.19],[2,12.96],[2.125,13.83],[2.25,14.81],[2.375,15.91],[2.5,17.16]],"tone":"good","dashed":true},{"type":"line","points":[[0,-2],[1,-1.398],[2,-0.7959],[3,-0.1938],[4,0.4082],[5,1.01],[6,1.612],[7,1.135]],"tone":"main"},{"type":"dots","points":[[7,1.135]],"tone":"good","big":true},{"type":"line","points":[[0,7.183],[0.125,7.308],[0.25,7.449],[0.375,7.608],[0.5,7.788],[0.625,7.991],[0.75,8.221],[0.875,8.479],[1,8.771],[1.125,9.101],[1.25,9.473],[1.375,9.893],[1.5,10.37],[1.625,10.9],[1.75,11.51],[1.875,12.19],[2,12.96],[2.125,13.83],[2.25,14.81],[2.375,15.91],[2.5,17.16]],"tone":"main"},{"type":"line","points":[[0,6.229],[0.125,6.315],[0.25,6.417],[0.375,6.537],[0.5,6.679],[0.625,6.846],[0.75,7.043],[0.875,7.275],[1,7.549],[1.125,7.872],[1.25,8.253],[1.375,8.703],[1.5,9.233],[1.625,9.858],[1.75,10.59],[1.875,11.46],[2,12.49],[2.125,13.7],[2.25,15.13],[2.375,16.81],[2.5,18.79]],"tone":"good","dashed":true},{"type":"line","points":[[0,-2],[1,-1.398],[2,-0.7959],[3,-0.1938],[4,0.4082],[5,1.01],[6,1.612],[7,1.135],[8,0.6581]],"tone":"main"},{"type":"dots","points":[[8,0.6581]],"tone":"good","big":true},{"type":"dots","points":[[0,0]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"line","points":[[0,5.04],[0.125,5.984],[0.25,7.845],[0.375,11.51],[0.5,18.74]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.6021]],"tone":"main"},{"type":"dots","points":[[1,0.6021]],"tone":"bad","big":true},{"type":"line","points":[[0,6.78],[0.125,7.413],[0.25,8.351],[0.375,9.739],[0.5,11.8],[0.625,14.84],[0.75,19.35]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.6021],[2,1.204]],"tone":"main"},{"type":"dots","points":[[2,1.204]],"tone":"bad","big":true},{"type":"line","points":[[0,7.411],[0.125,7.68],[0.25,8.007],[0.375,8.404],[0.5,8.888],[0.625,9.476],[0.75,10.19],[0.875,11.06],[1,12.12],[1.125,13.41],[1.25,14.97],[1.375,16.88],[1.5,19.2],[1.625,22.02],[1.75,25.44]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.6021],[2,1.204],[3,1.806]],"tone":"main"},{"type":"dots","points":[[3,1.806]],"tone":"bad","big":true},{"type":"line","points":[[0,7.014],[0.125,7.099],[0.25,7.193],[0.375,7.296],[0.5,7.41],[0.625,7.535],[0.75,7.674],[0.875,7.826],[1,7.994],[1.125,8.179],[1.25,8.382],[1.375,8.607],[1.5,8.854],[1.625,9.127],[1.75,9.427],[1.875,9.758],[2,10.12],[2.125,10.52],[2.25,10.97],[2.375,11.45],[2.5,11.99]],"tone":"good","dashed":true},{"type":"line","points":[[0,0],[1,0.6021],[2,1.204],[3,1.806],[4,1.329]],"tone":"main"},{"type":"dots","points":[[4,1.329]],"tone":"good","big":true},{"type":"line","points":[[0,7.014],[0.125,7.099],[0.25,7.193],[0.375,7.296],[0.5,7.41],[0.625,7.535],[0.75,7.674],[0.875,7.826],[1,7.994],[1.125,8.179],[1.25,8.382],[1.375,8.607],[1.5,8.854],[1.625,9.127],[1.75,9.427],[1.875,9.758],[2,10.12],[2.125,10.52],[2.25,10.97],[2.375,11.45],[2.5,11.99]],"tone":"main"},{"type":"line","points":[[0,6.513],[0.125,6.638],[0.25,6.787],[0.375,6.963],[0.5,7.173],[0.625,7.422],[0.75,7.718],[0.875,8.07],[1,8.488],[1.125,8.985],[1.25,9.574],[1.375,10.28],[1.5,11.11],[1.625,12.1],[1.75,13.27],[1.875,14.67],[2,16.33],[2.125,18.3],[2.25,20.64],[2.375,23.42]],"tone":"good","dashed":true},{"type":"line","points":[[0,0],[1,0.6021],[2,1.204],[3,1.806],[4,1.329],[5,0.8519]],"tone":"main"},{"type":"dots","points":[[5,0.8519]],"tone":"good","big":true},{"type":"line","points":[[0,6.513],[0.125,6.638],[0.25,6.787],[0.375,6.963],[0.5,7.173],[0.625,7.422],[0.75,7.718],[0.875,8.07],[1,8.488],[1.125,8.985],[1.25,9.574],[1.375,10.28],[1.5,11.11],[1.625,12.1],[1.75,13.27],[1.875,14.67],[2,16.33],[2.125,18.3],[2.25,20.64],[2.375,23.42]],"tone":"main"},{"type":"line","points":[[0,5.763],[0.125,5.839],[0.25,5.93],[0.375,6.04],[0.5,6.172],[0.625,6.331],[0.75,6.523],[0.875,6.753],[1,7.029],[1.125,7.362],[1.25,7.762],[1.375,8.243],[1.5,8.822],[1.625,9.518],[1.75,10.36],[1.875,11.36],[2,12.57],[2.125,14.03],[2.25,15.78],[2.375,17.89],[2.5,20.42]],"tone":"good","dashed":true},{"type":"line","points":[[0,0],[1,0.6021],[2,1.204],[3,1.806],[4,1.329],[5,0.8519],[6,0.3748]],"tone":"main"},{"type":"dots","points":[[6,0.3748]],"tone":"good","big":true},{"type":"line","points":[[0,5.763],[0.125,5.839],[0.25,5.93],[0.375,6.04],[0.5,6.172],[0.625,6.331],[0.75,6.523],[0.875,6.753],[1,7.029],[1.125,7.362],[1.25,7.762],[1.375,8.243],[1.5,8.822],[1.625,9.518],[1.75,10.36],[1.875,11.36],[2,12.57],[2.125,14.03],[2.25,15.78],[2.375,17.89],[2.5,20.42]],"tone":"main"},{"type":"line","points":[[0,5.208],[0.125,5.307],[0.25,5.426],[0.375,5.566],[0.5,5.733],[0.625,5.931],[0.75,6.167],[0.875,6.447],[1,6.78],[1.125,7.175],[1.25,7.644],[1.375,8.202],[1.5,8.864],[1.625,9.651],[1.75,10.59],[1.875,11.7],[2,13.02],[2.125,14.59],[2.25,16.45],[2.375,18.66],[2.5,21.29]],"tone":"good","dashed":true},{"type":"line","points":[[0,0],[1,0.6021],[2,1.204],[3,1.806],[4,1.329],[5,0.8519],[6,0.3748],[7,-0.1023]],"tone":"main"},{"type":"dots","points":[[7,-0.1023]],"tone":"good","big":true},{"type":"line","points":[[0,5.208],[0.125,5.307],[0.25,5.426],[0.375,5.566],[0.5,5.733],[0.625,5.931],[0.75,6.167],[0.875,6.447],[1,6.78],[1.125,7.175],[1.25,7.644],[1.375,8.202],[1.5,8.864],[1.625,9.651],[1.75,10.59],[1.875,11.7],[2,13.02],[2.125,14.59],[2.25,16.45],[2.375,18.66],[2.5,21.29]],"tone":"main"},{"type":"line","points":[[0,4.606],[0.125,4.741],[0.25,4.897],[0.375,5.077],[0.5,5.285],[0.625,5.526],[0.75,5.804],[0.875,6.126],[1,6.498],[1.125,6.929],[1.25,7.427],[1.375,8.003],[1.5,8.669],[1.625,9.439],[1.75,10.33],[1.875,11.36],[2,12.55],[2.125,13.93],[2.25,15.52],[2.375,17.36],[2.5,19.5]],"tone":"bad","dashed":true},{"type":"line","points":[[0,0],[1,0.6021],[2,1.204],[3,1.806],[4,1.329],[5,0.8519],[6,0.3748],[7,-0.1023],[8,0.4998]],"tone":"main"},{"type":"dots","points":[[8,0.4998]],"tone":"bad","big":true},{"type":"dots","points":[[0,2]],"tone":"main"},{"type":"dots","points":[[0,2]],"tone":"main","big":true},{"type":"line","points":[[0,6.854],[0.125,6.913],[0.25,6.977],[0.375,7.045],[0.5,7.12],[0.625,7.2],[0.75,7.287],[0.875,7.382],[1,7.484],[1.125,7.594],[1.25,7.713],[1.375,7.843],[1.5,7.982],[1.625,8.134],[1.75,8.297],[1.875,8.474],[2,8.666],[2.125,8.873],[2.25,9.097],[2.375,9.34],[2.5,9.602]],"tone":"good","dashed":true},{"type":"line","points":[[0,2],[1,1.523]],"tone":"main"},{"type":"dots","points":[[1,1.523]],"tone":"good","big":true},{"type":"line","points":[[0,6.854],[0.125,6.913],[0.25,6.977],[0.375,7.045],[0.5,7.12],[0.625,7.2],[0.75,7.287],[0.875,7.382],[1,7.484],[1.125,7.594],[1.25,7.713],[1.375,7.843],[1.5,7.982],[1.625,8.134],[1.75,8.297],[1.875,8.474],[2,8.666],[2.125,8.873],[2.25,9.097],[2.375,9.34],[2.5,9.602]],"tone":"main"},{"type":"line","points":[[0,6.848],[0.125,7.014],[0.25,7.213],[0.375,7.449],[0.5,7.731],[0.625,8.066],[0.75,8.466],[0.875,8.942],[1,9.509],[1.125,10.18],[1.25,10.99],[1.375,11.95],[1.5,13.09],[1.625,14.45],[1.75,16.08],[1.875,18.01],[2,20.31],[2.125,23.06]],"tone":"bad","dashed":true},{"type":"line","points":[[0,2],[1,1.523],[2,2.125]],"tone":"main"},{"type":"dots","points":[[2,2.125]],"tone":"bad","big":true},{"type":"line","points":[[0,7.038],[0.125,7.164],[0.25,7.308],[0.375,7.473],[0.5,7.66],[0.625,7.874],[0.75,8.117],[0.875,8.395],[1,8.712],[1.125,9.073],[1.25,9.485],[1.375,9.955],[1.5,10.49],[1.625,11.1],[1.75,11.8],[1.875,12.59],[2,13.5],[2.125,14.53],[2.25,15.7],[2.375,17.05],[2.5,18.58]],"tone":"good","dashed":true},{"type":"line","points":[[0,2],[1,1.523],[2,2.125],[3,1.648]],"tone":"main"},{"type":"dots","points":[[3,1.648]],"tone":"good","big":true},{"type":"line","points":[[0,7.038],[0.125,7.164],[0.25,7.308],[0.375,7.473],[0.5,7.66],[0.625,7.874],[0.75,8.117],[0.875,8.395],[1,8.712],[1.125,9.073],[1.25,9.485],[1.375,9.955],[1.5,10.49],[1.625,11.1],[1.75,11.8],[1.875,12.59],[2,13.5],[2.125,14.53],[2.25,15.7],[2.375,17.05],[2.5,18.58]],"tone":"main"},{"type":"line","points":[[0,6.649],[0.125,6.763],[0.25,6.895],[0.375,7.048],[0.5,7.226],[0.625,7.433],[0.75,7.674],[0.875,7.954],[1,8.28],[1.125,8.658],[1.25,9.098],[1.375,9.609],[1.5,10.2],[1.625,10.89],[1.75,11.7],[1.875,12.63],[2,13.72],[2.125,14.98],[2.25,16.45],[2.375,18.15],[2.5,20.14]],"tone":"good","dashed":true},{"type":"line","points":[[0,2],[1,1.523],[2,2.125],[3,1.648],[4,1.171]],"tone":"main"},{"type":"dots","points":[[4,1.171]],"tone":"good","big":true},{"type":"line","points":[[0,6.649],[0.125,6.763],[0.25,6.895],[0.375,7.048],[0.5,7.226],[0.625,7.433],[0.75,7.674],[0.875,7.954],[1,8.28],[1.125,8.658],[1.25,9.098],[1.375,9.609],[1.5,10.2],[1.625,10.89],[1.75,11.7],[1.875,12.63],[2,13.72],[2.125,14.98],[2.25,16.45],[2.375,18.15],[2.5,20.14]],"tone":"main"},{"type":"line","points":[[0,6.033],[0.125,6.113],[0.25,6.207],[0.375,6.32],[0.5,6.455],[0.625,6.616],[0.75,6.809],[0.875,7.039],[1,7.314],[1.125,7.642],[1.25,8.035],[1.375,8.504],[1.5,9.065],[1.625,9.735],[1.75,10.54],[1.875,11.49],[2,12.64],[2.125,14],[2.25,15.63],[2.375,17.58],[2.5,19.91]],"tone":"good","dashed":true},{"type":"line","points":[[0,2],[1,1.523],[2,2.125],[3,1.648],[4,1.171],[5,0.6936]],"tone":"main"},{"type":"dots","points":[[5,0.6936]],"tone":"good","big":true},{"type":"line","points":[[0,6.033],[0.125,6.113],[0.25,6.207],[0.375,6.32],[0.5,6.455],[0.625,6.616],[0.75,6.809],[0.875,7.039],[1,7.314],[1.125,7.642],[1.25,8.035],[1.375,8.504],[1.5,9.065],[1.625,9.735],[1.75,10.54],[1.875,11.49],[2,12.64],[2.125,14],[2.25,15.63],[2.375,17.58],[2.5,19.91]],"tone":"main"},{"type":"line","points":[[0,5.545],[0.125,5.628],[0.25,5.729],[0.375,5.851],[0.5,5.999],[0.625,6.177],[0.75,6.392],[0.875,6.652],[1,6.965],[1.125,7.344],[1.25,7.801],[1.375,8.354],[1.5,9.021],[1.625,9.826],[1.75,10.8],[1.875,11.97],[2,13.39],[2.125,15.11],[2.25,17.18],[2.375,19.68],[2.5,22.7]],"tone":"good","dashed":true},{"type":"line","points":[[0,2],[1,1.523],[2,2.125],[3,1.648],[4,1.171],[5,0.6936],[6,0.2165]],"tone":"main"},{"type":"dots","points":[[6,0.2165]],"tone":"good","big":true},{"type":"line","points":[[0,5.545],[0.125,5.628],[0.25,5.729],[0.375,5.851],[0.5,5.999],[0.625,6.177],[0.75,6.392],[0.875,6.652],[1,6.965],[1.125,7.344],[1.25,7.801],[1.375,8.354],[1.5,9.021],[1.625,9.826],[1.75,10.8],[1.875,11.97],[2,13.39],[2.125,15.11],[2.25,17.18],[2.375,19.68],[2.5,22.7]],"tone":"main"},{"type":"line","points":[[0,4.971],[0.125,5.08],[0.25,5.209],[0.375,5.361],[0.5,5.538],[0.625,5.747],[0.75,5.993],[0.875,6.281],[1,6.62],[1.125,7.019],[1.25,7.486],[1.375,8.036],[1.5,8.682],[1.625,9.441],[1.75,10.33],[1.875,11.38],[2,12.61],[2.125,14.06],[2.25,15.75],[2.375,17.75],[2.5,20.09]],"tone":"bad","dashed":true},{"type":"line","points":[[0,2],[1,1.523],[2,2.125],[3,1.648],[4,1.171],[5,0.6936],[6,0.2165],[7,0.8185]],"tone":"main"},{"type":"dots","points":[[7,0.8185]],"tone":"bad","big":true},{"type":"line","points":[[0,5.329],[0.125,5.421],[0.25,5.532],[0.375,5.665],[0.5,5.824],[0.625,6.015],[0.75,6.243],[0.875,6.516],[1,6.843],[1.125,7.235],[1.25,7.704],[1.375,8.266],[1.5,8.939],[1.625,9.744],[1.75,10.71],[1.875,11.86],[2,13.25],[2.125,14.9],[2.25,16.89],[2.375,19.26],[2.5,22.11]],"tone":"good","dashed":true},{"type":"line","points":[[0,2],[1,1.523],[2,2.125],[3,1.648],[4,1.171],[5,0.6936],[6,0.2165],[7,0.8185],[8,0.3414]],"tone":"main"},{"type":"dots","points":[[8,0.3414]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Start with damping 0.01. The miss is 238.4, the curve is far too flat.","hi-Latn":"Damping 0.01 se shuru. Miss 238.4 hai, curve bahut sapaat hai."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,1],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[2,3],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"238.356","tone":"main"},{"label":"Damping","value":"0.01","tone":"second"},{"label":"This try","value":"start","tone":"mute"}]},{"caption":{"en":"Try 1 is bad: the miss would go from 238.4 to over 1000000. Stay, and make damping 0.01 four times larger.","hi-Latn":"Try 1 bura hai: miss 238.4 se 1000000 se upar ho jaata. Wahin raho, aur damping 0.01 ko chaar guna karo."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,1,4],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[5,6],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"238.356","tone":"main"},{"label":"Damping","value":"0.04","tone":"second"},{"label":"This try","value":"bad","tone":"bad"}]},{"caption":{"en":"Try 2 is bad: the miss would go from 238.4 to over 1000000. Stay, and make damping 0.04 four times larger.","hi-Latn":"Try 2 bura hai: miss 238.4 se 1000000 se upar ho jaata. Wahin raho, aur damping 0.04 ko chaar guna karo."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,1,7],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[8,9],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"238.356","tone":"main"},{"label":"Damping","value":"0.16","tone":"second"},{"label":"This try","value":"bad","tone":"bad"}]},{"caption":{"en":"Try 3 is bad: the miss would go from 238.4 to over 1000000. Stay, and make damping 0.16 four times larger.","hi-Latn":"Try 3 bura hai: miss 238.4 se 1000000 se upar ho jaata. Wahin raho, aur damping 0.16 ko chaar guna karo."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,1,10],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[11,12],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"238.356","tone":"main"},{"label":"Damping","value":"0.64","tone":"second"},{"label":"This try","value":"bad","tone":"bad"}]},{"caption":{"en":"Try 4 is bad: the miss would go from 238.4 to over 1000000. Stay, and make damping 0.64 four times larger.","hi-Latn":"Try 4 bura hai: miss 238.4 se 1000000 se upar ho jaata. Wahin raho, aur damping 0.64 ko chaar guna karo."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,1,13],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[14,15],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"238.356","tone":"main"},{"label":"Damping","value":"2.56","tone":"second"},{"label":"This try","value":"bad","tone":"bad"}]},{"caption":{"en":"Try 5 is bad: the miss would go from 238.4 to over 1000000. Stay, and make damping 2.56 four times larger.","hi-Latn":"Try 5 bura hai: miss 238.4 se 1000000 se upar ho jaata. Wahin raho, aur damping 2.56 ko chaar guna karo."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,1,16],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[17,18],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"238.356","tone":"main"},{"label":"Damping","value":"10.2","tone":"second"},{"label":"This try","value":"bad","tone":"bad"}]},{"caption":{"en":"Try 6 is bad: the miss would go from 238.4 to 2.274e+04. Stay, and make damping 10.2 four times larger.","hi-Latn":"Try 6 bura hai: miss 238.4 se 2.274e+04 ho jaata. Wahin raho, aur damping 10.2 ko chaar guna karo."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,1,19],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[20,21],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"238.356","tone":"main"},{"label":"Damping","value":"41","tone":"second"},{"label":"This try","value":"bad","tone":"bad"}]},{"caption":{"en":"Try 7 is good: the miss goes from 238.4 to 40.71. Move there, and damping 41 is cut to a third.","hi-Latn":"Try 7 achha hai: miss 238.4 se 40.71 hua. Wahan jao, aur damping 41 ka teesra hissa hota hai."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,1,22],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[23,24],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"40.705","tone":"main"},{"label":"Damping","value":"13.7","tone":"second"},{"label":"This try","value":"good","tone":"good"}]},{"caption":{"en":"Try 8 is good: the miss goes from 40.71 to 18.48. Move there, and damping 13.7 is cut to a third.","hi-Latn":"Try 8 achha hai: miss 40.71 se 18.48 hua. Wahan jao, aur damping 13.7 ka teesra hissa hota hai."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,25,26],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[27,28],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"18.482","tone":"main"},{"label":"Damping","value":"4.55","tone":"second"},{"label":"This try","value":"good","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start with damping 1. The miss is 238.4, the curve is far too flat.","hi-Latn":"Damping 1 se shuru. Miss 238.4 hai, curve bahut sapaat hai."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,1],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[29,30],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"238.356","tone":"main"},{"label":"Damping","value":"1","tone":"second"},{"label":"This try","value":"start","tone":"mute"}]},{"caption":{"en":"Try 1 is bad: the miss would go from 238.4 to over 1000000. Stay, and make damping 1 four times larger.","hi-Latn":"Try 1 bura hai: miss 238.4 se 1000000 se upar ho jaata. Wahin raho, aur damping 1 ko chaar guna karo."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,1,31],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[32,33],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"238.356","tone":"main"},{"label":"Damping","value":"4","tone":"second"},{"label":"This try","value":"bad","tone":"bad"}]},{"caption":{"en":"Try 2 is bad: the miss would go from 238.4 to over 1000000. Stay, and make damping 4 four times larger.","hi-Latn":"Try 2 bura hai: miss 238.4 se 1000000 se upar ho jaata. Wahin raho, aur damping 4 ko chaar guna karo."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,1,34],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[35,36],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"238.356","tone":"main"},{"label":"Damping","value":"16","tone":"second"},{"label":"This try","value":"bad","tone":"bad"}]},{"caption":{"en":"Try 3 is bad: the miss would go from 238.4 to 2245. Stay, and make damping 16 four times larger.","hi-Latn":"Try 3 bura hai: miss 238.4 se 2245 ho jaata. Wahin raho, aur damping 16 ko chaar guna karo."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,1,37],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[38,39],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"238.356","tone":"main"},{"label":"Damping","value":"64","tone":"second"},{"label":"This try","value":"bad","tone":"bad"}]},{"caption":{"en":"Try 4 is good: the miss goes from 238.4 to 100.3. Move there, and damping 64 is cut to a third.","hi-Latn":"Try 4 achha hai: miss 238.4 se 100.3 hua. Wahan jao, aur damping 64 ka teesra hissa hota hai."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,1,40],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[41,42],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"100.309","tone":"main"},{"label":"Damping","value":"21.3","tone":"second"},{"label":"This try","value":"good","tone":"good"}]},{"caption":{"en":"Try 5 is good: the miss goes from 100.3 to 46.67. Move there, and damping 21.3 is cut to a third.","hi-Latn":"Try 5 achha hai: miss 100.3 se 46.67 hua. Wahan jao, aur damping 21.3 ka teesra hissa hota hai."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,43,44],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[45,46],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"46.672","tone":"main"},{"label":"Damping","value":"7.11","tone":"second"},{"label":"This try","value":"good","tone":"good"}]},{"caption":{"en":"Try 6 is good: the miss goes from 46.67 to 9.783. Move there, and damping 7.11 is cut to a third.","hi-Latn":"Try 6 achha hai: miss 46.67 se 9.783 hua. Wahan jao, aur damping 7.11 ka teesra hissa hota hai."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,47,48],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[49,50],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"9.783","tone":"main"},{"label":"Damping","value":"2.37","tone":"second"},{"label":"This try","value":"good","tone":"good"}]},{"caption":{"en":"Try 7 is good: the miss goes from 9.783 to 4.2. Move there, and damping 2.37 is cut to a third.","hi-Latn":"Try 7 achha hai: miss 9.783 se 4.2 hua. Wahan jao, aur damping 2.37 ka teesra hissa hota hai."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,51,52],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[53,54],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"4.200","tone":"main"},{"label":"Damping","value":"0.79","tone":"second"},{"label":"This try","value":"good","tone":"good"}]},{"caption":{"en":"Try 8 is bad: the miss would go from 4.2 to 7.013. Stay, and make damping 0.79 four times larger.","hi-Latn":"Try 8 bura hai: miss 4.2 se 7.013 ho jaata. Wahin raho, aur damping 0.79 ko chaar guna karo."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,55,56],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[57,58],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"4.200","tone":"main"},{"label":"Damping","value":"3.16","tone":"second"},{"label":"This try","value":"bad","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Start with damping 100. The miss is 238.4, the curve is far too flat.","hi-Latn":"Damping 100 se shuru. Miss 238.4 hai, curve bahut sapaat hai."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,1],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[59,60],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"238.356","tone":"main"},{"label":"Damping","value":"100","tone":"second"},{"label":"This try","value":"start","tone":"mute"}]},{"caption":{"en":"Try 1 is good: the miss goes from 238.4 to 152.3. Move there, and damping 100 is cut to a third.","hi-Latn":"Try 1 achha hai: miss 238.4 se 152.3 hua. Wahan jao, aur damping 100 ka teesra hissa hota hai."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,1,61],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[62,63],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"152.275","tone":"main"},{"label":"Damping","value":"33.3","tone":"second"},{"label":"This try","value":"good","tone":"good"}]},{"caption":{"en":"Try 2 is bad: the miss would go from 152.3 to 221. Stay, and make damping 33.3 four times larger.","hi-Latn":"Try 2 bura hai: miss 152.3 se 221 ho jaata. Wahin raho, aur damping 33.3 ko chaar guna karo."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,64,65],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[66,67],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"152.275","tone":"main"},{"label":"Damping","value":"133","tone":"second"},{"label":"This try","value":"bad","tone":"bad"}]},{"caption":{"en":"Try 3 is good: the miss goes from 152.3 to 31.28. Move there, and damping 133 is cut to a third.","hi-Latn":"Try 3 achha hai: miss 152.3 se 31.28 hua. Wahan jao, aur damping 133 ka teesra hissa hota hai."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,64,68],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[69,70],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"31.278","tone":"main"},{"label":"Damping","value":"44.4","tone":"second"},{"label":"This try","value":"good","tone":"good"}]},{"caption":{"en":"Try 4 is good: the miss goes from 31.28 to 19.44. Move there, and damping 44.4 is cut to a third.","hi-Latn":"Try 4 achha hai: miss 31.28 se 19.44 hua. Wahan jao, aur damping 44.4 ka teesra hissa hota hai."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,71,72],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[73,74],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"19.437","tone":"main"},{"label":"Damping","value":"14.8","tone":"second"},{"label":"This try","value":"good","tone":"good"}]},{"caption":{"en":"Try 5 is good: the miss goes from 19.44 to 12.63. Move there, and damping 14.8 is cut to a third.","hi-Latn":"Try 5 achha hai: miss 19.44 se 12.63 hua. Wahan jao, aur damping 14.8 ka teesra hissa hota hai."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,75,76],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[77,78],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"12.631","tone":"main"},{"label":"Damping","value":"4.94","tone":"second"},{"label":"This try","value":"good","tone":"good"}]},{"caption":{"en":"Try 6 is good: the miss goes from 12.63 to 5.361. Move there, and damping 4.94 is cut to a third.","hi-Latn":"Try 6 achha hai: miss 12.63 se 5.361 hua. Wahan jao, aur damping 4.94 ka teesra hissa hota hai."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,79,80],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[81,82],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"5.361","tone":"main"},{"label":"Damping","value":"1.65","tone":"second"},{"label":"This try","value":"good","tone":"good"}]},{"caption":{"en":"Try 7 is bad: the miss would go from 5.361 to 6.365. Stay, and make damping 1.65 four times larger.","hi-Latn":"Try 7 bura hai: miss 5.361 se 6.365 ho jaata. Wahin raho, aur damping 1.65 ko chaar guna karo."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,83,84],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[85,86],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"5.361","tone":"main"},{"label":"Damping","value":"6.58","tone":"second"},{"label":"This try","value":"bad","tone":"bad"}]},{"caption":{"en":"Try 8 is good: the miss goes from 5.361 to 4.095. Move there, and damping 6.58 is cut to a third.","hi-Latn":"Try 8 achha hai: miss 5.361 se 4.095 hua. Wahan jao, aur damping 6.58 ka teesra hissa hota hai."},"panels":[{"type":"plot","x":[0,2.5],"y":[-4,26],"marks":[0,83,87],"xLabel":"weeks","yLabel":"orders","title":{"en":"Curve now, next jump dashed","hi-Latn":"Abhi ka curve, agli chhalaang dashed"}},{"type":"plot","x":[-0.3,8.5],"y":[-4.5,3.5],"marks":[88,89],"xLabel":"try","yLabel":"log10 of damping","title":{"en":"Damping: up is careful","hi-Latn":"Damping: upar matlab sambhal kar"}}],"readouts":[{"label":"Miss","value":"4.095","tone":"main"},{"label":"Damping","value":"2.19","tone":"second"},{"label":"This try","value":"good","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In damped least squares, what happens to the damping after a good step and after a bad one?",
+    "back": "After a good step move and lower the damping, so steps become bold. After a bad step stay where you were and raise it, so the next step is shorter. The damping also keeps the system solvable when a column is zero."
+  },
+  "related": [
+    "ml-canal-targets-one-table",
+    "ml-tent-ropes-one-reading-each"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Galat chhalaang se seekhne wala fit",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `n`, `tries` aur `damp`; phir shuruaati values `a b c`; phir `x` ki `n` values; phir `y` ki `n` values.",
+      "output_format": "Har case ke liye ek line: `a`, `b`, `c`, miss aur aakhri `damp`, sab 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000`\n- `the sum of n over all cases ≤ 40000`\n- `1 ≤ tries ≤ 40`\n- `0.0001 ≤ damp ≤ 1000`\n- `0 ≤ x ≤ 3, -100 ≤ y ≤ 1000`\n- `-20 ≤ a, c ≤ 20, -2 ≤ b ≤ 1.5 at the start`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek reading hamesha hoti hai.",
+        "ties": "Asli drop theek vaade ka dasva hissa ho to try achha hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Ek chhota helper likho jo kisi bhi `p` ke liye `r` aur miss de. Iski zaroorat purani jagah aur nayi jagah dono par hai, aur bure try ke baad purani jagah bachi rehni chahiye.",
+        "`J` ke teen columns hain `exp(b*x)`, `a*x*exp(b*x)` aur ones ka column. Zeros ka column bhi pareshani nahi hai, kyunki diagonal par `damp` 3 by 3 system ko solve hone layak rakhta hai.",
+        "`p` aur uske miss ko current state ki tarah rakho. Naya `p` alag banao, asli drop ko vaade ke dasve hisse se milao, aur tabhi state badlo. `nan` ke saath comparison false hota hai, isliye test ko \"achha agar\" likho, \"bura agar\" nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chaaron rules seedhe loops se chalao: 3 by 3 system ke nau sums ek ek reading se jodo aur elimination se solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teeno slope columns ek saath banao, damp wala 3 by 3 system solve karo, aur state tabhi badlo jab asli drop ko vaade wale drop se mila liya ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein model har jagah 1 hai, miss 1 + 9 = 10 hai aur chhalaang (0.625, 0.875, 0.625) achhi hai: aage badho, aur `damp` 1 / 3 hota hai. Case 2 mein `b` ka column poora zero hai, isliye `b` 0 rehta hai aur `a` aur `c` kaam baant lete hain."
+            },
+            {
+              "explanation": "Pehli chhalaang miss ko 270.5 se 697.3 kar deti, isliye kuch nahi hilta aur `damp` 400 ho jaata hai. Agle do tries achhe hain: 22.0, phir 0.267, aur `damp` 400 / 9 par rukta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat readings aur ab tak ka curve. Har step dashed line se dikhata hai ki chhalaang ke baad curve kaisa hoga, aur wo rakha gaya ya nahi. Doosra plot dikhata hai ki damping achhe try ke baad girta hai aur bure ke baad badhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Damped least squares mein achhe step ke baad aur bure step ke baad damping ka kya hota hai?",
+        "back": "Achhe step ke baad aage badho aur damping ghatao, taaki step bade hon. Bure step ke baad wahin raho aur use badhao, taaki agla step chhota ho. Column zero ho tab bhi damping system ko solve hone layak rakhta hai."
+      }
+    }
+  }
+}

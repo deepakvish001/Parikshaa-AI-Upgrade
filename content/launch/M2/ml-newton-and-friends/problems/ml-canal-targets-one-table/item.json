@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-canal-targets-one-table",
+  "version": 1,
+  "title": "Many canal targets, a table too wide to square",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1980,
+  "tags": {
+    "topics": [
+      "numpy",
+      "optimisation",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "conjugate-gradient",
+      "matrix-free-products"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, stop rule, numbers and tests; the classic idea is solving a ridge system through products with the table only.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Newton and friends",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d`, `k`, `lam`, `tol` and `rounds`. Then come `n` lines with the `d` numbers of a row of `X`, and `k` lines, each with the `d` numbers of one right side, which is a column of `B`.",
+  "output_format": "For every case `k` lines, one per place: the first 6 entries of its weight vector (all of them when `d` is under 6), then the length of the whole vector, each with 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000, 1 ≤ d ≤ 20000, 1 ≤ k ≤ 8`\n- `the sum of (n + k) * d over all cases ≤ 300000`\n- `0.5 ≤ lam ≤ 1000, 1e-9 ≤ tol ≤ 0.5`\n- `1 ≤ rounds ≤ 40`\n- `entries of X from -9 to 9, entries of B from -99 to 99, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.5"
+    },
+    {
+      "name": "tol",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 1e-9 to 0.5"
+    },
+    {
+      "name": "rounds",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -9,
+      "max": 9
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": -99,
+      "max": 99
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day, one gauge and one place. A right side of zeros gives a weight vector of zeros.",
+    "ties": "A left-over of exactly tol times the length of b stops the place.",
+    "floating": "All numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Uses one step length for the whole table of places, the sum over all columns, instead of one per column."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-polishing-finished-places.py"
+      },
+      "expect": "WA",
+      "why": "Goes on changing the places that have already stopped until the last one is done."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-old-direction.py"
+      },
+      "expect": "WA",
+      "why": "Always walks along the left-over itself, so every round spoils a part of the earlier ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goal-without-size-of-b.py"
+      },
+      "expect": "WA",
+      "why": "Compares the left-over with tol alone and not with tol times the length of b."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 3 1 0.001 1\n1 0\n1 2\n1 0\n0 0\n2 1\n",
+          "expected": "0.333333333 0.000000000 0.333333333\n0.000000000 0.000000000 0.000000000\n0.400000000 0.200000000 0.447213595\n",
+          "explanation": "Here $M$ has the rows 3 2 and 2 5. One round allows only multiples of $b$. For (1, 0) the best multiple is 1 / 3. The zero place stays at zero. For (2, 1), $Mb$ = (8, 9), so the best multiple is 5 / 25 = 0.2."
+        },
+        {
+          "input": "1\n1 3 2 2 0.1 5\n1 1 0\n1 1 0\n4 0 3\n",
+          "expected": "0.250000000 0.250000000 0.000000000 0.353553391\n1.500000000 -0.500000000 1.500000000 2.179449472\n",
+          "explanation": "For (1, 1, 0) the table only stretches: $Mb = 4b$, so 1 / 4 of $b$ is exact after one round and that place stops. The place (4, 0, 3) needs two rounds and lands on its exact answer (1.5, -0.5, 1.5)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 2 0.5 1\n3\n22\n",
+          "note": "one day, one gauge, one place"
+        },
+        {
+          "input": "1\n2 3 1 4 1e-9 7\n0 0 0\n0 0 0\n8 -4 2\n",
+          "note": "a table of zeros: M is lam times the identity, one round is exact"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 0.5 0.5 40\n1 2 -1\n0 1 3\n5 1 1\n-9 4 7\n",
+          "note": "loosest goal and smallest lam"
+        },
+        {
+          "input": "1\n3 4 2 1 1e-9 1\n1 -2 0 3\n2 1 1 0\n0 0 4 -1\n9 9 -9 1\n1 2 3 4\n",
+          "note": "only one round is allowed although the goal is strict"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 1 0.1 5\n1 2 3\n4 5 6\n0 0 0\n0 0 0\n",
+          "note": "every right side is zero"
+        },
+        {
+          "input": "1\n3 2 3 1 1e-6 6\n1 2\n3 -1\n2 2\n7 1\n0 0\n-3 50\n",
+          "note": "a zero place between two others"
+        },
+        {
+          "input": "1\n2 4 2 1 0.05 6\n1 0 2 -1\n0 3 1 1\n1 0 0 0\n99 0 99 -50\n",
+          "note": "one place has a right side a hundred times the other's"
+        },
+        {
+          "input": "1\n2 3 3 5 0.02 4\n2 -1 1\n1 1 -3\n4 0 -7\n4 0 -7\n-4 0 7\n",
+          "note": "the same place twice, and once with the sign turned"
+        },
+        {
+          "input": "1\n3 4 1 0.5 1e-9 8\n2 2 1 1\n-1 -1 3 3\n4 4 0 0\n6 -5 1 2\n",
+          "note": "equal columns in X: without lam there would be no single answer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          "exact"
+        ],
+        [
+          12,
+          40,
+          "exact"
+        ],
+        [
+          13,
+          40,
+          "loose"
+        ],
+        [
+          14,
+          40,
+          "loose"
+        ],
+        [
+          15,
+          40,
+          "short"
+        ],
+        [
+          16,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "wide"
+        ],
+        [
+          22,
+          5,
+          "tall"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          "many"
+        ],
+        [
+          32,
+          60,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You never need `M` itself, only `M` times a vector. Which two cheap products and one sum give that?",
+    "Let `r = b - M w`. For the best point of a round, `r` is at a right angle to every vector allowed so far. So if each new direction `p` is chosen with `p` times `M` times every older direction equal to 0, the earlier work is never spoilt and one step length per round is enough.",
+    "Start with `p = r = b`. The step length is `r.r / p.Mp`. After the step, the next direction is the new `r` plus the old `p` times (new `r.r` / old `r.r`). Do this for all columns at once, each with its own two numbers, and touch only the columns that are still running."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k * rounds * (n * d + rounds * d + rounds^3))",
+      "space": "O(n * d + rounds * d)",
+      "summary": "For each place build perpendicular unit vectors that span the allowed vectors, write the problem in those few unknowns and solve the small system again in every round."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rounds * n * d * k)",
+      "space": "O(n * d + d * k)",
+      "summary": "Multiply by X and then by its transpose, never by the square; carry one left-over and one direction per place, each with its own step length, and freeze a place when it stops."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three places solved together, one column each. A table shows their weights growing round by round. Bars show how much of each right side is still left over; a place that passes the goal turns green and stands still.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"choice","label":{"en":"The number lambda","hi-Latn":"Lambda number"},"values":["1","10","60"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"No round yet: every weight is 0 and the whole right side is left over at all three places.","hi-Latn":"Abhi koi round nahi: har weight 0 hai aur teeno jagah poora right side bacha hai."},"panels":[{"type":"cells","rows":[["0.00","0.00","0.00"],["0.00","0.00","0.00"],["0.00","0.00","0.00"],["0.00","0.00","0.00"],["0.00","0.00","0.00"],["0.00","0.00","0.00"]],"tones":[["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 0","hi-Latn":"Round 0 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[4,4,4],"range":[0,4.2],"tones":["bad","bad","bad"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"100%","tone":"bad"},{"label":"B left","value":"100%","tone":"bad"},{"label":"C left","value":"100%","tone":"bad"}]},{"caption":{"en":"Round 1: left over are 48%, 35.9% and 210%. Stopped so far: none.","hi-Latn":"Round 1: bache hain 48%, 35.9% aur 210%. Ab tak ruke: koi nahi."},"panels":[{"type":"cells","rows":[["0.05","0.06","0.54"],["0.10","0.03","-0.44"],["-0.15","0.21","0.33"],["0.10","0.03","0.00"],["0.00","0.06","0.22"],["0.00","0.09","-0.65"]],"tones":[["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 1","hi-Latn":"Round 1 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[3.681,3.555,4.323],"range":[0,4.2],"tones":["bad","bad","bad"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"48%","tone":"bad"},{"label":"B left","value":"35.9%","tone":"bad"},{"label":"C left","value":"210%","tone":"bad"}]},{"caption":{"en":"Round 2: left over are 33.6%, 49.4% and 84%. Stopped so far: none.","hi-Latn":"Round 2: bache hain 33.6%, 49.4% aur 84%. Ab tak ruke: koi nahi."},"panels":[{"type":"cells","rows":[["0.29","0.22","3.80"],["0.14","0.34","-2.10"],["-0.21","0.30","1.05"],["0.12","0.03","1.80"],["-0.18","0.10","3.03"],["0.04","-0.01","-4.89"]],"tones":[["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 2","hi-Latn":"Round 2 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[3.526,3.693,3.924],"range":[0,4.2],"tones":["bad","bad","bad"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"33.6%","tone":"bad"},{"label":"B left","value":"49.4%","tone":"bad"},{"label":"C left","value":"84%","tone":"bad"}]},{"caption":{"en":"Round 3: left over are 16%, 12.6% and 56.8%. Stopped so far: none.","hi-Latn":"Round 3: bache hain 16%, 12.6% aur 56.8%. Ab tak ruke: koi nahi."},"panels":[{"type":"cells","rows":[["0.39","0.34","4.35"],["0.20","0.45","-2.80"],["-0.16","0.37","0.67"],["0.17","-0.05","2.14"],["-0.19","0.05","3.15"],["0.09","-0.08","-5.16"]],"tones":[["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 3","hi-Latn":"Round 3 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[3.205,3.102,3.754],"range":[0,4.2],"tones":["bad","bad","bad"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"16%","tone":"bad"},{"label":"B left","value":"12.6%","tone":"bad"},{"label":"C left","value":"56.8%","tone":"bad"}]},{"caption":{"en":"Round 4: left over are 4.57e-14%, 3.83% and 29.4%. Stopped so far: A.","hi-Latn":"Round 4: bache hain 4.57e-14%, 3.83% aur 29.4%. Ab tak ruke: A."},"panels":[{"type":"cells","rows":[["0.46","0.45","4.40"],["0.36","0.46","-3.02"],["-0.08","0.35","0.70"],["0.15","-0.04","2.26"],["-0.22","0.03","3.28"],["0.01","-0.05","-5.10"]],"tones":[["good","main","main"],["good","main","main"],["good","main","main"],["good","main","main"],["good","main","main"],["good","main","main"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 4","hi-Latn":"Round 4 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[0,2.583,3.469],"range":[0,4.2],"tones":["good","bad","bad"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"under 0.01%","tone":"good"},{"label":"B left","value":"3.83%","tone":"bad"},{"label":"C left","value":"29.4%","tone":"bad"}]},{"caption":{"en":"Round 5: all three are at 1% or less. A stopped after round 4, B after 5, C after 5.","hi-Latn":"Round 5: teeno 1% ya kam par hain. A round 4 ke baad ruka, B 5 ke baad, C 5 ke baad."},"panels":[{"type":"cells","rows":[["0.46","0.58","4.16"],["0.36","0.43","-3.39"],["-0.08","0.28","0.61"],["0.15","-0.18","2.25"],["-0.22","0.24","3.51"],["0.01","-0.04","-5.23"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 5","hi-Latn":"Round 5 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[0,0,0],"range":[0,4.2],"tones":["good","good","good"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"under 0.01%","tone":"good"},{"label":"B left","value":"under 0.01%","tone":"good"},{"label":"C left","value":"under 0.01%","tone":"good"}]},{"caption":{"en":"Round 6: all three are at 1% or less. A stopped after round 4, B after 5, C after 5.","hi-Latn":"Round 6: teeno 1% ya kam par hain. A round 4 ke baad ruka, B 5 ke baad, C 5 ke baad."},"panels":[{"type":"cells","rows":[["0.46","0.58","4.16"],["0.36","0.43","-3.39"],["-0.08","0.28","0.61"],["0.15","-0.18","2.25"],["-0.22","0.24","3.51"],["0.01","-0.04","-5.23"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 6","hi-Latn":"Round 6 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[0,0,0],"range":[0,4.2],"tones":["good","good","good"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"under 0.01%","tone":"good"},{"label":"B left","value":"under 0.01%","tone":"good"},{"label":"C left","value":"under 0.01%","tone":"good"}]}]},{"frames":[{"caption":{"en":"No round yet: every weight is 0 and the whole right side is left over at all three places.","hi-Latn":"Abhi koi round nahi: har weight 0 hai aur teeno jagah poora right side bacha hai."},"panels":[{"type":"cells","rows":[["0.00","0.00","0.00"],["0.00","0.00","0.00"],["0.00","0.00","0.00"],["0.00","0.00","0.00"],["0.00","0.00","0.00"],["0.00","0.00","0.00"]],"tones":[["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 0","hi-Latn":"Round 0 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[4,4,4],"range":[0,4.2],"tones":["bad","bad","bad"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"100%","tone":"bad"},{"label":"B left","value":"100%","tone":"bad"},{"label":"C left","value":"100%","tone":"bad"}]},{"caption":{"en":"Round 1: left over are 39.4%, 28.3% and 106%. Stopped so far: none.","hi-Latn":"Round 1: bache hain 39.4%, 28.3% aur 106%. Ab tak ruke: koi nahi."},"panels":[{"type":"cells","rows":[["0.04","0.05","0.27"],["0.08","0.02","-0.22"],["-0.12","0.16","0.16"],["0.08","0.02","0.00"],["0.00","0.05","0.11"],["0.00","0.07","-0.33"]],"tones":[["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 1","hi-Latn":"Round 1 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[3.596,3.452,4.026],"range":[0,4.2],"tones":["bad","bad","bad"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"39.4%","tone":"bad"},{"label":"B left","value":"28.3%","tone":"bad"},{"label":"C left","value":"106%","tone":"bad"}]},{"caption":{"en":"Round 2: left over are 15.8%, 17.7% and 8.3%. Stopped so far: none.","hi-Latn":"Round 2: bache hain 15.8%, 17.7% aur 8.3%. Ab tak ruke: koi nahi."},"panels":[{"type":"cells","rows":[["0.15","0.10","0.44"],["0.09","0.13","-0.26"],["-0.14","0.19","0.15"],["0.08","0.02","0.18"],["-0.08","0.06","0.33"],["0.02","0.03","-0.57"]],"tones":[["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 2","hi-Latn":"Round 2 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[3.2,3.248,2.919],"range":[0,4.2],"tones":["bad","bad","bad"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"15.8%","tone":"bad"},{"label":"B left","value":"17.7%","tone":"bad"},{"label":"C left","value":"8.3%","tone":"bad"}]},{"caption":{"en":"Round 3: left over are 5.09%, 3.02% and 2.84%. Stopped so far: none.","hi-Latn":"Round 3: bache hain 5.09%, 3.02% aur 2.84%. Ab tak ruke: koi nahi."},"panels":[{"type":"cells","rows":[["0.17","0.12","0.46"],["0.11","0.14","-0.29"],["-0.12","0.20","0.12"],["0.10","0.00","0.19"],["-0.08","0.04","0.32"],["0.03","0.02","-0.56"]],"tones":[["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 3","hi-Latn":"Round 3 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[2.707,2.48,2.454],"range":[0,4.2],"tones":["bad","bad","bad"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"5.09%","tone":"bad"},{"label":"B left","value":"3.02%","tone":"bad"},{"label":"C left","value":"2.84%","tone":"bad"}]},{"caption":{"en":"Round 4: left over are 9e-15%, 0.459% and 1.01%. Stopped so far: A, B.","hi-Latn":"Round 4: bache hain 9e-15%, 0.459% aur 1.01%. Ab tak ruke: A, B."},"panels":[{"type":"cells","rows":[["0.18","0.13","0.45"],["0.13","0.14","-0.29"],["-0.11","0.20","0.12"],["0.10","0.01","0.19"],["-0.08","0.04","0.32"],["0.02","0.02","-0.55"]],"tones":[["good","good","main"],["good","good","main"],["good","good","main"],["good","good","main"],["good","good","main"],["good","good","main"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 4","hi-Latn":"Round 4 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[0,1.662,2.006],"range":[0,4.2],"tones":["good","good","bad"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"under 0.01%","tone":"good"},{"label":"B left","value":"0.459%","tone":"good"},{"label":"C left","value":"1.01%","tone":"bad"}]},{"caption":{"en":"Round 5: all three are at 1% or less. A stopped after round 4, B after 4, C after 5.","hi-Latn":"Round 5: teeno 1% ya kam par hain. A round 4 ke baad ruka, B 4 ke baad, C 5 ke baad."},"panels":[{"type":"cells","rows":[["0.18","0.13","0.45"],["0.13","0.14","-0.30"],["-0.11","0.20","0.12"],["0.10","0.01","0.19"],["-0.08","0.04","0.32"],["0.02","0.02","-0.56"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 5","hi-Latn":"Round 5 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[0,1.662,0],"range":[0,4.2],"tones":["good","good","good"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"under 0.01%","tone":"good"},{"label":"B left","value":"0.459%","tone":"good"},{"label":"C left","value":"under 0.01%","tone":"good"}]},{"caption":{"en":"Round 6: all three are at 1% or less. A stopped after round 4, B after 4, C after 5.","hi-Latn":"Round 6: teeno 1% ya kam par hain. A round 4 ke baad ruka, B 4 ke baad, C 5 ke baad."},"panels":[{"type":"cells","rows":[["0.18","0.13","0.45"],["0.13","0.14","-0.30"],["-0.11","0.20","0.12"],["0.10","0.01","0.19"],["-0.08","0.04","0.32"],["0.02","0.02","-0.56"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 6","hi-Latn":"Round 6 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[0,1.662,0],"range":[0,4.2],"tones":["good","good","good"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"under 0.01%","tone":"good"},{"label":"B left","value":"0.459%","tone":"good"},{"label":"C left","value":"under 0.01%","tone":"good"}]}]},{"frames":[{"caption":{"en":"No round yet: every weight is 0 and the whole right side is left over at all three places.","hi-Latn":"Abhi koi round nahi: har weight 0 hai aur teeno jagah poora right side bacha hai."},"panels":[{"type":"cells","rows":[["0.00","0.00","0.00"],["0.00","0.00","0.00"],["0.00","0.00","0.00"],["0.00","0.00","0.00"],["0.00","0.00","0.00"],["0.00","0.00","0.00"]],"tones":[["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 0","hi-Latn":"Round 0 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[4,4,4],"range":[0,4.2],"tones":["bad","bad","bad"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"100%","tone":"bad"},{"label":"B left","value":"100%","tone":"bad"},{"label":"C left","value":"100%","tone":"bad"}]},{"caption":{"en":"Round 1: left over are 19.8%, 13.1% and 28.3%. Stopped so far: none.","hi-Latn":"Round 1: bache hain 19.8%, 13.1% aur 28.3%. Ab tak ruke: koi nahi."},"panels":[{"type":"cells","rows":[["0.02","0.02","0.07"],["0.04","0.01","-0.06"],["-0.06","0.08","0.04"],["0.04","0.01","0.00"],["0.00","0.02","0.03"],["0.00","0.03","-0.09"]],"tones":[["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"],["main","main","main"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 1","hi-Latn":"Round 1 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[3.296,3.116,3.452],"range":[0,4.2],"tones":["bad","bad","bad"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"19.8%","tone":"bad"},{"label":"B left","value":"13.1%","tone":"bad"},{"label":"C left","value":"28.3%","tone":"bad"}]},{"caption":{"en":"Round 2: left over are 2.53%, 2.12% and 0.791%. Stopped so far: C.","hi-Latn":"Round 2: bache hain 2.53%, 2.12% aur 0.791%. Ab tak ruke: C."},"panels":[{"type":"cells","rows":[["0.04","0.03","0.08"],["0.04","0.02","-0.05"],["-0.06","0.08","0.04"],["0.04","0.01","0.02"],["-0.01","0.02","0.05"],["0.00","0.03","-0.10"]],"tones":[["main","main","good"],["main","main","good"],["main","main","good"],["main","main","good"],["main","main","good"],["main","main","good"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 2","hi-Latn":"Round 2 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[2.403,2.326,1.898],"range":[0,4.2],"tones":["bad","bad","good"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"2.53%","tone":"bad"},{"label":"B left","value":"2.12%","tone":"bad"},{"label":"C left","value":"0.791%","tone":"good"}]},{"caption":{"en":"Round 3: all three are at 1% or less. A stopped after round 3, B after 3, C after 2.","hi-Latn":"Round 3: teeno 1% ya kam par hain. A round 3 ke baad ruka, B 3 ke baad, C 2 ke baad."},"panels":[{"type":"cells","rows":[["0.04","0.03","0.08"],["0.04","0.02","-0.05"],["-0.06","0.08","0.04"],["0.04","0.01","0.02"],["-0.01","0.02","0.05"],["0.00","0.03","-0.10"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 3","hi-Latn":"Round 3 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[1.523,1.244,1.898],"range":[0,4.2],"tones":["good","good","good"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"0.333%","tone":"good"},{"label":"B left","value":"0.176%","tone":"good"},{"label":"C left","value":"0.791%","tone":"good"}]},{"caption":{"en":"Round 4: all three are at 1% or less. A stopped after round 3, B after 3, C after 2.","hi-Latn":"Round 4: teeno 1% ya kam par hain. A round 3 ke baad ruka, B 3 ke baad, C 2 ke baad."},"panels":[{"type":"cells","rows":[["0.04","0.03","0.08"],["0.04","0.02","-0.05"],["-0.06","0.08","0.04"],["0.04","0.01","0.02"],["-0.01","0.02","0.05"],["0.00","0.03","-0.10"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 4","hi-Latn":"Round 4 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[1.523,1.244,1.898],"range":[0,4.2],"tones":["good","good","good"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"0.333%","tone":"good"},{"label":"B left","value":"0.176%","tone":"good"},{"label":"C left","value":"0.791%","tone":"good"}]},{"caption":{"en":"Round 5: all three are at 1% or less. A stopped after round 3, B after 3, C after 2.","hi-Latn":"Round 5: teeno 1% ya kam par hain. A round 3 ke baad ruka, B 3 ke baad, C 2 ke baad."},"panels":[{"type":"cells","rows":[["0.04","0.03","0.08"],["0.04","0.02","-0.05"],["-0.06","0.08","0.04"],["0.04","0.01","0.02"],["-0.01","0.02","0.05"],["0.00","0.03","-0.10"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 5","hi-Latn":"Round 5 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[1.523,1.244,1.898],"range":[0,4.2],"tones":["good","good","good"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"0.333%","tone":"good"},{"label":"B left","value":"0.176%","tone":"good"},{"label":"C left","value":"0.791%","tone":"good"}]},{"caption":{"en":"Round 6: all three are at 1% or less. A stopped after round 3, B after 3, C after 2.","hi-Latn":"Round 6: teeno 1% ya kam par hain. A round 3 ke baad ruka, B 3 ke baad, C 2 ke baad."},"panels":[{"type":"cells","rows":[["0.04","0.03","0.08"],["0.04","0.02","-0.05"],["-0.06","0.08","0.04"],["0.04","0.01","0.02"],["-0.01","0.02","0.05"],["0.00","0.03","-0.10"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"]],"rowNames":["w1","w2","w3","w4","w5","w6"],"colNames":["A","B","C"],"title":{"en":"Weights after round 6","hi-Latn":"Round 6 ke baad weights"}},{"type":"bars","names":["A","B","C"],"values":[1.523,1.244,1.898],"range":[0,4.2],"tones":["good","good","good"],"title":{"en":"Left over: 4 = all, 2 = 1%","hi-Latn":"Bacha hua: 4 = poora, 2 = 1%"}}],"readouts":[{"label":"A left","value":"0.333%","tone":"good"},{"label":"B left","value":"0.176%","tone":"good"},{"label":"C left","value":"0.791%","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you solve (X^T X + lam I) w = b when X^T X is too big to store?",
+    "back": "Use only products: X times p, then X^T times that, plus lam p. Conjugate gradient needs one such product a round, one step length r.r / p.Mp, and the next direction r + (new r.r / old r.r) p. It gives the best point in reach after each round."
+  },
+  "related": [
+    "ml-tiffin-orders-careful-fit",
+    "ml-tent-ropes-one-reading-each"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai canal targets, ek table jiska square bahut bada hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `n`, `d`, `k`, `lam`, `tol` aur `rounds`. Phir `n` lines hain jinme `X` ki ek row ke `d` numbers hain, aur phir `k` lines, har ek mein ek right side ke `d` numbers, jo `B` ka ek column hai.",
+      "output_format": "Har case ke liye `k` lines, har jagah ki ek: uske weight vector ki pehli 6 entries (`d` 6 se kam ho to saari), phir poore vector ki lambai, sab 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000, 1 ≤ d ≤ 20000, 1 ≤ k ≤ 8`\n- `the sum of (n + k) * d over all cases ≤ 300000`\n- `0.5 ≤ lam ≤ 1000, 1e-9 ≤ tol ≤ 0.5`\n- `1 ≤ rounds ≤ 40`\n- `entries of X from -9 to 9, entries of B from -99 to 99, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din, ek gauge aur ek jagah hamesha hai. Zeros wala right side zeros ka weight vector deta hai.",
+        "ties": "Bacha hua hissa theek tol guna b ki lambai ho to jagah ruk jaati hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "`M` khud kabhi nahi chahiye, sirf `M` guna ek vector. Kaunse do saste products aur ek sum ye dete hain?",
+        "Maan lo `r = b - M w`. Kisi round ke sabse achhe point par `r` ab tak ke har allowed vector se right angle par hota hai. Isliye agar har nayi direction `p` aisi chuno ki `p` guna `M` guna har purani direction 0 ho, to pehle ka kaam kabhi nahi bigadta aur har round mein ek hi step length kaafi hai.",
+        "`p = r = b` se shuru karo. Step length `r.r / p.Mp` hai. Step ke baad agli direction hai naya `r` plus purana `p` guna (naya `r.r` / purana `r.r`). Ye saare columns par ek saath karo, har ek ke apne do numbers ke saath, aur sirf unhi columns ko chhuo jo abhi chal rahe hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jagah ke liye aise perpendicular unit vectors banao jo allowed vectors ko span karein, sawaal ko un thode unknowns mein likho aur har round mein chhota system dobara solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle X se aur phir uske transpose se guna karo, square se kabhi nahi; har jagah ka ek bacha hua hissa aur ek direction rakho, har ek ki apni step length ho, aur jo jagah ruke use freeze kar do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Yahan $M$ ki rows 3 2 aur 2 5 hain. Ek round sirf $b$ ke multiples deta hai. (1, 0) ke liye sabse achha multiple 1 / 3 hai. Zero wali jagah zero par rehti hai. (2, 1) ke liye $Mb$ = (8, 9), isliye sabse achha multiple 5 / 25 = 0.2 hai."
+            },
+            {
+              "explanation": "(1, 1, 0) ko table sirf kheenchti hai: $Mb = 4b$, isliye $b$ ka 1 / 4 ek round ke baad hi exact hai aur wo jagah ruk jaati hai. Jagah (4, 0, 3) ko do rounds chahiye aur wo apne exact jawab (1.5, -0.5, 1.5) par pahunchti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen jagahen ek saath solve hoti hain, har ek ka ek column. Table unke weights ko round dar round badhte dikhati hai. Bars dikhate hain ki har right side ka kitna hissa abhi bacha hai; goal paar karne wali jagah hari ho kar ruk jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "X^T X store karne ke liye bahut bada ho to (X^T X + lam I) w = b kaise solve karte hain?",
+        "back": "Sirf products lo: X guna p, phir X^T guna wo, plus lam p. Conjugate gradient ko har round mein aisa ek product chahiye, ek step length r.r / p.Mp, aur agli direction r + (naya r.r / purana r.r) p. Har round ke baad ye pahunch ka sabse achha point deta hai."
+      }
+    }
+  }
+}

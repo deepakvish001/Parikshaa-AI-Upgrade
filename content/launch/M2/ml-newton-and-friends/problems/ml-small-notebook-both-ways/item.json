@@ -1,0 +1,410 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-small-notebook-both-ways",
+  "version": 1,
+  "title": "A small notebook, read both ways",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "optimisation",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "l-bfgs",
+      "two-loop-recursion",
+      "limited-memory"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, keeping rule, reverse question, numbers and tests; the classic idea is limited-memory BFGS with its two loops.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Newton and friends",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `d`, `m` and `q`. Then come `q` lines in the order of time. `P` with `2 * d` numbers is a new pair, first `s` and then `y`. `W` with `d` numbers asks \"which way\" for that slope. `B` with `d` numbers asks \"what bend\" for that move.",
+  "output_format": "For every question one line: the first 6 entries of the answer (all of them when `d` is under 6), then the length of the whole answer, each with 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 20000, 1 ≤ m ≤ 10, 1 ≤ q ≤ 400`\n- `at most 330000 numbers in all event lines together`\n- `all entries from -999 to 999, whole numbers`\n- `at least one question in every case`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "entry",
+      "type": "int",
+      "min": -999,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty notebook the table is the identity, so the answers are -g and v.",
+    "ties": "A pair with s.y exactly 0.1 times the two lengths is not kept. A pair with a zero vector is not kept.",
+    "floating": "All numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-order-twice.py"
+      },
+      "expect": "WA",
+      "why": "Goes from the newest pair to the oldest in the second pass too, so the changes are undone in the wrong order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bad-pair-takes-a-line.py"
+      },
+      "expect": "WA",
+      "why": "A pair that is not kept still pushes the oldest pair out of a full notebook."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scale-of-the-oldest.py"
+      },
+      "expect": "WA",
+      "why": "Takes the starting scale from the oldest pair of the notebook and not from the newest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-helpers-without-history.py"
+      },
+      "expect": "WA",
+      "why": "Builds each helper vector from the starting table only and forgets what the older pairs did to it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 6\nW 3 4\nP 1 0 2 1\nW 2 1\nB 1 0\nP 0 1 1 0\nW 1 0\n",
+          "expected": "-3.000000000 -4.000000000 5.000000000\n-1.000000000 -0.000000000 1.000000000\n2.000000000 1.000000000 2.236067977\n-0.600000000 0.200000000 0.632455532\n",
+          "explanation": "The empty notebook answers -(3, 4). After the pair (1, 0), (2, 1) the slope (2, 1) gives the way (-1, 0), and the move (1, 0) gives the bend (2, 1). The next pair has $s^\\top y = 0$, so the last answer still uses the first pair."
+        },
+        {
+          "input": "1\n2 2 5\nP 1 0 2 0\nP 0 1 0 4\nP 1 1 1 -1\nW 8 8\nB 3 5\n",
+          "expected": "-4.000000000 -2.000000000 4.472135955\n6.000000000 20.000000000 20.880613018\n",
+          "explanation": "The two kept pairs make $H$ diagonal with 1 / 2 and 1 / 4. The third pair has $s^\\top y = 0$ and is not kept. So (8, 8) gives (-4, -2), and the move (3, 5) gives the bend (6, 20)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2\nW 5\nB -7\n",
+          "note": "empty notebook, both questions"
+        },
+        {
+          "input": "1\n1 3 3\nP 2 6\nW 9\nB 4\n",
+          "note": "one coordinate, one pair"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 6\nP 1 2 0 3 5 1\nP 0 1 1 1 4 2\nB 1 1 1\nP 2 0 -1 5 1 -3\nW 4 -2 7\nB 4 -2 7\n",
+          "note": "m = 1: only the newest pair counts"
+        },
+        {
+          "input": "1\n2 4 4\nP 999 -999 999 -998\nP 999 999 500 999\nW 999 -999\nB -999 1\n",
+          "note": "largest entries"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 5\nP 0 0 1 1\nP 1 1 0 0\nW 2 3\nB 2 3\nP 0 0 0 0\n",
+          "note": "pairs with a zero vector are not kept"
+        },
+        {
+          "input": "1\n2 2 6\nP 1 0 9 100\nW 3 1\nB 3 1\nP 1 0 11 100\nW 3 1\nB 3 1\n",
+          "note": "s.y is positive but too small, then just large enough"
+        },
+        {
+          "input": "1\n3 2 7\nP 1 0 1 3 1 2\nP 0 2 1 1 7 2\nP 1 1 1 -4 -4 -4\nW 1 2 3\nP 1 -1 0 0 0 0\nB 1 2 3\nW -1 0 2\n",
+          "note": "a bad pair comes while the notebook is full"
+        },
+        {
+          "input": "1\n2 3 6\nP 1 1 4 2\nP 1 1 2 6\nB 1 1\nW 2 6\nP 1 1 5 5\nB 1 1\n",
+          "note": "the same move twice with another change of slope: the newer one wins"
+        },
+        {
+          "input": "1\n2 2 8\nB 1 2\nP 3 1 7 4\nW 1 1\nP 1 -2 4 -5\nB 1 2\nP 2 2 3 9\nW 1 1\nB 1 2\n",
+          "note": "a question before, between and after more pairs than lines"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          "empty"
+        ],
+        [
+          12,
+          40,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          "mix"
+        ],
+        [
+          15,
+          60,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "huge"
+        ],
+        [
+          22,
+          4,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          "middle"
+        ],
+        [
+          32,
+          40,
+          "middle"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You never need the table, only what it does to one vector. Read the last change `V H V^T g + s (s.g) / (s.y)` from right to left. What reaches the older table?",
+    "For \"which way\", go from the newest pair to the oldest and take a multiple of `y` off the vector each time, remembering the multiple. Then scale. Then go from the oldest to the newest and add a multiple of `s` that uses the remembered number.",
+    "For \"what bend\", look at the inverse table `B`. One pair changes it by two outer products: plus `y y^T / (s.y)`, and minus `a a^T / (s.a)`, where `a = B s` with the table before this pair. Work out the `m` vectors `a` once, oldest first, each from the ones before it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * (m * d^3))",
+      "space": "O(d^2)",
+      "summary": "Build the whole table from the formula for every question; multiply for one kind of question and solve a system by elimination for the other."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m * d) a question, O(m^2 * d) after a new pair",
+      "space": "O(m * d)",
+      "summary": "Two passes over the pairs give the table times a vector; for the inverse, keep one helper vector a = B s per pair and add up two outer products per pair."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven pairs arrive one after another while the hill slowly turns. A table shows the lines of the notebook. A plot shows three arrows: straight downhill, the way the notebook advises, and the best way.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"m","kind":"choice","label":{"en":"Lines in the notebook","hi-Latn":"Notebook mein lines"},"values":["1","2","4"],"start":1}],"marks":[{"type":"arrows","pairs":[[0,0,0.9487,0.3162]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.9309,-0.3654]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.9487,0.3162]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,0.9963,0.08598]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9179,-0.3967]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.9604,0.2785]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9258,-0.3779]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.9435,-0.3313]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.9469,0.3216]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9636,-0.2673]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.9856,-0.1692]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9815,-0.1916]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.9942,-0.1079]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.9741,0.2262]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9964,0.0845]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9897,0.143]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.99,-0.1412]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9996,-0.02818]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9999,0.01225]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9828,-0.1844]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9986,-0.05311]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"The notebook is empty: its advice is the slope turned round, straight downhill.","hi-Latn":"Notebook khaali hai: uski salaah ulta kiya hua slope hai, seedha dhalaan."},"panels":[{"type":"cells","rows":[["-",null,null,null]],"tones":[["mute","mute","mute","mute"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,1,2,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"40 degrees","tone":"main"},{"label":"Lines in use","value":"0 of 1","tone":"second"}]},{"caption":{"en":"Pair 1 has s.y at 0.97 of the two lengths: kept. Nothing is thrown away.","hi-Latn":"Pair 1 ka s.y dono lambaiyon ka 0.97 hai: rakha gaya. Kuch nahi phenka gaya."},"panels":[{"type":"cells","rows":[["1","1.0, 0.3","3.4, 2.1","0.97"]],"tones":[["good","good","good","good"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,1,4,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"26 degrees","tone":"main"},{"label":"Lines in use","value":"1 of 1","tone":"second"}]},{"caption":{"en":"Pair 2 has s.y at 0.88 of the two lengths: kept. Pair 1 is thrown away.","hi-Latn":"Pair 2 ka s.y dono lambaiyon ka 0.88 hai: rakha gaya. Pair 1 phenka gaya."},"panels":[{"type":"cells","rows":[["2","0.2, 1.0","2.1, 2.6","0.88"]],"tones":[["good","good","good","good"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,5,6,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"40 degrees","tone":"main"},{"label":"Lines in use","value":"1 of 1","tone":"second"}]},{"caption":{"en":"A gust spoils pair 3: s.y is only -0.91 of the two lengths. Not kept, nothing changes in the notebook.","hi-Latn":"Hawa ne pair 3 bigaad diya: s.y dono lambaiyon ka sirf -0.91 hai. Nahi rakha, notebook mein kuch nahi badla."},"panels":[{"type":"cells","rows":[["2","0.2, 1.0","2.1, 2.6","0.88"]],"tones":[["main","main","main","main"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,7,6,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"38 degrees","tone":"main"},{"label":"Lines in use","value":"1 of 1","tone":"second"}]},{"caption":{"en":"Pair 4 has s.y at 1.00 of the two lengths: kept. Pair 2 is thrown away.","hi-Latn":"Pair 4 ka s.y dono lambaiyon ka 1.00 hai: rakha gaya. Pair 2 phenka gaya."},"panels":[{"type":"cells","rows":[["4","0.5, 0.8","2.1, 3.1","1.00"]],"tones":[["good","good","good","good"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,8,9,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"38 degrees","tone":"main"},{"label":"Lines in use","value":"1 of 1","tone":"second"}]},{"caption":{"en":"Pair 5 has s.y at 0.77 of the two lengths: kept. Pair 4 is thrown away.","hi-Latn":"Pair 5 ka s.y dono lambaiyon ka 0.77 hai: rakha gaya. Pair 4 phenka gaya."},"panels":[{"type":"cells","rows":[["5","1.0, 0.1","1.6, 1.6","0.77"]],"tones":[["good","good","good","good"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,10,11,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"6 degrees","tone":"good"},{"label":"Lines in use","value":"1 of 1","tone":"second"}]},{"caption":{"en":"A gust spoils pair 6: s.y is only -0.03 of the two lengths. Not kept, nothing changes in the notebook.","hi-Latn":"Hawa ne pair 6 bigaad diya: s.y dono lambaiyon ka sirf -0.03 hai. Nahi rakha, notebook mein kuch nahi badla."},"panels":[{"type":"cells","rows":[["5","1.0, 0.1","1.6, 1.6","0.77"]],"tones":[["main","main","main","main"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,12,11,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"1 degrees","tone":"good"},{"label":"Lines in use","value":"1 of 1","tone":"second"}]},{"caption":{"en":"Pair 7 has s.y at 0.89 of the two lengths: kept. Pair 5 is thrown away.","hi-Latn":"Pair 7 ka s.y dono lambaiyon ka 0.89 hai: rakha gaya. Pair 5 phenka gaya."},"panels":[{"type":"cells","rows":[["7","0.8, 0.7","1.3, 3.3","0.89"]],"tones":[["good","good","good","good"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,13,14,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"19 degrees","tone":"main"},{"label":"Lines in use","value":"1 of 1","tone":"second"}]}]},{"frames":[{"caption":{"en":"The notebook is empty: its advice is the slope turned round, straight downhill.","hi-Latn":"Notebook khaali hai: uski salaah ulta kiya hua slope hai, seedha dhalaan."},"panels":[{"type":"cells","rows":[["-",null,null,null],["-",null,null,null]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,1,2,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"40 degrees","tone":"main"},{"label":"Lines in use","value":"0 of 2","tone":"second"}]},{"caption":{"en":"Pair 1 has s.y at 0.97 of the two lengths: kept. Nothing is thrown away.","hi-Latn":"Pair 1 ka s.y dono lambaiyon ka 0.97 hai: rakha gaya. Kuch nahi phenka gaya."},"panels":[{"type":"cells","rows":[["1","1.0, 0.3","3.4, 2.1","0.97"],["-",null,null,null]],"tones":[["good","good","good","good"],["mute","mute","mute","mute"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,1,4,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"26 degrees","tone":"main"},{"label":"Lines in use","value":"1 of 2","tone":"second"}]},{"caption":{"en":"Pair 2 has s.y at 0.88 of the two lengths: kept. Nothing is thrown away.","hi-Latn":"Pair 2 ka s.y dono lambaiyon ka 0.88 hai: rakha gaya. Kuch nahi phenka gaya."},"panels":[{"type":"cells","rows":[["1","1.0, 0.3","3.4, 2.1","0.97"],["2","0.2, 1.0","2.1, 2.6","0.88"]],"tones":[["main","main","main","main"],["good","good","good","good"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,5,15,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"28 degrees","tone":"main"},{"label":"Lines in use","value":"2 of 2","tone":"second"}]},{"caption":{"en":"A gust spoils pair 3: s.y is only -0.91 of the two lengths. Not kept, nothing changes in the notebook.","hi-Latn":"Hawa ne pair 3 bigaad diya: s.y dono lambaiyon ka sirf -0.91 hai. Nahi rakha, notebook mein kuch nahi badla."},"panels":[{"type":"cells","rows":[["1","1.0, 0.3","3.4, 2.1","0.97"],["2","0.2, 1.0","2.1, 2.6","0.88"]],"tones":[["main","main","main","main"],["main","main","main","main"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,7,15,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"27 degrees","tone":"main"},{"label":"Lines in use","value":"2 of 2","tone":"second"}]},{"caption":{"en":"Pair 4 has s.y at 1.00 of the two lengths: kept. Pair 1 is thrown away.","hi-Latn":"Pair 4 ka s.y dono lambaiyon ka 1.00 hai: rakha gaya. Pair 1 phenka gaya."},"panels":[{"type":"cells","rows":[["2","0.2, 1.0","2.1, 2.6","0.88"],["4","0.5, 0.8","2.1, 3.1","1.00"]],"tones":[["main","main","main","main"],["good","good","good","good"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,8,16,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"28 degrees","tone":"main"},{"label":"Lines in use","value":"2 of 2","tone":"second"}]},{"caption":{"en":"Pair 5 has s.y at 0.77 of the two lengths: kept. Pair 2 is thrown away.","hi-Latn":"Pair 5 ka s.y dono lambaiyon ka 0.77 hai: rakha gaya. Pair 2 phenka gaya."},"panels":[{"type":"cells","rows":[["4","0.5, 0.8","2.1, 3.1","1.00"],["5","1.0, 0.1","1.6, 1.6","0.77"]],"tones":[["main","main","main","main"],["good","good","good","good"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,10,17,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"7 degrees","tone":"good"},{"label":"Lines in use","value":"2 of 2","tone":"second"}]},{"caption":{"en":"A gust spoils pair 6: s.y is only -0.03 of the two lengths. Not kept, nothing changes in the notebook.","hi-Latn":"Hawa ne pair 6 bigaad diya: s.y dono lambaiyon ka sirf -0.03 hai. Nahi rakha, notebook mein kuch nahi badla."},"panels":[{"type":"cells","rows":[["4","0.5, 0.8","2.1, 3.1","1.00"],["5","1.0, 0.1","1.6, 1.6","0.77"]],"tones":[["main","main","main","main"],["main","main","main","main"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,12,17,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"3 degrees","tone":"good"},{"label":"Lines in use","value":"2 of 2","tone":"second"}]},{"caption":{"en":"Pair 7 has s.y at 0.89 of the two lengths: kept. Pair 4 is thrown away.","hi-Latn":"Pair 7 ka s.y dono lambaiyon ka 0.89 hai: rakha gaya. Pair 4 phenka gaya."},"panels":[{"type":"cells","rows":[["5","1.0, 0.1","1.6, 1.6","0.77"],["7","0.8, 0.7","1.3, 3.3","0.89"]],"tones":[["main","main","main","main"],["good","good","good","good"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,13,18,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"5 degrees","tone":"good"},{"label":"Lines in use","value":"2 of 2","tone":"second"}]}]},{"frames":[{"caption":{"en":"The notebook is empty: its advice is the slope turned round, straight downhill.","hi-Latn":"Notebook khaali hai: uski salaah ulta kiya hua slope hai, seedha dhalaan."},"panels":[{"type":"cells","rows":[["-",null,null,null],["-",null,null,null],["-",null,null,null],["-",null,null,null]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,1,2,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"40 degrees","tone":"main"},{"label":"Lines in use","value":"0 of 4","tone":"second"}]},{"caption":{"en":"Pair 1 has s.y at 0.97 of the two lengths: kept. Nothing is thrown away.","hi-Latn":"Pair 1 ka s.y dono lambaiyon ka 0.97 hai: rakha gaya. Kuch nahi phenka gaya."},"panels":[{"type":"cells","rows":[["1","1.0, 0.3","3.4, 2.1","0.97"],["-",null,null,null],["-",null,null,null],["-",null,null,null]],"tones":[["good","good","good","good"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,1,4,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"26 degrees","tone":"main"},{"label":"Lines in use","value":"1 of 4","tone":"second"}]},{"caption":{"en":"Pair 2 has s.y at 0.88 of the two lengths: kept. Nothing is thrown away.","hi-Latn":"Pair 2 ka s.y dono lambaiyon ka 0.88 hai: rakha gaya. Kuch nahi phenka gaya."},"panels":[{"type":"cells","rows":[["1","1.0, 0.3","3.4, 2.1","0.97"],["2","0.2, 1.0","2.1, 2.6","0.88"],["-",null,null,null],["-",null,null,null]],"tones":[["main","main","main","main"],["good","good","good","good"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,5,15,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"28 degrees","tone":"main"},{"label":"Lines in use","value":"2 of 4","tone":"second"}]},{"caption":{"en":"A gust spoils pair 3: s.y is only -0.91 of the two lengths. Not kept, nothing changes in the notebook.","hi-Latn":"Hawa ne pair 3 bigaad diya: s.y dono lambaiyon ka sirf -0.91 hai. Nahi rakha, notebook mein kuch nahi badla."},"panels":[{"type":"cells","rows":[["1","1.0, 0.3","3.4, 2.1","0.97"],["2","0.2, 1.0","2.1, 2.6","0.88"],["-",null,null,null],["-",null,null,null]],"tones":[["main","main","main","main"],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,7,15,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"27 degrees","tone":"main"},{"label":"Lines in use","value":"2 of 4","tone":"second"}]},{"caption":{"en":"Pair 4 has s.y at 1.00 of the two lengths: kept. Nothing is thrown away.","hi-Latn":"Pair 4 ka s.y dono lambaiyon ka 1.00 hai: rakha gaya. Kuch nahi phenka gaya."},"panels":[{"type":"cells","rows":[["1","1.0, 0.3","3.4, 2.1","0.97"],["2","0.2, 1.0","2.1, 2.6","0.88"],["4","0.5, 0.8","2.1, 3.1","1.00"],["-",null,null,null]],"tones":[["main","main","main","main"],["main","main","main","main"],["good","good","good","good"],["mute","mute","mute","mute"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,8,19,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"20 degrees","tone":"main"},{"label":"Lines in use","value":"3 of 4","tone":"second"}]},{"caption":{"en":"Pair 5 has s.y at 0.77 of the two lengths: kept. Nothing is thrown away.","hi-Latn":"Pair 5 ka s.y dono lambaiyon ka 0.77 hai: rakha gaya. Kuch nahi phenka gaya."},"panels":[{"type":"cells","rows":[["1","1.0, 0.3","3.4, 2.1","0.97"],["2","0.2, 1.0","2.1, 2.6","0.88"],["4","0.5, 0.8","2.1, 3.1","1.00"],["5","1.0, 0.1","1.6, 1.6","0.77"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"],["good","good","good","good"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,10,20,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"5 degrees","tone":"good"},{"label":"Lines in use","value":"4 of 4","tone":"second"}]},{"caption":{"en":"A gust spoils pair 6: s.y is only -0.03 of the two lengths. Not kept, nothing changes in the notebook.","hi-Latn":"Hawa ne pair 6 bigaad diya: s.y dono lambaiyon ka sirf -0.03 hai. Nahi rakha, notebook mein kuch nahi badla."},"panels":[{"type":"cells","rows":[["1","1.0, 0.3","3.4, 2.1","0.97"],["2","0.2, 1.0","2.1, 2.6","0.88"],["4","0.5, 0.8","2.1, 3.1","1.00"],["5","1.0, 0.1","1.6, 1.6","0.77"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,12,20,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"0 degrees","tone":"good"},{"label":"Lines in use","value":"4 of 4","tone":"second"}]},{"caption":{"en":"Pair 7 has s.y at 0.89 of the two lengths: kept. Pair 1 is thrown away.","hi-Latn":"Pair 7 ka s.y dono lambaiyon ka 0.89 hai: rakha gaya. Pair 1 phenka gaya."},"panels":[{"type":"cells","rows":[["2","0.2, 1.0","2.1, 2.6","0.88"],["4","0.5, 0.8","2.1, 3.1","1.00"],["5","1.0, 0.1","1.6, 1.6","0.77"],["7","0.8, 0.7","1.3, 3.3","0.89"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"],["good","good","good","good"]],"colNames":["pair","s","y","share"],"title":{"en":"Lines of the notebook","hi-Latn":"Notebook ki lines"}},{"type":"plot","x":[-1.2,1.2],"y":[-1.2,1.2],"marks":[0,13,21,3],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Downhill grey, best green, advice blue","hi-Latn":"Dhalaan grey, best hari, salaah neeli"}}],"readouts":[{"label":"Advice is off by","value":"3 degrees","tone":"good"},{"label":"Lines in use","value":"4 of 4","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does L-BFGS work out H g without a table?",
+    "back": "Newest to oldest: a = s.g / s.y, then g -= a y, and remember a. Scale by s.y / y.y of the newest pair. Oldest to newest: g += (a - y.g / s.y) s. The cost is about 4 m d products. Pairs with s.y too small are never written down."
+  },
+  "related": [
+    "ml-tent-ropes-one-reading-each",
+    "ml-canal-targets-one-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhoti notebook, dono taraf se padhi hui",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `d`, `m` aur `q`. Phir samay ke kram mein `q` lines hain. `P` ke saath `2 * d` numbers ek naya pair hai, pehle `s` phir `y`. `W` ke saath `d` numbers us slope ke liye \"kis taraf\" poochhta hai. `B` ke saath `d` numbers us move ke liye \"kitna mod\" poochhta hai.",
+      "output_format": "Har sawaal ke liye ek line: jawab ki pehli 6 entries (`d` 6 se kam ho to saari), phir poore jawab ki lambai, sab 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 20000, 1 ≤ m ≤ 10, 1 ≤ q ≤ 400`\n- `at most 330000 numbers in all event lines together`\n- `all entries from -999 to 999, whole numbers`\n- `at least one question in every case`",
+      "statement_rules": {
+        "output_when_empty": "Notebook khaali ho to table identity hai, isliye jawab -g aur v hain.",
+        "ties": "Jis pair ka s.y theek 0.1 guna dono lambaiyan ho, wo nahi rakha jaata. Zero vector wala pair nahi rakha jaata.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Table kabhi nahi chahiye, sirf ye ki wo ek vector ke saath kya karti hai. Aakhri badlaav `V H V^T g + s (s.g) / (s.y)` ko daayein se baayein padho. Purani table tak kya pahunchta hai?",
+        "\"Kis taraf\" ke liye sabse naye pair se sabse purane tak jao aur har baar vector se `y` ka ek multiple ghatao, multiple yaad rakhte hue. Phir scale karo. Phir sabse purane se sabse naye tak jao aur `s` ka ek multiple jodo jo yaad rakhe number ko use kare.",
+        "\"Kitna mod\" ke liye inverse table `B` ko dekho. Ek pair use do outer products se badalta hai: plus `y y^T / (s.y)`, aur minus `a a^T / (s.a)`, jahan `a = B s` is pair se pehle ki table ke saath hai. `m` vectors `a` ek baar nikalo, sabse purana pehle, har ek apne se pehle walon se."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye formula se poori table banao; ek tarah ke sawaal ke liye guna karo aur doosre ke liye elimination se system solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pairs par do passes se table guna vector milta hai; inverse ke liye har pair ka ek helper vector a = B s rakho aur har pair ke do outer products jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Khaali notebook -(3, 4) kehti hai. Pair (1, 0), (2, 1) ke baad slope (2, 1) se disha (-1, 0) milti hai, aur move (1, 0) se mod (2, 1). Agle pair mein $s^\\top y = 0$ hai, isliye aakhri jawab ab bhi pehle pair se aata hai."
+            },
+            {
+              "explanation": "Rakhe gaye do pairs se $H$ diagonal banti hai, 1 / 2 aur 1 / 4 ke saath. Teesre pair mein $s^\\top y = 0$ hai, wo nahi rakha jaata. Isliye (8, 8) se (-4, -2) milta hai, aur move (3, 5) se mod (6, 20)."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat pairs ek ke baad ek aate hain jabki pahaad dheere dheere ghoomta hai. Table notebook ki lines dikhati hai. Plot mein teen arrows hain: seedha dhalaan, notebook ki salaah, aur sabse achhi disha."
+        }
+      ],
+      "revision_card": {
+        "front": "L-BFGS table ke bina H g kaise nikalta hai?",
+        "back": "Sabse naye se purane tak: a = s.g / s.y, phir g -= a y, aur a yaad rakho. Sabse naye pair ke s.y / y.y se scale karo. Purane se naye tak: g += (a - y.g / s.y) s. Kharch kareeb 4 m d products hai. Bahut chhote s.y wale pairs kabhi likhe nahi jaate."
+      }
+    }
+  }
+}

@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-depth-behind-a-reading",
+  "version": 1,
+  "title": "The depth behind each reading",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1360,
+  "tags": {
+    "topics": [
+      "numpy",
+      "newton",
+      "root-finding"
+    ],
+    "patterns": [
+      "newton-method",
+      "bisection-guard"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is Newton's root finding kept safe by an interval that is halved when needed.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Newton and friends",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, `m`, `steps`, `lo`, `hi` and `x0`; then the `m + 1` numbers of `c`, the plain number first; then the `n` readings.",
+  "output_format": "For every case two lines: the `n` depths with 9 decimals, then the `n` counts of halvings. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `1 ≤ m ≤ 8`\n- `1 ≤ steps ≤ 60`\n- `-10 ≤ lo < x0 < hi ≤ 10`\n- `|c_k| ≤ 100`\n- `|y| ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "lo",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "hi",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "x0",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one reading.",
+    "ties": "A tangent depth equal to an end of the interval counts as inside.",
+    "floating": "The depths are compared with a tolerance of 0.000001. The tests stay away from cases where rounding decides a rule."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-tangent.py"
+      },
+      "expect": "WA",
+      "why": "Halves only when the slope is 0 and follows every other tangent, even one that leads far out of the interval."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-interval-for-ever.py"
+      },
+      "expect": "WA",
+      "why": "Never makes the interval smaller, so a tangent may jump back to depths that were already ruled out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-curve-must-rise.py"
+      },
+      "expect": "WA",
+      "why": "Takes a negative miss to mean \"go deeper\", which is only right when the reading grows with depth."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 1 0 4 1\n0 0 1\n2 9\n",
+          "expected": "1.500000000 2.500000000\n0 1\n",
+          "explanation": "The reading is x squared and the slope at 1 is 2. For 2 the miss is -1, so the tangent goes to 1.5. For 9 the miss is -8 and the tangent goes to 5, outside 1 to 4, so we take the middle 2.5."
+        },
+        {
+          "input": "2\n1 2 3 -1 4 0\n0 0 1\n4\n1 1 2 0 5 1\n10 -2\n4\n",
+          "expected": "2.000000000\n1\n3.000000000\n0\n",
+          "explanation": "Case 1 starts where the slope is 0, so it goes to the middle of 0 and 4, which is 2 and right. Case 2 falls with depth: the miss is 6 at the lower end and 4 at depth 1, so 1 is the new lower end and the tangent gives 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0 1 0.5\n0 1\n0.25\n",
+          "note": "one reading, a straight line, one step"
+        },
+        {
+          "input": "1\n1 2 60 0 2 1\n0 0 1\n1\n",
+          "note": "one reading, already right at the start"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 8 60 -10 10 0.5\n0 1 0 0 0 0 0 0.001 0\n5 -5 9000\n",
+          "note": "highest degree and the widest interval, all steps"
+        },
+        {
+          "input": "1\n3 3 1 -1 9 2\n-100 100 -100 100\n50 60000 -200\n",
+          "note": "one step only, largest coefficients"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 6 0.5 3 1\n20 -1 0 -1\n17 10 3 -5\n",
+          "note": "the curve falls: the lower end has the larger reading"
+        },
+        {
+          "input": "1\n3 3 5 -3 3 1\n0 -3 0 1\n10 -9 5\n",
+          "note": "slope 0 at the start and a wavy curve"
+        },
+        {
+          "input": "1\n4 3 12 0 5 2.8\n1 4.5 -3 0.5\n5 6 9.5 10.5\n",
+          "note": "the first tangent goes back over ground already ruled out"
+        },
+        {
+          "input": "1\n3 6 25 0 3 0.3\n0 0.01 0 0 0 0 1\n300 2 0.5\n",
+          "note": "very small slope at the start: the tangent leads far away"
+        },
+        {
+          "input": "1\n4 2 4 0 8 2\n0 0 1\n4 5 60 1\n",
+          "note": "whole numbers and one search that is finished while others go on"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "wavy"
+        ],
+        [
+          13,
+          30,
+          8,
+          "down"
+        ],
+        [
+          14,
+          40,
+          5,
+          "steep"
+        ],
+        [
+          15,
+          40,
+          8,
+          "up"
+        ],
+        [
+          16,
+          50,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "wavy"
+        ],
+        [
+          22,
+          10,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          450,
+          "steep"
+        ],
+        [
+          32,
+          1,
+          30000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the search for one reading first. Which four things does it have to remember from one step to the next?",
+    "Keep `lo`, `hi`, `x` and the halvings as arrays with one entry for each reading. The sign of the miss at the lower end never changes during a search, so one array of signs is enough.",
+    "In each step make true/false arrays: still searching, same side as the lower end, tangent depth is inside. `np.where` then picks the new end and the new depth. Put a safe number in place of a zero slope before you divide."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · steps · m)",
+      "space": "O(n)",
+      "summary": "Run the search of one reading after the other with plain numbers, adding up the powers of x each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · steps · m)",
+      "space": "O(n)",
+      "summary": "Keep the ends, depths and halvings of all searches in arrays and let true/false arrays decide, for every search at once, which end moves and whether the tangent or the middle is used."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A wavy curve of readings and the reading we look for as a flat dashed line. In each step the tangent at the present depth is drawn, the allowed interval gets narrower, and the depth moves along the tangent or to the middle.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"choice","label":{"en":"Start depth","hi-Latn":"Shuru ki gehraai"},"values":["0.4","2.8","3.4"],"start":1}],"marks":[{"type":"line","points":[[0,1],[0.1,1.421],[0.2,1.784],[0.3,2.093],[0.4,2.352],[0.5,2.562],[0.6,2.728],[0.7,2.852],[0.8,2.936],[0.9,2.984],[1,3],[1.1,2.985],[1.2,2.944],[1.3,2.879],[1.4,2.792],[1.5,2.688],[1.6,2.568],[1.7,2.437],[1.8,2.296],[1.9,2.149],[2,2],[2.1,1.851],[2.2,1.704],[2.3,1.564],[2.4,1.432],[2.5,1.312],[2.6,1.208],[2.7,1.121],[2.8,1.056],[2.9,1.014],[3,1],[3.1,1.015],[3.2,1.064],[3.3,1.149],[3.4,1.272],[3.5,1.438],[3.6,1.648],[3.7,1.906],[3.8,2.216],[3.9,2.58],[4,3],[4.1,3.48],[4.2,4.024],[4.3,4.633],[4.4,5.312],[4.5,6.062],[4.6,6.888],[4.7,7.791],[4.8,8.776],[4.9,9.845],[5,11]],"tone":"mute"},{"type":"segments","pairs":[[0,5,5,5]],"tone":"second","dashed":true},{"type":"rects","boxes":[[0,-3,5,13]],"tone":"mute"},{"type":"dots","points":[[0.4,2.352]],"tone":"main","big":true},{"type":"line","points":[[0,1.416],[1.932,5.936]],"tone":"main"},{"type":"rects","boxes":[[0.4,-3,5,13]],"tone":"mute"},{"type":"dots","points":[[1.532,2.651]],"tone":"main","big":true},{"type":"line","points":[[-0.3,4.796],[1.932,2.183]],"tone":"bad"},{"type":"rects","boxes":[[1.532,-3,5,13]],"tone":"mute"},{"type":"dots","points":[[3.266,1.115]],"tone":"main","big":true},{"type":"line","points":[[2.866,0.754],[5.3,2.953]],"tone":"bad"},{"type":"rects","boxes":[[3.266,-3,5,13]],"tone":"mute"},{"type":"dots","points":[[4.133,3.652]],"tone":"main","big":true},{"type":"line","points":[[3.733,1.523],[4.786,7.13]],"tone":"main"},{"type":"rects","boxes":[[4.133,-3,5,13]],"tone":"mute"},{"type":"dots","points":[[4.386,5.213]],"tone":"main","big":true},{"type":"line","points":[[3.956,2.184],[4.786,8.029]],"tone":"main"},{"type":"rects","boxes":[[4.133,-3,4.386,13]],"tone":"mute"},{"type":"dots","points":[[4.356,5.003]],"tone":"good","big":true},{"type":"dots","points":[[2.8,1.056]],"tone":"main","big":true},{"type":"line","points":[[-0.3,2.73],[3.2,0.84]],"tone":"bad"},{"type":"rects","boxes":[[2.8,-3,5,13]],"tone":"mute"},{"type":"dots","points":[[3.9,2.58]],"tone":"main","big":true},{"type":"line","points":[[3.5,1.014],[4.918,6.566]],"tone":"main"},{"type":"rects","boxes":[[3.9,-3,5,13]],"tone":"mute"},{"type":"dots","points":[[4.518,6.208]],"tone":"main","big":true},{"type":"line","points":[[3.968,1.795],[4.918,9.413]],"tone":"main"},{"type":"rects","boxes":[[3.9,-3,4.518,13]],"tone":"mute"},{"type":"dots","points":[[4.368,5.084]],"tone":"main","big":true},{"type":"line","points":[[3.955,2.237],[4.768,7.847]],"tone":"main"},{"type":"rects","boxes":[[3.9,-3,4.368,13]],"tone":"mute"},{"type":"dots","points":[[4.355,5.001]],"tone":"good","big":true},{"type":"dots","points":[[3.4,1.272]],"tone":"main","big":true},{"type":"line","points":[[3,0.696],[5.3,4.008]],"tone":"bad"},{"type":"rects","boxes":[[3.4,-3,5,13]],"tone":"mute"},{"type":"dots","points":[[4.2,4.024]],"tone":"main","big":true},{"type":"line","points":[[3.8,1.72],[4.769,7.304]],"tone":"main"},{"type":"rects","boxes":[[4.2,-3,5,13]],"tone":"mute"},{"type":"dots","points":[[4.369,5.097]],"tone":"main","big":true},{"type":"line","points":[[3.955,2.231],[4.769,7.866]],"tone":"main"},{"type":"rects","boxes":[[4.2,-3,4.369,13]],"tone":"mute"}],"scenes":[{"frames":[{"caption":{"en":"Start at depth 0.40. The curve shows 2.35 there, but we look for 5.00.","hi-Latn":"Gehraai 0.40 se shuru. Curve wahan 2.35 dikhata hai, par humein 5.00 chahiye."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[2,0,1,3],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"0.400","tone":"main"},{"label":"miss","value":"-2.648","tone":"bad"},{"label":"halvings","value":"0","tone":"second"}]},{"caption":{"en":"Interval 0.40 to 5.00. The tangent points to depth 1.53: inside.","hi-Latn":"Interval 0.40 se 5.00. Tangent gehraai 1.53 dikhata hai: andar."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[5,0,1,4,3],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"0.400","tone":"main"},{"label":"miss","value":"-2.648","tone":"bad"},{"label":"halvings","value":"0","tone":"second"}]},{"caption":{"en":"We follow it to 1.532. The miss is now -2.349.","hi-Latn":"Hum usi par 1.532 tak jaate hain. Ab miss -2.349 hai."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[5,0,1,6],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"1.532","tone":"main"},{"label":"miss","value":"-2.349","tone":"bad"},{"label":"halvings","value":"0","tone":"second"}]},{"caption":{"en":"Interval 1.53 to 5.00. The tangent points to depth -0.47: outside.","hi-Latn":"Interval 1.53 se 5.00. Tangent gehraai -0.47 dikhata hai: bahar."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[8,0,1,7,6],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"1.532","tone":"main"},{"label":"miss","value":"-2.349","tone":"bad"},{"label":"halvings","value":"0","tone":"second"}]},{"caption":{"en":"So we take the middle, 3.266. The miss is now -3.885.","hi-Latn":"Isliye beech lete hain, 3.266. Ab miss -3.885 hai."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[8,0,1,9],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"3.266","tone":"main"},{"label":"miss","value":"-3.885","tone":"bad"},{"label":"halvings","value":"1","tone":"second"}]},{"caption":{"en":"Interval 3.27 to 5.00. The tangent points to depth 7.57: outside.","hi-Latn":"Interval 3.27 se 5.00. Tangent gehraai 7.57 dikhata hai: bahar."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[11,0,1,10,9],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"3.266","tone":"main"},{"label":"miss","value":"-3.885","tone":"bad"},{"label":"halvings","value":"1","tone":"second"}]},{"caption":{"en":"So we take the middle, 4.133. The miss is now -1.348.","hi-Latn":"Isliye beech lete hain, 4.133. Ab miss -1.348 hai."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[11,0,1,12],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"4.133","tone":"main"},{"label":"miss","value":"-1.348","tone":"bad"},{"label":"halvings","value":"2","tone":"second"}]},{"caption":{"en":"Interval 4.13 to 5.00. The tangent points to depth 4.39: inside.","hi-Latn":"Interval 4.13 se 5.00. Tangent gehraai 4.39 dikhata hai: andar."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[14,0,1,13,12],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"4.133","tone":"main"},{"label":"miss","value":"-1.348","tone":"bad"},{"label":"halvings","value":"2","tone":"second"}]},{"caption":{"en":"We follow it to 4.386. The miss is now 0.213.","hi-Latn":"Hum usi par 4.386 tak jaate hain. Ab miss 0.213 hai."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[14,0,1,15],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"4.386","tone":"main"},{"label":"miss","value":"0.213","tone":"bad"},{"label":"halvings","value":"2","tone":"second"}]},{"caption":{"en":"Interval 4.13 to 4.39. The tangent points to depth 4.36: inside.","hi-Latn":"Interval 4.13 se 4.39. Tangent gehraai 4.36 dikhata hai: andar."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[17,0,1,16,15],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"4.386","tone":"main"},{"label":"miss","value":"0.213","tone":"bad"},{"label":"halvings","value":"2","tone":"second"}]},{"caption":{"en":"We follow it to 4.356. The miss is now 0.003.","hi-Latn":"Hum usi par 4.356 tak jaate hain. Ab miss 0.003 hai."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[17,0,1,18],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"4.356","tone":"main"},{"label":"miss","value":"0.003","tone":"bad"},{"label":"halvings","value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"Start at depth 2.80. The curve shows 1.06 there, but we look for 5.00.","hi-Latn":"Gehraai 2.80 se shuru. Curve wahan 1.06 dikhata hai, par humein 5.00 chahiye."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[2,0,1,19],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"2.800","tone":"main"},{"label":"miss","value":"-3.944","tone":"bad"},{"label":"halvings","value":"0","tone":"second"}]},{"caption":{"en":"Interval 2.80 to 5.00. The tangent points to depth -4.50: outside.","hi-Latn":"Interval 2.80 se 5.00. Tangent gehraai -4.50 dikhata hai: bahar."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[21,0,1,20,19],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"2.800","tone":"main"},{"label":"miss","value":"-3.944","tone":"bad"},{"label":"halvings","value":"0","tone":"second"}]},{"caption":{"en":"So we take the middle, 3.900. The miss is now -2.420.","hi-Latn":"Isliye beech lete hain, 3.900. Ab miss -2.420 hai."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[21,0,1,22],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"3.900","tone":"main"},{"label":"miss","value":"-2.420","tone":"bad"},{"label":"halvings","value":"1","tone":"second"}]},{"caption":{"en":"Interval 3.90 to 5.00. The tangent points to depth 4.52: inside.","hi-Latn":"Interval 3.90 se 5.00. Tangent gehraai 4.52 dikhata hai: andar."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[24,0,1,23,22],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"3.900","tone":"main"},{"label":"miss","value":"-2.420","tone":"bad"},{"label":"halvings","value":"1","tone":"second"}]},{"caption":{"en":"We follow it to 4.518. The miss is now 1.208.","hi-Latn":"Hum usi par 4.518 tak jaate hain. Ab miss 1.208 hai."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[24,0,1,25],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"4.518","tone":"main"},{"label":"miss","value":"1.208","tone":"bad"},{"label":"halvings","value":"1","tone":"second"}]},{"caption":{"en":"Interval 3.90 to 4.52. The tangent points to depth 4.37: inside.","hi-Latn":"Interval 3.90 se 4.52. Tangent gehraai 4.37 dikhata hai: andar."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[27,0,1,26,25],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"4.518","tone":"main"},{"label":"miss","value":"1.208","tone":"bad"},{"label":"halvings","value":"1","tone":"second"}]},{"caption":{"en":"We follow it to 4.368. The miss is now 0.084.","hi-Latn":"Hum usi par 4.368 tak jaate hain. Ab miss 0.084 hai."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[27,0,1,28],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"4.368","tone":"main"},{"label":"miss","value":"0.084","tone":"bad"},{"label":"halvings","value":"1","tone":"second"}]},{"caption":{"en":"Interval 3.90 to 4.37. The tangent points to depth 4.36: inside.","hi-Latn":"Interval 3.90 se 4.37. Tangent gehraai 4.36 dikhata hai: andar."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[30,0,1,29,28],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"4.368","tone":"main"},{"label":"miss","value":"0.084","tone":"bad"},{"label":"halvings","value":"1","tone":"second"}]},{"caption":{"en":"We follow it to 4.355. The miss is now 0.001.","hi-Latn":"Hum usi par 4.355 tak jaate hain. Ab miss 0.001 hai."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[30,0,1,31],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"4.355","tone":"main"},{"label":"miss","value":"0.001","tone":"bad"},{"label":"halvings","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"Start at depth 3.40. The curve shows 1.27 there, but we look for 5.00.","hi-Latn":"Gehraai 3.40 se shuru. Curve wahan 1.27 dikhata hai, par humein 5.00 chahiye."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[2,0,1,32],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"3.400","tone":"main"},{"label":"miss","value":"-3.728","tone":"bad"},{"label":"halvings","value":"0","tone":"second"}]},{"caption":{"en":"Interval 3.40 to 5.00. The tangent points to depth 5.99: outside.","hi-Latn":"Interval 3.40 se 5.00. Tangent gehraai 5.99 dikhata hai: bahar."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[34,0,1,33,32],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"3.400","tone":"main"},{"label":"miss","value":"-3.728","tone":"bad"},{"label":"halvings","value":"0","tone":"second"}]},{"caption":{"en":"So we take the middle, 4.200. The miss is now -0.976.","hi-Latn":"Isliye beech lete hain, 4.200. Ab miss -0.976 hai."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[34,0,1,35],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"4.200","tone":"main"},{"label":"miss","value":"-0.976","tone":"bad"},{"label":"halvings","value":"1","tone":"second"}]},{"caption":{"en":"Interval 4.20 to 5.00. The tangent points to depth 4.37: inside.","hi-Latn":"Interval 4.20 se 5.00. Tangent gehraai 4.37 dikhata hai: andar."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[37,0,1,36,35],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"4.200","tone":"main"},{"label":"miss","value":"-0.976","tone":"bad"},{"label":"halvings","value":"1","tone":"second"}]},{"caption":{"en":"We follow it to 4.369. The miss is now 0.097.","hi-Latn":"Hum usi par 4.369 tak jaate hain. Ab miss 0.097 hai."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[37,0,1,38],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"4.369","tone":"main"},{"label":"miss","value":"0.097","tone":"bad"},{"label":"halvings","value":"1","tone":"second"}]},{"caption":{"en":"Interval 4.20 to 4.37. The tangent points to depth 4.36: inside.","hi-Latn":"Interval 4.20 se 4.37. Tangent gehraai 4.36 dikhata hai: andar."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[40,0,1,39,38],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"4.369","tone":"main"},{"label":"miss","value":"0.097","tone":"bad"},{"label":"halvings","value":"1","tone":"second"}]},{"caption":{"en":"We follow it to 4.355. The miss is now 0.001.","hi-Latn":"Hum usi par 4.355 tak jaate hain. Ab miss 0.001 hai."},"panels":[{"type":"plot","x":[-0.3,5.3],"y":[-3,13],"marks":[40,0,1,31],"xLabel":"depth x","yLabel":"reading"}],"readouts":[{"label":"depth","value":"4.355","tone":"main"},{"label":"miss","value":"0.001","tone":"bad"},{"label":"halvings","value":"1","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Newton's root step is fast but can jump far away. How do you keep it safe?",
+    "back": "Keep an interval whose ends miss on opposite sides. After each value move one end to x. Use the tangent only when it lands inside; otherwise take the middle."
+  },
+  "related": [
+    "ml-power-curve-slopes",
+    "ml-pump-setting-fewer-runs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har reading ke peeche ki gehraai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, `m`, `steps`, `lo`, `hi` aur `x0`; phir `c` ke `m + 1` numbers, akela number pehle; phir `n` readings.",
+      "output_format": "Har case ke liye do lines: `n` gehraaiyan 9 decimals ke saath, phir halvings ki `n` gintiyan. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `1 ≤ m ≤ 8`\n- `1 ≤ steps ≤ 60`\n- `-10 ≤ lo < x0 < hi ≤ 10`\n- `|c_k| ≤ 100`\n- `|y| ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek reading hamesha hoti hai.",
+        "ties": "Tangent wali gehraai interval ke sire ke barabar ho to andar gini jaati hai.",
+        "floating": "Gehraaiyan 0.000001 ki chhoot ke saath dekhi jaati hain. Tests mein aisa case nahi hai jahan rounding kisi niyam ka faisla kare."
+      },
+      "hints": [
+        "Pehle ek reading ki khoj likho. Use ek step se agle step tak kaunsi chaar cheezein yaad rakhni padti hain?",
+        "`lo`, `hi`, `x` aur halvings ko arrays banao, har reading ke liye ek entry. Neeche wale sire ki miss ka sign poori khoj mein nahi badalta, isliye signs ka ek hi array kaafi hai.",
+        "Har step mein true/false arrays banao: khoj chal rahi hai, neeche wale sire ki taraf hai, tangent wali gehraai andar hai. Phir `np.where` naya sira aur nayi gehraai chunta hai. Divide karne se pehle zero slope ki jagah ek surakshit number rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ke baad ek reading ki khoj saade numbers se chalao, aur har baar x ki powers jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari khojon ke sire, gehraaiyan aur halvings arrays mein rakho, aur true/false arrays se ek saath tay karo ki kaunsa sira hilega aur tangent chalega ya beech."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Reading x ka square hai aur 1 par slope 2 hai. 2 ke liye miss -1 hai, isliye tangent 1.5 par jaata hai. 9 ke liye miss -8 hai aur tangent 5 par jaata hai, 1 se 4 ke bahar, isliye beech 2.5 lete hain."
+            },
+            {
+              "explanation": "Case 1 wahan shuru hota hai jahan slope 0 hai, isliye 0 aur 4 ke beech 2 par jaata hai, jo sahi hai. Case 2 gehraai ke saath girta hai: neeche ke sire par miss 6 hai aur gehraai 1 par 4, isliye 1 naya neeche ka sira hai aur tangent 3 deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Readings ka lehrata curve hai, aur jo reading dhoondhni hai wo dashed line hai. Har step mein abhi ki gehraai par tangent banta hai, interval chhota hota hai, aur gehraai tangent se ya beech mein jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Newton ka root step tez hai par bahut door kood sakta hai. Use surakshit kaise rakhein?",
+        "back": "Aisa interval rakho jiske sire ulti taraf miss karte hain. Har value ke baad ek sira x par lao. Tangent tabhi lo jab wo andar gire; nahi to beech lo."
+      }
+    }
+  }
+}

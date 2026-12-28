@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-pump-setting-fewer-runs",
+  "version": 1,
+  "title": "The right pump setting in few test runs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1470,
+  "tags": {
+    "topics": [
+      "numpy",
+      "newton",
+      "root-finding"
+    ],
+    "patterns": [
+      "secant-method",
+      "evaluation-counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea compares the secant method with Newton's method by the number of function evaluations.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Newton and friends",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `m`, `x0`, `x1`, `tol` and `limit`; then `m + 1` numbers, which the program uses to act as the pump: $f(x)$ is the first number, plus the second times $x$, plus the third times $x^2$, and so on.",
+  "output_format": "For every case two lines, first for `by_chord`, then for `by_slope`: the setting with 9 decimals, the word, and the number of runs. A difference up to `0.000001` in the setting is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 5`\n- `-20 ≤ x0, x1 ≤ 20, x0 ≠ x1`\n- `0.000001 ≤ tol ≤ 1`\n- `2 ≤ limit ≤ 40`\n- `-1000 ≤ pump number ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "x0",
+      "type": "float",
+      "min": -20,
+      "max": 20
+    },
+    {
+      "name": "x1",
+      "type": "float",
+      "min": -20,
+      "max": 20
+    },
+    {
+      "name": "tol",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.000001"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 2,
+      "max": 40
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case, and at least two runs are allowed.",
+    "ties": "The checks are made in the order given, so `found` wins over `spent`, and `spent` over `flat` in `by_chord`.",
+    "floating": "The setting is compared with a tolerance of 0.000001; the word and the count must be exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-first-point.py"
+      },
+      "expect": "WA",
+      "why": "Always draws the line from the very first setting, so the line hardly turns and the search needs many more runs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-runs-old-settings-again.py"
+      },
+      "expect": "WA",
+      "why": "Runs the older setting a second time in every round although its result is already known."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-slope-costs.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the runs of the pump and not the readings of the slope meter, so it goes over the limit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 3 0.01 4\n-4 0 1\n",
+          "expected": "1.947368421 spent 4\n2.166666667 spent 4\n",
+          "explanation": "The misses at 1 and 3 are -3 and 5, so the line meets 0 at 1.75, and the next one at 1.947: four runs. From 3 the slope is 6, so the second way goes to 2.166667; reading the slope there is run 4 and nothing is left to go on."
+        },
+        {
+          "input": "2\n1 0 1 0.001 10\n-6 2\n2 -1 1 0.25 10\n-4 0 1\n",
+          "expected": "3.000000000 found 3\n3.000000000 found 3\n1.000000000 flat 2\n2.050000000 found 5\n",
+          "explanation": "In case 1 the pump is a straight line, so both ways are right after one jump. In case 2 the misses at -1 and 1 are both -3, so the chord is flat; the slope way goes from 1 to 2.5 and to 2.05, where the miss 0.2025 is small enough."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 5 0.000001 2\n-5 1\n",
+          "note": "the second setting is already right"
+        },
+        {
+          "input": "1\n1 1 2 0.5 2\n50 1\n",
+          "note": "two runs only and nothing found"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 -20 20 0.000001 40\n-1000 1000 0 1000 0 1000\n",
+          "note": "largest numbers and settings"
+        },
+        {
+          "input": "1\n2 -20 20 1 2\n1000 -1000 1000\n",
+          "note": "the loosest tolerance and the fewest runs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 -3 3 0.01 2\n1 0 1\n2 -3 3 0.01 3\n1 0 1\n",
+          "note": "flat and spent in the same moment: spent comes first"
+        },
+        {
+          "input": "1\n2 2 0 0.0001 20\n-3 0 1\n",
+          "note": "the slope is 0 at the start, the chord is not flat"
+        },
+        {
+          "input": "1\n2 2 5 0.0001 20\n-4 0 1\n",
+          "note": "the first setting is right, but only the newest one counts"
+        },
+        {
+          "input": "1\n2 0.5 1.7 0.0001 12\n2 0 1\n",
+          "note": "no setting is right: both ways use every run"
+        },
+        {
+          "input": "1\n3 4 3.5 0.000001 30\n60 -1 0 -2\n",
+          "note": "the pressure falls when the dial goes up, and the settings are given in falling order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          "rise"
+        ],
+        [
+          13,
+          50,
+          "even"
+        ],
+        [
+          14,
+          50,
+          "wavy"
+        ],
+        [
+          15,
+          50,
+          "far"
+        ],
+        [
+          16,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          "long"
+        ],
+        [
+          22,
+          60,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          "even"
+        ],
+        [
+          32,
+          60,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A run is expensive and its result does not change. Which results do you need again in the next round?",
+    "Two points on a line give its slope: the change in the reading divided by the change in the setting. From the newest point, how far must you go for the reading to fall to 0?",
+    "Keep four numbers in `by_chord`: the last two settings and their two misses. After a new run the older pair is dropped and the newest becomes the older one. Count each run at the place where you make it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(limit)",
+      "space": "O(limit)",
+      "summary": "Write every run into a notebook list and read the last two lines of the notebook for the next setting."
+    },
+    {
+      "name": "optimal",
+      "time": "O(limit)",
+      "space": "O(1)",
+      "summary": "Keep only the last two settings with their misses for the chord, and only the newest one for the tangent, so that no setting is ever run twice."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A notebook of test runs fills line by line. Beside it the pump's curve is drawn with the straight line of the present round, and the point where that line meets zero is the next setting to run.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"Way of searching","hi-Latn":"Dhoondhne ka tareeka"},"values":["chord","slope"],"start":0}],"marks":[{"type":"line","points":[[0,-4],[0.125,-3.937],[0.25,-3.872],[0.375,-3.802],[0.5,-3.725],[0.625,-3.639],[0.75,-3.541],[0.875,-3.429],[1,-3.3],[1.125,-3.153],[1.25,-2.984],[1.375,-2.793],[1.5,-2.575],[1.625,-2.329],[1.75,-2.053],[1.875,-1.744],[2,-1.4],[2.125,-1.018],[2.25,-0.5969],[2.375,-0.1332],[2.5,0.375],[2.625,0.9301],[2.75,1.534],[2.875,2.19],[3,2.9],[3.125,3.666],[3.25,4.491],[3.375,5.376],[3.5,6.325],[3.625,7.339],[3.75,8.422],[3.875,9.575],[4,10.8],[4.125,12.1],[4.25,13.48],[4.375,14.94],[4.5,16.48],[4.625,18.1],[4.75,19.81],[4.875,21.61],[5,23.5]],"tone":"mute"},{"type":"segments","pairs":[[0,0,5,0]],"tone":"mute"},{"type":"dots","points":[[0.5,-3.725]],"tone":"main","big":true},{"type":"dots","points":[[0.5,-3.725]],"tone":"third"},{"type":"dots","points":[[4.5,16.48]],"tone":"main","big":true},{"type":"segments","pairs":[[0.5,-3.725,4.5,16.48]],"tone":"second","dashed":true},{"type":"dots","points":[[0.5,-3.725],[4.5,16.48]],"tone":"third"},{"type":"dots","points":[[1.238,-3.002]],"tone":"main","big":true},{"type":"segments","pairs":[[1.238,-3.002,4.5,16.48]],"tone":"second","dashed":true},{"type":"dots","points":[[0.5,-3.725],[4.5,16.48],[1.238,-3.002]],"tone":"third"},{"type":"dots","points":[[1.74,-2.075]],"tone":"main","big":true},{"type":"segments","pairs":[[1.238,-3.002,2.867,0]],"tone":"second","dashed":true},{"type":"dots","points":[[0.5,-3.725],[4.5,16.48],[1.238,-3.002],[1.74,-2.075]],"tone":"third"},{"type":"dots","points":[[2.867,2.144]],"tone":"main","big":true},{"type":"segments","pairs":[[1.74,-2.075,2.867,2.144]],"tone":"second","dashed":true},{"type":"dots","points":[[0.5,-3.725],[4.5,16.48],[1.238,-3.002],[1.74,-2.075],[2.867,2.144]],"tone":"third"},{"type":"dots","points":[[2.294,-0.4374]],"tone":"main","big":true},{"type":"segments","pairs":[[2.294,-0.4374,2.867,2.144]],"tone":"second","dashed":true},{"type":"dots","points":[[0.5,-3.725],[4.5,16.48],[1.238,-3.002],[1.74,-2.075],[2.867,2.144],[2.294,-0.4374]],"tone":"third"},{"type":"dots","points":[[2.391,-0.0696]],"tone":"main","big":true},{"type":"segments","pairs":[[2.294,-0.4374,2.41,0]],"tone":"second","dashed":true},{"type":"dots","points":[[0.5,-3.725],[4.5,16.48],[1.238,-3.002],[1.74,-2.075],[2.867,2.144],[2.294,-0.4374],[2.391,-0.0696]],"tone":"third"},{"type":"dots","points":[[2.41,0.003002]],"tone":"good","big":true},{"type":"segments","pairs":[[3.198,0,4.5,16.48]],"tone":"second","dashed":true},{"type":"dots","points":[[4.5,16.48]],"tone":"third"},{"type":"dots","points":[[3.198,4.138]],"tone":"main","big":true},{"type":"segments","pairs":[[2.574,0,3.198,4.138]],"tone":"second","dashed":true},{"type":"dots","points":[[4.5,16.48],[3.198,4.138]],"tone":"third"},{"type":"dots","points":[[2.574,0.6977]],"tone":"main","big":true},{"type":"segments","pairs":[[2.418,0,2.574,0.6977]],"tone":"second","dashed":true},{"type":"dots","points":[[4.5,16.48],[3.198,4.138],[2.574,0.6977]],"tone":"third"},{"type":"dots","points":[[2.418,0.03678]],"tone":"main","big":true},{"type":"segments","pairs":[[2.409,0,2.418,0.03678]],"tone":"second","dashed":true},{"type":"dots","points":[[4.5,16.48],[3.198,4.138],[2.574,0.6977],[2.418,0.03678]],"tone":"third"},{"type":"dots","points":[[2.409,0.000122]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Run 1 at setting 0.5: the miss is -3.725.","hi-Latn":"Run 1, setting 0.5 par: miss -3.725 hai."},"panels":[{"type":"cells","rows":[["1","miss","0.500","-3.725"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,2],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"1","tone":"second"},{"label":"miss","value":"-3.725","tone":"bad"}]},{"caption":{"en":"Run 2 at setting 4.5: the miss is 16.475.","hi-Latn":"Run 2, setting 4.5 par: miss 16.475 hai."},"panels":[{"type":"cells","rows":[["1","miss","0.500","-3.725"],["2","miss","4.500","16.475"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,3,4],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"2","tone":"second"},{"label":"miss","value":"16.475","tone":"bad"}]},{"caption":{"en":"The line through the last two points meets 0 at 1.238. Run 3 there: the miss is -3.002.","hi-Latn":"Aakhri do points ki line 0 se 1.238 par milti hai. Wahan run 3: miss -3.002 hai."},"panels":[{"type":"cells","rows":[["1","miss","0.500","-3.725"],["2","miss","4.500","16.475"],["3","miss","1.238","-3.002"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,5,6,7],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"3","tone":"second"},{"label":"miss","value":"-3.002","tone":"bad"}]},{"caption":{"en":"The line through the last two points meets 0 at 1.740. Run 4 there: the miss is -2.075.","hi-Latn":"Aakhri do points ki line 0 se 1.740 par milti hai. Wahan run 4: miss -2.075 hai."},"panels":[{"type":"cells","rows":[["1","miss","0.500","-3.725"],["2","miss","4.500","16.475"],["3","miss","1.238","-3.002"],["4","miss","1.740","-2.075"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,8,9,10],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"4","tone":"second"},{"label":"miss","value":"-2.075","tone":"bad"}]},{"caption":{"en":"The line through the last two points meets 0 at 2.867. Run 5 there: the miss is 2.144.","hi-Latn":"Aakhri do points ki line 0 se 2.867 par milti hai. Wahan run 5: miss 2.144 hai."},"panels":[{"type":"cells","rows":[["1","miss","0.500","-3.725"],["2","miss","4.500","16.475"],["3","miss","1.238","-3.002"],["4","miss","1.740","-2.075"],["5","miss","2.867","2.144"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,11,12,13],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"5","tone":"second"},{"label":"miss","value":"2.144","tone":"bad"}]},{"caption":{"en":"The line through the last two points meets 0 at 2.294. Run 6 there: the miss is -0.437.","hi-Latn":"Aakhri do points ki line 0 se 2.294 par milti hai. Wahan run 6: miss -0.437 hai."},"panels":[{"type":"cells","rows":[["1","miss","0.500","-3.725"],["2","miss","4.500","16.475"],["3","miss","1.238","-3.002"],["4","miss","1.740","-2.075"],["5","miss","2.867","2.144"],["6","miss","2.294","-0.437"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,14,15,16],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"6","tone":"second"},{"label":"miss","value":"-0.437","tone":"bad"}]},{"caption":{"en":"The line through the last two points meets 0 at 2.391. Run 7 there: the miss is -0.070.","hi-Latn":"Aakhri do points ki line 0 se 2.391 par milti hai. Wahan run 7: miss -0.070 hai."},"panels":[{"type":"cells","rows":[["1","miss","0.500","-3.725"],["2","miss","4.500","16.475"],["3","miss","1.238","-3.002"],["4","miss","1.740","-2.075"],["5","miss","2.867","2.144"],["6","miss","2.294","-0.437"],["7","miss","2.391","-0.070"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,17,18,19],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"7","tone":"second"},{"label":"miss","value":"-0.070","tone":"bad"}]},{"caption":{"en":"The line through the last two points meets 0 at 2.410. Run 8 there: the miss is 0.003.","hi-Latn":"Aakhri do points ki line 0 se 2.410 par milti hai. Wahan run 8: miss 0.003 hai."},"panels":[{"type":"cells","rows":[["1","miss","0.500","-3.725"],["2","miss","4.500","16.475"],["3","miss","1.238","-3.002"],["4","miss","1.740","-2.075"],["5","miss","2.867","2.144"],["6","miss","2.294","-0.437"],["7","miss","2.391","-0.070"],["8","miss","2.410","0.003"],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,20,21,22],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"8","tone":"second"},{"label":"miss","value":"0.003","tone":"good"}]}]},{"frames":[{"caption":{"en":"Run 1 at setting 4.5: the miss is 16.475.","hi-Latn":"Run 1, setting 4.5 par: miss 16.475 hai."},"panels":[{"type":"cells","rows":[["1","miss","4.500","16.475"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,4],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"1","tone":"second"},{"label":"miss","value":"16.475","tone":"bad"}]},{"caption":{"en":"Run 2 reads the slope at 4.500: 12.650. This line meets 0 at 3.198.","hi-Latn":"Run 2 mein 4.500 par slope padha: 12.650. Ye line 0 se 3.198 par milti hai."},"panels":[{"type":"cells","rows":[["1","miss","4.500","16.475"],["2","slope","4.500","12.650"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,23,4],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"2","tone":"second"},{"label":"miss","value":"16.475","tone":"bad"}]},{"caption":{"en":"Run 3 at 3.198: the miss is 4.138.","hi-Latn":"Run 3, 3.198 par: miss 4.138 hai."},"panels":[{"type":"cells","rows":[["1","miss","4.500","16.475"],["2","slope","4.500","12.650"],["3","miss","3.198","4.138"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,24,25],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"3","tone":"second"},{"label":"miss","value":"4.138","tone":"bad"}]},{"caption":{"en":"Run 4 reads the slope at 3.198: 6.635. This line meets 0 at 2.574.","hi-Latn":"Run 4 mein 3.198 par slope padha: 6.635. Ye line 0 se 2.574 par milti hai."},"panels":[{"type":"cells","rows":[["1","miss","4.500","16.475"],["2","slope","4.500","12.650"],["3","miss","3.198","4.138"],["4","slope","3.198","6.635"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,26,24,25],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"4","tone":"second"},{"label":"miss","value":"4.138","tone":"bad"}]},{"caption":{"en":"Run 5 at 2.574: the miss is 0.698.","hi-Latn":"Run 5, 2.574 par: miss 0.698 hai."},"panels":[{"type":"cells","rows":[["1","miss","4.500","16.475"],["2","slope","4.500","12.650"],["3","miss","3.198","4.138"],["4","slope","3.198","6.635"],["5","miss","2.574","0.698"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,27,28],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"5","tone":"second"},{"label":"miss","value":"0.698","tone":"bad"}]},{"caption":{"en":"Run 6 reads the slope at 2.574: 4.475. This line meets 0 at 2.418.","hi-Latn":"Run 6 mein 2.574 par slope padha: 4.475. Ye line 0 se 2.418 par milti hai."},"panels":[{"type":"cells","rows":[["1","miss","4.500","16.475"],["2","slope","4.500","12.650"],["3","miss","3.198","4.138"],["4","slope","3.198","6.635"],["5","miss","2.574","0.698"],["6","slope","2.574","4.475"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,29,27,28],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"6","tone":"second"},{"label":"miss","value":"0.698","tone":"bad"}]},{"caption":{"en":"Run 7 at 2.418: the miss is 0.037.","hi-Latn":"Run 7, 2.418 par: miss 0.037 hai."},"panels":[{"type":"cells","rows":[["1","miss","4.500","16.475"],["2","slope","4.500","12.650"],["3","miss","3.198","4.138"],["4","slope","3.198","6.635"],["5","miss","2.574","0.698"],["6","slope","2.574","4.475"],["7","miss","2.418","0.037"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,30,31],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"7","tone":"second"},{"label":"miss","value":"0.037","tone":"bad"}]},{"caption":{"en":"Run 8 reads the slope at 2.418: 4.008. This line meets 0 at 2.409.","hi-Latn":"Run 8 mein 2.418 par slope padha: 4.008. Ye line 0 se 2.409 par milti hai."},"panels":[{"type":"cells","rows":[["1","miss","4.500","16.475"],["2","slope","4.500","12.650"],["3","miss","3.198","4.138"],["4","slope","3.198","6.635"],["5","miss","2.574","0.698"],["6","slope","2.574","4.475"],["7","miss","2.418","0.037"],["8","slope","2.418","4.008"],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,32,30,31],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"8","tone":"second"},{"label":"miss","value":"0.037","tone":"bad"}]},{"caption":{"en":"Run 9 at 2.409: the miss is 0.000.","hi-Latn":"Run 9, 2.409 par: miss 0.000 hai."},"panels":[{"type":"cells","rows":[["1","miss","4.500","16.475"],["2","slope","4.500","12.650"],["3","miss","3.198","4.138"],["4","slope","3.198","6.635"],["5","miss","2.574","0.698"],["6","slope","2.574","4.475"],["7","miss","2.418","0.037"],["8","slope","2.418","4.008"],["9","miss","2.409","0.000"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"colNames":["run","meter","setting","shows"],"title":{"en":"Notebook","hi-Latn":"Notebook"}},{"type":"plot","x":[0,5],"y":[-8,24],"marks":[0,1,33,34],"xLabel":"setting","yLabel":"miss"}],"readouts":[{"label":"runs","value":"9","tone":"second"},{"label":"miss","value":"0.000","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does the secant method use in place of the slope, and why can it beat Newton?",
+    "back": "The line through the last two points. It costs one evaluation a step, while Newton needs a value and a slope. Two cheap steps usually beat one exact step."
+  },
+  "related": [
+    "ml-depth-behind-a-reading",
+    "ml-short-step-slope-gap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kam test runs mein pump ki sahi setting",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `m`, `x0`, `x1`, `tol` aur `limit`; phir `m + 1` numbers, jinse program pump banta hai: $f(x)$ hai pehla number, plus doosra guna $x$, plus teesra guna $x^2$, aur aise hi aage.",
+      "output_format": "Har case ke liye do lines, pehle `by_chord` ki, phir `by_slope` ki: setting 9 decimals ke saath, shabd, aur runs ki ginti. Setting mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 5`\n- `-20 ≤ x0, x1 ≤ 20, x0 ≠ x1`\n- `0.000001 ≤ tol ≤ 1`\n- `2 ≤ limit ≤ 40`\n- `-1000 ≤ pump number ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai, aur kam se kam do runs milte hain.",
+        "ties": "Jaanch diye gaye kram mein hoti hai, isliye `found` `spent` se pehle aata hai, aur `by_chord` mein `spent` `flat` se pehle.",
+        "floating": "Setting 0.000001 ki chhoot ke saath dekhi jaati hai; shabd aur ginti bilkul sahi honi chahiye."
+      },
+      "hints": [
+        "Run mehnga hai aur uska result nahi badalta. Agle round mein kaunse results phir se chahiye?",
+        "Line ke do points se uska slope milta hai: reading ka badlaav divided by setting ka badlaav. Sabse naye point se kitna chalna padega ki reading 0 ho jaaye?",
+        "`by_chord` mein chaar numbers rakho: aakhri do settings aur unki do misses. Naye run ke baad purani jodi hat jaati hai aur sabse nayi wali purani ban jaati hai. Har run ko wahin gino jahan use chalate ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har run ko ek notebook ki list mein likho aur agli setting ke liye notebook ki aakhri do lines padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chord ke liye sirf aakhri do settings aur unki misses rakho, aur tangent ke liye sirf sabse nayi, taaki koi setting do baar na chale."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 aur 3 par misses -3 aur 5 hain, isliye line 0 se 1.75 par milti hai, aur agli 1.947 par: chaar runs. 3 par slope 6 hai, isliye doosra tareeka 2.166667 par jaata hai; wahan slope padhna run 4 hai aur aage jaane ko kuch nahi bacha."
+            },
+            {
+              "explanation": "Case 1 mein pump seedhi line hai, isliye dono tareeke ek hi chhalaang mein sahi hain. Case 2 mein -1 aur 1 par misses dono -3 hain, isliye chord flat hai; slope wala tareeka 1 se 2.5 aur phir 2.05 par jaata hai, jahan miss 0.2025 kaafi chhoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Test runs ki notebook ek ek line karke bharti hai. Uske paas pump ka curve hai aur is round ki seedhi line, aur jahan wo line zero se milti hai wahi agli setting hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Secant method slope ki jagah kya leta hai, aur wo Newton se aage kaise nikal sakta hai?",
+        "back": "Aakhri do points ki line. Usme har step mein ek hi evaluation lagta hai, jabki Newton ko value aur slope dono chahiye. Do saste steps aksar ek exact step se behtar hote hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,464 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-valley-floor-careful-jumps",
+  "version": 1,
+  "title": "Careful jumps to the valley floor",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1780,
+  "tags": {
+    "topics": [
+      "numpy",
+      "newton",
+      "optimization"
+    ],
+    "patterns": [
+      "damped-newton",
+      "hessian-shift",
+      "backtracking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is Newton's method with a shifted Hessian and step halving.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m2",
+      "module": "Newton and friends",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `d`, `most`, `floor`, `share` and `tol`. Then come the `d` rows of `A`, a line with `b`, a line with `c` and a line with `x0`.",
+  "output_format": "For every case two lines: the `d` numbers of the last place with 9 decimals, then the three counts: jumps, halvings, shifted jumps. A difference up to `0.000001` in the place is accepted, absolute or relative.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 40`\n- `0 ≤ most ≤ 60`\n- `0.01 ≤ floor ≤ 10`\n- `0.0001 ≤ share ≤ 0.4`\n- `0.001 ≤ tol ≤ 1`\n- `|A_ij| ≤ 20, |b_j| ≤ 100, 0.1 ≤ c_j ≤ 10, |x0_j| ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 0,
+      "max": 60
+    },
+    {
+      "name": "floor",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "share",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.0001 to 0.4"
+    },
+    {
+      "name": "tol",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.001"
+    },
+    {
+      "name": "A",
+      "type": "float",
+      "min": -20,
+      "max": 20
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "x0",
+      "type": "float",
+      "min": -20,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one direction. With no jump the place is `x0` and all counts are 0.",
+    "ties": "A height equal to the allowed height is good enough, and an eigenvalue equal to `floor` is not shifted.",
+    "floating": "The place is compared with a tolerance of 0.000001; the counts must be exact. The tests stay away from cases where rounding decides a rule."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-the-full-jump.py"
+      },
+      "expect": "WA",
+      "why": "Takes the whole jump each time, so it lands on ground that may be higher than before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-shift-at-all.py"
+      },
+      "expect": "WA",
+      "why": "Uses the table as it is, so where the ground bends downwards the jump leads up to a hilltop or a pass."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shifts-only-below-zero.py"
+      },
+      "expect": "WA",
+      "why": "Shifts only when an eigenvalue is negative, so on almost flat ground the jump is far longer than the rules allow."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-drop-will-do.py"
+      },
+      "expect": "WA",
+      "why": "Is content with any lower height and does not ask for the promised share of the drop."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-short-step.py"
+      },
+      "expect": "WA",
+      "why": "Does not set t back to 1 for the next jump, so one hard place slows down all later jumps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 0.125 0.2 0.001\n-1\n0\n1\n0.5\n",
+          "expected": "1.250000000\n1 2 1\n",
+          "explanation": "At 0.5 the slope is -0.375 and the bend -0.25, so 0.375 is added and the jump is 0.375 / 0.125 = 3. The heights at 3.5 and 2 are above the start; at 1.25 the height is -0.171, below the allowed -0.166."
+        },
+        {
+          "input": "2\n1 9 1 0.1 0.001\n-2\n0\n1\n0\n2 1 1 0.1 0.001\n2 1\n1 2\n3 3\n1 1\n0 0\n",
+          "expected": "0.000000000\n0 0 0\n1.000000000 1.000000000\n1 0 0\n",
+          "explanation": "Case 1 starts on a hilltop where the slope is 0, so it stops without a jump. In case 2 the bends are 1 and 3, no shift is needed, and the full jump lands on (1, 1), which is low enough."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 1 0.1 0.001\n-5\n3\n1\n2\n",
+          "note": "no jump allowed"
+        },
+        {
+          "input": "1\n1 10 0.5 0.3 0.001\n4\n2\n0.1\n0\n",
+          "note": "one direction, a plain bowl"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 60 0.01 0.4 0.001\n-20 20\n20 -20\n100 -100\n10 10\n20 -20\n",
+          "note": "largest numbers, far start"
+        },
+        {
+          "input": "1\n2 60 10 0.0001 1\n1 0\n0 -1\n1 1\n0.1 0.1\n3 -3\n",
+          "note": "the loosest tolerance and the largest floor"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 40 0.35 0.1 0.001\n-2 0\n0 3\n0 1\n1 1\n0 0.9\n",
+          "note": "a pass: one slope is 0 for ever, the other direction goes down"
+        },
+        {
+          "input": "1\n1 20 1.05 0.1 0.001\n0\n4\n0.1\n0.3\n",
+          "note": "almost flat ground: the bend is above 0 but below the floor"
+        },
+        {
+          "input": "1\n2 40 0.02 0.4 0.001\n-6 1\n1 -5\n0.5 -0.2\n0.5 2\n0.1 -0.1\n",
+          "note": "near a hilltop with a tiny floor: many halvings in the first jump"
+        },
+        {
+          "input": "1\n3 30 0.05 0.3 0.001\n2 0.5 0\n0.5 3 -1\n0 -1 4\n1 -2 3\n5 0.1 2\n10 -10 10\n",
+          "note": "a wall of the fourth power: the bowl is good from the start"
+        },
+        {
+          "input": "1\n2 3 1.05 0.4 0.001\n-4 2\n2 1\n1 2\n1 1\n1 1\n",
+          "note": "whole numbers, stopped by the number of jumps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          "hills"
+        ],
+        [
+          13,
+          40,
+          2,
+          "flat"
+        ],
+        [
+          14,
+          40,
+          4,
+          "peak"
+        ],
+        [
+          15,
+          30,
+          5,
+          "bowl"
+        ],
+        [
+          16,
+          40,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20,
+          40,
+          "full"
+        ],
+        [
+          22,
+          60,
+          25,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          20,
+          "deep"
+        ],
+        [
+          32,
+          60,
+          12,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write $f$, its slopes and its table of second derivatives first. What do the terms with $x_j^4$ add to each of them, and where in the table?",
+    "Adding the same number to the whole diagonal moves every eigenvalue up by that number and leaves the directions alone. So one look at the smallest eigenvalue tells you how much to add.",
+    "The slopes are $A x - b + c x^3$, entry by entry in the last part, and the table is $A$ plus $3 c_j x_j^2$ on the diagonal. `np.linalg.eigvalsh` gives the eigenvalues in rising order. Set $t$ back to 1 before each jump, and compute $f(x)$ and $g \\cdot s$ once, before the halving loop."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(most · d^3 · sweeps)",
+      "space": "O(d^2)",
+      "summary": "Find the eigenvalues by turning the table until everything beside the diagonal is gone, solve by elimination, and add up the height term by term."
+    },
+    {
+      "name": "optimal",
+      "time": "O(most · d^3)",
+      "space": "O(d^2)",
+      "summary": "One symmetric eigenvalue call says how much to add to the diagonal, one solve gives a direction that surely goes down, and halving from a full step finds a length that lowers the height by enough."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A map of heights with two valleys, seen from above. The present place and each try are coloured cells. The bars show the two bends of the ground at that place, before and after the shift, and the try moves closer until the height falls by enough.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"floor","kind":"choice","label":{"en":"Smallest bend: floor","hi-Latn":"Sabse chhota bend: floor"},"values":["0.2","0.6","2"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Jump 1 from (0.10, 1.20): the bends are -3.03 and 3.22. 3.23 is added to both.","hi-Latn":"Chhalaang 1, (0.10, 1.20) se: bends -3.03 aur 3.22 hain. Dono mein 3.23 joda."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-3.028,3.218,0.2,6.446],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"0.636","tone":"main"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Try t = 1: (0.84, 0.84) has height -0.69, allowed 0.51. Go there.","hi-Latn":"t = 1: (0.84, 0.84) ki unchai -0.69, allowed 0.51. Wahan jao."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"main",null,"good",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-3.028,3.218,0.2,6.446],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"-0.686","tone":"good"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Jump 2 from (0.84, 0.84): the bends are -0.98 and 2.19. 1.18 is added to both.","hi-Latn":"Chhalaang 2, (0.84, 0.84) se: bends -0.98 aur 2.19 hain. Dono mein 1.18 joda."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-0.9771,2.188,0.2,3.365],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"-0.686","tone":"main"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Try t = 1: (10.85, -1.42), off the map, has height 3281.52, allowed -4.95. Too high: halve t.","hi-Latn":"t = 1: (10.85, -1.42), naksha ke bahar, ki unchai 3281.52, allowed -4.95. Zyada hai: t aadha karo."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-0.9771,2.188,0.2,3.365],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"3281.521","tone":"bad"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Try t = 0.5: (5.85, -0.29), off the map, has height 238.14, allowed -2.82. Too high: halve t.","hi-Latn":"t = 0.5: (5.85, -0.29), naksha ke bahar, ki unchai 238.14, allowed -2.82. Zyada hai: t aadha karo."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-0.9771,2.188,0.2,3.365],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"238.137","tone":"bad"},{"label":"t","value":"0.5","tone":"second"}]},{"caption":{"en":"Try t = 0.25: (3.35, 0.28), off the map, has height 13.75, allowed -1.75. Too high: halve t.","hi-Latn":"t = 0.25: (3.35, 0.28), naksha ke bahar, ki unchai 13.75, allowed -1.75. Zyada hai: t aadha karo."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-0.9771,2.188,0.2,3.365],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"13.749","tone":"bad"},{"label":"t","value":"0.25","tone":"second"}]},{"caption":{"en":"Try t = 0.125: (2.10, 0.56) has height -1.90, allowed -1.22. Go there.","hi-Latn":"t = 0.125: (2.10, 0.56) ki unchai -1.90, allowed -1.22. Wahan jao."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null,"good"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-0.9771,2.188,0.2,3.365],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"-1.896","tone":"good"},{"label":"t","value":"0.125","tone":"second"}]}]},{"frames":[{"caption":{"en":"Jump 1 from (0.10, 1.20): the bends are -3.03 and 3.22. 3.63 is added to both.","hi-Latn":"Chhalaang 1, (0.10, 1.20) se: bends -3.03 aur 3.22 hain. Dono mein 3.63 joda."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-3.028,3.218,0.6,6.846],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"0.636","tone":"main"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Try t = 1: (0.33, 0.91) has height 0.11, allowed 0.53. Go there.","hi-Latn":"t = 1: (0.33, 0.91) ki unchai 0.11, allowed 0.53. Wahan jao."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"main","good",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-3.028,3.218,0.6,6.846],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"0.114","tone":"good"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Jump 2 from (0.33, 0.91): the bends are -2.74 and 2.32. 3.34 is added to both.","hi-Latn":"Chhalaang 2, (0.33, 0.91) se: bends -2.74 aur 2.32 hain. Dono mein 3.34 joda."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-2.742,2.317,0.6,5.659],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"0.114","tone":"main"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Try t = 1: (1.88, 0.53) has height -2.34, allowed -0.23. Go there.","hi-Latn":"t = 1: (1.88, 0.53) ki unchai -2.34, allowed -0.23. Wahan jao."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null,null],[null,null,null,null,null,null,null,null,"good"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-2.742,2.317,0.6,5.659],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"-2.340","tone":"good"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Jump 3 from (1.88, 0.53): the bends are 1.37 and 7.64. No shift is needed.","hi-Latn":"Chhalaang 3, (1.88, 0.53) se: bends 1.37 aur 7.64 hain. Shift nahi chahiye."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[1.367,7.638,1.367,7.638],"range":[-4,9],"tones":["second","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"-2.340","tone":"main"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Try t = 1: (1.84, -0.46) has height -3.21, allowed -2.63. Go there.","hi-Latn":"t = 1: (1.84, -0.46) ki unchai -3.21, allowed -2.63. Wahan jao."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"good"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[1.367,7.638,1.367,7.638],"range":[-4,9],"tones":["second","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"-3.206","tone":"good"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Jump 4 from (1.84, -0.46): the bends are 1.25 and 7.18. No shift is needed.","hi-Latn":"Chhalaang 4, (1.84, -0.46) se: bends 1.25 aur 7.18 hain. Shift nahi chahiye."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[1.252,7.179,1.252,7.179],"range":[-4,9],"tones":["second","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"-3.206","tone":"main"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Try t = 1: (1.85, -0.69) has height -3.24, allowed -3.22. Go there.","hi-Latn":"t = 1: (1.85, -0.69) ki unchai -3.24, allowed -3.22. Wahan jao."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"main"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[1.252,7.179,1.252,7.179],"range":[-4,9],"tones":["second","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"-3.238","tone":"good"},{"label":"t","value":"1","tone":"second"}]}]},{"frames":[{"caption":{"en":"Jump 1 from (0.10, 1.20): the bends are -3.03 and 3.22. 5.03 is added to both.","hi-Latn":"Chhalaang 1, (0.10, 1.20) se: bends -3.03 aur 3.22 hain. Dono mein 5.03 joda."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-3.028,3.218,2,8.246],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"0.636","tone":"main"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Try t = 1: (0.16, 0.97) has height 0.29, allowed 0.55. Go there.","hi-Latn":"t = 1: (0.16, 0.97) ki unchai 0.29, allowed 0.55. Wahan jao."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-3.028,3.218,2,8.246],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"0.286","tone":"good"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Jump 2 from (0.16, 0.97): the bends are -2.99 and 2.49. 4.99 is added to both.","hi-Latn":"Chhalaang 2, (0.16, 0.97) se: bends -2.99 aur 2.49 hain. Dono mein 4.99 joda."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-2.994,2.487,2,7.481],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"0.286","tone":"main"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Try t = 1: (0.34, 0.79) has height -0.02, allowed 0.23. Go there.","hi-Latn":"t = 1: (0.34, 0.79) ki unchai -0.02, allowed 0.23. Wahan jao."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"main","good",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-2.994,2.487,2,7.481],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"-0.023","tone":"good"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Jump 3 from (0.34, 0.79): the bends are -2.72 and 2.02. 4.72 is added to both.","hi-Latn":"Chhalaang 3, (0.34, 0.79) se: bends -2.72 aur 2.02 hain. Dono mein 4.72 joda."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-2.722,2.019,2,6.741],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"-0.023","tone":"main"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Try t = 1: (0.84, 0.61) has height -0.94, allowed -0.15. Go there.","hi-Latn":"t = 1: (0.84, 0.61) ki unchai -0.94, allowed -0.15. Wahan jao."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"main",null,null,null],[null,null,null,null,null,null,"good",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-2.722,2.019,2,6.741],"range":[-4,9],"tones":["bad","second","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"-0.944","tone":"good"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Jump 4 from (0.84, 0.61): the bends are -1.03 and 1.69. 3.03 is added to both.","hi-Latn":"Chhalaang 4, (0.84, 0.61) se: bends -1.03 aur 1.69 hain. Dono mein 3.03 joda."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-1.029,1.69,2,4.719],"range":[-4,9],"tones":["bad","bad","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"-0.944","tone":"main"},{"label":"t","value":"1","tone":"second"}]},{"caption":{"en":"Try t = 1: (1.85, 0.27) has height -2.69, allowed -1.40. Go there.","hi-Latn":"t = 1: (1.85, 0.27) ki unchai -2.69, allowed -1.40. Wahan jao."},"panels":[{"type":"cells","rows":[[-0.2,0.1,1.3,2.6,3.4,3.4,3,2.5,3],[-1.7,-1.6,-0.4,0.7,1.3,1.2,0.6,-0.1,0.3],[-2.1,-2.1,-1.1,-0.1,0.3,0.1,-0.7,-1.5,-1.3],[-1.8,-2,-1.2,-0.3,0,-0.4,-1.4,-2.3,-2.2],[-1.2,-1.5,-0.9,-0.2,0,-0.6,-1.6,-2.7,-2.8],[-0.3,-0.8,-0.3,0.3,0.3,-0.4,-1.7,-2.9,-3.1],[0.9,0.3,0.7,1.1,0.9,0.1,-1.3,-2.7,-3.1],[2.8,2,2.3,2.5,2.2,1.2,-0.3,-1.9,-2.4],[5.8,4.9,5,5,4.6,3.4,1.7,0.1,-0.6]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"main",null,"good"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"heat":[-3,6],"rowNames":["2","1.5","1","0.5","0","-0.5","-1","-1.5","-2"],"colNames":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2"],"title":{"en":"Heights (blue: here)","hi-Latn":"Unchai (neela: yahan)"}},{"type":"bars","names":["bend 1","bend 2","1 used","2 used"],"values":[-1.029,1.69,2,4.719],"range":[-4,9],"tones":["bad","bad","good","good"],"title":{"en":"Bends found and used","hi-Latn":"Bends mile aur liye"}}],"readouts":[{"label":"height","value":"-2.687","tone":"good"},{"label":"t","value":"1","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Two safety nets for Newton's minimum: which, and why each?",
+    "back": "Shift the Hessian's diagonal until its smallest eigenvalue is positive, so the direction goes down. Then halve the step until the height falls by a share of the promised drop."
+  },
+  "related": [
+    "ml-seedling-odds-big-steps",
+    "ml-shrink-until-enough-drop",
+    "ml-peak-valley-pass-names"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ghaati ke tal tak sambhal kar chhalaang",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `d`, `most`, `floor`, `share` aur `tol` hain. Phir `A` ki `d` rows aati hain, ek line `b` ki, ek line `c` ki aur ek line `x0` ki.",
+      "output_format": "Har case ke liye do lines: aakhri jagah ke `d` numbers 9 decimals ke saath, phir teen gintiyan: chhalaangein, halvings, shifted chhalaangein. Jagah mein `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 40`\n- `0 ≤ most ≤ 60`\n- `0.01 ≤ floor ≤ 10`\n- `0.0001 ≤ share ≤ 0.4`\n- `0.001 ≤ tol ≤ 1`\n- `|A_ij| ≤ 20, |b_j| ≤ 100, 0.1 ≤ c_j ≤ 10, |x0_j| ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek direction hamesha hoti hai. Koi chhalaang na ho to jagah `x0` hai aur saari gintiyan 0 hain.",
+        "ties": "Jo unchai allowed unchai ke barabar hai wo theek hai, aur jo eigenvalue `floor` ke barabar hai wo shift nahi hota.",
+        "floating": "Jagah 0.000001 ki chhoot ke saath dekhi jaati hai; gintiyan bilkul sahi honi chahiye. Tests mein aisa case nahi hai jahan rounding kisi niyam ka faisla kare."
+      },
+      "hints": [
+        "Pehle $f$, uske slopes aur second derivatives ki table likho. $x_j^4$ wale terms har ek mein kya jodte hain, aur table mein kahan?",
+        "Poore diagonal mein ek hi number jodne se har eigenvalue utna hi upar jaata hai aur directions wahi rehti hain. Isliye sabse chhote eigenvalue ko ek baar dekh kar pata chal jaata hai ki kitna jodna hai.",
+        "Slopes hain $A x - b + c x^3$, aakhri hissa entry by entry, aur table hai $A$ plus diagonal par $3 c_j x_j^2$. `np.linalg.eigvalsh` eigenvalues badhte kram mein deta hai. Har chhalaang se pehle $t$ ko wapas 1 karo, aur $f(x)$ aur $g \\cdot s$ ek hi baar nikaalo, halving loop se pehle."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Table ko ghumate jao jab tak diagonal ke bahar sab kuch khatam na ho, isse eigenvalues milte hain; elimination se solve karo, aur unchai term by term jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Symmetric eigenvalues ki ek call batati hai ki diagonal mein kitna jodna hai, ek solve pakka neeche jaane wali direction deta hai, aur poore step se halving karke aisi length milti hai jo unchai kaafi ghata de."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "0.5 par slope -0.375 aur bend -0.25 hai, isliye 0.375 joda jaata hai aur chhalaang 0.375 / 0.125 = 3 hai. 3.5 aur 2 par unchai shuruaat se upar hai; 1.25 par unchai -0.171 hai, allowed -0.166 se neeche."
+            },
+            {
+              "explanation": "Case 1 pahad ki choti par shuru hota hai jahan slope 0 hai, isliye bina chhalaang ruk jaata hai. Case 2 mein bends 1 aur 3 hain, shift nahi chahiye, aur poori chhalaang (1, 1) par girti hai, jo kaafi neeche hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do ghaatiyon wala unchai ka naksha, upar se dikhta hua. Abhi ki jagah aur har koshish rangeen cells hain. Bars us jagah par zameen ke do bend dikhate hain, shift se pehle aur baad, aur koshish paas aati hai jab tak unchai kaafi na gire."
+        }
+      ],
+      "revision_card": {
+        "front": "Newton ke minimum ke do safety net: kaunse, aur kyun?",
+        "back": "Hessian ke diagonal ko itna shift karo ki sabse chhota eigenvalue positive ho, taaki direction neeche jaaye. Phir step ko aadha karte jao jab tak unchai vaade ka ek hissa na gire."
+      }
+    }
+  }
+}
