@@ -6,6 +6,6 @@ Ab district ke `s` bachche ek class mein baithe hain. Unke janm ke din ek doosre
 
 **`shared_day(births, sizes)` likho.** `births` length `d` ka 1-D whole number array hai; kuch entries 0 ho sakti hain, par saari nahi. `sizes` class sizes ka 1-D whole number array hai, kisi bhi order mein, shayad repeats ke saath. `sizes` jitna lamba float array return karo: har size `s` ke liye, `s` bachchon ki class mein saajha din hone ka chance.
 
-Ek bachche ki class ka chance 0 hai. Agar `s` un dinon ki ginti se bada hai jinme koi janm hua, to chance 1 hai. Hospital yahi function din se bahut chhote slots ke saath bhi chalata hai, isliye `d` bada ho sakta hai. Inputs ko mat badalna.
+Ek bachche ki class ka chance 0 hai. Agar `s` un dinon ki ginti se bada hai jinme koi janm hua, to chance 1 hai. Hospital yahi function din se bahut chhote slots ke saath aur class se bahut bade groups ke liye bhi chalata hai: 40,000 slots aur 3,000 bachchon par bhi ise tez chalna chahiye. Inputs ko mat badalna.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.
