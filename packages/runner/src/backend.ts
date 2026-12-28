@@ -19,10 +19,6 @@ export class WebRoutedRunner implements CodeRunner {
     if (runner === undefined) return Promise.reject(new RunnerUnavailable(web ? "No web judge is configured (WEB_RUNNER_URL)" : "No code runner is configured"));
     return runner.run(request);
   }
-
-  ahead(language: RunRequest["language"]): Promise<number | null> {
-    return (language === WEB || language === SERVER ? this.#web : this.#code)?.ahead?.(language) ?? Promise.resolve(null);
-  }
 }
 
 /** The web judge at `WEB_RUNNER_URL`, with `WEB_RUNNER_TOKEN` (or `RUNNER_TOKEN`); undefined when it is not set. */
