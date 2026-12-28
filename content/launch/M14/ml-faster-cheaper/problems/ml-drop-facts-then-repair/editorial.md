@@ -32,7 +32,7 @@ Let the table of column products divided by n be 1, 0.6 / 0.6, 1, and the weight
 
 ### Brute force
 
-Fit the model again for each fact in each round: about 5,000 fits with 1,000 rows and 100 facts.
+Fit the model again for each fact in each round: about 31,000 fits with 400 rows and 250 facts.
 
 ### Optimal
 

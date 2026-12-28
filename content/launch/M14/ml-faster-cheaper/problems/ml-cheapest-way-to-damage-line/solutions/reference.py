@@ -7,11 +7,11 @@ def cheapest_search(cost):
     bill = np.zeros((n + 1, n + 1), dtype=np.int64)
     flip = np.zeros((n + 1, n + 1), dtype=np.int64)
     for a in range(n - 1, -1, -1):
+        left, price = bill[a, a:], cost[a:]
         for b in range(a + 1, n + 1):
-            total = cost[a:b] + np.maximum(bill[a, a:b], flip[b, a + 1:b + 1])
-            low = total.min()
-            bill[a, b] = low
-            flip[b, a] = low
+            total = np.maximum(left[:b - a], flip[b, a + 1:b + 1])
+            total += price[:b - a]
+            bill[a, b] = flip[b, a] = np.minimum.reduce(total)
     whole = cost + np.maximum(bill[0, :n], flip[n, 1:])
     first = int(np.argmin(whole))
     return int(whole[first]), first

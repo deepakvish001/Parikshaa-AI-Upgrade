@@ -1,6 +1,6 @@
 The phone app of a parcel company decides if a parcel needs a hand check. It adds up points from `m` small questions. Question `j` has `k` possible answers, and answer `a` gives `points[j, a]` points, a whole number that may be negative. The score of a parcel is
 
-$$S = \text{start} + \sum_{j=1}^{m} \text{points}[j, a_j]$$
+$$S = \text{start} + \sum_{j=0}^{m-1} \text{points}[j, a_j]$$
 
 The decision is `1` (hand check) if $S \ge 0$ and `0` otherwise.
 

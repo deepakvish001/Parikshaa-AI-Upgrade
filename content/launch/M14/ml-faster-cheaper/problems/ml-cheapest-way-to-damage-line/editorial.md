@@ -29,11 +29,11 @@ Costs 1, 1, 100, 1, 1. Asking the middle first pays 100 plus 2 for the two photo
 
 ### Brute force
 
-Try each question and both answers with no memory. The work triples with every photo, so 500 photos are out of reach.
+Try each question and both answers with no memory. The work triples with every photo, so 850 photos are out of reach.
 
 ### Optimal
 
-The unknown photos always form one stretch, and 500 photos have only about 125,000 stretches. Let `F(a, b)` be the smallest worst bill of the photos from `a` up to but without `b`; an empty one costs 0. Asking `i` costs `cost[i]` plus the larger of `F(a, i)` and `F(i + 1, b)`. Take the smallest over `i`. Go from the last `a` back to 0, so shorter stretches are ready. NumPy tries all `i` of a stretch at once.
+The unknown photos always form one stretch, and 850 photos have only about 362,000 stretches. Let `F(a, b)` be the smallest worst bill of the photos from `a` up to but without `b`; an empty one costs 0. Asking `i` costs `cost[i]` plus the larger of `F(a, i)` and `F(i + 1, b)`. Take the smallest over `i`. Go from the last `a` back to 0, so shorter stretches are ready. NumPy tries all `i` of a stretch at once.
 
 ## Writing The Solution
 

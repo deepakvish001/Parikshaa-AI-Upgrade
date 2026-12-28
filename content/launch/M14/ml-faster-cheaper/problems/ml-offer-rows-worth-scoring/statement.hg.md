@@ -8,6 +8,6 @@ Har offer ka score nikalne se battery khatam hoti hai, isliye phone har customer
 
 **`best_offers(items, queries, k)` likho.** `items` shape `(n, d)` ka integer array hai aur `queries` shape `(m, d)` ka. Do arrays return karo: `best`, shape `(m, k)`, har customer ke `k` sabse achhe offers ke row numbers (0 se), sabse achha pehle, aur barabar score mein chhota row number pehle; aur `looked`, lambai `m`, ki phone ne har customer ke liye kitni rows ka score nikala.
 
-`looked` theek wahi number ho jo upar wali chaal deti hai, par tumhe ek ek row chalna zaroori nahi. Check mein "barabar" aaye to phone aage badhta hai. Inputs ko mat badalna.
+`looked` theek wahi number ho jo upar wali chaal deti hai, par tumhe ek ek row chalna zaroori nahi. Check mein "barabar" aaye to phone aage badhta hai. Check exact numbers par hai: square root round hone se do barabar sides alag dikh sakte hain. Inputs ko mat badalna.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

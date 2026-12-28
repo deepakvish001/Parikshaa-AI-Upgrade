@@ -14,6 +14,6 @@ Koi constant term nahi hai. Nayi trip $x$ ke liye app ko **guess** $w \cdot x$ c
 - `fix(k, y)`: trip number `k` ke ghante `y` ho jaate hain; uski row wahi rehti hai. Us waqt wo list mein hoti hai.
 - `ask(x)`: guess aur strangeness return karo. List nahi badalti.
 
-`x` shape `(d,)` ka float array hai. `d = 150` ke saath 2400 events ho sakte hain, aur har sawaal par poori list se seekhna bahut dheema hai.
+`x` shape `(d,)` ka float array hai. `d = 150` ke saath 2400 events ho sakte hain, ya `d = 900` ke saath 420. Har sawaal par $w$ dobara solve karna bahut dheema hai.
 
 Class ke aas paas ka program events padhta hai, methods call karta hai aur jawab print karta hai.

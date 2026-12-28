@@ -44,7 +44,7 @@ for _ in range(t):
     first = line().split()
     need(len(first) == 3, "d lam e")
     d, lam, e = int(first[0]), float(first[1]), int(first[2])
-    need(1 <= d <= 150 and 1 <= e <= 2400 and 0.5 <= lam <= 100, "sizes")
+    need(1 <= d <= 900 and 1 <= e <= 2400 and 0.5 <= lam <= 100, "sizes")
     total += d * e
     live, number, asks = set(), 0, 0
     for _ in range(e):
@@ -65,6 +65,6 @@ for _ in range(t):
             need(len(rest) == 2 and int(rest[0]) in live, "the trip is on the list")
             hours(rest[1])
     need(asks >= 1, "at least one ask")
-need(total <= 360000, "the sum of d * e is at most 360000")
+need(total <= 380000, "the sum of d * e is at most 380000")
 
 need(AT == len(DATA), "extra lines at the end")

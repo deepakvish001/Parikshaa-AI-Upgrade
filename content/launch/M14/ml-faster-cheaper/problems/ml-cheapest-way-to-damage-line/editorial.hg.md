@@ -29,11 +29,11 @@ Costs 1, 1, 100, 1, 1. Beech wali pehle poocho to 100 plus bachi do photos ke 2:
 
 ### Brute force
 
-Bina yaad rakhe har sawaal aur dono jawaab aazmao. Har nayi photo par kaam teen guna hota hai, isliye 500 photos pahunch se bahar hain.
+Bina yaad rakhe har sawaal aur dono jawaab aazmao. Har nayi photo par kaam teen guna hota hai, isliye 850 photos pahunch se bahar hain.
 
 ### Optimal
 
-Unknown photos hamesha ek hissa banati hain, aur 500 photos mein sirf lagbhag 125,000 hisse hain. Maano `F(a, b)` photo `a` se `b` ke theek pehle tak ka sabse chhota sabse bura bill hai; khaali hisse ka 0. `i` poochne par `cost[i]` plus `F(a, i)` aur `F(i + 1, b)` mein se bada lagta hai. `i` par sabse chhota lo. Aakhri `a` se 0 tak peeche chalo, taaki chhote hisse taiyaar hon. NumPy ek hisse ke saare `i` ek saath dekhta hai.
+Unknown photos hamesha ek hissa banati hain, aur 850 photos mein sirf lagbhag 362,000 hisse hain. Maano `F(a, b)` photo `a` se `b` ke theek pehle tak ka sabse chhota sabse bura bill hai; khaali hisse ka 0. `i` poochne par `cost[i]` plus `F(a, i)` aur `F(i + 1, b)` mein se bada lagta hai. `i` par sabse chhota lo. Aakhri `a` se 0 tak peeche chalo, taaki chhote hisse taiyaar hon. NumPy ek hisse ke saare `i` ek saath dekhta hai.
 
 ## Code likho
 

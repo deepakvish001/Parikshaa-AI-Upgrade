@@ -35,9 +35,9 @@ def ints(count=None, lo=None, hi=None):
 t = ints(1, 1, 60)[0]
 total = 0
 for _ in range(t):
-    n = ints(1, 1, 500)[0]
+    n = ints(1, 1, 850)[0]
     total += n
     ints(n, 1, 1000000)
-need(total <= 500, "the sum of n is at most 500")
+need(total <= 850, "the sum of n is at most 850")
 
 need(AT == len(DATA), "extra lines at the end")

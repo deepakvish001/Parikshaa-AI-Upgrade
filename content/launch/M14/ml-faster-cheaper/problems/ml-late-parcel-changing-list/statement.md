@@ -14,6 +14,6 @@ There is no constant term. For a new trip $x$ the app wants the **guess** $w \cd
 - `fix(k, y)`: the hours of trip number `k` become `y`; its row stays. It is on the list at that time.
 - `ask(x)`: return the guess and the strangeness. The list does not change.
 
-`x` is a float array of shape `(d,)`. There can be 2400 events with `d = 150`, and learning from the whole list at each question is too slow.
+`x` is a float array of shape `(d,)`. There can be 2400 events with `d = 150`, or 420 events with `d = 900`. Solving for $w$ again at each question is too slow.
 
 The program around your class reads the events, calls the methods and prints the answers.

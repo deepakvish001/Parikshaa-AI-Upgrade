@@ -35,7 +35,7 @@ With one number per trip, `A` and `b` are plain numbers. They go 5 and 12, then 
 
 ### Brute force
 
-At each question build `A` from all trips and solve. With 150 numbers, some 600 trips and over 800 questions that is more than 10^10 steps.
+At each question build `A` from all trips and solve. With 900 numbers one solve takes some 500 million steps, and there can be 280 questions: more than 10^11 steps.
 
 ### Optimal
 

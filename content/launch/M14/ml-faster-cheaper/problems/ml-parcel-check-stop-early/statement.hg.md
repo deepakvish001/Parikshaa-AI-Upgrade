@@ -1,6 +1,6 @@
 Ek parcel company ka phone app tay karta hai ki parcel ko haath se check karna hai ya nahi. Wo `m` chhote sawaalon ke points jodta hai. Sawaal `j` ke `k` jawab ho sakte hain, aur jawab `a` par `points[j, a]` points milte hain, ek whole number jo negative bhi ho sakta hai. Parcel ka score hai
 
-$$S = \text{start} + \sum_{j=1}^{m} \text{points}[j, a_j]$$
+$$S = \text{start} + \sum_{j=0}^{m-1} \text{points}[j, a_j]$$
 
 $S \ge 0$ ho to decision `1` (haath se check) hai, warna `0`.
 

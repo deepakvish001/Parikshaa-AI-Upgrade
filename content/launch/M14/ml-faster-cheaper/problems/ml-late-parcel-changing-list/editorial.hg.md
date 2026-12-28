@@ -35,7 +35,7 @@ Trip mein ek hi number ho to `A` aur `b` seedhe numbers hain. Wo 5 aur 12, phir 
 
 ### Brute force
 
-Har sawaal par saari trips se `A` banao aur solve karo. 150 numbers, lagbhag 600 trips aur 800 se zyada sawaalon par ye 10^10 se zyada steps hain.
+Har sawaal par saari trips se `A` banao aur solve karo. 900 numbers par ek solve mein lagbhag 500 million steps lagte hain, aur 280 sawaal ho sakte hain: 10^11 se zyada steps.
 
 ### Optimal
 

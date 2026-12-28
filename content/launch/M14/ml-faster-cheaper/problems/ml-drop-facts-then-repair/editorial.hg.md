@@ -32,7 +32,7 @@ Maano column products ka table bhaag n hai 1, 0.6 / 0.6, 1, aur weights 1 aur 1.
 
 ### Brute force
 
-Har round mein har fact ke liye model dobara fit karo: 1,000 rows aur 100 facts par lagbhag 5,000 fits.
+Har round mein har fact ke liye model dobara fit karo: 400 rows aur 250 facts par lagbhag 31,000 fits.
 
 ### Optimal
 
