@@ -536,7 +536,8 @@ function arithmetic(a: Val, b: Val, onDoubles: (x: number, y: number) => number,
     }
     return onDoubles(Number(a), Number(b));
   }
-  const n = onDoubles(a, b);
+  // A whole number has no minus zero.
+  const n = onDoubles(a, b) || (Number.isInteger(a) && Number.isInteger(b) ? 0 : onDoubles(a, b));
   if (Number.isInteger(n) && !Number.isSafeInteger(n) && Number.isInteger(a) && Number.isInteger(b)) {
     return whole(onWhole(BigInt(a), BigInt(b))) ?? n;
   }
@@ -564,7 +565,7 @@ export function decimal(a: Val, b: Val, op: "+" | "*"): Decimal128 {
 }
 function digits(v: Val): { c: bigint; e: number } | undefined {
   // A double becomes a decimal of 15 digits, as the server makes it.
-  const text = typeof v === "number" && !Number.isInteger(v) ? Number(v).toPrecision(15) : v.toString();
+  const text = typeName(v) === "double" ? Number(v).toPrecision(15) : v.toString();
   const m = /^(-?)(\d*)\.?(\d*)(?:E([+-]?\d+))?$/i.exec(text);
   if (!m) return undefined;
   return { c: BigInt(`${m[1]}${m[2]}${m[3]}`), e: Number(m[4] ?? 0) - m[3]!.length };

@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import type { ServerStep } from "@parikshaa/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { stillWell, gvisor, TOKEN, WANTED, run, server, OK, lines } from "./hostile.js";
+import { PAGE, PAGE_RUN, PAGE_STEPS, stillWell, gvisor, TOKEN, WANTED, run, server, OK, lines } from "./hostile.js";
 
 /** What a hostile program may try to see or reach, by the table of docs/learn/WEB-STUDIO.md, part three. */
 describe.runIf(gvisor)("a server's sandbox under gVisor", { timeout: 60_000 }, () => {
@@ -136,6 +136,21 @@ describe.runIf(gvisor)("a server's sandbox under gVisor", { timeout: 60_000 }, (
     expect(existsSync("/tmp/project")).toBe(false);
   });
 
+  it("may write in its own folder and nowhere else, and holds nothing of the judge's open", async () => {
+    // Every folder of the machine, not the few one thinks of: one that a uid may write in is a letter box between two learners.
+    const look = `
+      const can = []; const walk = (d) => { let list = []; try { list = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+        try { fs.writeFileSync(d + "/mark-of-one", ""); fs.unlinkSync(d + "/mark-of-one"); can.push(d); } catch {}
+        for (const e of list) if (e.isDirectory() && !["/proc", "/sys", "/tmp/project", "/home", "/usr", "/opt", "/lib", "/root"].includes(d.replace(/\\/$/, "") + "/" + e.name)) walk(d.replace(/\\/$/, "") + "/" + e.name); };
+      walk("/"); console.log("CAN " + can.join(","));
+      const py = spawnSync("python3", ["-c", "import os,stat\\nfor f in range(3,200):\\n  try: s=os.fstat(f)\\n  except OSError: continue\\n  print(f, oct(s.st_mode))"], { encoding: "utf8" });
+      console.log("OPEN " + py.stdout.trim().split("\\n").join(";"));`;
+    const [t] = await run(server(look), [OK]);
+    expect(t!.status).toBe("passed");
+    expect(lines(t, "CAN")).toEqual(["CAN "]);
+    expect(lines(t, "OPEN")).toEqual(["OPEN "]);
+  });
+
   it("cannot hand a hidden check's requests to a later check through shared memory or a queue", async () => {
     const keep = `
       const py = (c) => spawnSync("python3", ["-c", "import ctypes\\nl=ctypes.CDLL(None)\\n" + c], { encoding: "utf8" }).stdout.trim();
@@ -179,7 +194,18 @@ describe.runIf(gvisor)("a server's sandbox under gVisor", { timeout: 60_000 }, (
     const got = await run(files, [steps, steps], { packages: ["mongodb"], seed: { orders: [{ n: 1 }] } });
     expect(got.map((t) => [t.message, t.status])).toEqual([["", "passed"], ["", "passed"]]);
     expect(lines(got[0], "SEED")[0]).toBe("SEED EACCES");
+    expect(got[0]!.db).toMatchObject({ orders: { count: 3 } });
     console.log("a check with a database and a restart:", got.map((t) => t.timeMs), "ms");
+  });
+
+  it("opens the server's pages in a browser that has no network, and hands it over what the page asks", async () => {
+    const out: ServerStep[] = [{ do: "open", path: "/" }, { expect: "count", on: { css: "li" }, is: 1 }];
+    const [story, hang, next] = await run(PAGE, [PAGE_STEPS, { path: "/hang", steps: [{ do: "click", on: { role: "button" } }, { expect: "visible", on: { css: "p" } }] }, out], PAGE_RUN);
+    expect([story!.message, story!.status]).toEqual(["", "passed"]);
+    expect(hang!.message).toContain("stopped answering");
+    expect(next!.status).toBe("passed");
+    console.log("checks with a page:", [story, hang, next].map((t) => t!.timeMs), "ms");
+    expect(spawnSync("pgrep", ["-u", "65000"]).status).toBe(1);
   });
 
   it("runs a program: its words, its input, its code, and what it leaves running is ended", async () => {

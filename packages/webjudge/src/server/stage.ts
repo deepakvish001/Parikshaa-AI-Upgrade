@@ -30,6 +30,8 @@ export interface Database {
   readonly url: string;
   /** The documents a filter finds, both in extended JSON (relaxed). */
   find(collection: string, filter: Readonly<Record<string, unknown>>): Promise<readonly unknown[]>;
+  /** Any command, in extended JSON; its answer as it is, `ok: 0` among them. */
+  command(command: Readonly<Record<string, unknown>>): Promise<Record<string, unknown>>;
 }
 
 /** For a project that needs more than a small server does (a Next.js site and its build: next.ts). */

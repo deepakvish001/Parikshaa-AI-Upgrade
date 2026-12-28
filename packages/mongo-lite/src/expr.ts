@@ -1097,7 +1097,7 @@ export function convert(v: Val, to: string): Val {
       if (typeof v === "string") return parseNumber(v, to);
       if (!isNumber(v)) throw cannot();
       if (to === "double") return numberOf(v);
-      if (to === "decimal") return Decimal128.fromStringWithRounding(Number.isInteger(v) || typeof v !== "number" ? v.toString() : v.toPrecision(15).replace(/\.?0+$/, (z) => (z.startsWith(".") ? "" : z)));
+      if (to === "decimal") return Decimal128.fromStringWithRounding(from !== "double" ? v.toString() : Number.isInteger(v) ? v.toPrecision(15) : v.toPrecision(15).replace(/\.?0+$/, (z: string) => (z.startsWith(".") ? "" : z)));
       if (!Number.isFinite(numberOf(v))) throw fail(`Attempt to convert ${Number.isNaN(numberOf(v)) ? "NaN" : "infinity"} value to integer type`);
       const cut = roundAt(v, 0, true);
       const n = numberOf(cut);
@@ -1133,8 +1133,11 @@ function short6(v: number): string {
 }
 
 function numberText(v: number): string {
-  const t = String(v);
-  return t.replace(/e([+-])(\d)$/, "e$10$2");
+  if (v === 0) return Object.is(v, -0) ? "-0" : "0";
+  // The shortest digits that mean this number, and an exponent from 1e16 up and below 1e-4.
+  const short = v.toExponential();
+  const e = Number(short.slice(short.indexOf("e") + 1));
+  return e < -4 || e >= 16 ? short.replace(/e([+-])(\d)$/, "e$10$2") : String(v).includes("e") ? v.toFixed(20).replace(/0+$/, "") : String(v);
 }
 
 function parseNumber(s: string, to: string): Val {

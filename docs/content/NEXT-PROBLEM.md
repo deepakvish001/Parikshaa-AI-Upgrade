@@ -33,7 +33,7 @@ Learners cannot submit these yet: they need a bigger machine ([WEB-STUDIO.md](..
 | `entry` | The file the editor opens on: one of `files` |
 | `files` | At most 24, 60 KB each, 180 KB together. **`app/layout.tsx` is always there** (Next.js does not build without it), read-only unless the problem is about it |
 | Paths | `app/…`, `components/…`, `lib/…`, `public/…` (`.svg .txt .json`) and `proxy.ts`. Lowercase names. In `app/`, up to six folders, with Next.js's own forms: `[id]`, `[...rest]`, `[[...rest]]`, `(group)`, `@slot`, `_private`, and `(.)name`, `(..)name`, `(...)name` for a route that opens over the page |
-| `cache_components` | `true` turns on version 16's Cache Components for this problem: `"use cache"`, `cacheLife`, `cacheTag`. Off unless given. With it, `dynamic`, `revalidate` and their like in a page or route do not build, and what is read at request time stands inside `Suspense` |
+| `cache_components` | `true` turns on version 16's Cache Components for this problem: `"use cache"`, `cacheLife`, `cacheTag`, and Partial Prefetching with it, as in a new project. Off unless given. With it, `dynamic`, `revalidate` and their like in a page or route do not build, and what is read at request time stands inside `Suspense` |
 | `env` | `{"NEXT_PUBLIC_CITY": "Pune", "MARGIN": "18"}`: variables, the same at build and at run time. `NEXT_PUBLIC_…` goes into the browser's scripts, the rest stays on the server. Capitals, digits and `_`; no other `NEXT_…`, no `NODE_…`, `TURBO…`, `PORT`. The learner is not shown them: name them in the statement |
 | Endings | `.tsx .ts .jsx .js .css .module.css .json .svg .txt` |
 | `slug` | Starts with `web-next-` |

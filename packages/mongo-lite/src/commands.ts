@@ -365,7 +365,8 @@ export class Engine {
       if (!coll) throw bad(26, `ns does not exist: ${c.db}.${this.name(c)}`);
       const { validator, validationLevel, validationAction, index } = c.cmd;
       if (validator !== undefined || validationLevel !== undefined || validationAction !== undefined) {
-        coll.setValidator({ validationLevel: "strict", validationAction: "error", ...coll.options, ...readValidator({ validator, validationLevel, validationAction }) });
+        const next: Doc = { ...coll.options, ...readValidator({ validator, validationLevel, validationAction }) };
+        coll.setValidator({ ...next, validationLevel: next["validationLevel"] ?? "strict", validationAction: next["validationAction"] ?? "error" });
       }
       if (index === undefined) return {};
       const i = coll.indexes.find((x) => (index["name"] ? x.name === index["name"] : same(x.key, index["keyPattern"])));

@@ -206,9 +206,9 @@ describe("a web problem with a server side", () => {
     const { setup, checks } = server();
     expect(faults({ setup: { ...setup, start: "node other.js" } })).toMatch(/setup.start/);
     expect(faults({ setup: { ...setup, packages: ["left-pad"] } })).toMatch(/setup.packages/);
-    expect(faults({ setup: { ...setup, runs: undefined } })).toMatch(/setup.start: only with runs/);
-    expect(faults({ checks: [{ ...checks[0], width: 300 }, ...checks.slice(1)] })).toMatch(/checks one: width/);
-    expect(faults({ checks: [{ ...checks[0], steps: [{ expect: "count", on: { css: "p" } }] }, ...checks.slice(1)] })).toMatch(/checks one: step 1/);
+    expect(faults({ setup: { ...setup, runs: undefined } })).toMatch(/setup.start: only for a server/);
+    expect(faults({ checks: [{ ...checks[0], width: 300 }, ...checks.slice(1)] })).toMatch(/checks one: path, width and height/);
+    expect(faults({ checks: [{ ...checks[0], steps: [{ do: "run" }, { expect: "exit", is: 0 }] }, ...checks.slice(1)] })).toMatch(/checks one: step 1/);
     expect(faults({ checks: [{ ...checks[0], steps: [{ do: "request", path: "/" }, { expect: "db", in: "orders", count: 1 }] }, ...checks.slice(1)] })).toMatch(/has no seed/);
   });
 
