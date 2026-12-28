@@ -10,6 +10,6 @@ Yaani $d_t$ dono mein se chhota number hai. Shadow apna $d_t$ hissa rakhta hai, 
 
 Ant mein $s_T$ `run` ki rows ka sum hai, har row kisi hisse se guna hokar. Shuru ke zeros ka bhi ek hissa hota hai, isliye rows ke hisson ka jod 1 se thoda kam hota hai. **Corrected shadow** yaani $s_T$ ko rows ke hisson ke jod se divide karna.
 
-**`shadow_of_run(run, decay)` likho.** `(k,)` shape ke do arrays return karo: shadow $s_T$ aur corrected shadow. Run mein 3 million tak steps hote hain, isliye poore run par ek saath kaam karo.
+**`shadow_of_run(run, decay)` likho.** `(k,)` shape ke do arrays return karo: shadow $s_T$ aur corrected shadow. Run mein 3 million tak steps hote hain: steps par loop chalaye bina, poore run par ek saath kaam karne ki koshish karo.
 
 Function ke aas paas ka program `n` rows ka chhota log padhta hai aur use `laps` baar ek ke baad ek rakh kar `run` banata hai, isliye `T = n · laps`.

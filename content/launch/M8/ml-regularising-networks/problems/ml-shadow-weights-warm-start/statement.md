@@ -10,6 +10,6 @@ So the shadow keeps the share $d_t$ of itself, and in the first steps it keeps l
 
 In the end $s_T$ is a sum of the rows of `run`, each multiplied by some share. The start of zeros also holds a share, so the shares of the rows add up to a little less than 1. The **corrected shadow** is $s_T$ divided by the sum of the shares of the rows.
 
-**Write `shadow_of_run(run, decay)`.** Return two arrays of shape `(k,)`: the shadow $s_T$ and the corrected shadow. Runs have up to 3 million steps, so work on the whole run at once.
+**Write `shadow_of_run(run, decay)`.** Return two arrays of shape `(k,)`: the shadow $s_T$ and the corrected shadow. Runs have up to 3 million steps: try to work on the whole run at once, without a loop over the steps.
 
 The program around your function reads a short log of `n` rows and lays it `laps` times one after the other to make `run`, so `T = n · laps`.
