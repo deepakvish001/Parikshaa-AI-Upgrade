@@ -48,6 +48,23 @@ describe("buildPage", () => {
     expect(made.assets.map((a) => a.type)).not.toContain("text/html");
   });
 
+  it("puts each picture of a srcset in its place, with its width or density as written", () => {
+    const of = (set: string) => /srcset="([^"]*)"/.exec(page({ "index.html": `<!doctype html><picture><source media="(min-width: 600px)" srcset="${set}"><img src="a.svg" alt="x"></picture>`, "a.svg": "<svg/>", "pics/b.svg": "<svg/>" }).page)![1];
+    expect(of("a.svg")).toBe("[a.svg]");
+    expect(of("a.svg 480w, pics/b.svg 960w")).toBe("[a.svg] 480w, [pics/b.svg] 960w");
+    expect(of("a.svg 1x,pics/b.svg 2x")).toBe("[a.svg] 1x,[pics/b.svg] 2x");
+    expect(of("a.svg, ./pics/b.svg?v=1 2x, https://x.example/c.png 3x, gone.svg 4x")).toBe("[a.svg], [pics/b.svg] 2x, https://x.example/c.png 3x, gone.svg 4x");
+    expect(of("data:image/svg+xml,a.svg 1x")).toBe("data:image/svg+xml,a.svg 1x");
+    const img = page({ "index.html": `<img srcset='a.svg 2x' src="a.svg" alt="">`, "a.svg": "<svg/>" });
+    expect(img.page).toContain(`<img srcset="[a.svg] 2x" src="[a.svg]" alt="">`);
+  });
+
+  it("lets a sheet's :user-invalid and :user-valid see the shim's mark, no stronger than they were written", () => {
+    const made = page({ "index.html": `<!doctype html><style>input:user-valid{color:green}</style>`, "s.css": "input:user-invalid::before, :not(:user-invalid) {} .user-invalid {} :user-invalid-x {}" });
+    expect(made.page).toContain("input:is(:user-valid,:where([data-parikshaa-used]):valid){color:green}");
+    expect(made.asset("s.css")).toContain("input:is(:user-invalid,:where([data-parikshaa-used]):invalid)::before, :not(:is(:user-invalid,:where([data-parikshaa-used]):invalid)) {} .user-invalid {} :user-invalid-x {}");
+  });
+
   it("guards scripts in the page, names the line they start on, and leaves data as it is", () => {
     const made = page({ "index.html": `<!doctype html>\n<body>\n<script>\nwhile (x) {}\n</script>\n<script type="application/json">{"while": 1}</script>\n<script>const tag = "<img src='p.svg'>";</script>`, "p.svg": "<svg/>" });
     expect(made.page).toContain("while (x) {__parikshaaTurn();}");

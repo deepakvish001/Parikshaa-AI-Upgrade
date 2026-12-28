@@ -130,6 +130,9 @@ Files may end in `.ts`, `.tsx` and `.jsx`. The item and the checks stay as they 
 - One idea a check. A dozen steps on one page is fine when they are one story (add, add, delete).
 
 - The preview's frame can fetch nothing, and neither can the judge's page: give data in a read-only `.js` file, not in a `.json` one to `fetch`.
+- `:user-invalid` and `:user-valid` work in the preview and in Run as on the judge, in a style sheet or a `<style>`: a field is used once its form is submitted, or typed in and left.
+  A script that asks `field.matches(":user-invalid")` gets the browser's own answer, which is always no in the preview: check the style, not that.
+- `srcset` works with the project's own pictures, on `img` and `source`.
 - The preview gives project files addresses of its own, so a check never looks for `img[src="a.svg"]`: use the `alt`, a role or a class.
 - To see that something sticks or scrolls, focus an element low on the page and compare places with `placed`: there is no scroll step.
 

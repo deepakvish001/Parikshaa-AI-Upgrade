@@ -14,6 +14,9 @@ export type FromFrame =
 /** What Studio asks of the preview. */
 export type ToFrame = { readonly kind: "ping"; readonly n: number } | { readonly kind: "ask"; readonly n: number; readonly op: WebProbeOp };
 
+/** Set on a field where a browser would match `:user-invalid` or `:user-valid`; build.ts lets the page's sheets see it. */
+export const USED = "data-parikshaa-used";
+
 export interface ShimSetup {
   readonly id: string;
   /** Studio's own origin: where messages go. */
@@ -21,6 +24,8 @@ export interface ShimSetup {
   readonly paths: readonly string[];
   readonly entry: string;
   readonly guard: string;
+  /** The mark of a field its user has been through (`USED`). */
+  readonly used: string;
   /** Our own modules' addresses (React): never named to the learner as a file. */
   readonly kit: readonly string[];
 }
@@ -153,9 +158,15 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
     return () => stopped || event.defaultPrevented;
   };
   // The sandbox refuses a form before its submit event is made, so the page would never hear it: made here instead.
+  const mark = (field: Element) => field.setAttribute(setup.used, "");
+  // A check's typing says `change` as a field is left; a hand's marks the field by itself.
+  window.addEventListener("change", (event) => !event.isTrusted && event.target instanceof Element && event.target.matches("input, select, textarea") && mark(event.target), true);
+  window.addEventListener("reset", (event) => event.target instanceof HTMLFormElement && later(() => event.defaultPrevented || [...(event.target as HTMLFormElement).elements].forEach((field) => field.removeAttribute(setup.used)), 0), true);
   const heard = new WeakMap<HTMLFormElement, number>();
   const submit = (form: HTMLFormElement, by: HTMLElement | null, asked: number): void => {
     if ((heard.get(form) ?? -1) >= asked) return;
+    // A browser calls every field used once its form is asked to go, checked or not.
+    for (const field of [...form.elements]) mark(field);
     const free = form.noValidate || (by as HTMLButtonElement | null)?.formNoValidate === true;
     if (!free && !form.reportValidity()) return;
     const event = new SubmitEvent("submit", { bubbles: true, cancelable: true, submitter: by });

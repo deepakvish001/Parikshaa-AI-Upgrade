@@ -12,6 +12,8 @@ test.describe.configure({ mode: "serial" });
 
 /** TypeScript and React: built on the page's own worker for the preview and Run, and in the judge's sandbox for Submit. */
 const REACT = itemsOf("W5").find((i) => (i["setup"].files as { path: string }[]).some((f) => f.path.endsWith(".tsx")))!;
+/** One whose page itself is the learner's to write. */
+const FORM = "web-mess-feedback-form";
 const SLUG = "web-tea-bill-split";
 const ITEM = itemsOf("W2").find((i) => i["slug"] === SLUG)!;
 const SCRIPT = (ITEM["reference"] as { path: string; content: string }[]).find((f) => f.path.endsWith(".js"))!;
@@ -20,7 +22,7 @@ let web: WebSite;
 
 test.beforeAll(async ({ request }) => {
   test.setTimeout(180_000);
-  web = await seedWebSite(request, ["W2", "W5"], [SLUG, REACT["slug"] as string]);
+  web = await seedWebSite(request, ["W0", "W2", "W5"], [FORM, SLUG, REACT["slug"] as string]);
 });
 
 const open = async (page: Page) => {
@@ -83,7 +85,7 @@ test("open, edit, preview, run, submit wrong, submit right", async ({ page, cont
 
 test("Web Problems lists it, DSA Problems does not, and it opens in Studio", async ({ page, request }) => {
   const list = async (family: string) => ((await (await request.get(`/api/practice/${web.site}/problems?family=${family}`, { headers: web.learner })).json()).problems as { slug: string }[]).map((p) => p.slug);
-  expect(await list("web")).toEqual([SLUG, REACT["slug"]]);
+  expect(await list("web")).toEqual([FORM, SLUG, REACT["slug"]]);
   expect(await list("dsa")).toEqual([]);
   await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
   await page.goto(`/practice/${web.site}/web?learn_v2=1&learn_full=1`);
@@ -118,6 +120,32 @@ while (true) {}`,
   // Studio still answers.
   await write(page, SCRIPT.content);
   await expect(editor(page)).not.toContainText("while (true)");
+});
+
+test("the preview marks a used field for :user-invalid as the judge does, and hears a form once", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
+  await page.goto(`/practice/${web.site}/problems/${FORM}?learn_v2=1&learn_full=1`);
+  await page.getByRole("tab", { name: "index.html", exact: false }).first().click();
+  await write(
+    page,
+    `<!doctype html><html lang="en"><head><title>x</title><style>input { color: rgb(1, 1, 1) } input:user-invalid { color: rgb(200, 0, 0) } input:user-valid { color: rgb(0, 120, 0) }</style></head>
+<body><form><input id="a" required><input id="b" required value="ok"><button>Send</button><button type="reset">Clear</button></form><p id="n">0</p>
+<script>document.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); n.textContent = Number(n.textContent) + 1; });</script></body></html>`,
+  );
+  const inside = page.frameLocator("iframe[sandbox]").first();
+  const [a, b] = [inside.locator("#a"), inside.locator("#b")];
+  await expect(a).toHaveCSS("color", "rgb(1, 1, 1)");
+  await inside.getByRole("button", { name: "Send" }).click();
+  await expect(a).toHaveCSS("color", "rgb(200, 0, 0)");
+  await expect(b).toHaveCSS("color", "rgb(0, 120, 0)");
+  await a.fill("x");
+  await inside.getByRole("button", { name: "Send" }).click();
+  await expect(a).toHaveCSS("color", "rgb(0, 120, 0)");
+  // Heard once: the frame still has no allow-forms.
+  await expect(inside.locator("#n")).toHaveText("1");
+  await inside.getByRole("button", { name: "Clear" }).click();
+  await expect(b).toHaveCSS("color", "rgb(1, 1, 1)");
 });
 
 test("a React problem in TypeScript: the starter runs, a type error is named, the reference is accepted", async ({ page, context }) => {
