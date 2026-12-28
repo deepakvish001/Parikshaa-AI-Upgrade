@@ -1,0 +1,31 @@
+import sys
+import numpy as np
+
+
+def odd_shirt(shirts, size, centres, m):
+    z = shirts - centres[size]
+    odd = np.sqrt((z * z * np.diag(m)).sum(axis=1))
+    row = int(np.flatnonzero(odd >= odd.max() - 1e-9)[0])
+    return row, odd
+
+
+def main():
+    data = np.array(sys.stdin.read().split(), dtype=np.float64)
+    at = 1
+    out = []
+    for _ in range(int(data[0])):
+        n, g, d = (int(v) for v in data[at:at + 3])
+        at += 3
+        centres = data[at:at + g * d].reshape(g, d).copy()
+        at += g * d
+        m = data[at:at + d * d].reshape(d, d).copy()
+        at += d * d
+        rows = data[at:at + n * (d + 1)].reshape(n, d + 1)
+        at += n * (d + 1)
+        row, odd = odd_shirt(rows[:, 1:].copy(), rows[:, 0].astype(np.int64), centres, m)
+        out.append("%d" % row)
+        out.append(" ".join("%.6f" % v for v in odd))
+    print("\n".join(out))
+
+
+main()

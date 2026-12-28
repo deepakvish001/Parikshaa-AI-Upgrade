@@ -1,0 +1,414 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-arrows-cut-to-length-one",
+  "version": 1,
+  "title": "Faint print, strong print, same mix",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "vectors"
+    ],
+    "patterns": [
+      "normalize-rows",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of scaling every row of a table to a unit vector.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Vectors and distance",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` and `d`; then `n` lines with the `d` numbers of one print each.",
+  "output_format": "For every case `n` lines: the `d` numbers of each new row, each with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 25000`\n- `1 ≤ d ≤ 1000`\n- `the sum of n · d over all cases ≤ 50000`\n- `-1000 ≤ each number ≤ 1000, at most 6 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of n times d over all cases is at most 50000"
+    },
+    {
+      "name": "ink",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one print and one ink.",
+    "no_answer": "A row of zeros has no direction and stays a row of zeros.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-columns.py"
+      },
+      "expect": "WA",
+      "why": "Measures the columns and not the rows, so every ink gets length 1 and the mix of each print is spoilt."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-a-little-to-every-length.py"
+      },
+      "expect": "WA",
+      "why": "Adds a small number to every length to avoid dividing by zero, which leaves a very faint print shorter than 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-makes-the-numbers-add-to-one.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the sum of the sizes, so the numbers add up to 1 but the arrow does not have length 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 2\n3.0 4.0\n0.0 0.0\n0.0 -2.0\n1 3\n1.0 2.0 2.0\n",
+          "expected": "0.600000 0.800000\n0.000000 0.000000\n0.000000 -1.000000\n0.333333 0.666667 0.666667\n",
+          "explanation": "The arrow 3, 4 has length 5, so it becomes 0.6, 0.8. The grey print stays zero, and -2 becomes -1. In case 2 the length is the root of 1 + 4 + 4, which is 3."
+        },
+        {
+          "input": "1\n2 2\n5.0 12.0\n10.0 24.0\n",
+          "expected": "0.384615 0.923077\n0.384615 0.923077\n",
+          "explanation": "The lengths are 13 and 26. The second print is the first one twice as strong, so both rows end the same."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n-0.5\n",
+          "note": "one print, one ink, pushed down"
+        },
+        {
+          "input": "1\n1 1\n0.0\n",
+          "note": "one grey print with one ink"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n1000.0 -1000.0\n0.000001 0.0\n0.000003 -0.000004\n",
+          "note": "the strongest inks and the faintest ones"
+        },
+        {
+          "input": "1\n5 1\n1000.0\n-0.000001\n0.0\n3.0\n-7.5\n",
+          "note": "one ink only: every row becomes 1, -1 or 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n0.0001 0.0002 0.0002\n0.00003 0.0 0.00004\n",
+          "note": "very faint prints must still reach length 1"
+        },
+        {
+          "input": "1\n3 4\n0 0 0 0\n0 0 0 0\n0 0 0 0\n",
+          "note": "all prints are grey"
+        },
+        {
+          "input": "1\n3 3\n1.0 2.0 2.0\n4.0 0.0 3.0\n0.0 0.0 9.0\n",
+          "note": "as many prints as inks: the wrong axis keeps the shape"
+        },
+        {
+          "input": "1\n2 2\n5.0 -5.0\n-0.3 0.3\n",
+          "note": "numbers that add up to zero but are not grey"
+        },
+        {
+          "input": "1\n3 2\n0.6 0.8\n-1.0 0.0\n0.0 1.0\n",
+          "note": "already of length 1, and with length 1 in one ink"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          5,
+          "square"
+        ],
+        [
+          13,
+          30,
+          6,
+          3,
+          "grey"
+        ],
+        [
+          14,
+          30,
+          5,
+          4,
+          "copies"
+        ],
+        [
+          15,
+          30,
+          4,
+          3,
+          "faint"
+        ],
+        [
+          16,
+          40,
+          3,
+          8,
+          "grey"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          25000,
+          2,
+          "full"
+        ],
+        [
+          22,
+          10,
+          100,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5,
+          2000,
+          5,
+          "faint"
+        ],
+        [
+          32,
+          1,
+          50,
+          1000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the print 3 and 4. How long is this arrow, and by what must you divide it to get length 1?",
+    "Every row has a length of its own, so you need `n` lengths, one for each row. Which rows would make you divide by zero?",
+    "Keep the lengths as a column of `n` rows, so that each row meets its own length. Put 1 in place of a length of exactly 0: zeros divided by 1 stay zeros."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d)",
+      "space": "O(n · d)",
+      "summary": "For each print add up the squares, take the root, and divide each number of the row by it unless the row is all zeros."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d)",
+      "space": "O(n · d)",
+      "summary": "Work out one length for each row, keep them as a column, replace a zero length by 1, and divide the whole table by that column."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five prints as arrows from zero, one of them a plain grey dot. Play cuts or stretches one arrow at a time until its tip sits on the circle of radius 1. The choice makes all prints fainter or stronger; the end is the same.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"ink","kind":"choice","label":{"en":"Strength of all prints","hi-Latn":"Saare print ka zor"},"values":["faint x0.5","normal x1","strong x1.2"],"start":1}],"marks":[{"type":"line","points":[[1,0],[0.9914,0.1305],[0.9659,0.2588],[0.9239,0.3827],[0.866,0.5],[0.7934,0.6088],[0.7071,0.7071],[0.6088,0.7934],[0.5,0.866],[0.3827,0.9239],[0.2588,0.9659],[0.1305,0.9914],[6.123e-17,1],[-0.1305,0.9914],[-0.2588,0.9659],[-0.3827,0.9239],[-0.5,0.866],[-0.6088,0.7934],[-0.7071,0.7071],[-0.7934,0.6088],[-0.866,0.5],[-0.9239,0.3827],[-0.9659,0.2588],[-0.9914,0.1305],[-1,1.225e-16],[-0.9914,-0.1305],[-0.9659,-0.2588],[-0.9239,-0.3827],[-0.866,-0.5],[-0.7934,-0.6088],[-0.7071,-0.7071],[-0.6088,-0.7934],[-0.5,-0.866],[-0.3827,-0.9239],[-0.2588,-0.9659],[-0.1305,-0.9914],[-1.837e-16,-1],[0.1305,-0.9914],[0.2588,-0.9659],[0.3827,-0.9239],[0.5,-0.866],[0.6088,-0.7934],[0.7071,-0.7071],[0.7934,-0.6088],[0.866,-0.5],[0.9239,-0.3827],[0.9659,-0.2588],[0.9914,-0.1305],[1,-2.449e-16]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.75,1]],"tone":"second"},{"type":"dots","points":[[0.75,1]],"tone":"second","labels":["A"]},{"type":"arrows","pairs":[[0,0,0.8,0.15]],"tone":"second"},{"type":"dots","points":[[0.8,0.15]],"tone":"second","labels":["B"]},{"type":"arrows","pairs":[[0,0,-0.6,0.45]],"tone":"second"},{"type":"dots","points":[[-0.6,0.45]],"tone":"second","labels":["C"]},{"type":"dots","points":[[0,0]],"tone":"third","shape":"square","big":true,"labels":["D"]},{"type":"arrows","pairs":[[0,0,0.18,0.24]],"tone":"second"},{"type":"dots","points":[[0.18,0.24]],"tone":"second","labels":["E"]},{"type":"arrows","pairs":[[0,0,0.6,0.8]],"tone":"main"},{"type":"dots","points":[[0.6,0.8]],"tone":"main","labels":["A"]},{"type":"arrows","pairs":[[0,0,0.75,1]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.6,0.8]],"tone":"good"},{"type":"dots","points":[[0.6,0.8]],"tone":"good","labels":["A"]},{"type":"arrows","pairs":[[0,0,0.9829,0.1843]],"tone":"main"},{"type":"dots","points":[[0.9829,0.1843]],"tone":"main","labels":["B"]},{"type":"arrows","pairs":[[0,0,0.8,0.15]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.9829,0.1843]],"tone":"good"},{"type":"dots","points":[[0.9829,0.1843]],"tone":"good","labels":["B"]},{"type":"arrows","pairs":[[0,0,-0.8,0.6]],"tone":"main"},{"type":"dots","points":[[-0.8,0.6]],"tone":"main","labels":["C"]},{"type":"arrows","pairs":[[0,0,-0.6,0.45]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-0.8,0.6]],"tone":"good"},{"type":"dots","points":[[-0.8,0.6]],"tone":"good","labels":["C"]},{"type":"dots","points":[[0.6,0.8]],"tone":"good","labels":[""]},{"type":"dots","points":[[0.6,0.8]],"tone":"main","labels":["A and E"]},{"type":"arrows","pairs":[[0,0,0.18,0.24]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.5,2]],"tone":"second"},{"type":"dots","points":[[1.5,2]],"tone":"second","labels":["A"]},{"type":"arrows","pairs":[[0,0,1.6,0.3]],"tone":"second"},{"type":"dots","points":[[1.6,0.3]],"tone":"second","labels":["B"]},{"type":"arrows","pairs":[[0,0,-1.2,0.9]],"tone":"second"},{"type":"dots","points":[[-1.2,0.9]],"tone":"second","labels":["C"]},{"type":"arrows","pairs":[[0,0,0.36,0.48]],"tone":"second"},{"type":"dots","points":[[0.36,0.48]],"tone":"second","labels":["E"]},{"type":"arrows","pairs":[[0,0,1.5,2]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.6,0.3]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-1.2,0.9]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.36,0.48]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.8,2.4]],"tone":"second"},{"type":"dots","points":[[1.8,2.4]],"tone":"second","labels":["A"]},{"type":"arrows","pairs":[[0,0,1.92,0.36]],"tone":"second"},{"type":"dots","points":[[1.92,0.36]],"tone":"second","labels":["B"]},{"type":"arrows","pairs":[[0,0,-1.44,1.08]],"tone":"second"},{"type":"dots","points":[[-1.44,1.08]],"tone":"second","labels":["C"]},{"type":"arrows","pairs":[[0,0,0.432,0.576]],"tone":"second"},{"type":"dots","points":[[0.432,0.576]],"tone":"second","labels":["E"]},{"type":"arrows","pairs":[[0,0,1.8,2.4]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.92,0.36]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-1.44,1.08]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.432,0.576]],"tone":"mute","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Five prints as arrows. Their lengths differ, so strong and faint prints are hard to compare.","hi-Latn":"Paanch print teer ki tarah. Lambaiyan alag hain, isliye gehre aur halke print compare karna mushkil hai."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,1,2,3,4,5,6,7,8,9],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["0.75","1.00","1.25"],["0.80","0.15","0.81"],["-0.60","0.45","0.75"],["0.00","0.00","0.00"],["0.18","0.24","0.30"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"0 of 5"}]},{"caption":{"en":"Print A has length 1.25. Divided by it, the arrow becomes (0.60, 0.80) with length 1.","hi-Latn":"Print A ki lambai 1.25 hai. Usse divide karne par teer (0.60, 0.80) banta hai, lambai 1."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,10,11,3,4,5,6,7,8,9,12],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["0.60","0.80","1.00"],["0.80","0.15","0.81"],["-0.60","0.45","0.75"],["0.00","0.00","0.00"],["0.18","0.24","0.30"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"1 of 5"},{"label":"Old length","value":"1.25","tone":"second"},{"label":"New length","value":"1.00","tone":"good"}]},{"caption":{"en":"Print B has length 0.81. Divided by it, the arrow becomes (0.98, 0.18) with length 1.","hi-Latn":"Print B ki lambai 0.81 hai. Usse divide karne par teer (0.98, 0.18) banta hai, lambai 1."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,13,14,15,16,5,6,7,8,9,17],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["0.60","0.80","1.00"],["0.98","0.18","1.00"],["-0.60","0.45","0.75"],["0.00","0.00","0.00"],["0.18","0.24","0.30"]],"tones":[["good","good","good"],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"2 of 5"},{"label":"Old length","value":"0.81","tone":"second"},{"label":"New length","value":"1.00","tone":"good"}]},{"caption":{"en":"Print C has length 0.75. Divided by it, the arrow becomes (-0.80, 0.60) with length 1.","hi-Latn":"Print C ki lambai 0.75 hai. Usse divide karne par teer (-0.80, 0.60) banta hai, lambai 1."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,13,14,18,19,20,21,7,8,9,22],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["0.60","0.80","1.00"],["0.98","0.18","1.00"],["-0.80","0.60","1.00"],["0.00","0.00","0.00"],["0.18","0.24","0.30"]],"tones":[["good","good","good"],["good","good","good"],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"3 of 5"},{"label":"Old length","value":"0.75","tone":"second"},{"label":"New length","value":"1.00","tone":"good"}]},{"caption":{"en":"Print D is plain grey, length 0. It has no direction, so it stays at zero.","hi-Latn":"Print D saada grey hai, lambai 0. Uski koi direction nahi, isliye wo zero par hi rehta hai."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,13,14,18,19,23,24,7,8,9],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["0.60","0.80","1.00"],["0.98","0.18","1.00"],["-0.80","0.60","1.00"],["0.00","0.00","0.00"],["0.18","0.24","0.30"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["third","third","third"],[null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"4 of 5"},{"label":"Old length","value":"0.00","tone":"second"},{"label":"New length","value":"0.00","tone":"third"}]},{"caption":{"en":"Print E has length 0.30. Divided by it, the arrow becomes (0.60, 0.80) with length 1. It lands on A: same mix.","hi-Latn":"Print E ki lambai 0.30 hai. Usse divide karne par teer (0.60, 0.80) banta hai, lambai 1. Ye A par aata hai: wahi mix."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,13,25,18,19,23,24,7,10,26,27],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["0.60","0.80","1.00"],["0.98","0.18","1.00"],["-0.80","0.60","1.00"],["0.00","0.00","0.00"],["0.60","0.80","1.00"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["third","third","third"],["main","main","main"]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"5 of 5"},{"label":"Old length","value":"0.30","tone":"second"},{"label":"New length","value":"1.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Five prints as arrows. Their lengths differ, so strong and faint prints are hard to compare.","hi-Latn":"Paanch print teer ki tarah. Lambaiyan alag hain, isliye gehre aur halke print compare karna mushkil hai."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,28,29,30,31,32,33,7,34,35],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["1.50","2.00","2.50"],["1.60","0.30","1.63"],["-1.20","0.90","1.50"],["0.00","0.00","0.00"],["0.36","0.48","0.60"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"0 of 5"}]},{"caption":{"en":"Print A has length 2.50. Divided by it, the arrow becomes (0.60, 0.80) with length 1.","hi-Latn":"Print A ki lambai 2.50 hai. Usse divide karne par teer (0.60, 0.80) banta hai, lambai 1."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,10,11,30,31,32,33,7,34,35,36],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["0.60","0.80","1.00"],["1.60","0.30","1.63"],["-1.20","0.90","1.50"],["0.00","0.00","0.00"],["0.36","0.48","0.60"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"1 of 5"},{"label":"Old length","value":"2.50","tone":"second"},{"label":"New length","value":"1.00","tone":"good"}]},{"caption":{"en":"Print B has length 1.63. Divided by it, the arrow becomes (0.98, 0.18) with length 1.","hi-Latn":"Print B ki lambai 1.63 hai. Usse divide karne par teer (0.98, 0.18) banta hai, lambai 1."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,13,14,15,16,32,33,7,34,35,37],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["0.60","0.80","1.00"],["0.98","0.18","1.00"],["-1.20","0.90","1.50"],["0.00","0.00","0.00"],["0.36","0.48","0.60"]],"tones":[["good","good","good"],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"2 of 5"},{"label":"Old length","value":"1.63","tone":"second"},{"label":"New length","value":"1.00","tone":"good"}]},{"caption":{"en":"Print C has length 1.50. Divided by it, the arrow becomes (-0.80, 0.60) with length 1.","hi-Latn":"Print C ki lambai 1.50 hai. Usse divide karne par teer (-0.80, 0.60) banta hai, lambai 1."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,13,14,18,19,20,21,7,34,35,38],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["0.60","0.80","1.00"],["0.98","0.18","1.00"],["-0.80","0.60","1.00"],["0.00","0.00","0.00"],["0.36","0.48","0.60"]],"tones":[["good","good","good"],["good","good","good"],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"3 of 5"},{"label":"Old length","value":"1.50","tone":"second"},{"label":"New length","value":"1.00","tone":"good"}]},{"caption":{"en":"Print D is plain grey, length 0. It has no direction, so it stays at zero.","hi-Latn":"Print D saada grey hai, lambai 0. Uski koi direction nahi, isliye wo zero par hi rehta hai."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,13,14,18,19,23,24,7,34,35],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["0.60","0.80","1.00"],["0.98","0.18","1.00"],["-0.80","0.60","1.00"],["0.00","0.00","0.00"],["0.36","0.48","0.60"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["third","third","third"],[null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"4 of 5"},{"label":"Old length","value":"0.00","tone":"second"},{"label":"New length","value":"0.00","tone":"third"}]},{"caption":{"en":"Print E has length 0.60. Divided by it, the arrow becomes (0.60, 0.80) with length 1. It lands on A: same mix.","hi-Latn":"Print E ki lambai 0.60 hai. Usse divide karne par teer (0.60, 0.80) banta hai, lambai 1. Ye A par aata hai: wahi mix."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,13,25,18,19,23,24,7,10,26,39],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["0.60","0.80","1.00"],["0.98","0.18","1.00"],["-0.80","0.60","1.00"],["0.00","0.00","0.00"],["0.60","0.80","1.00"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["third","third","third"],["main","main","main"]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"5 of 5"},{"label":"Old length","value":"0.60","tone":"second"},{"label":"New length","value":"1.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Five prints as arrows. Their lengths differ, so strong and faint prints are hard to compare.","hi-Latn":"Paanch print teer ki tarah. Lambaiyan alag hain, isliye gehre aur halke print compare karna mushkil hai."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,40,41,42,43,44,45,7,46,47],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["1.80","2.40","3.00"],["1.92","0.36","1.95"],["-1.44","1.08","1.80"],["0.00","0.00","0.00"],["0.43","0.58","0.72"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"0 of 5"}]},{"caption":{"en":"Print A has length 3.00. Divided by it, the arrow becomes (0.60, 0.80) with length 1.","hi-Latn":"Print A ki lambai 3.00 hai. Usse divide karne par teer (0.60, 0.80) banta hai, lambai 1."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,10,11,42,43,44,45,7,46,47,48],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["0.60","0.80","1.00"],["1.92","0.36","1.95"],["-1.44","1.08","1.80"],["0.00","0.00","0.00"],["0.43","0.58","0.72"]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"1 of 5"},{"label":"Old length","value":"3.00","tone":"second"},{"label":"New length","value":"1.00","tone":"good"}]},{"caption":{"en":"Print B has length 1.95. Divided by it, the arrow becomes (0.98, 0.18) with length 1.","hi-Latn":"Print B ki lambai 1.95 hai. Usse divide karne par teer (0.98, 0.18) banta hai, lambai 1."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,13,14,15,16,44,45,7,46,47,49],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["0.60","0.80","1.00"],["0.98","0.18","1.00"],["-1.44","1.08","1.80"],["0.00","0.00","0.00"],["0.43","0.58","0.72"]],"tones":[["good","good","good"],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"2 of 5"},{"label":"Old length","value":"1.95","tone":"second"},{"label":"New length","value":"1.00","tone":"good"}]},{"caption":{"en":"Print C has length 1.80. Divided by it, the arrow becomes (-0.80, 0.60) with length 1.","hi-Latn":"Print C ki lambai 1.80 hai. Usse divide karne par teer (-0.80, 0.60) banta hai, lambai 1."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,13,14,18,19,20,21,7,46,47,50],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["0.60","0.80","1.00"],["0.98","0.18","1.00"],["-0.80","0.60","1.00"],["0.00","0.00","0.00"],["0.43","0.58","0.72"]],"tones":[["good","good","good"],["good","good","good"],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"3 of 5"},{"label":"Old length","value":"1.80","tone":"second"},{"label":"New length","value":"1.00","tone":"good"}]},{"caption":{"en":"Print D is plain grey, length 0. It has no direction, so it stays at zero.","hi-Latn":"Print D saada grey hai, lambai 0. Uski koi direction nahi, isliye wo zero par hi rehta hai."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,13,14,18,19,23,24,7,46,47],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["0.60","0.80","1.00"],["0.98","0.18","1.00"],["-0.80","0.60","1.00"],["0.00","0.00","0.00"],["0.43","0.58","0.72"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["third","third","third"],[null,null,null]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"4 of 5"},{"label":"Old length","value":"0.00","tone":"second"},{"label":"New length","value":"0.00","tone":"third"}]},{"caption":{"en":"Print E has length 0.72. Divided by it, the arrow becomes (0.60, 0.80) with length 1. It lands on A: same mix.","hi-Latn":"Print E ki lambai 0.72 hai. Usse divide karne par teer (0.60, 0.80) banta hai, lambai 1. Ye A par aata hai: wahi mix."},"panels":[{"type":"plot","x":[-2,2.5],"y":[-1.1,2.7],"marks":[0,13,25,18,19,23,24,7,10,26,51],"xLabel":"ink 1","yLabel":"ink 2","equal":true},{"type":"cells","rows":[["0.60","0.80","1.00"],["0.98","0.18","1.00"],["-0.80","0.60","1.00"],["0.00","0.00","0.00"],["0.60","0.80","1.00"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["third","third","third"],["main","main","main"]],"rowNames":["A","B","C","D","E"],"colNames":["ink 1","ink 2","length"]}],"readouts":[{"label":"Cut so far","value":"5 of 5"},{"label":"Old length","value":"0.72","tone":"second"},{"label":"New length","value":"1.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you turn every row of a table into a unit vector, and what about a row of zeros?",
+    "back": "Divide each row by its own length, the root of its sum of squares, kept as a column. A row of zeros has no direction: divide it by 1 so that it stays zero."
+  },
+  "related": [
+    "ml-three-lengths-of-a-step",
+    "ml-tailor-bill-of-cloth",
+    "ml-angle-between-two-tunes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Halka print, gehra print, wahi mix",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `d` wali line se shuru hota hai; phir `n` lines, har ek mein ek print ke `d` numbers.",
+      "output_format": "Har case ke liye `n` lines: har nayi row ke `d` numbers, har ek 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 25000`\n- `1 ≤ d ≤ 1000`\n- `the sum of n · d over all cases ≤ 50000`\n- `-1000 ≤ each number ≤ 1000, at most 6 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek print aur ek ink hamesha hoti hai.",
+        "no_answer": "Zeros ki row ki koi direction nahi hoti, wo zeros ki row hi rehti hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Print 3 aur 4 lo. Ye teer kitna lamba hai, aur lambai 1 ke liye kis number se divide karoge?",
+        "Har row ki apni lambai hai, isliye `n` lambaiyan chahiye, har row ki ek. Kaunsi rows mein zero se divide hoga?",
+        "Lambaiyon ko `n` rows ke ek column ki tarah rakho, taaki har row ko apni lambai mile. Jahan lambai theek 0 hai wahan 1 rakho: zeros ko 1 se divide karne par zeros hi rehte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har print ke squares jodo, root lo, aur row ke har number ko usse divide karo, jab tak row poori zero na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ki ek lambai nikaalo, unhe column ki tarah rakho, zero lambai ki jagah 1 rakho, aur poori table ko us column se divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teer 3, 4 ki lambai 5 hai, isliye wo 0.6, 0.8 banta hai. Grey print zero rehta hai, aur -2 ban jaata hai -1. Case 2 mein lambai 1 + 4 + 4 ka root yaani 3 hai."
+            },
+            {
+              "explanation": "Lambaiyan 13 aur 26 hain. Doosra print pehle se do guna gehra hai, isliye dono rows ek jaisi ban jaati hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch print zero se nikalte teer hain, ek saada grey bindu hai. Play ek ek teer ko kaat ya kheench kar uski nok radius 1 ke circle par laata hai. Choice saare print halke ya gehre karti hai; ant wahi rehta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Table ki har row ko unit vector kaise banate hain, aur zeros ki row ka kya?",
+        "back": "Har row ko uski apni lambai se divide karo, yaani squares ke sum ka root, jo column ki tarah rakha ho. Zeros ki row ki direction nahi: use 1 se divide karo taaki wo zero rahe."
+      }
+    }
+  }
+}

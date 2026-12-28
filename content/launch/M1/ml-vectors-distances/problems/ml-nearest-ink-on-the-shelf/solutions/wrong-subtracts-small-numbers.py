@@ -1,0 +1,28 @@
+import sys
+import numpy as np
+
+
+def closest_ink(inks, dots):
+    gap = np.array([((inks - dot) ** 2).sum(axis=1) for dot in dots], dtype=np.float64)
+    y = dots
+    row = gap.argmin(axis=1)
+    return row, np.sqrt(gap[np.arange(len(y)), row])
+
+
+def main():
+    data = np.array(sys.stdin.read().split(), dtype=np.int64)
+    at = 1
+    out = []
+    for _ in range(int(data[0])):
+        k, q, d = (int(v) for v in data[at:at + 3])
+        at += 3
+        inks = data[at:at + k * d].reshape(k, d).astype(np.uint8)
+        at += k * d
+        dots = data[at:at + q * d].reshape(q, d).astype(np.uint8)
+        at += q * d
+        rows, far = closest_ink(inks, dots)
+        out += ["%d %.6f" % (rows[i], far[i]) for i in range(q)]
+    print("\n".join(out))
+
+
+main()

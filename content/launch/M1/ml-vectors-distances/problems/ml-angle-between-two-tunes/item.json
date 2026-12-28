@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-angle-between-two-tunes",
+  "version": 1,
+  "title": "How far two tunes point apart",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "vectors",
+      "similarity"
+    ],
+    "patterns": [
+      "cosine-similarity",
+      "clipping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the cosine and the angle between two vectors.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Vectors and distance",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`; then the `n` numbers of `a`; then the `n` numbers of `b`.",
+  "output_format": "For every case one line: the cosine and the angle in degrees, both with 6 decimals. A difference up to `0.0001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 40000`\n- `-1000 ≤ a[i], b[i] ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A list always has at least one number. A list of zeros gives cosine 0 and angle 90.",
+    "floating": "Both numbers are compared with a tolerance of 0.0001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-rounding.py"
+      },
+      "expect": "WA",
+      "why": "Asks for the angle of a cosine that rounding pushed just above 1, and gets nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-direction-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the length of a list of zeros, so the answer is nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-folds-opposite-tunes.py"
+      },
+      "expect": "WA",
+      "why": "Takes the size of the cosine without its sign, so tunes that point against each other look alike."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2\n3.00 4.00\n4.00 3.00\n2\n1.50 0.00\n-2.00 0.00\n",
+          "expected": "0.960000 16.260205\n-1.000000 180.000000\n",
+          "explanation": "In case 1 the dot product is 24 and both lengths are 5, so the cosine is 24/25 and the angle about 16 degrees. In case 2 the lists point in opposite directions."
+        },
+        {
+          "input": "2\n3\n1.00 2.00 2.00\n2.00 1.00 -2.00\n1\n5.00\n8.00\n",
+          "expected": "0.000000 90.000000\n1.000000 0.000000\n",
+          "explanation": "In case 1 the dot product is 2 + 2 - 4 = 0: a right angle. In case 2 both lists have one number with the same sign, so they share one direction."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n-0.01\n0.01\n",
+          "note": "one number each, opposite signs"
+        },
+        {
+          "input": "1\n1\n0.00\n7.00\n",
+          "note": "one zero against one number"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n1000.00 -1000.00 1000.00 1000.00\n1000.00 1000.00 1000.00 1000.00\n",
+          "note": "the largest values"
+        },
+        {
+          "input": "1\n3\n0.01 0.00 0.00\n1000.00 1000.00 0.00\n",
+          "note": "the smallest and the largest value side by side"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3\n0.00 0.00 0.00\n0.00 0.00 0.00\n2\n0.00 0.00\n3.00 4.00\n",
+          "note": "both lists are zeros"
+        },
+        {
+          "input": "3\n3\n0.10 0.20 0.30\n0.10 0.20 0.30\n3\n1.10 1.30 1.70\n1.10 1.30 1.70\n2\n0.70 0.10\n0.70 0.10\n",
+          "note": "a list against itself: the angle is 0, never nan"
+        },
+        {
+          "input": "2\n3\n0.10 0.20 0.30\n-0.20 -0.40 -0.60\n5\n1.10 2.30 0.70 0.90 0.10\n-1.10 -2.30 -0.70 -0.90 -0.10\n",
+          "note": "a list against its opposite"
+        },
+        {
+          "input": "1\n6\n2.00 2.00 2.00 2.00 2.00 2.00\n9.00 9.00 9.00 9.00 9.00 9.00\n",
+          "note": "all equal numbers: the direction is the same, only the loudness differs"
+        },
+        {
+          "input": "2\n2\n1.00 0.00\n-1.00 1.00\n2\n0.00 5.00\n3.00 3.00\n",
+          "note": "a blunt angle, and one of 45 degrees"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          4,
+          "ints"
+        ],
+        [
+          13,
+          60,
+          8,
+          "same"
+        ],
+        [
+          14,
+          60,
+          8,
+          "against"
+        ],
+        [
+          15,
+          40,
+          5,
+          "right"
+        ],
+        [
+          16,
+          40,
+          6,
+          "zeros"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          40,
+          1000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "same"
+        ],
+        [
+          32,
+          60,
+          300,
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.0001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "You need three sums only: `a` with `b`, `a` with itself and `b` with itself.",
+    "NumPy gives the angle back from a cosine with `np.arccos`, but in radians: half a turn is pi there and 180 in degrees.",
+    "For two lists in the same direction, rounding can give 1.0000000000000002. No angle has that cosine. Keep the value between -1 and 1 before you ask for the angle."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "Add up the squared areas of all pairs of places; that sum and the dot product are the two sides of a right triangle that holds the angle."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Three dot products give the cosine; hold it between -1 and 1, then turn it into an angle in degrees."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Tune A is a fixed arrow and tune B turns away from it, from the same direction to the opposite one. A second plot marks the cosine on its curve. A control changes the length of B.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"choice","label":{"en":"Length of tune B","hi-Latn":"Dhun B ki lambai"},"values":["1","2","3"],"start":1}],"marks":[{"type":"arrows","pairs":[[0,0,2.4,0.7]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.96,0.28]],"tone":"main"},{"type":"words","at":[2.4,0.35],"text":{"en":"A","hi-Latn":"A"},"tone":"second"},{"type":"words","at":[1.075,0.4636],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"line","points":[[0,1],[5,0.9962],[10,0.9848],[15,0.9659],[20,0.9397],[25,0.9063],[30,0.866],[35,0.8192],[40,0.766],[45,0.7071],[50,0.6428],[55,0.5736],[60,0.5],[65,0.4226],[70,0.342],[75,0.2588],[80,0.1736],[85,0.08716],[90,6.123e-17],[95,-0.08716],[100,-0.1736],[105,-0.2588],[110,-0.342],[115,-0.4226],[120,-0.5],[125,-0.5736],[130,-0.6428],[135,-0.7071],[140,-0.766],[145,-0.8192],[150,-0.866],[155,-0.9063],[160,-0.9397],[165,-0.9659],[170,-0.9848],[175,-0.9962],[180,-1]],"tone":"mute"},{"type":"segments","pairs":[[0,0,180,0]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,1]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,0.8548,0.5189]],"tone":"main"},{"type":"words","at":[0.9574,0.7312],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"line","points":[[0.672,0.196],[0.6524,0.2538],[0.6278,0.3097],[0.5984,0.3632]],"tone":"good"},{"type":"dots","points":[[15,0.9659]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,0.6914,0.7225]],"tone":"main"},{"type":"words","at":[0.7744,0.9592],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"line","points":[[0.672,0.196],[0.6524,0.2538],[0.6278,0.3097],[0.5984,0.3632],[0.5644,0.414],[0.5262,0.4616],[0.484,0.5057]],"tone":"good"},{"type":"dots","points":[[30,0.866]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,0.4808,0.8768]],"tone":"main"},{"type":"words","at":[0.5385,1.132],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"line","points":[[0.672,0.196],[0.6524,0.2538],[0.6278,0.3097],[0.5984,0.3632],[0.5644,0.414],[0.5262,0.4616],[0.484,0.5057],[0.438,0.546],[0.3888,0.5821],[0.3366,0.6138]],"tone":"good"},{"type":"dots","points":[[45,0.7071]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,0.2375,0.9714]],"tone":"main"},{"type":"words","at":[0.266,1.238],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"line","points":[[0.672,0.196],[0.6524,0.2538],[0.6278,0.3097],[0.5984,0.3632],[0.5644,0.414],[0.5262,0.4616],[0.484,0.5057],[0.438,0.546],[0.3888,0.5821],[0.3366,0.6138],[0.2818,0.6408],[0.2249,0.6629],[0.1663,0.68]],"tone":"good"},{"type":"dots","points":[[60,0.5]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,-0.02199,0.9998]],"tone":"main"},{"type":"words","at":[-0.02463,1.27],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"line","points":[[0.672,0.196],[0.6524,0.2538],[0.6278,0.3097],[0.5984,0.3632],[0.5644,0.414],[0.5262,0.4616],[0.484,0.5057],[0.438,0.546],[0.3888,0.5821],[0.3366,0.6138],[0.2818,0.6408],[0.2249,0.6629],[0.1663,0.68],[0.1064,0.6919],[0.04566,0.6985],[-0.0154,0.6998]],"tone":"good"},{"type":"dots","points":[[75,0.2588]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,-0.28,0.96]],"tone":"main"},{"type":"words","at":[-0.3136,1.225],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"line","points":[[0.672,0.196],[0.6524,0.2538],[0.6278,0.3097],[0.5984,0.3632],[0.5644,0.414],[0.5262,0.4616],[0.484,0.5057],[0.438,0.546],[0.3888,0.5821],[0.3366,0.6138],[0.2818,0.6408],[0.2249,0.6629],[0.1663,0.68],[0.1064,0.6919],[0.04566,0.6985],[-0.0154,0.6998],[-0.07633,0.6958],[-0.1367,0.6865],[-0.196,0.672]],"tone":"third"},{"type":"dots","points":[[90,8.882e-17]],"tone":"third","big":true},{"type":"arrows","pairs":[[0,0,-0.5189,0.8548]],"tone":"main"},{"type":"words","at":[-0.5812,1.107],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"line","points":[[0.672,0.196],[0.6524,0.2538],[0.6278,0.3097],[0.5984,0.3632],[0.5644,0.414],[0.5262,0.4616],[0.484,0.5057],[0.438,0.546],[0.3888,0.5821],[0.3366,0.6138],[0.2818,0.6408],[0.2249,0.6629],[0.1663,0.68],[0.1064,0.6919],[0.04566,0.6985],[-0.0154,0.6998],[-0.07633,0.6958],[-0.1367,0.6865],[-0.196,0.672],[-0.2538,0.6524],[-0.3097,0.6278],[-0.3632,0.5984]],"tone":"bad"},{"type":"dots","points":[[105,-0.2588]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-0.7225,0.6914]],"tone":"main"},{"type":"words","at":[-0.8092,0.9244],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"line","points":[[0.672,0.196],[0.6524,0.2538],[0.6278,0.3097],[0.5984,0.3632],[0.5644,0.414],[0.5262,0.4616],[0.484,0.5057],[0.438,0.546],[0.3888,0.5821],[0.3366,0.6138],[0.2818,0.6408],[0.2249,0.6629],[0.1663,0.68],[0.1064,0.6919],[0.04566,0.6985],[-0.0154,0.6998],[-0.07633,0.6958],[-0.1367,0.6865],[-0.196,0.672],[-0.2538,0.6524],[-0.3097,0.6278],[-0.3632,0.5984],[-0.414,0.5644],[-0.4616,0.5262],[-0.5057,0.484]],"tone":"bad"},{"type":"dots","points":[[120,-0.5]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-0.8768,0.4808]],"tone":"main"},{"type":"words","at":[-0.982,0.6885],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"line","points":[[0.672,0.196],[0.6524,0.2538],[0.6278,0.3097],[0.5984,0.3632],[0.5644,0.414],[0.5262,0.4616],[0.484,0.5057],[0.438,0.546],[0.3888,0.5821],[0.3366,0.6138],[0.2818,0.6408],[0.2249,0.6629],[0.1663,0.68],[0.1064,0.6919],[0.04566,0.6985],[-0.0154,0.6998],[-0.07633,0.6958],[-0.1367,0.6865],[-0.196,0.672],[-0.2538,0.6524],[-0.3097,0.6278],[-0.3632,0.5984],[-0.414,0.5644],[-0.4616,0.5262],[-0.5057,0.484],[-0.546,0.438],[-0.5821,0.3888],[-0.6138,0.3366]],"tone":"bad"},{"type":"dots","points":[[135,-0.7071]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-0.9714,0.2375]],"tone":"main"},{"type":"words","at":[-1.088,0.416],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"line","points":[[0.672,0.196],[0.6524,0.2538],[0.6278,0.3097],[0.5984,0.3632],[0.5644,0.414],[0.5262,0.4616],[0.484,0.5057],[0.438,0.546],[0.3888,0.5821],[0.3366,0.6138],[0.2818,0.6408],[0.2249,0.6629],[0.1663,0.68],[0.1064,0.6919],[0.04566,0.6985],[-0.0154,0.6998],[-0.07633,0.6958],[-0.1367,0.6865],[-0.196,0.672],[-0.2538,0.6524],[-0.3097,0.6278],[-0.3632,0.5984],[-0.414,0.5644],[-0.4616,0.5262],[-0.5057,0.484],[-0.546,0.438],[-0.5821,0.3888],[-0.6138,0.3366],[-0.6408,0.2818],[-0.6629,0.2249],[-0.68,0.1663]],"tone":"bad"},{"type":"dots","points":[[150,-0.866]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-0.9998,-0.02199]],"tone":"main"},{"type":"words","at":[-1.12,0.1254],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"line","points":[[0.672,0.196],[0.6524,0.2538],[0.6278,0.3097],[0.5984,0.3632],[0.5644,0.414],[0.5262,0.4616],[0.484,0.5057],[0.438,0.546],[0.3888,0.5821],[0.3366,0.6138],[0.2818,0.6408],[0.2249,0.6629],[0.1663,0.68],[0.1064,0.6919],[0.04566,0.6985],[-0.0154,0.6998],[-0.07633,0.6958],[-0.1367,0.6865],[-0.196,0.672],[-0.2538,0.6524],[-0.3097,0.6278],[-0.3632,0.5984],[-0.414,0.5644],[-0.4616,0.5262],[-0.5057,0.484],[-0.546,0.438],[-0.5821,0.3888],[-0.6138,0.3366],[-0.6408,0.2818],[-0.6629,0.2249],[-0.68,0.1663],[-0.6919,0.1064],[-0.6985,0.04566],[-0.6998,-0.0154]],"tone":"bad"},{"type":"dots","points":[[165,-0.9659]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,-0.96,-0.28]],"tone":"main"},{"type":"words","at":[-1.075,-0.1636],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"line","points":[[0.672,0.196],[0.6524,0.2538],[0.6278,0.3097],[0.5984,0.3632],[0.5644,0.414],[0.5262,0.4616],[0.484,0.5057],[0.438,0.546],[0.3888,0.5821],[0.3366,0.6138],[0.2818,0.6408],[0.2249,0.6629],[0.1663,0.68],[0.1064,0.6919],[0.04566,0.6985],[-0.0154,0.6998],[-0.07633,0.6958],[-0.1367,0.6865],[-0.196,0.672],[-0.2538,0.6524],[-0.3097,0.6278],[-0.3632,0.5984],[-0.414,0.5644],[-0.4616,0.5262],[-0.5057,0.484],[-0.546,0.438],[-0.5821,0.3888],[-0.6138,0.3366],[-0.6408,0.2818],[-0.6629,0.2249],[-0.68,0.1663],[-0.6919,0.1064],[-0.6985,0.04566],[-0.6998,-0.0154],[-0.6958,-0.07633],[-0.6865,-0.1367],[-0.672,-0.196]],"tone":"bad"},{"type":"dots","points":[[180,-1]],"tone":"bad","big":true},{"type":"arrows","pairs":[[0,0,1.92,0.56]],"tone":"main"},{"type":"words","at":[2.15,0.7772],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,1.71,1.038]],"tone":"main"},{"type":"words","at":[1.915,1.312],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,1.383,1.445]],"tone":"main"},{"type":"words","at":[1.549,1.768],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9617,1.754]],"tone":"main"},{"type":"words","at":[1.077,2.114],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,0.475,1.943]],"tone":"main"},{"type":"words","at":[0.532,2.326],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.04399,2]],"tone":"main"},{"type":"words","at":[-0.04926,2.389],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.56,1.92]],"tone":"main"},{"type":"words","at":[-0.6272,2.3],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.038,1.71]],"tone":"main"},{"type":"words","at":[-1.162,2.065],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.445,1.383]],"tone":"main"},{"type":"words","at":[-1.618,1.699],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.754,0.9617]],"tone":"main"},{"type":"words","at":[-1.964,1.227],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.943,0.475]],"tone":"main"},{"type":"words","at":[-2.176,0.682],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-2,-0.04399]],"tone":"main"},{"type":"words","at":[-2.239,0.1007],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.92,-0.56]],"tone":"main"},{"type":"words","at":[-2.15,-0.4772],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,2.88,0.84]],"tone":"main"},{"type":"words","at":[3.226,1.091],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,2.564,1.557]],"tone":"main"},{"type":"words","at":[2.872,1.894],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,2.074,2.167]],"tone":"main"},{"type":"words","at":[2.323,2.578],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,1.442,2.63]],"tone":"main"},{"type":"words","at":[1.616,3.096],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,0.7125,2.914]],"tone":"main"},{"type":"words","at":[0.798,3.414],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.06598,2.999]],"tone":"main"},{"type":"words","at":[-0.0739,3.509],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.84,2.88]],"tone":"main"},{"type":"words","at":[-0.9408,3.376],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"dots","points":[[90,1.184e-16]],"tone":"third","big":true},{"type":"arrows","pairs":[[0,0,-1.557,2.564]],"tone":"main"},{"type":"words","at":[-1.744,3.022],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-2.167,2.074]],"tone":"main"},{"type":"words","at":[-2.428,2.473],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-2.63,1.442]],"tone":"main"},{"type":"words","at":[-2.946,1.766],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-2.914,0.7125]],"tone":"main"},{"type":"words","at":[-3.264,0.948],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-2.999,-0.06598]],"tone":"main"},{"type":"words","at":[-3.359,0.0761],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"arrows","pairs":[[0,0,-2.88,-0.84]],"tone":"main"},{"type":"words","at":[-3.226,-0.7908],"text":{"en":"B","hi-Latn":"B"},"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"B is turned 0 degrees from A: dot product 2.50, cosine 1.00. They agree.","hi-Latn":"B, A se 0 degrees ghoomi hai: dot product 2.50, cosine 1.00. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,1,2,3],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,6],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"1.00","tone":"good"},{"label":"Angle","value":"0","tone":"main"}]},{"caption":{"en":"B is turned 15 degrees from A: dot product 2.41, cosine 0.97. They agree.","hi-Latn":"B, A se 15 degrees ghoomi hai: dot product 2.41, cosine 0.97. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,7,2,8,9],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,10],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.97","tone":"good"},{"label":"Angle","value":"15","tone":"main"}]},{"caption":{"en":"B is turned 30 degrees from A: dot product 2.17, cosine 0.87. They agree.","hi-Latn":"B, A se 30 degrees ghoomi hai: dot product 2.17, cosine 0.87. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,11,2,12,13],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,14],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.87","tone":"good"},{"label":"Angle","value":"30","tone":"main"}]},{"caption":{"en":"B is turned 45 degrees from A: dot product 1.77, cosine 0.71. They agree.","hi-Latn":"B, A se 45 degrees ghoomi hai: dot product 1.77, cosine 0.71. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,15,2,16,17],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,18],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.71","tone":"good"},{"label":"Angle","value":"45","tone":"main"}]},{"caption":{"en":"B is turned 60 degrees from A: dot product 1.25, cosine 0.50. They agree.","hi-Latn":"B, A se 60 degrees ghoomi hai: dot product 1.25, cosine 0.50. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,19,2,20,21],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,22],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.50","tone":"good"},{"label":"Angle","value":"60","tone":"main"}]},{"caption":{"en":"B is turned 75 degrees from A: dot product 0.65, cosine 0.26. They agree.","hi-Latn":"B, A se 75 degrees ghoomi hai: dot product 0.65, cosine 0.26. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,23,2,24,25],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,26],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.26","tone":"good"},{"label":"Angle","value":"75","tone":"main"}]},{"caption":{"en":"B is turned 90 degrees from A: dot product 0.00, cosine 0.00. Neither agrees nor opposes.","hi-Latn":"B, A se 90 degrees ghoomi hai: dot product 0.00, cosine 0.00. Na milti hain, na ulti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,27,2,28,29],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,30],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.00","tone":"third"},{"label":"Angle","value":"90","tone":"main"}]},{"caption":{"en":"B is turned 105 degrees from A: dot product -0.65, cosine -0.26. They point against each other.","hi-Latn":"B, A se 105 degrees ghoomi hai: dot product -0.65, cosine -0.26. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,31,2,32,33],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,34],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-0.26","tone":"bad"},{"label":"Angle","value":"105","tone":"main"}]},{"caption":{"en":"B is turned 120 degrees from A: dot product -1.25, cosine -0.50. They point against each other.","hi-Latn":"B, A se 120 degrees ghoomi hai: dot product -1.25, cosine -0.50. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,35,2,36,37],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,38],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-0.50","tone":"bad"},{"label":"Angle","value":"120","tone":"main"}]},{"caption":{"en":"B is turned 135 degrees from A: dot product -1.77, cosine -0.71. They point against each other.","hi-Latn":"B, A se 135 degrees ghoomi hai: dot product -1.77, cosine -0.71. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,39,2,40,41],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,42],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-0.71","tone":"bad"},{"label":"Angle","value":"135","tone":"main"}]},{"caption":{"en":"B is turned 150 degrees from A: dot product -2.17, cosine -0.87. They point against each other.","hi-Latn":"B, A se 150 degrees ghoomi hai: dot product -2.17, cosine -0.87. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,43,2,44,45],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,46],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-0.87","tone":"bad"},{"label":"Angle","value":"150","tone":"main"}]},{"caption":{"en":"B is turned 165 degrees from A: dot product -2.41, cosine -0.97. They point against each other.","hi-Latn":"B, A se 165 degrees ghoomi hai: dot product -2.41, cosine -0.97. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,47,2,48,49],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,50],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-0.97","tone":"bad"},{"label":"Angle","value":"165","tone":"main"}]},{"caption":{"en":"B is turned 180 degrees from A: dot product -2.50, cosine -1.00. They point against each other.","hi-Latn":"B, A se 180 degrees ghoomi hai: dot product -2.50, cosine -1.00. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,51,2,52,53],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,54],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-1.00","tone":"bad"},{"label":"Angle","value":"180","tone":"main"}]}]},{"frames":[{"caption":{"en":"B is turned 0 degrees from A: dot product 5.00, cosine 1.00. They agree.","hi-Latn":"B, A se 0 degrees ghoomi hai: dot product 5.00, cosine 1.00. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,55,2,56],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,6],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"1.00","tone":"good"},{"label":"Angle","value":"0","tone":"main"}]},{"caption":{"en":"B is turned 15 degrees from A: dot product 4.83, cosine 0.97. They agree.","hi-Latn":"B, A se 15 degrees ghoomi hai: dot product 4.83, cosine 0.97. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,57,2,58,9],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,10],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.97","tone":"good"},{"label":"Angle","value":"15","tone":"main"}]},{"caption":{"en":"B is turned 30 degrees from A: dot product 4.33, cosine 0.87. They agree.","hi-Latn":"B, A se 30 degrees ghoomi hai: dot product 4.33, cosine 0.87. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,59,2,60,13],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,14],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.87","tone":"good"},{"label":"Angle","value":"30","tone":"main"}]},{"caption":{"en":"B is turned 45 degrees from A: dot product 3.54, cosine 0.71. They agree.","hi-Latn":"B, A se 45 degrees ghoomi hai: dot product 3.54, cosine 0.71. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,61,2,62,17],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,18],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.71","tone":"good"},{"label":"Angle","value":"45","tone":"main"}]},{"caption":{"en":"B is turned 60 degrees from A: dot product 2.50, cosine 0.50. They agree.","hi-Latn":"B, A se 60 degrees ghoomi hai: dot product 2.50, cosine 0.50. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,63,2,64,21],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,22],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.50","tone":"good"},{"label":"Angle","value":"60","tone":"main"}]},{"caption":{"en":"B is turned 75 degrees from A: dot product 1.29, cosine 0.26. They agree.","hi-Latn":"B, A se 75 degrees ghoomi hai: dot product 1.29, cosine 0.26. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,65,2,66,25],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,26],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.26","tone":"good"},{"label":"Angle","value":"75","tone":"main"}]},{"caption":{"en":"B is turned 90 degrees from A: dot product 0.00, cosine 0.00. Neither agrees nor opposes.","hi-Latn":"B, A se 90 degrees ghoomi hai: dot product 0.00, cosine 0.00. Na milti hain, na ulti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,67,2,68,29],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,30],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.00","tone":"third"},{"label":"Angle","value":"90","tone":"main"}]},{"caption":{"en":"B is turned 105 degrees from A: dot product -1.29, cosine -0.26. They point against each other.","hi-Latn":"B, A se 105 degrees ghoomi hai: dot product -1.29, cosine -0.26. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,69,2,70,33],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,34],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-0.26","tone":"bad"},{"label":"Angle","value":"105","tone":"main"}]},{"caption":{"en":"B is turned 120 degrees from A: dot product -2.50, cosine -0.50. They point against each other.","hi-Latn":"B, A se 120 degrees ghoomi hai: dot product -2.50, cosine -0.50. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,71,2,72,37],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,38],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-0.50","tone":"bad"},{"label":"Angle","value":"120","tone":"main"}]},{"caption":{"en":"B is turned 135 degrees from A: dot product -3.54, cosine -0.71. They point against each other.","hi-Latn":"B, A se 135 degrees ghoomi hai: dot product -3.54, cosine -0.71. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,73,2,74,41],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,42],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-0.71","tone":"bad"},{"label":"Angle","value":"135","tone":"main"}]},{"caption":{"en":"B is turned 150 degrees from A: dot product -4.33, cosine -0.87. They point against each other.","hi-Latn":"B, A se 150 degrees ghoomi hai: dot product -4.33, cosine -0.87. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,75,2,76,45],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,46],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-0.87","tone":"bad"},{"label":"Angle","value":"150","tone":"main"}]},{"caption":{"en":"B is turned 165 degrees from A: dot product -4.83, cosine -0.97. They point against each other.","hi-Latn":"B, A se 165 degrees ghoomi hai: dot product -4.83, cosine -0.97. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,77,2,78,49],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,50],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-0.97","tone":"bad"},{"label":"Angle","value":"165","tone":"main"}]},{"caption":{"en":"B is turned 180 degrees from A: dot product -5.00, cosine -1.00. They point against each other.","hi-Latn":"B, A se 180 degrees ghoomi hai: dot product -5.00, cosine -1.00. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,79,2,80,53],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,54],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-1.00","tone":"bad"},{"label":"Angle","value":"180","tone":"main"}]}]},{"frames":[{"caption":{"en":"B is turned 0 degrees from A: dot product 7.50, cosine 1.00. They agree.","hi-Latn":"B, A se 0 degrees ghoomi hai: dot product 7.50, cosine 1.00. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,81,2,82],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,6],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"1.00","tone":"good"},{"label":"Angle","value":"0","tone":"main"}]},{"caption":{"en":"B is turned 15 degrees from A: dot product 7.24, cosine 0.97. They agree.","hi-Latn":"B, A se 15 degrees ghoomi hai: dot product 7.24, cosine 0.97. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,83,2,84,9],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,10],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.97","tone":"good"},{"label":"Angle","value":"15","tone":"main"}]},{"caption":{"en":"B is turned 30 degrees from A: dot product 6.50, cosine 0.87. They agree.","hi-Latn":"B, A se 30 degrees ghoomi hai: dot product 6.50, cosine 0.87. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,85,2,86,13],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,14],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.87","tone":"good"},{"label":"Angle","value":"30","tone":"main"}]},{"caption":{"en":"B is turned 45 degrees from A: dot product 5.30, cosine 0.71. They agree.","hi-Latn":"B, A se 45 degrees ghoomi hai: dot product 5.30, cosine 0.71. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,87,2,88,17],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,18],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.71","tone":"good"},{"label":"Angle","value":"45","tone":"main"}]},{"caption":{"en":"B is turned 60 degrees from A: dot product 3.75, cosine 0.50. They agree.","hi-Latn":"B, A se 60 degrees ghoomi hai: dot product 3.75, cosine 0.50. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,89,2,90,21],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,22],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.50","tone":"good"},{"label":"Angle","value":"60","tone":"main"}]},{"caption":{"en":"B is turned 75 degrees from A: dot product 1.94, cosine 0.26. They agree.","hi-Latn":"B, A se 75 degrees ghoomi hai: dot product 1.94, cosine 0.26. Dono milti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,91,2,92,25],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,26],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.26","tone":"good"},{"label":"Angle","value":"75","tone":"main"}]},{"caption":{"en":"B is turned 90 degrees from A: dot product 0.00, cosine 0.00. Neither agrees nor opposes.","hi-Latn":"B, A se 90 degrees ghoomi hai: dot product 0.00, cosine 0.00. Na milti hain, na ulti hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,93,2,94,29],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,95],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"0.00","tone":"third"},{"label":"Angle","value":"90","tone":"main"}]},{"caption":{"en":"B is turned 105 degrees from A: dot product -1.94, cosine -0.26. They point against each other.","hi-Latn":"B, A se 105 degrees ghoomi hai: dot product -1.94, cosine -0.26. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,96,2,97,33],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,34],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-0.26","tone":"bad"},{"label":"Angle","value":"105","tone":"main"}]},{"caption":{"en":"B is turned 120 degrees from A: dot product -3.75, cosine -0.50. They point against each other.","hi-Latn":"B, A se 120 degrees ghoomi hai: dot product -3.75, cosine -0.50. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,98,2,99,37],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,38],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-0.50","tone":"bad"},{"label":"Angle","value":"120","tone":"main"}]},{"caption":{"en":"B is turned 135 degrees from A: dot product -5.30, cosine -0.71. They point against each other.","hi-Latn":"B, A se 135 degrees ghoomi hai: dot product -5.30, cosine -0.71. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,100,2,101,41],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,42],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-0.71","tone":"bad"},{"label":"Angle","value":"135","tone":"main"}]},{"caption":{"en":"B is turned 150 degrees from A: dot product -6.50, cosine -0.87. They point against each other.","hi-Latn":"B, A se 150 degrees ghoomi hai: dot product -6.50, cosine -0.87. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,102,2,103,45],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,46],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-0.87","tone":"bad"},{"label":"Angle","value":"150","tone":"main"}]},{"caption":{"en":"B is turned 165 degrees from A: dot product -7.24, cosine -0.97. They point against each other.","hi-Latn":"B, A se 165 degrees ghoomi hai: dot product -7.24, cosine -0.97. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,104,2,105,49],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,50],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-0.97","tone":"bad"},{"label":"Angle","value":"165","tone":"main"}]},{"caption":{"en":"B is turned 180 degrees from A: dot product -7.50, cosine -1.00. They point against each other.","hi-Latn":"B, A se 180 degrees ghoomi hai: dot product -7.50, cosine -1.00. Dono ulti taraf hain."},"panels":[{"type":"plot","x":[-3.6,3.6],"y":[-1.6,3.6],"marks":[0,106,2,107,53],"equal":true,"title":{"en":"Two tunes as arrows","hi-Latn":"Do dhunen, do arrows"}},{"type":"plot","x":[0,180],"y":[-1.1,1.1],"marks":[4,5,54],"xLabel":"angle in degrees","yLabel":"cosine"}],"readouts":[{"label":"Cosine","value":"-1.00","tone":"bad"},{"label":"Angle","value":"180","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why do you clip a cosine before `np.arccos`, and what does a zero vector get?",
+    "back": "Rounding can push the cosine a hair outside -1 to 1, and `np.arccos` then gives nan. A zero vector has no direction, so its case needs a rule before the division."
+  },
+  "related": [
+    "ml-tailor-bill-of-cloth",
+    "ml-arrows-cut-to-length-one",
+    "ml-three-lengths-of-a-step"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do dhunen kitni alag disha mein hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`; phir `a` ke `n` numbers; phir `b` ke `n` numbers.",
+      "output_format": "Har case ke liye ek line: cosine aur degrees mein angle, dono 6 decimals ke saath. `0.0001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 40000`\n- `-1000 ≤ a[i], b[i] ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "List mein kam se kam ek number hamesha hota hai. Sirf zero wali list par cosine 0 aur angle 90.",
+        "floating": "Dono numbers 0.0001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Sirf teen sums chahiye: `a` ka `b` ke saath, `a` ka khud ke saath aur `b` ka khud ke saath.",
+        "NumPy cosine se angle `np.arccos` se deta hai, par radians mein: aadha chakkar wahan pi hai aur degrees mein 180.",
+        "Ek hi disha wali do lists par rounding se 1.0000000000000002 aa sakta hai. Kisi angle ka cosine itna nahi hota. Angle nikaalne se pehle value ko -1 aur 1 ke beech rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jagahon ke har jode ke area ka square jodo; wo sum aur dot product us right triangle ki do bhujaayen hain jisme angle baitha hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen dot products se cosine milta hai; use -1 aur 1 ke beech rakho, phir degrees wale angle mein badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein dot product 24 hai aur dono lambai 5, isliye cosine 24/25 hai aur angle kareeb 16 degrees. Case 2 mein lists ulti disha mein hain."
+            },
+            {
+              "explanation": "Case 1 mein dot product 2 + 2 - 4 = 0 hai: right angle. Case 2 mein dono lists mein ek hi sign ka ek number hai, isliye disha ek hi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Dhun A ek ruka hua arrow hai aur dhun B usse door ghoomti hai, ek hi disha se ulti disha tak. Doosra plot curve par cosine dikhata hai. Ek control B ki lambai badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "`np.arccos` se pehle cosine ko clip kyon karte hain, aur zero vector ko kya milta hai?",
+        "back": "Rounding cosine ko -1 se 1 ke zara sa bahar dhakel sakti hai, aur tab `np.arccos` nan deta hai. Zero vector ki koi disha nahi hoti, isliye divide karne se pehle uska rule chahiye."
+      }
+    }
+  }
+}

@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-nearest-ink-on-the-shelf",
+  "version": 1,
+  "title": "The closest ink for every photo dot",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "distances",
+      "nearest-neighbour"
+    ],
+    "patterns": [
+      "nearest-neighbour",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of finding the nearest vector for a batch of queries.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Vectors and distance",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `k`, `q` and `d`; then come `k` lines with the inks and `q` lines with the dots, `d` numbers in each.",
+  "output_format": "For every dot one line: the row number of its ink and the distance with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k, q ≤ 3000`\n- `1 ≤ d ≤ 64`\n- `the sum of (k + q) · d over all cases ≤ 100000`\n- `0 ≤ every channel ≤ 255, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 64,
+      "note": "the sum of (k + q) * d over all cases is at most 100000"
+    },
+    {
+      "name": "inks",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "dots",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one ink and one dot.",
+    "ties": "The smallest row number among the closest inks.",
+    "floating": "The distance is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-subtracts-small-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Works in uint8, where 5 minus 10 is 251 and squares wrap around too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-ink-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the last of the closest inks when several are equally close."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-plain-gaps.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the ink by the sum of the plain gaps, which can prefer another ink than the straight distance."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 3\n200 30 40\n0 0 0\n60 80 210\n0 3 4\n100 15 20\n",
+          "expected": "1 5.000000\n0 103.077641\n",
+          "explanation": "The first dot is 5 away from the black ink in row 1. The second dot is exactly half way between rows 0 and 1, so the smaller row number wins."
+        },
+        {
+          "input": "2\n2 1 1\n250\n10\n5\n1 2 2\n9 9\n9 9\n6 13\n",
+          "expected": "1 5.000000\n0 0.000000\n0 5.000000\n",
+          "explanation": "In case 1 the dot 5 is 5 away from the ink 10 and 245 away from 250. In case 2 there is one ink: the first dot matches it, the second is 3 and 4 away."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0\n255\n",
+          "note": "one ink, one dot, one channel"
+        },
+        {
+          "input": "1\n1 1 1\n128\n128\n",
+          "note": "one ink that is the dot itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 4\n255 255 255 255\n0 0 0 0\n0 0 0 1\n255 255 254 255\n",
+          "note": "the two ends of a channel in every place"
+        },
+        {
+          "input": "1\n1 1 64\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255\n",
+          "note": "many channels, all at the largest gap"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2\n7 7\n3 4\n3 4\n3 4\n0 0\n3 5\n",
+          "note": "the same ink three times on the shelf"
+        },
+        {
+          "input": "1\n2 1 2\n10 0\n6 6\n0 0\n",
+          "note": "plain gaps say row 0, the straight distance says row 1"
+        },
+        {
+          "input": "1\n3 1 1\n30\n10\n20\n25\n",
+          "note": "ties on both sides of the dot"
+        },
+        {
+          "input": "1\n3 2 3\n100 100 100\n90 120 80\n255 200 10\n0 0 0\n89 119 79\n",
+          "note": "a dot lower than every ink: the difference is below zero"
+        },
+        {
+          "input": "1\n2 4 3\n1 2 3\n4 5 6\n4 5 5\n1 2 4\n0 0 0\n9 9 9\n",
+          "note": "more channels than inks, more dots than channels"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          5,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          6,
+          5,
+          3,
+          "tie"
+        ],
+        [
+          13,
+          60,
+          4,
+          4,
+          6,
+          "ends"
+        ],
+        [
+          14,
+          40,
+          8,
+          6,
+          4,
+          "twins"
+        ],
+        [
+          15,
+          60,
+          9,
+          3,
+          1,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          3,
+          9,
+          2,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          3000,
+          3000,
+          16,
+          "full"
+        ],
+        [
+          22,
+          1,
+          700,
+          800,
+          64,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          60,
+          60,
+          20,
+          "twins"
+        ],
+        [
+          32,
+          40,
+          200,
+          100,
+          4,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "`uint8` holds only 0 to 255. What does 5 minus 10 give in such an array? Change the type before you subtract.",
+    "For one dot, `inks - dot` works on the whole shelf at once. Then add up the squares along the channels and look for the smallest sum.",
+    "The root does not change which ink is closest, so take it only at the end. To drop the last loop too, open the square: the sum of squares of `q`, the sum of squares of `x`, and minus two times their dot product."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · q · d)",
+      "space": "O(1)",
+      "summary": "For every dot walk along the shelf, add up the squared gaps channel by channel and keep the first smallest sum."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k · q · d)",
+      "space": "O(k · q)",
+      "summary": "The same work, but done by one matrix product: the table of squared distances is two sums of squares minus twice the table of dot products."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Inks are squares on a map of two channels, red and blue. A photo dot moves across the map and an arrow joins it to its closest ink. Bars show its distance to each ink.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"inks","kind":"choice","label":{"en":"Inks on the shelf","hi-Latn":"Shelf par syaahi"},"values":["3","4","5"],"start":1}],"marks":[{"type":"dots","points":[[50,60],[210,190],[90,210]],"tone":"second","shape":"square","big":true,"labels":["ink 0","ink 1","ink 2"]},{"type":"arrows","pairs":[[20,110,50,60]],"tone":"good"},{"type":"dots","points":[[20,110]],"tone":"main","big":true},{"type":"arrows","pairs":[[39,162.3,90,210]],"tone":"good"},{"type":"dots","points":[[39,162.3]],"tone":"main","big":true},{"type":"arrows","pairs":[[58,195.1,90,210]],"tone":"good"},{"type":"dots","points":[[58,195.1]],"tone":"main","big":true},{"type":"arrows","pairs":[[77,196.3,90,210]],"tone":"good"},{"type":"dots","points":[[77,196.3]],"tone":"main","big":true},{"type":"arrows","pairs":[[96,165.3,90,210]],"tone":"good"},{"type":"dots","points":[[96,165.3]],"tone":"main","big":true},{"type":"arrows","pairs":[[115,113.7,50,60]],"tone":"good"},{"type":"dots","points":[[115,113.7]],"tone":"main","big":true},{"type":"arrows","pairs":[[134,60.8,50,60]],"tone":"good"},{"type":"dots","points":[[134,60.8]],"tone":"main","big":true},{"type":"arrows","pairs":[[153,26.17,50,60]],"tone":"good"},{"type":"dots","points":[[153,26.17]],"tone":"main","big":true},{"type":"arrows","pairs":[[172,22.74,50,60]],"tone":"good"},{"type":"dots","points":[[172,22.74]],"tone":"main","big":true},{"type":"arrows","pairs":[[191,51.8,210,190]],"tone":"good"},{"type":"dots","points":[[191,51.8]],"tone":"main","big":true},{"type":"arrows","pairs":[[210,102.5,210,190]],"tone":"good"},{"type":"dots","points":[[210,102.5]],"tone":"main","big":true},{"type":"arrows","pairs":[[229,156,210,190]],"tone":"good"},{"type":"dots","points":[[229,156]],"tone":"main","big":true},{"type":"dots","points":[[50,60],[210,190],[90,210],[200,50]],"tone":"second","shape":"square","big":true,"labels":["ink 0","ink 1","ink 2","ink 3"]},{"type":"arrows","pairs":[[134,60.8,200,50]],"tone":"good"},{"type":"arrows","pairs":[[153,26.17,200,50]],"tone":"good"},{"type":"arrows","pairs":[[172,22.74,200,50]],"tone":"good"},{"type":"arrows","pairs":[[191,51.8,200,50]],"tone":"good"},{"type":"arrows","pairs":[[210,102.5,200,50]],"tone":"good"},{"type":"dots","points":[[50,60],[210,190],[90,210],[200,50],[135,120]],"tone":"second","shape":"square","big":true,"labels":["ink 0","ink 1","ink 2","ink 3","ink 4"]},{"type":"arrows","pairs":[[115,113.7,135,120]],"tone":"good"},{"type":"arrows","pairs":[[134,60.8,135,120]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"The dot is at red 20, blue 110. The shortest bar is ink 0, distance 58.3.","hi-Latn":"Dot red 20, blue 110 par hai. Sabse chhota bar ink 0 ka hai, doori 58.3."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[0,1,2],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2"],"values":[58.31,206.2,122.1],"range":[0,280],"tones":["good","mute","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 0","tone":"good"},{"label":"Distance","value":"58.3","tone":"main"}]},{"caption":{"en":"The dot is at red 39, blue 162. The shortest bar is ink 2, distance 69.8. It changed from ink 0.","hi-Latn":"Dot red 39, blue 162 par hai. Sabse chhota bar ink 2 ka hai, doori 69.8. Pehle ink 0 thi."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[0,3,4],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2"],"values":[102.9,173.2,69.84],"range":[0,280],"tones":["mute","mute","good"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 2","tone":"good"},{"label":"Distance","value":"69.8","tone":"main"}]},{"caption":{"en":"The dot is at red 58, blue 195. The shortest bar is ink 2, distance 35.3.","hi-Latn":"Dot red 58, blue 195 par hai. Sabse chhota bar ink 2 ka hai, doori 35.3."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[0,5,6],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2"],"values":[135.4,152.1,35.29],"range":[0,280],"tones":["mute","mute","good"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 2","tone":"good"},{"label":"Distance","value":"35.3","tone":"main"}]},{"caption":{"en":"The dot is at red 77, blue 196. The shortest bar is ink 2, distance 18.9.","hi-Latn":"Dot red 77, blue 196 par hai. Sabse chhota bar ink 2 ka hai, doori 18.9."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[0,7,8],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2"],"values":[138.9,133.1,18.91],"range":[0,280],"tones":["mute","mute","good"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 2","tone":"good"},{"label":"Distance","value":"18.9","tone":"main"}]},{"caption":{"en":"The dot is at red 96, blue 165. The shortest bar is ink 2, distance 45.1.","hi-Latn":"Dot red 96, blue 165 par hai. Sabse chhota bar ink 2 ka hai, doori 45.1."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[0,9,10],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2"],"values":[114.9,116.6,45.11],"range":[0,280],"tones":["mute","mute","good"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 2","tone":"good"},{"label":"Distance","value":"45.1","tone":"main"}]},{"caption":{"en":"The dot is at red 115, blue 114. The shortest bar is ink 0, distance 84.3. It changed from ink 2.","hi-Latn":"Dot red 115, blue 114 par hai. Sabse chhota bar ink 0 ka hai, doori 84.3. Pehle ink 2 thi."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[0,11,12],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2"],"values":[84.34,121.8,99.45],"range":[0,280],"tones":["good","mute","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 0","tone":"good"},{"label":"Distance","value":"84.3","tone":"main"}]},{"caption":{"en":"The dot is at red 134, blue 61. The shortest bar is ink 0, distance 84.0.","hi-Latn":"Dot red 134, blue 61 par hai. Sabse chhota bar ink 0 ka hai, doori 84.0."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[0,13,14],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2"],"values":[84,149.9,155.6],"range":[0,280],"tones":["good","mute","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 0","tone":"good"},{"label":"Distance","value":"84.0","tone":"main"}]},{"caption":{"en":"The dot is at red 153, blue 26. The shortest bar is ink 0, distance 108.4.","hi-Latn":"Dot red 153, blue 26 par hai. Sabse chhota bar ink 0 ka hai, doori 108.4."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[0,15,16],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2"],"values":[108.4,173.5,194.3],"range":[0,280],"tones":["good","mute","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 0","tone":"good"},{"label":"Distance","value":"108.4","tone":"main"}]},{"caption":{"en":"The dot is at red 172, blue 23. The shortest bar is ink 0, distance 127.6.","hi-Latn":"Dot red 172, blue 23 par hai. Sabse chhota bar ink 0 ka hai, doori 127.6."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[0,17,18],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2"],"values":[127.6,171.5,204.4],"range":[0,280],"tones":["good","mute","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 0","tone":"good"},{"label":"Distance","value":"127.6","tone":"main"}]},{"caption":{"en":"The dot is at red 191, blue 52. The shortest bar is ink 1, distance 139.5. It changed from ink 0.","hi-Latn":"Dot red 191, blue 52 par hai. Sabse chhota bar ink 1 ka hai, doori 139.5. Pehle ink 0 thi."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[0,19,20],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2"],"values":[141.2,139.5,187.7],"range":[0,280],"tones":["mute","good","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 1","tone":"good"},{"label":"Distance","value":"139.5","tone":"main"}]},{"caption":{"en":"The dot is at red 210, blue 103. The shortest bar is ink 1, distance 87.5.","hi-Latn":"Dot red 210, blue 103 par hai. Sabse chhota bar ink 1 ka hai, doori 87.5."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[0,21,22],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2"],"values":[165.6,87.48,161.1],"range":[0,280],"tones":["mute","good","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 1","tone":"good"},{"label":"Distance","value":"87.5","tone":"main"}]},{"caption":{"en":"The dot is at red 229, blue 156. The shortest bar is ink 1, distance 38.9.","hi-Latn":"Dot red 229, blue 156 par hai. Sabse chhota bar ink 1 ka hai, doori 38.9."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[0,23,24],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2"],"values":[203.1,38.93,149.1],"range":[0,280],"tones":["mute","good","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 1","tone":"good"},{"label":"Distance","value":"38.9","tone":"main"}]}]},{"frames":[{"caption":{"en":"The dot is at red 20, blue 110. The shortest bar is ink 0, distance 58.3.","hi-Latn":"Dot red 20, blue 110 par hai. Sabse chhota bar ink 0 ka hai, doori 58.3."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[25,1,2],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3"],"values":[58.31,206.2,122.1,189.7],"range":[0,280],"tones":["good","mute","mute","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 0","tone":"good"},{"label":"Distance","value":"58.3","tone":"main"}]},{"caption":{"en":"The dot is at red 39, blue 162. The shortest bar is ink 2, distance 69.8. It changed from ink 0.","hi-Latn":"Dot red 39, blue 162 par hai. Sabse chhota bar ink 2 ka hai, doori 69.8. Pehle ink 0 thi."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[25,3,4],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3"],"values":[102.9,173.2,69.84,196.3],"range":[0,280],"tones":["mute","mute","good","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 2","tone":"good"},{"label":"Distance","value":"69.8","tone":"main"}]},{"caption":{"en":"The dot is at red 58, blue 195. The shortest bar is ink 2, distance 35.3.","hi-Latn":"Dot red 58, blue 195 par hai. Sabse chhota bar ink 2 ka hai, doori 35.3."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[25,5,6],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3"],"values":[135.4,152.1,35.29,203],"range":[0,280],"tones":["mute","mute","good","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 2","tone":"good"},{"label":"Distance","value":"35.3","tone":"main"}]},{"caption":{"en":"The dot is at red 77, blue 196. The shortest bar is ink 2, distance 18.9.","hi-Latn":"Dot red 77, blue 196 par hai. Sabse chhota bar ink 2 ka hai, doori 18.9."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[25,7,8],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3"],"values":[138.9,133.1,18.91,191.1],"range":[0,280],"tones":["mute","mute","good","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 2","tone":"good"},{"label":"Distance","value":"18.9","tone":"main"}]},{"caption":{"en":"The dot is at red 96, blue 165. The shortest bar is ink 2, distance 45.1.","hi-Latn":"Dot red 96, blue 165 par hai. Sabse chhota bar ink 2 ka hai, doori 45.1."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[25,9,10],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3"],"values":[114.9,116.6,45.11,155.3],"range":[0,280],"tones":["mute","mute","good","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 2","tone":"good"},{"label":"Distance","value":"45.1","tone":"main"}]},{"caption":{"en":"The dot is at red 115, blue 114. The shortest bar is ink 0, distance 84.3. It changed from ink 2.","hi-Latn":"Dot red 115, blue 114 par hai. Sabse chhota bar ink 0 ka hai, doori 84.3. Pehle ink 2 thi."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[25,11,12],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3"],"values":[84.34,121.8,99.45,106.2],"range":[0,280],"tones":["good","mute","mute","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 0","tone":"good"},{"label":"Distance","value":"84.3","tone":"main"}]},{"caption":{"en":"The dot is at red 134, blue 61. The shortest bar is ink 3, distance 66.9. It changed from ink 0.","hi-Latn":"Dot red 134, blue 61 par hai. Sabse chhota bar ink 3 ka hai, doori 66.9. Pehle ink 0 thi."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[25,26,14],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3"],"values":[84,149.9,155.6,66.88],"range":[0,280],"tones":["mute","mute","mute","good"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 3","tone":"good"},{"label":"Distance","value":"66.9","tone":"main"}]},{"caption":{"en":"The dot is at red 153, blue 26. The shortest bar is ink 3, distance 52.7.","hi-Latn":"Dot red 153, blue 26 par hai. Sabse chhota bar ink 3 ka hai, doori 52.7."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[25,27,16],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3"],"values":[108.4,173.5,194.3,52.7],"range":[0,280],"tones":["mute","mute","mute","good"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 3","tone":"good"},{"label":"Distance","value":"52.7","tone":"main"}]},{"caption":{"en":"The dot is at red 172, blue 23. The shortest bar is ink 3, distance 39.1.","hi-Latn":"Dot red 172, blue 23 par hai. Sabse chhota bar ink 3 ka hai, doori 39.1."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[25,28,18],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3"],"values":[127.6,171.5,204.4,39.07],"range":[0,280],"tones":["mute","mute","mute","good"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 3","tone":"good"},{"label":"Distance","value":"39.1","tone":"main"}]},{"caption":{"en":"The dot is at red 191, blue 52. The shortest bar is ink 3, distance 9.2.","hi-Latn":"Dot red 191, blue 52 par hai. Sabse chhota bar ink 3 ka hai, doori 9.2."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[25,29,20],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3"],"values":[141.2,139.5,187.7,9.179],"range":[0,280],"tones":["mute","mute","mute","good"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 3","tone":"good"},{"label":"Distance","value":"9.2","tone":"main"}]},{"caption":{"en":"The dot is at red 210, blue 103. The shortest bar is ink 3, distance 53.5.","hi-Latn":"Dot red 210, blue 103 par hai. Sabse chhota bar ink 3 ka hai, doori 53.5."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[25,30,22],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3"],"values":[165.6,87.48,161.1,53.47],"range":[0,280],"tones":["mute","mute","mute","good"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 3","tone":"good"},{"label":"Distance","value":"53.5","tone":"main"}]},{"caption":{"en":"The dot is at red 229, blue 156. The shortest bar is ink 1, distance 38.9. It changed from ink 3.","hi-Latn":"Dot red 229, blue 156 par hai. Sabse chhota bar ink 1 ka hai, doori 38.9. Pehle ink 3 thi."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[25,23,24],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3"],"values":[203.1,38.93,149.1,109.9],"range":[0,280],"tones":["mute","good","mute","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 1","tone":"good"},{"label":"Distance","value":"38.9","tone":"main"}]}]},{"frames":[{"caption":{"en":"The dot is at red 20, blue 110. The shortest bar is ink 0, distance 58.3.","hi-Latn":"Dot red 20, blue 110 par hai. Sabse chhota bar ink 0 ka hai, doori 58.3."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[31,1,2],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3","ink 4"],"values":[58.31,206.2,122.1,189.7,115.4],"range":[0,280],"tones":["good","mute","mute","mute","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 0","tone":"good"},{"label":"Distance","value":"58.3","tone":"main"}]},{"caption":{"en":"The dot is at red 39, blue 162. The shortest bar is ink 2, distance 69.8. It changed from ink 0.","hi-Latn":"Dot red 39, blue 162 par hai. Sabse chhota bar ink 2 ka hai, doori 69.8. Pehle ink 0 thi."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[31,3,4],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3","ink 4"],"values":[102.9,173.2,69.84,196.3,104.9],"range":[0,280],"tones":["mute","mute","good","mute","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 2","tone":"good"},{"label":"Distance","value":"69.8","tone":"main"}]},{"caption":{"en":"The dot is at red 58, blue 195. The shortest bar is ink 2, distance 35.3.","hi-Latn":"Dot red 58, blue 195 par hai. Sabse chhota bar ink 2 ka hai, doori 35.3."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[31,5,6],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3","ink 4"],"values":[135.4,152.1,35.29,203,107.6],"range":[0,280],"tones":["mute","mute","good","mute","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 2","tone":"good"},{"label":"Distance","value":"35.3","tone":"main"}]},{"caption":{"en":"The dot is at red 77, blue 196. The shortest bar is ink 2, distance 18.9.","hi-Latn":"Dot red 77, blue 196 par hai. Sabse chhota bar ink 2 ka hai, doori 18.9."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[31,7,8],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3","ink 4"],"values":[138.9,133.1,18.91,191.1,95.81],"range":[0,280],"tones":["mute","mute","good","mute","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 2","tone":"good"},{"label":"Distance","value":"18.9","tone":"main"}]},{"caption":{"en":"The dot is at red 96, blue 165. The shortest bar is ink 2, distance 45.1.","hi-Latn":"Dot red 96, blue 165 par hai. Sabse chhota bar ink 2 ka hai, doori 45.1."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[31,9,10],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3","ink 4"],"values":[114.9,116.6,45.11,155.3,59.77],"range":[0,280],"tones":["mute","mute","good","mute","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 2","tone":"good"},{"label":"Distance","value":"45.1","tone":"main"}]},{"caption":{"en":"The dot is at red 115, blue 114. The shortest bar is ink 4, distance 21.0. It changed from ink 2.","hi-Latn":"Dot red 115, blue 114 par hai. Sabse chhota bar ink 4 ka hai, doori 21.0. Pehle ink 2 thi."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[31,32,12],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3","ink 4"],"values":[84.34,121.8,99.45,106.2,20.96],"range":[0,280],"tones":["mute","mute","mute","mute","good"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 4","tone":"good"},{"label":"Distance","value":"21.0","tone":"main"}]},{"caption":{"en":"The dot is at red 134, blue 61. The shortest bar is ink 4, distance 59.2.","hi-Latn":"Dot red 134, blue 61 par hai. Sabse chhota bar ink 4 ka hai, doori 59.2."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[31,33,14],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3","ink 4"],"values":[84,149.9,155.6,66.88,59.21],"range":[0,280],"tones":["mute","mute","mute","mute","good"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 4","tone":"good"},{"label":"Distance","value":"59.2","tone":"main"}]},{"caption":{"en":"The dot is at red 153, blue 26. The shortest bar is ink 3, distance 52.7. It changed from ink 4.","hi-Latn":"Dot red 153, blue 26 par hai. Sabse chhota bar ink 3 ka hai, doori 52.7. Pehle ink 4 thi."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[31,27,16],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3","ink 4"],"values":[108.4,173.5,194.3,52.7,95.54],"range":[0,280],"tones":["mute","mute","mute","good","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 3","tone":"good"},{"label":"Distance","value":"52.7","tone":"main"}]},{"caption":{"en":"The dot is at red 172, blue 23. The shortest bar is ink 3, distance 39.1.","hi-Latn":"Dot red 172, blue 23 par hai. Sabse chhota bar ink 3 ka hai, doori 39.1."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[31,28,18],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3","ink 4"],"values":[127.6,171.5,204.4,39.07,104.1],"range":[0,280],"tones":["mute","mute","mute","good","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 3","tone":"good"},{"label":"Distance","value":"39.1","tone":"main"}]},{"caption":{"en":"The dot is at red 191, blue 52. The shortest bar is ink 3, distance 9.2.","hi-Latn":"Dot red 191, blue 52 par hai. Sabse chhota bar ink 3 ka hai, doori 9.2."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[31,29,20],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3","ink 4"],"values":[141.2,139.5,187.7,9.179,88.24],"range":[0,280],"tones":["mute","mute","mute","good","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 3","tone":"good"},{"label":"Distance","value":"9.2","tone":"main"}]},{"caption":{"en":"The dot is at red 210, blue 103. The shortest bar is ink 3, distance 53.5.","hi-Latn":"Dot red 210, blue 103 par hai. Sabse chhota bar ink 3 ka hai, doori 53.5."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[31,30,22],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3","ink 4"],"values":[165.6,87.48,161.1,53.47,77.01],"range":[0,280],"tones":["mute","mute","mute","good","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 3","tone":"good"},{"label":"Distance","value":"53.5","tone":"main"}]},{"caption":{"en":"The dot is at red 229, blue 156. The shortest bar is ink 1, distance 38.9. It changed from ink 3.","hi-Latn":"Dot red 229, blue 156 par hai. Sabse chhota bar ink 1 ka hai, doori 38.9. Pehle ink 3 thi."},"panels":[{"type":"plot","x":[0,255],"y":[0,255],"marks":[31,23,24],"xLabel":"red channel","yLabel":"blue channel","title":{"en":"The shelf as a map","hi-Latn":"Shelf ek map ki tarah"}},{"type":"bars","names":["ink 0","ink 1","ink 2","ink 3","ink 4"],"values":[203.1,38.93,149.1,109.9,100.7],"range":[0,280],"tones":["mute","good","mute","mute","mute"],"title":{"en":"Distance to each ink","hi-Latn":"Har syaahi tak ki doori"}}],"readouts":[{"label":"Closest","value":"ink 1","tone":"good"},{"label":"Distance","value":"38.9","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the squared distances of every query to every vector without a loop?",
+    "back": "$\\|q - x\\|^2 = \\|q\\|^2 + \\|x\\|^2 - 2\\, q \\cdot x$. One matrix product gives all dot products. Leave `uint8` first, and take the root only for the winner."
+  },
+  "related": [
+    "ml-lane-walk-to-every-home",
+    "ml-three-lengths-of-a-step",
+    "ml-tailor-bill-of-cloth"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har photo dot ke liye sabse paas ki syaahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `k`, `q` aur `d` wali line se shuru hota hai; phir `k` lines mein syaahi aur `q` lines mein dots, har line mein `d` numbers.",
+      "output_format": "Har dot ke liye ek line: uski syaahi ka row number aur doori 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k, q ≤ 3000`\n- `1 ≤ d ≤ 64`\n- `the sum of (k + q) · d over all cases ≤ 100000`\n- `0 ≤ every channel ≤ 255, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek syaahi aur ek dot hamesha hota hai.",
+        "ties": "Sabse paas wali syaahi mein sabse chhota row number.",
+        "floating": "Doori 0.000001 ki chhoot ke saath dekhi jaati hai."
+      },
+      "hints": [
+        "`uint8` mein sirf 0 se 255 tak aata hai. Aise array mein 5 minus 10 kya dega? Ghatane se pehle type badlo.",
+        "Ek dot ke liye `inks - dot` poori shelf par ek saath chalta hai. Phir channels ke saath squares jodo aur sabse chhota sum dhoondho.",
+        "Root lene se sabse paas ki syaahi nahi badalti, isliye root sirf ant mein lo. Aakhri loop bhi hatana ho to square kholo: `q` ke squares ka sum, `x` ke squares ka sum, aur minus do guna unka dot product."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har dot ke liye shelf par chalo, har channel ke farq ka square jodo aur pehla sabse chhota sum rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kaam utna hi, par ek matrix product mein: squared doori ka table matlab squares ke do sums, minus dot products ke table ka do guna."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla dot row 1 ki kaali syaahi se 5 door hai. Doosra dot rows 0 aur 1 ke theek beech mein hai, isliye chhota row number jeetta hai."
+            },
+            {
+              "explanation": "Case 1 mein dot 5, syaahi 10 se 5 door hai aur 250 se 245. Case 2 mein ek hi syaahi hai: pehla dot usse milta hai, doosra 3 aur 4 door hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do channels, red aur blue, ke map par syaahi squares hain. Ek photo dot map par chalta hai aur ek arrow use sabse paas ki syaahi se jodta hai. Bars har syaahi tak ki doori dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Har query se har vector ki squared doori bina loop ke kaise milti hai?",
+        "back": "$\\|q - x\\|^2 = \\|q\\|^2 + \\|x\\|^2 - 2\\, q \\cdot x$. Ek matrix product saare dot products de deta hai. Pehle `uint8` se bahar aao, aur root sirf jeetne wale ka lo."
+      }
+    }
+  }
+}

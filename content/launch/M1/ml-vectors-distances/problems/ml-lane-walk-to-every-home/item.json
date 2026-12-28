@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-lane-walk-to-every-home",
+  "version": 1,
+  "title": "How far is every home by the lanes?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "distances"
+    ],
+    "patterns": [
+      "manhattan-distance",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the Manhattan distance from one point to many.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Vectors and distance",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` and `d`; then a line with the `d` numbers of the shop; then `n` lines with the `d` numbers of one home each.",
+  "output_format": "For every case one line: the `n` walks, each with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `1 ≤ d ≤ 1000`\n- `the sum of n · d over all cases ≤ 60000`\n- `-10000 ≤ each number ≤ 10000, at most 1 decimal`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of n times d over all cases is at most 60000"
+    },
+    {
+      "name": "place",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one home and one direction.",
+    "floating": "Every walk is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-down-the-columns.py"
+      },
+      "expect": "WA",
+      "why": "Adds along the wrong axis and gives one number for each direction in place of one for each home."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-across-the-plots.py"
+      },
+      "expect": "WA",
+      "why": "Gives the straight distance, which is shorter than the walk whenever two directions change."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-sign-too-late.py"
+      },
+      "expect": "WA",
+      "why": "Adds the differences first and takes the size afterwards, so east and south cancel each other."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 2\n1.0 1.0\n4.0 5.0\n0.0 1.0\n1.0 -2.0\n1 3\n0.0 0.0 2.0\n3.0 1.0 0.0\n",
+          "expected": "7.000000 1.000000 3.000000\n6.000000\n",
+          "explanation": "In case 1 the first home is 3 east and 4 north: 7. The second is 1 west, the third 3 south. In case 2 the walk is 3 + 1 + 2 = 6."
+        },
+        {
+          "input": "1\n2 2\n2.0 3.0\n2.0 3.0\n-1.0 5.0\n",
+          "expected": "0.000000 5.000000\n",
+          "explanation": "The first home is the shop itself, so its walk is 0. The second is 3 west and 2 north: 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n4.0\n-1.5\n",
+          "note": "one home, one direction, going back"
+        },
+        {
+          "input": "1\n1 2\n3.0 3.0\n3.0 3.0\n",
+          "note": "one home at the shop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n-10000.0 -10000.0 10000.0\n10000.0 10000.0 -10000.0\n-10000.0 10000.0 -10000.0\n",
+          "note": "the longest walks"
+        },
+        {
+          "input": "1\n3 2\n0.0 0.0\n0.1 0.0\n0.0 -0.1\n-0.1 0.1\n",
+          "note": "the smallest steps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n0.0 0.0 0.0\n1.0 2.0 3.0\n4.0 5.0 6.0\n7.0 8.0 9.0\n",
+          "note": "as many homes as directions: the wrong axis gives a line of the right length"
+        },
+        {
+          "input": "1\n3 2\n0.0 0.0\n5.0 -5.0\n-7.0 7.0\n2.0 2.0\n",
+          "note": "east and south of the same size: the signs would cancel"
+        },
+        {
+          "input": "1\n5 1\n2.0\n0.0\n1.0\n2.0\n3.0\n-4.5\n",
+          "note": "one direction only, many homes"
+        },
+        {
+          "input": "1\n1 6\n1.0 1.0 1.0 1.0 1.0 1.0\n0.0 2.0 0.0 2.0 0.0 2.0\n",
+          "note": "one home, many directions"
+        },
+        {
+          "input": "1\n4 2\n-3.0 8.0\n6.0 -4.0\n6.0 -4.0\n6.0 -4.0\n6.0 -4.0\n",
+          "note": "all homes at one place, far from the shop"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          5,
+          "square"
+        ],
+        [
+          13,
+          30,
+          6,
+          4,
+          "near"
+        ],
+        [
+          14,
+          40,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          8,
+          2,
+          "wide"
+        ],
+        [
+          16,
+          60,
+          7,
+          3,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          2,
+          "full"
+        ],
+        [
+          22,
+          10,
+          120,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4,
+          3500,
+          4,
+          "cancel"
+        ],
+        [
+          32,
+          1,
+          60,
+          1000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one home only. How much do you walk in each direction, and what do you do with these numbers?",
+    "NumPy can take the shop away from every row at once, because the shop has as many numbers as a row.",
+    "You now have a table with a size for each home and each direction. The answer needs one number for each row, so add across the columns."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d)",
+      "space": "O(n)",
+      "summary": "For each home walk over its directions and add up the sizes of the differences."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d)",
+      "space": "O(n · d)",
+      "summary": "Subtract the shop from all rows at once, take the sizes, and add along each row so that one number is left for every home."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A map with a shop and six homes. Play visits the homes one by one: the walk goes east or west first, then north or south, and a table fills with the two parts and their sum. The choice moves the shop.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"shop","kind":"choice","label":{"en":"Place of the shop","hi-Latn":"Shop ki jagah"},"values":["west","middle","east"],"start":0}],"marks":[{"type":"segments","pairs":[[0,0,0,8],[1,0,1,8],[2,0,2,8],[3,0,3,8],[4,0,4,8],[5,0,5,8],[6,0,6,8],[7,0,7,8],[8,0,8,8],[9,0,9,8],[10,0,10,8],[0,0,10,0],[0,1,10,1],[0,2,10,2],[0,3,10,3],[0,4,10,4],[0,5,10,5],[0,6,10,6],[0,7,10,7],[0,8,10,8]],"tone":"mute"},{"type":"dots","points":[[1,6],[3,2],[5,7],[7,4],[8,1],[9,6]],"tone":"second","shape":"square","big":true,"labels":["A","B","C","D","E","F"]},{"type":"dots","points":[[2,3]],"tone":"good","big":true,"labels":["shop"]},{"type":"line","points":[[2,3],[1,3]],"tone":"main"},{"type":"line","points":[[1,3],[1,6]],"tone":"third"},{"type":"line","points":[[2,3],[3,3]],"tone":"main"},{"type":"line","points":[[3,3],[3,2]],"tone":"third"},{"type":"line","points":[[2,3],[5,3]],"tone":"main"},{"type":"line","points":[[5,3],[5,7]],"tone":"third"},{"type":"line","points":[[2,3],[7,3]],"tone":"main"},{"type":"line","points":[[7,3],[7,4]],"tone":"third"},{"type":"line","points":[[2,3],[8,3]],"tone":"main"},{"type":"line","points":[[8,3],[8,1]],"tone":"third"},{"type":"line","points":[[2,3],[9,3]],"tone":"main"},{"type":"line","points":[[9,3],[9,6]],"tone":"third"},{"type":"dots","points":[[5,4]],"tone":"good","big":true,"labels":["shop"]},{"type":"line","points":[[5,4],[1,4]],"tone":"main"},{"type":"line","points":[[1,4],[1,6]],"tone":"third"},{"type":"line","points":[[5,4],[3,4]],"tone":"main"},{"type":"line","points":[[3,4],[3,2]],"tone":"third"},{"type":"line","points":[[5,4],[5,7]],"tone":"third"},{"type":"line","points":[[5,4],[7,4]],"tone":"main"},{"type":"line","points":[[5,4],[8,4]],"tone":"main"},{"type":"line","points":[[8,4],[8,1]],"tone":"third"},{"type":"line","points":[[5,4],[9,4]],"tone":"main"},{"type":"line","points":[[9,4],[9,6]],"tone":"third"},{"type":"dots","points":[[8,5]],"tone":"good","big":true,"labels":["shop"]},{"type":"line","points":[[8,5],[1,5]],"tone":"main"},{"type":"line","points":[[1,5],[1,6]],"tone":"third"},{"type":"line","points":[[8,5],[3,5]],"tone":"main"},{"type":"line","points":[[3,5],[3,2]],"tone":"third"},{"type":"line","points":[[8,5],[5,5]],"tone":"main"},{"type":"line","points":[[5,5],[5,7]],"tone":"third"},{"type":"line","points":[[8,5],[7,5]],"tone":"main"},{"type":"line","points":[[7,5],[7,4]],"tone":"third"},{"type":"line","points":[[8,5],[8,1]],"tone":"third"},{"type":"line","points":[[8,5],[9,5]],"tone":"main"},{"type":"line","points":[[9,5],[9,6]],"tone":"third"}],"scenes":[{"frames":[{"caption":{"en":"The shop is at (2, 3). Six homes wait, and every walk must stay on the lanes.","hi-Latn":"Shop (2, 3) par hai. Chhe ghar hain, aur har walk galiyon par hi rahegi."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,1,2],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"0 of 6"}]},{"caption":{"en":"Home A: 1 along east-west and 3 along north-south, so the walk is 1 + 3 = 4.","hi-Latn":"Ghar A: east-west mein 1 aur north-south mein 3, isliye walk 1 + 3 = 4 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,3,4,1,2],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[1,3,4],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main","third","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"1 of 6"},{"label":"Walk","value":"4","tone":"good"},{"label":"Straight line","value":"3.16","tone":"mute"}]},{"caption":{"en":"Home B: 1 along east-west and 1 along north-south, so the walk is 1 + 1 = 2.","hi-Latn":"Ghar B: east-west mein 1 aur north-south mein 1, isliye walk 1 + 1 = 2 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,5,6,1,2],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[1,3,4],[1,1,2],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],["main","third","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"2 of 6"},{"label":"Walk","value":"2","tone":"good"},{"label":"Straight line","value":"1.41","tone":"mute"}]},{"caption":{"en":"Home C: 3 along east-west and 4 along north-south, so the walk is 3 + 4 = 7.","hi-Latn":"Ghar C: east-west mein 3 aur north-south mein 4, isliye walk 3 + 4 = 7 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,7,8,1,2],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[1,3,4],[1,1,2],[3,4,7],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],["main","third","good"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"3 of 6"},{"label":"Walk","value":"7","tone":"good"},{"label":"Straight line","value":"5.00","tone":"mute"}]},{"caption":{"en":"Home D: 5 along east-west and 1 along north-south, so the walk is 5 + 1 = 6.","hi-Latn":"Ghar D: east-west mein 5 aur north-south mein 1, isliye walk 5 + 1 = 6 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,9,10,1,2],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[1,3,4],[1,1,2],[3,4,7],[5,1,6],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","third","good"],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"4 of 6"},{"label":"Walk","value":"6","tone":"good"},{"label":"Straight line","value":"5.10","tone":"mute"}]},{"caption":{"en":"Home E: 6 along east-west and 2 along north-south, so the walk is 6 + 2 = 8.","hi-Latn":"Ghar E: east-west mein 6 aur north-south mein 2, isliye walk 6 + 2 = 8 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,11,12,1,2],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[1,3,4],[1,1,2],[3,4,7],[5,1,6],[6,2,8],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","third","good"],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"5 of 6"},{"label":"Walk","value":"8","tone":"good"},{"label":"Straight line","value":"6.32","tone":"mute"}]},{"caption":{"en":"Home F: 7 along east-west and 3 along north-south, so the walk is 7 + 3 = 10.","hi-Latn":"Ghar F: east-west mein 7 aur north-south mein 3, isliye walk 7 + 3 = 10 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,13,14,1,2],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[1,3,4],[1,1,2],[3,4,7],[5,1,6],[6,2,8],[7,3,10]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","third","good"]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"6 of 6"},{"label":"Walk","value":"10","tone":"good"},{"label":"Straight line","value":"7.62","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The shop is at (5, 4). Six homes wait, and every walk must stay on the lanes.","hi-Latn":"Shop (5, 4) par hai. Chhe ghar hain, aur har walk galiyon par hi rahegi."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,1,15],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"0 of 6"}]},{"caption":{"en":"Home A: 4 along east-west and 2 along north-south, so the walk is 4 + 2 = 6.","hi-Latn":"Ghar A: east-west mein 4 aur north-south mein 2, isliye walk 4 + 2 = 6 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,16,17,1,15],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[4,2,6],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main","third","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"1 of 6"},{"label":"Walk","value":"6","tone":"good"},{"label":"Straight line","value":"4.47","tone":"mute"}]},{"caption":{"en":"Home B: 2 along east-west and 2 along north-south, so the walk is 2 + 2 = 4.","hi-Latn":"Ghar B: east-west mein 2 aur north-south mein 2, isliye walk 2 + 2 = 4 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,18,19,1,15],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[4,2,6],[2,2,4],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],["main","third","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"2 of 6"},{"label":"Walk","value":"4","tone":"good"},{"label":"Straight line","value":"2.83","tone":"mute"}]},{"caption":{"en":"Home C: 0 along east-west and 3 along north-south, so the walk is 0 + 3 = 3.","hi-Latn":"Ghar C: east-west mein 0 aur north-south mein 3, isliye walk 0 + 3 = 3 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,20,1,15],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[4,2,6],[2,2,4],[0,3,3],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],["main","third","good"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"3 of 6"},{"label":"Walk","value":"3","tone":"good"},{"label":"Straight line","value":"3.00","tone":"mute"}]},{"caption":{"en":"Home D: 2 along east-west and 0 along north-south, so the walk is 2 + 0 = 2.","hi-Latn":"Ghar D: east-west mein 2 aur north-south mein 0, isliye walk 2 + 0 = 2 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,21,1,15],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[4,2,6],[2,2,4],[0,3,3],[2,0,2],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","third","good"],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"4 of 6"},{"label":"Walk","value":"2","tone":"good"},{"label":"Straight line","value":"2.00","tone":"mute"}]},{"caption":{"en":"Home E: 3 along east-west and 3 along north-south, so the walk is 3 + 3 = 6.","hi-Latn":"Ghar E: east-west mein 3 aur north-south mein 3, isliye walk 3 + 3 = 6 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,22,23,1,15],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[4,2,6],[2,2,4],[0,3,3],[2,0,2],[3,3,6],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","third","good"],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"5 of 6"},{"label":"Walk","value":"6","tone":"good"},{"label":"Straight line","value":"4.24","tone":"mute"}]},{"caption":{"en":"Home F: 4 along east-west and 2 along north-south, so the walk is 4 + 2 = 6.","hi-Latn":"Ghar F: east-west mein 4 aur north-south mein 2, isliye walk 4 + 2 = 6 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,24,25,1,15],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[4,2,6],[2,2,4],[0,3,3],[2,0,2],[3,3,6],[4,2,6]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","third","good"]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"6 of 6"},{"label":"Walk","value":"6","tone":"good"},{"label":"Straight line","value":"4.47","tone":"mute"}]}]},{"frames":[{"caption":{"en":"The shop is at (8, 5). Six homes wait, and every walk must stay on the lanes.","hi-Latn":"Shop (8, 5) par hai. Chhe ghar hain, aur har walk galiyon par hi rahegi."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,1,26],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"0 of 6"}]},{"caption":{"en":"Home A: 7 along east-west and 1 along north-south, so the walk is 7 + 1 = 8.","hi-Latn":"Ghar A: east-west mein 7 aur north-south mein 1, isliye walk 7 + 1 = 8 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,27,28,1,26],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[7,1,8],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main","third","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"1 of 6"},{"label":"Walk","value":"8","tone":"good"},{"label":"Straight line","value":"7.07","tone":"mute"}]},{"caption":{"en":"Home B: 5 along east-west and 3 along north-south, so the walk is 5 + 3 = 8.","hi-Latn":"Ghar B: east-west mein 5 aur north-south mein 3, isliye walk 5 + 3 = 8 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,29,30,1,26],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[7,1,8],[5,3,8],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],["main","third","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"2 of 6"},{"label":"Walk","value":"8","tone":"good"},{"label":"Straight line","value":"5.83","tone":"mute"}]},{"caption":{"en":"Home C: 3 along east-west and 2 along north-south, so the walk is 3 + 2 = 5.","hi-Latn":"Ghar C: east-west mein 3 aur north-south mein 2, isliye walk 3 + 2 = 5 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,31,32,1,26],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[7,1,8],[5,3,8],[3,2,5],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],["main","third","good"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"3 of 6"},{"label":"Walk","value":"5","tone":"good"},{"label":"Straight line","value":"3.61","tone":"mute"}]},{"caption":{"en":"Home D: 1 along east-west and 1 along north-south, so the walk is 1 + 1 = 2.","hi-Latn":"Ghar D: east-west mein 1 aur north-south mein 1, isliye walk 1 + 1 = 2 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,33,34,1,26],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[7,1,8],[5,3,8],[3,2,5],[1,1,2],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","third","good"],[null,null,null],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"4 of 6"},{"label":"Walk","value":"2","tone":"good"},{"label":"Straight line","value":"1.41","tone":"mute"}]},{"caption":{"en":"Home E: 0 along east-west and 4 along north-south, so the walk is 0 + 4 = 4.","hi-Latn":"Ghar E: east-west mein 0 aur north-south mein 4, isliye walk 0 + 4 = 4 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,35,1,26],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[7,1,8],[5,3,8],[3,2,5],[1,1,2],[0,4,4],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","third","good"],[null,null,null]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"5 of 6"},{"label":"Walk","value":"4","tone":"good"},{"label":"Straight line","value":"4.00","tone":"mute"}]},{"caption":{"en":"Home F: 1 along east-west and 1 along north-south, so the walk is 1 + 1 = 2.","hi-Latn":"Ghar F: east-west mein 1 aur north-south mein 1, isliye walk 1 + 1 = 2 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,8],"marks":[0,36,37,1,26],"xLabel":"east","yLabel":"north","equal":true},{"type":"cells","rows":[[7,1,8],[5,3,8],[3,2,5],[1,1,2],[0,4,4],[1,1,2]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","third","good"]],"rowNames":["A","B","C","D","E","F"],"colNames":["east-west","north-south","walk"],"title":{"en":"One row for each home","hi-Latn":"Har ghar ki ek row"}}],"readouts":[{"label":"Homes done","value":"6 of 6"},{"label":"Walk","value":"2","tone":"good"},{"label":"Straight line","value":"1.41","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the Manhattan distance from one point to every row of a table?",
+    "back": "Take the point away from all rows at once, take the size of every entry, and add along each row. With rows as points this is `axis=1`: one number for each row is left."
+  },
+  "related": [
+    "ml-three-lengths-of-a-step",
+    "ml-drum-pattern-mismatch",
+    "ml-nearest-ink-on-the-shelf"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Galiyon se har ghar kitna door hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `d` wali line se shuru hota hai; phir shop ke `d` numbers ki line; phir `n` lines, har ek mein ek ghar ke `d` numbers.",
+      "output_format": "Har case ke liye ek line: `n` walks, har ek 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `1 ≤ d ≤ 1000`\n- `the sum of n · d over all cases ≤ 60000`\n- `-10000 ≤ each number ≤ 10000, at most 1 decimal`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek ghar aur ek direction hamesha hoti hai.",
+        "floating": "Har walk 0.000001 ki chhoot ke saath dekhi jaati hai, absolute ya relative."
+      },
+      "hints": [
+        "Sirf ek ghar lo. Har direction mein kitna chalna hai, aur in numbers ka kya karna hai?",
+        "NumPy shop ko har row se ek saath ghata sakta hai, kyunki shop mein utne hi numbers hain jitne ek row mein.",
+        "Ab tumhare paas har ghar aur har direction ke size ki table hai. Jawab mein har row ka ek number chahiye, isliye columns ke aar paar jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ghar ke liye uski directions par jao aur farq ke size jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shop ko saari rows se ek saath ghatao, size lo, aur har row mein jodo taaki har ghar ka ek number bache."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein pehla ghar 3 east aur 4 north hai: 7. Doosra 1 west, teesra 3 south. Case 2 mein walk 3 + 1 + 2 = 6 hai."
+            },
+            {
+              "explanation": "Pehla ghar shop par hi hai, isliye walk 0. Doosra 3 west aur 2 north hai: 5."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek map par ek shop aur chhe ghar. Play ek ek ghar par jaata hai: walk pehle east ya west, phir north ya south chalti hai, aur table mein dono hisse aur unka sum bharta hai. Choice shop ki jagah badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek point se table ki har row tak Manhattan distance kaise nikaalte hain?",
+        "back": "Point ko saari rows se ek saath ghatao, har value ka size lo, aur har row mein jodo. Rows points hon to ye `axis=1` hai: har row ka ek number bachta hai."
+      }
+    }
+  }
+}

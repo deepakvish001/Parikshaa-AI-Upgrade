@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-song-match-table-bug",
+  "version": 1,
+  "title": "The match table that scores above 1",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "similarity",
+      "debugging"
+    ],
+    "patterns": [
+      "cosine-similarity",
+      "axis-handling",
+      "debugging"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken program, numbers and tests; the classic idea of a table of cosines between two sets of rows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "Vectors and distance",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `m`, `k` and `d`; then come `m` lines with the listeners and `k` lines with the songs, `d` numbers in each.",
+  "output_format": "For every case `m` lines with `k` matches each, with 6 decimals. Then one line with `1` if both inputs were kept, or `0` if one was changed. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, k ≤ 200`\n- `1 ≤ d ≤ 100`\n- `the sum of (m + k) · d over all cases ≤ 60000`\n- `the sum of m · k over all cases ≤ 40000`\n- `-1000 ≤ every number ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "the sum of m * k over all cases is at most 40000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "the sum of (m + k) * d over all cases is at most 60000"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one listener and one song. A row of zeros gives matches of 0.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-copy-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the inputs safe but still works out one length for each column."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-axis-repaired.py"
+      },
+      "expect": "WA",
+      "why": "The table is right now, but the stored numbers of the caller are still written over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-songs-not-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the axis for the listeners only; the songs are still divided column by column."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 3\n3.00 4.00 0.00\n0.00 0.00 0.00\n6.00 8.00 0.00\n0.00 5.00 0.00\n",
+          "expected": "1.000000 0.800000\n0.000000 0.000000\n1\n",
+          "explanation": "Listener 1 and song 1 point the same way: 1. With song 2 the dot product is 20 and the lengths are 5 and 5: 0.8. Listener 2 holds only zeros. The last 1 says that the inputs were kept."
+        },
+        {
+          "input": "1\n1 3 2\n5.00 12.00\n12.00 5.00\n-5.00 -12.00\n0.00 2.00\n",
+          "expected": "0.710059 -1.000000 0.923077\n1\n",
+          "explanation": "The listener has length 13. The dot products are 120, -169 and 24, and the song lengths are 13, 13 and 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n2.00\n-3.00\n",
+          "note": "one listener, one song, one number"
+        },
+        {
+          "input": "1\n1 1 1\n0.00\n0.00\n",
+          "note": "only zeros on both sides"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2\n1000.00 -1000.00\n0.01 0.01\n1000.00 0.01\n",
+          "note": "the largest and the smallest numbers"
+        },
+        {
+          "input": "1\n3 3 1\n5.00\n0.00\n-1000.00\n0.01\n-7.00\n0.00\n",
+          "note": "one column: every match is 1, 0 or -1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 3\n1.00 2.00 3.00\n4.00 5.00 6.00\n7.00 8.00 10.00\n1.00 0.00 0.00\n0.00 2.00 0.00\n3.00 3.00 3.00\n",
+          "note": "as many listeners as songs as numbers: a wrong axis does not crash"
+        },
+        {
+          "input": "1\n1 3 2\n1.00 2.00\n3.00 1.00\n6.00 2.00\n300.00 100.00\n",
+          "note": "the same song at three loudnesses"
+        },
+        {
+          "input": "1\n2 2 3\n0.00 3.00 4.00\n0.00 0.00 0.00\n0.00 1.00 0.00\n0.00 0.00 0.00\n",
+          "note": "a column of zeros and a row of zeros"
+        },
+        {
+          "input": "1\n2 2 2\n1.00 0.00\n0.60 0.80\n0.00 1.00\n0.80 -0.60\n",
+          "note": "rows of length 1 already, on both sides"
+        },
+        {
+          "input": "1\n1 5 2\n2.00 1.00\n2.00 1.00\n1.00 2.00\n-1.00 2.00\n-2.00 -1.00\n4.00 0.00\n",
+          "note": "many songs for one listener"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          4,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          4,
+          4,
+          3,
+          "ints"
+        ],
+        [
+          13,
+          60,
+          5,
+          5,
+          5,
+          "square"
+        ],
+        [
+          14,
+          60,
+          4,
+          5,
+          3,
+          "zeros"
+        ],
+        [
+          15,
+          60,
+          4,
+          6,
+          4,
+          "loud"
+        ],
+        [
+          16,
+          60,
+          6,
+          2,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          200,
+          100,
+          "full"
+        ],
+        [
+          22,
+          40,
+          30,
+          30,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10,
+          30,
+          30,
+          30,
+          "square"
+        ],
+        [
+          32,
+          20,
+          40,
+          30,
+          10,
+          "loud"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Take one listener (3, 4) and one song (3, 4). Print the lengths the program works out. Are there as many of them as there are rows?",
+    "A sum along `axis=0` runs down a column. Each listener needs one length of its own, made from the numbers of its row.",
+    "`x /= something` writes into the array of the caller. `x = x / something` makes a new one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · k · d)",
+      "space": "O(m · k)",
+      "summary": "For every pair of a listener and a song add up the three sums again and divide."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · k · d)",
+      "space": "O((m + k) · d + m · k)",
+      "summary": "Work out one length for each row, divide into new arrays, and one matrix product fills the whole table."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of three listeners and four songs, and beside it the match table. One listener row and one song row light up at a time and their match is filled in. A control makes song S2 louder.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"loud","kind":"choice","label":{"en":"Loudness of S2 (times)","hi-Latn":"S2 kitna guna zor se"},"values":["1","2","5"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"L1 has length 5.00 and S1 has length 3.00. Their dot product is 14, so the match is 0.93.","hi-Latn":"L1 ki lambai 5.00 hai aur S1 ki 3.00. Unka dot product 14 hai, isliye match 0.93 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[3,0,4],[0,3,0],[1,4,1]],"tones":[["main","main","main"],[null,null,null],[null,null,null],["second","second","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93",null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.93","tone":"good"}]},{"caption":{"en":"L1 has length 5.00 and S2 has length 5.00. Their dot product is 24, so the match is 0.96.","hi-Latn":"L1 ki lambai 5.00 hai aur S2 ki 5.00. Unka dot product 24 hai, isliye match 0.96 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[3,0,4],[0,3,0],[1,4,1]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96",null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,"good",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.96","tone":"good"}]},{"caption":{"en":"L1 has length 5.00 and S3 has length 3.00. Their dot product is 0, so the match is 0.00.","hi-Latn":"L1 ki lambai 5.00 hai aur S3 ki 3.00. Unka dot product 0 hai, isliye match 0.00 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[3,0,4],[0,3,0],[1,4,1]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["second","second","second"],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,"good",null],[null,null,null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.00","tone":"good"}]},{"caption":{"en":"L1 has length 5.00 and S4 has length 4.24. Their dot product is 7, so the match is 0.33.","hi-Latn":"L1 ki lambai 5.00 hai aur S4 ki 4.24. Unka dot product 7 hai, isliye match 0.33 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[3,0,4],[0,3,0],[1,4,1]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.33","tone":"good"}]},{"caption":{"en":"L2 has length 3.00 and S1 has length 3.00. Their dot product is 8, so the match is 0.89.","hi-Latn":"L2 ki lambai 3.00 hai aur S1 ki 3.00. Unka dot product 8 hai, isliye match 0.89 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[3,0,4],[0,3,0],[1,4,1]],"tones":[[null,null,null],["main","main","main"],[null,null,null],["second","second","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89",null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["good",null,null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.89","tone":"good"}]},{"caption":{"en":"L2 has length 3.00 and S2 has length 5.00. Their dot product is 11, so the match is 0.73.","hi-Latn":"L2 ki lambai 3.00 hai aur S2 ki 5.00. Unka dot product 11 hai, isliye match 0.73 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[3,0,4],[0,3,0],[1,4,1]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73",null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,"good",null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.73","tone":"good"}]},{"caption":{"en":"L2 has length 3.00 and S3 has length 3.00. Their dot product is 6, so the match is 0.67.","hi-Latn":"L2 ki lambai 3.00 hai aur S3 ki 3.00. Unka dot product 6 hai, isliye match 0.67 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[3,0,4],[0,3,0],[1,4,1]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],["second","second","second"],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67",null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,"good",null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.67","tone":"good"}]},{"caption":{"en":"L2 has length 3.00 and S4 has length 4.24. Their dot product is 11, so the match is 0.86.","hi-Latn":"L2 ki lambai 3.00 hai aur S4 ki 4.24. Unka dot product 11 hai, isliye match 0.86 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[3,0,4],[0,3,0],[1,4,1]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67","0.86"],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,"good"],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.86","tone":"good"}]},{"caption":{"en":"L3 has length 5.10 and S1 has length 3.00. Their dot product is 7, so the match is 0.46.","hi-Latn":"L3 ki lambai 5.10 hai aur S1 ki 3.00. Unka dot product 7 hai, isliye match 0.46 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[3,0,4],[0,3,0],[1,4,1]],"tones":[[null,null,null],[null,null,null],["main","main","main"],["second","second","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67","0.86"],["0.46",null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["good",null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.46","tone":"good"}]},{"caption":{"en":"L3 has length 5.10 and S2 has length 5.00. Their dot product is 4, so the match is 0.16.","hi-Latn":"L3 ki lambai 5.10 hai aur S2 ki 5.00. Unka dot product 4 hai, isliye match 0.16 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[3,0,4],[0,3,0],[1,4,1]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null],["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67","0.86"],["0.46","0.16",null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,"good",null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.16","tone":"good"}]},{"caption":{"en":"L3 has length 5.10 and S3 has length 3.00. Their dot product is 15, so the match is 0.98.","hi-Latn":"L3 ki lambai 5.10 hai aur S3 ki 3.00. Unka dot product 15 hai, isliye match 0.98 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[3,0,4],[0,3,0],[1,4,1]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],["second","second","second"],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67","0.86"],["0.46","0.16","0.98",null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"good",null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.98","tone":"good"}]},{"caption":{"en":"L3 has length 5.10 and S4 has length 4.24. Their dot product is 21, so the match is 0.97.","hi-Latn":"L3 ki lambai 5.10 hai aur S4 ki 4.24. Unka dot product 21 hai, isliye match 0.97 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[3,0,4],[0,3,0],[1,4,1]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67","0.86"],["0.46","0.16","0.98","0.97"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"good"]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.97","tone":"good"}]}]},{"frames":[{"caption":{"en":"L1 has length 5.00 and S1 has length 3.00. Their dot product is 14, so the match is 0.93.","hi-Latn":"L1 ki lambai 5.00 hai aur S1 ki 3.00. Unka dot product 14 hai, isliye match 0.93 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[6,0,8],[0,3,0],[1,4,1]],"tones":[["main","main","main"],[null,null,null],[null,null,null],["second","second","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93",null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.93","tone":"good"}]},{"caption":{"en":"L1 has length 5.00 and S2 has length 10.00. Their dot product is 48, so the match is 0.96.","hi-Latn":"L1 ki lambai 5.00 hai aur S2 ki 10.00. Unka dot product 48 hai, isliye match 0.96 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[6,0,8],[0,3,0],[1,4,1]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96",null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,"good",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.96","tone":"good"}]},{"caption":{"en":"L1 has length 5.00 and S3 has length 3.00. Their dot product is 0, so the match is 0.00.","hi-Latn":"L1 ki lambai 5.00 hai aur S3 ki 3.00. Unka dot product 0 hai, isliye match 0.00 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[6,0,8],[0,3,0],[1,4,1]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["second","second","second"],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,"good",null],[null,null,null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.00","tone":"good"}]},{"caption":{"en":"L1 has length 5.00 and S4 has length 4.24. Their dot product is 7, so the match is 0.33.","hi-Latn":"L1 ki lambai 5.00 hai aur S4 ki 4.24. Unka dot product 7 hai, isliye match 0.33 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[6,0,8],[0,3,0],[1,4,1]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.33","tone":"good"}]},{"caption":{"en":"L2 has length 3.00 and S1 has length 3.00. Their dot product is 8, so the match is 0.89.","hi-Latn":"L2 ki lambai 3.00 hai aur S1 ki 3.00. Unka dot product 8 hai, isliye match 0.89 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[6,0,8],[0,3,0],[1,4,1]],"tones":[[null,null,null],["main","main","main"],[null,null,null],["second","second","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89",null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["good",null,null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.89","tone":"good"}]},{"caption":{"en":"L2 has length 3.00 and S2 has length 10.00. Their dot product is 22, so the match is 0.73.","hi-Latn":"L2 ki lambai 3.00 hai aur S2 ki 10.00. Unka dot product 22 hai, isliye match 0.73 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[6,0,8],[0,3,0],[1,4,1]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73",null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,"good",null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.73","tone":"good"}]},{"caption":{"en":"L2 has length 3.00 and S3 has length 3.00. Their dot product is 6, so the match is 0.67.","hi-Latn":"L2 ki lambai 3.00 hai aur S3 ki 3.00. Unka dot product 6 hai, isliye match 0.67 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[6,0,8],[0,3,0],[1,4,1]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],["second","second","second"],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67",null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,"good",null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.67","tone":"good"}]},{"caption":{"en":"L2 has length 3.00 and S4 has length 4.24. Their dot product is 11, so the match is 0.86.","hi-Latn":"L2 ki lambai 3.00 hai aur S4 ki 4.24. Unka dot product 11 hai, isliye match 0.86 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[6,0,8],[0,3,0],[1,4,1]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67","0.86"],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,"good"],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.86","tone":"good"}]},{"caption":{"en":"L3 has length 5.10 and S1 has length 3.00. Their dot product is 7, so the match is 0.46.","hi-Latn":"L3 ki lambai 5.10 hai aur S1 ki 3.00. Unka dot product 7 hai, isliye match 0.46 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[6,0,8],[0,3,0],[1,4,1]],"tones":[[null,null,null],[null,null,null],["main","main","main"],["second","second","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67","0.86"],["0.46",null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["good",null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.46","tone":"good"}]},{"caption":{"en":"L3 has length 5.10 and S2 has length 10.00. Their dot product is 8, so the match is 0.16.","hi-Latn":"L3 ki lambai 5.10 hai aur S2 ki 10.00. Unka dot product 8 hai, isliye match 0.16 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[6,0,8],[0,3,0],[1,4,1]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null],["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67","0.86"],["0.46","0.16",null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,"good",null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.16","tone":"good"}]},{"caption":{"en":"L3 has length 5.10 and S3 has length 3.00. Their dot product is 15, so the match is 0.98.","hi-Latn":"L3 ki lambai 5.10 hai aur S3 ki 3.00. Unka dot product 15 hai, isliye match 0.98 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[6,0,8],[0,3,0],[1,4,1]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],["second","second","second"],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67","0.86"],["0.46","0.16","0.98",null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"good",null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.98","tone":"good"}]},{"caption":{"en":"L3 has length 5.10 and S4 has length 4.24. Their dot product is 21, so the match is 0.97.","hi-Latn":"L3 ki lambai 5.10 hai aur S4 ki 4.24. Unka dot product 21 hai, isliye match 0.97 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[6,0,8],[0,3,0],[1,4,1]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67","0.86"],["0.46","0.16","0.98","0.97"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"good"]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.97","tone":"good"}]}]},{"frames":[{"caption":{"en":"L1 has length 5.00 and S1 has length 3.00. Their dot product is 14, so the match is 0.93.","hi-Latn":"L1 ki lambai 5.00 hai aur S1 ki 3.00. Unka dot product 14 hai, isliye match 0.93 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[15,0,20],[0,3,0],[1,4,1]],"tones":[["main","main","main"],[null,null,null],[null,null,null],["second","second","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93",null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.93","tone":"good"}]},{"caption":{"en":"L1 has length 5.00 and S2 has length 25.00. Their dot product is 120, so the match is 0.96.","hi-Latn":"L1 ki lambai 5.00 hai aur S2 ki 25.00. Unka dot product 120 hai, isliye match 0.96 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[15,0,20],[0,3,0],[1,4,1]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96",null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,"good",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.96","tone":"good"}]},{"caption":{"en":"L1 has length 5.00 and S3 has length 3.00. Their dot product is 0, so the match is 0.00.","hi-Latn":"L1 ki lambai 5.00 hai aur S3 ki 3.00. Unka dot product 0 hai, isliye match 0.00 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[15,0,20],[0,3,0],[1,4,1]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["second","second","second"],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,"good",null],[null,null,null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.00","tone":"good"}]},{"caption":{"en":"L1 has length 5.00 and S4 has length 4.24. Their dot product is 7, so the match is 0.33.","hi-Latn":"L1 ki lambai 5.00 hai aur S4 ki 4.24. Unka dot product 7 hai, isliye match 0.33 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[15,0,20],[0,3,0],[1,4,1]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"good"],[null,null,null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.33","tone":"good"}]},{"caption":{"en":"L2 has length 3.00 and S1 has length 3.00. Their dot product is 8, so the match is 0.89.","hi-Latn":"L2 ki lambai 3.00 hai aur S1 ki 3.00. Unka dot product 8 hai, isliye match 0.89 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[15,0,20],[0,3,0],[1,4,1]],"tones":[[null,null,null],["main","main","main"],[null,null,null],["second","second","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89",null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["good",null,null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.89","tone":"good"}]},{"caption":{"en":"L2 has length 3.00 and S2 has length 25.00. Their dot product is 55, so the match is 0.73.","hi-Latn":"L2 ki lambai 3.00 hai aur S2 ki 25.00. Unka dot product 55 hai, isliye match 0.73 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[15,0,20],[0,3,0],[1,4,1]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73",null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,"good",null,null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.73","tone":"good"}]},{"caption":{"en":"L2 has length 3.00 and S3 has length 3.00. Their dot product is 6, so the match is 0.67.","hi-Latn":"L2 ki lambai 3.00 hai aur S3 ki 3.00. Unka dot product 6 hai, isliye match 0.67 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[15,0,20],[0,3,0],[1,4,1]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],["second","second","second"],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67",null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,"good",null],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.67","tone":"good"}]},{"caption":{"en":"L2 has length 3.00 and S4 has length 4.24. Their dot product is 11, so the match is 0.86.","hi-Latn":"L2 ki lambai 3.00 hai aur S4 ki 4.24. Unka dot product 11 hai, isliye match 0.86 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[15,0,20],[0,3,0],[1,4,1]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67","0.86"],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,"good"],[null,null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.86","tone":"good"}]},{"caption":{"en":"L3 has length 5.10 and S1 has length 3.00. Their dot product is 7, so the match is 0.46.","hi-Latn":"L3 ki lambai 5.10 hai aur S1 ki 3.00. Unka dot product 7 hai, isliye match 0.46 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[15,0,20],[0,3,0],[1,4,1]],"tones":[[null,null,null],[null,null,null],["main","main","main"],["second","second","second"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67","0.86"],["0.46",null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["good",null,null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.46","tone":"good"}]},{"caption":{"en":"L3 has length 5.10 and S2 has length 25.00. Their dot product is 20, so the match is 0.16.","hi-Latn":"L3 ki lambai 5.10 hai aur S2 ki 25.00. Unka dot product 20 hai, isliye match 0.16 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[15,0,20],[0,3,0],[1,4,1]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null],["second","second","second"],[null,null,null],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67","0.86"],["0.46","0.16",null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,"good",null,null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.16","tone":"good"}]},{"caption":{"en":"L3 has length 5.10 and S3 has length 3.00. Their dot product is 15, so the match is 0.98.","hi-Latn":"L3 ki lambai 5.10 hai aur S3 ki 3.00. Unka dot product 15 hai, isliye match 0.98 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[15,0,20],[0,3,0],[1,4,1]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],["second","second","second"],[null,null,null]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67","0.86"],["0.46","0.16","0.98",null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"good",null]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.98","tone":"good"}]},{"caption":{"en":"L3 has length 5.10 and S4 has length 4.24. Their dot product is 21, so the match is 0.97.","hi-Latn":"L3 ki lambai 5.10 hai aur S4 ki 4.24. Unka dot product 21 hai, isliye match 0.97 hai."},"panels":[{"type":"cells","rows":[[4,0,3],[1,2,2],[0,5,1],[2,1,2],[15,0,20],[0,3,0],[1,4,1]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],["second","second","second"]],"rowNames":["L1","L2","L3","S1","S2","S3","S4"],"colNames":["tabla","flute","speed"],"title":{"en":"Listeners L, songs S","hi-Latn":"Listeners L, gaane S"}},{"type":"cells","rows":[["0.93","0.96","0.00","0.33"],["0.89","0.73","0.67","0.86"],["0.46","0.16","0.98","0.97"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"good"]],"rowNames":["L1","L2","L3"],"colNames":["S1","S2","S3","S4"],"title":{"en":"Match table","hi-Latn":"Match table"}}],"readouts":[{"label":"Match","value":"0.97","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A cosine table has values above 1 and the inputs changed after the call. What do you check?",
+    "back": "The axis of the lengths (`axis=1` with `keepdims=True` gives one length for each row) and in-place steps such as `x /= ...`, which write into the caller's array."
+  },
+  "related": [
+    "ml-arrows-cut-to-length-one",
+    "ml-angle-between-two-tunes",
+    "ml-nearest-ink-on-the-shelf"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Match table jo 1 se upar score deta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `m`, `k` aur `d` wali line se shuru hota hai; phir `m` lines mein listeners aur `k` lines mein gaane, har line mein `d` numbers.",
+      "output_format": "Har case ke liye `m` lines, har ek mein `k` matches, 6 decimals ke saath. Phir ek line mein `1` agar dono inputs waise hi rahe, ya `0` agar koi badla. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, k ≤ 200`\n- `1 ≤ d ≤ 100`\n- `the sum of (m + k) · d over all cases ≤ 60000`\n- `the sum of m · k over all cases ≤ 40000`\n- `-1000 ≤ every number ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek listener aur ek gaana hamesha hota hai. Zero wali row ke matches 0 hain.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek listener (3, 4) aur ek gaana (3, 4) lo. Program jo lambaiyan nikaalta hai unhe print karo. Kya wo utni hi hain jitni rows?",
+        "`axis=0` wala sum column mein neeche chalta hai. Har listener ko apni ek lambai chahiye, jo uski row ke numbers se bane.",
+        "`x /= something` bulane wale ke array mein likhta hai. `x = x / something` naya array banata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Listener aur gaane ke har jode ke liye teeno sums dobara jodo aur divide karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ki ek lambai nikaalo, divide karke naye arrays banao, aur ek matrix product poora table bhar deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Listener 1 aur gaana 1 ek hi disha mein hain: 1. Gaane 2 ke saath dot product 20 hai aur lambaiyan 5 aur 5: 0.8. Listener 2 mein sirf zero hain. Aakhri 1 batata hai ki inputs waise hi rahe."
+            },
+            {
+              "explanation": "Listener ki lambai 13 hai. Dot products 120, -169 aur 24 hain, aur gaanon ki lambaiyan 13, 13 aur 2."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen listeners aur chaar gaanon ka table, aur saath mein match table. Ek baar mein ek listener ki row aur ek gaane ki row chamakti hai aur unka match bharta hai. Ek control gaane S2 ko zor se bajata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Cosine table mein 1 se upar values hain aur call ke baad inputs badal gaye. Kya check karoge?",
+        "back": "Lambai ka axis (`axis=1` aur `keepdims=True` har row ki ek lambai deta hai) aur in-place steps jaise `x /= ...`, jo bulane wale ke array mein likhte hain."
+      }
+    }
+  }
+}
