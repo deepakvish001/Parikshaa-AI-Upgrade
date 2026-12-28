@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-pinch-more-last-taste",
+  "version": 1,
+  "title": "A pinch more, and how far the last taste moves",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1480,
+  "tags": {
+    "topics": [
+      "numpy",
+      "chain-rule",
+      "computation-graph"
+    ],
+    "patterns": [
+      "reverse-accumulation",
+      "topological-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of reverse accumulation of derivatives through a list of steps.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n` and `m`, the number of raw amounts and of steps. Then comes a line with the `n` raw amounts, then `m` lines with `op`, `a` and `b`.",
+  "output_format": "For every case one line: the last result, then the `n` pulls in order, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, 1 ≤ m ≤ 40000`\n- Over all cases, the `n` add up to at most `20000` and the `m` to at most `40000`\n- `-100 ≤ x[i] ≤ 100`, at most 2 decimals\n- `0 ≤ a, b`, and both are smaller than the number of the result being made\n- Every result lies between `-10000` and `10000`, every pull between `-1000000` and `1000000`\n- Two results compared by `max` are equal or at least `0.000000001` apart",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "op",
+      "type": "string",
+      "min": 1,
+      "max": 4,
+      "note": "add, mul, max or tanh"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 59999
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 59999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one raw amount and one step; an amount that never reaches the last result has pull 0.",
+    "ties": "When a max compares two equal results, only result a passes the pinch on.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-only-the-newest-share.py"
+      },
+      "expect": "WA",
+      "why": "Overwrites a pull instead of adding to it, so a result used by two steps loses one of its two ways to the end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-max-moves-both.py"
+      },
+      "expect": "WA",
+      "why": "Lets a max pass the pinch to both results, although the smaller one does not touch it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slope-from-before-the-tanh.py"
+      },
+      "expect": "WA",
+      "why": "Uses the value that went into the tanh in place of the value that came out of it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2\n2.00 3.00\nmul 0 1\nadd 2 0\n3 2\n0.50 -1.00 4.00\nmax 0 1\ntanh 3 3\n",
+          "expected": "8.000000 4.000000 2.000000\n0.462117 0.786448 0.000000 0.000000\n",
+          "explanation": "In case 1 the last result is x0 * x1 + x0 = 8. A pinch in x0 works through the product (3) and directly (1), 4 in all; a pinch in x1 counts 2 times. In case 2 the max takes 0.5, so only x0 matters, and tanh passes on 1 - 0.462117^2 of it."
+        },
+        {
+          "input": "1\n2 2\n1.50 1.50\nmax 0 1\nmul 2 2\n",
+          "expected": "2.250000 3.000000 0.000000\n",
+          "explanation": "The two amounts are equal, so the pinch passes through the first named, x0. The result is then multiplied by itself, which moves it 2 * 1.5 = 3 for each unit."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n3.00\nadd 0 0\n",
+          "note": "one amount added to itself"
+        },
+        {
+          "input": "1\n1 1\n0.70\ntanh 0 0\n",
+          "note": "one amount, one tanh"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n100.00 -100.00\nmul 0 1\n",
+          "note": "the largest amounts, and a product at the limit"
+        },
+        {
+          "input": "1\n2 2\n100.00 0.25\ntanh 0 0\nadd 2 1\n",
+          "note": "a tanh that is flat"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n1.00 1.00\nmax 1 0\n",
+          "note": "an equal max with the names the other way round"
+        },
+        {
+          "input": "1\n3 3\n1.50 -2.00 0.40\nmul 0 1\ntanh 2 2\nmul 4 0\n",
+          "note": "a step that nothing uses, and an amount that is never used"
+        },
+        {
+          "input": "1\n2 4\n0.80 -0.50\nadd 0 1\nmul 2 2\nmul 3 2\nadd 4 0\n",
+          "note": "one result used three times"
+        },
+        {
+          "input": "1\n3 3\n0.00 0.00 2.00\nmul 0 1\nadd 3 2\nmul 4 0\n",
+          "note": "products with zero"
+        },
+        {
+          "input": "1\n2 3\n-1.20 -0.30\nmax 0 1\nmax 0 2\nmul 3 0\n",
+          "note": "a max of two negative results"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          4,
+          8,
+          "tie"
+        ],
+        [
+          14,
+          40,
+          3,
+          12,
+          "tie"
+        ],
+        [
+          15,
+          30,
+          8,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          50,
+          2,
+          5,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          40000,
+          "wide"
+        ],
+        [
+          22,
+          5,
+          4000,
+          8000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          300,
+          40000,
+          "chain"
+        ],
+        [
+          32,
+          1,
+          20000,
+          19999,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one step alone. If result `a` moves a little, how far does the result of an `add`, a `mul`, a `max` or a `tanh` move?",
+    "Following each raw amount through the whole recipe costs `n` walks. Ask the question from the other end: how far does the last result move for each unit of the result just before it?",
+    "Keep one pull for every result, 1 for the last one and 0 for the rest. Go through the steps backwards; each step hands its own pull, times its local slope, to `a` and to `b`, and the shares add up."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n m)",
+      "space": "O(n + m)",
+      "summary": "For each raw amount walk the whole recipe forward and carry along how fast every result moves with it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Work out all results once, then walk the steps backwards and let each step pass its pull, times its local slope, to the results it used; the pulls of all raw amounts come out of this one walk."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small recipe drawn as boxes joined by lines, three raw amounts on the left and the last result on the right. A tiny pinch is added to one amount and travels step by step; bars show how far each result moves for one unit of the pinch.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"who","kind":"choice","label":{"en":"Pinch goes into","hi-Latn":"Chutki kisme"},"values":["A","B","C"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The recipe before any pinch. The last result is 0.287.","hi-Latn":"Chutki se pehle ki recipe. Aakhri result 0.287 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"mute"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"mute"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1"},{"from":"C","to":"s2"},{"from":"s1","to":"s2"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,0,0,0,0,0,0,0,0],"range":[-1,2.5],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"0.000","tone":"second"}]},{"caption":{"en":"A tiny pinch goes into A. Only A has moved, by 1 for each unit.","hi-Latn":"A mein ek chhoti chutki gayi. Abhi sirf A hila hai, har unit par 1."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"main"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"mute"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"mute"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1"},{"from":"C","to":"s2"},{"from":"s1","to":"s2"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[1,0,0,0,0,0,0,0,0],"range":[-1,2.5],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"0.000","tone":"second"}]},{"caption":{"en":"s1 is made by add from A and B. It moves 1.000 for each unit of the pinch.","hi-Latn":"s1 banta hai add se, A aur B lekar. Chutki ki har unit par ye 1.000 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"main"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"second"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"mute"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1","tone":"main"},{"from":"B","to":"s1"},{"from":"C","to":"s2"},{"from":"s1","to":"s2"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[1,0,0,1,0,0,0,0,0],"range":[-1,2.5],"tones":["main","mute","mute","second","mute","mute","mute","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"1.000","tone":"second"}]},{"caption":{"en":"s2 is made by mul from s1 and C. It moves 1.200 for each unit of the pinch.","hi-Latn":"s2 banta hai mul se, s1 aur C lekar. Chutki ki har unit par ye 1.200 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"main"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"main"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"second"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1","tone":"main"},{"from":"B","to":"s1"},{"from":"C","to":"s2"},{"from":"s1","to":"s2","tone":"main"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[1,0,0,1,1.2,0,0,0,0],"range":[-1,2.5],"tones":["main","mute","mute","main","second","mute","mute","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"1.200","tone":"second"}]},{"caption":{"en":"s3 is made by tanh from C. It moves 0.000 for each unit of the pinch.","hi-Latn":"s3 banta hai tanh se, C lekar. Chutki ki har unit par ye 0.000 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"main"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"main"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"main"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"second"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1","tone":"main"},{"from":"B","to":"s1"},{"from":"C","to":"s2"},{"from":"s1","to":"s2","tone":"main"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[1,0,0,1,1.2,0,0,0,0],"range":[-1,2.5],"tones":["main","mute","mute","main","main","second","mute","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"0.000","tone":"second"}]},{"caption":{"en":"s4 is made by max from s2 and A. It moves 1.000 for each unit of the pinch.","hi-Latn":"s4 banta hai max se, s2 aur A lekar. Chutki ki har unit par ye 1.000 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"main"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"main"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"main"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"second"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1","tone":"main"},{"from":"B","to":"s1"},{"from":"C","to":"s2"},{"from":"s1","to":"s2","tone":"main"},{"from":"C","to":"s3"},{"from":"A","to":"s4","tone":"main"},{"from":"s2","to":"s4","tone":"main"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[1,0,0,1,1.2,0,1,0,0],"range":[-1,2.5],"tones":["main","mute","mute","main","main","mute","second","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"1.000","tone":"second"}]},{"caption":{"en":"s5 is made by add from s4 and s3. It moves 1.000 for each unit of the pinch.","hi-Latn":"s5 banta hai add se, s4 aur s3 lekar. Chutki ki har unit par ye 1.000 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"main"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"main"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"main"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"main"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"second"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1","tone":"main"},{"from":"B","to":"s1"},{"from":"C","to":"s2"},{"from":"s1","to":"s2","tone":"main"},{"from":"C","to":"s3"},{"from":"A","to":"s4","tone":"main"},{"from":"s2","to":"s4","tone":"main"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5","tone":"main"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[1,0,0,1,1.2,0,1,1,0],"range":[-1,2.5],"tones":["main","mute","mute","main","main","mute","main","second","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"1.000","tone":"second"}]},{"caption":{"en":"last is made by mul from s5 and s1. It moves 1.634 for each unit of the pinch.","hi-Latn":"last banta hai mul se, s5 aur s1 lekar. Chutki ki har unit par ye 1.634 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"main"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"main"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"main"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"main"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"main"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"good"}],"edges":[{"from":"A","to":"s1","tone":"main"},{"from":"B","to":"s1"},{"from":"C","to":"s2"},{"from":"s1","to":"s2","tone":"main"},{"from":"C","to":"s3"},{"from":"A","to":"s4","tone":"main"},{"from":"s2","to":"s4","tone":"main"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5","tone":"main"},{"from":"s1","to":"last","tone":"main"},{"from":"s5","to":"last","tone":"main"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[1,0,0,1,1.2,0,1,1,1.634],"range":[-1,2.5],"tones":["main","mute","mute","main","main","mute","main","main","good"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"1.634","tone":"second"}]}]},{"frames":[{"caption":{"en":"The recipe before any pinch. The last result is 0.287.","hi-Latn":"Chutki se pehle ki recipe. Aakhri result 0.287 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"mute"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"mute"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1"},{"from":"C","to":"s2"},{"from":"s1","to":"s2"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,0,0,0,0,0,0,0,0],"range":[-1,2.5],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"0.000","tone":"second"}]},{"caption":{"en":"A tiny pinch goes into B. Only B has moved, by 1 for each unit.","hi-Latn":"B mein ek chhoti chutki gayi. Abhi sirf B hila hai, har unit par 1."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"main"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"mute"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"mute"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1"},{"from":"C","to":"s2"},{"from":"s1","to":"s2"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,1,0,0,0,0,0,0,0],"range":[-1,2.5],"tones":["mute","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"0.000","tone":"second"}]},{"caption":{"en":"s1 is made by add from A and B. It moves 1.000 for each unit of the pinch.","hi-Latn":"s1 banta hai add se, A aur B lekar. Chutki ki har unit par ye 1.000 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"main"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"second"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"mute"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1","tone":"main"},{"from":"C","to":"s2"},{"from":"s1","to":"s2"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,1,0,1,0,0,0,0,0],"range":[-1,2.5],"tones":["mute","main","mute","second","mute","mute","mute","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"1.000","tone":"second"}]},{"caption":{"en":"s2 is made by mul from s1 and C. It moves 1.200 for each unit of the pinch.","hi-Latn":"s2 banta hai mul se, s1 aur C lekar. Chutki ki har unit par ye 1.200 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"main"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"main"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"second"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1","tone":"main"},{"from":"C","to":"s2"},{"from":"s1","to":"s2","tone":"main"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,1,0,1,1.2,0,0,0,0],"range":[-1,2.5],"tones":["mute","main","mute","main","second","mute","mute","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"1.200","tone":"second"}]},{"caption":{"en":"s3 is made by tanh from C. It moves 0.000 for each unit of the pinch.","hi-Latn":"s3 banta hai tanh se, C lekar. Chutki ki har unit par ye 0.000 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"main"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"main"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"main"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"second"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1","tone":"main"},{"from":"C","to":"s2"},{"from":"s1","to":"s2","tone":"main"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,1,0,1,1.2,0,0,0,0],"range":[-1,2.5],"tones":["mute","main","mute","main","main","second","mute","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"0.000","tone":"second"}]},{"caption":{"en":"s4 is made by max from s2 and A. It moves 0.000 for each unit of the pinch.","hi-Latn":"s4 banta hai max se, s2 aur A lekar. Chutki ki har unit par ye 0.000 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"main"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"main"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"main"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"second"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1","tone":"main"},{"from":"C","to":"s2"},{"from":"s1","to":"s2","tone":"main"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4","tone":"main"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,1,0,1,1.2,0,0,0,0],"range":[-1,2.5],"tones":["mute","main","mute","main","main","mute","second","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"0.000","tone":"second"}]},{"caption":{"en":"s5 is made by add from s4 and s3. It moves 0.000 for each unit of the pinch.","hi-Latn":"s5 banta hai add se, s4 aur s3 lekar. Chutki ki har unit par ye 0.000 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"main"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"main"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"main"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"second"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1","tone":"main"},{"from":"C","to":"s2"},{"from":"s1","to":"s2","tone":"main"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4","tone":"main"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,1,0,1,1.2,0,0,0,0],"range":[-1,2.5],"tones":["mute","main","mute","main","main","mute","mute","second","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"0.000","tone":"second"}]},{"caption":{"en":"last is made by mul from s5 and s1. It moves 1.434 for each unit of the pinch.","hi-Latn":"last banta hai mul se, s5 aur s1 lekar. Chutki ki har unit par ye 1.434 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"main"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"main"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"main"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"good"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1","tone":"main"},{"from":"C","to":"s2"},{"from":"s1","to":"s2","tone":"main"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4","tone":"main"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last","tone":"main"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,1,0,1,1.2,0,0,0,1.434],"range":[-1,2.5],"tones":["mute","main","mute","main","main","mute","mute","mute","good"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"1.434","tone":"second"}]}]},{"frames":[{"caption":{"en":"The recipe before any pinch. The last result is 0.287.","hi-Latn":"Chutki se pehle ki recipe. Aakhri result 0.287 hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"mute"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"mute"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"mute"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1"},{"from":"C","to":"s2"},{"from":"s1","to":"s2"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,0,0,0,0,0,0,0,0],"range":[-1,2.5],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"0.000","tone":"second"}]},{"caption":{"en":"A tiny pinch goes into C. Only C has moved, by 1 for each unit.","hi-Latn":"C mein ek chhoti chutki gayi. Abhi sirf C hila hai, har unit par 1."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"main"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"mute"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"mute"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1"},{"from":"C","to":"s2"},{"from":"s1","to":"s2"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,0,1,0,0,0,0,0,0],"range":[-1,2.5],"tones":["mute","mute","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"1.000","tone":"second"}]},{"caption":{"en":"s1 is made by add from A and B. It moves 0.000 for each unit of the pinch.","hi-Latn":"s1 banta hai add se, A aur B lekar. Chutki ki har unit par ye 0.000 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"main"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"second"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"mute"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1"},{"from":"C","to":"s2"},{"from":"s1","to":"s2"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,0,1,0,0,0,0,0,0],"range":[-1,2.5],"tones":["mute","mute","main","second","mute","mute","mute","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"0.000","tone":"second"}]},{"caption":{"en":"s2 is made by mul from s1 and C. It moves 0.200 for each unit of the pinch.","hi-Latn":"s2 banta hai mul se, s1 aur C lekar. Chutki ki har unit par ye 0.200 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"main"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"mute"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"second"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"mute"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1"},{"from":"C","to":"s2","tone":"main"},{"from":"s1","to":"s2"},{"from":"C","to":"s3"},{"from":"A","to":"s4"},{"from":"s2","to":"s4"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,0,1,0,0.2,0,0,0,0],"range":[-1,2.5],"tones":["mute","mute","main","mute","second","mute","mute","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"0.200","tone":"second"}]},{"caption":{"en":"s3 is made by tanh from C. It moves 0.305 for each unit of the pinch.","hi-Latn":"s3 banta hai tanh se, C lekar. Chutki ki har unit par ye 0.305 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"main"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"mute"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"main"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"second"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1"},{"from":"C","to":"s2","tone":"main"},{"from":"s1","to":"s2"},{"from":"C","to":"s3","tone":"main"},{"from":"A","to":"s4"},{"from":"s2","to":"s4"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,0,1,0,0.2,0.305,0,0,0],"range":[-1,2.5],"tones":["mute","mute","main","mute","main","second","mute","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"0.305","tone":"second"}]},{"caption":{"en":"s4 is made by max from s2 and A. It moves 0.000 for each unit of the pinch.","hi-Latn":"s4 banta hai max se, s2 aur A lekar. Chutki ki har unit par ye 0.000 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"main"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"mute"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"main"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"main"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"second"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"mute"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1"},{"from":"C","to":"s2","tone":"main"},{"from":"s1","to":"s2"},{"from":"C","to":"s3","tone":"main"},{"from":"A","to":"s4"},{"from":"s2","to":"s4","tone":"main"},{"from":"s3","to":"s5"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,0,1,0,0.2,0.305,0,0,0],"range":[-1,2.5],"tones":["mute","mute","main","mute","main","main","second","mute","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"0.000","tone":"second"}]},{"caption":{"en":"s5 is made by add from s4 and s3. It moves 0.305 for each unit of the pinch.","hi-Latn":"s5 banta hai add se, s4 aur s3 lekar. Chutki ki har unit par ye 0.305 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"main"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"mute"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"main"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"main"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"second"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"mute"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1"},{"from":"C","to":"s2","tone":"main"},{"from":"s1","to":"s2"},{"from":"C","to":"s3","tone":"main"},{"from":"A","to":"s4"},{"from":"s2","to":"s4","tone":"main"},{"from":"s3","to":"s5","tone":"main"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,0,1,0,0.2,0.305,0,0.305,0],"range":[-1,2.5],"tones":["mute","mute","main","mute","main","main","mute","second","mute"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"0.305","tone":"second"}]},{"caption":{"en":"last is made by mul from s5 and s1. It moves 0.061 for each unit of the pinch.","hi-Latn":"last banta hai mul se, s5 aur s1 lekar. Chutki ki har unit par ye 0.061 hilta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.05,"y":0.92,"text":"A 0.60","tone":"mute"},{"id":"B","x":0.05,"y":0.55,"text":"B -0.40","tone":"mute"},{"id":"C","x":0.05,"y":0.08,"text":"C 1.20","tone":"main"},{"id":"s1","x":0.25,"y":0.68,"text":"+ 0.20","tone":"mute"},{"id":"s2","x":0.45,"y":0.42,"text":"x 0.24","tone":"main"},{"id":"s3","x":0.45,"y":0.08,"text":"tanh 0.83","tone":"main"},{"id":"s4","x":0.6,"y":0.92,"text":"max 0.60","tone":"mute"},{"id":"s5","x":0.76,"y":0.35,"text":"+ 1.43","tone":"main"},{"id":"last","x":0.95,"y":0.68,"text":"x 0.29","tone":"good"}],"edges":[{"from":"A","to":"s1"},{"from":"B","to":"s1"},{"from":"C","to":"s2","tone":"main"},{"from":"s1","to":"s2"},{"from":"C","to":"s3","tone":"main"},{"from":"A","to":"s4"},{"from":"s2","to":"s4","tone":"main"},{"from":"s3","to":"s5","tone":"main"},{"from":"s4","to":"s5"},{"from":"s1","to":"last"},{"from":"s5","to":"last","tone":"main"}]},{"type":"bars","names":["A","B","C","s1","s2","s3","s4","s5","last"],"values":[0,0,1,0,0.2,0.305,0,0.305,0.061],"range":[-1,2.5],"tones":["mute","mute","main","mute","main","main","mute","main","good"],"title":{"en":"Move for one unit of pinch","hi-Latn":"Chutki ki ek unit par hilna"}}],"readouts":[{"label":"Move here","value":"0.061","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A long list of steps makes one number from many inputs. How do you get its slope for every input at once?",
+    "back": "Compute all results forward, then go backwards from the last one with slope 1. Each step hands its slope, times its local slope, to what it used; shares that meet are added."
+  },
+  "related": [
+    "ml-tea-tray-waits-a-little",
+    "ml-flower-seller-old-diary",
+    "ml-board-squares-coin-worth"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek chutki zyada, aur aakhri swaad kitna hila",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n` aur `m` hain, kachchi matra aur steps ki ginti. Phir ek line mein `n` kachchi matra, phir `m` lines jinme `op`, `a` aur `b` hain.",
+      "output_format": "Har case ke liye ek line: aakhri result, phir kram se `n` pulls, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, 1 ≤ m ≤ 40000`\n- Saare cases mein `n` ka jod zyada se zyada `20000` aur `m` ka `40000`\n- `-100 ≤ x[i] ≤ 100`, zyada se zyada 2 decimals\n- `0 ≤ a, b`, aur dono us result ke number se chhote hain jo ban raha hai\n- Har result `-10000` aur `10000` ke beech, har pull `-1000000` aur `1000000` ke beech\n- `max` jin do results ko dekhta hai wo barabar hain ya kam se kam `0.000000001` door",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek kachchi matra aur ek step hamesha hai; jo matra aakhri result tak nahi pahunchti uska pull 0 hai.",
+        "ties": "Max do barabar results dekhe to chutki ka asar sirf result a se aage jaata hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek step ko akela dekho. Result `a` thoda hile to `add`, `mul`, `max` ya `tanh` ka result kitna hilta hai?",
+        "Har kachchi matra ke peeche poori recipe mein chalna `n` chakkar maangta hai. Sawaal doosre sire se poocho: aakhri result apne se theek pehle wale result ki har unit par kitna hilta hai?",
+        "Har result ka ek pull rakho, aakhri ka 1 aur baaki ka 0. Steps ko ulte kram mein dekho; har step apna pull, apni local slope se guna karke, `a` aur `b` ko deta hai, aur ye hisse judte jaate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kachchi matra ke liye poori recipe aage ki taraf chalo aur saath mein har result ke hilne ki raftaar rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare results ek baar nikaalo, phir steps ko ulta chalo aur har step apna pull, local slope se guna karke, un results ko de jo usne use kiye; saari kachchi matra ke pull isi ek chakkar mein mil jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein aakhri result x0 * x1 + x0 = 8 hai. x0 ki chutki product se (3) aur seedhe (1) asar karti hai, kul 4; x1 ki chutki 2 guna ginti hai. Case 2 mein max 0.5 leta hai, isliye sirf x0 ka asar hai, aur tanh uska 1 - 0.462117^2 aage deta hai."
+            },
+            {
+              "explanation": "Dono matra barabar hain, isliye chutki ka asar pehle likhe x0 se guzarta hai. Phir result apne aap se guna hota hai, jo har unit par 2 * 1.5 = 3 hilta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhoti recipe dabbon aur lines se bani hai, baayein teen kachchi matra aur daayein aakhri result. Ek matra mein chhoti chutki badhti hai aur step dar step aage jaati hai; bars dikhate hain ki chutki ki ek unit par har result kitna hilta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Steps ki lambi list bahut se inputs se ek number banati hai. Har input ke liye slope ek saath kaise milti hai?",
+        "back": "Saare results aage ki taraf nikaalo, phir aakhri se slope 1 lekar ulta chalo. Har step apni slope, local slope se guna karke, use kiye hue results ko deta hai; jo hisse milte hain wo judte hain."
+      }
+    }
+  }
+}

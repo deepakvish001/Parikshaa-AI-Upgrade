@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-board-squares-coin-worth",
+  "version": 1,
+  "title": "What every square of the board is worth",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1560,
+  "tags": {
+    "topics": [
+      "numpy",
+      "markov-chains",
+      "linear-systems"
+    ],
+    "patterns": [
+      "policy-evaluation",
+      "linear-solve"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, board, rules and tests; the classic idea of finding the long-run value of a fixed way of playing.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 15
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `n`, `small`, `big` and `keep`; then the `n` values of `to`; then the `n` values of `coins`; then the `n` values of `bold`.",
+  "output_format": "For every case one line: the `n` worths from square `0` on, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 500`\n- The sum of `n` over all cases is at most `1000`\n- `1 ≤ small ≤ big ≤ 12`\n- `0 ≤ keep ≤ 0.999`, at most 3 decimals\n- `0 ≤ to[i] ≤ n - 1` and `to[n - 1] = n - 1`\n- `-100 ≤ coins[i] ≤ 100`, whole numbers\n- `0 ≤ bold[i] ≤ 1`, at most 2 decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 500,
+      "note": "the sum over all cases is at most 1000"
+    },
+    {
+      "name": "small",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "big",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "keep",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.999"
+    },
+    {
+      "name": "to",
+      "type": "int",
+      "min": 0,
+      "max": 499
+    },
+    {
+      "name": "coins",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "bold",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two squares; the last one is worth 0.",
+    "ties": "Nothing to choose: her habits are fixed.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-after-a-hundred-turns.py"
+      },
+      "expect": "WA",
+      "why": "Looks only a hundred turns ahead, and with a keep close to 1 much of the worth lies further away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-lost-roll.py"
+      },
+      "expect": "WA",
+      "why": "Drops a roll that is too large in place of keeping her on the square, so the chances of a row no longer add up to 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-turned-round.py"
+      },
+      "expect": "WA",
+      "why": "Uses the table of chances turned round, from where she comes and not to where she goes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 2 0.500\n0 1 2\n0 4 10\n0.50 0.50 0.00\n",
+          "expected": "8.714286 8.571429 0.000000\n",
+          "explanation": "From square 1 she reaches the end with chance 0.75 and stays with 0.25: worth = 7.5 + 0.25 * 0.5 * worth, so 8.571429. From square 0 she goes to square 1 with chance 0.75 and to the end with 0.25: 0.75 * (4 + 0.5 * 8.571429) + 2.5."
+        },
+        {
+          "input": "1\n4 1 1 0.900\n0 1 0 3\n-1 5 7 100\n0.00 0.00 0.00 0.00\n",
+          "expected": "21.578947 18.421053 100.000000 0.000000\n",
+          "explanation": "From 1 she lands on 2 and the snake takes her to 0, for -1 coin. She circles between 0 and 1 for ever, and the shrinking coins still add up. Only a start on 2 reaches the end."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 0.900\n0 1\n3 8\n0.00 0.00\n",
+          "note": "two squares, a die of one side"
+        },
+        {
+          "input": "1\n2 1 6 0.500\n0 1\n0 12\n1.00 0.00\n",
+          "note": "two squares, a large die that seldom fits"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 3 0.000\n0 3 2 3\n1 -100 100 50\n0.30 0.60 1.00 0.00\n",
+          "note": "later coins count nothing"
+        },
+        {
+          "input": "1\n3 1 1 0.999\n0 0 2\n100 -100 7\n0.00 0.50 1.00\n",
+          "note": "later coins count almost fully and she can never finish"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2 4 0.900\n0 1 4 3 4\n0 5 9 -5 40\n0.50 0.25 0.75 1.00 0.00\n",
+          "note": "a ladder straight to the end"
+        },
+        {
+          "input": "1\n6 1 2 0.800\n0 4 2 1 4 5\n1 2 3 4 5 6\n0.50 0.50 0.50 0.50 0.50 0.50\n",
+          "note": "a snake that leads to a ladder: she is carried once only"
+        },
+        {
+          "input": "1\n5 3 3 0.700\n0 3 3 3 4\n2 0 0 11 -20\n0.00 0.40 0.00 1.00 0.00\n",
+          "note": "two rolls lead to the same square"
+        },
+        {
+          "input": "1\n4 1 3 0.950\n0 1 2 3\n-1 -2 -3 -4\n1.00 0.00 0.50 0.00\n",
+          "note": "all coins negative"
+        },
+        {
+          "input": "1\n5 2 3 0.600\n0 0 0 0 4\n10 1 1 1 30\n0.20 0.40 0.60 0.80 1.00\n",
+          "note": "every landing sends her back to the start"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          8,
+          "plain"
+        ],
+        [
+          14,
+          40,
+          8,
+          "snakes"
+        ],
+        [
+          15,
+          40,
+          9,
+          "wide"
+        ],
+        [
+          16,
+          40,
+          4,
+          "snakes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          500,
+          "full"
+        ],
+        [
+          22,
+          20,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          500,
+          "long"
+        ],
+        [
+          32,
+          60,
+          15,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Suppose somebody already told you the worth of every square. How would you check one square with a single turn?",
+    "One turn from `s` gives the coins of that turn plus `keep` times the worth of the new square, averaged over the rolls. That is one equation for each square, with the same `n` unknowns in all of them.",
+    "Build a table of chances, from square to square, with staying put when the roll is too large and an empty row for the last square. The unknown worths then stand on both sides; bring them to one side and solve all equations together."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rounds * n * big)",
+      "space": "O(n)",
+      "summary": "Start with worth 0 everywhere and look one more turn ahead again and again until nothing moves any more."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3 + n * big)",
+      "space": "O(n^2)",
+      "summary": "Write one equation per square, worth = average coins of one turn + keep times the average worth of where she ends up, and solve the n linear equations in one go."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A board of eight squares with one ladder and one snake, and the coins of each square. Below, bars show what each square is worth when only so many turns may be played; turn by turn the bars settle. The control sets how much later coins count.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"keep","kind":"choice","label":{"en":"Next turn counts","hi-Latn":"Agla turn kitna gine"},"values":["0.5","0.8","0.95"],"start":1}],"marks":[{"type":"rects","boxes":[[0,0,0.94,1],[1,0,1.94,1],[2,0,2.94,1],[3,0,3.94,1],[4,0,4.94,1],[5,0,5.94,1],[6,0,6.94,1]],"tone":"mute","labels":["0","1","2","3","4","5","6"]},{"type":"rects","boxes":[[7,0,7.94,1]],"tone":"good","labels":["7"]},{"type":"line","points":[[2.5,1],[3.5,1.8],[4.5,1]],"tone":"main"},{"type":"arrows","pairs":[[3.5,1.8,4.5,1]],"tone":"main"},{"type":"words","at":[3.5,2.05],"text":{"en":"ladder","hi-Latn":"seedhi"},"tone":"main"},{"type":"line","points":[[6.5,0],[4,-0.9],[1.5,0]],"tone":"bad"},{"type":"arrows","pairs":[[4,-0.9,1.5,0]],"tone":"bad"},{"type":"words","at":[4,-1.35],"text":{"en":"snake","hi-Latn":"saanp"},"tone":"bad"},{"type":"words","at":[1.47,1.25],"text":{"en":"+2"},"tone":"mute"},{"type":"words","at":[3.47,1.25],"text":{"en":"+5"},"tone":"mute"},{"type":"words","at":[4.47,1.55],"text":{"en":"-3"},"tone":"mute"},{"type":"words","at":[5.47,1.25],"text":{"en":"+4"},"tone":"mute"},{"type":"words","at":[7.47,1.25],"text":{"en":"+20"},"tone":"mute"},{"type":"rects","boxes":[[0,0,0.94,1],[1,0,1.94,1],[2,0,2.94,1],[3,0,3.94,1],[4,0,4.94,1],[5,0,5.94,1],[7,0,7.94,1]],"tone":"mute","labels":["0","1","2","3","4","5","7"]},{"type":"rects","boxes":[[6,0,6.94,1]],"tone":"good","labels":["6"]}],"scenes":[{"frames":[{"caption":{"en":"No turn is left: every square is worth 0.","hi-Latn":"Koi turn nahi bacha: har khaana 0 ka hai."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0,0,0,0,0,0,0,0],"range":[-2,22],"tones":["main","main","main","main","main","main","main","good"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"0","tone":"second"},{"label":"Largest change","value":"0.00","tone":"main"},{"label":"Square 0","value":"0.00","tone":"main"}]},{"caption":{"en":"With 1 turn to play, square 0 is worth 1.67. Square 6 is worth most, 13.33.","hi-Latn":"1 turn khelne hon to khaana 0 ki keemat 1.67 hai. Sabse keemti khaana 6 hai, 13.33."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.667,-1.667,3.5,-1,6.333,4.667,13.33,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"1","tone":"second"},{"label":"Largest change","value":"13.33","tone":"main"},{"label":"Square 0","value":"1.67","tone":"main"}]},{"caption":{"en":"With 2 turns to play, square 0 is worth 1.56. Square 6 is worth most, 15.56.","hi-Latn":"2 turn khelne hon to khaana 0 ki keemat 1.56 hai. Sabse keemti khaana 6 hai, 15.56."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.556,0.8889,4.083,1.361,7.75,4.5,15.56,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"2","tone":"second"},{"label":"Largest change","value":"2.56","tone":"main"},{"label":"Square 0","value":"1.56","tone":"main"}]},{"caption":{"en":"With 3 turns to play, square 0 is worth 2.72. Square 6 is worth most, 15.93.","hi-Latn":"3 turn khelne hon to khaana 0 ki keemat 2.72 hai. Sabse keemti khaana 6 hai, 15.93."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[2.722,1.676,4.975,2.032,7.907,5.338,15.93,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"3","tone":"second"},{"label":"Largest change","value":"1.17","tone":"main"},{"label":"Square 0","value":"2.72","tone":"main"}]},{"caption":{"en":"With 4 turns to play, square 0 is worth 3.05. Square 6 is worth most, 15.99.","hi-Latn":"4 turn khelne hon to khaana 0 ki keemat 3.05 hai. Sabse keemti khaana 6 hai, 15.99."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[3.054,1.797,5.281,2.22,8.252,5.67,15.99,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"4","tone":"second"},{"label":"Largest change","value":"0.34","tone":"main"},{"label":"Square 0","value":"3.05","tone":"main"}]},{"caption":{"en":"With 5 turns to play, square 0 is worth 3.14. Square 6 is worth most, 16.00.","hi-Latn":"5 turn khelne hon to khaana 0 ki keemat 3.14 hai. Sabse keemti khaana 6 hai, 16.00."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[3.139,1.957,5.4,2.373,8.373,5.738,16,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"5","tone":"second"},{"label":"Largest change","value":"0.16","tone":"main"},{"label":"Square 0","value":"3.14","tone":"main"}]},{"caption":{"en":"With 6 turns to play, square 0 is worth 3.21. Square 6 is worth most, 16.00.","hi-Latn":"6 turn khelne hon to khaana 0 ki keemat 3.21 hai. Sabse keemti khaana 6 hai, 16.00."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[3.214,2.02,5.467,2.432,8.409,5.797,16,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"6","tone":"second"},{"label":"Largest change","value":"0.08","tone":"main"},{"label":"Square 0","value":"3.21","tone":"main"}]},{"caption":{"en":"With 7 turns to play, square 0 is worth 3.24. Square 6 is worth most, 16.00.","hi-Latn":"7 turn khelne hon to khaana 0 ki keemat 3.24 hai. Sabse keemti khaana 6 hai, 16.00."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[3.243,2.04,5.495,2.454,8.434,5.823,16,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"7","tone":"second"},{"label":"Largest change","value":"0.03","tone":"main"},{"label":"Square 0","value":"3.24","tone":"main"}]},{"caption":{"en":"With 8 turns to play, square 0 is worth 3.25. Square 6 is worth most, 16.00.","hi-Latn":"8 turn khelne hon to khaana 0 ki keemat 3.25 hai. Sabse keemti khaana 6 hai, 16.00."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[3.254,2.052,5.506,2.467,8.444,5.832,16,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"8","tone":"second"},{"label":"Largest change","value":"0.01","tone":"main"},{"label":"Square 0","value":"3.25","tone":"main"}]},{"caption":{"en":"With 9 turns to play, square 0 is worth 3.26. Square 6 is worth most, 16.00.","hi-Latn":"9 turn khelne hon to khaana 0 ki keemat 3.26 hai. Sabse keemti khaana 6 hai, 16.00."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[3.26,2.057,5.512,2.472,8.448,5.837,16,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"9","tone":"second"},{"label":"Largest change","value":"0.01","tone":"main"},{"label":"Square 0","value":"3.26","tone":"main"}]},{"caption":{"en":"With 10 turns to play, square 0 is worth 3.26. Square 6 is worth most, 16.00.","hi-Latn":"10 turn khelne hon to khaana 0 ki keemat 3.26 hai. Sabse keemti khaana 6 hai, 16.00."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[3.262,2.059,5.514,2.474,8.45,5.839,16,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"10","tone":"second"},{"label":"Largest change","value":"0.00","tone":"main"},{"label":"Square 0","value":"3.26","tone":"main"}]},{"caption":{"en":"With 11 turns to play, square 0 is worth 3.26. Square 6 is worth most, 16.00.","hi-Latn":"11 turn khelne hon to khaana 0 ki keemat 3.26 hai. Sabse keemti khaana 6 hai, 16.00."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[3.264,2.06,5.515,2.475,8.451,5.84,16,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"11","tone":"second"},{"label":"Largest change","value":"0.00","tone":"main"},{"label":"Square 0","value":"3.26","tone":"main"}]},{"caption":{"en":"With 12 turns to play, square 0 is worth 3.26. Square 6 is worth most, 16.00.","hi-Latn":"12 turn khelne hon to khaana 0 ki keemat 3.26 hai. Sabse keemti khaana 6 hai, 16.00."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[3.264,2.061,5.516,2.475,8.452,5.84,16,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"12","tone":"second"},{"label":"Largest change","value":"0.00","tone":"main"},{"label":"Square 0","value":"3.26","tone":"main"}]}]},{"frames":[{"caption":{"en":"No turn is left: every square is worth 0.","hi-Latn":"Koi turn nahi bacha: har khaana 0 ka hai."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0,0,0,0,0,0,0,0],"range":[-2,22],"tones":["main","main","main","main","main","main","main","good"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"0","tone":"second"},{"label":"Largest change","value":"0.00","tone":"main"},{"label":"Square 0","value":"0.00","tone":"main"}]},{"caption":{"en":"With 1 turn to play, square 0 is worth 1.67. Square 6 is worth most, 13.33.","hi-Latn":"1 turn khelne hon to khaana 0 ki keemat 1.67 hai. Sabse keemti khaana 6 hai, 13.33."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.667,-1.667,3.5,-1,6.333,4.667,13.33,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"1","tone":"second"},{"label":"Largest change","value":"13.33","tone":"main"},{"label":"Square 0","value":"1.67","tone":"main"}]},{"caption":{"en":"With 2 turns to play, square 0 is worth 1.49. Square 6 is worth most, 16.89.","hi-Latn":"2 turn khelne hon to khaana 0 ki keemat 1.49 hai. Sabse keemti khaana 6 hai, 16.89."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.489,2.422,4.433,2.778,8.6,4.4,16.89,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"2","tone":"second"},{"label":"Largest change","value":"4.09","tone":"main"},{"label":"Square 0","value":"1.49","tone":"main"}]},{"caption":{"en":"With 3 turns to play, square 0 is worth 4.48. Square 6 is worth most, 17.84.","hi-Latn":"3 turn khelne hon to khaana 0 ki keemat 4.48 hai. Sabse keemti khaana 6 hai, 17.84."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[4.476,4.437,6.715,4.496,9.003,6.545,17.84,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"3","tone":"second"},{"label":"Largest change","value":"2.99","tone":"main"},{"label":"Square 0","value":"4.48","tone":"main"}]},{"caption":{"en":"With 4 turns to play, square 0 is worth 5.83. Square 6 is worth most, 18.09.","hi-Latn":"4 turn khelne hon to khaana 0 ki keemat 5.83 hai. Sabse keemti khaana 6 hai, 18.09."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[5.833,4.935,7.971,5.266,10.42,7.906,18.09,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"4","tone":"second"},{"label":"Largest change","value":"1.41","tone":"main"},{"label":"Square 0","value":"5.83","tone":"main"}]},{"caption":{"en":"With 5 turns to play, square 0 is worth 6.39. Square 6 is worth most, 18.16.","hi-Latn":"5 turn khelne hon to khaana 0 ki keemat 6.39 hai. Sabse keemti khaana 6 hai, 18.16."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[6.389,5.979,8.751,6.267,11.21,8.353,18.16,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"5","tone":"second"},{"label":"Largest change","value":"1.04","tone":"main"},{"label":"Square 0","value":"6.39","tone":"main"}]},{"caption":{"en":"With 6 turns to play, square 0 is worth 7.19. Square 6 is worth most, 18.18.","hi-Latn":"6 turn khelne hon to khaana 0 ki keemat 7.19 hai. Sabse keemti khaana 6 hai, 18.18."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[7.186,6.641,9.451,6.888,11.59,8.969,18.18,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"6","tone":"second"},{"label":"Largest change","value":"0.80","tone":"main"},{"label":"Square 0","value":"7.19","tone":"main"}]},{"caption":{"en":"With 7 turns to play, square 0 is worth 7.67. Square 6 is worth most, 18.18.","hi-Latn":"7 turn khelne hon to khaana 0 ki keemat 7.67 hai. Sabse keemti khaana 6 hai, 18.18."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[7.672,6.975,9.914,7.26,12,9.404,18.18,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"7","tone":"second"},{"label":"Largest change","value":"0.49","tone":"main"},{"label":"Square 0","value":"7.67","tone":"main"}]},{"caption":{"en":"With 8 turns to play, square 0 is worth 7.96. Square 6 is worth most, 18.18.","hi-Latn":"8 turn khelne hon to khaana 0 ki keemat 7.96 hai. Sabse keemti khaana 6 hai, 18.18."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[7.955,7.303,10.23,7.585,12.28,9.641,18.18,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"8","tone":"second"},{"label":"Largest change","value":"0.33","tone":"main"},{"label":"Square 0","value":"7.96","tone":"main"}]},{"caption":{"en":"With 9 turns to play, square 0 is worth 8.21. Square 6 is worth most, 18.18.","hi-Latn":"9 turn khelne hon to khaana 0 ki keemat 8.21 hai. Sabse keemti khaana 6 hai, 18.18."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8.21,7.531,10.47,7.808,12.45,9.847,18.18,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"9","tone":"second"},{"label":"Largest change","value":"0.25","tone":"main"},{"label":"Square 0","value":"8.21","tone":"main"}]},{"caption":{"en":"With 10 turns to play, square 0 is worth 8.38. Square 6 is worth most, 18.18.","hi-Latn":"10 turn khelne hon to khaana 0 ki keemat 8.38 hai. Sabse keemti khaana 6 hai, 18.18."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8.384,7.674,10.64,7.956,12.59,9.996,18.18,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"10","tone":"second"},{"label":"Largest change","value":"0.17","tone":"main"},{"label":"Square 0","value":"8.38","tone":"main"}]},{"caption":{"en":"With 11 turns to play, square 0 is worth 8.50. Square 6 is worth most, 18.18.","hi-Latn":"11 turn khelne hon to khaana 0 ki keemat 8.50 hai. Sabse keemti khaana 6 hai, 18.18."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8.499,7.787,10.75,8.07,12.69,10.09,18.18,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"11","tone":"second"},{"label":"Largest change","value":"0.12","tone":"main"},{"label":"Square 0","value":"8.50","tone":"main"}]},{"caption":{"en":"With 12 turns to play, square 0 is worth 8.59. Square 6 is worth most, 18.18.","hi-Latn":"12 turn khelne hon to khaana 0 ki keemat 8.59 hai. Sabse keemti khaana 6 hai, 18.18."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[8.587,7.868,10.84,8.151,12.75,10.17,18.18,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"12","tone":"second"},{"label":"Largest change","value":"0.09","tone":"main"},{"label":"Square 0","value":"8.59","tone":"main"}]}]},{"frames":[{"caption":{"en":"No turn is left: every square is worth 0.","hi-Latn":"Koi turn nahi bacha: har khaana 0 ka hai."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[0,0,0,0,0,0,0,0],"range":[-2,22],"tones":["main","main","main","main","main","main","main","good"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"0","tone":"second"},{"label":"Largest change","value":"0.00","tone":"main"},{"label":"Square 0","value":"0.00","tone":"main"}]},{"caption":{"en":"With 1 turn to play, square 0 is worth 1.67. Square 6 is worth most, 13.33.","hi-Latn":"1 turn khelne hon to khaana 0 ki keemat 1.67 hai. Sabse keemti khaana 6 hai, 13.33."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.667,-1.667,3.5,-1,6.333,4.667,13.33,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"1","tone":"second"},{"label":"Largest change","value":"13.33","tone":"main"},{"label":"Square 0","value":"1.67","tone":"main"}]},{"caption":{"en":"With 2 turns to play, square 0 is worth 1.46. Square 6 is worth most, 17.56.","hi-Latn":"2 turn khelne hon to khaana 0 ki keemat 1.46 hai. Sabse keemti khaana 6 hai, 17.56."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[1.456,3.189,4.608,3.486,9.025,4.35,17.56,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"2","tone":"second"},{"label":"Largest change","value":"4.86","tone":"main"},{"label":"Square 0","value":"1.46","tone":"main"}]},{"caption":{"en":"With 3 turns to play, square 0 is worth 5.67. Square 6 is worth most, 18.89.","hi-Latn":"3 turn khelne hon to khaana 0 ki keemat 5.67 hai. Sabse keemti khaana 6 hai, 18.89."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[5.667,6.03,7.826,5.909,9.593,7.375,18.89,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"3","tone":"second"},{"label":"Largest change","value":"4.21","tone":"main"},{"label":"Square 0","value":"5.67","tone":"main"}]},{"caption":{"en":"With 4 turns to play, square 0 is worth 7.94. Square 6 is worth most, 19.32.","hi-Latn":"4 turn khelne hon to khaana 0 ki keemat 7.94 hai. Sabse keemti khaana 6 hai, 19.32."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[7.94,6.864,9.929,7.198,11.96,9.653,19.32,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"4","tone":"second"},{"label":"Largest change","value":"2.37","tone":"main"},{"label":"Square 0","value":"7.94","tone":"main"}]},{"caption":{"en":"With 5 turns to play, square 0 is worth 9.05. Square 6 is worth most, 19.45.","hi-Latn":"5 turn khelne hon to khaana 0 ki keemat 9.05 hai. Sabse keemti khaana 6 hai, 19.45."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[9.047,8.941,11.48,9.189,13.53,10.54,19.45,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"5","tone":"second"},{"label":"Largest change","value":"2.08","tone":"main"},{"label":"Square 0","value":"9.05","tone":"main"}]},{"caption":{"en":"With 6 turns to play, square 0 is worth 10.93. Square 6 is worth most, 19.49.","hi-Latn":"6 turn khelne hon to khaana 0 ki keemat 10.93 hai. Sabse keemti khaana 6 hai, 19.49."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[10.93,10.5,13.13,10.66,14.43,12,19.49,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"6","tone":"second"},{"label":"Largest change","value":"1.88","tone":"main"},{"label":"Square 0","value":"10.93","tone":"main"}]},{"caption":{"en":"With 7 turns to play, square 0 is worth 12.29. Square 6 is worth most, 19.51.","hi-Latn":"7 turn khelne hon to khaana 0 ki keemat 12.29 hai. Sabse keemti khaana 6 hai, 19.51."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[12.29,11.44,14.43,11.7,15.6,13.22,19.51,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"7","tone":"second"},{"label":"Largest change","value":"1.36","tone":"main"},{"label":"Square 0","value":"12.29","tone":"main"}]},{"caption":{"en":"With 8 turns to play, square 0 is worth 13.23. Square 6 is worth most, 19.51.","hi-Latn":"8 turn khelne hon to khaana 0 ki keemat 13.23 hai. Sabse keemti khaana 6 hai, 19.51."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[13.23,12.53,15.47,12.78,16.52,14.01,19.51,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"8","tone":"second"},{"label":"Largest change","value":"1.09","tone":"main"},{"label":"Square 0","value":"13.23","tone":"main"}]},{"caption":{"en":"With 9 turns to play, square 0 is worth 14.24. Square 6 is worth most, 19.51.","hi-Latn":"9 turn khelne hon to khaana 0 ki keemat 14.24 hai. Sabse keemti khaana 6 hai, 19.51."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[14.24,13.43,16.43,13.66,17.19,14.82,19.51,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"9","tone":"second"},{"label":"Largest change","value":"1.01","tone":"main"},{"label":"Square 0","value":"14.24","tone":"main"}]},{"caption":{"en":"With 10 turns to play, square 0 is worth 15.06. Square 6 is worth most, 19.51.","hi-Latn":"10 turn khelne hon to khaana 0 ki keemat 15.06 hai. Sabse keemti khaana 6 hai, 19.51."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[15.06,14.1,17.22,14.36,17.85,15.52,19.51,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"10","tone":"second"},{"label":"Largest change","value":"0.82","tone":"main"},{"label":"Square 0","value":"15.06","tone":"main"}]},{"caption":{"en":"With 11 turns to play, square 0 is worth 15.70. Square 6 is worth most, 19.51.","hi-Latn":"11 turn khelne hon to khaana 0 ki keemat 15.70 hai. Sabse keemti khaana 6 hai, 19.51."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[15.7,14.74,17.88,14.99,18.4,16.06,19.51,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"11","tone":"second"},{"label":"Largest change","value":"0.66","tone":"main"},{"label":"Square 0","value":"15.70","tone":"main"}]},{"caption":{"en":"With 12 turns to play, square 0 is worth 16.29. Square 6 is worth most, 19.51.","hi-Latn":"12 turn khelne hon to khaana 0 ki keemat 16.29 hai. Sabse keemti khaana 6 hai, 19.51."},"panels":[{"type":"plot","x":[0,8],"y":[-1.7,2.4],"marks":[13,14,2,3,4,5,6,7,8,9,10,11,12],"title":{"en":"Squares and the coins you get there","hi-Latn":"Khaane aur wahan milne wale coins"}},{"type":"bars","names":["0","1","2","3","4","5","6","7"],"values":[16.29,15.27,18.45,15.53,18.84,16.54,19.51,0],"range":[-2,22],"tones":["main","main","main","main","main","main","good","main"],"title":{"en":"Worth with this many turns","hi-Latn":"Itne turns mein keemat"}}],"readouts":[{"label":"Turns","value":"12","tone":"second"},{"label":"Largest change","value":"0.59","tone":"main"},{"label":"Square 0","value":"16.29","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A game with chances goes on for ever and later rewards shrink. How do you find the exact worth of every state under fixed habits?",
+    "back": "Each worth is one turn's average reward plus `keep` times the average worth of the next state. That is one linear equation a state: solve them together."
+  },
+  "related": [
+    "ml-pinch-more-last-taste",
+    "ml-tea-tray-waits-a-little",
+    "ml-seedlings-lucky-split"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Board ke har khaane ki keemat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `n`, `small`, `big` aur `keep`; phir `to` ki `n` values; phir `coins` ki `n` values; phir `bold` ki `n` values.",
+      "output_format": "Har case ke liye ek line: khaane `0` se shuru karke `n` worths, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 500`\n- Saare cases mein `n` ka jod zyada se zyada `1000` hai\n- `1 ≤ small ≤ big ≤ 12`\n- `0 ≤ keep ≤ 0.999`, zyada se zyada 3 decimals\n- `0 ≤ to[i] ≤ n - 1` aur `to[n - 1] = n - 1`\n- `-100 ≤ coins[i] ≤ 100`, poore numbers\n- `0 ≤ bold[i] ≤ 1`, zyada se zyada 2 decimals",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam do khaane hamesha hain; aakhri ki worth 0 hai.",
+        "ties": "Kuch chunna nahi hai: uski aadatein tay hain.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Maan lo kisi ne tumhe har khaane ki worth bata di. Ek khaane ko sirf ek turn se kaise jaanchoge?",
+        "`s` se ek turn us turn ke coins deta hai plus `keep` guna naye khaane ki worth, rolls par average karke. Har khaane ke liye ye ek equation hai, aur sab mein wahi `n` unknowns hain.",
+        "Khaane se khaane tak ke chances ki table banao; roll zyada ho to wahin rehna, aur aakhri khaane ki row khaali. Unknown worths dono taraf hain; unhe ek taraf laao aur saari equations ek saath hal karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jagah worth 0 se shuru karo aur baar baar ek turn aur aage dekho, jab tak kuch hilna band na ho jaaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har khaane ki ek equation likho, worth = ek turn ke average coins + keep guna us jagah ki average worth jahan wo pahunchti hai, aur n linear equations ek baar mein hal karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Khaane 1 se wo 0.75 chance se ant par pahunchti hai aur 0.25 se wahin rehti hai: worth = 7.5 + 0.25 * 0.5 * worth, yaani 8.571429. Khaane 0 se wo 0.75 chance se khaane 1 aur 0.25 se ant par jaati hai: 0.75 * (4 + 0.5 * 8.571429) + 2.5."
+            },
+            {
+              "explanation": "1 se wo 2 par utarti hai aur saanp use 0 par le jaata hai, -1 coin ke saath. Wo hamesha 0 aur 1 ke beech ghoomti hai, aur ghatte coins ka jod phir bhi tay hai. Sirf 2 se shuru karne par ant milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath khaanon ka board, ek seedhi aur ek saanp, aur har khaane ke coins. Neeche bars dikhate hain ki sirf itne turns khelne par har khaana kitne ka hai; turn dar turn bars thamte hain. Control se tay hota hai ki baad ke coins kitne gine jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Chances wala game hamesha chal sakta hai aur baad ke rewards ghatte hain. Tay aadaton ke saath har state ki exact keemat kaise milegi?",
+        "back": "Har keemat = ek turn ka average reward plus `keep` guna agli state ki average keemat. Har state ki ek linear equation: sabko ek saath hal karo."
+      }
+    }
+  }
+}

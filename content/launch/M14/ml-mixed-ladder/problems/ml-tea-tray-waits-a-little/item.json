@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-tea-tray-waits-a-little",
+  "version": 1,
+  "title": "The tea tray that waits a little",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "serving",
+      "latency"
+    ],
+    "patterns": [
+      "event-simulation",
+      "nearest-rank-percentile"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the idea of serving requests in groups with a time limit, as model servers do.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `cups`, `patience` and `trip`; then the `n` seconds of `arrive`.",
+  "output_format": "For every case one line: the two percentiles as whole numbers, then the average fill with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`\n- The sum of `n` over all cases is at most `100000`\n- `1 ≤ cups ≤ 1000`\n- `0 ≤ patience ≤ 1000000`\n- `1 ≤ trip ≤ 1000`\n- `0 ≤ arrive[i] ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "cups",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "patience",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "trip",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "arrive",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one order.",
+    "ties": "An order that comes in at the very second the boy leaves counts as waiting; among cups ordered in the same second the order does not matter.",
+    "floating": "The fill is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-boy-is-always-there.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the boy may still be on his way, so a second tray leaves without anyone to carry it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-misses-the-last-second.py"
+      },
+      "expect": "WA",
+      "why": "Leaves behind the order that comes in at the very second the tray leaves."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-place-rounded-down.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the place of the percentile down in place of up, so the slow end looks faster than it is."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 2 10 5\n0 3 4 20\n5 3 0 10\n1 1 2 5 6\n",
+          "expected": "3 10 0.666667\n5 9 0.833333\n",
+          "explanation": "In case 1 the trays leave at 3 (two cups), 14 and 30. The cup of second 4 has waited out its 10 seconds. The waits are 3, 0, 10, 10; places 2 and 4 are 3 and 10. The 4 cups went on 3 trays of 2. In case 2 the boy leaves at 1 with two cups, is back at 11 and takes the other three."
+        },
+        {
+          "input": "1\n3 4 6 3\n0 6 7\n",
+          "expected": "6 6 0.375000\n",
+          "explanation": "At second 6 the patience of the first cup ends, and the cup ordered in that same second goes along. The last cup leaves alone at 13. The waits are 6, 0, 6, and 3 cups went on 2 trays of 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5 7 3\n0\n",
+          "note": "one cup that waits out its patience"
+        },
+        {
+          "input": "1\n1 1 7 3\n4\n",
+          "note": "one cup on a tray of one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1000 1000000 1000\n0 1000000 1000000\n",
+          "note": "the largest patience, a tray that never fills"
+        },
+        {
+          "input": "1\n7 3 0 1000\n1000000 1000000 1000000 1000000 1000000 1000000 1000000\n",
+          "note": "no patience at all, everything in one second"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 4 1\n2 3 6\n",
+          "note": "the tray fills in the very second the patience ends"
+        },
+        {
+          "input": "1\n4 2 9 5\n0 0 5 5\n",
+          "note": "the boy is back in the second the next tray is ready"
+        },
+        {
+          "input": "1\n9 2 3 7\n0 1 1 1 2 2 3 3 3\n",
+          "note": "a long queue while he is away, more than one tray"
+        },
+        {
+          "input": "1\n20 1 0 2\n0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19\n",
+          "note": "twenty cups: place 19 is the 95th percentile and not place 20"
+        },
+        {
+          "input": "1\n5 1 100 3\n0 1 2 50 51\n",
+          "note": "a tray of one: patience plays no part"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          25,
+          "burst"
+        ],
+        [
+          13,
+          40,
+          21,
+          60,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          10,
+          40,
+          "even"
+        ],
+        [
+          15,
+          40,
+          25,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          6,
+          120,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          1000000,
+          "rush"
+        ],
+        [
+          22,
+          5,
+          20000,
+          1000000,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          100000,
+          1000000,
+          "single"
+        ],
+        [
+          32,
+          60,
+          20,
+          100,
+          "twenty"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look only at the oldest cup that has not left. Which two moments could send the boy off, and which one comes first?",
+    "The tray is full when the cup `cups - 1` places after the oldest one comes in. The boy leaves at the earlier of that second and the end of the patience, but never before he is back.",
+    "After you know the leaving second, count the orders up to and including it, at most `cups`. The next oldest cup starts the next trip, so each trip is one step and not one second."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + last second)",
+      "space": "O(n)",
+      "summary": "Live through every second: put the new orders in the queue, then look whether the boy is there and may leave."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Jump from trip to trip: the leaving second is the earlier of the tray being full and the patience running out, but not before the boy is back; then sort the waiting times and read the two places."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten cups on a time line, one row a cup. A bar grows from the second a cup is ordered to the second the tray leaves with it. A second picture stacks how full each tray was. The control sets how long the oldest cup may wait.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"p","kind":"choice","label":{"en":"Longest wait allowed (s)","hi-Latn":"Sabse lamba sabr (s)"},"values":["0","5","20"],"start":1}],"marks":[{"type":"rects","boxes":[[0,0.7,0.4,1.3]],"tone":"bad"},{"type":"segments","pairs":[[0,0,0,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[0,0.7,0.4,1.3]],"tone":"good"},{"type":"rects","boxes":[[0,0,8,0.5]],"tone":"second"},{"type":"rects","boxes":[[2,1.7,2.4,2.3]],"tone":"bad"},{"type":"segments","pairs":[[2,0,2,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[2,1.7,5,2.3],[5,2.7,5.4,3.3]],"tone":"bad"},{"type":"segments","pairs":[[5,0,5,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[2,1.7,6,2.3],[5,2.7,6,3.3],[6,3.7,6.4,4.3]],"tone":"bad"},{"type":"segments","pairs":[[6,0,6,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[2,1.7,8,2.3],[5,2.7,8,3.3],[6,3.7,8,4.3]],"tone":"good"},{"type":"segments","pairs":[[8,0,8,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[8,0,16,0.5]],"tone":"second"},{"type":"rects","boxes":[[14,4.7,14.4,5.3]],"tone":"bad"},{"type":"segments","pairs":[[14,0,14,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[14,4.7,15,5.3],[15,5.7,15.4,6.3]],"tone":"bad"},{"type":"segments","pairs":[[15,0,15,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[14,4.7,16,5.3],[15,5.7,16,6.3],[16,6.7,16.4,7.3]],"tone":"bad"},{"type":"segments","pairs":[[16,0,16,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[14,4.7,16,5.3],[15,5.7,16,6.3],[16,6.7,16.4,7.3]],"tone":"good"},{"type":"rects","boxes":[[16,0,24,0.5]],"tone":"second"},{"type":"rects","boxes":[[30,7.7,30.4,8.3]],"tone":"bad"},{"type":"segments","pairs":[[30,0,30,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[30,7.7,30.4,8.3]],"tone":"good"},{"type":"rects","boxes":[[30,0,38,0.5]],"tone":"second"},{"type":"rects","boxes":[[31,8.7,31.4,9.3]],"tone":"bad"},{"type":"segments","pairs":[[31,0,31,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[31,8.7,38,9.3]],"tone":"good"},{"type":"segments","pairs":[[38,0,38,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[38,0,46,0.5]],"tone":"second"},{"type":"rects","boxes":[[45,9.7,45.4,10.3]],"tone":"bad"},{"type":"segments","pairs":[[45,0,45,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[45,9.7,46,10.3]],"tone":"good"},{"type":"segments","pairs":[[46,0,46,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[46,0,54,0.5]],"tone":"second"},{"type":"rects","boxes":[[0,0.7,2,1.3],[2,1.7,2.4,2.3]],"tone":"bad"},{"type":"rects","boxes":[[0,0.7,5,1.3],[2,1.7,5,2.3],[5,2.7,5.4,3.3]],"tone":"bad"},{"type":"rects","boxes":[[0,0.7,5,1.3],[2,1.7,5,2.3],[5,2.7,5.4,3.3]],"tone":"good"},{"type":"rects","boxes":[[5,0,13,0.5]],"tone":"second"},{"type":"rects","boxes":[[6,3.7,6.4,4.3]],"tone":"bad"},{"type":"rects","boxes":[[6,3.7,13,4.3]],"tone":"good"},{"type":"segments","pairs":[[13,0,13,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[13,0,21,0.5]],"tone":"second"},{"type":"rects","boxes":[[14,4.7,21,5.3],[15,5.7,21,6.3],[16,6.7,21,7.3]],"tone":"good"},{"type":"segments","pairs":[[21,0,21,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[21,0,29,0.5]],"tone":"second"},{"type":"rects","boxes":[[30,7.7,31,8.3],[31,8.7,31.4,9.3]],"tone":"bad"},{"type":"rects","boxes":[[30,7.7,35,8.3],[31,8.7,35,9.3]],"tone":"good"},{"type":"segments","pairs":[[35,0,35,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[35,0,43,0.5]],"tone":"second"},{"type":"rects","boxes":[[45,9.7,50,10.3]],"tone":"good"},{"type":"segments","pairs":[[50,0,50,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[50,0,58,0.5]],"tone":"second"},{"type":"rects","boxes":[[0,0.7,6,1.3],[2,1.7,6,2.3],[5,2.7,6,3.3],[6,3.7,6.4,4.3]],"tone":"bad"},{"type":"rects","boxes":[[0,0.7,6,1.3],[2,1.7,6,2.3],[5,2.7,6,3.3],[6,3.7,6.4,4.3]],"tone":"good"},{"type":"rects","boxes":[[6,0,14,0.5]],"tone":"second"},{"type":"rects","boxes":[[14,4.7,30,5.3],[15,5.7,30,6.3],[16,6.7,30,7.3],[30,7.7,30.4,8.3]],"tone":"bad"},{"type":"rects","boxes":[[14,4.7,30,5.3],[15,5.7,30,6.3],[16,6.7,30,7.3],[30,7.7,30.4,8.3]],"tone":"good"},{"type":"rects","boxes":[[31,8.7,45,9.3],[45,9.7,45.4,10.3]],"tone":"bad"},{"type":"rects","boxes":[[31,8.7,51,9.3],[45,9.7,51,10.3]],"tone":"good"},{"type":"segments","pairs":[[51,0,51,11]],"tone":"main","dashed":true},{"type":"rects","boxes":[[51,0,59,0.5]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"Second 0: cup 1 is ordered. Cups waiting now: 1.","hi-Latn":"Second 0: cup 1 ka order aaya. Abhi intezaar mein: 1 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[0,1],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5","T6"],"values":[0,0,0,0,0,0],"range":[0,4],"tones":["good","good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"-","tone":"good"},{"label":"Trips","value":"0","tone":"second"}]},{"caption":{"en":"Second 0: tray 1 leaves with 1 of 4 cups. Its oldest cup waited 0 s.","hi-Latn":"Second 0: tray 1 mein 1 cup nikle, jagah 4 ki thi. Sabse purana cup 0 s ruka."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[2,1,3],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5","T6"],"values":[1,0,0,0,0,0],"range":[0,4],"tones":["good","good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"0 s","tone":"good"},{"label":"Trips","value":"1","tone":"second"}]},{"caption":{"en":"Second 2: cup 2 is ordered. Cups waiting now: 1.","hi-Latn":"Second 2: cup 2 ka order aaya. Abhi intezaar mein: 1 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[2,4,5,3],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5","T6"],"values":[1,0,0,0,0,0],"range":[0,4],"tones":["good","good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"0 s","tone":"good"},{"label":"Trips","value":"1","tone":"second"}]},{"caption":{"en":"Second 5: cup 3 is ordered. Cups waiting now: 2.","hi-Latn":"Second 5: cup 3 ka order aaya. Abhi intezaar mein: 2 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[2,6,7,3],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5","T6"],"values":[1,0,0,0,0,0],"range":[0,4],"tones":["good","good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"0 s","tone":"good"},{"label":"Trips","value":"1","tone":"second"}]},{"caption":{"en":"Second 6: cup 4 is ordered. Cups waiting now: 3.","hi-Latn":"Second 6: cup 4 ka order aaya. Abhi intezaar mein: 3 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[2,8,9,3],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5","T6"],"values":[1,0,0,0,0,0],"range":[0,4],"tones":["good","good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"0 s","tone":"good"},{"label":"Trips","value":"1","tone":"second"}]},{"caption":{"en":"Second 8: tray 2 leaves with 3 of 4 cups. Its oldest cup waited 6 s.","hi-Latn":"Second 8: tray 2 mein 3 cup nikle, jagah 4 ki thi. Sabse purana cup 6 s ruka."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[2,10,11,3,12],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5","T6"],"values":[1,3,0,0,0,0],"range":[0,4],"tones":["good","good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"6 s","tone":"good"},{"label":"Trips","value":"2","tone":"second"}]},{"caption":{"en":"Second 14: cup 5 is ordered. Cups waiting now: 1.","hi-Latn":"Second 14: cup 5 ka order aaya. Abhi intezaar mein: 1 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[2,10,13,14,3,12],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5","T6"],"values":[1,3,0,0,0,0],"range":[0,4],"tones":["good","good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"6 s","tone":"good"},{"label":"Trips","value":"2","tone":"second"}]},{"caption":{"en":"Second 15: cup 6 is ordered. Cups waiting now: 2.","hi-Latn":"Second 15: cup 6 ka order aaya. Abhi intezaar mein: 2 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[2,10,15,16,3,12],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5","T6"],"values":[1,3,0,0,0,0],"range":[0,4],"tones":["good","good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"6 s","tone":"good"},{"label":"Trips","value":"2","tone":"second"}]},{"caption":{"en":"Second 16: cup 7 is ordered. Cups waiting now: 3.","hi-Latn":"Second 16: cup 7 ka order aaya. Abhi intezaar mein: 3 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[2,10,17,18,3,12],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5","T6"],"values":[1,3,0,0,0,0],"range":[0,4],"tones":["good","good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"6 s","tone":"good"},{"label":"Trips","value":"2","tone":"second"}]},{"caption":{"en":"Second 16: tray 3 leaves with 3 of 4 cups. Its oldest cup waited 2 s.","hi-Latn":"Second 16: tray 3 mein 3 cup nikle, jagah 4 ki thi. Sabse purana cup 2 s ruka."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[2,10,19,18,3,12,20],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5","T6"],"values":[1,3,3,0,0,0],"range":[0,4],"tones":["good","good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"6 s","tone":"good"},{"label":"Trips","value":"3","tone":"second"}]},{"caption":{"en":"Second 30: cup 8 is ordered. Cups waiting now: 1.","hi-Latn":"Second 30: cup 8 ka order aaya. Abhi intezaar mein: 1 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[2,10,19,21,22,3,12,20],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5","T6"],"values":[1,3,3,0,0,0],"range":[0,4],"tones":["good","good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"6 s","tone":"good"},{"label":"Trips","value":"3","tone":"second"}]},{"caption":{"en":"Second 30: tray 4 leaves with 1 of 4 cups. Its oldest cup waited 0 s.","hi-Latn":"Second 30: tray 4 mein 1 cup nikle, jagah 4 ki thi. Sabse purana cup 0 s ruka."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[2,10,19,23,22,3,12,20,24],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5","T6"],"values":[1,3,3,1,0,0],"range":[0,4],"tones":["good","good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"6 s","tone":"good"},{"label":"Trips","value":"4","tone":"second"}]},{"caption":{"en":"Second 31: cup 9 is ordered. Cups waiting now: 1.","hi-Latn":"Second 31: cup 9 ka order aaya. Abhi intezaar mein: 1 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[2,10,19,23,25,26,3,12,20,24],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5","T6"],"values":[1,3,3,1,0,0],"range":[0,4],"tones":["good","good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"6 s","tone":"good"},{"label":"Trips","value":"4","tone":"second"}]},{"caption":{"en":"Second 38: tray 5 leaves with 1 of 4 cups. Its oldest cup waited 7 s.","hi-Latn":"Second 38: tray 5 mein 1 cup nikle, jagah 4 ki thi. Sabse purana cup 7 s ruka."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[2,10,19,23,27,28,3,12,20,24,29],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5","T6"],"values":[1,3,3,1,1,0],"range":[0,4],"tones":["good","good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"7 s","tone":"good"},{"label":"Trips","value":"5","tone":"second"}]},{"caption":{"en":"Second 45: cup 10 is ordered. Cups waiting now: 1.","hi-Latn":"Second 45: cup 10 ka order aaya. Abhi intezaar mein: 1 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[2,10,19,23,27,30,31,3,12,20,24,29],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5","T6"],"values":[1,3,3,1,1,0],"range":[0,4],"tones":["good","good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"7 s","tone":"good"},{"label":"Trips","value":"5","tone":"second"}]},{"caption":{"en":"Second 46: tray 6 leaves with 1 of 4 cups. Its oldest cup waited 1 s.","hi-Latn":"Second 46: tray 6 mein 1 cup nikle, jagah 4 ki thi. Sabse purana cup 1 s ruka."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[2,10,19,23,27,32,33,3,12,20,24,29,34],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5","T6"],"values":[1,3,3,1,1,1],"range":[0,4],"tones":["good","good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"7 s","tone":"good"},{"label":"Trips","value":"6","tone":"second"}]}]},{"frames":[{"caption":{"en":"Second 0: cup 1 is ordered. Cups waiting now: 1.","hi-Latn":"Second 0: cup 1 ka order aaya. Abhi intezaar mein: 1 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[0,1],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5"],"values":[0,0,0,0,0],"range":[0,4],"tones":["good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"-","tone":"good"},{"label":"Trips","value":"0","tone":"second"}]},{"caption":{"en":"Second 2: cup 2 is ordered. Cups waiting now: 2.","hi-Latn":"Second 2: cup 2 ka order aaya. Abhi intezaar mein: 2 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[35,5],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5"],"values":[0,0,0,0,0],"range":[0,4],"tones":["good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"-","tone":"good"},{"label":"Trips","value":"0","tone":"second"}]},{"caption":{"en":"Second 5: cup 3 is ordered. Cups waiting now: 3.","hi-Latn":"Second 5: cup 3 ka order aaya. Abhi intezaar mein: 3 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[36,7],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5"],"values":[0,0,0,0,0],"range":[0,4],"tones":["good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"-","tone":"good"},{"label":"Trips","value":"0","tone":"second"}]},{"caption":{"en":"Second 5: tray 1 leaves with 3 of 4 cups. Its oldest cup waited 5 s.","hi-Latn":"Second 5: tray 1 mein 3 cup nikle, jagah 4 ki thi. Sabse purana cup 5 s ruka."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[37,7,38],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5"],"values":[3,0,0,0,0],"range":[0,4],"tones":["good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"5 s","tone":"good"},{"label":"Trips","value":"1","tone":"second"}]},{"caption":{"en":"Second 6: cup 4 is ordered. Cups waiting now: 1.","hi-Latn":"Second 6: cup 4 ka order aaya. Abhi intezaar mein: 1 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[37,39,9,38],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5"],"values":[3,0,0,0,0],"range":[0,4],"tones":["good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"5 s","tone":"good"},{"label":"Trips","value":"1","tone":"second"}]},{"caption":{"en":"Second 13: tray 2 leaves with 1 of 4 cups. Its oldest cup waited 7 s.","hi-Latn":"Second 13: tray 2 mein 1 cup nikle, jagah 4 ki thi. Sabse purana cup 7 s ruka."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[37,40,41,38,42],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5"],"values":[3,1,0,0,0],"range":[0,4],"tones":["good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"7 s","tone":"good"},{"label":"Trips","value":"2","tone":"second"}]},{"caption":{"en":"Second 14: cup 5 is ordered. Cups waiting now: 1.","hi-Latn":"Second 14: cup 5 ka order aaya. Abhi intezaar mein: 1 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[37,40,13,14,38,42],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5"],"values":[3,1,0,0,0],"range":[0,4],"tones":["good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"7 s","tone":"good"},{"label":"Trips","value":"2","tone":"second"}]},{"caption":{"en":"Second 15: cup 6 is ordered. Cups waiting now: 2.","hi-Latn":"Second 15: cup 6 ka order aaya. Abhi intezaar mein: 2 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[37,40,15,16,38,42],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5"],"values":[3,1,0,0,0],"range":[0,4],"tones":["good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"7 s","tone":"good"},{"label":"Trips","value":"2","tone":"second"}]},{"caption":{"en":"Second 16: cup 7 is ordered. Cups waiting now: 3.","hi-Latn":"Second 16: cup 7 ka order aaya. Abhi intezaar mein: 3 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[37,40,17,18,38,42],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5"],"values":[3,1,0,0,0],"range":[0,4],"tones":["good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"7 s","tone":"good"},{"label":"Trips","value":"2","tone":"second"}]},{"caption":{"en":"Second 21: tray 3 leaves with 3 of 4 cups. Its oldest cup waited 7 s.","hi-Latn":"Second 21: tray 3 mein 3 cup nikle, jagah 4 ki thi. Sabse purana cup 7 s ruka."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[37,40,43,44,38,42,45],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5"],"values":[3,1,3,0,0],"range":[0,4],"tones":["good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"7 s","tone":"good"},{"label":"Trips","value":"3","tone":"second"}]},{"caption":{"en":"Second 30: cup 8 is ordered. Cups waiting now: 1.","hi-Latn":"Second 30: cup 8 ka order aaya. Abhi intezaar mein: 1 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[37,40,43,21,22,38,42,45],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5"],"values":[3,1,3,0,0],"range":[0,4],"tones":["good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"7 s","tone":"good"},{"label":"Trips","value":"3","tone":"second"}]},{"caption":{"en":"Second 31: cup 9 is ordered. Cups waiting now: 2.","hi-Latn":"Second 31: cup 9 ka order aaya. Abhi intezaar mein: 2 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[37,40,43,46,26,38,42,45],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5"],"values":[3,1,3,0,0],"range":[0,4],"tones":["good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"7 s","tone":"good"},{"label":"Trips","value":"3","tone":"second"}]},{"caption":{"en":"Second 35: tray 4 leaves with 2 of 4 cups. Its oldest cup waited 5 s.","hi-Latn":"Second 35: tray 4 mein 2 cup nikle, jagah 4 ki thi. Sabse purana cup 5 s ruka."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[37,40,43,47,48,38,42,45,49],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5"],"values":[3,1,3,2,0],"range":[0,4],"tones":["good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"7 s","tone":"good"},{"label":"Trips","value":"4","tone":"second"}]},{"caption":{"en":"Second 45: cup 10 is ordered. Cups waiting now: 1.","hi-Latn":"Second 45: cup 10 ka order aaya. Abhi intezaar mein: 1 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[37,40,43,47,30,31,38,42,45,49],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5"],"values":[3,1,3,2,0],"range":[0,4],"tones":["good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"7 s","tone":"good"},{"label":"Trips","value":"4","tone":"second"}]},{"caption":{"en":"Second 50: tray 5 leaves with 1 of 4 cups. Its oldest cup waited 5 s.","hi-Latn":"Second 50: tray 5 mein 1 cup nikle, jagah 4 ki thi. Sabse purana cup 5 s ruka."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[37,40,43,47,50,51,38,42,45,49,52],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3","T4","T5"],"values":[3,1,3,2,1],"range":[0,4],"tones":["good","good","good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"7 s","tone":"good"},{"label":"Trips","value":"5","tone":"second"}]}]},{"frames":[{"caption":{"en":"Second 0: cup 1 is ordered. Cups waiting now: 1.","hi-Latn":"Second 0: cup 1 ka order aaya. Abhi intezaar mein: 1 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[0,1],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3"],"values":[0,0,0],"range":[0,4],"tones":["good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"-","tone":"good"},{"label":"Trips","value":"0","tone":"second"}]},{"caption":{"en":"Second 2: cup 2 is ordered. Cups waiting now: 2.","hi-Latn":"Second 2: cup 2 ka order aaya. Abhi intezaar mein: 2 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[35,5],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3"],"values":[0,0,0],"range":[0,4],"tones":["good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"-","tone":"good"},{"label":"Trips","value":"0","tone":"second"}]},{"caption":{"en":"Second 5: cup 3 is ordered. Cups waiting now: 3.","hi-Latn":"Second 5: cup 3 ka order aaya. Abhi intezaar mein: 3 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[36,7],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3"],"values":[0,0,0],"range":[0,4],"tones":["good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"-","tone":"good"},{"label":"Trips","value":"0","tone":"second"}]},{"caption":{"en":"Second 6: cup 4 is ordered. Cups waiting now: 4.","hi-Latn":"Second 6: cup 4 ka order aaya. Abhi intezaar mein: 4 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[53,9],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3"],"values":[0,0,0],"range":[0,4],"tones":["good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"-","tone":"good"},{"label":"Trips","value":"0","tone":"second"}]},{"caption":{"en":"Second 6: tray 1 leaves with 4 of 4 cups. Its oldest cup waited 6 s.","hi-Latn":"Second 6: tray 1 mein 4 cup nikle, jagah 4 ki thi. Sabse purana cup 6 s ruka."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[54,9,55],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3"],"values":[4,0,0],"range":[0,4],"tones":["good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"6 s","tone":"good"},{"label":"Trips","value":"1","tone":"second"}]},{"caption":{"en":"Second 14: cup 5 is ordered. Cups waiting now: 1.","hi-Latn":"Second 14: cup 5 ka order aaya. Abhi intezaar mein: 1 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[54,13,14,55],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3"],"values":[4,0,0],"range":[0,4],"tones":["good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"6 s","tone":"good"},{"label":"Trips","value":"1","tone":"second"}]},{"caption":{"en":"Second 15: cup 6 is ordered. Cups waiting now: 2.","hi-Latn":"Second 15: cup 6 ka order aaya. Abhi intezaar mein: 2 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[54,15,16,55],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3"],"values":[4,0,0],"range":[0,4],"tones":["good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"6 s","tone":"good"},{"label":"Trips","value":"1","tone":"second"}]},{"caption":{"en":"Second 16: cup 7 is ordered. Cups waiting now: 3.","hi-Latn":"Second 16: cup 7 ka order aaya. Abhi intezaar mein: 3 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[54,17,18,55],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3"],"values":[4,0,0],"range":[0,4],"tones":["good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"6 s","tone":"good"},{"label":"Trips","value":"1","tone":"second"}]},{"caption":{"en":"Second 30: cup 8 is ordered. Cups waiting now: 4.","hi-Latn":"Second 30: cup 8 ka order aaya. Abhi intezaar mein: 4 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[54,56,22,55],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3"],"values":[4,0,0],"range":[0,4],"tones":["good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"6 s","tone":"good"},{"label":"Trips","value":"1","tone":"second"}]},{"caption":{"en":"Second 30: tray 2 leaves with 4 of 4 cups. Its oldest cup waited 16 s.","hi-Latn":"Second 30: tray 2 mein 4 cup nikle, jagah 4 ki thi. Sabse purana cup 16 s ruka."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[54,57,22,55,24],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3"],"values":[4,4,0],"range":[0,4],"tones":["good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"16 s","tone":"good"},{"label":"Trips","value":"2","tone":"second"}]},{"caption":{"en":"Second 31: cup 9 is ordered. Cups waiting now: 1.","hi-Latn":"Second 31: cup 9 ka order aaya. Abhi intezaar mein: 1 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[54,57,25,26,55,24],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3"],"values":[4,4,0],"range":[0,4],"tones":["good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"16 s","tone":"good"},{"label":"Trips","value":"2","tone":"second"}]},{"caption":{"en":"Second 45: cup 10 is ordered. Cups waiting now: 2.","hi-Latn":"Second 45: cup 10 ka order aaya. Abhi intezaar mein: 2 cup."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[54,57,58,31,55,24],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3"],"values":[4,4,0],"range":[0,4],"tones":["good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"16 s","tone":"good"},{"label":"Trips","value":"2","tone":"second"}]},{"caption":{"en":"Second 51: tray 3 leaves with 2 of 4 cups. Its oldest cup waited 20 s.","hi-Latn":"Second 51: tray 3 mein 2 cup nikle, jagah 4 ki thi. Sabse purana cup 20 s ruka."},"panels":[{"type":"plot","x":[0,70],"y":[0,11],"marks":[54,57,59,60,55,24,61],"xLabel":"second","yLabel":"cup","title":{"en":"Red waits, green left, orange: trip","hi-Latn":"Laal ruka, hara nikla, narangi: trip"}},{"type":"bars","names":["T1","T2","T3"],"values":[4,4,2],"range":[0,4],"tones":["good","good","good"],"title":{"en":"Cups on each tray","hi-Latn":"Har tray par cup"}}],"readouts":[{"label":"Longest wait so far","value":"20 s","tone":"good"},{"label":"Trips","value":"3","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Requests are served in groups: when the group is full or the first one has waited too long. What does the time limit trade?",
+    "back": "A longer limit fills the groups and saves trips, but adds waiting when it is quiet. Simulate from trip to trip and read the 95th percentile, not the average."
+  },
+  "related": [
+    "ml-pinch-more-last-taste",
+    "ml-seedlings-lucky-split",
+    "ml-board-squares-coin-worth"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chai ki tray jo thoda ruk kar jaati hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `cups`, `patience` aur `trip`; phir `arrive` ke `n` seconds.",
+      "output_format": "Har case ke liye ek line: dono percentile poore numbers mein, phir average fill 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`\n- Saare cases mein `n` ka jod zyada se zyada `100000` hai\n- `1 ≤ cups ≤ 1000`\n- `0 ≤ patience ≤ 1000000`\n- `1 ≤ trip ≤ 1000`\n- `0 ≤ arrive[i] ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek order hamesha hota hai.",
+        "ties": "Jo order theek nikalne wale second par aaye wo intezaar mein gina jaata hai; ek hi second ke cups mein kram se farq nahi padta.",
+        "floating": "Fill 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Sirf us sabse purane cup ko dekho jo abhi nahi nikla. Kaunse do pal ladke ko bhej sakte hain, aur kaunsa pehle aata hai?",
+        "Tray tab bharti hai jab sabse purane cup se `cups - 1` jagah aage wala cup aata hai. Ladka us second aur patience ke ant mein se pehle wale par nikalta hai, par wapas aane se pehle kabhi nahi.",
+        "Nikalne ka second pata chal gaya to us second tak ke orders gino, use mila kar, zyada se zyada `cups`. Agla sabse purana cup agli trip shuru karta hai, isliye har trip ek step hai, har second nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har second ko jiyo: naye orders queue mein daalo, phir dekho ki ladka wahan hai aur nikal sakta hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Trip se trip par koodo: nikalne ka second wo hai jo tray bharne aur patience khatam hone mein pehle aaye, par ladke ke wapas aane se pehle nahi; phir intezaar ko sort karke do jagah padh lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein trays 3 par (do cup), 14 par aur 30 par nikalti hain. Second 4 wala cup apne 10 seconds ruk chuka hai. Intezaar 3, 0, 10, 10 hain; jagah 2 aur 4 par 3 aur 10 hain. 4 cup 2 wali 3 trays mein gaye. Case 2 mein ladka 1 par do cup lekar nikalta hai, 11 par wapas aata hai aur baaki teen le jaata hai."
+            },
+            {
+              "explanation": "Second 6 par pehle cup ka sabr khatam hota hai, aur usi second order hua cup saath jaata hai. Aakhri cup akela 13 par nikalta hai. Intezaar 6, 0, 6 hain, aur 3 cup 4 wali 2 trays mein gaye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Time line par das cup, har cup ki ek line. Order ke second se tray nikalne ke second tak ek patti badhti hai. Doosri tasveer dikhati hai ki har tray kitni bhari thi. Control se tay hota hai ki sabse purana cup kitna ruk sakta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Requests group mein serve hoti hain: group bhar jaye ya pehli request bahut ruk jaye. Time limit kiske badle kya deti hai?",
+        "back": "Lambi limit group ko bharti hai aur trips bachati hai, par shaant samay mein intezaar badhati hai. Trip se trip simulate karo aur 95th percentile dekho, average nahi."
+      }
+    }
+  }
+}

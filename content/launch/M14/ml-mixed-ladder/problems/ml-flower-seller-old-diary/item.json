@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-flower-seller-old-diary",
+  "version": 1,
+  "title": "The flower seller asks her old diary",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1540,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "position"
+    ],
+    "patterns": [
+      "causal-softmax",
+      "distance-penalty"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the known idea of a soft lookup with a fixed price for distance (Press, Smith and Lewis, 2021).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 14
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d`, `c` and `h`. Then come a line with the `h` prices, `n` lines with the notes and `n` lines with the sales.",
+  "output_format": "For every case, price after price in the order given, `n` lines: the `c` numbers of each day with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1500`\n- The sum of `n` over all cases is at most `1500`\n- `1 ≤ d, h ≤ 8`\n- `1 ≤ c ≤ 4`\n- `-20 ≤ note ≤ 20, 0 ≤ sales ≤ 1000`, at most 2 decimals\n- `0 ≤ price ≤ 100`, at most 2 decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1500,
+      "note": "the sum over all cases is at most 1500"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "price",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "note",
+      "type": "float",
+      "min": -20,
+      "max": 20
+    },
+    {
+      "name": "sales",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The first day has no earlier page, so its answer is all zeros.",
+    "ties": "Pages with equal points get equal weights.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-todays-page.py"
+      },
+      "expect": "WA",
+      "why": "Lets today's own page into the mix, so the seller sees the sales of a day that has not happened yet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-of-large-points.py"
+      },
+      "expect": "WA",
+      "why": "Takes exp of the points as they are, and points in the hundreds become infinite or all zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-price-by-page-number.py"
+      },
+      "expect": "WA",
+      "why": "Charges a page for its number in the diary and not for how far back it lies, so the oldest pages come out cheapest."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 1 2\n0.00 2.00\n1.00\n0.00\n2.00\n10.00\n30.00\n20.00\n",
+          "expected": "0.000000\n10.000000\n12.384058\n0.000000\n10.000000\n20.000000\n",
+          "explanation": "Day 3 has likeness 2 with day 1 and 0 with day 2. With price 0 the weights are 0.880797 and 0.119203, the mix 12.384058. With price 2 the points are 2 - 4 and 0 - 2, both -2, so each page counts half: 20."
+        },
+        {
+          "input": "1\n3 2 2 1\n5.00\n20.00 20.00\n20.00 20.00\n20.00 20.00\n1.00 0.00\n0.00 1.00\n5.00 5.00\n",
+          "expected": "0.000000 0.000000\n1.000000 0.000000\n0.006693 0.993307\n",
+          "explanation": "All notes are alike, 800 points each, so only the distance decides. Day 3 gives day 1 the weight exp(-5) / (1 + exp(-5)) = 0.006693."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2 1\n1.00\n3.00 4.00\n5.00 6.00\n",
+          "note": "a diary with one page"
+        },
+        {
+          "input": "1\n2 1 3 1\n0.50\n-1.00\n1.00\n7.00 8.00 9.00\n1.00 2.00 3.00\n",
+          "note": "two pages: the second copies the first"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 8 1 2\n0.00 100.00\n20.00 20.00 20.00 20.00 20.00 20.00 20.00 20.00\n-20.00 -20.00 -20.00 -20.00 -20.00 -20.00 -20.00 -20.00\n20.00 20.00 20.00 20.00 20.00 20.00 20.00 20.00\n1000.00\n0.00\n500.00\n",
+          "note": "the largest notes and points, the largest sales"
+        },
+        {
+          "input": "1\n4 2 1 1\n100.00\n20.00 -20.00\n-20.00 20.00\n20.00 -20.00\n-20.00 20.00\n10.00\n20.00\n30.00\n40.00\n",
+          "note": "all points far below zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1 2 1\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n1.00 10.00\n2.00 20.00\n6.00 0.00\n3.00 7.00\n9.00 9.00\n",
+          "note": "all notes zero, no price: the plain average of the earlier days"
+        },
+        {
+          "input": "1\n4 3 1 2\n0.70 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n8.00\n4.00\n2.00\n1.00\n",
+          "note": "all notes zero with a price: only distance counts"
+        },
+        {
+          "input": "1\n4 1 1 1\n1.00\n3.00\n0.50\n-1.00\n3.00\n50.00\n10.00\n20.00\n90.00\n",
+          "note": "the likeness of an old page outweighs the price"
+        },
+        {
+          "input": "1\n2 1 4 3\n0.00 1.00 9.00\n1.00\n2.00\n1.00 2.00 3.00 4.00\n5.00 6.00 7.00 8.00\n",
+          "note": "more kinds of flowers than days"
+        },
+        {
+          "input": "1\n3 2 1 2\n0.25 0.25\n1.00 -1.00\n0.50 2.00\n-1.50 0.30\n11.00\n23.00\n31.00\n",
+          "note": "the same price twice gives the same answers twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          9,
+          "mix"
+        ],
+        [
+          13,
+          25,
+          7,
+          "huge"
+        ],
+        [
+          14,
+          25,
+          6,
+          "flat"
+        ],
+        [
+          15,
+          25,
+          8,
+          "far"
+        ],
+        [
+          16,
+          30,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1500,
+          "full"
+        ],
+        [
+          22,
+          6,
+          250,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1500,
+          "deep"
+        ],
+        [
+          32,
+          60,
+          25,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Write the points for day 3 by hand. Which part is the same for every price, and which part changes with the price?",
+    "The likeness of all pairs is one matrix product. The days back, `i - j`, make a second table of the same size. Pages of today and later must not get any weight.",
+    "`exp` of 1000 is too large for a float. Weights do not change when you take the same number off a whole row, so take off the row's largest allowed point first. The first row has no allowed point: treat it apart."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h n^2 (d + c))",
+      "space": "O(n)",
+      "summary": "For every price and every day go through the earlier pages one by one, find the largest point and add up the mix."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 (d + h c))",
+      "space": "O(n^2)",
+      "summary": "Compute the likeness table once with a matrix product; for each price take the days back off, block today and later, subtract each row's largest point, and turn the rows into weights for one more matrix product."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A triangle table for eight diary days. Row by row it fills with how much each earlier day counts, and bars show the row being read. The control sets the price of one day of distance; a high price makes only the newest pages count.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"price","kind":"choice","label":{"en":"Price of one day back","hi-Latn":"Ek din peeche ka price"},"values":["0","0.8","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Day 1 has no earlier page. Its answer is 0 kg.","hi-Latn":"Din 1 ke liye koi purana page nahi. Jawab 0 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["bad",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D1","tone":"second"},{"label":"Mix","value":"0.0 kg","tone":"good"}]},{"caption":{"en":"Day 2 reads 1 old page. Day 1 counts most, 1.00. The mix of sales is 14.0 kg.","hi-Latn":"Din 2 par 1 purane page padhe. Din 1 sabse zyada gina gaya, 1.00. Sales ka mix 14.0 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],["main","bad",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[1,0,0,0,0,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D2","tone":"second"},{"label":"Mix","value":"14.0 kg","tone":"good"}]},{"caption":{"en":"Day 3 reads 2 old pages. Day 1 counts most, 0.67. The mix of sales is 11.1 kg.","hi-Latn":"Din 3 par 2 purane page padhe. Din 1 sabse zyada gina gaya, 0.67. Sales ka mix 11.1 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.67","0.33","-",null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","bad",null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0.6748,0.3252,0,0,0,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D3","tone":"second"},{"label":"Mix","value":"11.1 kg","tone":"good"}]},{"caption":{"en":"Day 4 reads 3 old pages. Day 2 counts most, 0.56. The mix of sales is 8.5 kg.","hi-Latn":"Din 4 par 3 purane page padhe. Din 2 sabse zyada gina gaya, 0.56. Sales ka mix 8.5 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.67","0.33","-",null,null,null,null,null],["0.19","0.56","0.25","-",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","main","bad",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0.1928,0.5621,0.2451,0,0,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D4","tone":"second"},{"label":"Mix","value":"8.5 kg","tone":"good"}]},{"caption":{"en":"Day 5 reads 4 old pages. Day 4 counts most, 0.27. The mix of sales is 8.7 kg.","hi-Latn":"Din 5 par 4 purane page padhe. Din 4 sabse zyada gina gaya, 0.27. Sales ka mix 8.7 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.67","0.33","-",null,null,null,null,null],["0.19","0.56","0.25","-",null,null,null,null],["0.25","0.23","0.25","0.27","-",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","main","main","bad",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0.2495,0.228,0.2495,0.273,0,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D5","tone":"second"},{"label":"Mix","value":"8.7 kg","tone":"good"}]},{"caption":{"en":"Day 6 reads 5 old pages. Day 1 counts most, 0.34. The mix of sales is 10.7 kg.","hi-Latn":"Din 6 par 5 purane page padhe. Din 1 sabse zyada gina gaya, 0.34. Sales ka mix 10.7 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.67","0.33","-",null,null,null,null,null],["0.19","0.56","0.25","-",null,null,null,null],["0.25","0.23","0.25","0.27","-",null,null,null],["0.34","0.09","0.26","0.08","0.23","-",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","main","main","main","bad",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0.3378,0.09207,0.2605,0.08085,0.2287,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D6","tone":"second"},{"label":"Mix","value":"10.7 kg","tone":"good"}]},{"caption":{"en":"Day 7 reads 6 old pages. Day 4 counts most, 0.31. The mix of sales is 7.7 kg.","hi-Latn":"Din 7 par 6 purane page padhe. Din 4 sabse zyada gina gaya, 0.31. Sales ka mix 7.7 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.67","0.33","-",null,null,null,null,null],["0.19","0.56","0.25","-",null,null,null,null],["0.25","0.23","0.25","0.27","-",null,null,null],["0.34","0.09","0.26","0.08","0.23","-",null,null],["0.08","0.22","0.10","0.31","0.20","0.07","-",null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","main","main","main","main","bad",null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0.08342,0.2245,0.1039,0.3123,0.2011,0.07473,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D7","tone":"second"},{"label":"Mix","value":"7.7 kg","tone":"good"}]},{"caption":{"en":"Day 8 reads 7 old pages. Day 6 counts most, 0.22. The mix of sales is 11.0 kg.","hi-Latn":"Din 8 par 7 purane page padhe. Din 6 sabse zyada gina gaya, 0.22. Sales ka mix 11.0 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.67","0.33","-",null,null,null,null,null],["0.19","0.56","0.25","-",null,null,null,null],["0.25","0.23","0.25","0.27","-",null,null,null],["0.34","0.09","0.26","0.08","0.23","-",null,null],["0.08","0.22","0.10","0.31","0.20","0.07","-",null],["0.21","0.08","0.17","0.08","0.17","0.22","0.07","-"]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","bad"]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0.205,0.08171,0.1713,0.07773,0.173,0.2244,0.0669,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D8","tone":"second"},{"label":"Mix","value":"11.0 kg","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 1 has no earlier page. Its answer is 0 kg.","hi-Latn":"Din 1 ke liye koi purana page nahi. Jawab 0 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["bad",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D1","tone":"second"},{"label":"Mix","value":"0.0 kg","tone":"good"}]},{"caption":{"en":"Day 2 reads 1 old page. Day 1 counts most, 1.00. The mix of sales is 14.0 kg.","hi-Latn":"Din 2 par 1 purane page padhe. Din 1 sabse zyada gina gaya, 1.00. Sales ka mix 14.0 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],["main","bad",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[1,0,0,0,0,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D2","tone":"second"},{"label":"Mix","value":"14.0 kg","tone":"good"}]},{"caption":{"en":"Day 3 reads 2 old pages. Day 2 counts most, 0.52. The mix of sales is 9.3 kg.","hi-Latn":"Din 3 par 2 purane page padhe. Din 2 sabse zyada gina gaya, 0.52. Sales ka mix 9.3 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.48","0.52","-",null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","bad",null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0.4825,0.5175,0,0,0,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D3","tone":"second"},{"label":"Mix","value":"9.3 kg","tone":"good"}]},{"caption":{"en":"Day 4 reads 3 old pages. Day 2 counts most, 0.47. The mix of sales is 8.9 kg.","hi-Latn":"Din 4 par 3 purane page padhe. Din 2 sabse zyada gina gaya, 0.47. Sales ka mix 8.9 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.48","0.52","-",null,null,null,null,null],["0.07","0.47","0.46","-",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","main","bad",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0.07254,0.4707,0.4568,0,0,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D4","tone":"second"},{"label":"Mix","value":"8.9 kg","tone":"good"}]},{"caption":{"en":"Day 5 reads 4 old pages. Day 4 counts most, 0.60. The mix of sales is 6.6 kg.","hi-Latn":"Din 5 par 4 purane page padhe. Din 4 sabse zyada gina gaya, 0.60. Sales ka mix 6.6 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.48","0.52","-",null,null,null,null,null],["0.07","0.47","0.46","-",null,null,null,null],["0.05","0.10","0.25","0.60","-",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","main","main","bad",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0.04988,0.1015,0.2471,0.6016,0,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D5","tone":"second"},{"label":"Mix","value":"6.6 kg","tone":"good"}]},{"caption":{"en":"Day 6 reads 5 old pages. Day 5 counts most, 0.67. The mix of sales is 9.0 kg.","hi-Latn":"Din 6 par 5 purane page padhe. Din 5 sabse zyada gina gaya, 0.67. Sales ka mix 9.0 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.48","0.52","-",null,null,null,null,null],["0.07","0.47","0.46","-",null,null,null,null],["0.05","0.10","0.25","0.60","-",null,null,null],["0.04","0.02","0.15","0.11","0.67","-",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","main","main","main","bad",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0.04053,0.02458,0.1548,0.1069,0.6732,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D6","tone":"second"},{"label":"Mix","value":"9.0 kg","tone":"good"}]},{"caption":{"en":"Day 7 reads 6 old pages. Day 5 counts most, 0.36. The mix of sales is 9.5 kg.","hi-Latn":"Din 7 par 6 purane page padhe. Din 5 sabse zyada gina gaya, 0.36. Sales ka mix 9.5 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.48","0.52","-",null,null,null,null,null],["0.07","0.47","0.46","-",null,null,null,null],["0.05","0.10","0.25","0.60","-",null,null,null],["0.04","0.02","0.15","0.11","0.67","-",null,null],["0.01","0.04","0.04","0.25","0.36","0.30","-",null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","main","main","main","main","bad",null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0.006155,0.03686,0.03798,0.254,0.364,0.301,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D7","tone":"second"},{"label":"Mix","value":"9.5 kg","tone":"good"}]},{"caption":{"en":"Day 8 reads 7 old pages. Day 6 counts most, 0.46. The mix of sales is 10.8 kg.","hi-Latn":"Din 8 par 7 purane page padhe. Din 6 sabse zyada gina gaya, 0.46. Sales ka mix 10.8 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.48","0.52","-",null,null,null,null,null],["0.07","0.47","0.46","-",null,null,null,null],["0.05","0.10","0.25","0.60","-",null,null,null],["0.04","0.02","0.15","0.11","0.67","-",null,null],["0.01","0.04","0.04","0.25","0.36","0.30","-",null],["0.01","0.01","0.03","0.03","0.16","0.46","0.30","-"]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","bad"]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0.007675,0.006807,0.03175,0.03207,0.1589,0.4585,0.3043,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D8","tone":"second"},{"label":"Mix","value":"10.8 kg","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 1 has no earlier page. Its answer is 0 kg.","hi-Latn":"Din 1 ke liye koi purana page nahi. Jawab 0 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[["bad",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D1","tone":"second"},{"label":"Mix","value":"0.0 kg","tone":"good"}]},{"caption":{"en":"Day 2 reads 1 old page. Day 1 counts most, 1.00. The mix of sales is 14.0 kg.","hi-Latn":"Din 2 par 1 purane page padhe. Din 1 sabse zyada gina gaya, 1.00. Sales ka mix 14.0 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],["main","bad",null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[1,0,0,0,0,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D2","tone":"second"},{"label":"Mix","value":"14.0 kg","tone":"good"}]},{"caption":{"en":"Day 3 reads 2 old pages. Day 2 counts most, 0.91. The mix of sales is 5.8 kg.","hi-Latn":"Din 3 par 2 purane page padhe. Din 2 sabse zyada gina gaya, 0.91. Sales ka mix 5.8 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.09","0.91","-",null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","bad",null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0.09364,0.9064,0,0,0,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D3","tone":"second"},{"label":"Mix","value":"5.8 kg","tone":"good"}]},{"caption":{"en":"Day 4 reads 3 old pages. Day 3 counts most, 0.90. The mix of sales is 11.3 kg.","hi-Latn":"Din 4 par 3 purane page padhe. Din 3 sabse zyada gina gaya, 0.90. Sales ka mix 11.3 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.09","0.91","-",null,null,null,null,null],["0.00","0.10","0.90","-",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","main","bad",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0.001747,0.1023,0.896,0,0,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D4","tone":"second"},{"label":"Mix","value":"11.3 kg","tone":"good"}]},{"caption":{"en":"Day 5 reads 4 old pages. Day 4 counts most, 0.95. The mix of sales is 4.4 kg.","hi-Latn":"Din 5 par 4 purane page padhe. Din 4 sabse zyada gina gaya, 0.95. Sales ka mix 4.4 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.09","0.91","-",null,null,null,null,null],["0.00","0.10","0.90","-",null,null,null,null],["0.00","0.00","0.04","0.95","-",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","main","main","bad",null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0.0001077,0.001976,0.04343,0.9545,0,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D5","tone":"second"},{"label":"Mix","value":"4.4 kg","tone":"good"}]},{"caption":{"en":"Day 6 reads 5 old pages. Day 5 counts most, 0.98. The mix of sales is 8.9 kg.","hi-Latn":"Din 6 par 5 purane page padhe. Din 5 sabse zyada gina gaya, 0.98. Sales ka mix 8.9 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.09","0.91","-",null,null,null,null,null],["0.00","0.10","0.90","-",null,null,null,null],["0.00","0.00","0.04","0.95","-",null,null,null],["0.00","0.00","0.00","0.02","0.98","-",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","main","main","main","bad",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[0.000008893,0.00004868,0.002766,0.01724,0.9799,0,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D6","tone":"second"},{"label":"Mix","value":"8.9 kg","tone":"good"}]},{"caption":{"en":"Day 7 reads 6 old pages. Day 6 counts most, 0.87. The mix of sales is 14.2 kg.","hi-Latn":"Din 7 par 6 purane page padhe. Din 6 sabse zyada gina gaya, 0.87. Sales ka mix 14.2 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.09","0.91","-",null,null,null,null,null],["0.00","0.10","0.90","-",null,null,null,null],["0.00","0.00","0.04","0.95","-",null,null,null],["0.00","0.00","0.00","0.02","0.98","-",null,null],["0.00","0.00","0.00","0.01","0.12","0.87","-",null],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","main","main","main","main","bad",null],[null,null,null,null,null,null,null,null]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[2.983e-7,0.00001613,0.00015,0.00905,0.1171,0.8737,0,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D7","tone":"second"},{"label":"Mix","value":"14.2 kg","tone":"good"}]},{"caption":{"en":"Day 8 reads 7 old pages. Day 7 counts most, 0.85. The mix of sales is 7.3 kg.","hi-Latn":"Din 8 par 7 purane page padhe. Din 7 sabse zyada gina gaya, 0.85. Sales ka mix 7.3 kg."},"panels":[{"type":"cells","rows":[["-",null,null,null,null,null,null,null],["1.00","-",null,null,null,null,null,null],["0.09","0.91","-",null,null,null,null,null],["0.00","0.10","0.90","-",null,null,null,null],["0.00","0.00","0.04","0.95","-",null,null,null],["0.00","0.00","0.00","0.02","0.98","-",null,null],["0.00","0.00","0.00","0.01","0.12","0.87","-",null],["0.00","0.00","0.00","0.00","0.01","0.14","0.85","-"]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],["main","main","main","main","main","main","main","bad"]],"rowNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"colNames":["D1","D2","D3","D4","D5","D6","D7","D8"],"title":{"en":"Rows read columns, - is today","hi-Latn":"Row column ko padhti hai, - aaj hai"}},{"type":"bars","names":["D1","D2","D3","D4","D5","D6","D7","D8"],"values":[3.978e-8,3.184e-7,0.0000134,0.0001222,0.005462,0.1423,0.8521,0],"range":[0,1],"title":{"en":"The row being read","hi-Latn":"Abhi padhi jaa rahi row"}}],"readouts":[{"label":"Today","value":"D8","tone":"second"},{"label":"Mix","value":"7.3 kg","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can a soft lookup prefer recent items without giving every place its own learned numbers?",
+    "back": "Take a fixed price per step of distance off the likeness before turning a row into weights. Block the present and the future, and subtract the row's largest point before `exp`."
+  },
+  "related": [
+    "ml-seedlings-lucky-split",
+    "ml-pinch-more-last-taste",
+    "ml-board-squares-coin-worth"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Phool wali apni purani diary se poochti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `d`, `c` aur `h` hain. Phir ek line mein `h` prices, `n` lines mein notes aur `n` lines mein sales.",
+      "output_format": "Har case ke liye, prices ke diye hue kram mein, har price ki `n` lines: har din ke `c` numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1500`\n- Saare cases mein `n` ka jod zyada se zyada `1500` hai\n- `1 ≤ d, h ≤ 8`\n- `1 ≤ c ≤ 4`\n- `-20 ≤ note ≤ 20, 0 ≤ sales ≤ 1000`, zyada se zyada 2 decimals\n- `0 ≤ price ≤ 100`, zyada se zyada 2 decimals",
+      "statement_rules": {
+        "output_when_empty": "Pehle din ke liye koi purana page nahi hai, isliye uska jawab saare zero hai.",
+        "ties": "Barabar points wale pages ko barabar weight milta hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Din 3 ke points haath se likho. Kaunsa hissa har price ke liye ek jaisa hai, aur kaunsa price ke saath badalta hai?",
+        "Saari jodiyon ka likeness ek matrix product hai. Kitne din peeche, `i - j`, usi size ki doosri table hai. Aaj ke aur baad ke pages ko koi weight nahi milna chahiye.",
+        "1000 ka `exp` float ke liye bahut bada hai. Poori row se ek hi number ghatao to weights nahi badalte, isliye pehle row ka sabse bada allowed point ghatao. Pehli row mein koi allowed point nahi: use alag dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har price aur har din ke liye pehle ke pages ek ek karke dekho, sabse bada point nikaalo aur mix jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Likeness table ek baar matrix product se nikaalo; har price ke liye din-peeche ka hissa ghatao, aaj aur baad ko band karo, har row ka sabse bada point ghatao, aur rows ko weights banakar ek aur matrix product lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 3 ka likeness din 1 se 2 aur din 2 se 0 hai. Price 0 par weights 0.880797 aur 0.119203 hain, mix 12.384058. Price 2 par points 2 - 4 aur 0 - 2 hain, dono -2, isliye har page aadha gina jaata hai: 20."
+            },
+            {
+              "explanation": "Saare notes ek jaise hain, 800 points har ek ke, isliye sirf doori tay karti hai. Din 3 din 1 ko exp(-5) / (1 + exp(-5)) = 0.006693 weight deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath diary dinon ki tikoni table. Row dar row bharta hai ki har pehle ka din kitna gina jaata hai, aur bars abhi padhi jaa rahi row dikhate hain. Control se ek din ki doori ka price tay hota hai; bada price ho to sirf naye pages ginte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Soft lookup naye items ko kaise pasand kare, bina har jagah ke liye alag seekhe hue numbers ke?",
+        "back": "Row ko weights banane se pehle likeness se doori ke har kadam ka ek tay price ghatao. Aaj aur aage ko band karo, aur `exp` se pehle row ka sabse bada point ghatao."
+      }
+    }
+  }
+}
