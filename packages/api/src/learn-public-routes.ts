@@ -771,9 +771,9 @@ const pageQuery = z.object({ q: z.string().max(80).catch(""), tag: z.string().ma
 /** The pages themselves, as HTML. A GET is public and keeps no cookie, so a CDN may hold it a short while. */
 function registerPublicHtml(routes: LaneRoutes, deps: LaneRouteDeps, lane: LearnPublic, allowed: (request: FastifyRequest, reply: FastifyReply) => Promise<boolean>): void {
   const { practice } = deps.base;
-  const answer = (request: FastifyRequest, reply: FastifyReply, { status, html }: HtmlAnswer) => {
+  const answer = (request: FastifyRequest, reply: FastifyReply, { status, html }: HtmlAnswer, keep = "s-maxage=60") => {
     const tag = etagOf(html);
-    void reply.header("cache-control", status === 200 ? "public, max-age=0, s-maxage=60" : "no-store").header("etag", tag);
+    void reply.header("cache-control", status === 200 ? `public, max-age=0, ${keep}` : "no-store").header("etag", tag);
     if (status === 200 && request.headers["if-none-match"] === tag) return reply.code(304).send();
     return reply.code(status).type("text/html; charset=utf-8").send(html);
   };
@@ -823,9 +823,11 @@ function registerPublicHtml(routes: LaneRoutes, deps: LaneRouteDeps, lane: Learn
       return null;
     }
   };
+  // What Vercel's root asks for (vercel-output.ts `rootFunction`): for a day the CDN shows its copy at once and asks for a
+  // new one behind it, so a visit never waits for the API, or gives up on it.
   routes.get("/site-root", { schema: HIDDEN }, async (request, reply) => {
     const html = await root();
-    return html === null ? reply.code(404).header("cache-control", "no-store").send({ error: "not_found" }) : answer(request, reply, { status: 200, html });
+    return html === null ? reply.code(404).header("cache-control", "no-store").send({ error: "not_found" }) : answer(request, reply, { status: 200, html }, "s-maxage=60, stale-while-revalidate=86400");
   });
 
   if (lane.rootSite === null) return;

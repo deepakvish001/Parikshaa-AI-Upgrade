@@ -82,6 +82,7 @@ describe("signing in", () => {
     at("/signin?next=plan");
     const { container } = renderLearn();
     expect(await screen.findByRole("heading", { level: 1, name: en(W.inTitle) })).toBeInTheDocument();
+    expect(document.title).toBe("Sign in · Parikshaa Learn");
     // No side bar here: a page of its own.
     expect(screen.queryByRole("navigation", { name: "Learn menu" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: en(W.google) })).not.toBeInTheDocument();

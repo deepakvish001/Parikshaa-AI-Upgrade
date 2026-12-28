@@ -308,9 +308,9 @@ describe("the typefaces", () => {
       expect(learn).toContain(`unicode-range: ${face.range};`);
     }
     const css = PUBLIC_CSS;
-    // Never swapped in once the page is drawn: no line can break anew, whatever the machine.
-    expect(css.match(/font-display:optional/g)).toHaveLength(PUBLIC_FACES.length);
-    expect(css).not.toContain("font-display:swap");
+    // Ours is always what a visit ends in, a first one too; the stand-ins keep its widths, so nothing moves (e2e, learn-public).
+    expect(css.match(/font-display:swap/g)).toHaveLength(PUBLIC_FACES.length);
+    expect(css).not.toContain("font-display:optional");
     expect(css.match(/size-adjust:/g)!.length).toBeGreaterThan(3);
     expect(css).not.toMatch(/url\("(?!\/site\/-\/fonts\/)/);
     for (const [, file] of css.matchAll(/\/site\/-\/fonts\/([\w.-]+)/g)) expect(publicFont(file!)).not.toBeNull();

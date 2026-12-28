@@ -181,6 +181,7 @@ function useLearnTheme(): ["dark" | "light", (theme: "dark" | "light") => void] 
 
 /** The pages shown without the side bar: signing in and up, a forgotten password's two, and onboarding. */
 export const BARE = ["signin", "signup", FORGOT, RESET, "onboarding"] as const;
+const BARE_TITLES: ReadonlyMap<string, Tri> = new Map<string, Tri>([["signin", T.tabSignin], ["signup", T.tabSignup], [FORGOT, T.tabForgot], [RESET, T.tabReset], ["onboarding", T.tabOnboarding]]);
 export type BareRoute = (typeof BARE)[number];
 /** A stage test's problem is one too: null for its editorial, which the shell shows. */
 const testWorkOf = (route: string | null): RegExpExecArray | null => {
@@ -391,7 +392,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
   const screen = own === undefined || over === undefined ? own : { ...own, group: over.group, under: over.id };
   // The side bar and the tabs mark the screen a sub-page belongs to (`sheet/<track>` is the sheet's; a course's page is under Courses).
   const place = screen?.under ?? screen?.id ?? route;
-  const title = named !== null && named.path === path ? named.title : screen === undefined ? t(T.notHereTitle) : t(screen.title);
+  const title = named !== null && named.path === path ? named.title : t(screen?.title ?? BARE_TITLES.get(route ?? "") ?? T.notHereTitle);
   useEffect(() => {
     document.title = `${title} · Parikshaa Learn`;
   }, [title]);

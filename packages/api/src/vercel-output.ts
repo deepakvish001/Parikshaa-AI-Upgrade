@@ -75,8 +75,12 @@ export interface VercelConfigOptions {
 
 /** What asks at `/` whether a landing page is on (`rootFunction`). */
 export const ROOT_FUNCTION = "_middleware";
-/** The API has this long to answer at the root; past it the exam app opens, as it does when the landing page is off. */
-export const ROOT_WAIT_MS = 1500;
+/**
+ * The API has this long to answer at the root; past it the exam app opens, as it does when the landing page is off. The
+ * CDN keeps the page (`/api/site-root` below), so only the first visit after a deploy asks the API itself: 1.5 s was
+ * too short for that one, and it opened the exam app (staging, 28 Dec 2026).
+ */
+export const ROOT_WAIT_MS = 3000;
 
 /**
  * The edge function at the root, as its file's text. It runs for `/` alone. An address with a query of its own (an
@@ -91,7 +95,7 @@ export default async function root(request) {
   if (request.method !== "GET" && request.method !== "HEAD") return next();
   for (const key of url.searchParams.keys()) if (!key.startsWith("utm_")) return next();
   try {
-    const page = await fetch(new URL("/api/site-root" + url.search, url), { headers: { accept: "text/html" }, redirect: "manual", signal: AbortSignal.timeout(${ROOT_WAIT_MS}) });
+    const page = await fetch(new URL("/api/site-root", url), { headers: { accept: "text/html" }, redirect: "manual", signal: AbortSignal.timeout(${ROOT_WAIT_MS}) });
     if (page.status !== 200 || !(page.headers.get("content-type") ?? "").startsWith("text/html")) return next();
     return new Response(await page.text(), { headers: { ...HEADERS, "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } });
   } catch {
@@ -130,6 +134,8 @@ export function vercelConfig(apiOrigin: string, options: VercelConfigOptions = {
       // day, deleted by its tag at a takedown, when the API has a purge set up (O34); else no-store, kept by nobody.
       // A signed picture (/api/learn-media/s/…) is not this route's: it falls to the next one.
       { src: "^/api/learn-media/([0-9a-f]{64}(?:-800)?\\.webp)$", dest: `${origin}/api/learn-media/$1`, transforms: edge, headers: { "x-vercel-enable-rewrite-caching": "1" } },
+      // The landing page as the root's function asks for it: kept as long as its own headers say, an old copy shown while a new one is made.
+      ...(options.rootSite === true ? [{ src: "^/api/site-root$", dest: `${origin}/api/site-root`, transforms: edge, headers: { "x-vercel-enable-rewrite-caching": "1" } }] : []),
       // The API: JSON, PDFs, photos, the live stream, LTI and sign-in callbacks.
       { src: "^/api(/.*)?$", dest: `${origin}/api$1`, transforms: edge, headers: uncached },
       // The Android app's link to this site (docs/PLAY-STORE.md) is the API's to answer.

@@ -446,8 +446,8 @@ async function dryRun(browser: Browser, request: APIRequestContext, headers: Rec
 /** The starter landing page's finish: Learn's own fonts, nothing that moves when they are late, and room for wider ones. */
 async function finish(browser: Browser, at: string): Promise<void> {
   const baseURL = test.info().project.use.baseURL!;
-  // The fonts and the scene take a second and a half: the words are there first, in the stand-in, and stay in it, so no
-  // line breaks anew, and the scene comes into the room kept for it.
+  // The fonts and the scene take a second and a half: the words are there first, in the stand-in, and ours takes its place
+  // without a line breaking anew; the scene comes into the room kept for it.
   for (const width of [320, 356, 368, 390, 446, 768, 900, 1440]) {
     const context = await browser.newContext({ baseURL, viewport: { width, height: 900 } });
     const page = await context.newPage();
@@ -467,10 +467,10 @@ async function finish(browser: Browser, at: string): Promise<void> {
       }).observe({ type: "largest-contentful-paint", buffered: true });
     });
     await page.goto(at);
-    // Both files are here now, and too late for this view.
+    // Both files are here now, late as they are.
     await expect.poll(() => page.evaluate(() => ["instrument-sans.", "headline."].every((f) => performance.getEntriesByType("resource").some((r) => r.name.includes(f) && (r as PerformanceResourceTiming).responseEnd > 0)))).toBe(true);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    expect(await inInstrument(page), `${width}: the stand-in stays`).toBe(false);
+    expect(await inInstrument(page), `${width}: ours takes the stand-in's place`).toBe(true);
     const seen = await page.evaluate(() => ({ ...(window as unknown as { shift: number; largest: number }), first: performance.getEntriesByName("first-contentful-paint")[0]!.startTime }));
     // Under a thousandth is the browser's rounding of glyph edges, not a move anyone sees.
     expect(seen.shift, `${width}: layout shift`).toBeLessThan(0.001);

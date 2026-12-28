@@ -67,6 +67,12 @@ export const T = {
   opensSoon: ["This part opens soon. Until then, Today has your next step."],
   toToday: ["Go to Today"],
   notHereTitle: ["This page is not in Learn v2 yet"],
+  // The tabs of the pages outside the shell (LearnApp.tsx `BARE`).
+  tabSignin: ["Sign in"],
+  tabSignup: ["Make an account"],
+  tabForgot: ["Forgot your password"],
+  tabReset: ["Set a new password"],
+  tabOnboarding: ["Set up your prep"],
   notHereBody: ["Open it on the current practice site."],
   openOld: ["Open on the current site"],
   tabToday: ["Today"],

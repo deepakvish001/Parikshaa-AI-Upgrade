@@ -160,7 +160,10 @@ describe("the landing page", () => {
     expect(["/", "/?utm_source=x"].map(landsHere)).toEqual([true, true]);
     expect(["/?invite=1", "/?demo", "/?lang=hg"].map(landsHere)).toEqual([false, false, false]);
     // The same page from Vercel's root; and the other site cannot take the address.
-    expect((await html("/site-root")).statusCode).toBe(200);
+    const root = await html("/site-root");
+    expect(root.statusCode).toBe(200);
+    // Vercel's root asks for it: an old copy for a day while a new one is made, so no visit waits for this server.
+    expect(root.headers["cache-control"]).toBe("public, max-age=0, s-maxage=60, stale-while-revalidate=86400");
     expect((await html("/robots.txt")).payload).toContain("Sitemap: https://exam.test/sitemap.xml");
 
     // Staff's own words are theirs to judge while Courses is off.
