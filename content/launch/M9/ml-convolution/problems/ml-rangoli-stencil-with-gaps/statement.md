@@ -16,4 +16,4 @@ $$\left⌊\frac{n + 2p - d(k - 1) - 1}{s} \right⌋ + 1$$
 
 **Write `stencil_pass(grid, weights, stride, pad, dilation, fill)`.** `grid` and `weights` are 2-D integer arrays, rows first. `stride`, `pad` and `dilation` are pairs (rows, columns) and `fill` is a whole number. Return the 2-D array $Y$. The stencil always fits at least once. Do not change the inputs.
 
-The largest cases need about 70 million products, so four loops in plain Python are too slow. The program around your function reads the cases and prints the results.
+The largest cases need about 140 million products, so four loops in plain Python are too slow. The program around your function reads the cases and prints the results.

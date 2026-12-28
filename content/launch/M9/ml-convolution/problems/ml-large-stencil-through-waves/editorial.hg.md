@@ -46,7 +46,7 @@ Input padho, `wide_stencils` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O((C + M C + M) S log S) with S = (H + 2 pad)(W + 2 pad) hai aur extra space O(M C S) hai.
+Time complexity O((C + M C + M) S log S) hai, jahan S = (H + 2 pad)(W + 2 pad), aur extra space O(M C S) hai.
 
 Aam galti: Bina border wali photo ke size par transform karna. Tab daayein se bahar latakta stencil zeros ki jagah baayan sira padhta hai.
 

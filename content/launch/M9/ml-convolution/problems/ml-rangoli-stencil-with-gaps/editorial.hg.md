@@ -32,7 +32,7 @@ Row 4 1 3 2 5, fill 2, pad 1, weights 1 aur 3, dilation 2, stride 2. Padded: 2 4
 
 ### Brute force
 
-Har position ke liye har chhed par jao. 240 by 240 output aur 35 by 35 weights par 70 million steps lagte hain, plain Python mein kai seconds.
+Har position ke liye har chhed par jao. 300 by 300 output aur 40 by 40 weights par 140 million se zyada steps lagte hain, plain Python mein kai seconds.
 
 ### Optimal
 
@@ -46,7 +46,7 @@ Input padho, `stencil_pass` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(A B kh kw), as whole-array sums hai aur extra space O(H W + A B) hai.
+Time complexity O(A B kh kw) hai, jahan output A by B numbers ka hai, sab poore arrays ke sums mein, aur extra space O(H W + A B) hai.
 
 Aam galti: Strides ko ulte kram mein padhna. Strides barabar hon to jawab sahi aata hai, isliye alag alag strides aur aise grid se test karo jo square na ho.
 

@@ -46,7 +46,7 @@ Read the input, call `wide_stencils`, and print what it returns.
 
 ## Testing / Reflection
 
-The time complexity is O((C + M C + M) S log S) with S = (H + 2 pad)(W + 2 pad) and the extra space is O(M C S).
+The time complexity is O((C + M C + M) S log S) with S = (H + 2 pad)(W + 2 pad), and the extra space is O(M C S).
 
 Common mistake: Transforming at the size of the bare photo. A stencil that hangs over the right side then reads the left side instead of zeros.
 

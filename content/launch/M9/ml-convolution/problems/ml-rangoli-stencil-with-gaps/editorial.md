@@ -32,7 +32,7 @@ Row 4 1 3 2 5, fill 2, pad 1, weights 1 and 3, dilation 2, stride 2. Padded: 2 4
 
 ### Brute force
 
-For every position go through every hole. A 240 by 240 output with 35 by 35 weights needs 70 million steps, many seconds in plain Python.
+For every position go through every hole. A 300 by 300 output with 40 by 40 weights needs over 140 million steps, many seconds in plain Python.
 
 ### Optimal
 
@@ -46,7 +46,7 @@ Read the input, call `stencil_pass`, and print what it returns.
 
 ## Testing / Reflection
 
-The time complexity is O(A B kh kw), as whole-array sums and the extra space is O(H W + A B).
+The time complexity is O(A B kh kw) for an output of A by B numbers, done as whole-array sums, and the extra space is O(H W + A B).
 
 Common mistake: Reading the strides in the wrong order. With equal strides the answer is right, so test with different ones and a grid that is not square.
 

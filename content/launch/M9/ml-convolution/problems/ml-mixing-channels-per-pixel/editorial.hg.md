@@ -47,7 +47,7 @@ Input padho, `mix_channels` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(N O C H W), as one matrix product hai aur extra space O(N (C + O) H W) hai.
+Time complexity O(N O C H W) hai, ek hi matrix product mein, aur extra space O(N (C + O) H W) hai.
 
 Aam galti: Do mein se sirf ek sire ko theek karna. Ek naye paint wala test tab pass ho jaata hai, aur phata hua result baad mein dikhta hai.
 

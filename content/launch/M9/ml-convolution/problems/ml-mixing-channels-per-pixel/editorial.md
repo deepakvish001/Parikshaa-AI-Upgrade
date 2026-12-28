@@ -47,7 +47,7 @@ Read the input, call `mix_channels`, and print what it returns.
 
 ## Testing / Reflection
 
-The time complexity is O(N O C H W), as one matrix product and the extra space is O(N (C + O) H W).
+The time complexity is O(N O C H W), as one matrix product, and the extra space is O(N (C + O) H W).
 
 Common mistake: Repairing only one of the two ends. A test with one new paint then passes, and the torn result shows up later.
 

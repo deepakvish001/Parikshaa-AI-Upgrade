@@ -32,7 +32,7 @@ Take the pixels `2 7 1 8` and a kernel `1 3` with bias 0. The columns are `2 7`,
 
 ### Brute force
 
-Loop over photos, kernels, places and kernel cells. The largest test needs about 49 million products, too slow for a plain loop.
+Loop over photos, kernels, places and kernel cells. The largest test needs about 49 million products: seconds in a plain loop, a moment as one matrix product.
 
 ### Optimal
 
@@ -46,7 +46,7 @@ Read the input, call `layer_by_columns`, and print what it returns.
 
 ## Testing / Reflection
 
-The time complexity is O(N M oh ow C kh kw), in one matrix product and the extra space is O(C kh kw N oh ow).
+The time complexity is O(N M oh ow C kh kw), in one matrix product, and the extra space is O(C kh kw N oh ow).
 
 Common mistake: Using reshape to swap photos and kernels. Reshape only cuts the same sequence again; moving axes needs a transpose.
 

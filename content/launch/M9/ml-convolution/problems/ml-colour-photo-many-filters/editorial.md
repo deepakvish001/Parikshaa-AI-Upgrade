@@ -41,7 +41,7 @@ The pixel is (4, 1, 3) and the kernels are 1 by 1. Filter 1 has weights (1, 0, 2
 
 ### Brute force
 
-Seven loops, one for each letter of the formula. The largest case has about 80 million products, far more than plain Python can do in time.
+Seven loops, one for each letter of the formula. The largest case has about 120 million products, far more than plain Python can do in time.
 
 ### Optimal
 
@@ -55,7 +55,7 @@ Read the input, call `filter_photos`, and print what it returns.
 
 ## Testing / Reflection
 
-The time complexity is O(N O A B C kh kw), as whole-array sums and the extra space is O(N C H W + N O A B).
+The time complexity is O(N O A B C kh kw), done as whole-array sums, and the extra space is O(N C H W + N O A B).
 
 Common mistake: Adding the bias inside the loop over channels. With 32 channels it is then counted 32 times.
 

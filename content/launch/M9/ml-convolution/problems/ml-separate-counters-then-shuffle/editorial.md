@@ -34,7 +34,7 @@ Name the outputs of the groups `a0 a1 a2` and `b0 b1 b2`. As a table with one ro
 
 ### Brute force
 
-Compute every output number with nested loops. The largest test has about 60 million products.
+Compute every output number with nested loops. The largest test has about 60 million products, too many for plain Python loops.
 
 ### Optimal
 
@@ -48,7 +48,7 @@ Read the input, call `counters_and_shuffle`, and print what it returns.
 
 ## Testing / Reflection
 
-The time complexity is O(L N M oh ow (C/g) kh kw), in g matrix products a layer and the extra space is O(N C H W kh kw / g).
+The time complexity is O(L N M oh ow (C/g) kh kw), in g matrix products a layer, and the extra space is O(N C H W kh kw / g).
 
 Common mistake: Reshaping to `(M/g, g)`. That is the reverse shuffle, and it hides when both numbers are equal.
 

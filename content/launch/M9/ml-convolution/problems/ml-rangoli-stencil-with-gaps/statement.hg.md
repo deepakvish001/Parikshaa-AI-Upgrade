@@ -16,4 +16,4 @@ $$\left⌊\frac{n + 2p - d(k - 1) - 1}{s} \right⌋ + 1$$
 
 **`stencil_pass(grid, weights, stride, pad, dilation, fill)` likho.** `grid` aur `weights` 2-D integer arrays hain, pehle rows. `stride`, `pad` aur `dilation` jode hain (rows, columns) aur `fill` ek poora number hai. 2-D array $Y$ return karo. Stencil kam se kam ek baar hamesha aati hai. Inputs ko mat badalna.
 
-Sabse bade cases mein lagbhag 70 million products hain, isliye plain Python ke chaar loops bahut dheeme hain. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Sabse bade cases mein lagbhag 140 million products hain, isliye plain Python ke chaar loops bahut dheeme hain. Function ke aas paas ka program cases padhta hai aur result print karta hai.

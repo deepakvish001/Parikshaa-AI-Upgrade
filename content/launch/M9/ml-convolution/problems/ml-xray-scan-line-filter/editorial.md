@@ -33,7 +33,7 @@ Readings 6 1 0 2, weights 0.5 and 1, dilation 3. Times 0, 1 and 2 have nothing t
 
 ### Brute force
 
-Two loops, over times and over weights. With 40,000 readings and 200 weights that is 8 million steps in plain Python, a few seconds.
+Two loops, over times and over weights. With 40,000 readings and 200 weights that is 8 million steps in plain Python; it passes here, but each longer scan or filter makes it slower.
 
 ### Optimal
 

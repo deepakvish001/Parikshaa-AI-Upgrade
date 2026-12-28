@@ -33,7 +33,7 @@ Readings 6 1 0 2, weights 0.5 aur 1, dilation 3. Time 0, 1 aur 2 par teen kadam 
 
 ### Brute force
 
-Do loops, times par aur weights par. 40,000 readings aur 200 weights par ye plain Python mein 8 million steps hain, kuch seconds.
+Do loops, times par aur weights par. 40,000 readings aur 200 weights par ye plain Python mein 8 million steps hain; yahan ye chal jaata hai, par scan ya filter jitna lamba ho utna dheema hota hai.
 
 ### Optimal
 

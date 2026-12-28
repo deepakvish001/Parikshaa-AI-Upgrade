@@ -34,7 +34,7 @@ Groups ke outputs ko `a0 a1 a2` aur `b0 b1 b2` naam do. Table mein har row ek gr
 
 ### Brute force
 
-Har output number ko nested loops se nikaalo. Sabse bade test mein lagbhag 60 million guna hain.
+Har output number ko nested loops se nikaalo. Sabse bade test mein lagbhag 60 million guna hain, jo plain Python loops ke liye bahut zyada hain.
 
 ### Optimal
 
@@ -48,7 +48,7 @@ Input padho, `counters_and_shuffle` ko call karo, aur jo wo lautaye use print ka
 
 ## Jaancho aur seekho
 
-Time complexity O(L N M oh ow (C/g) kh kw), in g matrix products a layer hai aur extra space O(N C H W kh kw / g) hai.
+Time complexity O(L N M oh ow (C/g) kh kw) hai, har layer mein g matrix products ke saath, aur extra space O(N C H W kh kw / g) hai.
 
 Aam galti: `(M/g, g)` mein reshape karna. Wo ulta shuffle hai, aur dono numbers barabar hon to galti chhup jaati hai.
 

@@ -32,7 +32,7 @@ Pixels `2 7 1 8` aur kernel `1 3` lo, bias 0. Columns `2 7`, `7 1`, `1 8` hain. 
 
 ### Brute force
 
-Photos, kernels, jagahon aur kernel cells par loop chalao. Sabse bade test mein lagbhag 49 million guna hain, seedhe loop ke liye bahut dheema.
+Photos, kernels, jagahon aur kernel cells par loop chalao. Sabse bade test mein lagbhag 49 million guna hain: seedhe loop mein kai seconds, ek matrix product mein bas ek pal.
 
 ### Optimal
 
@@ -46,7 +46,7 @@ Input padho, `layer_by_columns` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(N M oh ow C kh kw), in one matrix product hai aur extra space O(C kh kw N oh ow) hai.
+Time complexity O(N M oh ow C kh kw) hai, ek hi matrix product mein, aur extra space O(C kh kw N oh ow) hai.
 
 Aam galti: Photos aur kernels ko reshape se badalna. Reshape usi sequence ko dobara kaatta hai; axes ghumane ke liye transpose chahiye.
 

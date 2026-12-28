@@ -41,7 +41,7 @@ Pixel (4, 1, 3) hai aur kernels 1 by 1 hain. Filter 1 ke weights (1, 0, 2) aur b
 
 ### Brute force
 
-Saat loops, formula ke har akshar ke liye ek. Sabse bade case mein lagbhag 80 million products hain, plain Python itna samay mein nahi kar sakta.
+Saat loops, formula ke har akshar ke liye ek. Sabse bade case mein lagbhag 120 million products hain, plain Python itna samay mein nahi kar sakta.
 
 ### Optimal
 
@@ -55,7 +55,7 @@ Input padho, `filter_photos` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(N O A B C kh kw), as whole-array sums hai aur extra space O(N C H W + N O A B) hai.
+Time complexity O(N O A B C kh kw) hai, poore arrays ke sums mein, aur extra space O(N C H W + N O A B) hai.
 
 Aam galti: Bias ko channels wale loop ke andar jodna. 32 channels hon to wo 32 baar gin jaata hai.
 

@@ -12,4 +12,4 @@ $$A = \left⌊\frac{H + 2 \cdot \text{pad} - k_h}{s} \right⌋ + 1, \quad B = \l
 
 **Write `filter_photos(photos, kernels, bias, stride, pad)`.** `photos` and `kernels` are 4-D float arrays, `bias` is a 1-D float array of length $O$, `stride` and `pad` are whole numbers. Return the 4-D output. The kernels always fit. Do not change the inputs.
 
-The largest case needs about 80 million products, so plain Python loops over all of them are too slow. The program around your function reads the cases and prints the results.
+The largest case needs about 120 million products, so plain Python loops over all of them are too slow. The program around your function reads the cases and prints the results.

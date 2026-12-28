@@ -12,4 +12,4 @@ $$A = \left⌊\frac{H + 2 \cdot \text{pad} - k_h}{s} \right⌋ + 1, \quad B = \l
 
 **`filter_photos(photos, kernels, bias, stride, pad)` likho.** `photos` aur `kernels` 4-D float arrays hain, `bias` $O$ lambai ka 1-D float array hai, `stride` aur `pad` poore numbers hain. 4-D output return karo. Kernels hamesha aate hain. Inputs ko mat badalna.
 
-Sabse bade case mein lagbhag 80 million products hain, isliye un sab par plain Python loops bahut dheeme hain. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Sabse bade case mein lagbhag 120 million products hain, isliye un sab par plain Python loops bahut dheeme hain. Function ke aas paas ka program cases padhta hai aur result print karta hai.

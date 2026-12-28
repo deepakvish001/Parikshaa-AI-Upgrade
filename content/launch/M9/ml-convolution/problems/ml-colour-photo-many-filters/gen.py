@@ -9,7 +9,7 @@ out = [str(t)]
 for _ in range(t):
     top = 255
     if kind == "full":
-        N, C, H, W, O, kh, kw, s, p = 4, 32, 40, 40, 8, 7, 7, 1, 3
+        N, C, H, W, O, kh, kw, s, p = 4, 32, 40, 40, 12, 7, 7, 1, 3
         top = 9
     elif kind == "deep":
         N, C, H, W, O, kh, kw, s, p = 2, 64, 36, 44, 16, 3, 5, 1, 1
