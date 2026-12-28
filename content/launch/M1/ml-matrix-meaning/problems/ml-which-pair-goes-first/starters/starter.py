@@ -16,7 +16,10 @@ def main():
         for h, w in ((p, q), (q, r), (r, s)):
             tables.append(np.array(data[at:at + h * w], dtype=np.int64).reshape(h, w))
             at += h * w
+        old = [table.copy() for table in tables]
         ab_first, bc_first, way, product = cheaper_product(*tables)
+        if not all(np.array_equal(a, b) for a, b in zip(tables, old)):
+            print("the inputs were changed")
         print(ab_first, bc_first, way)
         print("\n".join(" ".join(map(str, row)) for row in product.tolist()))
 

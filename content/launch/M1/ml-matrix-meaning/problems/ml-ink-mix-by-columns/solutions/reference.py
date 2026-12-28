@@ -16,7 +16,10 @@ def main():
         at += p * n
         amounts = np.array(data[at:at + n], dtype=np.float64)
         at += n
+        old_inks, old_amounts = inks.copy(), amounts.copy()
         print(" ".join("%.6f" % v for v in ink_tray(inks, amounts)))
+        if not (np.array_equal(inks, old_inks) and np.array_equal(amounts, old_amounts)):
+            print("the inputs were changed")
 
 
 main()

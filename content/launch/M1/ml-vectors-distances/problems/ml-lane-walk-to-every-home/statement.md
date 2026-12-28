@@ -4,7 +4,7 @@ The length of such a walk is called the **Manhattan distance**. From the shop $s
 
 $$w_i = \sum_{j=1}^{d} |h_{ij} - s_j|$$
 
-Here $|\ |$ means the size without the sign, and $j$ runs over the `d` directions.
+Here $|h_{ij} - s_j|$ is the size of the difference without its sign, and $j$ runs over the `d` directions.
 
 **Write `lane_walks(shop, homes)`.** `shop` is a 1-D float array of length `d`. `homes` is a 2-D float array with `n` rows and `d` columns, **one home in each row**. Return a 1-D array of length `n`: the walk from the shop to each home, in the order of the rows. A home at the shop itself has walk 0. Do not change the inputs.
 

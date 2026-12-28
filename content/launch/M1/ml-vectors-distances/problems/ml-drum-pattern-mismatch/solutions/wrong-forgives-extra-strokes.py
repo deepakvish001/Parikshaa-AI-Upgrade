@@ -17,8 +17,11 @@ def main():
         at += n
         student = np.array(data[at:at + n], dtype=np.int64)
         at += n
+        kept = teacher.copy(), student.copy()
         missed, share = beats_missed(teacher, student)
         print("%d %.6f" % (missed, share))
+        if not (np.array_equal(teacher, kept[0]) and np.array_equal(student, kept[1])):
+            print("the inputs were changed")
 
 
 main()

@@ -34,7 +34,7 @@ Sizes 10, 10, 10, 1. The first way takes 10·10·10 = 1000 and then 10·10·1 = 
 
 ### Brute force
 
-Do both ways with three loops and count along the way. With sizes of 30000 this never ends, and the middle table does not fit in memory.
+Do both ways with three loops and count along the way. With sizes of 30000 one of the ways needs more than a billion steps, and its middle table does not fit in memory.
 
 ### Optimal
 

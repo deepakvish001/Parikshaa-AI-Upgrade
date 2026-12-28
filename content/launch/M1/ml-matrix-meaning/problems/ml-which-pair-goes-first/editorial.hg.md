@@ -34,7 +34,7 @@ Sizes 10, 10, 10, 1. Pehle tarike mein 10·10·10 = 1000 aur phir 10·10·1 = 10
 
 ### Brute force
 
-Teen loops se dono tarike karo aur saath mein gino. 30000 ke sizes par ye kabhi khatam nahi hoga, aur beech ki table memory mein nahi aayegi.
+Teen loops se dono tarike karo aur saath mein gino. 30000 ke sizes par ek tarike mein ek arab se zyada steps lagte hain, aur uski beech ki table memory mein nahi aati.
 
 ### Optimal
 

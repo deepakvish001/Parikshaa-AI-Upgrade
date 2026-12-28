@@ -4,9 +4,9 @@ The student plays the same `n` beats. A beat is **missed** when the student's co
 
 The number of places where two lists of the same length differ is called the **Hamming distance**. With $a$ for the teacher's list and $b$ for the student's:
 
-$$H = \#\{\, i : a_i \ne b_i \,\} \qquad \text{share} = \frac{H}{n}$$
+$$H = \text{number of places } i \text{ with } a_i \ne b_i \qquad \text{share} = \frac{H}{n}$$
 
-The sign $\#$ means "how many", and the share says which part of all `n` beats was missed.
+Here $a_i$ and $b_i$ are the two codes at beat $i$, and the share says which part of all `n` beats was missed.
 
 **Write `beats_missed(teacher, student)`.** Both are 1-D integer arrays of length `n`. Return the number of missed beats and their share of all `n` beats, in this order. Do not change the inputs.
 

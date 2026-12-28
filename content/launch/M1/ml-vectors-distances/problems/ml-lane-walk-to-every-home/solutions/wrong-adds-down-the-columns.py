@@ -16,7 +16,10 @@ def main():
         at += d
         homes = np.array(data[at:at + n * d], dtype=np.float64).reshape(n, d)
         at += n * d
+        kept = shop.copy(), homes.copy()
         print(" ".join("%.6f" % w for w in lane_walks(shop, homes)))
+        if not (np.array_equal(shop, kept[0]) and np.array_equal(homes, kept[1])):
+            print("the inputs were changed")
 
 
 main()

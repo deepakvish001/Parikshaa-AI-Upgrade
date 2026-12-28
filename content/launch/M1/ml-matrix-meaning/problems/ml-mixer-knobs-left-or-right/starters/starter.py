@@ -17,7 +17,10 @@ def main():
         size = m if side == "L" else n
         knobs = np.array(data[at:at + size], dtype=np.float64)
         at += size
+        old_mix, old_knobs = mix.copy(), knobs.copy()
         new = turn_knobs(mix, knobs, side)
+        if not (np.array_equal(mix, old_mix) and np.array_equal(knobs, old_knobs)):
+            print("the inputs were changed")
         print("\n".join(" ".join("%.6f" % v for v in row) for row in new))
 
 

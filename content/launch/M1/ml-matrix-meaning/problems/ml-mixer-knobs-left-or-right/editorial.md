@@ -49,4 +49,4 @@ The time complexity is O(m n) and the extra space is O(m n).
 
 Common mistake: Deciding by the length of the list. In a square table both lengths are the same, so only `side` can tell. Building the large diagonal table with `np.diag` is right on paper, but it runs out of memory.
 
-**Left turns rows, right turns columns, and a list of knobs is all you need.**
+**Knobs on the left multiply rows, knobs on the right multiply columns, and the list of knobs is all you need.**

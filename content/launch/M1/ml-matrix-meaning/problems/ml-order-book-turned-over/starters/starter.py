@@ -14,7 +14,10 @@ def main():
         at += 2
         book = np.array(data[at:at + m * k], dtype=np.int64).reshape(m, k)
         at += m * k
+        old = book.copy()
         turned, same = turn_over(book)
+        if not np.array_equal(book, old):
+            print("the inputs were changed")
         print("same" if same else "different")
         print("\n".join(" ".join(map(str, row)) for row in turned.tolist()))
 

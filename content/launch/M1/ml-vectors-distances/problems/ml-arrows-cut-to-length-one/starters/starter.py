@@ -15,8 +15,11 @@ def main():
         at += 2
         prints = np.array(data[at:at + n * d], dtype=np.float64).reshape(n, d)
         at += n * d
+        kept = prints.copy()
         for row in cut_to_one(prints):
             out.append(" ".join("%.6f" % x for x in row))
+        if not np.array_equal(prints, kept):
+            out.append("the inputs were changed")
     print("\n".join(out))
 
 

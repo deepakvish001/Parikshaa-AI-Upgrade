@@ -30,7 +30,7 @@ The book is 1 2 in the first row and 3 4 in the second. The 1 and the 4 stay whe
 
 ### Brute force
 
-Two loops copy each cell from row i, column j to row j, column i. Two more loops compare. This is right but slow in Python for 100000 cells.
+Two loops copy each cell from row i, column j to row j, column i. Two more loops compare. This is right, but Python touches the cells one at a time.
 
 ### Optimal
 

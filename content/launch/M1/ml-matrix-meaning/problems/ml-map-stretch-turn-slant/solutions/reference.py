@@ -29,7 +29,10 @@ def main():
             at += 1
         points = np.array(" ".join(rows[at:at + n]).split(), dtype=np.float64).reshape(n, 2)
         at += n
+        old_moves, old_points = list(moves), points.copy()
         M, moved = one_table(moves, points)
+        if moves != old_moves or not np.array_equal(points, old_points):
+            print("the inputs were changed")
         print("%.6f %.6f %.6f %.6f" % (M[0, 0], M[0, 1], M[1, 0], M[1, 1]))
         print("\n".join("%.6f %.6f" % (x, y) for x, y in moved.tolist()))
 

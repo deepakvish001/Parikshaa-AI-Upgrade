@@ -4,9 +4,9 @@ Student wahi `n` beats bajata hai. Beat tab **chooki** hai jab usi jagah student
 
 Barabar lambai ki do lists jitni jagahon par alag hain, us ginti ko **Hamming distance** kehte hain. Teacher ki list $a$ aur student ki list $b$ ho to:
 
-$$H = \#\{\, i : a_i \ne b_i \,\} \qquad \text{share} = \frac{H}{n}$$
+$$H = \text{un jagahon } i \text{ ki ginti jahan } a_i \ne b_i \qquad \text{share} = \frac{H}{n}$$
 
-Nishaan $\#$ ka matlab hai "kitne", aur share batata hai ki saari `n` beats ka kitna hissa chooka.
+Yahan $a_i$ aur $b_i$ beat $i$ ke do codes hain, aur share batata hai ki saari `n` beats ka kitna hissa chooka.
 
 **`beats_missed(teacher, student)` likho.** Dono `n` lambai ke 1-D integer arrays hain. Chooki hui beats ki ginti aur saari `n` beats mein unka share, isi kram mein return karo. Inputs ko mat badalna.
 

@@ -30,7 +30,7 @@ Kitaab ki pehli row 1 2 hai aur doosri 3 4. 1 aur 4 apni jagah rehte hain, kyunk
 
 ### Brute force
 
-Do loops har cell ko row i, column j se row j, column i mein likhte hain. Do aur loops milaate hain. Ye sahi hai par 100000 cells par Python mein slow hai.
+Do loops har cell ko row i, column j se row j, column i mein likhte hain. Do aur loops milaate hain. Ye sahi hai, par Python ek ek karke har cell par jaata hai.
 
 ### Optimal
 

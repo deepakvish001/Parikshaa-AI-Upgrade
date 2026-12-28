@@ -49,4 +49,4 @@ Time complexity O(m n) hai aur extra space O(m n) hai.
 
 Aam galti: List ki length dekhkar faisla karna. Square table mein dono lengths barabar hain, isliye sirf `side` bata sakta hai. `np.diag` se badi diagonal table banana kaagaz par sahi hai, par memory khatam ho jaati hai.
 
-**Left rows ko ghumata hai, right columns ko, aur knobs ki list hi kaafi hai.**
+**Left wale knobs rows ko guna karte hain, right wale columns ko, aur knobs ki list hi kaafi hai.**
