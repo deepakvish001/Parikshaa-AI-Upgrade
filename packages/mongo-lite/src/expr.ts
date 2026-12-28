@@ -120,7 +120,7 @@ export function compile(e: Val, scope: Scope): Fn {
 }
 
 /** Operators the server does not work out ahead, whatever they are given. */
-const NEVER_AHEAD = new Set(["$rand", "$map", "$filter", "$reduce", "$zip", "$sortArray", "$let", "$firstN", "$lastN", "$maxN", "$minN", "$getField", "$setField", "$unsetField", "$function", "$median", "$percentile"]);
+const NEVER_AHEAD = new Set(["$rand", "$map", "$filter", "$reduce", "$zip", "$sortArray", "$let", "$firstN", "$lastN", "$maxN", "$minN", "$getField", "$setField", "$unsetField", "$replaceOne", "$replaceAll", "$function", "$median", "$percentile"]);
 function fixed(e: Val): boolean {
   if (typeof e === "string") return !e.startsWith("$");
   if (Array.isArray(e)) return e.every(fixed);
@@ -169,6 +169,8 @@ function operator(name: string, arg: Val, scope: Scope): Fn {
   const o = own(OPS, name) as Op | undefined;
   if (!o) throw err(168, `Unrecognized expression '${name}'`);
   const list = Array.isArray(arg) ? arg : [arg];
+  if (name === "$setEquals" && list.length < 2) throw err(17045, `$setEquals needs at least two arguments had: ${list.length}`);
+  if (name in TARGETS && list.length !== 1) throw err(50723, `${name} requires a single argument, got ${list.length}`);
   if (list.length < o.min || list.length > o.max) {
     throw err(16020, o.min === o.max
       ? `Expression ${name} takes exactly ${o.min} arguments. ${list.length} were passed in.`
@@ -265,6 +267,10 @@ const one = (name: string, f: (n: number) => number, check?: (v: Val) => void, w
     if (wholeStays && isLong(v)) return name === "$abs" && v.isNegative() ? v.negate() : v;
     return f(numberOf(v));
   });
+const within = (name: string, lo: number, hi: number,) => (v: Val): void => {
+  const n = numberOf(v);
+  if (!Number.isNaN(n) && (n < lo || n > hi)) throw err(50989, `cannot apply ${name} to ${showNumber(v)}, value must be in [${lo === -Infinity ? "-inf" : lo},${hi === Infinity ? "inf" : hi}]`);
+};
 one("$abs", Math.abs, undefined, true);
 one("$ceil", Math.ceil, undefined, true);
 one("$floor", Math.floor, undefined, true);
@@ -318,7 +324,7 @@ for (const name of ["$round", "$trunc"]) {
 for (const [name, f] of Object.entries({
   $sin: Math.sin, $cos: Math.cos, $tan: Math.tan, $asin: Math.asin, $acos: Math.acos, $atan: Math.atan, $sinh: Math.sinh, $cosh: Math.cosh, $tanh: Math.tanh,
   $asinh: Math.asinh, $acosh: Math.acosh, $atanh: Math.atanh, $degreesToRadians: (x: number) => x * (Math.PI / 180), $radiansToDegrees: (x: number) => x * (180 / Math.PI),
-})) one(name, f);
+})) one(name, f, { $acos: within(name, -1, 1), $asin: within(name, -1, 1), $atanh: within(name, -1, 1), $acosh: within(name, 1, Infinity) }[name]);
 op("$atan2", 2, 2, ([a, b]) => {
   if (nil(a) || nil(b)) return null;
   if (!isNumber(a)) throw err(51044, `$atan2 only supports numeric types, not ${typeName(a)}`);
@@ -340,7 +346,7 @@ for (const [name, f, start] of [["$bitAnd", (a: bigint, b: bigint) => a & b, -1n
 }
 op("$bitNot", 1, 1, ([v]) => {
   if (nil(v)) return null;
-  if (typeName(v) !== "int" && !isLong(v)) throw err(28765, `$bitNot only supports int and long, not: ${typeName(v)}.`);
+  if (typeName(v) !== "int" && !isLong(v)) throw err(28765, isNumber(v) ? `$bitNot only supports int and long, not: ${typeName(v)}.` : `$bitNot only supports numeric types, not ${typeName(v)}`);
   return add(Long.fromBigInt(~BigInt(String(v))), 0);
 });
 
@@ -387,7 +393,7 @@ SPECIAL["$switch"] = (arg, scope) => {
   for (const k of Object.keys(arg)) if (k !== "branches" && k !== "default") throw err(40067, `$switch found an unknown argument: ${k}`);
   const branches = arg["branches"];
   if (branches !== undefined && !Array.isArray(branches)) throw err(40061, `$switch expected an array for 'branches', found: ${typeName(branches)}`);
-  if (!branches?.length) throw err(40068, "$switch requires at least one branch.");
+  if (!branches?.length) throw err(40068, "$switch requires at least one branch");
   const all = branches.map((b: Val): [Fn, Fn] => {
     if (!isDoc(b)) throw err(40062, `$switch expected each branch to be an object, found: ${typeName(b)}`);
     for (const k of Object.keys(b)) if (k !== "case" && k !== "then") throw err(40063, `$switch found an unknown argument to a branch: ${k}`);
@@ -396,9 +402,12 @@ SPECIAL["$switch"] = (arg, scope) => {
     return [compile(b["case"], scope), compile(b["then"], scope)];
   });
   const otherwise = Object.hasOwn(arg, "default") ? compile(arg["default"], scope) : undefined;
+  if (!otherwise && scope.failures && branches.every((b: Doc) => fixed(b["case"])) && !all.some(([test]: [Fn, Fn]) => isTrue(test({ root: {}, vars: undefined })))) {
+    scope.failures.push(err(40069, "Failed to optimize pipeline :: caused by :: Cannot execute a switch statement where all the cases evaluate to false without a default"));
+  }
   return (env) => {
     for (const [test, then] of all) if (isTrue(test(env))) return then(env);
-    if (!otherwise) throw err(40066, "$switch could not find a matching branch for an input, and no default was specified.");
+    if (!otherwise) throw err(7158303, "$switch could not find a matching branch for an input, and no default was specified.");
     return otherwise(env);
   };
 };
@@ -406,7 +415,7 @@ SPECIAL["$literal"] = (arg) => () => arg;
 SPECIAL["$const"] = SPECIAL["$literal"]!;
 SPECIAL["$expr"] = (arg, scope) => compile(arg, scope);
 
-function userName(name: string): string {
+export function userName(name: string): string {
   if (name === "") throw err(9, "empty variable names are not allowed");
   if (!/^[a-z\u0080-\uffff]/.test(name) && name !== "CURRENT") throw err(9, `'${name}' starts with an invalid character for a user variable name`);
   if (/[^a-zA-Z0-9_\u0080-\uffff]/.test(name)) throw err(9, `'${name}' contains an invalid character for a variable name: '${/[^a-zA-Z0-9_\u0080-\uffff]/.exec(name)![0]}'`);
@@ -540,15 +549,15 @@ op("$indexOfArray", 2, 4, ([list, x, from, to], scope) => {
 function bounds(name: string, from: Val, to: Val, length: number): [number, number] {
   const read = (v: Val, what: string, whenMissing: number): number => {
     if (v === undefined) return whenMissing;
-    if (!isNumber(v) || !Number.isInteger(numberOf(v))) throw err(40096, `${name} requires an integral ${what} index, found a value of type: ${typeName(v)}, with value: ${show(v)}`);
-    if (numberOf(v) < 0) throw err(40097, `${name} requires a nonnegative ${what} index, found: ${numberOf(v)}`);
+    if (!isNumber(v) || !Number.isInteger(numberOf(v))) throw err(9711600, `${name}requires an integral ${what} index, found a value of type: ${typeName(v)}, with value: ${show(v)}`);
+    if (numberOf(v) < 0) throw err(9711601, `${name} requires a nonnegative ${what} index, found: ${numberOf(v)}`);
     return numberOf(v);
   };
   return [read(from, "starting", 0), Math.min(read(to, "ending", length), length)];
 }
 op("$range", 2, 3, ([a, b, s = 1]) => {
   const read = (v: Val, what: string, code: number): number => {
-    if (!isNumber(v)) throw err(code, `$range requires a numeric ${what}, found value of type: ${typeName(v)}`);
+    if (!isNumber(v)) throw err(code, `$range requires a numeric ${what}, found value of type:${what === "step value" ? "" : " "}${typeName(v)}`);
     if (!Number.isInteger(numberOf(v))) throw err(code + 1, `$range requires a${what === "starting value" ? "" : "n"} ${what} that can be represented as a 32-bit integer, found value: ${show(v)}`);
     return numberOf(v);
   };
@@ -587,7 +596,7 @@ op("$arrayToObject", 1, 1, ([list]) => {
     const isPair = Array.isArray(x);
     if (!isPair && !isDoc(x)) throw err(40398, `Unrecognised input type format for $arrayToObject: ${typeName(x)}`);
     if (pairs !== undefined && pairs !== isPair) {
-      throw isPair ? err(40396, `$arrayToObject requires a consistent input format. Elements must all be arrays or all be objects. Object was detected, now found: array`) : err(40391, `$arrayToObject requires a consistent input format. Elements must all be arrays or all be objects. Array was detected, now found: object`);
+      throw isPair ? err(40391, "$arrayToObject requires a consistent input format. Elements mustall be arrays or all be objects. Object was detected, now found: array") : err(40396, "$arrayToObject requires a consistent input format. Elements mustall be arrays or all be objects. Array was detected, now found: object");
     }
     pairs = isPair;
     let k: Val;
@@ -598,7 +607,7 @@ op("$arrayToObject", 1, 1, ([list]) => {
       if (typeof k !== "string") throw err(40395, `$arrayToObject requires an array of key-value pairs, where the key must be of type string. Found key type: ${typeName(k)}`);
     } else {
       if (Object.keys(x).length !== 2) throw err(40392, `$arrayToObject requires an object keys of 'k' and 'v'. Found incorrect number of keys:${Object.keys(x).length}`);
-      if (!Object.hasOwn(x, "k") || !Object.hasOwn(x, "v")) throw err(40393, `$arrayToObject requires an object with keys 'k' and 'v'. Missing either or both keys from: ${show(x)}`);
+      if (!Object.hasOwn(x, "k") || !Object.hasOwn(x, "v")) throw err(40393, `$arrayToObject requires an object with keys 'k' and 'v'. Missing either or both keys from: ${show(x).replace(/^\{ | \}$/g, (b) => b.trim())}`);
       k = x["k"];
       v = x["v"];
       if (typeof k !== "string") throw err(40394, `$arrayToObject requires an object with keys 'k' and 'v', where the value of 'k' must be of type string. Found type: ${typeName(k)}`);
@@ -640,8 +649,9 @@ SPECIAL["$sortArray"] = (arg, scope) => {
   if (arg["input"] === undefined) throw err(2942502, "$sortArray requires 'input' to be specified");
   if (arg["sortBy"] === undefined) throw err(2942503, "$sortArray requires 'sortBy' to be specified");
   const by = arg["sortBy"];
-  const order = isDoc(by) ? sorter(by, scope.collated) : isNumber(by) && Math.abs(numberOf(by)) === 1 ? (a: Val, b: Val) => numberOf(by) * cmp(scope, a, b) : undefined;
-  if (!order) throw err(2942504, "The $sort is invalid: use 1/-1 to sort the whole element, or {field:1/-1} to sort embedded fields");
+  if (isNumber(by) && Math.abs(numberOf(by)) !== 1) throw err(2942506, "The $sort element value must be either 1 or -1");
+  const order = isDoc(by) ? sorter(by, scope.collated) : isNumber(by) ? (a: Val, b: Val) => numberOf(by) * cmp(scope, a, b) : undefined;
+  if (!order) throw err(2942507, "The $sort is invalid: use 1/-1 to sort the whole element, or {field:1/-1} to sort embedded fields");
   return (env) => {
     const list = f["input"]!(env);
     if (nil(list)) return null;
@@ -724,7 +734,7 @@ op("$setDifference", 2, 2, ([a, b], scope) => {
 });
 op("$setEquals", 2, Infinity, (args, scope) => {
   const keys = args.map((v, i) => {
-    if (!Array.isArray(v)) throw err(17044, `All operands of $setEquals must be arrays. ${i + 1}-th argument is of type: ${typeName(v)}`);
+    if (!Array.isArray(v)) throw err(5887502, `All operands of $setEquals must be arrays. ${i + 1}-th argument is of type: ${typeName(v)}`);
     return setOf(v, scope);
   });
   return keys.every((m) => m.size === keys[0]!.size && [...m.keys()].every((k) => keys[0]!.has(k)));
@@ -781,7 +791,7 @@ for (const name of ["$setField", "$unsetField"]) {
     for (const k of Object.keys(arg)) if (!["field", "input", ...(name === "$setField" ? ["value"] : [])].includes(k)) throw err(4161101, `${name} found an unknown argument: ${k}`);
     for (const [k, code] of [["field", 4161102], ["value", 4161103], ["input", 4161109]] as const) if ((k !== "value" || name === "$setField") && !Object.hasOwn(arg, k)) throw err(code, `${name} requires '${k}' to be specified`);
     const f = arg["field"];
-    if (typeof f === "string" && f.startsWith("$")) throw err(4161108, `A field path reference which is not allowed in this context. Did you mean {$literal: '${f}'}?`);
+    if (typeof f === "string" && f.startsWith("$")) throw err(4161108, `'$CURRENT.${f.slice(1)}' is a field path reference which is not allowed in this context. Did you mean {$literal: '$CURRENT.${f.slice(1)}'}?`);
     const field = compile(f, scope)({ root: {}, vars: undefined });
     if (typeof field !== "string") throw err(4161107, `${name} requires 'field' to evaluate to type String, but got ${typeName(field)}`);
     const input = compile(arg["input"], scope);
@@ -870,7 +880,7 @@ op("$substr", 3, 3, substrBytes);
 op("$split", 2, 2, ([s, by]) => {
   if (nil(s) || nil(by)) return null;
   if (typeof s !== "string") throw err(40085, `$split requires an expression that evaluates to a string as a first argument, found: ${typeName(s)}`);
-  if (typeof by !== "string" && !isRegex(by)) throw err(40086, `$split requires an expression that evaluates to a string or regex as a second argument, found: ${typeName(by)}`);
+  if (typeof by !== "string" && !isRegex(by)) throw err(40086, `$split requires an expression that evaluates to a string or regular expression as a second argument, found: ${typeName(by)}`);
   if (isRegex(by)) throw notHere("$split by a regular expression");
   if (by === "") throw err(40087, "$split requires a non-empty separator");
   return s.split(by);
@@ -924,7 +934,7 @@ for (const name of ["$replaceOne", "$replaceAll"]) {
     return (env) => {
       const got = fs.map(([k, f]) => {
         const v = f(env);
-        if (!nil(v) && typeof v !== "string" && !(k === "find" && isRegex(v))) throw err({ input: 51746, find: 51745, replacement: 51744 }[k]!, `${name} requires that '${k}' be a string, found: ${show(v)}`);
+        if (!nil(v) && typeof v !== "string" && !(k === "find" && isRegex(v))) throw err({ input: 10503904, find: 10503903, replacement: 10503902 }[k]!, `${name} requires that '${k}' be a string${k === "find" ? " or regular expression" : ""}, found: ${show(v)}`);
         return v;
       });
       if (got.some(nil)) return null;
@@ -950,10 +960,16 @@ for (const name of ["$regexMatch", "$regexFind", "$regexFindAll"]) {
       if (!nil(s) && typeof s !== "string") throw err(51104, `${name} needs 'input' to be of type string`);
       if (!nil(r) && typeof r !== "string" && !isRegex(r)) throw err(51105, `${name} needs 'regex' to be of type string or regex`);
       if (!nil(o) && typeof o !== "string") throw err(51106, `${name} needs 'options' to be of type string`);
-      if (isRegex(r) && r.options && o) throw err(51107, `${name} found regex option(s) specified in both 'regex' and 'option' fields`);
+      if (isRegex(r) && r.options && o) throw err(51107, `${name}: found regex option(s) specified in both 'regex' and 'option' fields`);
       const none = name === "$regexMatch" ? false : name === "$regexFind" ? null : [];
       if (nil(s) || nil(r)) return none;
-      const re = isRegex(r) ? toRegExp(r.pattern, r.options || (o ?? "")) : toRegExp(r, o ?? "");
+      let re: RegExp;
+      try {
+        re = isRegex(r) ? toRegExp(r.pattern, r.options || (o ?? "")) : toRegExp(r, o ?? "");
+      } catch (e) {
+        if (e instanceof MongoError && e.code === 51091) throw err(51111, `Invalid Regex in ${name}: ${e.message.replace("Regular expression is invalid: ", "")}`);
+        throw e;
+      }
       if (name === "$regexMatch") return re.test(s);
       const tell = (m: RegExpExecArray | RegExpMatchArray): Doc => ({ match: m[0], idx: [...s.slice(0, m.index)].length, captures: [...m].slice(1).map(missingToNull) });
       if (name === "$regexFind") {
@@ -989,7 +1005,11 @@ SPECIAL["$convert"] = (arg, scope) => {
     const v = f["input"]!(env);
     let to = f["to"]!(env);
     if (isDoc(to)) to = to["type"];
-    if (isNumber(to)) to = Object.keys(TYPE_NUMBERS).find((k) => TYPE_NUMBERS[k] === numberOf(to)) ?? to;
+    if (isNumber(to)) {
+      const code = to;
+      to = Object.keys(TYPE_NUMBERS).find((k) => TYPE_NUMBERS[k] === numberOf(code));
+      if (!to) throw err(9, `In $convert, numeric value for 'to' does not correspond to a BSON type: ${showNumber(code)}`);
+    }
     if (!nil(to) && (typeof to !== "string" || !(to in TYPE_NUMBERS))) throw typeof to === "string" ? err(2, `Unknown type name: ${to}`) : err(9, `$convert's 'to' argument must be a string or number, but is ${typeName(to)}`);
     if (nil(v)) return f["onNull"] ? f["onNull"](env) : null;
     if (nil(to)) return null;
@@ -1032,7 +1052,7 @@ export function convert(v: Val, to: string): Val {
       if (!Number.isFinite(numberOf(v))) throw fail(`Attempt to convert ${Number.isNaN(numberOf(v)) ? "NaN" : "infinity"} value to integer type`);
       const cut = roundAt(v, 0, true);
       const n = numberOf(cut);
-      if (to === "int" ? n < -(2 ** 31) || n >= 2 ** 31 : n < -(2 ** 63) || n >= 2 ** 63) throw fail(`Conversion would overflow target type`);
+      if (to === "int" ? n < -(2 ** 31) || n >= 2 ** 31 : n < -(2 ** 63) || n >= 2 ** 63) throw err(241, `Conversion would overflow target type in $convert with no onError value: ${short6(numberOf(v))}`);
       return n === 0 ? 0 : isDecimal(cut) ? n : cut;
     }
     case "date":
@@ -1048,13 +1068,19 @@ export function convert(v: Val, to: string): Val {
       throw cannot();
     case "objectId":
       if (typeof v === "string") {
-        if (v.length !== 24) throw fail(`Failed to parse objectId '${v}' in $convert with no onError value: Invalid string length for parsing to OID, expected 24 but found ${v.length}`.replace(/ in \$convert.*?:/, ":"));
-        if (!/^[0-9a-f]{24}$/i.test(v)) throw fail(`Failed to parse objectId '${v}': Invalid character found in hex string: "${/[^0-9a-f]/i.exec(v)![0]}"`);
+        if (v.length !== 24) throw err(241, `Failed to parse objectId '${v}' in $convert with no onError value: Invalid string length for parsing to OID, expected 24 but found ${v.length}`);
+        if (!/^[0-9a-f]{24}$/i.test(v)) throw err(241, `Failed to parse objectId '${v}' in $convert with no onError value: Invalid character found in hex string: ${/[^0-9a-f]/i.exec(v)![0]}`);
         return new ObjectId(v);
       }
       throw cannot();
   }
   throw cannot();
+}
+
+/** A number with six digits, as C++ streams write it. */
+function short6(v: number): string {
+  if (v !== 0 && (Math.abs(v) >= 1e6 || Math.abs(v) < 1e-4)) return v.toExponential(5).replace(/\.?0+e/, "e").replace(/e([+-])(\d)$/, "e$10$2");
+  return String(Number(v.toPrecision(6)));
 }
 
 function numberText(v: number): string {
@@ -1064,15 +1090,14 @@ function numberText(v: number): string {
 
 function parseNumber(s: string, to: string): Val {
   const fail = (why: string): MongoError => err(241, `Failed to parse number '${s}' in $convert with no onError value: ${why}`);
-  if (s === "") throw fail("Empty string");
   if (to === "int" || to === "long") {
-    if (!/^[+-]?\d+$/.test(s)) throw fail(/^[+-]?\d/.test(s) ? "Did not consume whole string." : "Did not consume any digits");
+    if (!/^[+-]?\d+$/.test(s)) throw fail(s === "" ? "No digits" : "Did not consume whole string.");
     const n = BigInt(s);
     const [lo, hi] = to === "int" ? [-(2n ** 31n), 2n ** 31n - 1n] : [-(2n ** 63n), 2n ** 63n - 1n];
     if (n < lo || n > hi) throw fail("Overflow");
     return add(Long.fromBigInt(n), 0);
   }
-  if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) && !/^[+-]?(inf|infinity|nan)$/i.test(s)) throw fail(/^\s/.test(s) ? "Leading whitespace" : /^[+-]?[\d.]/.test(s) ? "Did not consume whole string." : "Did not consume any digits");
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) && !/^[+-]?(inf|infinity|nan)$/i.test(s)) throw fail(to === "decimal" ? "Failed to parse string to decimal" : s === "" ? "Empty string" : /^[+-]?\.?\d/.test(s) ? "Did not consume whole string" : /^\s/.test(s) ? "Leading whitespace" : "Invalid number");
   if (to === "decimal") return Decimal128.fromStringWithRounding(s);
   if (/nan$/i.test(s)) return NaN;
   if (/inf/i.test(s)) return s.startsWith("-") ? -Infinity : Infinity;
@@ -1271,7 +1296,10 @@ export function readPercentile(name: string, arg: Val): number[] {
 }
 for (const name of ["$firstN", "$lastN", "$maxN", "$minN"]) {
   SPECIAL[name] = (arg, scope) => {
-    const f = named(arg, name, scope, ["n", "input"], []);
+    const f = named(arg, name, scope, ["n", "input"], [], {
+      notObject: [5787900, `specification must be an object; found ${name}: ${show(arg)}`], unknown: (k) => err(5787901, `Unknown argument for 'n' operator: ${k}`),
+      missing: (k) => err(k === "n" ? 5787906 : 5787907, `Missing value for '${k}'`),
+    });
     return (env) => {
       const n = readN(name, f["n"]!(env));
       const list = f["input"]!(env);
