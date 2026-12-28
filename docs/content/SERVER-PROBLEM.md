@@ -32,7 +32,7 @@ Two whole items, always valid, show every step but `db` (for which see "With a d
 | `seed` | Optional: with it the problem has a MongoDB database, its address in `process.env.MONGO_URL`, holding these documents when a check starts. Extended JSON, by collection. Needs `mongodb` in `packages`. See "With a database" |
 | `files` | At most 24, 60 KB each, 180 KB together, up to three folders deep (`src/routes/orders.js`). `.js .json .txt .html .css .svg .csv .md .yml`, and `Dockerfile`, `.dockerignore`, `.gitignore`, `.env.example`, `README.md`, `.github/workflows/ci.yml`. A name that starts with a dot is its `path` alone: its `$file` on disk has another name (`start/dockerignore.txt`), since a bundle refuses dot names. **No TypeScript yet, and no JSX.** `import` and `require` both work; no `package.json` is needed |
 
-**A server listens on `process.env.PORT`**: write that line in the starter and say it in the statement. It has 10 seconds to begin. A request has 5 seconds, a program 10.
+**A server listens on `process.env.PORT`** (the judge gives another port than 3000, and the database another than 27017): write that line in the starter and say it in the statement. It has 10 seconds to begin. A request has 5 seconds, a program 10.
 
 The project's folder is the current folder, and the program may write there. It may start other Node processes (`fork`, `cluster`) and worker threads: two processes or four threads beside it fit in its
 192 MB, a process of ours counted without Node itself. There is no internet, and no other server than the learner's own (and the database).

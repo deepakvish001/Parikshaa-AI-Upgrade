@@ -15,6 +15,7 @@ import { TEXT_BYTES, type Database, type Program, type Stage } from "./stage.js"
  */
 export const SERVER_WALL_MS = 60_000;
 const START_MS = 10_000;
+const ELSEWHERE_MS = 1_500;
 /** How long a server told to stop has to finish what it is doing. */
 const STOP_MS = 3_000;
 /** The most one check may take in all: a server that answers each request late must not hold the queue. */
@@ -87,6 +88,7 @@ async function viewOf(db: Database): Promise<ServerDatabaseView | undefined> {
 interface Judged {
   readonly outcome: ServerOutcome;
   readonly db?: ServerDatabaseView;
+  readonly late?: boolean;
   readonly log: string;
 }
 
@@ -119,6 +121,8 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
   let exit: number | null | undefined;
   let address = "127.0.0.1";
   let page: OpenPage | null = null;
+  /** It did not come up in its time: a few such checks are enough to know. */
+  let late = false;
   /** Files as they were read since the last deed: whatever is done may change them. */
   const read = new Map<string, Promise<string | null>>();
 
@@ -138,13 +142,21 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
       note ||= why(now);
       if (now === program) exit = exitOf(code);
     }).once("error", () => now === program && (exit = null));
+    let port: number | null | undefined;
     for (const began = performance.now(); performance.now() - began < START_MS; ) {
       if (over) return never();
       if (exit !== undefined) return notUp(log.text(), exit);
       const found = await stage.listening();
       if (found !== null) return (address = found), null;
+      // A small server is up in less: is it up in the wrong place? Then there is no use in waiting on.
+      if (port === undefined && performance.now() - began > ELSEWHERE_MS) port = (await stage.elsewhere?.()) ?? null;
+      // One that opens a second port of its own may still come to the right one: it has a moment more.
+      if (typeof port === "number" && performance.now() - began > 2 * ELSEWHERE_MS) {
+        return words(`The server listens on port ${port}, not on process.env.PORT, the port it is given.`, `Server port ${port} par sun raha hai, process.env.PORT par nahi, jo port use diya gaya hai.`);
+      }
       await new Promise((r) => setTimeout(r, 25));
     }
+    late = true;
     return notUp(log.text(), undefined);
   };
   const down = async () => {
@@ -205,7 +217,7 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
 
   if (run.runs === "server") {
     const wrong = await up();
-    if (wrong !== null) return { outcome: { ok: false, message: wrong, seen: [] }, log: log.text() + note };
+    if (wrong !== null) return { outcome: { ok: false, message: wrong, seen: [] }, log: log.text() + note, late };
   }
   let timer: NodeJS.Timeout | undefined;
   const tooLong = new Promise<ServerOutcome>((resolve) => {
@@ -279,8 +291,8 @@ async function judgeAll(files: WebFiles, run: ServerRun, request: RunRequest, st
     let found: TestResult;
     if (check === null) found = result("checker_error", "", "This check could not be read.");
     else {
-      const { outcome, log, db } = await judgeCheck(check, files, run, stage, browser);
-      found = result(outcome.ok ? "passed" : "wrong_answer", shown(outcome, log, db));
+      const { outcome, log, db, late } = await judgeCheck(check, files, run, stage, browser);
+      found = result(outcome.ok ? "passed" : late === true ? "time_limit" : "wrong_answer", shown(outcome, log, db));
     }
     tests.push(found);
     stop.record(index, found.status);

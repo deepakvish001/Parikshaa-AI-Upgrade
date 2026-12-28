@@ -23,8 +23,14 @@ import { DATABASE, packageLinks, TEXT_BYTES, type Program, type Room, type Stage
  * Only inside a gVisor container of ours, never on a machine anyone needs: it mounts (in a mount namespace of its own).
  */
 
-const PORT = 3000;
-const DATABASE_PORT = 27017;
+/**
+ * Not 3000 and 27017, the ones everybody writes: a program that has them in place of `process.env.PORT` and `MONGO_URL` would
+ * pass here and fail wherever it is really run (and on a writer's machine, whose ports change).
+ */
+const PORT = 4318;
+const DATABASE_PORT = 27381;
+/** Where a server that does not read `process.env.PORT` most often stands. */
+const USUAL_PORTS = [3000, 8080, 5000, 8000, 4000, 3001] as const;
 /** Outside the project's folder, and the database's uid alone may read it. */
 const SEED = "/tmp/seed.json";
 const DIR = "/tmp/project";
@@ -422,6 +428,10 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
         const first = firstOf(child);
         if (first > 0) signal(first, "SIGTERM");
       }, kill, over: () => over };
+    },
+    async elsewhere() {
+      for (const usual of USUAL_PORTS) if ((await caller.ask({ port: usual }, SLACK_MS)) !== null) return usual;
+      return null;
     },
     async listening() {
       const at = await caller.ask({ port }, SLACK_MS);
