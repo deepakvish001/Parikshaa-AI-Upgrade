@@ -1,0 +1,28 @@
+const parts = document.querySelectorAll(".part");
+
+function isFinished(part) {
+  const needed = [...part.querySelectorAll("[required]")];
+  return needed.every((field) => field.value.trim() !== "");
+}
+
+function setHere(part, here) {
+  part.classList.toggle("here", here);
+  part.querySelector(".help").hidden = !here;
+}
+
+parts.forEach((part) => {
+  let visits = 0;
+
+  part.addEventListener("focusin", (event) => {
+    visits += 1;
+    part.querySelector(".visits").textContent = `Visits: ${visits}`;
+    setHere(part, true);
+  });
+
+  part.addEventListener("focusout", (event) => {
+    // relatedTarget: where the focus goes to, or null.
+    if (part.contains(event.relatedTarget)) return;
+    part.querySelector(".state").textContent = isFinished(part) ? "Finished" : "Not finished";
+    setHere(part, false);
+  });
+});
