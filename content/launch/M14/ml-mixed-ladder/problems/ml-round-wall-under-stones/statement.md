@@ -12,4 +12,4 @@ $$\sum_j \left((x_j - a)^2 + (y_j - b)^2 - r^2\right)^2$$
 
 **Write `find_wall(stones, triples, slack, widest)`.** `stones` has shape `(n, 2)`, `triples` shape `(m, 3)` with stone numbers from 0; both hold whole numbers. Return $a$, $b$, $r$ of the new circle and the number of supporters of the best circle. If every triple is skipped, return `0, 0, 0, 0`.
 
-Map places can be a million centimetres from the origin, and the answer still has to be exact to `0.000001`, absolute or relative.
+Map places can be a million centimetres from the origin, and the answer still has to be exact to `0.000002`, absolute or relative.

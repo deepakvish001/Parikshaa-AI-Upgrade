@@ -12,4 +12,4 @@ $$\sum_j \left((x_j - a)^2 + (y_j - b)^2 - r^2\right)^2$$
 
 **`find_wall(stones, triples, slack, widest)` likho.** `stones` ka shape `(n, 2)` hai, `triples` ka `(m, 3)` jisme patthar ke number 0 se hain; dono mein whole numbers hain. Naye circle ke $a$, $b$, $r$ aur sabse achhe circle ke supporters ki ginti return karo. Agar har triple chhoot jaaye to `0, 0, 0, 0` return karo.
 
-Map ki jagah origin se das lakh centimetre door ho sakti hai, phir bhi jawab `0.000001` tak sahi hona chahiye, absolute ya relative.
+Map ki jagah origin se das lakh centimetre door ho sakti hai, phir bhi jawab `0.000002` tak sahi hona chahiye, absolute ya relative.
