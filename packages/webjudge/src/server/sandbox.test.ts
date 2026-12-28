@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import type { ServerStep } from "@parikshaa/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { stillWell, gvisor, TOKEN, WANTED, run, server, OK, lines } from "./hostile.js";
+import { PAGE, PAGE_RUN, PAGE_STEPS, stillWell, gvisor, TOKEN, WANTED, run, server, OK, lines } from "./hostile.js";
 
 /** What a hostile program may try to see or reach, by the table of docs/learn/WEB-STUDIO.md, part three. */
 describe.runIf(gvisor)("a server's sandbox under gVisor", { timeout: 60_000 }, () => {
@@ -180,6 +180,16 @@ describe.runIf(gvisor)("a server's sandbox under gVisor", { timeout: 60_000 }, (
     expect(got.map((t) => [t.message, t.status])).toEqual([["", "passed"], ["", "passed"]]);
     expect(lines(got[0], "SEED")[0]).toBe("SEED EACCES");
     console.log("a check with a database and a restart:", got.map((t) => t.timeMs), "ms");
+  });
+
+  it("opens the server's pages in a browser that has no network, and hands it over what the page asks", async () => {
+    const out: ServerStep[] = [{ do: "open", path: "/" }, { expect: "count", on: { css: "li" }, is: 1 }];
+    const [story, hang, next] = await run(PAGE, [PAGE_STEPS, { path: "/hang", steps: [{ do: "click", on: { role: "button" } }, { expect: "visible", on: { css: "p" } }] }, out], PAGE_RUN);
+    expect([story!.message, story!.status]).toEqual(["", "passed"]);
+    expect(hang!.message).toContain("stopped answering");
+    expect(next!.status).toBe("passed");
+    console.log("checks with a page:", [story, hang, next].map((t) => t!.timeMs), "ms");
+    expect(spawnSync("pgrep", ["-u", "65000"]).status).toBe(1);
   });
 
   it("runs a program: its words, its input, its code, and what it leaves running is ended", async () => {

@@ -30,7 +30,7 @@ Two whole items, always valid, show every step but `db` (for which see "With a d
 | `packages` | What may be imported beside Node itself, `[]` for nothing: `express` 5.3.0, `zod` 4.6.7, `jsonwebtoken` 9.0.3, `cookie-parser` 1.4.7, `mongodb` 8.0.0. Name them in the statement: any other import is an error that says so. No `npm install` |
 | `env` | Optional. Names in capitals. `PORT`, `MONGO_URL`, `PATH`, `HOME`, `TZ` (UTC) are the judge's. `NODE_ENV` is not set unless you set it |
 | `seed` | Optional: with it the problem has a MongoDB database, its address in `process.env.MONGO_URL`, holding these documents when a check starts. Extended JSON, by collection. Needs `mongodb` in `packages`. See "With a database" |
-| `files` | `.js .json .txt .html .css .svg`, at most one folder deep, the limits of a web problem. **No TypeScript yet.** `import` and `require` both work; no `package.json` is needed |
+| `files` | At most 24, 60 KB each, 180 KB together, up to three folders deep (`src/routes/orders.js`). `.js .json .txt .html .css .svg .csv .md .yml`, and `Dockerfile`, `.dockerignore`, `.gitignore`, `.env.example`, `README.md`, `.github/workflows/ci.yml`. A name that starts with a dot is its `path` alone: its `$file` on disk has another name (`start/dockerignore.txt`), since a bundle refuses dot names. **No TypeScript yet, and no JSX.** `import` and `require` both work; no `package.json` is needed |
 
 **A server listens on `process.env.PORT`**: write that line in the starter and say it in the statement. It has 10 seconds to begin. A request has 5 seconds, a program 10.
 
@@ -57,7 +57,7 @@ The project's folder is the current folder, and the program may write there. The
 |---|---|
 | `{"do": "request", "path": "/orders"}` | `method` is `GET` unless given (`POST PUT PATCH DELETE HEAD OPTIONS`). `headers`: `{"authorization": "Bearer {{token}}"}`. Redirects are not followed |
 | … `"json": {"n": 2}` | or `"form": {"pin": "4417"}`, or `"body": "raw text"`. `json` and `form` set the content type; with `body` you write it in `headers` yourself (a broken JSON, a CSV) |
-| … `"save": {"id": "$.id"}` | From the answer: a place in its JSON, `"header:location"`, or `"body"`. If it is not there, the step fails |
+| … `"save": {"id": "$.id"}` | From the answer: a place in its JSON, `"header:location"`, `"cookie:sid"` (that cookie's value alone), or `"body"`. If it is not there, the step fails |
 | `{"do": "together", "requests": [{…}, {…}]}` | 2 to 20 requests at the same moment, each as above without `do` |
 | `{"do": "restart"}` | The program gets SIGTERM and 3 seconds to end, then starts again. Files and database stay, memory does not |
 | `{"do": "wait", "ms": 300}` | At most 2000. Rarely right: prefer a check that needs no waiting |
@@ -67,13 +67,13 @@ The project's folder is the current folder, and the program may write there. The
 | Expectation | |
 |---|---|
 | `{"expect": "status", "is": 201}` | or `"oneOf": [400, 422]`, or `"not": 500` |
-| `{"expect": "header", "name": "location", "is": "/orders/{{id}}"}` | or `has`, `lacks` (any case), `"absent": true` |
+| `{"expect": "header", "name": "location", "is": "/orders/{{id}}"}` | or `"oneOf": ["…", "…"]`, `has`, `lacks` (any case), `"absent": true` |
 | `{"expect": "json", "at": "$.items[0].name", "is": "chai"}` | See below. `at` is the whole body unless given |
-| `{"expect": "body", "has": "…"}` | The body as text: `is`, `has`, `lacks`, and `"times": 2` with `has` |
+| `{"expect": "body", "has": "…"}` | The body as text: `is`, `has`, `lacks`, and `"times": 2` with `has`. For `is`, `\r\n` counts as `\n`, and spaces at line ends and empty lines at the end never count |
 | `{"expect": "log", "lacks": "4417"}` | All the program has written since the check began, `console.log` and errors: `has`, `lacks`, `times`. Waits up to a second for it |
 | `{"expect": "running"}` | The server has not stopped |
 | `{"expect": "file", …}` | As for a program, below |
-| `{"expect": "db", "in": "orders", "find": {"n": 2}, "count": 1}` | The documents a filter finds: `count`, `min`, `max`; `"has": {…}`: one of them holds these fields; `"lacks": "password"` or `{…}`: none does. Never compare an `_id` you did not save or seed |
+| `{"expect": "db", "in": "orders", "find": {"n": 2}, "count": 1}` | The documents a filter finds: `count`, `min`, `max`; `"has": {…}`: one of them holds these fields; `"lacks": "password"` or `{…}`: none does. Never compare an `_id` you did not save or seed; a saved one is asked as `"find": {"_id": {"$oid": "{{id}}"}}` |
 | `{"expect": "source", "file": "server.js", "lacks": "eval("}` | A file's own text without comments; only for a rule no request can show |
 
 They speak of the last request. **After a `together`** each holds for **every** answer; `"of": 0` picks one by its place; and `{"expect": "status", "is": 201, "times": 1}` says how many of them got it.
@@ -85,10 +85,34 @@ They speak of the last request. **After a `together`** each holds for **every** 
 | `at` | `$`, `$.a.b`, `$.list[0]`, `$.list[-1]` (the last), `$["odd name"]`, and `$.list[*].name`: the list of all the names |
 | `is`, `not` | The whole value. With `"anyOrder": true` a list's order does not matter |
 | `has`, `lacks` | In a list: an element (of an object, some fields are enough); given a list, each of its elements. In an object: these fields, or `"password"`: a field of that name. In a text: a piece of it |
+| `"fields": ["id", "name"]` | An object has these fields and no other |
 | `count` | How long a list is |
 | `type` | `string number integer boolean array object null` |
 | `min`, `max` | Of a number |
 | `"absent": true` | Nothing is there. `null` is something |
+
+### Pages of the server, in a browser
+
+A server's check may also **open its pages** in Chromium, with every step of a [web problem](WEB-PROBLEM.md) (`click`, `type`, `press`, `count`, `text`, `texts`, `visible`, `attr`, `style`, `a11y`, `noErrors`, `stays`…),
+in any order with `request`, `restart` and `db` on the same running server:
+
+```json
+{"id": "add-in-page", "hidden": false, "title": {"en": "…", "hg": "…"}, "steps": [
+  {"do": "open", "path": "/"},
+  {"do": "type", "on": {"label": "Item"}, "text": "poha"}, {"do": "click", "on": {"role": "button", "name": "Add"}},
+  {"expect": "texts", "on": {"css": "li"}, "are": ["chai", "poha"]},
+  {"do": "request", "path": "/api/orders"}, {"expect": "json", "count": 2}]}
+```
+
+| | |
+|---|---|
+| `path`, `width`, `height` of the check | Where the browser opens at the first step that needs it (`/` unless given), and its screen |
+| `{"do": "open", "path": "/orders/{{id}}"}`, `{"do": "back"}` | As typed into the address bar; the Back button |
+| `{"expect": "address", "is": "/orders"}` | Path and query in the address bar; or `has` |
+| `{"expect": "scripts", "lacks": "sk_"}` | All the scripts the page was sent; or `has` |
+
+The page's `fetch`, forms, links and redirects reach the learner's server and nothing else. An expectation waits up to 2 seconds. The browser has cookies of its own, apart from the requests' (`"cookies": true`). Files are
+text: a picture is an `.svg`. The scripts are plain JavaScript, served by the learner's server: no JSX is built. A check with a page costs one to two seconds more, so give a problem few of them.
 
 ### Steps for a program
 
