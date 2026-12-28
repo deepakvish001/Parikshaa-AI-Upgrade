@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-sweep-stops-too-soon",
+  "version": 1,
+  "title": "The sweep that stops too soon",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "markov-decision-process",
+      "value-iteration",
+      "debugging"
+    ],
+    "patterns": [
+      "value-iteration",
+      "stopping-rule"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of value iteration with a stopping rule that guarantees the error.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Markov decision processes",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `S A gamma`. Then come `S * A` lines of `S` chances in percent: peg 0 lever 0, peg 0 lever 1, and so on. Then come `S` lines of `A` points. The program divides the percents by 100.",
+  "output_format": "For every case two lines: the score of every peg with 6 decimals, then the best lever of every peg. The judge accepts scores up to `0.000002` away from its own.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ S ≤ 60, 1 ≤ A ≤ 5`\n- `the sum of S * A over all cases ≤ 2000`\n- `0 ≤ gamma ≤ 0.99, at most 2 decimals`\n- `the percents of one line are whole numbers and add up to 100`\n- `-100 ≤ points ≤ 100, whole numbers`\n- With the true scores, a lever's total is equal to the best one or at least 0.01 below it.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.99"
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one peg and one lever.",
+    "ties": "Among levers within 0.001 of the best total, the lowest-numbered one.",
+    "floating": "Scores are compared with a tolerance of 0.000002."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-sees-both-directions.py"
+      },
+      "expect": "WA",
+      "why": "Notices falling scores too, but still takes a small last change for a small error."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-five-hundred-sweeps.py"
+      },
+      "expect": "WA",
+      "why": "Replaces the test by a fixed 500 sweeps, which is too few when gamma is 0.99."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-change.py"
+      },
+      "expect": "WA",
+      "why": "Uses the average change over the pegs, so one peg that is still moving hides among many settled ones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 0.50\n100 0\n0 100\n0 100\n100 0\n1 0\n4 5\n",
+          "expected": "4.000000 8.000000\n1 0\n",
+          "explanation": "Peg 1 with lever 0 for ever gives 4 / (1 - 0.5) = 8; lever 1 gives 5 + 0.5 * 4 = 7. Peg 0 jumps to peg 1 for 0 + 0.5 * 8 = 4, better than 1 + 0.5 * 4 = 3."
+        },
+        {
+          "input": "1\n2 2 0.50\n100 0\n50 50\n0 100\n100 0\n-4 -4\n-1 0\n",
+          "expected": "-6.000000 -2.000000\n1 0\n",
+          "explanation": "Peg 1 loses 1 a pull for ever: -1 / (1 - 0.5) = -2. Peg 0 with lever 1 gives -4 + 0.5 * (0.5 * -6 + 0.5 * -2) = -6, better than -4 + 0.5 * -6 = -7. The function in the editor stops at -4 and 0 here."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.00\n100\n-9\n",
+          "note": "one peg, one lever, gamma 0"
+        },
+        {
+          "input": "1\n1 1 0.99\n100\n1\n",
+          "note": "one peg, one lever, a patient player"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 0.99\n0 100\n100 0\n100 0\n0 100\n100 99\n100 -100\n",
+          "note": "the largest scores there are"
+        },
+        {
+          "input": "1\n2 1 0.99\n0 100\n100 0\n-100\n-100\n",
+          "note": "the most negative scores there are"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 0.90\n100 0 0\n0 100 0\n0 0 100\n50 50 0\n20 30 50\n100 0 0\n0 0\n0 0\n0 0\n",
+          "note": "all points are zero"
+        },
+        {
+          "input": "1\n2 3 0.95\n0 100\n0 100\n50 50\n100 0\n100 0\n100 0\n5 5 -80\n-3 2 2\n",
+          "note": "twin levers: the lowest number"
+        },
+        {
+          "input": "1\n6 1 0.99\n100 0 0 0 0 0\n0 100 0 0 0 0\n0 0 100 0 0 0\n0 0 0 100 0 0\n0 0 0 0 100 0\n0 0 0 0 0 100\n0\n0\n0\n-100\n0\n0\n",
+          "note": "one peg never settles quickly, the others are zero from the start"
+        },
+        {
+          "input": "1\n5 2 0.97\n100 0 0 0 0\n0 100 0 0 0\n100 0 0 0 0\n0 0 100 0 0\n100 0 0 0 0\n0 0 0 100 0\n100 0 0 0 0\n0 0 0 0 100\n0 0 0 0 100\n100 0 0 0 0\n0 0\n0 0\n0 0\n0 0\n50 0\n",
+          "note": "a prize far away: the first sweeps show nothing at the start peg"
+        },
+        {
+          "input": "1\n2 1 0.98\n100 0\n0 100\n30\n-30\n",
+          "note": "scores rise in one peg and fall in the other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          3,
+          "costs"
+        ],
+        [
+          13,
+          20,
+          6,
+          4,
+          "twins"
+        ],
+        [
+          14,
+          15,
+          6,
+          3,
+          "patient"
+        ],
+        [
+          15,
+          25,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          8,
+          1,
+          "patient"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60,
+          5,
+          "full"
+        ],
+        [
+          22,
+          4,
+          40,
+          3,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          6,
+          60,
+          2,
+          "lonely"
+        ],
+        [
+          32,
+          12,
+          20,
+          4,
+          "patient"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "Print the scores after every sweep for one peg, one lever, 1 point a pull and gamma 0.99. How much does the last step change, and how much is still missing?",
+    "Look at the stopping test twice: which changes does it notice at all, and does a small last change mean that the sum of all the later ones is small?",
+    "Every later change is at most gamma times the one before it. Add up that endless chain after the last change you measured, and stop only when this sum is within the allowed distance."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rounds * S^3)",
+      "space": "O(S^2)",
+      "summary": "Do not sweep at all: solve the equations of a fixed choice of levers exactly, improve the choice, and repeat until it stays."
+    },
+    {
+      "name": "optimal",
+      "time": "O(sweeps * S^2 A)",
+      "space": "O(S^2 A)",
+      "summary": "Sweep as before, but measure the largest change in either direction and stop only when gamma / (1 - gamma) times that change is within the promise."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two curves on a scale of powers of ten: how much the last sweep changed a score, and how far that score still is from the truth. As gamma grows the two curves move apart.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"gamma","kind":"slider","label":{"en":"Weight of later (gamma)","hi-Latn":"Baad ka wazan (gamma)"},"values":["0.5","0.8","0.9"],"start":2}],"marks":[{"type":"segments","pairs":[[0,-2,13,-2]],"tone":"third","dashed":true},{"type":"dots","points":[[1,0.699]],"tone":"main"},{"type":"dots","points":[[1,0.368]],"tone":"bad"},{"type":"dots","points":[[1,0.699]],"tone":"main","big":true},{"type":"dots","points":[[1,0.368]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[2,0.1761]],"tone":"main"},{"type":"line","points":[[1,0.368],[2,0.06695]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,0.1761]],"tone":"main","big":true},{"type":"dots","points":[[2,0.06695]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[2,0.1761],[3,-0.1249],[4,-0.426]],"tone":"main"},{"type":"line","points":[[1,0.368],[2,0.06695],[3,-0.2341],[4,-0.5351]],"tone":"bad","dashed":true},{"type":"dots","points":[[4,-0.426]],"tone":"main","big":true},{"type":"dots","points":[[4,-0.5351]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[2,0.1761],[3,-0.1249],[4,-0.426],[5,-0.727]],"tone":"main"},{"type":"line","points":[[1,0.368],[2,0.06695],[3,-0.2341],[4,-0.5351],[5,-0.8361]],"tone":"bad","dashed":true},{"type":"dots","points":[[5,-0.727]],"tone":"main","big":true},{"type":"dots","points":[[5,-0.8361]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[2,0.1761],[3,-0.1249],[4,-0.426],[5,-0.727],[6,-1.028],[7,-1.329]],"tone":"main"},{"type":"line","points":[[1,0.368],[2,0.06695],[3,-0.2341],[4,-0.5351],[5,-0.8361],[6,-1.137],[7,-1.438]],"tone":"bad","dashed":true},{"type":"dots","points":[[7,-1.329]],"tone":"main","big":true},{"type":"dots","points":[[7,-1.438]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[2,0.1761],[3,-0.1249],[4,-0.426],[5,-0.727],[6,-1.028],[7,-1.329],[8,-1.63]],"tone":"main"},{"type":"line","points":[[1,0.368],[2,0.06695],[3,-0.2341],[4,-0.5351],[5,-0.8361],[6,-1.137],[7,-1.438],[8,-1.739]],"tone":"bad","dashed":true},{"type":"dots","points":[[8,-1.63]],"tone":"main","big":true},{"type":"dots","points":[[8,-1.739]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[2,0.1761],[3,-0.1249],[4,-0.426],[5,-0.727],[6,-1.028],[7,-1.329],[8,-1.63],[9,-1.931]],"tone":"main"},{"type":"line","points":[[1,0.368],[2,0.06695],[3,-0.2341],[4,-0.5351],[5,-0.8361],[6,-1.137],[7,-1.438],[8,-1.739],[9,-2.04]],"tone":"bad","dashed":true},{"type":"dots","points":[[9,-1.931]],"tone":"main","big":true},{"type":"dots","points":[[9,-2.04]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[1,0.699],[2,0.1761],[3,-0.1249],[4,-0.426],[5,-0.727],[6,-1.028],[7,-1.329],[8,-1.63],[9,-1.931],[10,-2.232]],"tone":"main"},{"type":"line","points":[[1,0.368],[2,0.06695],[3,-0.2341],[4,-0.5351],[5,-0.8361],[6,-1.137],[7,-1.438],[8,-1.739],[9,-2.04],[10,-2.341]],"tone":"bad","dashed":true},{"type":"dots","points":[[10,-2.232]],"tone":"main","big":true},{"type":"dots","points":[[10,-2.341]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[1,0.699],[2,0.1761],[3,-0.1249],[4,-0.426],[5,-0.727],[6,-1.028],[7,-1.329],[8,-1.63],[9,-1.931],[10,-2.232],[11,-2.533]],"tone":"main"},{"type":"line","points":[[1,0.368],[2,0.06695],[3,-0.2341],[4,-0.5351],[5,-0.8361],[6,-1.137],[7,-1.438],[8,-1.739],[9,-2.04],[10,-2.341],[11,-2.642]],"tone":"bad","dashed":true},{"type":"dots","points":[[11,-2.533]],"tone":"main","big":true},{"type":"dots","points":[[11,-2.642]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[1,0.699],[2,0.1761],[3,-0.1249],[4,-0.426],[5,-0.727],[6,-1.028],[7,-1.329],[8,-1.63],[9,-1.931],[10,-2.232],[11,-2.533],[12,-2.834]],"tone":"main"},{"type":"line","points":[[1,0.368],[2,0.06695],[3,-0.2341],[4,-0.5351],[5,-0.8361],[6,-1.137],[7,-1.438],[8,-1.739],[9,-2.04],[10,-2.341],[11,-2.642],[12,-2.943]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,-2.834]],"tone":"main","big":true},{"type":"dots","points":[[12,-2.943]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,-2,35,-2]],"tone":"third","dashed":true},{"type":"dots","points":[[1,1.005]],"tone":"bad"},{"type":"dots","points":[[1,1.005]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[2,0.4771]],"tone":"main"},{"type":"line","points":[[1,1.005],[2,0.8813]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,0.4771]],"tone":"main","big":true},{"type":"dots","points":[[2,0.8813]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[4,0.1864],[5,0.08948]],"tone":"main"},{"type":"line","points":[[1,1.005],[4,0.6875],[5,0.5906]],"tone":"bad","dashed":true},{"type":"dots","points":[[5,0.08948]],"tone":"main","big":true},{"type":"dots","points":[[5,0.5906]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[4,0.1864],[7,-0.1043],[9,-0.2982]],"tone":"main"},{"type":"line","points":[[1,1.005],[4,0.6875],[7,0.3968],[9,0.203]],"tone":"bad","dashed":true},{"type":"dots","points":[[9,-0.2982]],"tone":"main","big":true},{"type":"dots","points":[[9,0.203]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[4,0.1864],[7,-0.1043],[10,-0.3951],[13,-0.6858]],"tone":"main"},{"type":"line","points":[[1,1.005],[4,0.6875],[7,0.3968],[10,0.106],[13,-0.1847]],"tone":"bad","dashed":true},{"type":"dots","points":[[13,-0.6858]],"tone":"main","big":true},{"type":"dots","points":[[13,-0.1847]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[4,0.1864],[7,-0.1043],[10,-0.3951],[13,-0.6858],[16,-0.9765],[17,-1.073]],"tone":"main"},{"type":"line","points":[[1,1.005],[4,0.6875],[7,0.3968],[10,0.106],[13,-0.1847],[16,-0.4754],[17,-0.5723]],"tone":"bad","dashed":true},{"type":"dots","points":[[17,-1.073]],"tone":"main","big":true},{"type":"dots","points":[[17,-0.5723]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[4,0.1864],[7,-0.1043],[10,-0.3951],[13,-0.6858],[16,-0.9765],[19,-1.267],[22,-1.558]],"tone":"main"},{"type":"line","points":[[1,1.005],[4,0.6875],[7,0.3968],[10,0.106],[13,-0.1847],[16,-0.4754],[19,-0.7661],[22,-1.057]],"tone":"bad","dashed":true},{"type":"dots","points":[[22,-1.558]],"tone":"main","big":true},{"type":"dots","points":[[22,-1.057]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[4,0.1864],[7,-0.1043],[10,-0.3951],[13,-0.6858],[16,-0.9765],[19,-1.267],[22,-1.558],[25,-1.849],[26,-1.946]],"tone":"main"},{"type":"line","points":[[1,1.005],[4,0.6875],[7,0.3968],[10,0.106],[13,-0.1847],[16,-0.4754],[19,-0.7661],[22,-1.057],[25,-1.348],[26,-1.445]],"tone":"bad","dashed":true},{"type":"dots","points":[[26,-1.946]],"tone":"main","big":true},{"type":"dots","points":[[26,-1.445]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[4,0.1864],[7,-0.1043],[10,-0.3951],[13,-0.6858],[16,-0.9765],[19,-1.267],[22,-1.558],[25,-1.849],[27,-2.043]],"tone":"main"},{"type":"line","points":[[1,1.005],[4,0.6875],[7,0.3968],[10,0.106],[13,-0.1847],[16,-0.4754],[19,-0.7661],[22,-1.057],[25,-1.348],[27,-1.541]],"tone":"bad","dashed":true},{"type":"dots","points":[[27,-2.043]],"tone":"main","big":true},{"type":"dots","points":[[27,-1.541]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[4,0.1864],[7,-0.1043],[10,-0.3951],[13,-0.6858],[16,-0.9765],[19,-1.267],[22,-1.558],[25,-1.849],[28,-2.139],[30,-2.333]],"tone":"main"},{"type":"line","points":[[1,1.005],[4,0.6875],[7,0.3968],[10,0.106],[13,-0.1847],[16,-0.4754],[19,-0.7661],[22,-1.057],[25,-1.348],[28,-1.638],[30,-1.832]],"tone":"bad","dashed":true},{"type":"dots","points":[[30,-2.333]],"tone":"main","big":true},{"type":"dots","points":[[30,-1.832]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[4,0.1864],[7,-0.1043],[10,-0.3951],[13,-0.6858],[16,-0.9765],[19,-1.267],[22,-1.558],[25,-1.849],[28,-2.139],[31,-2.43],[32,-2.527]],"tone":"main"},{"type":"line","points":[[1,1.005],[4,0.6875],[7,0.3968],[10,0.106],[13,-0.1847],[16,-0.4754],[19,-0.7661],[22,-1.057],[25,-1.348],[28,-1.638],[31,-1.929],[32,-2.026]],"tone":"bad","dashed":true},{"type":"dots","points":[[32,-2.527]],"tone":"main","big":true},{"type":"dots","points":[[32,-2.026]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[1,0.699],[4,0.1864],[7,-0.1043],[10,-0.3951],[13,-0.6858],[16,-0.9765],[19,-1.267],[22,-1.558],[25,-1.849],[28,-2.139],[31,-2.43],[34,-2.721]],"tone":"main"},{"type":"line","points":[[1,1.005],[4,0.6875],[7,0.3968],[10,0.106],[13,-0.1847],[16,-0.4754],[19,-0.7661],[22,-1.057],[25,-1.348],[28,-1.638],[31,-1.929],[34,-2.22]],"tone":"bad","dashed":true},{"type":"dots","points":[[34,-2.721]],"tone":"main","big":true},{"type":"dots","points":[[34,-2.22]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,-2,77,-2]],"tone":"third","dashed":true},{"type":"dots","points":[[1,1.356]],"tone":"bad"},{"type":"dots","points":[[1,1.356]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[2,0.5441]],"tone":"main"},{"type":"line","points":[[1,1.356],[2,1.293]],"tone":"bad","dashed":true},{"type":"dots","points":[[2,0.5441]],"tone":"main","big":true},{"type":"dots","points":[[2,1.293]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[8,0.1441],[10,0.05261]],"tone":"main"},{"type":"line","points":[[1,1.356],[8,1.018],[10,0.9268]],"tone":"bad","dashed":true},{"type":"dots","points":[[10,0.05261]],"tone":"main","big":true},{"type":"dots","points":[[10,0.9268]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[8,0.1441],[15,-0.1762],[20,-0.405]],"tone":"main"},{"type":"line","points":[[1,1.356],[8,1.018],[15,0.698],[20,0.4692]],"tone":"bad","dashed":true},{"type":"dots","points":[[20,-0.405]],"tone":"main","big":true},{"type":"dots","points":[[20,0.4692]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[8,0.1441],[15,-0.1762],[22,-0.4965],[29,-0.8168]],"tone":"main"},{"type":"line","points":[[1,1.356],[8,1.018],[15,0.698],[22,0.3777],[29,0.05737]],"tone":"bad","dashed":true},{"type":"dots","points":[[29,-0.8168]],"tone":"main","big":true},{"type":"dots","points":[[29,0.05737]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[8,0.1441],[15,-0.1762],[22,-0.4965],[29,-0.8168],[36,-1.137],[39,-1.274]],"tone":"main"},{"type":"line","points":[[1,1.356],[8,1.018],[15,0.698],[22,0.3777],[29,0.05737],[36,-0.2629],[39,-0.4002]],"tone":"bad","dashed":true},{"type":"dots","points":[[39,-1.274]],"tone":"main","big":true},{"type":"dots","points":[[39,-0.4002]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[8,0.1441],[15,-0.1762],[22,-0.4965],[29,-0.8168],[36,-1.137],[43,-1.457],[48,-1.686]],"tone":"main"},{"type":"line","points":[[1,1.356],[8,1.018],[15,0.698],[22,0.3777],[29,0.05737],[36,-0.2629],[43,-0.5832],[48,-0.812]],"tone":"bad","dashed":true},{"type":"dots","points":[[48,-1.686]],"tone":"main","big":true},{"type":"dots","points":[[48,-0.812]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[8,0.1441],[15,-0.1762],[22,-0.4965],[29,-0.8168],[36,-1.137],[43,-1.457],[50,-1.778],[55,-2.006]],"tone":"main"},{"type":"line","points":[[1,1.356],[8,1.018],[15,0.698],[22,0.3777],[29,0.05737],[36,-0.2629],[43,-0.5832],[50,-0.9035],[55,-1.132]],"tone":"bad","dashed":true},{"type":"dots","points":[[55,-2.006]],"tone":"main","big":true},{"type":"dots","points":[[55,-1.132]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[8,0.1441],[15,-0.1762],[22,-0.4965],[29,-0.8168],[36,-1.137],[43,-1.457],[50,-1.778],[57,-2.098]],"tone":"main"},{"type":"line","points":[[1,1.356],[8,1.018],[15,0.698],[22,0.3777],[29,0.05737],[36,-0.2629],[43,-0.5832],[50,-0.9035],[57,-1.224]],"tone":"bad","dashed":true},{"type":"dots","points":[[57,-2.098]],"tone":"main","big":true},{"type":"dots","points":[[57,-1.224]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[8,0.1441],[15,-0.1762],[22,-0.4965],[29,-0.8168],[36,-1.137],[43,-1.457],[50,-1.778],[57,-2.098],[64,-2.418],[67,-2.556]],"tone":"main"},{"type":"line","points":[[1,1.356],[8,1.018],[15,0.698],[22,0.3777],[29,0.05737],[36,-0.2629],[43,-0.5832],[50,-0.9035],[57,-1.224],[64,-1.544],[67,-1.681]],"tone":"bad","dashed":true},{"type":"dots","points":[[67,-2.556]],"tone":"main","big":true},{"type":"dots","points":[[67,-1.681]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[1,0.699],[8,0.1441],[15,-0.1762],[22,-0.4965],[29,-0.8168],[36,-1.137],[43,-1.457],[50,-1.778],[57,-2.098],[64,-2.418],[71,-2.739],[74,-2.876]],"tone":"main"},{"type":"line","points":[[1,1.356],[8,1.018],[15,0.698],[22,0.3777],[29,0.05737],[36,-0.2629],[43,-0.5832],[50,-0.9035],[57,-1.224],[64,-1.544],[71,-1.864],[74,-2.002]],"tone":"bad","dashed":true},{"type":"dots","points":[[74,-2.876]],"tone":"main","big":true},{"type":"dots","points":[[74,-2.002]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[1,0.699],[8,0.1441],[15,-0.1762],[22,-0.4965],[29,-0.8168],[36,-1.137],[43,-1.457],[50,-1.778],[57,-2.098],[64,-2.418],[71,-2.739],[76,-2.967]],"tone":"main"},{"type":"line","points":[[1,1.356],[8,1.018],[15,0.698],[22,0.3777],[29,0.05737],[36,-0.2629],[43,-0.5832],[50,-0.9035],[57,-1.224],[64,-1.544],[71,-1.864],[76,-2.093]],"tone":"bad","dashed":true},{"type":"dots","points":[[76,-2.967]],"tone":"main","big":true},{"type":"dots","points":[[76,-2.093]],"tone":"good","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Sweep 1: the last change was 5.000, the true error is still 2.333.","hi-Latn":"Sweep 1: aakhri badlaav 5.000 tha, asli error abhi 2.333 hai."},"panels":[{"type":"plot","x":[0,13],"y":[-3,2.2],"marks":[0,1,2,3,4],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"1"},{"label":"Last change","value":"5.0000","tone":"main"},{"label":"True error","value":"2.3333","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 2: the last change was 1.500, the true error is still 1.167.","hi-Latn":"Sweep 2: aakhri badlaav 1.500 tha, asli error abhi 1.167 hai."},"panels":[{"type":"plot","x":[0,13],"y":[-3,2.2],"marks":[0,5,6,7,8],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"2"},{"label":"Last change","value":"1.5000","tone":"main"},{"label":"True error","value":"1.1667","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 4: the last change was 0.375, the true error is still 0.292.","hi-Latn":"Sweep 4: aakhri badlaav 0.375 tha, asli error abhi 0.292 hai."},"panels":[{"type":"plot","x":[0,13],"y":[-3,2.2],"marks":[0,9,10,11,12],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"4"},{"label":"Last change","value":"0.3750","tone":"main"},{"label":"True error","value":"0.2917","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 5: the last change was 0.188, the true error is still 0.146.","hi-Latn":"Sweep 5: aakhri badlaav 0.188 tha, asli error abhi 0.146 hai."},"panels":[{"type":"plot","x":[0,13],"y":[-3,2.2],"marks":[0,13,14,15,16],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"5"},{"label":"Last change","value":"0.1875","tone":"main"},{"label":"True error","value":"0.1458","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 7: the last change was 0.047, the true error is still 0.036.","hi-Latn":"Sweep 7: aakhri badlaav 0.047 tha, asli error abhi 0.036 hai."},"panels":[{"type":"plot","x":[0,13],"y":[-3,2.2],"marks":[0,17,18,19,20],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"7"},{"label":"Last change","value":"0.0469","tone":"main"},{"label":"True error","value":"0.0365","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 8: the last change was 0.023, the true error is still 0.018.","hi-Latn":"Sweep 8: aakhri badlaav 0.023 tha, asli error abhi 0.018 hai."},"panels":[{"type":"plot","x":[0,13],"y":[-3,2.2],"marks":[0,21,22,23,24],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"8"},{"label":"Last change","value":"0.0234","tone":"main"},{"label":"True error","value":"0.0182","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 9: the change is 0.0117 and the true error 0.0091 is within 0.01 at last.","hi-Latn":"Sweep 9: badlaav 0.0117 hai aur asli error 0.0091 ab jaakar 0.01 ke andar hai."},"panels":[{"type":"plot","x":[0,13],"y":[-3,2.2],"marks":[0,25,26,27,28],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"9"},{"label":"Last change","value":"0.0117","tone":"main"},{"label":"True error","value":"0.0091","tone":"good"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 10: the change is 0.0059 and the true error 0.0046 is within 0.01 at last.","hi-Latn":"Sweep 10: badlaav 0.0059 hai aur asli error 0.0046 ab jaakar 0.01 ke andar hai."},"panels":[{"type":"plot","x":[0,13],"y":[-3,2.2],"marks":[0,29,30,31,32],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"10"},{"label":"Last change","value":"0.0059","tone":"main"},{"label":"True error","value":"0.0046","tone":"good"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 11: the change is 0.0029 and the true error 0.0023 is within 0.01 at last.","hi-Latn":"Sweep 11: badlaav 0.0029 hai aur asli error 0.0023 ab jaakar 0.01 ke andar hai."},"panels":[{"type":"plot","x":[0,13],"y":[-3,2.2],"marks":[0,33,34,35,36],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"11"},{"label":"Last change","value":"0.0029","tone":"main"},{"label":"True error","value":"0.0023","tone":"good"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 12: the change is 0.0015 and the true error 0.0011 is within 0.01 at last.","hi-Latn":"Sweep 12: badlaav 0.0015 hai aur asli error 0.0011 ab jaakar 0.01 ke andar hai."},"panels":[{"type":"plot","x":[0,13],"y":[-3,2.2],"marks":[0,37,38,39,40],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"12"},{"label":"Last change","value":"0.0015","tone":"main"},{"label":"True error","value":"0.0011","tone":"good"},{"label":"Allowed","value":"0.01","tone":"third"}]}]},{"frames":[{"caption":{"en":"Sweep 1: the last change was 5.000, the true error is still 10.111.","hi-Latn":"Sweep 1: aakhri badlaav 5.000 tha, asli error abhi 10.111 hai."},"panels":[{"type":"plot","x":[0,35],"y":[-3,2.2],"marks":[41,1,42,3,43],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"1"},{"label":"Last change","value":"5.0000","tone":"main"},{"label":"True error","value":"10.1111","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 2: the last change was 3.000, the true error is still 7.609.","hi-Latn":"Sweep 2: aakhri badlaav 3.000 tha, asli error abhi 7.609 hai."},"panels":[{"type":"plot","x":[0,35],"y":[-3,2.2],"marks":[41,44,45,46,47],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"2"},{"label":"Last change","value":"3.0000","tone":"main"},{"label":"True error","value":"7.6089","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 5: the last change was 1.229, the true error is still 3.896.","hi-Latn":"Sweep 5: aakhri badlaav 1.229 tha, asli error abhi 3.896 hai."},"panels":[{"type":"plot","x":[0,35],"y":[-3,2.2],"marks":[41,48,49,50,51],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"5"},{"label":"Last change","value":"1.2288","tone":"main"},{"label":"True error","value":"3.8958","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 9: the last change was 0.503, the true error is still 1.596.","hi-Latn":"Sweep 9: aakhri badlaav 0.503 tha, asli error abhi 1.596 hai."},"panels":[{"type":"plot","x":[0,35],"y":[-3,2.2],"marks":[41,52,53,54,55],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"9"},{"label":"Last change","value":"0.5033","tone":"main"},{"label":"True error","value":"1.5957","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 13: the last change was 0.206, the true error is still 0.654.","hi-Latn":"Sweep 13: aakhri badlaav 0.206 tha, asli error abhi 0.654 hai."},"panels":[{"type":"plot","x":[0,35],"y":[-3,2.2],"marks":[41,56,57,58,59],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"13"},{"label":"Last change","value":"0.2062","tone":"main"},{"label":"True error","value":"0.6536","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 17: the last change was 0.084, the true error is still 0.268.","hi-Latn":"Sweep 17: aakhri badlaav 0.084 tha, asli error abhi 0.268 hai."},"panels":[{"type":"plot","x":[0,35],"y":[-3,2.2],"marks":[41,60,61,62,63],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"17"},{"label":"Last change","value":"0.0844","tone":"main"},{"label":"True error","value":"0.2677","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 22: the last change was 0.028, the true error is still 0.088.","hi-Latn":"Sweep 22: aakhri badlaav 0.028 tha, asli error abhi 0.088 hai."},"panels":[{"type":"plot","x":[0,35],"y":[-3,2.2],"marks":[41,64,65,66,67],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"22"},{"label":"Last change","value":"0.0277","tone":"main"},{"label":"True error","value":"0.0877","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 26: the last change was 0.011, the true error is still 0.036.","hi-Latn":"Sweep 26: aakhri badlaav 0.011 tha, asli error abhi 0.036 hai."},"panels":[{"type":"plot","x":[0,35],"y":[-3,2.2],"marks":[41,68,69,70,71],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"26"},{"label":"Last change","value":"0.0113","tone":"main"},{"label":"True error","value":"0.0359","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 27: the change 0.009 is already under 0.01, but the scores are still 0.029 from the truth.","hi-Latn":"Sweep 27: badlaav 0.009 to 0.01 se neeche hai, par scores sach se abhi 0.029 door hain."},"panels":[{"type":"plot","x":[0,35],"y":[-3,2.2],"marks":[41,72,73,74,75],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"27"},{"label":"Last change","value":"0.0091","tone":"main"},{"label":"True error","value":"0.0287","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 30: the change 0.005 is already under 0.01, but the scores are still 0.015 from the truth.","hi-Latn":"Sweep 30: badlaav 0.005 to 0.01 se neeche hai, par scores sach se abhi 0.015 door hain."},"panels":[{"type":"plot","x":[0,35],"y":[-3,2.2],"marks":[41,76,77,78,79],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"30"},{"label":"Last change","value":"0.0046","tone":"main"},{"label":"True error","value":"0.0147","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 32: the change is 0.0030 and the true error 0.0094 is within 0.01 at last.","hi-Latn":"Sweep 32: badlaav 0.0030 hai aur asli error 0.0094 ab jaakar 0.01 ke andar hai."},"panels":[{"type":"plot","x":[0,35],"y":[-3,2.2],"marks":[41,80,81,82,83],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"32"},{"label":"Last change","value":"0.0030","tone":"main"},{"label":"True error","value":"0.0094","tone":"good"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 34: the change is 0.0019 and the true error 0.0060 is within 0.01 at last.","hi-Latn":"Sweep 34: badlaav 0.0019 hai aur asli error 0.0060 ab jaakar 0.01 ke andar hai."},"panels":[{"type":"plot","x":[0,35],"y":[-3,2.2],"marks":[41,84,85,86,87],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"34"},{"label":"Last change","value":"0.0019","tone":"main"},{"label":"True error","value":"0.0060","tone":"good"},{"label":"Allowed","value":"0.01","tone":"third"}]}]},{"frames":[{"caption":{"en":"Sweep 1: the last change was 5.000, the true error is still 22.684.","hi-Latn":"Sweep 1: aakhri badlaav 5.000 tha, asli error abhi 22.684 hai."},"panels":[{"type":"plot","x":[0,77],"y":[-3,2.2],"marks":[88,1,89,3,90],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"1"},{"label":"Last change","value":"5.0000","tone":"main"},{"label":"True error","value":"22.6842","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 2: the last change was 3.500, the true error is still 19.626.","hi-Latn":"Sweep 2: aakhri badlaav 3.500 tha, asli error abhi 19.626 hai."},"panels":[{"type":"plot","x":[0,77],"y":[-3,2.2],"marks":[88,91,92,93,94],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"2"},{"label":"Last change","value":"3.5000","tone":"main"},{"label":"True error","value":"19.6258","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 10: the last change was 1.129, the true error is still 8.448.","hi-Latn":"Sweep 10: aakhri badlaav 1.129 tha, asli error abhi 8.448 hai."},"panels":[{"type":"plot","x":[0,77],"y":[-3,2.2],"marks":[88,95,96,97,98],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"10"},{"label":"Last change","value":"1.1288","tone":"main"},{"label":"True error","value":"8.4483","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 20: the last change was 0.394, the true error is still 2.946.","hi-Latn":"Sweep 20: aakhri badlaav 0.394 tha, asli error abhi 2.946 hai."},"panels":[{"type":"plot","x":[0,77],"y":[-3,2.2],"marks":[88,99,100,101,102],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"20"},{"label":"Last change","value":"0.3936","tone":"main"},{"label":"True error","value":"2.9457","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 29: the last change was 0.152, the true error is still 1.141.","hi-Latn":"Sweep 29: aakhri badlaav 0.152 tha, asli error abhi 1.141 hai."},"panels":[{"type":"plot","x":[0,77],"y":[-3,2.2],"marks":[88,103,104,105,106],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"29"},{"label":"Last change","value":"0.1525","tone":"main"},{"label":"True error","value":"1.1412","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 39: the last change was 0.053, the true error is still 0.398.","hi-Latn":"Sweep 39: aakhri badlaav 0.053 tha, asli error abhi 0.398 hai."},"panels":[{"type":"plot","x":[0,77],"y":[-3,2.2],"marks":[88,107,108,109,110],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"39"},{"label":"Last change","value":"0.0532","tone":"main"},{"label":"True error","value":"0.3979","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 48: the last change was 0.021, the true error is still 0.154.","hi-Latn":"Sweep 48: aakhri badlaav 0.021 tha, asli error abhi 0.154 hai."},"panels":[{"type":"plot","x":[0,77],"y":[-3,2.2],"marks":[88,111,112,113,114],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"48"},{"label":"Last change","value":"0.0206","tone":"main"},{"label":"True error","value":"0.1542","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 55: the change 0.010 is already under 0.01, but the scores are still 0.074 from the truth.","hi-Latn":"Sweep 55: badlaav 0.010 to 0.01 se neeche hai, par scores sach se abhi 0.074 door hain."},"panels":[{"type":"plot","x":[0,77],"y":[-3,2.2],"marks":[88,115,116,117,118],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"55"},{"label":"Last change","value":"0.0099","tone":"main"},{"label":"True error","value":"0.0737","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 57: the change 0.008 is already under 0.01, but the scores are still 0.060 from the truth.","hi-Latn":"Sweep 57: badlaav 0.008 to 0.01 se neeche hai, par scores sach se abhi 0.060 door hain."},"panels":[{"type":"plot","x":[0,77],"y":[-3,2.2],"marks":[88,119,120,121,122],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"57"},{"label":"Last change","value":"0.0080","tone":"main"},{"label":"True error","value":"0.0597","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 67: the change 0.003 is already under 0.01, but the scores are still 0.021 from the truth.","hi-Latn":"Sweep 67: badlaav 0.003 to 0.01 se neeche hai, par scores sach se abhi 0.021 door hain."},"panels":[{"type":"plot","x":[0,77],"y":[-3,2.2],"marks":[88,123,124,125,126],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"67"},{"label":"Last change","value":"0.0028","tone":"main"},{"label":"True error","value":"0.0208","tone":"bad"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 74: the change is 0.0013 and the true error 0.0100 is within 0.01 at last.","hi-Latn":"Sweep 74: badlaav 0.0013 hai aur asli error 0.0100 ab jaakar 0.01 ke andar hai."},"panels":[{"type":"plot","x":[0,77],"y":[-3,2.2],"marks":[88,127,128,129,130],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"74"},{"label":"Last change","value":"0.0013","tone":"main"},{"label":"True error","value":"0.0100","tone":"good"},{"label":"Allowed","value":"0.01","tone":"third"}]},{"caption":{"en":"Sweep 76: the change is 0.0011 and the true error 0.0081 is within 0.01 at last.","hi-Latn":"Sweep 76: badlaav 0.0011 hai aur asli error 0.0081 ab jaakar 0.01 ke andar hai."},"panels":[{"type":"plot","x":[0,77],"y":[-3,2.2],"marks":[88,131,132,133,134],"xLabel":"sweep","yLabel":"size, as a power of 10","title":{"en":"Solid: last change. Dashed: true error","hi-Latn":"Seedhi: badlaav. Tooti: asli error"}}],"readouts":[{"label":"Sweep","value":"76"},{"label":"Last change","value":"0.0011","tone":"main"},{"label":"True error","value":"0.0081","tone":"good"},{"label":"Allowed","value":"0.01","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When may value iteration stop, if every value must be within eps of the true one?",
+    "back": "When gamma / (1 - gamma) times the largest absolute change of the last sweep is at most eps. A small change alone is not enough: near gamma = 1 the error can be a hundred times larger."
+  },
+  "related": [
+    "ml-switch-only-if-better",
+    "ml-does-the-table-agree",
+    "ml-half-finished-sweeps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo sweep jaldi ruk jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `S A gamma` hai. Phir `S * A` lines hain, har ek mein `S` chances percent mein: khoonti 0 lever 0, khoonti 0 lever 1, aur aise hi aage. Phir `S` lines mein `A` points. Program percent ko 100 se divide karta hai.",
+      "output_format": "Har case ke liye do lines: har khoonti ka score 6 decimals ke saath, phir har khoonti ka sabse achha lever. Judge apne score se `0.000002` tak ka farq maan leta hai.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ S ≤ 60, 1 ≤ A ≤ 5`\n- `the sum of S * A over all cases ≤ 2000`\n- `0 ≤ gamma ≤ 0.99, at most 2 decimals`\n- `the percents of one line are whole numbers and add up to 100`\n- `-100 ≤ points ≤ 100, whole numbers`\n- Asli scores ke saath kisi lever ka total sabse achhe ke barabar hai ya usse kam se kam 0.01 neeche.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek khoonti aur ek lever hamesha hota hai.",
+        "ties": "Sabse achhe total se 0.001 ke andar wale levers mein sabse chhote number wala.",
+        "floating": "Scores 0.000002 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek khoonti, ek lever, har khinchav par 1 point aur gamma 0.99 lekar har sweep ke baad score print karo. Aakhri step kitna badalta hai, aur abhi kitna baaki hai?",
+        "Rukne wali jaanch ko do baar dekho: use kaunse badlaav dikhte hi hain, aur kya aakhri chhote badlaav ka matlab hai ki baad ke saare badlaavon ka jod bhi chhota hai?",
+        "Har agla badlaav pichhle ka zyada se zyada gamma guna hota hai. Jo aakhri badlaav naapa, uske baad ki ye anant kadi jodo, aur tabhi ruko jab ye jod allowed doori ke andar ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sweep karo hi mat: levers ki ek tay pasand ki equations exact solve karo, pasand sudhaaro, aur jab tak wo badle tab tak dohraao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sweep pehle jaisa hi, par dono taraf ka sabse bada badlaav naapo aur tabhi ruko jab gamma / (1 - gamma) guna wo badlaav vaade ke andar ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Khoonti 1 par hamesha lever 0 se 4 / (1 - 0.5) = 8 milta hai; lever 1 se 5 + 0.5 * 4 = 7. Khoonti 0 se khoonti 1 par koodne se 0 + 0.5 * 8 = 4 milta hai, jo 1 + 0.5 * 4 = 3 se behtar hai."
+            },
+            {
+              "explanation": "Khoonti 1 har khinchav par 1 khoti hai: -1 / (1 - 0.5) = -2. Khoonti 0 lever 1 se -4 + 0.5 * (0.5 * -6 + 0.5 * -2) = -6 deti hai, jo -4 + 0.5 * -6 = -7 se behtar hai. Editor wala function yahan -4 aur 0 par hi ruk jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das ki powers wale scale par do curves: aakhri sweep ne score kitna badla, aur wo score sach se abhi kitna door hai. Gamma badhne par dono curves door ho jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Value iteration kab ruk sakta hai, agar har value asli value se eps ke andar honi chahiye?",
+        "back": "Jab aakhri sweep ka sabse bada absolute badlaav gamma / (1 - gamma) guna hokar bhi eps se zyada na ho. Sirf chhota badlaav kaafi nahi: gamma 1 ke paas ho to error sau guna bada ho sakta hai."
+      }
+    }
+  }
+}

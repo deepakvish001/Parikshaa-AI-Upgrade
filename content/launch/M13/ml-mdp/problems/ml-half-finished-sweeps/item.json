@@ -1,0 +1,465 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-half-finished-sweeps",
+  "version": 1,
+  "title": "Three ways to use a short break",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "markov-decision-process",
+      "value-iteration"
+    ],
+    "patterns": [
+      "asynchronous-updates",
+      "incremental-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas of modified policy iteration, in-place sweeps and prioritised sweeps.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Markov decision processes",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `S A gamma q`. Then come `S * A` lines of `S` chances in percent: situation 0 move 0, situation 0 move 1, and so on. Then come `S` lines of `A` points, one line with the `S` first scores, and `q` lines with the jobs, each a word and `k`. The program divides the percents by 100.",
+  "output_format": "For every case `q` lines: the `S` scores after each job, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ S ≤ 250, 1 ≤ A ≤ 5, 1 ≤ q ≤ 10`\n- `the sum of S * S * A over all cases ≤ 200000`\n- `0 ≤ gamma ≤ 0.99, at most 2 decimals`\n- `the percents of one line are whole numbers and add up to 100`\n- `-100 ≤ points ≤ 100, -1000 ≤ first score ≤ 1000, whole numbers`\n- `1 ≤ k; over all cases together, k of urgent jobs ≤ 30000, k of hold jobs ≤ 3000, k * S of walk jobs ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 250
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.99"
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one situation, one move and one job.",
+    "ties": "The lowest-numbered move or situation within 0.0000001 of the best one.",
+    "floating": "Scores are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hold-chooses-again.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the best moves again in every repeat of hold, which is a different method."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-uses-old-scores.py"
+      },
+      "expect": "WA",
+      "why": "Works out the whole pass from the scores before it, so later situations do not see the fresh ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-urgent-only-looks-up.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the largest rise and forgets that a score which is far too high is just as urgent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-urgent-from-one-list.py"
+      },
+      "expect": "WA",
+      "why": "Measures all distances once at the start of the job and works through that list, although each step changes them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 0.50 3\n100 0\n0 100\n0 100\n0 100\n2 1\n4 3\n0 0\nhold 2\nwalk 1\nurgent 1\n",
+          "expected": "3.000000 6.000000\n4.000000 7.000000\n4.500000 7.000000\n",
+          "explanation": "With scores 0 the moves worth 2 and 4 are chosen and held: 2, 4 and then 2 + 1 = 3, 4 + 2 = 6. The walk gives max(3.5, 4) = 4 and then 4 + 3 = 7. Now both situations are 0.5 away from their best, so the lower one changes: 1 + 3.5 = 4.5."
+        },
+        {
+          "input": "1\n3 1 0.50 3\n50 0 50\n0 100 0\n0 0 100\n1\n8\n5\n0 0 0\nurgent 2\nwalk 1\nhold 1\n",
+          "expected": "0.000000 8.000000 5.000000\n2.250000 12.000000 7.500000\n3.437500 14.000000 8.750000\n",
+          "explanation": "The distances 1, 8, 5 make situation 1 urgent first; then they are 1, 4, 5 and situation 2 follows. The walk gives 1 + 0.25 * 0 + 0.25 * 5 = 2.25, 8 + 4 = 12 and 5 + 2.5 = 7.5. One held step then gives 1 + 0.25 * 2.25 + 0.25 * 7.5 = 3.4375, 14 and 8.75."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.50 3\n100\n4\n0\nhold 1\nwalk 1\nurgent 1\n",
+          "note": "one situation, one move"
+        },
+        {
+          "input": "1\n2 1 0.50 1\n0 100\n100 0\n2\n0\n0 0\nwalk 1\n",
+          "note": "two situations that point at each other: the walk sees the fresh score"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 0.99 3\n0 100\n100 0\n100 0\n0 100\n100 -100\n-100 100\n1000 -1000\nurgent 3\nhold 5\nwalk 2\n",
+          "note": "largest gamma and largest values"
+        },
+        {
+          "input": "1\n3 2 0.00 3\n0 100 0\n0 0 100\n100 0 0\n0 100 0\n20 30 50\n100 0 0\n3 4\n-5 -6\n0 0\n9 9 9\nurgent 2\nhold 1\nurgent 5\n",
+          "note": "gamma 0: one look is enough"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 0.90 2\n100 0\n0 100\n0 100\n0 100\n1 0\n10 9\n0 0\nhold 3\nhold 1\n",
+          "note": "hold keeps a move that a second look would drop"
+        },
+        {
+          "input": "1\n3 1 0.50 3\n100 0 0\n0 100 0\n0 0 100\n1\n2\n3\n0 100 0\nurgent 1\nurgent 1\nurgent 2\n",
+          "note": "scores that are far too high must fall first"
+        },
+        {
+          "input": "1\n3 1 0.90 2\n0 100 0\n0 0 100\n0 0 100\n0\n0\n10\n0 0 0\nurgent 3\nurgent 2\n",
+          "note": "fixing one situation makes its neighbour the most urgent one"
+        },
+        {
+          "input": "1\n4 2 0.80 4\n0 100 0 0\n0 100 0 0\n100 0 0 0\n100 0 0 0\n0 0 0 100\n0 0 100 0\n0 0 100 0\n0 0 100 0\n2 2\n-2 -2\n2 2\n2 2\n0 0 0 0\nurgent 1\nhold 2\nurgent 3\nwalk 1\n",
+          "note": "tied distances and twin moves"
+        },
+        {
+          "input": "1\n2 1 0.50 3\n100 0\n0 100\n3\n-4\n6 -8\nhold 4\nwalk 3\nurgent 9\n",
+          "note": "first scores are already right: nothing moves"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          3,
+          5,
+          "twins"
+        ],
+        [
+          13,
+          25,
+          5,
+          3,
+          6,
+          "high"
+        ],
+        [
+          14,
+          25,
+          5,
+          2,
+          6,
+          "zero"
+        ],
+        [
+          15,
+          12,
+          8,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          12,
+          8,
+          3,
+          12,
+          "high"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          5,
+          12000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          60,
+          5,
+          2500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          250,
+          3,
+          25000,
+          "chain"
+        ],
+        [
+          32,
+          20,
+          40,
+          4,
+          1000,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "For each of the three jobs ask two questions: when is the move chosen, and which scores does it see at that moment?",
+    "In `hold`, pick one row of `P` and one reward for every situation before the first repeat; then each repeat is one small product. In `walk`, a situation needs only its own rows of `P`.",
+    "In `urgent` only one score changes, by some d. Every Q then changes by gamma times d times the chance of landing in that situation. Keep the whole Q table and correct it instead of building it again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k * S^2 A) for every kind of job",
+      "space": "O(S^2 A)",
+      "summary": "Do each job exactly as it is told, working out every Q again from the chances whenever it is needed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k * S^2) for hold and walk, O(S^2 A + k * S A) for urgent",
+      "space": "O(S^2 A)",
+      "summary": "Fix the rows once in hold, use only the rows of one situation in walk, and in urgent keep the Q table and correct it by the one score that changed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six situations in a row with a prize at each end. Bars grow as single scores are replaced, in the order of the chosen job, and a line below shows how far the whole table still is from the truth.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"Order of the work","hi-Latn":"Kaam ka kram"},"values":["together","walk","urgent"],"start":1}],"marks":[{"type":"dots","points":[[0,10]],"tone":"bad"},{"type":"dots","points":[[0,10]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10]],"tone":"bad"},{"type":"dots","points":[[1,10]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10]],"tone":"bad"},{"type":"dots","points":[[2,10]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10]],"tone":"bad"},{"type":"dots","points":[[3,10]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10],[4,10]],"tone":"bad"},{"type":"dots","points":[[4,10]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10]],"tone":"bad"},{"type":"dots","points":[[5,10]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,9]],"tone":"bad"},{"type":"dots","points":[[6,9]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,9],[7,9]],"tone":"bad"},{"type":"dots","points":[[7,9]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,9],[7,9],[8,9]],"tone":"bad"},{"type":"dots","points":[[8,9]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,9],[7,9],[8,9],[9,9]],"tone":"bad"},{"type":"dots","points":[[9,9]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,9],[7,9],[8,9],[9,9],[10,9]],"tone":"bad"},{"type":"dots","points":[[10,9]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,9],[7,9],[8,9],[9,9],[10,9],[11,8.1]],"tone":"bad"},{"type":"dots","points":[[11,8.1]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,9],[7,9],[8,9],[9,9],[10,9],[11,8.1],[12,8.1]],"tone":"bad"},{"type":"dots","points":[[12,8.1]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,6.376]],"tone":"bad"},{"type":"dots","points":[[6,6.376]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,6.376],[7,6.376]],"tone":"bad"},{"type":"dots","points":[[7,6.376]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,6.376],[7,6.376],[8,6.376]],"tone":"bad"},{"type":"dots","points":[[8,6.376]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,6.376],[7,6.376],[8,6.376],[9,6.376]],"tone":"bad"},{"type":"dots","points":[[9,6.376]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,6.376],[7,6.376],[8,6.376],[9,6.376],[10,6.376]],"tone":"bad"},{"type":"dots","points":[[10,6.376]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,6.376],[7,6.376],[8,6.376],[9,6.376],[10,6.376],[11,5.184]],"tone":"bad"},{"type":"dots","points":[[11,5.184]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,6.376],[7,6.376],[8,6.376],[9,6.376],[10,6.376],[11,5.184],[12,5.184]],"tone":"bad"},{"type":"dots","points":[[12,5.184]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,9]],"tone":"bad"},{"type":"dots","points":[[1,9]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,9],[2,8.1]],"tone":"bad"},{"type":"dots","points":[[2,8.1]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,9],[2,8.1],[3,7.29]],"tone":"bad"},{"type":"dots","points":[[3,7.29]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,9],[2,8.1],[3,7.29],[4,6.561]],"tone":"bad"},{"type":"dots","points":[[4,6.561]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,9],[2,8.1],[3,7.29],[4,6.561],[5,5.905]],"tone":"bad"},{"type":"dots","points":[[5,5.905]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,9],[2,8.1],[3,7.29],[4,6.561],[5,5.905],[6,0]],"tone":"bad"},{"type":"dots","points":[[6,0]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,9],[2,8.1],[3,7.29],[4,6.561],[5,5.905],[6,0],[7,0]],"tone":"bad"},{"type":"dots","points":[[7,0]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,9],[2,8.1],[3,7.29],[4,6.561],[5,5.905],[6,0],[7,0],[8,0]],"tone":"bad"},{"type":"dots","points":[[8,0]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,9],[2,8.1],[3,7.29],[4,6.561],[5,5.905],[6,0],[7,0],[8,0],[9,0]],"tone":"bad"},{"type":"dots","points":[[9,0]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,9],[2,8.1],[3,7.29],[4,6.561],[5,5.905],[6,0],[7,0],[8,0],[9,0],[10,0]],"tone":"bad"},{"type":"dots","points":[[10,0]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,9],[2,8.1],[3,7.29],[4,6.561],[5,5.905],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0]],"tone":"bad"},{"type":"dots","points":[[11,0]],"tone":"bad","big":true},{"type":"line","points":[[0,10],[1,9],[2,8.1],[3,7.29],[4,6.561],[5,5.905],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0]],"tone":"bad"},{"type":"dots","points":[[12,0]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"All scores start at 0. The prizes wait at both ends: 4 on the left, 10 on the right.","hi-Latn":"Saare scores 0 se shuru hote hain. Inaam dono siron par hain: baayein 4, daayein 10."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0,0],"range":[0,10],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[0,1],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"0"},{"label":"Largest error","value":"10.00","tone":"bad"},{"label":"True scores","value":"0 of 6","tone":"good"}]},{"caption":{"en":"Step 1: the score of situation 0 goes from 0.00 to 4.00.","hi-Latn":"Step 1: situation 0 ka score 0.00 se 4.00 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,0,0,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[2,3],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"1"},{"label":"Largest error","value":"10.00","tone":"bad"},{"label":"True scores","value":"0 of 6","tone":"good"}]},{"caption":{"en":"Step 2: situation 1 is looked at, but its score stays 0.00.","hi-Latn":"Step 2: situation 1 dekhi gayi, par score 0.00 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,0,0,0,0,0],"range":[0,10],"tones":["mute","main","mute","mute","mute","mute"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[4,5],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"2"},{"label":"Largest error","value":"10.00","tone":"bad"},{"label":"True scores","value":"0 of 6","tone":"good"}]},{"caption":{"en":"Step 3: situation 2 is looked at, but its score stays 0.00.","hi-Latn":"Step 3: situation 2 dekhi gayi, par score 0.00 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,0,0,0,0,0],"range":[0,10],"tones":["mute","mute","main","mute","mute","mute"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[6,7],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"3"},{"label":"Largest error","value":"10.00","tone":"bad"},{"label":"True scores","value":"0 of 6","tone":"good"}]},{"caption":{"en":"Step 4: situation 3 is looked at, but its score stays 0.00.","hi-Latn":"Step 4: situation 3 dekhi gayi, par score 0.00 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,0,0,0,0,0],"range":[0,10],"tones":["mute","mute","mute","main","mute","mute"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[8,9],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"4"},{"label":"Largest error","value":"10.00","tone":"bad"},{"label":"True scores","value":"0 of 6","tone":"good"}]},{"caption":{"en":"Step 5: situation 4 is looked at, but its score stays 0.00.","hi-Latn":"Step 5: situation 4 dekhi gayi, par score 0.00 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,0,0,0,0,0],"range":[0,10],"tones":["mute","mute","mute","mute","main","mute"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[10,11],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"5"},{"label":"Largest error","value":"10.00","tone":"bad"},{"label":"True scores","value":"0 of 6","tone":"good"}]},{"caption":{"en":"Step 6: the score of situation 5 goes from 0.00 to 10.00.","hi-Latn":"Step 6: situation 5 ka score 0.00 se 10.00 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,0,0,0,0,10],"range":[0,10],"tones":["mute","mute","mute","mute","mute","main"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[12,13],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"6"},{"label":"Largest error","value":"9.00","tone":"bad"},{"label":"True scores","value":"1 of 6","tone":"good"}]},{"caption":{"en":"Step 7: situation 0 is looked at, but its score stays 4.00.","hi-Latn":"Step 7: situation 0 dekhi gayi, par score 4.00 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,0,0,0,0,10],"range":[0,10],"tones":["main","mute","mute","mute","mute","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[14,15],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"7"},{"label":"Largest error","value":"9.00","tone":"bad"},{"label":"True scores","value":"1 of 6","tone":"good"}]},{"caption":{"en":"Step 8: the score of situation 1 goes from 0.00 to 3.60.","hi-Latn":"Step 8: situation 1 ka score 0.00 se 3.60 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,3.6,0,0,0,10],"range":[0,10],"tones":["mute","main","mute","mute","mute","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[16,17],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"8"},{"label":"Largest error","value":"9.00","tone":"bad"},{"label":"True scores","value":"1 of 6","tone":"good"}]},{"caption":{"en":"Step 9: situation 2 is looked at, but its score stays 0.00.","hi-Latn":"Step 9: situation 2 dekhi gayi, par score 0.00 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,3.6,0,0,0,10],"range":[0,10],"tones":["mute","mute","main","mute","mute","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[18,19],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"9"},{"label":"Largest error","value":"9.00","tone":"bad"},{"label":"True scores","value":"1 of 6","tone":"good"}]},{"caption":{"en":"Step 10: situation 3 is looked at, but its score stays 0.00.","hi-Latn":"Step 10: situation 3 dekhi gayi, par score 0.00 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,3.6,0,0,0,10],"range":[0,10],"tones":["mute","mute","mute","main","mute","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[20,21],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"10"},{"label":"Largest error","value":"9.00","tone":"bad"},{"label":"True scores","value":"1 of 6","tone":"good"}]},{"caption":{"en":"Step 11: the score of situation 4 goes from 0.00 to 9.00.","hi-Latn":"Step 11: situation 4 ka score 0.00 se 9.00 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,3.6,0,0,9,10],"range":[0,10],"tones":["mute","mute","mute","mute","main","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[22,23],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"11"},{"label":"Largest error","value":"8.10","tone":"bad"},{"label":"True scores","value":"2 of 6","tone":"good"}]},{"caption":{"en":"Step 12: situation 5 is looked at, but its score stays 10.00.","hi-Latn":"Step 12: situation 5 dekhi gayi, par score 10.00 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,3.6,0,0,9,10],"range":[0,10],"tones":["mute","mute","mute","mute","good","main"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[24,25],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"12"},{"label":"Largest error","value":"8.10","tone":"bad"},{"label":"True scores","value":"2 of 6","tone":"good"}]}]},{"frames":[{"caption":{"en":"All scores start at 0. The prizes wait at both ends: 4 on the left, 10 on the right.","hi-Latn":"Saare scores 0 se shuru hote hain. Inaam dono siron par hain: baayein 4, daayein 10."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0,0],"range":[0,10],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[0,1],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"0"},{"label":"Largest error","value":"10.00","tone":"bad"},{"label":"True scores","value":"0 of 6","tone":"good"}]},{"caption":{"en":"Step 1: the score of situation 0 goes from 0.00 to 4.00.","hi-Latn":"Step 1: situation 0 ka score 0.00 se 4.00 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,0,0,0,0,0],"range":[0,10],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[2,3],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"1"},{"label":"Largest error","value":"10.00","tone":"bad"},{"label":"True scores","value":"0 of 6","tone":"good"}]},{"caption":{"en":"Step 2: the score of situation 1 goes from 0.00 to 3.60.","hi-Latn":"Step 2: situation 1 ka score 0.00 se 3.60 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,3.6,0,0,0,0],"range":[0,10],"tones":["mute","main","mute","mute","mute","mute"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[4,5],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"2"},{"label":"Largest error","value":"10.00","tone":"bad"},{"label":"True scores","value":"0 of 6","tone":"good"}]},{"caption":{"en":"Step 3: the score of situation 2 goes from 0.00 to 3.24.","hi-Latn":"Step 3: situation 2 ka score 0.00 se 3.24 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,3.6,3.24,0,0,0],"range":[0,10],"tones":["mute","mute","main","mute","mute","mute"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[6,7],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"3"},{"label":"Largest error","value":"10.00","tone":"bad"},{"label":"True scores","value":"0 of 6","tone":"good"}]},{"caption":{"en":"Step 4: the score of situation 3 goes from 0.00 to 2.92.","hi-Latn":"Step 4: situation 3 ka score 0.00 se 2.92 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,3.6,3.24,2.916,0,0],"range":[0,10],"tones":["mute","mute","mute","main","mute","mute"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[8,9],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"4"},{"label":"Largest error","value":"10.00","tone":"bad"},{"label":"True scores","value":"0 of 6","tone":"good"}]},{"caption":{"en":"Step 5: the score of situation 4 goes from 0.00 to 2.62.","hi-Latn":"Step 5: situation 4 ka score 0.00 se 2.62 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,3.6,3.24,2.916,2.624,0],"range":[0,10],"tones":["mute","mute","mute","mute","main","mute"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[10,11],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"5"},{"label":"Largest error","value":"10.00","tone":"bad"},{"label":"True scores","value":"0 of 6","tone":"good"}]},{"caption":{"en":"Step 6: the score of situation 5 goes from 0.00 to 10.00.","hi-Latn":"Step 6: situation 5 ka score 0.00 se 10.00 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,3.6,3.24,2.916,2.624,10],"range":[0,10],"tones":["mute","mute","mute","mute","mute","main"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[26,27],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"6"},{"label":"Largest error","value":"6.38","tone":"bad"},{"label":"True scores","value":"1 of 6","tone":"good"}]},{"caption":{"en":"Step 7: situation 0 is looked at, but its score stays 4.00.","hi-Latn":"Step 7: situation 0 dekhi gayi, par score 4.00 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,3.6,3.24,2.916,2.624,10],"range":[0,10],"tones":["main","mute","mute","mute","mute","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[28,29],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"7"},{"label":"Largest error","value":"6.38","tone":"bad"},{"label":"True scores","value":"1 of 6","tone":"good"}]},{"caption":{"en":"Step 8: situation 1 is looked at, but its score stays 3.60.","hi-Latn":"Step 8: situation 1 dekhi gayi, par score 3.60 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,3.6,3.24,2.916,2.624,10],"range":[0,10],"tones":["mute","main","mute","mute","mute","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[30,31],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"8"},{"label":"Largest error","value":"6.38","tone":"bad"},{"label":"True scores","value":"1 of 6","tone":"good"}]},{"caption":{"en":"Step 9: situation 2 is looked at, but its score stays 3.24.","hi-Latn":"Step 9: situation 2 dekhi gayi, par score 3.24 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,3.6,3.24,2.916,2.624,10],"range":[0,10],"tones":["mute","mute","main","mute","mute","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[32,33],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"9"},{"label":"Largest error","value":"6.38","tone":"bad"},{"label":"True scores","value":"1 of 6","tone":"good"}]},{"caption":{"en":"Step 10: situation 3 is looked at, but its score stays 2.92.","hi-Latn":"Step 10: situation 3 dekhi gayi, par score 2.92 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,3.6,3.24,2.916,2.624,10],"range":[0,10],"tones":["mute","mute","mute","main","mute","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[34,35],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"10"},{"label":"Largest error","value":"6.38","tone":"bad"},{"label":"True scores","value":"1 of 6","tone":"good"}]},{"caption":{"en":"Step 11: the score of situation 4 goes from 2.62 to 9.00.","hi-Latn":"Step 11: situation 4 ka score 2.62 se 9.00 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,3.6,3.24,2.916,9,10],"range":[0,10],"tones":["mute","mute","mute","mute","main","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[36,37],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"11"},{"label":"Largest error","value":"5.18","tone":"bad"},{"label":"True scores","value":"2 of 6","tone":"good"}]},{"caption":{"en":"Step 12: situation 5 is looked at, but its score stays 10.00.","hi-Latn":"Step 12: situation 5 dekhi gayi, par score 10.00 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[4,3.6,3.24,2.916,9,10],"range":[0,10],"tones":["mute","mute","mute","mute","good","main"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[38,39],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"12"},{"label":"Largest error","value":"5.18","tone":"bad"},{"label":"True scores","value":"2 of 6","tone":"good"}]}]},{"frames":[{"caption":{"en":"All scores start at 0. The prizes wait at both ends: 4 on the left, 10 on the right.","hi-Latn":"Saare scores 0 se shuru hote hain. Inaam dono siron par hain: baayein 4, daayein 10."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0,0],"range":[0,10],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[0,1],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"0"},{"label":"Largest error","value":"10.00","tone":"bad"},{"label":"True scores","value":"0 of 6","tone":"good"}]},{"caption":{"en":"Step 1: the score of situation 5 goes from 0.00 to 10.00.","hi-Latn":"Step 1: situation 5 ka score 0.00 se 10.00 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0,10],"range":[0,10],"tones":["mute","mute","mute","mute","mute","main"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[40,41],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"1"},{"label":"Largest error","value":"9.00","tone":"bad"},{"label":"True scores","value":"1 of 6","tone":"good"}]},{"caption":{"en":"Step 2: the score of situation 4 goes from 0.00 to 9.00.","hi-Latn":"Step 2: situation 4 ka score 0.00 se 9.00 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,9,10],"range":[0,10],"tones":["mute","mute","mute","mute","main","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[42,43],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"2"},{"label":"Largest error","value":"8.10","tone":"bad"},{"label":"True scores","value":"2 of 6","tone":"good"}]},{"caption":{"en":"Step 3: the score of situation 3 goes from 0.00 to 8.10.","hi-Latn":"Step 3: situation 3 ka score 0.00 se 8.10 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,8.1,9,10],"range":[0,10],"tones":["mute","mute","mute","main","good","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[44,45],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"3"},{"label":"Largest error","value":"7.29","tone":"bad"},{"label":"True scores","value":"3 of 6","tone":"good"}]},{"caption":{"en":"Step 4: the score of situation 2 goes from 0.00 to 7.29.","hi-Latn":"Step 4: situation 2 ka score 0.00 se 7.29 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,7.29,8.1,9,10],"range":[0,10],"tones":["mute","mute","main","good","good","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[46,47],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"4"},{"label":"Largest error","value":"6.56","tone":"bad"},{"label":"True scores","value":"4 of 6","tone":"good"}]},{"caption":{"en":"Step 5: the score of situation 1 goes from 0.00 to 6.56.","hi-Latn":"Step 5: situation 1 ka score 0.00 se 6.56 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,6.561,7.29,8.1,9,10],"range":[0,10],"tones":["mute","main","good","good","good","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[48,49],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"5"},{"label":"Largest error","value":"5.90","tone":"bad"},{"label":"True scores","value":"5 of 6","tone":"good"}]},{"caption":{"en":"Step 6: the score of situation 0 goes from 0.00 to 5.90.","hi-Latn":"Step 6: situation 0 ka score 0.00 se 5.90 hota hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[5.905,6.561,7.29,8.1,9,10],"range":[0,10],"tones":["main","good","good","good","good","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[50,51],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"6"},{"label":"Largest error","value":"0.00","tone":"bad"},{"label":"True scores","value":"6 of 6","tone":"good"}]},{"caption":{"en":"Step 7: situation 0 is looked at, but its score stays 5.90.","hi-Latn":"Step 7: situation 0 dekhi gayi, par score 5.90 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[5.905,6.561,7.29,8.1,9,10],"range":[0,10],"tones":["main","good","good","good","good","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[52,53],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"7"},{"label":"Largest error","value":"0.00","tone":"bad"},{"label":"True scores","value":"6 of 6","tone":"good"}]},{"caption":{"en":"Step 8: situation 0 is looked at, but its score stays 5.90.","hi-Latn":"Step 8: situation 0 dekhi gayi, par score 5.90 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[5.905,6.561,7.29,8.1,9,10],"range":[0,10],"tones":["main","good","good","good","good","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[54,55],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"8"},{"label":"Largest error","value":"0.00","tone":"bad"},{"label":"True scores","value":"6 of 6","tone":"good"}]},{"caption":{"en":"Step 9: situation 0 is looked at, but its score stays 5.90.","hi-Latn":"Step 9: situation 0 dekhi gayi, par score 5.90 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[5.905,6.561,7.29,8.1,9,10],"range":[0,10],"tones":["main","good","good","good","good","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[56,57],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"9"},{"label":"Largest error","value":"0.00","tone":"bad"},{"label":"True scores","value":"6 of 6","tone":"good"}]},{"caption":{"en":"Step 10: situation 0 is looked at, but its score stays 5.90.","hi-Latn":"Step 10: situation 0 dekhi gayi, par score 5.90 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[5.905,6.561,7.29,8.1,9,10],"range":[0,10],"tones":["main","good","good","good","good","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[58,59],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"10"},{"label":"Largest error","value":"0.00","tone":"bad"},{"label":"True scores","value":"6 of 6","tone":"good"}]},{"caption":{"en":"Step 11: situation 0 is looked at, but its score stays 5.90.","hi-Latn":"Step 11: situation 0 dekhi gayi, par score 5.90 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[5.905,6.561,7.29,8.1,9,10],"range":[0,10],"tones":["main","good","good","good","good","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[60,61],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"11"},{"label":"Largest error","value":"0.00","tone":"bad"},{"label":"True scores","value":"6 of 6","tone":"good"}]},{"caption":{"en":"Step 12: situation 0 is looked at, but its score stays 5.90.","hi-Latn":"Step 12: situation 0 dekhi gayi, par score 5.90 hi rehta hai."},"panels":[{"type":"bars","names":["0","1","2","3","4","5"],"values":[5.905,6.561,7.29,8.1,9,10],"range":[0,10],"tones":["main","good","good","good","good","good"],"title":{"en":"Scores (green: already true)","hi-Latn":"Scores (hara: ab sach hai)"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[62,63],"xLabel":"scores replaced","yLabel":"largest error"}],"readouts":[{"label":"Replaced","value":"12"},{"label":"Largest error","value":"0.00","tone":"bad"},{"label":"True scores","value":"6 of 6","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What differs between modified policy iteration, an in-place sweep and prioritised sweeping?",
+    "back": "Modified policy iteration keeps the greedy policy for k cheap sweeps. An in-place sweep uses each new value at once. Prioritised sweeping updates the state with the largest Bellman error; keep Q and add gamma * d * P[:, :, s] after each change d."
+  },
+  "related": [
+    "ml-sweep-stops-too-soon",
+    "ml-switch-only-if-better",
+    "ml-does-the-table-agree"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote break ke teen istemaal",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `S A gamma q` hai. Phir `S * A` lines hain, har ek mein `S` chances percent mein: situation 0 move 0, situation 0 move 1, aur aise hi aage. Phir `S` lines mein `A` points, ek line mein `S` pehle scores, aur `q` lines mein jobs, har ek mein ek shabd aur `k`. Program percent ko 100 se divide karta hai.",
+      "output_format": "Har case ke liye `q` lines: har job ke baad ke `S` scores, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ S ≤ 250, 1 ≤ A ≤ 5, 1 ≤ q ≤ 10`\n- `the sum of S * S * A over all cases ≤ 200000`\n- `0 ≤ gamma ≤ 0.99, at most 2 decimals`\n- `the percents of one line are whole numbers and add up to 100`\n- `-100 ≤ points ≤ 100, -1000 ≤ first score ≤ 1000, whole numbers`\n- `1 ≤ k; over all cases together, k of urgent jobs ≤ 30000, k of hold jobs ≤ 3000, k * S of walk jobs ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek situation, ek move aur ek job hamesha hoti hai.",
+        "ties": "Sabse achhe se 0.0000001 ke andar wala sabse chhote number ka move ya situation.",
+        "floating": "Scores 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Teeno jobs ke liye do sawaal poochho: move kab chuna jaata hai, aur us pal use kaunse scores dikhte hain?",
+        "`hold` mein pehle repeat se pehle har situation ke liye `P` ki ek row aur ek reward nikaal lo; phir har repeat ek chhota product hai. `walk` mein ek situation ko sirf `P` ki apni rows chahiye.",
+        "`urgent` mein sirf ek score badalta hai, kisi d se. Tab har Q gamma guna d guna us situation mein pahunchne ke chance se badalta hai. Poora Q table rakho aur use theek karo, dobara mat banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har job waise hi karo jaise batayi gayi hai, aur jab bhi Q chahiye use chances se dobara nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Hold mein rows ek baar tay karo, walk mein sirf ek situation ki rows lo, aur urgent mein Q table rakh kar use sirf badle hue ek score se theek karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Scores 0 hain to 2 aur 4 wale moves chune jaate hain aur wahi rehte hain: 2, 4 aur phir 2 + 1 = 3, 4 + 2 = 6. Walk se max(3.5, 4) = 4 aur phir 4 + 3 = 7 milta hai. Ab dono situations apne best se 0.5 door hain, isliye chhote number wali badalti hai: 1 + 3.5 = 4.5."
+            },
+            {
+              "explanation": "Dooriyan 1, 8, 5 hain, isliye pehle situation 1 urgent hai; phir wo 1, 4, 5 hain aur situation 2 aati hai. Walk se 1 + 0.25 * 0 + 0.25 * 5 = 2.25, 8 + 4 = 12 aur 5 + 2.5 = 7.5 milta hai. Phir hold ka ek step 1 + 0.25 * 2.25 + 0.25 * 7.5 = 3.4375, 14 aur 8.75 deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek line mein chhe situations, dono siron par inaam. Chuni hui job ke kram mein ek ek score badalta hai to bars badhte hain, aur neeche ki line dikhati hai ki poora table sach se abhi kitna door hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Modified policy iteration, in-place sweep aur prioritised sweeping mein kya farq hai?",
+        "back": "Modified policy iteration greedy policy ko k saste sweeps tak rakhti hai. In-place sweep har nayi value turant istemaal karta hai. Prioritised sweeping sabse bade Bellman error wali state badalta hai; Q rakho aur har badlaav d ke baad gamma * d * P[:, :, s] jodo."
+      }
+    }
+  }
+}

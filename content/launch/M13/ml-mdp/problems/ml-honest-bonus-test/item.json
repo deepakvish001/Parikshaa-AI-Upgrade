@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-honest-bonus-test",
+  "version": 1,
+  "title": "Can this bonus be trusted?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "reward-shaping",
+      "markov-decision-process"
+    ],
+    "patterns": [
+      "graph-traversal",
+      "linear-equations"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of potential-based reward shaping, asked backwards.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Markov decision processes",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n m gamma`. Then come `m` lines `src dst bonus`, one for every move.",
+  "output_format": "For every case: `NO` on one line if the table is not honest. Otherwise `YES` on one line and the `n` marks with 6 decimals on the next. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 80`\n- `1 ≤ m, the sum of m over all cases ≤ 40000`\n- `0.9 ≤ gamma ≤ 1, at most 2 decimals`\n- `-1000 ≤ bonus ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases"
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.9"
+    },
+    {
+      "name": "bonus",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one room and one move.",
+    "no_answer": "When no marks explain all the moves, the answer is NO.",
+    "multiple_answers": "When a group allows many sets of marks, its lowest-numbered room gets mark 0.",
+    "floating": "Marks are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-room-always-zero.py"
+      },
+      "expect": "WA",
+      "why": "Gives the first room of every group mark 0, although with gamma below 1 a loop can force another value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-follows-arrows.py"
+      },
+      "expect": "WA",
+      "why": "Walks only along the moves and never against them, so one group falls into several pieces."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-only-at-room-zero.py"
+      },
+      "expect": "WA",
+      "why": "Walks from room 0 alone and leaves the rooms of all other groups at mark 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-every-loop-below-one.py"
+      },
+      "expect": "WA",
+      "why": "Believes that with gamma below 1 the free mark can repair any table, and skips the check of the other moves."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 3 1.00\n0 1 2.00\n1 2 3.00\n2 0 -5.00\n3 3 1.00\n0 1 2.00\n1 2 3.00\n2 0 -4.00\n",
+          "expected": "YES\n0.000000 2.000000 5.000000\nNO\n",
+          "explanation": "With gamma 1 a bonus is the difference of two marks. Marks 0, 2, 5 give 2, 3 and 0 - 5 = -5. In the second table one lap brings 2 + 3 - 4 = 1 toffee, which no marks can do."
+        },
+        {
+          "input": "1\n4 2 0.90\n0 1 9.00\n1 2 8.00\n",
+          "expected": "YES\n0.000000 10.000000 20.000000 0.000000\n",
+          "explanation": "Room 0 gets mark 0. Then 0.9 * 10 - 0 = 9 and 0.9 * 20 - 10 = 8. Room 3 has no moves, so it is a group of its own with mark 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 0.95\n1 0 -7.00\n",
+          "note": "one move between two rooms"
+        },
+        {
+          "input": "4\n1 1 0.90\n0 0 -3.00\n1 1 1.00\n0 0 0.00\n1 1 1.00\n0 0 0.50\n1 1 0.99\n0 0 1.00\n",
+          "note": "a room that leads to itself, with and without a discount"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 2 1.00\n0 1 1000.00\n1 0 -1000.00\n2 2 0.90\n0 1 1000.00\n1 0 1000.00\n",
+          "note": "largest bonuses"
+        },
+        {
+          "input": "2\n2 2 0.90\n0 1 -1.00\n1 0 1.00\n2 2 0.90\n0 1 8.00\n1 0 -10.00\n",
+          "note": "smallest gamma, there and back"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 0.90\n0 1 1.00\n1 2 1.00\n2 0 1.00\n",
+          "note": "with gamma below 1 one loop alone always fits, whatever the bonuses are"
+        },
+        {
+          "input": "2\n3 4 0.90\n0 1 1.00\n1 0 1.00\n0 2 2.00\n2 0 2.00\n3 4 0.90\n0 1 1.00\n1 0 1.00\n0 2 1.00\n2 0 1.00\n",
+          "note": "two loops through one room must agree on its mark"
+        },
+        {
+          "input": "2\n2 2 0.95\n0 1 5.00\n0 1 5.00\n2 2 0.95\n0 1 5.00\n0 1 6.00\n",
+          "note": "the same pair twice, with the same bonus and with two different ones"
+        },
+        {
+          "input": "2\n4 3 1.00\n3 0 -3.00\n2 0 -2.00\n1 0 -1.00\n5 3 0.90\n1 0 4.00\n4 2 9.00\n2 3 9.00\n",
+          "note": "all moves lead into the lowest room, or one group hides behind another"
+        },
+        {
+          "input": "2\n5 5 1.00\n0 1 1.00\n1 0 -1.00\n2 3 1.00\n3 4 1.00\n4 2 1.00\n5 5 0.90\n0 1 1.00\n4 4 -1.00\n2 3 1.00\n3 2 1.00\n2 2 5.00\n",
+          "note": "the second group is the bad one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          7,
+          8,
+          "groups"
+        ],
+        [
+          14,
+          30,
+          6,
+          1,
+          "loop"
+        ],
+        [
+          15,
+          40,
+          8,
+          5,
+          "groups"
+        ],
+        [
+          16,
+          20,
+          8,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          80,
+          18000,
+          "full"
+        ],
+        [
+          22,
+          30,
+          60,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          80,
+          1,
+          "path"
+        ],
+        [
+          32,
+          60,
+          40,
+          60,
+          "groups"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "Suppose somebody tells you the mark of one room. What do the moves into it and out of it tell you about its neighbours?",
+    "Do the same with an unknown mark x for the first room of a group. Every other mark becomes a times x plus b, with numbers a and b you can carry along from room to room.",
+    "Put these forms into the moves you have not used. Each gives (something) times x = (something else). If the factor of x is not 0 anywhere, that fixes x; otherwise x is free. At the end check every move with the finished marks."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m * n^2)",
+      "space": "O(m * n)",
+      "summary": "Write one linear equation for every move of a group and solve the whole system by elimination in plain loops, with the lowest room as the last unknown."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 + m)",
+      "space": "O(n + m)",
+      "summary": "Walk through each group once and write every mark as a * x + b for the mark x of its first room; one leftover move with a factor of x fixes x, and a last check of all moves gives the verdict."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A puppy walks round four rooms, lap after lap, with a bonus on every arrow. The plot below adds up its toffees. The control changes the bonus of one arrow.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"table","kind":"choice","label":{"en":"Bonus from D to A","hi-Latn":"D se A ka bonus"},"values":["right","2 too many","2 too few"],"start":1}],"marks":[{"type":"dots","points":[[0,0]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,0],[1,2]],"tone":"main"},{"type":"line","points":[[0,0],[1,2],[2,5]],"tone":"main"},{"type":"line","points":[[0,0],[1,2],[2,5],[3,4]],"tone":"main"},{"type":"line","points":[[0,0],[1,2],[2,5],[3,4],[4,0]],"tone":"main"},{"type":"dots","points":[[0,0],[4,0]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,0],[1,2],[2,5],[3,4],[4,0],[5,2]],"tone":"main"},{"type":"line","points":[[0,0],[1,2],[2,5],[3,4],[4,0],[5,2],[6,5]],"tone":"main"},{"type":"line","points":[[0,0],[1,2],[2,5],[3,4],[4,0],[5,2],[6,5],[7,4]],"tone":"main"},{"type":"line","points":[[0,0],[1,2],[2,5],[3,4],[4,0],[5,2],[6,5],[7,4],[8,0]],"tone":"main"},{"type":"dots","points":[[0,0],[4,0],[8,0]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[0,0],[1,2],[2,5],[3,4],[4,2]],"tone":"main"},{"type":"dots","points":[[0,0],[4,2]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,2],[2,5],[3,4],[4,2],[5,4]],"tone":"main"},{"type":"line","points":[[0,0],[1,2],[2,5],[3,4],[4,2],[5,4],[6,7]],"tone":"main"},{"type":"line","points":[[0,0],[1,2],[2,5],[3,4],[4,2],[5,4],[6,7],[7,6]],"tone":"main"},{"type":"line","points":[[0,0],[1,2],[2,5],[3,4],[4,2],[5,4],[6,7],[7,6],[8,4]],"tone":"main"},{"type":"dots","points":[[0,0],[4,2],[8,4]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,2],[2,5],[3,4],[4,-2]],"tone":"main"},{"type":"dots","points":[[0,0],[4,-2]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,2],[2,5],[3,4],[4,-2],[5,0]],"tone":"main"},{"type":"line","points":[[0,0],[1,2],[2,5],[3,4],[4,-2],[5,0],[6,3]],"tone":"main"},{"type":"line","points":[[0,0],[1,2],[2,5],[3,4],[4,-2],[5,0],[6,3],[7,2]],"tone":"main"},{"type":"line","points":[[0,0],[1,2],[2,5],[3,4],[4,-2],[5,0],[6,3],[7,2],[8,-4]],"tone":"main"},{"type":"dots","points":[[0,0],[4,-2],[8,-4]],"tone":"bad","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"The puppy starts in room A with no toffees.","hi-Latn":"Puppy kamre A se bina toffee ke shuru karta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"main"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-4","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[0,1],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"0"},{"label":"Toffees","value":"0","tone":"main"},{"label":"Laps","value":"0"}]},{"caption":{"en":"Move A to B gives +2. Together: 2.","hi-Latn":"Chaal A se B par +2 milta hai. Kul: 2."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"main"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"main"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-4","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[2,1],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"1"},{"label":"Toffees","value":"2","tone":"main"},{"label":"Laps","value":"0"}]},{"caption":{"en":"Move B to C gives +3. Together: 5.","hi-Latn":"Chaal B se C par +3 milta hai. Kul: 5."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"main"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"main"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-4","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[3,1],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"2"},{"label":"Toffees","value":"5","tone":"main"},{"label":"Laps","value":"0"}]},{"caption":{"en":"Move C to D gives -1. Together: 4.","hi-Latn":"Chaal C se D par -1 milta hai. Kul: 4."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"main"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"main"},{"from":"D","to":"A","text":"-4","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[4,1],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"3"},{"label":"Toffees","value":"4","tone":"main"},{"label":"Laps","value":"0"}]},{"caption":{"en":"Back in A after lap 1 with 0 toffees: running round pays nothing.","hi-Latn":"Chakkar 1 ke baad A mein wapas, 0 toffee: gol ghoomne se kuch nahi milta."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"main"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-4","tone":"main"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[5,6],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"4"},{"label":"Toffees","value":"0","tone":"main"},{"label":"Laps","value":"1"}]},{"caption":{"en":"Move A to B gives +2. Together: 2.","hi-Latn":"Chaal A se B par +2 milta hai. Kul: 2."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"main"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"main"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-4","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[7,6],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"5"},{"label":"Toffees","value":"2","tone":"main"},{"label":"Laps","value":"1"}]},{"caption":{"en":"Move B to C gives +3. Together: 5.","hi-Latn":"Chaal B se C par +3 milta hai. Kul: 5."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"main"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"main"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-4","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[8,6],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"6"},{"label":"Toffees","value":"5","tone":"main"},{"label":"Laps","value":"1"}]},{"caption":{"en":"Move C to D gives -1. Together: 4.","hi-Latn":"Chaal C se D par -1 milta hai. Kul: 4."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"main"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"main"},{"from":"D","to":"A","text":"-4","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[9,6],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"7"},{"label":"Toffees","value":"4","tone":"main"},{"label":"Laps","value":"1"}]},{"caption":{"en":"Back in A after lap 2 with 0 toffees: running round pays nothing.","hi-Latn":"Chakkar 2 ke baad A mein wapas, 0 toffee: gol ghoomne se kuch nahi milta."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"main"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-4","tone":"main"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[10,11],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"8"},{"label":"Toffees","value":"0","tone":"main"},{"label":"Laps","value":"2"}]}]},{"frames":[{"caption":{"en":"The puppy starts in room A with no toffees.","hi-Latn":"Puppy kamre A se bina toffee ke shuru karta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"main"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-2","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[0,1],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"0"},{"label":"Toffees","value":"0","tone":"main"},{"label":"Laps","value":"0"}]},{"caption":{"en":"Move A to B gives +2. Together: 2.","hi-Latn":"Chaal A se B par +2 milta hai. Kul: 2."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"main"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"main"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-2","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[2,1],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"1"},{"label":"Toffees","value":"2","tone":"main"},{"label":"Laps","value":"0"}]},{"caption":{"en":"Move B to C gives +3. Together: 5.","hi-Latn":"Chaal B se C par +3 milta hai. Kul: 5."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"main"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"main"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-2","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[3,1],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"2"},{"label":"Toffees","value":"5","tone":"main"},{"label":"Laps","value":"0"}]},{"caption":{"en":"Move C to D gives -1. Together: 4.","hi-Latn":"Chaal C se D par -1 milta hai. Kul: 4."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"main"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"main"},{"from":"D","to":"A","text":"-2","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[4,1],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"3"},{"label":"Toffees","value":"4","tone":"main"},{"label":"Laps","value":"0"}]},{"caption":{"en":"Back in A after lap 1 with 2: every lap gains 2 toffees.","hi-Latn":"Chakkar 1 ke baad A mein wapas, kul 2: har chakkar mein 2 toffee milti hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"main"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-2","tone":"main"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[12,13],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"4"},{"label":"Toffees","value":"2","tone":"main"},{"label":"Laps","value":"1"}]},{"caption":{"en":"Move A to B gives +2. Together: 4.","hi-Latn":"Chaal A se B par +2 milta hai. Kul: 4."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"main"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"main"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-2","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[14,13],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"5"},{"label":"Toffees","value":"4","tone":"main"},{"label":"Laps","value":"1"}]},{"caption":{"en":"Move B to C gives +3. Together: 7.","hi-Latn":"Chaal B se C par +3 milta hai. Kul: 7."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"main"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"main"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-2","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[15,13],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"6"},{"label":"Toffees","value":"7","tone":"main"},{"label":"Laps","value":"1"}]},{"caption":{"en":"Move C to D gives -1. Together: 6.","hi-Latn":"Chaal C se D par -1 milta hai. Kul: 6."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"main"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"main"},{"from":"D","to":"A","text":"-2","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[16,13],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"7"},{"label":"Toffees","value":"6","tone":"main"},{"label":"Laps","value":"1"}]},{"caption":{"en":"Back in A after lap 2 with 4: every lap gains 2 toffees.","hi-Latn":"Chakkar 2 ke baad A mein wapas, kul 4: har chakkar mein 2 toffee milti hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"main"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-2","tone":"main"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[17,18],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"8"},{"label":"Toffees","value":"4","tone":"main"},{"label":"Laps","value":"2"}]}]},{"frames":[{"caption":{"en":"The puppy starts in room A with no toffees.","hi-Latn":"Puppy kamre A se bina toffee ke shuru karta hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"main"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-6","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[0,1],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"0"},{"label":"Toffees","value":"0","tone":"main"},{"label":"Laps","value":"0"}]},{"caption":{"en":"Move A to B gives +2. Together: 2.","hi-Latn":"Chaal A se B par +2 milta hai. Kul: 2."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"main"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"main"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-6","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[2,1],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"1"},{"label":"Toffees","value":"2","tone":"main"},{"label":"Laps","value":"0"}]},{"caption":{"en":"Move B to C gives +3. Together: 5.","hi-Latn":"Chaal B se C par +3 milta hai. Kul: 5."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"main"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"main"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-6","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[3,1],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"2"},{"label":"Toffees","value":"5","tone":"main"},{"label":"Laps","value":"0"}]},{"caption":{"en":"Move C to D gives -1. Together: 4.","hi-Latn":"Chaal C se D par -1 milta hai. Kul: 4."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"main"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"main"},{"from":"D","to":"A","text":"-6","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[4,1],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"3"},{"label":"Toffees","value":"4","tone":"main"},{"label":"Laps","value":"0"}]},{"caption":{"en":"Back in A after lap 1 with -2: every lap costs 2 toffees.","hi-Latn":"Chakkar 1 ke baad A mein wapas, kul -2: har chakkar mein 2 toffee kharch hoti hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"main"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-6","tone":"main"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[19,20],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"4"},{"label":"Toffees","value":"-2","tone":"main"},{"label":"Laps","value":"1"}]},{"caption":{"en":"Move A to B gives +2. Together: 0.","hi-Latn":"Chaal A se B par +2 milta hai. Kul: 0."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"main"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"main"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-6","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[21,20],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"5"},{"label":"Toffees","value":"0","tone":"main"},{"label":"Laps","value":"1"}]},{"caption":{"en":"Move B to C gives +3. Together: 3.","hi-Latn":"Chaal B se C par +3 milta hai. Kul: 3."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"main"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"main"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-6","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[22,20],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"6"},{"label":"Toffees","value":"3","tone":"main"},{"label":"Laps","value":"1"}]},{"caption":{"en":"Move C to D gives -1. Together: 2.","hi-Latn":"Chaal C se D par -1 milta hai. Kul: 2."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"mute"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"main"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"main"},{"from":"D","to":"A","text":"-6","tone":"mute"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[23,20],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"7"},{"label":"Toffees","value":"2","tone":"main"},{"label":"Laps","value":"1"}]},{"caption":{"en":"Back in A after lap 2 with -4: every lap costs 2 toffees.","hi-Latn":"Chakkar 2 ke baad A mein wapas, kul -4: har chakkar mein 2 toffee kharch hoti hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.2,"y":0.85,"text":"A","tone":"main"},{"id":"B","x":0.8,"y":0.85,"text":"B","tone":"mute"},{"id":"C","x":0.8,"y":0.15,"text":"C","tone":"mute"},{"id":"D","x":0.2,"y":0.15,"text":"D","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"+2","tone":"mute"},{"from":"B","to":"C","text":"+3","tone":"mute"},{"from":"C","to":"D","text":"-1","tone":"mute"},{"from":"D","to":"A","text":"-6","tone":"main"}],"title":{"en":"Bonus of every move","hi-Latn":"Har chaal ka bonus"}},{"type":"plot","x":[0,8.5],"y":[-6,9],"marks":[24,25],"xLabel":"moves","yLabel":"toffees","title":{"en":"Toffees so far (squares: in room A)","hi-Latn":"Ab tak toffee (chaukor: kamra A)"}}],"readouts":[{"label":"Moves","value":"8"},{"label":"Toffees","value":"-4","tone":"main"},{"label":"Laps","value":"2"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When does a shaping bonus F(s, s') leave the best policy unchanged for sure, and how do you test a given table?",
+    "back": "When F = gamma * Phi(s') - Phi(s) for some potential Phi. Carry Phi = a x + b through each connected group, let a leftover move fix x if its factor is not 0, then check every move. With gamma = 1 every loop must add up to 0."
+  },
+  "related": [
+    "ml-coins-worth-later",
+    "ml-does-the-table-agree",
+    "ml-switch-only-if-better"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya is bonus par bharosa hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n m gamma` hai. Phir `m` lines hain, har chaal ki ek: `src dst bonus`.",
+      "output_format": "Har case ke liye: table honest nahi hai to ek line mein `NO`. Warna ek line mein `YES` aur agli line mein `n` marks, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 80`\n- `1 ≤ m, the sum of m over all cases ≤ 40000`\n- `0.9 ≤ gamma ≤ 1, at most 2 decimals`\n- `-1000 ≤ bonus ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek kamra aur ek chaal hamesha hoti hai.",
+        "no_answer": "Koi marks saari chaalein na samjha sakein to jawab NO hai.",
+        "multiple_answers": "Group mein marks ke kai set fit hon to uske sabse chhote number wale kamre ka mark 0 hota hai.",
+        "floating": "Marks 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Maan lo koi tumhe ek kamre ka mark bata de. Us mein aane aur us se jaane wali chaalein padosi kamron ke baare mein kya batati hain?",
+        "Yahi kaam group ke pehle kamre ke anjaan mark x ke saath karo. Har doosra mark a guna x plus b ban jaata hai, aur a aur b ko tum kamre se kamre tak saath le ja sakte ho.",
+        "In roopon ko un chaalon mein daalo jo abhi istemaal nahi hui. Har ek se (kuch) guna x = (kuch aur) milta hai. Kahin x ka factor 0 nahi hai to x tay ho jaata hai; warna x azaad hai. Ant mein taiyaar marks se har chaal jaancho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Group ki har chaal ke liye ek linear equation likho aur poora system saade loops ke elimination se solve karo, sabse chhote kamre ko aakhri unknown rakh kar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har group mein ek baar chalo aur har mark ko pehle kamre ke mark x ke saath a * x + b likho; bachi hui koi chaal jisme x ka factor ho, x tay kar deti hai, aur ant mein saari chaalon ki jaanch faisla deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gamma 1 ho to bonus do marks ka farq hai. Marks 0, 2, 5 se 2, 3 aur 0 - 5 = -5 milta hai. Doosre table mein ek chakkar se 2 + 3 - 4 = 1 toffee milti hai, jo kisi marks se nahi ho sakta."
+            },
+            {
+              "explanation": "Kamre 0 ka mark 0 hai. Phir 0.9 * 10 - 0 = 9 aur 0.9 * 20 - 10 = 8. Kamre 3 ki koi chaal nahi, isliye wo mark 0 ke saath apne aap mein ek group hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek puppy chaar kamron ke chakkar lagata hai, har teer par ek bonus hai. Neeche ka plot uski toffee jodta hai. Control ek teer ka bonus badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Shaping bonus F(s, s') kab pakka best policy ko nahi badalta, aur diye hue table ko kaise jaanchein?",
+        "back": "Jab kisi potential Phi ke liye F = gamma * Phi(s') - Phi(s) ho. Har jude hue group mein Phi = a x + b lekar chalo, bachi chaal se x tay karo agar uska factor 0 nahi, phir har chaal jaancho. gamma = 1 par har loop ka jod 0 hona chahiye."
+      }
+    }
+  }
+}

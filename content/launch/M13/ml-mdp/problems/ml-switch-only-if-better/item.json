@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-switch-only-if-better",
+  "version": 1,
+  "title": "Switch only if it is better",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "markov-decision-process",
+      "policy-improvement"
+    ],
+    "patterns": [
+      "policy-iteration",
+      "linear-system"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of evaluating a policy exactly and improving it until nothing changes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Markov decision processes",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `S A gamma`. Then come `S * A` lines of `S` chances in percent: place 0 move 0, place 0 move 1, and so on. Then come `S` lines of `A` rewards, and one line with the `S` first habits. The program divides the percents by 100.",
+  "output_format": "For every case three lines: the number of rounds; the last habits; the worth of every place with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 120, 1 ≤ A ≤ 6`\n- `the sum of S * S * A over all cases ≤ 100000`\n- `0 ≤ gamma ≤ 0.99, at most 2 decimals`\n- `the percents of one line are whole numbers and add up to 100`\n- `-100 ≤ reward ≤ 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 120
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.99"
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "reward",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one place and one move.",
+    "ties": "A habit that is as good as the best move stays. When it does change, the lowest-numbered of the best moves is taken.",
+    "floating": "The worths are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-changes-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Always takes the lowest-numbered best move, so a habit that is just as good is thrown away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hundred-sweeps-for-the-worth.py"
+      },
+      "expect": "WA",
+      "why": "Finds the worth with 100 repeated sweeps, which is not enough when gamma is close to 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-last-best-move.py"
+      },
+      "expect": "WA",
+      "why": "Among equally good new moves it takes the highest-numbered one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 0.50\n100 0\n0 100\n0 100\n100 0\n2 0\n6 1\n0 0\n",
+          "expected": "2\n1 0\n6.000000 12.000000\n",
+          "explanation": "Staying in both places is worth 4 and 12. From place 0, moving to place 1 gives 0 + 0.5 * 12 = 6, which beats 4, so that habit changes. In round 2 staying gives 2 + 0.5 * 6 = 5 < 6 and nothing changes."
+        },
+        {
+          "input": "1\n2 3 0.80\n50 50\n100 0\n0 100\n0 100\n50 50\n100 0\n1 2 -1\n5 4 9\n1 0\n",
+          "expected": "2\n2 0\n19.000000 25.000000\n",
+          "explanation": "The first habits are worth 10 and 25. In place 0 the three moves score 15, 10 and 19, so move 2 is taken, and place 0 becomes worth -1 + 0.8 * 25 = 19. Place 1 keeps move 0: even in round 2 the others give only 21.6 and 24.2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.50\n100\n7\n0\n",
+          "note": "one place, one move"
+        },
+        {
+          "input": "1\n1 2 0.90\n100\n100\n3 -4\n1\n",
+          "note": "one place, the first habit is the worse one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 0.99\n0 100\n100 0\n100 0\n0 100\n100 -100\n-100 100\n1 0\n",
+          "note": "largest gamma, extreme rewards"
+        },
+        {
+          "input": "1\n3 3 0.00\n0 0 100\n100 0 0\n0 100 0\n0 0 100\n100 0 0\n0 100 0\n0 0 100\n100 0 0\n0 100 0\n1 5 5\n-3 -2 -1\n4 4 4\n0 0 2\n",
+          "note": "gamma 0: only the reward now counts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 0.90\n100 0 0\n100 0 0\n0 50 50\n0 50 50\n25 25 50\n25 25 50\n2 2\n-7 -7\n5 5\n1 1 1\n",
+          "note": "every move is a twin: the first habits stay and one round is enough"
+        },
+        {
+          "input": "1\n2 2 0.90\n100 0\n0 100\n0 100\n100 0\n1 1\n1 1\n1 1\n",
+          "note": "a tie between staying and walking, worked out with rounding noise"
+        },
+        {
+          "input": "1\n3 2 0.95\n0 100 0\n100 0 0\n0 0 100\n0 100 0\n100 0 0\n0 0 100\n-5 -9\n-1 -20\n-40 -6\n1 1 0\n",
+          "note": "all rewards are negative"
+        },
+        {
+          "input": "1\n2 4 0.80\n100 0\n0 100\n0 100\n50 50\n0 100\n0 100\n0 100\n0 100\n0 3 3 1\n10 10 -10 0\n0 2\n",
+          "note": "two equally good new moves: the lower number wins"
+        },
+        {
+          "input": "1\n4 2 0.90\n100 0 0 0\n0 100 0 0\n0 100 0 0\n0 0 100 0\n0 0 100 0\n0 0 0 100\n0 0 0 100\n0 0 0 100\n0 0\n0 0\n0 0\n10 0\n0 0 0 0\n",
+          "note": "the change moves back along a row of places, one place a round"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          3,
+          3,
+          "twins"
+        ],
+        [
+          13,
+          20,
+          5,
+          2,
+          "patient"
+        ],
+        [
+          14,
+          30,
+          4,
+          4,
+          "twins"
+        ],
+        [
+          15,
+          3,
+          8,
+          3,
+          "chain"
+        ],
+        [
+          16,
+          12,
+          7,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          120,
+          6,
+          "full"
+        ],
+        [
+          22,
+          20,
+          35,
+          4,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          120,
+          2,
+          "chain"
+        ],
+        [
+          32,
+          40,
+          20,
+          5,
+          "twins"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "With the habits fixed there is nothing left to choose. Pick out one row of chances and one reward for every place: what kind of equations does V satisfy?",
+    "They are S linear equations in S unknowns. Solve them once, then use V to score all S times A moves in one go.",
+    "Compare the best score of each row with the score of the present habit in that row. Change only the rows where the lead is larger than the small margin, and stop when there is no such row."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rounds * (S^3 + S^2 A))",
+      "space": "O(S^2)",
+      "summary": "Write the equations of the present habits, solve them by hand elimination in plain loops, then try every move in every place."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rounds * (S^3 + S^2 A))",
+      "space": "O(S^2 A)",
+      "summary": "Pick the rows of the present habits by index, solve one linear system for their worth, score all moves with one matrix product and change only the places with a real gain."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six places in a row, joined by the move the seller makes now. In each round the bars show the exact worth of every place, then the places with a better move change their habit.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"gamma","kind":"choice","label":{"en":"Weight of later (gamma)","hi-Latn":"Baad ka wazan (gamma)"},"values":["0.6","0.9"],"start":1},{"id":"first","kind":"choice","label":{"en":"First habits","hi-Latn":"Pehli aadatein"},"values":["stay","walk left"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Round 1: with these habits, place A is worth 2.5 and place F 25.0. Blue places stay, arrows show the walk.","hi-Latn":"Round 1: in aadaton ke saath jagah A ki keemat 2.5 aur F ki 25.0 hai. Neeli jagah par rukna hai, teer chalna dikhate hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"main"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"main"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"main"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[],"title":{"en":"Habits now","hi-Latn":"Abhi ki aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[2.5,0,10,0,0,25],"range":[-10,25],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Sum of worths","value":"37.5"},{"label":"Changes","value":"?"}]},{"caption":{"en":"B, D, E found a better move. The largest gain is at E: from 0.0 to 14.0.","hi-Latn":"B, D, E ko behtar move mila. Sabse bada faayda E par hai: 0.0 se 14.0."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"good"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"good"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"good"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"B","to":"C","tone":"good"},{"from":"D","to":"C","tone":"good"},{"from":"E","to":"F","tone":"good"}],"title":{"en":"Changed habits in green","hi-Latn":"Badli aadatein hare rang mein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[2.5,0,10,0,0,25],"range":[-10,25],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Sum of worths","value":"37.5"},{"label":"Changes","value":"3","tone":"good"}]},{"caption":{"en":"Round 2: with these habits, place A is worth 2.5 and place F 25.0. Blue places stay, arrows show the walk.","hi-Latn":"Round 2: in aadaton ke saath jagah A ki keemat 2.5 aur F ki 25.0 hai. Neeli jagah par rukna hai, teer chalna dikhate hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"B","to":"C","tone":"main"},{"from":"D","to":"C","tone":"main"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Habits now","hi-Latn":"Abhi ki aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[2.5,5,10,5,14,25],"range":[-10,25],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Sum of worths","value":"61.5"},{"label":"Changes","value":"?"}]},{"caption":{"en":"D found a better move. The largest gain is at D: from 5.0 to 7.4.","hi-Latn":"D ko behtar move mila. Sabse bada faayda D par hai: 5.0 se 7.4."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"good"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"B","to":"C","tone":"main"},{"from":"D","to":"E","tone":"good"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Changed habits in green","hi-Latn":"Badli aadatein hare rang mein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[2.5,5,10,5,14,25],"range":[-10,25],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Sum of worths","value":"61.5"},{"label":"Changes","value":"1","tone":"good"}]},{"caption":{"en":"Round 3: with these habits, place A is worth 2.5 and place F 25.0. Blue places stay, arrows show the walk.","hi-Latn":"Round 3: in aadaton ke saath jagah A ki keemat 2.5 aur F ki 25.0 hai. Neeli jagah par rukna hai, teer chalna dikhate hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"B","to":"C","tone":"main"},{"from":"D","to":"E","tone":"main"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Habits now","hi-Latn":"Abhi ki aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[2.5,5,10,7.4,14,25],"range":[-10,25],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Sum of worths","value":"63.9"},{"label":"Changes","value":"?"}]},{"caption":{"en":"No single change helps any more, so the habits stay as they are after 3 rounds.","hi-Latn":"Ab koi ek badlaav faayda nahi deta, isliye 3 rounds ke baad aadatein waisi hi rehti hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"B","to":"C","tone":"main"},{"from":"D","to":"E","tone":"main"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Final habits","hi-Latn":"Aakhri aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[2.5,5,10,7.4,14,25],"range":[-10,25],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Sum of worths","value":"63.9"},{"label":"Changes","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1: with these habits, place A is worth -2.5 and place F -2.5. Blue places stay, arrows show the walk.","hi-Latn":"Round 1: in aadaton ke saath jagah A ki keemat -2.5 aur F ki -2.5 hai. Neeli jagah par rukna hai, teer chalna dikhate hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"mute"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"mute"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"mute"}],"edges":[{"from":"B","to":"A","tone":"main"},{"from":"C","to":"B","tone":"main"},{"from":"D","to":"C","tone":"main"},{"from":"E","to":"D","tone":"main"},{"from":"F","to":"E","tone":"main"}],"title":{"en":"Habits now","hi-Latn":"Abhi ki aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[-2.5,-2.5,-2.5,-2.5,-2.5,-2.5],"range":[-10,25],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Sum of worths","value":"-15.0"},{"label":"Changes","value":"?"}]},{"caption":{"en":"A, B, C, D, E, F found a better move. The largest gain is at F: from -2.5 to 8.5.","hi-Latn":"A, B, C, D, E, F ko behtar move mila. Sabse bada faayda F par hai: -2.5 se 8.5."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"good"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"good"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"good"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"good"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"good"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"good"}],"edges":[],"title":{"en":"Changed habits in green","hi-Latn":"Badli aadatein hare rang mein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[-2.5,-2.5,-2.5,-2.5,-2.5,-2.5],"range":[-10,25],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Sum of worths","value":"-15.0"},{"label":"Changes","value":"6","tone":"good"}]},{"caption":{"en":"Round 2: with these habits, place A is worth 2.5 and place F 25.0. Blue places stay, arrows show the walk.","hi-Latn":"Round 2: in aadaton ke saath jagah A ki keemat 2.5 aur F ki 25.0 hai. Neeli jagah par rukna hai, teer chalna dikhate hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"main"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"main"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"main"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[],"title":{"en":"Habits now","hi-Latn":"Abhi ki aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[2.5,0,10,0,0,25],"range":[-10,25],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Sum of worths","value":"37.5"},{"label":"Changes","value":"?"}]},{"caption":{"en":"B, D, E found a better move. The largest gain is at E: from 0.0 to 14.0.","hi-Latn":"B, D, E ko behtar move mila. Sabse bada faayda E par hai: 0.0 se 14.0."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"good"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"good"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"good"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"B","to":"C","tone":"good"},{"from":"D","to":"C","tone":"good"},{"from":"E","to":"F","tone":"good"}],"title":{"en":"Changed habits in green","hi-Latn":"Badli aadatein hare rang mein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[2.5,0,10,0,0,25],"range":[-10,25],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Sum of worths","value":"37.5"},{"label":"Changes","value":"3","tone":"good"}]},{"caption":{"en":"Round 3: with these habits, place A is worth 2.5 and place F 25.0. Blue places stay, arrows show the walk.","hi-Latn":"Round 3: in aadaton ke saath jagah A ki keemat 2.5 aur F ki 25.0 hai. Neeli jagah par rukna hai, teer chalna dikhate hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"B","to":"C","tone":"main"},{"from":"D","to":"C","tone":"main"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Habits now","hi-Latn":"Abhi ki aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[2.5,5,10,5,14,25],"range":[-10,25],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Sum of worths","value":"61.5"},{"label":"Changes","value":"?"}]},{"caption":{"en":"D found a better move. The largest gain is at D: from 5.0 to 7.4.","hi-Latn":"D ko behtar move mila. Sabse bada faayda D par hai: 5.0 se 7.4."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"good"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"B","to":"C","tone":"main"},{"from":"D","to":"E","tone":"good"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Changed habits in green","hi-Latn":"Badli aadatein hare rang mein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[2.5,5,10,5,14,25],"range":[-10,25],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Sum of worths","value":"61.5"},{"label":"Changes","value":"1","tone":"good"}]},{"caption":{"en":"Round 4: with these habits, place A is worth 2.5 and place F 25.0. Blue places stay, arrows show the walk.","hi-Latn":"Round 4: in aadaton ke saath jagah A ki keemat 2.5 aur F ki 25.0 hai. Neeli jagah par rukna hai, teer chalna dikhate hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"B","to":"C","tone":"main"},{"from":"D","to":"E","tone":"main"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Habits now","hi-Latn":"Abhi ki aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[2.5,5,10,7.4,14,25],"range":[-10,25],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"4"},{"label":"Sum of worths","value":"63.9"},{"label":"Changes","value":"?"}]},{"caption":{"en":"No single change helps any more, so the habits stay as they are after 4 rounds.","hi-Latn":"Ab koi ek badlaav faayda nahi deta, isliye 4 rounds ke baad aadatein waisi hi rehti hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"B","to":"C","tone":"main"},{"from":"D","to":"E","tone":"main"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Final habits","hi-Latn":"Aakhri aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[2.5,5,10,7.4,14,25],"range":[-10,25],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"4"},{"label":"Sum of worths","value":"63.9"},{"label":"Changes","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1: with these habits, place A is worth 10.0 and place F 100.0. Blue places stay, arrows show the walk.","hi-Latn":"Round 1: in aadaton ke saath jagah A ki keemat 10.0 aur F ki 100.0 hai. Neeli jagah par rukna hai, teer chalna dikhate hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"main"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"main"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"main"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[],"title":{"en":"Habits now","hi-Latn":"Abhi ki aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[10,0,40,0,0,100],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Sum of worths","value":"150.0"},{"label":"Changes","value":"?"}]},{"caption":{"en":"B, D, E found a better move. The largest gain is at E: from 0.0 to 89.0.","hi-Latn":"B, D, E ko behtar move mila. Sabse bada faayda E par hai: 0.0 se 89.0."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"good"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"good"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"good"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"B","to":"C","tone":"good"},{"from":"D","to":"C","tone":"good"},{"from":"E","to":"F","tone":"good"}],"title":{"en":"Changed habits in green","hi-Latn":"Badli aadatein hare rang mein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[10,0,40,0,0,100],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Sum of worths","value":"150.0"},{"label":"Changes","value":"3","tone":"good"}]},{"caption":{"en":"Round 2: with these habits, place A is worth 10.0 and place F 100.0. Blue places stay, arrows show the walk.","hi-Latn":"Round 2: in aadaton ke saath jagah A ki keemat 10.0 aur F ki 100.0 hai. Neeli jagah par rukna hai, teer chalna dikhate hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"B","to":"C","tone":"main"},{"from":"D","to":"C","tone":"main"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Habits now","hi-Latn":"Abhi ki aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[10,35,40,35,89,100],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Sum of worths","value":"309.0"},{"label":"Changes","value":"?"}]},{"caption":{"en":"A, D found a better move. The largest gain is at D: from 35.0 to 79.1.","hi-Latn":"A, D ko behtar move mila. Sabse bada faayda D par hai: 35.0 se 79.1."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"good"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"good"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"A","to":"B","tone":"good"},{"from":"B","to":"C","tone":"main"},{"from":"D","to":"E","tone":"good"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Changed habits in green","hi-Latn":"Badli aadatein hare rang mein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[10,35,40,35,89,100],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Sum of worths","value":"309.0"},{"label":"Changes","value":"2","tone":"good"}]},{"caption":{"en":"Round 3: with these habits, place A is worth 30.5 and place F 100.0. Blue places stay, arrows show the walk.","hi-Latn":"Round 3: in aadaton ke saath jagah A ki keemat 30.5 aur F ki 100.0 hai. Neeli jagah par rukna hai, teer chalna dikhate hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"mute"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"A","to":"B","tone":"main"},{"from":"B","to":"C","tone":"main"},{"from":"D","to":"E","tone":"main"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Habits now","hi-Latn":"Abhi ki aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[30.5,35,40,79.1,89,100],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Sum of worths","value":"373.6"},{"label":"Changes","value":"?"}]},{"caption":{"en":"C found a better move. The largest gain is at C: from 40.0 to 70.2.","hi-Latn":"C ko behtar move mila. Sabse bada faayda C par hai: 40.0 se 70.2."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"mute"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"good"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"A","to":"B","tone":"main"},{"from":"B","to":"C","tone":"main"},{"from":"C","to":"D","tone":"good"},{"from":"D","to":"E","tone":"main"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Changed habits in green","hi-Latn":"Badli aadatein hare rang mein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[30.5,35,40,79.1,89,100],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Sum of worths","value":"373.6"},{"label":"Changes","value":"1","tone":"good"}]},{"caption":{"en":"Round 4: with these habits, place A is worth 55.0 and place F 100.0. Blue places stay, arrows show the walk.","hi-Latn":"Round 4: in aadaton ke saath jagah A ki keemat 55.0 aur F ki 100.0 hai. Neeli jagah par rukna hai, teer chalna dikhate hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"mute"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"mute"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"A","to":"B","tone":"main"},{"from":"B","to":"C","tone":"main"},{"from":"C","to":"D","tone":"main"},{"from":"D","to":"E","tone":"main"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Habits now","hi-Latn":"Abhi ki aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[54.95,62.17,70.19,79.1,89,100],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"4"},{"label":"Sum of worths","value":"455.4"},{"label":"Changes","value":"?"}]},{"caption":{"en":"No single change helps any more, so the habits stay as they are after 4 rounds.","hi-Latn":"Ab koi ek badlaav faayda nahi deta, isliye 4 rounds ke baad aadatein waisi hi rehti hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"mute"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"mute"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"A","to":"B","tone":"main"},{"from":"B","to":"C","tone":"main"},{"from":"C","to":"D","tone":"main"},{"from":"D","to":"E","tone":"main"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Final habits","hi-Latn":"Aakhri aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[54.95,62.17,70.19,79.1,89,100],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"4"},{"label":"Sum of worths","value":"455.4"},{"label":"Changes","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1: with these habits, place A is worth -10.0 and place F -10.0. Blue places stay, arrows show the walk.","hi-Latn":"Round 1: in aadaton ke saath jagah A ki keemat -10.0 aur F ki -10.0 hai. Neeli jagah par rukna hai, teer chalna dikhate hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"mute"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"mute"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"mute"}],"edges":[{"from":"B","to":"A","tone":"main"},{"from":"C","to":"B","tone":"main"},{"from":"D","to":"C","tone":"main"},{"from":"E","to":"D","tone":"main"},{"from":"F","to":"E","tone":"main"}],"title":{"en":"Habits now","hi-Latn":"Abhi ki aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[-10,-10,-10,-10,-10,-10],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Sum of worths","value":"-60.0"},{"label":"Changes","value":"?"}]},{"caption":{"en":"A, B, C, D, E, F found a better move. The largest gain is at F: from -10.0 to 1.0.","hi-Latn":"A, B, C, D, E, F ko behtar move mila. Sabse bada faayda F par hai: -10.0 se 1.0."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"good"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"good"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"good"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"good"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"good"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"good"}],"edges":[],"title":{"en":"Changed habits in green","hi-Latn":"Badli aadatein hare rang mein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[-10,-10,-10,-10,-10,-10],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"1"},{"label":"Sum of worths","value":"-60.0"},{"label":"Changes","value":"6","tone":"good"}]},{"caption":{"en":"Round 2: with these habits, place A is worth 10.0 and place F 100.0. Blue places stay, arrows show the walk.","hi-Latn":"Round 2: in aadaton ke saath jagah A ki keemat 10.0 aur F ki 100.0 hai. Neeli jagah par rukna hai, teer chalna dikhate hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"main"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"main"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"main"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[],"title":{"en":"Habits now","hi-Latn":"Abhi ki aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[10,0,40,0,0,100],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Sum of worths","value":"150.0"},{"label":"Changes","value":"?"}]},{"caption":{"en":"B, D, E found a better move. The largest gain is at E: from 0.0 to 89.0.","hi-Latn":"B, D, E ko behtar move mila. Sabse bada faayda E par hai: 0.0 se 89.0."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"good"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"good"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"good"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"B","to":"C","tone":"good"},{"from":"D","to":"C","tone":"good"},{"from":"E","to":"F","tone":"good"}],"title":{"en":"Changed habits in green","hi-Latn":"Badli aadatein hare rang mein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[10,0,40,0,0,100],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"2"},{"label":"Sum of worths","value":"150.0"},{"label":"Changes","value":"3","tone":"good"}]},{"caption":{"en":"Round 3: with these habits, place A is worth 10.0 and place F 100.0. Blue places stay, arrows show the walk.","hi-Latn":"Round 3: in aadaton ke saath jagah A ki keemat 10.0 aur F ki 100.0 hai. Neeli jagah par rukna hai, teer chalna dikhate hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"main"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"B","to":"C","tone":"main"},{"from":"D","to":"C","tone":"main"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Habits now","hi-Latn":"Abhi ki aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[10,35,40,35,89,100],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Sum of worths","value":"309.0"},{"label":"Changes","value":"?"}]},{"caption":{"en":"A, D found a better move. The largest gain is at D: from 35.0 to 79.1.","hi-Latn":"A, D ko behtar move mila. Sabse bada faayda D par hai: 35.0 se 79.1."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"good"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"good"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"A","to":"B","tone":"good"},{"from":"B","to":"C","tone":"main"},{"from":"D","to":"E","tone":"good"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Changed habits in green","hi-Latn":"Badli aadatein hare rang mein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[10,35,40,35,89,100],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"3"},{"label":"Sum of worths","value":"309.0"},{"label":"Changes","value":"2","tone":"good"}]},{"caption":{"en":"Round 4: with these habits, place A is worth 30.5 and place F 100.0. Blue places stay, arrows show the walk.","hi-Latn":"Round 4: in aadaton ke saath jagah A ki keemat 30.5 aur F ki 100.0 hai. Neeli jagah par rukna hai, teer chalna dikhate hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"mute"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"main"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"A","to":"B","tone":"main"},{"from":"B","to":"C","tone":"main"},{"from":"D","to":"E","tone":"main"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Habits now","hi-Latn":"Abhi ki aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[30.5,35,40,79.1,89,100],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"4"},{"label":"Sum of worths","value":"373.6"},{"label":"Changes","value":"?"}]},{"caption":{"en":"C found a better move. The largest gain is at C: from 40.0 to 70.2.","hi-Latn":"C ko behtar move mila. Sabse bada faayda C par hai: 40.0 se 70.2."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"mute"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"good"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"A","to":"B","tone":"main"},{"from":"B","to":"C","tone":"main"},{"from":"C","to":"D","tone":"good"},{"from":"D","to":"E","tone":"main"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Changed habits in green","hi-Latn":"Badli aadatein hare rang mein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[30.5,35,40,79.1,89,100],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"4"},{"label":"Sum of worths","value":"373.6"},{"label":"Changes","value":"1","tone":"good"}]},{"caption":{"en":"Round 5: with these habits, place A is worth 55.0 and place F 100.0. Blue places stay, arrows show the walk.","hi-Latn":"Round 5: in aadaton ke saath jagah A ki keemat 55.0 aur F ki 100.0 hai. Neeli jagah par rukna hai, teer chalna dikhate hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"mute"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"mute"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"A","to":"B","tone":"main"},{"from":"B","to":"C","tone":"main"},{"from":"C","to":"D","tone":"main"},{"from":"D","to":"E","tone":"main"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Habits now","hi-Latn":"Abhi ki aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[54.95,62.17,70.19,79.1,89,100],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"5"},{"label":"Sum of worths","value":"455.4"},{"label":"Changes","value":"?"}]},{"caption":{"en":"No single change helps any more, so the habits stay as they are after 5 rounds.","hi-Latn":"Ab koi ek badlaav faayda nahi deta, isliye 5 rounds ke baad aadatein waisi hi rehti hain."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.08,"y":0.75,"text":"A","tone":"mute"},{"id":"B","x":0.248,"y":0.25,"text":"B","tone":"mute"},{"id":"C","x":0.416,"y":0.75,"text":"C","tone":"mute"},{"id":"D","x":0.584,"y":0.25,"text":"D","tone":"mute"},{"id":"E","x":0.752,"y":0.75,"text":"E","tone":"mute"},{"id":"F","x":0.92,"y":0.25,"text":"F","tone":"main"}],"edges":[{"from":"A","to":"B","tone":"main"},{"from":"B","to":"C","tone":"main"},{"from":"C","to":"D","tone":"main"},{"from":"D","to":"E","tone":"main"},{"from":"E","to":"F","tone":"main"}],"title":{"en":"Final habits","hi-Latn":"Aakhri aadatein"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[54.95,62.17,70.19,79.1,89,100],"range":[-10,100],"title":{"en":"Worth of each place","hi-Latn":"Har jagah ki keemat"}}],"readouts":[{"label":"Round","value":"5"},{"label":"Sum of worths","value":"455.4"},{"label":"Changes","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a policy become the best one in rounds of evaluation and improvement?",
+    "back": "Solve (I - gamma P_h) V = r_h for the present policy h. Score every action with R + gamma P V. Switch only where the gain is real, and stop when no state switches."
+  },
+  "related": [
+    "ml-price-of-a-fixed-route",
+    "ml-sweep-stops-too-soon",
+    "ml-robot-one-step-lookahead"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Behtar ho tabhi badlo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `S A gamma` hai. Phir `S * A` lines hain, har ek mein `S` chances percent mein: jagah 0 move 0, jagah 0 move 1, aur aise hi aage. Phir `S` lines mein `A` rewards, aur ek line mein `S` pehli aadatein. Program percent ko 100 se divide karta hai.",
+      "output_format": "Har case ke liye teen lines: rounds ki ginti; aakhri aadatein; har jagah ki keemat 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 120, 1 ≤ A ≤ 6`\n- `the sum of S * S * A over all cases ≤ 100000`\n- `0 ≤ gamma ≤ 0.99, at most 2 decimals`\n- `the percents of one line are whole numbers and add up to 100`\n- `-100 ≤ reward ≤ 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek jagah aur ek move hamesha hota hai.",
+        "ties": "Jo aadat sabse achhe move ke barabar hai, wo rehti hai. Badalni pade to sabse achhe moves mein sabse chhote number wala liya jaata hai.",
+        "floating": "Keemat 0.000001 ki chhoot ke saath dekhi jaati hai."
+      },
+      "hints": [
+        "Aadatein tay hon to chunne ko kuch nahi bacha. Har jagah ke liye chances ki ek row aur ek reward nikaalo: V kis tarah ki equations maanta hai?",
+        "Ye S unknowns ki S linear equations hain. Inhe ek baar solve karo, phir V se saare S guna A moves ka score ek saath nikaalo.",
+        "Har row ke sabse achhe score ko us row ki abhi ki aadat ke score se milao. Sirf wahi rows badlo jahan badhat chhoti si margin se zyada hai, aur aisi koi row na ho to ruk jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Abhi ki aadaton ki equations likho, unhe saade loops se elimination karke solve karo, phir har jagah har move aazmao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Index se abhi ki aadaton ki rows nikaalo, unki keemat ke liye ek linear system solve karo, ek matrix product se saare moves ka score nikaalo aur sirf asli faayde wali jagahein badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono jagah rukne ki keemat 4 aur 12 hai. Jagah 0 se jagah 1 jaane par 0 + 0.5 * 12 = 6 milta hai, jo 4 se zyada hai, isliye wo aadat badalti hai. Round 2 mein rukna 2 + 0.5 * 6 = 5 < 6 deta hai aur kuch nahi badalta."
+            },
+            {
+              "explanation": "Pehli aadaton ki keemat 10 aur 25 hai. Jagah 0 mein teeno moves ka score 15, 10 aur 19 hai, isliye move 2 liya jaata hai aur jagah 0 ki keemat -1 + 0.8 * 25 = 19 ho jaati hai. Jagah 1 move 0 par rehti hai: round 2 mein bhi baaki sirf 21.6 aur 24.2 dete hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek line mein chhe jagahein, abhi ke move se judi hui. Har round mein bars har jagah ki exact keemat dikhate hain, phir jin jagahon par behtar move hai wo aadat badalti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Evaluation aur improvement ke rounds se policy sabse achhi kaise banti hai?",
+        "back": "Abhi ki policy h ke liye (I - gamma P_h) V = r_h solve karo. Har action ka score R + gamma P V se nikaalo. Sirf asli faayde par badlo, aur koi state na badle to ruk jao."
+      }
+    }
+  }
+}

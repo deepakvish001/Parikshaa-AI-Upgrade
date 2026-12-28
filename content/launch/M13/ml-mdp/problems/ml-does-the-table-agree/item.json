@@ -1,0 +1,447 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-does-the-table-agree",
+  "version": 1,
+  "title": "Does the table agree with itself?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "mdp",
+      "bellman-equation"
+    ],
+    "patterns": [
+      "consistency-check",
+      "fancy-indexing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own board game, numbers and tests; the classic idea is the residual of the Bellman equation and the error bound it gives.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Markov decision processes",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `S`, `A`, `gamma` and `tol`, then the `S` moves of `plan`, then the `S` values of `V`. Next come `S × A` lines of `P`, each with `S` chances: first all moves of square 0, then all moves of square 1, and so on. Last come `S` lines of `R` with `A` numbers each.",
+  "output_format": "For every case one line: the square, the largest gap, the bound, and `1` for `True` or `0` for `False`. Gap and bound have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 80, 1 ≤ A ≤ 6`\n- `the sum of S × A × S over all cases ≤ 40000`\n- `0 ≤ P ≤ 1, at most 4 decimals; every line of P adds up to 1`\n- `-20 ≤ R ≤ 20, whole numbers`\n- `-10000 ≤ V ≤ 10000, at most 4 decimals`\n- `0 ≤ gamma ≤ 0.99`\n- `0.001 ≤ tol ≤ 10; the largest gap is never closer to tol than 0.000001`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 80
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.99"
+    },
+    {
+      "name": "tol",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.001"
+    },
+    {
+      "name": "P",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": -20,
+      "max": 20
+    },
+    {
+      "name": "V",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "move",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one square and one move.",
+    "ties": "Gaps that differ by less than 0.000000001 are equal; the smallest square number wins.",
+    "floating": "Gap and bound are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-too-low-counts.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest difference without the absolute value, so a square that is written too high is never seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-move-not-the-plan.py"
+      },
+      "expect": "WA",
+      "why": "Looks ahead with the best move of each square, but the table was written for the plan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-judges-by-the-bound.py"
+      },
+      "expect": "WA",
+      "why": "Compares the bound with the limit, but the question is about the largest gap."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 0.5000 0.1000\n0 1 0\n4.0000 6.0000 0.0000\n0.0000 1.0000 0.0000\n1.0000 0.0000 0.0000\n0.0000 0.0000 1.0000\n0.5000 0.0000 0.5000\n0.0000 0.0000 1.0000\n0.0000 0.0000 1.0000\n1 0\n3 6\n0 0\n",
+          "expected": "1 1.000000 2.000000 0\n",
+          "explanation": "Square 0 looks ahead to 1 + 0.5 × 6 = 4, as written. Square 1 plays move 1: 6 + 0.5 × (0.5 × 4) = 7, but the table says 6, a gap of 1. The bound is 1 / 0.5 = 2, and 1 is more than 0.1."
+        },
+        {
+          "input": "2\n2 1 0.5000 0.1000\n0 0\n3.9800 2.0000\n0.0000 1.0000\n0.0000 1.0000\n3\n1\n2 1 0.0000 1.0000\n0 0\n1.0000 -1.0000\n1.0000 0.0000\n1.0000 0.0000\n3\n1\n",
+          "expected": "0 0.020000 0.040000 1\n0 2.000000 2.000000 0\n",
+          "explanation": "In case 1 square 0 looks ahead to 3 + 0.5 × 2 = 4 and is written as 3.98: the gap 0.02 is within 0.1. In case 2 both squares have the gap 2, so the smaller number 0 is given, and 2 is more than 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.5000 0.0100\n0\n4.0000\n1.0000\n2\n",
+          "note": "one square that is exactly right"
+        },
+        {
+          "input": "1\n1 1 0.9000 0.5000\n0\n30.0000\n1.0000\n2\n",
+          "note": "one square written too high"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 0.0000 0.5000\n1 0 1\n5.0000 5.0000 5.0000\n0.0000 1.0000 0.0000\n0.0000 0.0000 1.0000\n1.0000 0.0000 0.0000\n1.0000 0.0000 0.0000\n0.0000 1.0000 0.0000\n0.0000 1.0000 0.0000\n20 5\n4 -20\n5 8\n",
+          "note": "gamma 0: only the points of the planned move"
+        },
+        {
+          "input": "1\n2 1 0.9900 10.0000\n0 0\n100.0000 100.0000\n0.5000 0.5000\n0.5000 0.5000\n1\n2\n",
+          "note": "the largest gamma makes a small gap a large bound"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 0.5000 0.1000\n0 0 0\n5.0000 9.0000 1.0000\n0.0000 1.0000 0.0000\n0.0000 0.0000 1.0000\n0.0000 0.0000 1.0000\n0\n1\n0\n",
+          "note": "all entries too high"
+        },
+        {
+          "input": "1\n2 2 0.5000 0.0010\n0 0\n2.0000 2.0000\n0.5000 0.5000\n1.0000 0.0000\n0.0000 1.0000\n0.5000 0.5000\n1 9\n1 9\n",
+          "note": "the plan is not the best move"
+        },
+        {
+          "input": "1\n2 1 0.9000 0.0500\n0 0\n10.0200 10.0000\n0.0000 1.0000\n0.0000 1.0000\n1\n1\n",
+          "note": "the gap is small enough, the bound is not"
+        },
+        {
+          "input": "1\n4 1 0.0000 0.5000\n0 0 0 0\n1.0000 4.0000 0.0000 3.0000\n1.0000 0.0000 0.0000 0.0000\n1.0000 0.0000 0.0000 0.0000\n1.0000 0.0000 0.0000 0.0000\n1.0000 0.0000 0.0000 0.0000\n1\n2\n2\n3\n",
+          "note": "equal gaps above and below on squares 1 and 2"
+        },
+        {
+          "input": "2\n2 2 0.5000 0.2000\n0 1\n4.0000 4.0000\n1.0000 0.0000\n0.0000 1.0000\n1.0000 0.0000\n0.0000 1.0000\n2 0\n0 2\n2 2 0.5000 0.2000\n1 0\n4.0000 4.0000\n1.0000 0.0000\n0.0000 1.0000\n1.0000 0.0000\n0.0000 1.0000\n2 0\n0 2\n",
+          "note": "the same table read for two plans"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          3,
+          "zero"
+        ],
+        [
+          13,
+          30,
+          6,
+          2,
+          "high"
+        ],
+        [
+          14,
+          30,
+          4,
+          4,
+          "greedy"
+        ],
+        [
+          15,
+          30,
+          5,
+          2,
+          "close"
+        ],
+        [
+          16,
+          40,
+          6,
+          3,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          80,
+          3,
+          "full"
+        ],
+        [
+          22,
+          6,
+          40,
+          4,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          4,
+          "high"
+        ],
+        [
+          32,
+          60,
+          12,
+          4,
+          "close"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "On each square only one of the `A` moves matters. Which row of `P` and which entry of `R` is that?",
+    "Pick one row of `P` for each square: what is left is a table of shape `(S, S)`. Multiply it by `V` to look ahead from all squares at once.",
+    "`P[rows, plan]` with `rows` running over all squares gives those rows. A table can be too high or too low, so take the absolute value before the maximum."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(S * S)",
+      "space": "O(S)",
+      "summary": "For every square read the row of its own move, add the points and the discounted worths one by one, and keep the gap."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S * S)",
+      "space": "O(S * S)",
+      "summary": "Pick the rows of the planned moves by indexing, look ahead from all squares with one matrix product, and take the largest absolute gap."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six squares, each with a circle for the worth in the table and a square mark for the worth seen one move ahead. Play changes the entry of square 2, and the gaps of square 2 and of the squares that lead to it open and close.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"gamma","kind":"choice","label":{"en":"Discount","hi-Latn":"Discount"},"values":["0.5","0.8","0.9"],"start":1}],"marks":[{"type":"segments","pairs":[[0,1.941,0,1.441],[1,2.587,1,1.587],[2,-0.825,2,1.175],[3,3.25,3,3.25],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,1.941],[1,2.587],[2,-0.825],[3,3.25],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,1.441],[1,1.587],[2,1.175],[3,3.25],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,1.941,0,1.566],[1,2.587,1,1.837],[2,-0.325,2,1.175],[3,3.25,3,3.25],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,1.941],[1,2.587],[2,-0.325],[3,3.25],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,1.566],[1,1.837],[2,1.175],[3,3.25],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,1.941,0,1.691],[1,2.587,1,2.087],[2,0.175,2,1.175],[3,3.25,3,3.25],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,1.941],[1,2.587],[2,0.175],[3,3.25],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,1.691],[1,2.087],[2,1.175],[3,3.25],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,1.941,0,1.816],[1,2.587,1,2.337],[2,0.675,2,1.175],[3,3.25,3,3.25],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,1.941],[1,2.587],[2,0.675],[3,3.25],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,1.816],[1,2.337],[2,1.175],[3,3.25],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,1.941,0,1.941],[1,2.587,1,2.587],[2,1.175,2,1.175],[3,3.25,3,3.25],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,1.941],[1,2.587],[2,1.175],[3,3.25],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,1.941],[1,2.587],[2,1.175],[3,3.25],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,1.941,0,2.066],[1,2.587,1,2.837],[2,1.675,2,1.175],[3,3.25,3,3.25],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,1.941],[1,2.587],[2,1.675],[3,3.25],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,2.066],[1,2.837],[2,1.175],[3,3.25],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,1.941,0,2.191],[1,2.587,1,3.087],[2,2.175,2,1.175],[3,3.25,3,3.25],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,1.941],[1,2.587],[2,2.175],[3,3.25],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,2.191],[1,3.087],[2,1.175],[3,3.25],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,1.941,0,2.316],[1,2.587,1,3.337],[2,2.675,2,1.175],[3,3.25,3,3.25],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,1.941],[1,2.587],[2,2.675],[3,3.25],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,2.316],[1,3.337],[2,1.175],[3,3.25],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,1.941,0,2.441],[1,2.587,1,3.587],[2,3.175,2,1.175],[3,3.25,3,3.25],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,1.941],[1,2.587],[2,3.175],[3,3.25],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,2.441],[1,3.587],[2,1.175],[3,3.25],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.205,0,2.405],[1,3.562,1,1.962],[2,-0.048,2,1.952],[3,3.4,3,3.4],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.205],[1,3.562],[2,-0.048],[3,3.4],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,2.405],[1,1.962],[2,1.952],[3,3.4],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.205,0,2.605],[1,3.562,1,2.362],[2,0.452,2,1.952],[3,3.4,3,3.4],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.205],[1,3.562],[2,0.452],[3,3.4],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,2.605],[1,2.362],[2,1.952],[3,3.4],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.205,0,2.805],[1,3.562,1,2.762],[2,0.952,2,1.952],[3,3.4,3,3.4],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.205],[1,3.562],[2,0.952],[3,3.4],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,2.805],[1,2.762],[2,1.952],[3,3.4],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.205,0,3.005],[1,3.562,1,3.162],[2,1.452,2,1.952],[3,3.4,3,3.4],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.205],[1,3.562],[2,1.452],[3,3.4],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,3.005],[1,3.162],[2,1.952],[3,3.4],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.205,0,3.205],[1,3.562,1,3.562],[2,1.952,2,1.952],[3,3.4,3,3.4],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.205],[1,3.562],[2,1.952],[3,3.4],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,3.205],[1,3.562],[2,1.952],[3,3.4],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.205,0,3.405],[1,3.562,1,3.962],[2,2.452,2,1.952],[3,3.4,3,3.4],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.205],[1,3.562],[2,2.452],[3,3.4],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,3.405],[1,3.962],[2,1.952],[3,3.4],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.205,0,3.605],[1,3.562,1,4.362],[2,2.952,2,1.952],[3,3.4,3,3.4],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.205],[1,3.562],[2,2.952],[3,3.4],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,3.605],[1,4.362],[2,1.952],[3,3.4],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.205,0,3.805],[1,3.562,1,4.762],[2,3.452,2,1.952],[3,3.4,3,3.4],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.205],[1,3.562],[2,3.452],[3,3.4],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,3.805],[1,4.762],[2,1.952],[3,3.4],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.205,0,4.005],[1,3.562,1,5.162],[2,3.952,2,1.952],[3,3.4,3,3.4],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.205],[1,3.562],[2,3.952],[3,3.4],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,4.005],[1,5.162],[2,1.952],[3,3.4],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.801,0,2.901],[1,4.001,1,2.201],[2,0.223,2,2.223],[3,3.45,3,3.45],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.801],[1,4.001],[2,0.223],[3,3.45],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,2.901],[1,2.201],[2,2.223],[3,3.45],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.801,0,3.126],[1,4.001,1,2.651],[2,0.723,2,2.223],[3,3.45,3,3.45],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.801],[1,4.001],[2,0.723],[3,3.45],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,3.126],[1,2.651],[2,2.223],[3,3.45],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.801,0,3.351],[1,4.001,1,3.101],[2,1.223,2,2.223],[3,3.45,3,3.45],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.801],[1,4.001],[2,1.223],[3,3.45],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,3.351],[1,3.101],[2,2.223],[3,3.45],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.801,0,3.576],[1,4.001,1,3.551],[2,1.723,2,2.223],[3,3.45,3,3.45],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.801],[1,4.001],[2,1.723],[3,3.45],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,3.576],[1,3.551],[2,2.223],[3,3.45],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.801,0,3.801],[1,4.001,1,4.001],[2,2.223,2,2.223],[3,3.45,3,3.45],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.801],[1,4.001],[2,2.223],[3,3.45],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,3.801],[1,4.001],[2,2.223],[3,3.45],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.801,0,4.026],[1,4.001,1,4.451],[2,2.723,2,2.223],[3,3.45,3,3.45],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.801],[1,4.001],[2,2.723],[3,3.45],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,4.026],[1,4.451],[2,2.223],[3,3.45],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.801,0,4.251],[1,4.001,1,4.901],[2,3.223,2,2.223],[3,3.45,3,3.45],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.801],[1,4.001],[2,3.223],[3,3.45],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,4.251],[1,4.901],[2,2.223],[3,3.45],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.801,0,4.476],[1,4.001,1,5.351],[2,3.723,2,2.223],[3,3.45,3,3.45],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.801],[1,4.001],[2,3.723],[3,3.45],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,4.476],[1,5.351],[2,2.223],[3,3.45],[4,1],[5,0]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0,3.801,0,4.701],[1,4.001,1,5.801],[2,4.223,2,2.223],[3,3.45,3,3.45],[4,1,4,1],[5,0,5,0]],"tone":"bad"},{"type":"dots","points":[[0,3.801],[1,4.001],[2,4.223],[3,3.45],[4,1],[5,0]],"tone":"main","big":true},{"type":"dots","points":[[0,4.701],[1,5.801],[2,2.223],[3,3.45],[4,1],[5,0]],"tone":"second","shape":"square"}],"scenes":[{"frames":[{"caption":{"en":"Entry of square 2 is off by -2.0. Its gap is 2.00, and squares 0 and 1, which lead to it, show 0.50 and 1.00.","hi-Latn":"Square 2 ki entry -2.0 se galat hai. Uska gap 2.00 hai, aur us tak jaane wale squares 0 aur 1 par 0.50 aur 1.00."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[0,1,2],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.5,1,2,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"2.00","tone":"bad"},{"label":"Bound","value":"4.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by -1.5. Its gap is 1.50, and squares 0 and 1, which lead to it, show 0.38 and 0.75.","hi-Latn":"Square 2 ki entry -1.5 se galat hai. Uska gap 1.50 hai, aur us tak jaane wale squares 0 aur 1 par 0.38 aur 0.75."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[3,4,5],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.375,0.75,1.5,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"1.50","tone":"bad"},{"label":"Bound","value":"3.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by -1.0. Its gap is 1.00, and squares 0 and 1, which lead to it, show 0.25 and 0.50.","hi-Latn":"Square 2 ki entry -1.0 se galat hai. Uska gap 1.00 hai, aur us tak jaane wale squares 0 aur 1 par 0.25 aur 0.50."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[6,7,8],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.25,0.5,1,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"1.00","tone":"bad"},{"label":"Bound","value":"2.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by -0.5. Its gap is 0.50, and squares 0 and 1, which lead to it, show 0.12 and 0.25.","hi-Latn":"Square 2 ki entry -0.5 se galat hai. Uska gap 0.50 hai, aur us tak jaane wale squares 0 aur 1 par 0.12 aur 0.25."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[9,10,11],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.125,0.25,0.5,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"0.50","tone":"bad"},{"label":"Bound","value":"1.00","tone":"second"}]},{"caption":{"en":"The entry of square 2 is right now: every circle sits on its mark and all gaps are 0.","hi-Latn":"Square 2 ki entry ab sahi hai: har gol apne nishaan par hai aur saare gap 0 hain."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[12,13,14],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0,0],"range":[0,2.2],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"0.00","tone":"good"},{"label":"Bound","value":"0.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by 0.5. Its gap is 0.50, and squares 0 and 1, which lead to it, show 0.12 and 0.25.","hi-Latn":"Square 2 ki entry 0.5 se galat hai. Uska gap 0.50 hai, aur us tak jaane wale squares 0 aur 1 par 0.12 aur 0.25."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[15,16,17],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.125,0.25,0.5,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"0.50","tone":"bad"},{"label":"Bound","value":"1.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by 1.0. Its gap is 1.00, and squares 0 and 1, which lead to it, show 0.25 and 0.50.","hi-Latn":"Square 2 ki entry 1.0 se galat hai. Uska gap 1.00 hai, aur us tak jaane wale squares 0 aur 1 par 0.25 aur 0.50."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[18,19,20],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.25,0.5,1,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"1.00","tone":"bad"},{"label":"Bound","value":"2.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by 1.5. Its gap is 1.50, and squares 0 and 1, which lead to it, show 0.37 and 0.75.","hi-Latn":"Square 2 ki entry 1.5 se galat hai. Uska gap 1.50 hai, aur us tak jaane wale squares 0 aur 1 par 0.37 aur 0.75."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[21,22,23],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.375,0.75,1.5,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"1.50","tone":"bad"},{"label":"Bound","value":"3.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by 2.0. Its gap is 2.00, and squares 0 and 1, which lead to it, show 0.50 and 1.00.","hi-Latn":"Square 2 ki entry 2.0 se galat hai. Uska gap 2.00 hai, aur us tak jaane wale squares 0 aur 1 par 0.50 aur 1.00."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[24,25,26],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.5,1,2,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"2.00","tone":"bad"},{"label":"Bound","value":"4.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"Entry of square 2 is off by -2.0. Its gap is 2.00, and squares 0 and 1, which lead to it, show 0.80 and 1.60.","hi-Latn":"Square 2 ki entry -2.0 se galat hai. Uska gap 2.00 hai, aur us tak jaane wale squares 0 aur 1 par 0.80 aur 1.60."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[27,28,29],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.8,1.6,2,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"2.00","tone":"bad"},{"label":"Bound","value":"10.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by -1.5. Its gap is 1.50, and squares 0 and 1, which lead to it, show 0.60 and 1.20.","hi-Latn":"Square 2 ki entry -1.5 se galat hai. Uska gap 1.50 hai, aur us tak jaane wale squares 0 aur 1 par 0.60 aur 1.20."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[30,31,32],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.6,1.2,1.5,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"1.50","tone":"bad"},{"label":"Bound","value":"7.50","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by -1.0. Its gap is 1.00, and squares 0 and 1, which lead to it, show 0.40 and 0.80.","hi-Latn":"Square 2 ki entry -1.0 se galat hai. Uska gap 1.00 hai, aur us tak jaane wale squares 0 aur 1 par 0.40 aur 0.80."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[33,34,35],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.4,0.8,1,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"1.00","tone":"bad"},{"label":"Bound","value":"5.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by -0.5. Its gap is 0.50, and squares 0 and 1, which lead to it, show 0.20 and 0.40.","hi-Latn":"Square 2 ki entry -0.5 se galat hai. Uska gap 0.50 hai, aur us tak jaane wale squares 0 aur 1 par 0.20 aur 0.40."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[36,37,38],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.2,0.4,0.5,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"0.50","tone":"bad"},{"label":"Bound","value":"2.50","tone":"second"}]},{"caption":{"en":"The entry of square 2 is right now: every circle sits on its mark and all gaps are 0.","hi-Latn":"Square 2 ki entry ab sahi hai: har gol apne nishaan par hai aur saare gap 0 hain."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[39,40,41],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0,0],"range":[0,2.2],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"0.00","tone":"good"},{"label":"Bound","value":"0.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by 0.5. Its gap is 0.50, and squares 0 and 1, which lead to it, show 0.20 and 0.40.","hi-Latn":"Square 2 ki entry 0.5 se galat hai. Uska gap 0.50 hai, aur us tak jaane wale squares 0 aur 1 par 0.20 aur 0.40."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[42,43,44],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.2,0.4,0.5,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"0.50","tone":"bad"},{"label":"Bound","value":"2.50","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by 1.0. Its gap is 1.00, and squares 0 and 1, which lead to it, show 0.40 and 0.80.","hi-Latn":"Square 2 ki entry 1.0 se galat hai. Uska gap 1.00 hai, aur us tak jaane wale squares 0 aur 1 par 0.40 aur 0.80."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[45,46,47],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.4,0.8,1,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"1.00","tone":"bad"},{"label":"Bound","value":"5.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by 1.5. Its gap is 1.50, and squares 0 and 1, which lead to it, show 0.60 and 1.20.","hi-Latn":"Square 2 ki entry 1.5 se galat hai. Uska gap 1.50 hai, aur us tak jaane wale squares 0 aur 1 par 0.60 aur 1.20."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[48,49,50],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.6,1.2,1.5,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"1.50","tone":"bad"},{"label":"Bound","value":"7.50","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by 2.0. Its gap is 2.00, and squares 0 and 1, which lead to it, show 0.80 and 1.60.","hi-Latn":"Square 2 ki entry 2.0 se galat hai. Uska gap 2.00 hai, aur us tak jaane wale squares 0 aur 1 par 0.80 aur 1.60."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[51,52,53],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.8,1.6,2,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"2.00","tone":"bad"},{"label":"Bound","value":"10.00","tone":"second"}]}]},{"frames":[{"caption":{"en":"Entry of square 2 is off by -2.0. Its gap is 2.00, and squares 0 and 1, which lead to it, show 0.90 and 1.80.","hi-Latn":"Square 2 ki entry -2.0 se galat hai. Uska gap 2.00 hai, aur us tak jaane wale squares 0 aur 1 par 0.90 aur 1.80."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[54,55,56],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.9,1.8,2,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"2.00","tone":"bad"},{"label":"Bound","value":"20.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by -1.5. Its gap is 1.50, and squares 0 and 1, which lead to it, show 0.67 and 1.35.","hi-Latn":"Square 2 ki entry -1.5 se galat hai. Uska gap 1.50 hai, aur us tak jaane wale squares 0 aur 1 par 0.67 aur 1.35."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[57,58,59],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.675,1.35,1.5,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"1.50","tone":"bad"},{"label":"Bound","value":"15.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by -1.0. Its gap is 1.00, and squares 0 and 1, which lead to it, show 0.45 and 0.90.","hi-Latn":"Square 2 ki entry -1.0 se galat hai. Uska gap 1.00 hai, aur us tak jaane wale squares 0 aur 1 par 0.45 aur 0.90."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[60,61,62],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.45,0.9,1,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"1.00","tone":"bad"},{"label":"Bound","value":"10.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by -0.5. Its gap is 0.50, and squares 0 and 1, which lead to it, show 0.23 and 0.45.","hi-Latn":"Square 2 ki entry -0.5 se galat hai. Uska gap 0.50 hai, aur us tak jaane wale squares 0 aur 1 par 0.23 aur 0.45."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[63,64,65],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.225,0.45,0.5,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"0.50","tone":"bad"},{"label":"Bound","value":"5.00","tone":"second"}]},{"caption":{"en":"The entry of square 2 is right now: every circle sits on its mark and all gaps are 0.","hi-Latn":"Square 2 ki entry ab sahi hai: har gol apne nishaan par hai aur saare gap 0 hain."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[66,67,68],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0,0],"range":[0,2.2],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"0.00","tone":"good"},{"label":"Bound","value":"0.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by 0.5. Its gap is 0.50, and squares 0 and 1, which lead to it, show 0.23 and 0.45.","hi-Latn":"Square 2 ki entry 0.5 se galat hai. Uska gap 0.50 hai, aur us tak jaane wale squares 0 aur 1 par 0.23 aur 0.45."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[69,70,71],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.225,0.45,0.5,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"0.50","tone":"bad"},{"label":"Bound","value":"5.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by 1.0. Its gap is 1.00, and squares 0 and 1, which lead to it, show 0.45 and 0.90.","hi-Latn":"Square 2 ki entry 1.0 se galat hai. Uska gap 1.00 hai, aur us tak jaane wale squares 0 aur 1 par 0.45 aur 0.90."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[72,73,74],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.45,0.9,1,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"1.00","tone":"bad"},{"label":"Bound","value":"10.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by 1.5. Its gap is 1.50, and squares 0 and 1, which lead to it, show 0.68 and 1.35.","hi-Latn":"Square 2 ki entry 1.5 se galat hai. Uska gap 1.50 hai, aur us tak jaane wale squares 0 aur 1 par 0.68 aur 1.35."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[75,76,77],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.675,1.35,1.5,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"1.50","tone":"bad"},{"label":"Bound","value":"15.00","tone":"second"}]},{"caption":{"en":"Entry of square 2 is off by 2.0. Its gap is 2.00, and squares 0 and 1, which lead to it, show 0.90 and 1.80.","hi-Latn":"Square 2 ki entry 2.0 se galat hai. Uska gap 2.00 hai, aur us tak jaane wale squares 0 aur 1 par 0.90 aur 1.80."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-2,7],"marks":[78,79,80],"xLabel":"square","yLabel":"worth","title":{"en":"Circle: table. Square: one move ahead","hi-Latn":"Gol: table. Chaukor: ek move aage"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0.9,1.8,2,0,0,0],"range":[0,2.2],"tones":["bad","bad","bad","mute","mute","mute"],"title":{"en":"Gap of each square","hi-Latn":"Har square ka gap"}}],"readouts":[{"label":"Largest gap","value":"2.00","tone":"bad"},{"label":"Bound","value":"20.00","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you test a table of state values without playing the game?",
+    "back": "Look one step ahead with the policy: R + gamma × P V. The largest absolute gap g to V is the residual; no entry is wrong by more than g / (1 - gamma)."
+  },
+  "related": [
+    "ml-robot-one-step-lookahead",
+    "ml-price-of-a-fixed-route",
+    "ml-sweep-stops-too-soon"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya table khud se sehmat hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `S`, `A`, `gamma` aur `tol` se shuru hota hai, phir `plan` ke `S` moves, phir `V` ki `S` values. Uske baad `P` ki `S × A` lines, har ek mein `S` chances: pehle square 0 ke saare moves, phir square 1 ke saare moves, aur aise hi aage. Ant mein `R` ki `S` lines, har ek mein `A` numbers.",
+      "output_format": "Har case ke liye ek line: square, sabse bada gap, bound, aur `True` ke liye `1` ya `False` ke liye `0`. Gap aur bound 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 80, 1 ≤ A ≤ 6`\n- `the sum of S × A × S over all cases ≤ 40000`\n- `0 ≤ P ≤ 1, at most 4 decimals; every line of P adds up to 1`\n- `-20 ≤ R ≤ 20, whole numbers`\n- `-10000 ≤ V ≤ 10000, at most 4 decimals`\n- `0 ≤ gamma ≤ 0.99`\n- `0.001 ≤ tol ≤ 10; the largest gap is never closer to tol than 0.000001`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek square aur ek move hamesha hota hai.",
+        "ties": "Jin gaps mein 0.000000001 se kam ka farq ho wo barabar hain; sabse chhota square number jeetta hai.",
+        "floating": "Gap aur bound 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Har square par `A` moves mein se sirf ek kaam ka hai. Wo `P` ki kaunsi row aur `R` ki kaunsi entry hai?",
+        "Har square ke liye `P` ki ek row chuno: `(S, S)` shape ki table bachti hai. Use `V` se guna karo to saare squares se ek saath aage dikhta hai.",
+        "`P[rows, plan]`, jahan `rows` saare squares par chalta hai, wahi rows deta hai. Table zyada bhi ho sakti hai aur kam bhi, isliye maximum se pehle absolute value lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har square ke liye uske apne move ki row padho, points aur discounted keematein ek ek karke jodo, aur gap rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Indexing se plan wale moves ki rows chuno, ek matrix product se saare squares se aage dekho, aur sabse bada absolute gap lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Square 0 se aage 1 + 0.5 × 6 = 4 dikhta hai, jaisa likha hai. Square 1 move 1 khelta hai: 6 + 0.5 × (0.5 × 4) = 7, par table 6 kehti hai, gap 1. Bound 1 / 0.5 = 2 hai, aur 1 to 0.1 se zyada hai."
+            },
+            {
+              "explanation": "Case 1 mein square 0 se aage 3 + 0.5 × 2 = 4 dikhta hai aur likha 3.98 hai: gap 0.02 to 0.1 ke andar hai. Case 2 mein dono squares ka gap 2 hai, isliye chhota number 0 diya, aur 2 to 1 se zyada hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe squares, har ek par table ki keemat ka gol nishaan aur ek move aage dekhi keemat ka chaukor nishaan. Play square 2 ki entry badalta hai, aur square 2 aur us tak jaane wale squares ke gap khulte aur band hote hain."
+        }
+      ],
+      "revision_card": {
+        "front": "State values ki table ko bina khele kaise jaanchte hain?",
+        "back": "Policy ke saath ek step aage dekho: R + gamma × P V. V se sabse bada absolute gap g residual hai; koi entry g / (1 - gamma) se zyada galat nahi hoti."
+      }
+    }
+  }
+}

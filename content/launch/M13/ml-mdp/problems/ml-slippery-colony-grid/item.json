@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-slippery-colony-grid",
+  "version": 1,
+  "title": "The colony map on a rainy day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "mdp",
+      "grid-world"
+    ],
+    "patterns": [
+      "simulation",
+      "index-mapping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own colony map, letters, numbers and tests; the classic idea is a grid world written as transition and reward tables.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Markov decision processes",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of maps. Each map starts with a line `h`, `w`, `slip`, `step`, `home`, `drain` and `q`. Then come `h` lines with `w` letters each. Then come `q` questions, one a line: row, column and move, with rows and columns counted from 0. A question never names a wall.",
+  "output_format": "For every map first a line with `N`. Then for each question one line with six numbers: the entry of `R`, then the chances to end in the cell above, to the right, below, to the left, and to stay. For a wall or a place outside the map the chance is 0. All six have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ h, w ≤ 24; at least one cell is not a wall`\n- `the sum of h × w over all maps ≤ 1200`\n- `1 ≤ q ≤ 3000, and at most 6000 over all maps`\n- `0 ≤ slip ≤ 1, at most 4 decimals`\n- `-100 ≤ step, home, drain ≤ 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 24
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 24
+    },
+    {
+      "name": "slip",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "home",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "drain",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "at most 6000 over all maps"
+    },
+    {
+      "name": "map",
+      "type": "char"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one state and one question.",
+    "ties": "Two ways to end in the same cell add up to one chance.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-bump-wins.py"
+      },
+      "expect": "WA",
+      "why": "Writes the chance instead of adding it, so two bumps that both leave the robot in place count only once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-map-is-a-ball.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that row -1 and column -1 are the last ones in Python, so the robot leaves the map on one side and comes back on the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-robot-climbs-out.py"
+      },
+      "expect": "WA",
+      "why": "Lets the robot drive on from home and from the drain, though the day is over there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 3 0.2000 -1 10 -5 3\n.#H\n...\nD.#\n1 1 0\n1 2 0\n2 1 0\n",
+          "expected": "7\n-1.000000 0.000000 0.100000 0.000000 0.100000 0.800000\n7.000000 0.800000 0.000000 0.000000 0.100000 0.100000\n-1.500000 0.800000 0.000000 0.000000 0.100000 0.100000\n",
+          "explanation": "Seven cells are open. Going up from the middle hits the wall, so 0.8 stays. From row 1, column 2 the move up reaches home with 0.8: -1 + 0.8 × 10 = 7, and the slip to the right leaves the map, so 0.1 stays. In the last question the slip to the left falls into the drain: -1 - 0.1 × 5 = -1.5."
+        },
+        {
+          "input": "1\n1 3 0.0000 0 4 -4 2\n..H\n0 1 1\n0 1 2\n",
+          "expected": "3\n4.000000 0.000000 1.000000 0.000000 0.000000 0.000000\n0.000000 0.000000 0.000000 0.000000 0.000000 1.000000\n",
+          "explanation": "The road is dry, so every move goes its own way. Right reaches home and pays 0 + 4. Down leaves the map, so the robot stays and gets 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.3000 -2 5 -5 4\n.\n0 0 0\n0 0 1\n0 0 2\n0 0 3\n",
+          "note": "one cell: every way is a bump"
+        },
+        {
+          "input": "1\n1 1 0.3000 -2 5 -5 1\nH\n0 0 2\n",
+          "note": "only the home cell"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 1.0000 -1 100 -100 4\n.H.\nD.H\n.#.\n1 1 0\n1 1 1\n1 1 2\n1 1 3\n",
+          "note": "slip 1: the robot never goes where it is told"
+        },
+        {
+          "input": "1\n2 2 0.5000 -100 100 -100 4\n.H\nD.\n0 0 0\n0 0 1\n0 0 2\n0 0 3\n",
+          "note": "the largest points of both signs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 0.2000 -1 9 -9 4\n..\n..\n0 0 0\n0 0 3\n1 1 1\n1 1 2\n",
+          "note": "a corner: the move and one slip both bump"
+        },
+        {
+          "input": "1\n3 4 0.4000 -1 9 -9 4\n####\n...H\n####\n1 1 1\n1 1 3\n1 2 1\n1 2 0\n",
+          "note": "a corridor: both slips bump"
+        },
+        {
+          "input": "1\n3 4 0.2000 0 9 -9 4\n.H..\nD...\n.H..\n0 0 0\n0 0 3\n0 1 0\n1 3 1\n",
+          "note": "the opposite border is open, the robot must not jump there"
+        },
+        {
+          "input": "1\n2 2 0.2000 -3 9 -9 4\nH.\n.D\n0 0 1\n0 0 2\n1 1 0\n1 1 3\n",
+          "note": "moves from home and from the drain"
+        },
+        {
+          "input": "1\n3 6 0.3000 -1 20 -30 5\n.H#.D.\n......\n.D#.H.\n1 1 0\n1 1 1\n1 4 0\n1 3 3\n0 3 1\n",
+          "note": "a map that is much wider than high, home on one side and drain on the other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          "open"
+        ],
+        [
+          13,
+          20,
+          4,
+          "walls"
+        ],
+        [
+          14,
+          30,
+          6,
+          "strip"
+        ],
+        [
+          15,
+          20,
+          4,
+          "ends"
+        ],
+        [
+          16,
+          12,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          24,
+          "full"
+        ],
+        [
+          22,
+          4,
+          17,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          5,
+          "open"
+        ],
+        [
+          32,
+          40,
+          5,
+          "walls"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First give every open cell its number. A small table from row and column to the number makes the rest easy.",
+    "Write one helper: from a cell and a direction, where does the robot really end? Then every move is three calls of it, each with its own chance.",
+    "With moves 0 to 3 in a circle, the sides of move `a` are the numbers just before and just after it on the circle. Several of the three calls may end in the same cell, so their chances must be added."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(h * w)",
+      "summary": "Build no tables: for each question follow the three possible directions on the map and add up what ends where."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N * N)",
+      "space": "O(N * N)",
+      "summary": "Number the open cells, then spread each move over its three directions, adding every chance and its pay to the cell where that direction really ends."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small colony map with home, two drains and walls. The robot follows a fixed list of moves on a wet road, and each cell shows the chance that it is there. More slip spreads the chances, and some of them run into the drain.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"list","kind":"choice","label":{"en":"List of moves","hi-Latn":"Moves ki list"},"values":["by the drains","over the top"],"start":0},{"id":"slip","kind":"choice","label":{"en":"Slip","hi-Latn":"Slip"},"values":["0","0.2","0.4"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The robot starts at the left end of the third row. It will follow its list without looking.","hi-Latn":"Robot teesri row ke baayein sire se shuru karta hai. Wo bina dekhe apni list par chalega."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0","wall","0","wall","0","0"],["1.00","0","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],[null,"mute",null,"mute",null,null],["main",null,null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 1: right. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 1: daayein. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0","wall","0","wall","0","0"],["0","1.00","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],[null,"mute",null,"mute",null,null],[null,"main",null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 2: right. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 2: daayein. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0","wall","0","wall","0","0"],["0","0","1.00","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],[null,"mute",null,"mute",null,null],[null,null,"main",null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 3: right. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 3: daayein. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0","wall","0","wall","0","0"],["0","0","0","1.00","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],[null,"mute",null,"mute",null,null],[null,null,null,"main",null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 4: right. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 4: daayein. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0","wall","0","wall","0","0"],["0","0","0","0","1.00","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],[null,"mute",null,"mute",null,null],[null,null,null,null,"main","good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 5: right. Home 1.00, in a drain 0.00, still on the road 0.00.","hi-Latn":"Move 5: daayein. Ghar 1.00, naale mein 0.00, abhi road par 0.00."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0","wall","0","wall","0","0"],["0","0","0","0","0","Home 1.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],[null,"mute",null,"mute",null,null],[null,null,null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"1.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The robot starts at the left end of the third row. It will follow its list without looking.","hi-Latn":"Robot teesri row ke baayein sire se shuru karta hai. Wo bina dekhe apni list par chalega."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0","wall","0","wall","0","0"],["1.00","0","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],[null,"mute",null,"mute",null,null],["main",null,null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 1: right. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 1: daayein. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0.10","wall","0","wall","0","0"],["0","0.80","0","0","0","Home 0.00"],["0.10","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],["second","mute",null,"mute",null,null],[null,"main",null,null,null,"good"],["second",null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 2: right. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 2: daayein. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0.01","0","0","0","0","0"],["0.08","wall","0","wall","0","0"],["0.02","0.08","0.64","0","0","Home 0.00"],["0.01","0.16","Drain 0.00","Drain 0.00","0","0"]],"tones":[["second",null,null,null,null,null],["second","mute",null,"mute",null,null],["second","second","main",null,null,"good"],["second","second","bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 3: right. Home 0.00, in a drain 0.19, still on the road 0.81.","hi-Latn":"Move 3: daayein. Ghar 0.00, naale mein 0.19, abhi road par 0.81."},"panels":[{"type":"cells","rows":[["0.01","0.01","0","0","0","0"],["0.07","wall","0.06","wall","0","0"],["0.01","0.04","0.06","0.51","0","Home 0.00"],["0","0.03","Drain 0.19","Drain 0.00","0","0"]],"tones":[["second","second",null,null,null,null],["second","mute","second","mute",null,null],["second","second","second","main",null,"good"],[null,"second","bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.19","tone":"bad"}]},{"caption":{"en":"Move 4: right. Home 0.00, in a drain 0.28, still on the road 0.72.","hi-Latn":"Move 4: daayein. Ghar 0.00, naale mein 0.28, abhi road par 0.72."},"panels":[{"type":"cells","rows":[["0.01","0.01","0.01","0","0","0"],["0.06","wall","0.06","wall","0","0"],["0.01","0.01","0.04","0.10","0.41","Home 0.00"],["0","0.01","Drain 0.22","Drain 0.05","0","0"]],"tones":[["second","second","second",null,null,null],["second","mute","second","mute",null,null],["second","second","second","second","main","good"],[null,"second","bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.28","tone":"bad"}]},{"caption":{"en":"Move 5: right. Home 0.33, in a drain 0.30, still on the road 0.37.","hi-Latn":"Move 5: daayein. Ghar 0.33, naale mein 0.30, abhi road par 0.37."},"panels":[{"type":"cells","rows":[["0.01","0.01","0.01","0.01","0","0"],["0.05","wall","0.05","wall","0.04","0"],["0.01","0.01","0.02","0.04","0.08","Home 0.33"],["0","0","Drain 0.24","Drain 0.06","0.04","0"]],"tones":[["second","second","second","second",null,null],["second","mute","second","mute","second",null],["second","second","second","second","second","good"],[null,null,"bad","bad","second",null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.33","tone":"good"},{"label":"Drain","value":"0.30","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The robot starts at the left end of the third row. It will follow its list without looking.","hi-Latn":"Robot teesri row ke baayein sire se shuru karta hai. Wo bina dekhe apni list par chalega."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0","wall","0","wall","0","0"],["1.00","0","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],[null,"mute",null,"mute",null,null],["main",null,null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 1: right. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 1: daayein. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0.20","wall","0","wall","0","0"],["0","0.60","0","0","0","Home 0.00"],["0.20","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],["main","mute",null,"mute",null,null],[null,"main",null,null,null,"good"],["main",null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 2: right. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 2: daayein. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0.04","0","0","0","0","0"],["0.12","wall","0","wall","0","0"],["0.08","0.12","0.36","0","0","Home 0.00"],["0.04","0.24","Drain 0.00","Drain 0.00","0","0"]],"tones":[["second",null,null,null,null,null],["second","mute",null,"mute",null,null],["second","second","main",null,null,"good"],["second","main","bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 3: right. Home 0.00, in a drain 0.22, still on the road 0.78.","hi-Latn":"Move 3: daayein. Ghar 0.00, naale mein 0.22, abhi road par 0.78."},"panels":[{"type":"cells","rows":[["0.03","0.02","0","0","0","0"],["0.10","wall","0.07","wall","0","0"],["0.03","0.12","0.07","0.22","0","Home 0.00"],["0.02","0.10","Drain 0.22","Drain 0.00","0","0"]],"tones":[["second","second",null,null,null,null],["second","mute","second","mute",null,null],["second","second","second","main",null,"good"],["second","second","bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.22","tone":"bad"}]},{"caption":{"en":"Move 4: right. Home 0.00, in a drain 0.33, still on the road 0.67.","hi-Latn":"Move 4: daayein. Ghar 0.00, naale mein 0.33, abhi road par 0.67."},"panels":[{"type":"cells","rows":[["0.03","0.03","0.03","0","0","0"],["0.07","wall","0.06","wall","0","0"],["0.02","0.06","0.09","0.09","0.13","Home 0.00"],["0.01","0.06","Drain 0.29","Drain 0.04","0","0"]],"tones":[["second","second","second",null,null,null],["second","mute","second","mute",null,null],["second","second","second","second","second","good"],["second","second","bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.33","tone":"bad"}]},{"caption":{"en":"Move 5: right. Home 0.08, in a drain 0.40, still on the road 0.52.","hi-Latn":"Move 5: daayein. Ghar 0.08, naale mein 0.40, abhi road par 0.52."},"panels":[{"type":"cells","rows":[["0.02","0.03","0.03","0.02","0","0"],["0.05","wall","0.06","wall","0.03","0"],["0.02","0.04","0.05","0.07","0.05","Home 0.08"],["0.01","0.03","Drain 0.34","Drain 0.06","0.03","0"]],"tones":[["second","second","second","second",null,null],["second","mute","second","mute","second",null],["second","second","second","second","second","good"],["second","second","bad","bad","second",null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.08","tone":"good"},{"label":"Drain","value":"0.40","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The robot starts at the left end of the third row. It will follow its list without looking.","hi-Latn":"Robot teesri row ke baayein sire se shuru karta hai. Wo bina dekhe apni list par chalega."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0","wall","0","wall","0","0"],["1.00","0","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],[null,"mute",null,"mute",null,null],["main",null,null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 1: up. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 1: upar. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["1.00","wall","0","wall","0","0"],["0","0","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],["main","mute",null,"mute",null,null],[null,null,null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 2: up. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 2: upar. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["1.00","0","0","0","0","0"],["0","wall","0","wall","0","0"],["0","0","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[["main",null,null,null,null,null],[null,"mute",null,"mute",null,null],[null,null,null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 3: right. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 3: daayein. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0","1.00","0","0","0","0"],["0","wall","0","wall","0","0"],["0","0","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,"main",null,null,null,null],[null,"mute",null,"mute",null,null],[null,null,null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 4: right. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 4: daayein. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0","0","1.00","0","0","0"],["0","wall","0","wall","0","0"],["0","0","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,"main",null,null,null],[null,"mute",null,"mute",null,null],[null,null,null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 5: right. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 5: daayein. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0","0","0","1.00","0","0"],["0","wall","0","wall","0","0"],["0","0","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,"main",null,null],[null,"mute",null,"mute",null,null],[null,null,null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 6: right. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 6: daayein. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0","0","0","0","1.00","0"],["0","wall","0","wall","0","0"],["0","0","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,"main",null],[null,"mute",null,"mute",null,null],[null,null,null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 7: right. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 7: daayein. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","1.00"],["0","wall","0","wall","0","0"],["0","0","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,"main"],[null,"mute",null,"mute",null,null],[null,null,null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 8: down. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 8: neeche. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0","wall","0","wall","0","1.00"],["0","0","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],[null,"mute",null,"mute",null,"main"],[null,null,null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 9: down. Home 1.00, in a drain 0.00, still on the road 0.00.","hi-Latn":"Move 9: neeche. Ghar 1.00, naale mein 0.00, abhi road par 0.00."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0","wall","0","wall","0","0"],["0","0","0","0","0","Home 1.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],[null,"mute",null,"mute",null,null],[null,null,null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"1.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The robot starts at the left end of the third row. It will follow its list without looking.","hi-Latn":"Robot teesri row ke baayein sire se shuru karta hai. Wo bina dekhe apni list par chalega."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0","wall","0","wall","0","0"],["1.00","0","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],[null,"mute",null,"mute",null,null],["main",null,null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 1: up. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 1: upar. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0.80","wall","0","wall","0","0"],["0.10","0.10","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],["main","mute",null,"mute",null,null],["second","second",null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 2: up. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 2: upar. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0.64","0","0","0","0","0"],["0.24","wall","0","wall","0","0"],["0.02","0.09","0.01","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[["main",null,null,null,null,null],["main","mute",null,"mute",null,null],["second","second","second",null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 3: right. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 3: daayein. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0.09","0.51","0","0","0","0"],["0.26","wall","0","wall","0","0"],["0.02","0.03","0.07","0.01","0","Home 0.00"],["0","0.01","Drain 0.00","Drain 0.00","0","0"]],"tones":[["second","main",null,null,null,null],["main","mute",null,"mute",null,null],["second","second","second","second",null,"good"],[null,"second","bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 4: right. Home 0.00, in a drain 0.02, still on the road 0.98.","hi-Latn":"Move 4: daayein. Ghar 0.00, naale mein 0.02, abhi road par 0.98."},"panels":[{"type":"cells","rows":[["0.03","0.17","0.41","0","0","0"],["0.22","wall","0.01","wall","0","0"],["0.03","0.02","0.02","0.06","0.01","Home 0.00"],["0","0.01","Drain 0.02","Drain 0.00","0","0"]],"tones":[["second","second","main",null,null,null],["main","mute","second","mute",null,null],["second","second","second","second","second","good"],[null,"second","bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.02","tone":"bad"}]},{"caption":{"en":"Move 5: right. Home 0.01, in a drain 0.03, still on the road 0.96.","hi-Latn":"Move 5: daayein. Ghar 0.01, naale mein 0.03, abhi road par 0.96."},"panels":[{"type":"cells","rows":[["0.03","0.06","0.18","0.33","0","0"],["0.18","wall","0.05","wall","0","0"],["0.02","0.02","0.02","0.02","0.05","Home 0.01"],["0","0","Drain 0.02","Drain 0.01","0","0"]],"tones":[["second","second","second","main",null,null],["second","mute","second","mute",null,null],["second","second","second","second","second","good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.01","tone":"good"},{"label":"Drain","value":"0.03","tone":"bad"}]},{"caption":{"en":"Move 6: right. Home 0.04, in a drain 0.04, still on the road 0.92.","hi-Latn":"Move 6: daayein. Ghar 0.04, naale mein 0.04, abhi road par 0.92."},"panels":[{"type":"cells","rows":[["0.02","0.03","0.07","0.21","0.26","0"],["0.15","wall","0.06","wall","0","0"],["0.02","0.02","0.02","0.02","0.02","Home 0.04"],["0","0.01","Drain 0.03","Drain 0.01","0","0"]],"tones":[["second","second","second","main","main",null],["second","mute","second","mute",null,null],["second","second","second","second","second","good"],[null,"second","bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.04","tone":"good"},{"label":"Drain","value":"0.04","tone":"bad"}]},{"caption":{"en":"Move 7: right. Home 0.06, in a drain 0.04, still on the road 0.90.","hi-Latn":"Move 7: daayein. Ghar 0.06, naale mein 0.04, abhi road par 0.90."},"panels":[{"type":"cells","rows":[["0.02","0.02","0.04","0.10","0.19","0.21"],["0.12","wall","0.06","wall","0.03","0"],["0.02","0.02","0.02","0.02","0.01","Home 0.06"],["0","0","Drain 0.03","Drain 0.01","0","0"]],"tones":[["second","second","second","second","second","main"],["second","mute","second","mute","second",null],["second","second","second","second","second","good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.06","tone":"good"},{"label":"Drain","value":"0.04","tone":"bad"}]},{"caption":{"en":"Move 8: down. Home 0.06, in a drain 0.08, still on the road 0.86.","hi-Latn":"Move 8: neeche. Ghar 0.06, naale mein 0.08, abhi road par 0.86."},"panels":[{"type":"cells","rows":[["0","0.02","0.01","0.10","0.03","0.04"],["0.04","wall","0.04","wall","0.16","0.17"],["0.10","0","0.05","0","0.02","Home 0.06"],["0.01","0.02","Drain 0.05","Drain 0.03","0.01","0"]],"tones":[[null,"second","second","second","second","second"],["second","mute","second","mute","second","second"],["second",null,"second",null,"second","good"],["second","second","bad","bad","second",null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.06","tone":"good"},{"label":"Drain","value":"0.08","tone":"bad"}]},{"caption":{"en":"Move 9: down. Home 0.20, in a drain 0.13, still on the road 0.67.","hi-Latn":"Move 9: neeche. Ghar 0.20, naale mein 0.13, abhi road par 0.67."},"panels":[{"type":"cells","rows":[["0","0.02","0.01","0.09","0.01","0.01"],["0.01","wall","0.02","wall","0.06","0.07"],["0.04","0.02","0.04","0.01","0.13","Home 0.20"],["0.10","0.02","Drain 0.09","Drain 0.03","0.03","0.01"]],"tones":[[null,"second","second","second","second","second"],["second","mute","second","mute","second","second"],["second","second","second","second","second","good"],["second","second","bad","bad","second","second"]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.20","tone":"good"},{"label":"Drain","value":"0.13","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The robot starts at the left end of the third row. It will follow its list without looking.","hi-Latn":"Robot teesri row ke baayein sire se shuru karta hai. Wo bina dekhe apni list par chalega."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0","wall","0","wall","0","0"],["1.00","0","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],[null,"mute",null,"mute",null,null],["main",null,null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 1: up. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 1: upar. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0","0","0","0","0","0"],["0.60","wall","0","wall","0","0"],["0.20","0.20","0","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[[null,null,null,null,null,null],["main","mute",null,"mute",null,null],["main","main",null,null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 2: up. Home 0.00, in a drain 0.00, still on the road 1.00.","hi-Latn":"Move 2: upar. Ghar 0.00, naale mein 0.00, abhi road par 1.00."},"panels":[{"type":"cells","rows":[["0.36","0","0","0","0","0"],["0.36","wall","0","wall","0","0"],["0.08","0.16","0.04","0","0","Home 0.00"],["0","0","Drain 0.00","Drain 0.00","0","0"]],"tones":[["main",null,null,null,null,null],["main","mute",null,"mute",null,null],["second","second","second",null,null,"good"],[null,null,"bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.00","tone":"bad"}]},{"caption":{"en":"Move 3: right. Home 0.00, in a drain 0.01, still on the road 0.99.","hi-Latn":"Move 3: daayein. Ghar 0.00, naale mein 0.01, abhi road par 0.99."},"panels":[{"type":"cells","rows":[["0.14","0.22","0","0","0","0"],["0.30","wall","0.01","wall","0","0"],["0.07","0.08","0.10","0.02","0","Home 0.00"],["0.02","0.03","Drain 0.01","Drain 0.00","0","0"]],"tones":[["second","main",null,null,null,null],["main","mute","second","mute",null,null],["second","second","second","second",null,"good"],["second","second","bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.01","tone":"bad"}]},{"caption":{"en":"Move 4: right. Home 0.00, in a drain 0.05, still on the road 0.95.","hi-Latn":"Move 4: daayein. Ghar 0.00, naale mein 0.05, abhi road par 0.95."},"panels":[{"type":"cells","rows":[["0.09","0.17","0.13","0","0","0"],["0.23","wall","0.02","wall","0","0"],["0.06","0.07","0.05","0.06","0.01","Home 0.00"],["0.02","0.03","Drain 0.05","Drain 0.00","0","0"]],"tones":[["second","second","second",null,null,null],["main","mute","second","mute",null,null],["second","second","second","second","second","good"],["second","second","bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.00","tone":"good"},{"label":"Drain","value":"0.05","tone":"bad"}]},{"caption":{"en":"Move 5: right. Home 0.01, in a drain 0.09, still on the road 0.90.","hi-Latn":"Move 5: daayein. Ghar 0.01, naale mein 0.09, abhi road par 0.90."},"panels":[{"type":"cells","rows":[["0.06","0.12","0.13","0.08","0","0"],["0.17","wall","0.05","wall","0","0"],["0.05","0.06","0.04","0.04","0.04","Home 0.01"],["0.02","0.03","Drain 0.08","Drain 0.02","0","0"]],"tones":[["second","second","second","second",null,null],["second","mute","second","mute",null,null],["second","second","second","second","second","good"],["second","second","bad","bad",null,null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.01","tone":"good"},{"label":"Drain","value":"0.09","tone":"bad"}]},{"caption":{"en":"Move 6: right. Home 0.03, in a drain 0.13, still on the road 0.84.","hi-Latn":"Move 6: daayein. Ghar 0.03, naale mein 0.13, abhi road par 0.84."},"panels":[{"type":"cells","rows":[["0.05","0.09","0.11","0.11","0.05","0"],["0.12","wall","0.07","wall","0.01","0"],["0.04","0.05","0.04","0.03","0.03","Home 0.03"],["0.01","0.03","Drain 0.10","Drain 0.03","0.01","0"]],"tones":[["second","second","second","second","second",null],["second","mute","second","mute","second",null],["second","second","second","second","second","good"],["second","second","bad","bad","second",null]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.03","tone":"good"},{"label":"Drain","value":"0.13","tone":"bad"}]},{"caption":{"en":"Move 7: right. Home 0.05, in a drain 0.16, still on the road 0.79.","hi-Latn":"Move 7: daayein. Ghar 0.05, naale mein 0.16, abhi road par 0.79."},"panels":[{"type":"cells","rows":[["0.03","0.06","0.09","0.11","0.08","0.03"],["0.09","wall","0.07","wall","0.01","0.01"],["0.03","0.04","0.04","0.03","0.02","Home 0.05"],["0.01","0.02","Drain 0.13","Drain 0.03","0.01","0.01"]],"tones":[["second","second","second","second","second","second"],["second","mute","second","mute","second","second"],["second","second","second","second","second","good"],["second","second","bad","bad","second","second"]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.05","tone":"good"},{"label":"Drain","value":"0.16","tone":"bad"}]},{"caption":{"en":"Move 8: down. Home 0.06, in a drain 0.21, still on the road 0.73.","hi-Latn":"Move 8: neeche. Ghar 0.06, naale mein 0.21, abhi road par 0.73."},"panels":[{"type":"cells","rows":[["0.02","0.06","0.03","0.10","0.03","0.02"],["0.06","wall","0.08","wall","0.05","0.02"],["0.07","0.01","0.06","0.01","0.02","Home 0.06"],["0.03","0.04","Drain 0.16","Drain 0.05","0.02","0.01"]],"tones":[["second","second","second","second","second","second"],["second","mute","second","mute","second","second"],["second","second","second","second","second","good"],["second","second","bad","bad","second","second"]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.06","tone":"good"},{"label":"Drain","value":"0.21","tone":"bad"}]},{"caption":{"en":"Move 9: down. Home 0.07, in a drain 0.26, still on the road 0.67.","hi-Latn":"Move 9: neeche. Ghar 0.07, naale mein 0.26, abhi road par 0.67."},"panels":[{"type":"cells","rows":[["0.02","0.05","0.03","0.07","0.02","0.01"],["0.03","wall","0.05","wall","0.03","0.03"],["0.05","0.02","0.05","0.01","0.03","Home 0.07"],["0.07","0.04","Drain 0.20","Drain 0.07","0.02","0.01"]],"tones":[["second","second","second","second","second","second"],["second","mute","second","mute","second","second"],["second","second","second","second","second","good"],["second","second","bad","bad","second","second"]],"title":{"en":"Chance that the robot is here","hi-Latn":"Robot ke yahan hone ka chance"}}],"readouts":[{"label":"Home","value":"0.07","tone":"good"},{"label":"Drain","value":"0.26","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you turn a grid map with slips into the tables P and R?",
+    "back": "Number the open cells. For each state and move, add the chance of each real direction to the cell it ends in (the same cell for a bump) and add chance × pay to R. Terminal cells stay with chance 1 and pay 0."
+  },
+  "related": [
+    "ml-robot-one-step-lookahead",
+    "ml-price-of-a-fixed-route",
+    "ml-sweep-stops-too-soon"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baarish ke din colony ka map",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, maps ki ginti. Har map ek line `h`, `w`, `slip`, `step`, `home`, `drain` aur `q` se shuru hota hai. Phir `h` lines, har ek mein `w` akshar. Phir `q` sawaal, har line mein ek: row, column aur move, jahan rows aur columns 0 se ginte hain. Sawaal kabhi deewar ka nahi hota.",
+      "output_format": "Har map ke liye pehle ek line mein `N`. Phir har sawaal ke liye ek line mein chhe numbers: `R` ki entry, phir upar wale, daayein wale, neeche wale aur baayein wale cell par khatam hone ke chances, aur wahin rehne ka chance. Deewar ya map ke bahar ki jagah ke liye chance 0 hai. Chhe ke chhe 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ h, w ≤ 24; at least one cell is not a wall`\n- `the sum of h × w over all maps ≤ 1200`\n- `1 ≤ q ≤ 3000, and at most 6000 over all maps`\n- `0 ≤ slip ≤ 1, at most 4 decimals`\n- `-100 ≤ step, home, drain ≤ 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek state aur ek sawaal hamesha hota hai.",
+        "ties": "Ek hi cell par khatam hone ke do tareeke judkar ek chance bante hain.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle har khule cell ko uska number do. Row aur column se number tak ki chhoti table baaki kaam aasaan kar deti hai.",
+        "Ek helper likho: ek cell aur ek direction se robot sach mein kahan pahunchta hai? Phir har move uski teen calls hai, har ek apne chance ke saath.",
+        "Moves 0 se 3 ko gol ghere mein rakho: move `a` ke side ghere mein uske theek pehle aur theek baad wale numbers hain. Teen calls mein se kai ek hi cell par khatam ho sakti hain, isliye unke chances jodne hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Koi table mat banao: har sawaal ke liye map par teeno possible directions mein jao aur jodo ki kya kahan khatam hota hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Khule cells ko number do, phir har move ko uski teen directions mein baanto, aur har chance aur uska pay us cell mein jodo jahan wo direction sach mein khatam hoti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saat cells khule hain. Beech se upar jaane par deewar hai, isliye 0.8 wahin rehta hai. Row 1, column 2 se upar ka move 0.8 chance se ghar pahunchta hai: -1 + 0.8 × 10 = 7, aur daayein ki slip map ke bahar jaati hai, isliye 0.1 wahin. Aakhri sawaal mein baayein ki slip naale mein girti hai: -1 - 0.1 × 5 = -1.5."
+            },
+            {
+              "explanation": "Road sookhi hai, isliye har move apni hi direction mein jaata hai. Daayein ghar pahunchta hai aur 0 + 4 deta hai. Neeche map ke bahar hai, isliye robot wahin rehta hai aur 0 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Colony ka chhota map jismein ghar, do naale aur deewarein hain. Robot geeli road par moves ki ek tay list par chalta hai, aur har cell dikhata hai ki wo wahan kitne chance se hai. Zyada slip chances ko faila deta hai, aur kuch naale mein chale jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Slip wale grid map se tables P aur R kaise bante hain?",
+        "back": "Khule cells ko number do. Har state aur move ke liye har asli direction ka chance us cell mein jodo jahan wo khatam hoti hai (takkar par wahi cell) aur R mein chance × pay jodo. Terminal cells chance 1 se wahin rehte hain aur 0 dete hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,462 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-price-of-a-fixed-route",
+  "version": 1,
+  "title": "The exact price of a fixed route",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "mdp",
+      "policy-evaluation"
+    ],
+    "patterns": [
+      "linear-system",
+      "multiple-right-sides"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own milk van story, numbers and tests; the classic idea is exact policy evaluation as a linear system.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Markov decision processes",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `S`, `A`, `K` and `gamma`, then the `S` values of `end`. Next come `S` lines of `pi` with `A` chances each. Then `S × A` lines of `P` with `S` chances each: first all lanes of stop 0, then all lanes of stop 1, and so on. Last come `S × A` lines of `R` with `K` numbers each, in the same order.",
+  "output_format": "For every case `S` lines with `K` numbers each: the rows of `V` with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 130, 1 ≤ A ≤ 5, 1 ≤ K ≤ 6`\n- `the sum of S × A × S over all cases ≤ 40000`\n- `0 ≤ pi, P ≤ 1, at most 4 decimals; every line of pi and of P adds up to 1`\n- `-20 ≤ R ≤ 20, whole numbers`\n- `0 ≤ gamma ≤ 1, at most 6 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 130
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "pi",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "P",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": -20,
+      "max": 20
+    },
+    {
+      "name": "end",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one stop, one lane and one sheet.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-five-hundred-rounds.py"
+      },
+      "expect": "WA",
+      "why": "Looks one trip ahead 500 times and stops, which is far too early when gamma is near 1 or the day is long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-stops-go-on.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the leftover rows of the end stops, so the van drives on after the day is over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-the-usual-lane.py"
+      },
+      "expect": "WA",
+      "why": "Takes only the likeliest lane of each stop for the moves, though the driver rolls a die."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gamma-a-little-smaller.py"
+      },
+      "expect": "WA",
+      "why": "Lowers gamma to 0.9999 to be sure the system can be solved, which changes the price of every long day."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 2 0.500000\n0 0 1\n0.8000 0.2000\n1.0000 0.0000\n0.5000 0.5000\n0.0000 1.0000 0.0000\n0.0000 1.0000 0.0000\n1.0000 0.0000 0.0000\n0.0000 0.0000 1.0000\n0.0000 0.0000 1.0000\n0.0000 0.0000 1.0000\n5 0\n0 5\n9 1\n20 0\n0 0\n0 0\n",
+          "expected": "11.333333 2.000000\n14.666667 2.000000\n0.000000 0.000000\n",
+          "explanation": "From stop 0 a trip writes 0.8 × 5 = 4 on sheet 0 and leads to stop 1; from there a trip writes 9 and leads back. The prices 34/3 and 44/3 fit both ways: 4 + 0.5 × 44/3 = 34/3 and 9 + 0.5 × 34/3 = 44/3. On sheet 1 every trip writes 1: 1 + 0.5 × 2 = 2."
+        },
+        {
+          "input": "1\n2 1 1 0.900000\n0 0\n1.0000\n1.0000\n0.0000 1.0000\n1.0000 0.0000\n1\n0\n",
+          "expected": "5.263158\n4.736842\n",
+          "explanation": "The van goes to and fro for ever and writes 1 on every second trip: 1 + 0.81 + 0.81 × 0.81 + ... = 1 / 0.19. From stop 1 it starts one trip later: 0.9 times that."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.500000\n0\n1.0000\n1.0000\n3\n",
+          "note": "one stop that comes back to itself"
+        },
+        {
+          "input": "1\n1 1 1 1.000000\n1\n1.0000\n1.0000\n3\n",
+          "note": "the only stop is an end stop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 0.000000\n0 0\n0.2500 0.7500\n1.0000 0.0000\n0.5000 0.5000\n1.0000 0.0000\n0.0000 1.0000\n0.0000 1.0000\n4\n-8\n20\n-20\n",
+          "note": "gamma 0: only the first trip"
+        },
+        {
+          "input": "1\n2 1 2 1.000000\n0 1\n1.0000\n1.0000\n0.9999 0.0001\n1.0000 0.0000\n1 -2\n20 20\n",
+          "note": "gamma 1 and a van that seldom gets home"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1 0.900000\n0 1 0\n0.5000 0.5000\n0.5000 0.5000\n0.3000 0.7000\n0.0000 1.0000 0.0000\n0.0000 0.5000 0.5000\n1.0000 0.0000 0.0000\n0.0000 0.0000 1.0000\n0.5000 0.5000 0.0000\n0.0000 1.0000 0.0000\n2\n4\n20\n20\n5\n-3\n",
+          "note": "leftovers in the rows of the end stop"
+        },
+        {
+          "input": "1\n3 2 1 0.950000\n0 0 0\n0.5100 0.4900\n1.0000 0.0000\n0.0000 1.0000\n0.0000 1.0000 0.0000\n0.0000 0.0000 1.0000\n0.0000 1.0000 0.0000\n0.0000 1.0000 0.0000\n0.0000 0.0000 1.0000\n0.0000 0.0000 1.0000\n0\n0\n10\n0\n0\n-10\n",
+          "note": "two lanes with nearly equal chances and far different roads"
+        },
+        {
+          "input": "1\n4 1 3 1.000000\n0 0 0 1\n1.0000\n1.0000\n1.0000\n1.0000\n0.0000 1.0000 0.0000 0.0000\n0.0000 0.0000 1.0000 0.0000\n0.0000 0.0000 0.0000 1.0000\n0.0000 0.0000 0.0000 1.0000\n1 0 5\n2 0 -5\n4 0 5\n7 7 7\n",
+          "note": "gamma 1 on a chain that ends for sure"
+        },
+        {
+          "input": "1\n2 1 6 0.500000\n0 0\n1.0000\n1.0000\n0.5000 0.5000\n0.0000 1.0000\n1 2 3 4 5 6\n-1 0 1 -2 0 2\n",
+          "note": "more sheets than stops"
+        },
+        {
+          "input": "1\n2 2 2 0.990000\n1 1\n0.5000 0.5000\n0.5000 0.5000\n0.0000 1.0000\n1.0000 0.0000\n0.0000 1.0000\n1.0000 0.0000\n1 1\n2 2\n3 3\n4 4\n",
+          "note": "all stops are end stops"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          5,
+          3,
+          2,
+          "one"
+        ],
+        [
+          13,
+          20,
+          4,
+          2,
+          5,
+          "none"
+        ],
+        [
+          14,
+          30,
+          6,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          6,
+          3,
+          2,
+          "one"
+        ],
+        [
+          16,
+          12,
+          5,
+          4,
+          1,
+          "none"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          130,
+          2,
+          6,
+          "full"
+        ],
+        [
+          22,
+          5,
+          50,
+          3,
+          4,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4,
+          60,
+          2,
+          3,
+          "path"
+        ],
+        [
+          32,
+          5,
+          40,
+          3,
+          2,
+          "slow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The rule book never changes, so first mix the lanes away: what does an average trip from each stop write, and where does it lead?",
+    "Now the price of a stop is its average trip plus `gamma` times the prices of the next stops. That is one equation for each stop, with the prices as the unknowns.",
+    "Bring all prices to one side: the identity minus `gamma` times the mixed moves, times the prices, equals the mixed rewards. End stops get an empty row of moves and rewards of 0. A solver takes all sheets as columns at once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rounds * S * S * K)",
+      "space": "O(S * S)",
+      "summary": "Start with prices of 0 and look one trip ahead again and again until nothing changes any more."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S * A * S + S^3)",
+      "space": "O(S * A * S)",
+      "summary": "Average the lanes with the rule book, empty the rows of end stops, and solve one linear system whose right side holds all the sheets."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small milk route with two ways out of the dairy. Play drives one day after the other; the stops of the last day light up, and below the average earning so far wanders towards the dashed line of the exact price.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"p","kind":"choice","label":{"en":"Chance of colony lane","hi-Latn":"Colony raste ka chance"},"values":["0.2","0.5","0.8"],"start":1}],"marks":[{"type":"dots","points":[[1,7]],"tone":"mute"},{"type":"line","points":[[0,7.3],[60,7.3]],"tone":"good","dashed":true},{"type":"dots","points":[[1,7]],"tone":"main","big":true},{"type":"dots","points":[[2,7]],"tone":"mute"},{"type":"line","points":[[1,7],[2,7]],"tone":"main"},{"type":"dots","points":[[2,7]],"tone":"main","big":true},{"type":"dots","points":[[3,7],[4,7]],"tone":"mute"},{"type":"line","points":[[2,7],[3,7],[4,7]],"tone":"main"},{"type":"dots","points":[[4,7]],"tone":"main","big":true},{"type":"dots","points":[[5,7],[6,7],[7,7],[8,7]],"tone":"mute"},{"type":"line","points":[[4,7],[5,7],[6,7],[7,7],[8,7]],"tone":"main"},{"type":"dots","points":[[8,7]],"tone":"main","big":true},{"type":"dots","points":[[9,7],[10,5],[11,7],[12,7],[13,7],[14,7],[15,7]],"tone":"mute"},{"type":"line","points":[[8,7],[9,7],[10,6.8],[11,6.818],[12,6.833],[13,6.846],[14,6.857],[15,6.867]],"tone":"main"},{"type":"dots","points":[[15,6.867]],"tone":"main","big":true},{"type":"dots","points":[[16,7],[17,7],[18,7],[19,7],[20,7],[21,7],[22,12],[23,12],[24,7],[25,7],[26,7]],"tone":"mute"},{"type":"line","points":[[15,6.867],[16,6.875],[17,6.882],[18,6.889],[19,6.895],[20,6.9],[21,6.905],[22,7.136],[23,7.348],[24,7.333],[25,7.32],[26,7.308]],"tone":"main"},{"type":"dots","points":[[26,7.308]],"tone":"main","big":true},{"type":"dots","points":[[27,7],[28,7],[29,7],[30,7],[31,7],[32,7],[33,12],[34,7],[35,5],[36,7],[37,7],[38,7],[39,7],[40,7]],"tone":"mute"},{"type":"line","points":[[26,7.308],[27,7.296],[28,7.286],[29,7.276],[30,7.267],[31,7.258],[32,7.25],[33,7.394],[34,7.382],[35,7.314],[36,7.306],[37,7.297],[38,7.289],[39,7.282],[40,7.275]],"tone":"main"},{"type":"dots","points":[[40,7.275]],"tone":"main","big":true},{"type":"dots","points":[[41,7],[42,7],[43,7],[44,7],[45,7],[46,5],[47,7],[48,7],[49,7],[50,5],[51,7],[52,7],[53,7],[54,7],[55,7],[56,7],[57,7],[58,7],[59,7],[60,7]],"tone":"mute"},{"type":"line","points":[[40,7.275],[41,7.268],[42,7.262],[43,7.256],[44,7.25],[45,7.244],[46,7.196],[47,7.191],[48,7.188],[49,7.184],[50,7.14],[51,7.137],[52,7.135],[53,7.132],[54,7.13],[55,7.127],[56,7.125],[57,7.123],[58,7.121],[59,7.119],[60,7.117]],"tone":"main"},{"type":"dots","points":[[60,7.117]],"tone":"main","big":true},{"type":"line","points":[[0,7.75],[60,7.75]],"tone":"good","dashed":true},{"type":"dots","points":[[5,7],[6,7],[7,5],[8,7]],"tone":"mute"},{"type":"line","points":[[4,7],[5,7],[6,7],[7,6.714],[8,6.75]],"tone":"main"},{"type":"dots","points":[[8,6.75]],"tone":"main","big":true},{"type":"dots","points":[[9,7],[10,5],[11,7],[12,7],[13,12],[14,7],[15,5]],"tone":"mute"},{"type":"line","points":[[8,6.75],[9,6.778],[10,6.6],[11,6.636],[12,6.667],[13,7.077],[14,7.071],[15,6.933]],"tone":"main"},{"type":"dots","points":[[15,6.933]],"tone":"main","big":true},{"type":"dots","points":[[16,7],[17,7],[18,7],[19,7],[20,5],[21,7],[22,12],[23,5],[24,7],[25,7],[26,7]],"tone":"mute"},{"type":"line","points":[[15,6.933],[16,6.938],[17,6.941],[18,6.944],[19,6.947],[20,6.85],[21,6.857],[22,7.091],[23,7],[24,7],[25,7],[26,7]],"tone":"main"},{"type":"dots","points":[[26,7]],"tone":"main","big":true},{"type":"dots","points":[[27,7],[28,12],[29,12],[30,7],[31,5],[32,12],[33,7],[34,5],[35,7],[36,7],[37,7],[38,7],[39,7],[40,12]],"tone":"mute"},{"type":"line","points":[[26,7],[27,7],[28,7.179],[29,7.345],[30,7.333],[31,7.258],[32,7.406],[33,7.394],[34,7.324],[35,7.314],[36,7.306],[37,7.297],[38,7.289],[39,7.282],[40,7.4]],"tone":"main"},{"type":"dots","points":[[40,7.4]],"tone":"main","big":true},{"type":"dots","points":[[41,7],[42,12],[43,12],[44,7],[45,7],[46,7],[47,12],[48,5],[49,7],[50,7],[51,12],[52,7],[53,7],[54,12],[55,7],[56,7],[57,5],[58,7],[59,7],[60,5]],"tone":"mute"},{"type":"line","points":[[40,7.4],[41,7.39],[42,7.5],[43,7.605],[44,7.591],[45,7.578],[46,7.565],[47,7.66],[48,7.604],[49,7.592],[50,7.58],[51,7.667],[52,7.654],[53,7.642],[54,7.722],[55,7.709],[56,7.696],[57,7.649],[58,7.638],[59,7.627],[60,7.583]],"tone":"main"},{"type":"dots","points":[[60,7.583]],"tone":"main","big":true},{"type":"line","points":[[0,8.2],[60,8.2]],"tone":"good","dashed":true},{"type":"dots","points":[[3,12],[4,5]],"tone":"mute"},{"type":"line","points":[[2,7],[3,8.667],[4,7.75]],"tone":"main"},{"type":"dots","points":[[4,7.75]],"tone":"main","big":true},{"type":"dots","points":[[5,5],[6,12],[7,7],[8,7]],"tone":"mute"},{"type":"line","points":[[4,7.75],[5,7.2],[6,8],[7,7.857],[8,7.75]],"tone":"main"},{"type":"dots","points":[[8,7.75]],"tone":"main","big":true},{"type":"dots","points":[[9,5],[10,5],[11,12],[12,5],[13,7],[14,5],[15,5]],"tone":"mute"},{"type":"line","points":[[8,7.75],[9,7.444],[10,7.2],[11,7.636],[12,7.417],[13,7.385],[14,7.214],[15,7.067]],"tone":"main"},{"type":"dots","points":[[15,7.067]],"tone":"main","big":true},{"type":"dots","points":[[16,12],[17,5],[18,12],[19,12],[20,12],[21,7],[22,5],[23,5],[24,5],[25,12],[26,7]],"tone":"mute"},{"type":"line","points":[[15,7.067],[16,7.375],[17,7.235],[18,7.5],[19,7.737],[20,7.95],[21,7.905],[22,7.773],[23,7.652],[24,7.542],[25,7.72],[26,7.692]],"tone":"main"},{"type":"dots","points":[[26,7.692]],"tone":"main","big":true},{"type":"dots","points":[[27,5],[28,7],[29,5],[30,12],[31,7],[32,5],[33,12],[34,5],[35,5],[36,5],[37,12],[38,5],[39,12],[40,12]],"tone":"mute"},{"type":"line","points":[[26,7.692],[27,7.593],[28,7.571],[29,7.483],[30,7.633],[31,7.613],[32,7.531],[33,7.667],[34,7.588],[35,7.514],[36,7.444],[37,7.568],[38,7.5],[39,7.615],[40,7.725]],"tone":"main"},{"type":"dots","points":[[40,7.725]],"tone":"main","big":true},{"type":"dots","points":[[41,5],[42,5],[43,5],[44,12],[45,12],[46,12],[47,12],[48,5],[49,7],[50,12],[51,5],[52,5],[53,7],[54,5],[55,5],[56,12],[57,7],[58,5],[59,12],[60,5]],"tone":"mute"},{"type":"line","points":[[40,7.725],[41,7.659],[42,7.595],[43,7.535],[44,7.636],[45,7.733],[46,7.826],[47,7.915],[48,7.854],[49,7.837],[50,7.92],[51,7.863],[52,7.808],[53,7.792],[54,7.741],[55,7.691],[56,7.768],[57,7.754],[58,7.707],[59,7.78],[60,7.733]],"tone":"main"},{"type":"dots","points":[[60,7.733]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Day 1 earned 7. The average of all days so far is 7.00; the exact price is 7.30.","hi-Latn":"Din 1 par 7 kamaye. Ab tak ke saare dinon ka average 7.00 hai; pakki keemat 7.30 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 1","hi-Latn":"Din 1"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[1,0,2],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.00","tone":"main"},{"label":"Exact price","value":"7.30","tone":"good"}]},{"caption":{"en":"Day 2 earned 7. The average of all days so far is 7.00; the exact price is 7.30.","hi-Latn":"Din 2 par 7 kamaye. Ab tak ke saare dinon ka average 7.00 hai; pakki keemat 7.30 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 2","hi-Latn":"Din 2"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[1,0,3,4,5],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.00","tone":"main"},{"label":"Exact price","value":"7.30","tone":"good"}]},{"caption":{"en":"Day 4 earned 7. The average of all days so far is 7.00; the exact price is 7.30.","hi-Latn":"Din 4 par 7 kamaye. Ab tak ke saare dinon ka average 7.00 hai; pakki keemat 7.30 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 4","hi-Latn":"Din 4"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[1,0,3,4,6,7,8],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.00","tone":"main"},{"label":"Exact price","value":"7.30","tone":"good"}]},{"caption":{"en":"Day 8 earned 7. The average of all days so far is 7.00; the exact price is 7.30.","hi-Latn":"Din 8 par 7 kamaye. Ab tak ke saare dinon ka average 7.00 hai; pakki keemat 7.30 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 8","hi-Latn":"Din 8"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[1,0,3,4,6,7,9,10,11],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.00","tone":"main"},{"label":"Exact price","value":"7.30","tone":"good"}]},{"caption":{"en":"Day 15 earned 7. The average of all days so far is 6.87; the exact price is 7.30.","hi-Latn":"Din 15 par 7 kamaye. Ab tak ke saare dinon ka average 6.87 hai; pakki keemat 7.30 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 15","hi-Latn":"Din 15"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[1,0,3,4,6,7,9,10,12,13,14],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"6.87","tone":"main"},{"label":"Exact price","value":"7.30","tone":"good"}]},{"caption":{"en":"Day 26 earned 7. The average of all days so far is 7.31; the exact price is 7.30.","hi-Latn":"Din 26 par 7 kamaye. Ab tak ke saare dinon ka average 7.31 hai; pakki keemat 7.30 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 26","hi-Latn":"Din 26"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[1,0,3,4,6,7,9,10,12,13,15,16,17],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.31","tone":"main"},{"label":"Exact price","value":"7.30","tone":"good"}]},{"caption":{"en":"Day 40 earned 7. The average of all days so far is 7.28; the exact price is 7.30.","hi-Latn":"Din 40 par 7 kamaye. Ab tak ke saare dinon ka average 7.28 hai; pakki keemat 7.30 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 40","hi-Latn":"Din 40"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[1,0,3,4,6,7,9,10,12,13,15,16,18,19,20],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.28","tone":"main"},{"label":"Exact price","value":"7.30","tone":"good"}]},{"caption":{"en":"Day 60 earned 7. The average of all days so far is 7.12; the exact price is 7.30.","hi-Latn":"Din 60 par 7 kamaye. Ab tak ke saare dinon ka average 7.12 hai; pakki keemat 7.30 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 60","hi-Latn":"Din 60"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[1,0,3,4,6,7,9,10,12,13,15,16,18,19,21,22,23],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.12","tone":"main"},{"label":"Exact price","value":"7.30","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 1 earned 7. The average of all days so far is 7.00; the exact price is 7.75.","hi-Latn":"Din 1 par 7 kamaye. Ab tak ke saare dinon ka average 7.00 hai; pakki keemat 7.75 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 1","hi-Latn":"Din 1"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[24,0,2],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.00","tone":"main"},{"label":"Exact price","value":"7.75","tone":"good"}]},{"caption":{"en":"Day 2 earned 7. The average of all days so far is 7.00; the exact price is 7.75.","hi-Latn":"Din 2 par 7 kamaye. Ab tak ke saare dinon ka average 7.00 hai; pakki keemat 7.75 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 2","hi-Latn":"Din 2"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[24,0,3,4,5],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.00","tone":"main"},{"label":"Exact price","value":"7.75","tone":"good"}]},{"caption":{"en":"Day 4 earned 7. The average of all days so far is 7.00; the exact price is 7.75.","hi-Latn":"Din 4 par 7 kamaye. Ab tak ke saare dinon ka average 7.00 hai; pakki keemat 7.75 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 4","hi-Latn":"Din 4"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[24,0,3,4,6,7,8],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.00","tone":"main"},{"label":"Exact price","value":"7.75","tone":"good"}]},{"caption":{"en":"Day 8 earned 7. The average of all days so far is 6.75; the exact price is 7.75.","hi-Latn":"Din 8 par 7 kamaye. Ab tak ke saare dinon ka average 6.75 hai; pakki keemat 7.75 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 8","hi-Latn":"Din 8"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[24,0,3,4,6,7,25,26,27],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"6.75","tone":"main"},{"label":"Exact price","value":"7.75","tone":"good"}]},{"caption":{"en":"Day 15 earned 5. The average of all days so far is 6.93; the exact price is 7.75.","hi-Latn":"Din 15 par 5 kamaye. Ab tak ke saare dinon ka average 6.93 hai; pakki keemat 7.75 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"main"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"mute"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"main"},{"from":"D","to":"H","text":"Rs 3","tone":"mute"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"main"},{"from":"H","to":"E","text":"Rs 4","tone":"mute"}],"title":{"en":"Day 15","hi-Latn":"Din 15"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[24,0,3,4,6,7,25,26,28,29,30],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"6.93","tone":"main"},{"label":"Exact price","value":"7.75","tone":"good"}]},{"caption":{"en":"Day 26 earned 7. The average of all days so far is 7.00; the exact price is 7.75.","hi-Latn":"Din 26 par 7 kamaye. Ab tak ke saare dinon ka average 7.00 hai; pakki keemat 7.75 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 26","hi-Latn":"Din 26"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[24,0,3,4,6,7,25,26,28,29,31,32,33],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.00","tone":"main"},{"label":"Exact price","value":"7.75","tone":"good"}]},{"caption":{"en":"Day 40 earned 12. The average of all days so far is 7.40; the exact price is 7.75.","hi-Latn":"Din 40 par 12 kamaye. Ab tak ke saare dinon ka average 7.40 hai; pakki keemat 7.75 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"main"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"main"},{"from":"D","to":"H","text":"Rs 3","tone":"mute"},{"from":"C","to":"H","text":"Rs 6","tone":"main"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 40","hi-Latn":"Din 40"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[24,0,3,4,6,7,25,26,28,29,31,32,34,35,36],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.40","tone":"main"},{"label":"Exact price","value":"7.75","tone":"good"}]},{"caption":{"en":"Day 60 earned 5. The average of all days so far is 7.58; the exact price is 7.75.","hi-Latn":"Din 60 par 5 kamaye. Ab tak ke saare dinon ka average 7.58 hai; pakki keemat 7.75 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"main"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"mute"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"main"},{"from":"D","to":"H","text":"Rs 3","tone":"mute"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"main"},{"from":"H","to":"E","text":"Rs 4","tone":"mute"}],"title":{"en":"Day 60","hi-Latn":"Din 60"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[24,0,3,4,6,7,25,26,28,29,31,32,34,35,37,38,39],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.58","tone":"main"},{"label":"Exact price","value":"7.75","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 1 earned 7. The average of all days so far is 7.00; the exact price is 8.20.","hi-Latn":"Din 1 par 7 kamaye. Ab tak ke saare dinon ka average 7.00 hai; pakki keemat 8.20 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 1","hi-Latn":"Din 1"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[40,0,2],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.00","tone":"main"},{"label":"Exact price","value":"8.20","tone":"good"}]},{"caption":{"en":"Day 2 earned 7. The average of all days so far is 7.00; the exact price is 8.20.","hi-Latn":"Din 2 par 7 kamaye. Ab tak ke saare dinon ka average 7.00 hai; pakki keemat 8.20 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 2","hi-Latn":"Din 2"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[40,0,3,4,5],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.00","tone":"main"},{"label":"Exact price","value":"8.20","tone":"good"}]},{"caption":{"en":"Day 4 earned 5. The average of all days so far is 7.75; the exact price is 8.20.","hi-Latn":"Din 4 par 5 kamaye. Ab tak ke saare dinon ka average 7.75 hai; pakki keemat 8.20 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"main"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"mute"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"main"},{"from":"D","to":"H","text":"Rs 3","tone":"mute"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"main"},{"from":"H","to":"E","text":"Rs 4","tone":"mute"}],"title":{"en":"Day 4","hi-Latn":"Din 4"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[40,0,3,4,41,42,43],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.75","tone":"main"},{"label":"Exact price","value":"8.20","tone":"good"}]},{"caption":{"en":"Day 8 earned 7. The average of all days so far is 7.75; the exact price is 8.20.","hi-Latn":"Din 8 par 7 kamaye. Ab tak ke saare dinon ka average 7.75 hai; pakki keemat 8.20 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 8","hi-Latn":"Din 8"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[40,0,3,4,41,42,44,45,46],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.75","tone":"main"},{"label":"Exact price","value":"8.20","tone":"good"}]},{"caption":{"en":"Day 15 earned 5. The average of all days so far is 7.07; the exact price is 8.20.","hi-Latn":"Din 15 par 5 kamaye. Ab tak ke saare dinon ka average 7.07 hai; pakki keemat 8.20 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"main"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"mute"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"main"},{"from":"D","to":"H","text":"Rs 3","tone":"mute"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"main"},{"from":"H","to":"E","text":"Rs 4","tone":"mute"}],"title":{"en":"Day 15","hi-Latn":"Din 15"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[40,0,3,4,41,42,44,45,47,48,49],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.07","tone":"main"},{"label":"Exact price","value":"8.20","tone":"good"}]},{"caption":{"en":"Day 26 earned 7. The average of all days so far is 7.69; the exact price is 8.20.","hi-Latn":"Din 26 par 7 kamaye. Ab tak ke saare dinon ka average 7.69 hai; pakki keemat 8.20 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"mute"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"mute"},{"from":"D","to":"H","text":"Rs 3","tone":"main"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 26","hi-Latn":"Din 26"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[40,0,3,4,41,42,44,45,47,48,50,51,52],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.69","tone":"main"},{"label":"Exact price","value":"8.20","tone":"good"}]},{"caption":{"en":"Day 40 earned 12. The average of all days so far is 7.72; the exact price is 8.20.","hi-Latn":"Din 40 par 12 kamaye. Ab tak ke saare dinon ka average 7.72 hai; pakki keemat 8.20 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"main"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"main"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"main"},{"from":"D","to":"H","text":"Rs 3","tone":"mute"},{"from":"C","to":"H","text":"Rs 6","tone":"main"},{"from":"C","to":"E","text":"Rs 3","tone":"mute"},{"from":"H","to":"E","text":"Rs 4","tone":"main"}],"title":{"en":"Day 40","hi-Latn":"Din 40"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[40,0,3,4,41,42,44,45,47,48,50,51,53,54,55],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.72","tone":"main"},{"label":"Exact price","value":"8.20","tone":"good"}]},{"caption":{"en":"Day 60 earned 5. The average of all days so far is 7.73; the exact price is 8.20.","hi-Latn":"Din 60 par 5 kamaye. Ab tak ke saare dinon ka average 7.73 hai; pakki keemat 8.20 hai."},"panels":[{"type":"net","nodes":[{"id":"D","x":0.1,"y":0.5,"text":"Dairy","tone":"main"},{"id":"C","x":0.5,"y":0.12,"text":"Colony","tone":"main"},{"id":"H","x":0.5,"y":0.88,"text":"Hostel","tone":"mute"},{"id":"E","x":0.9,"y":0.5,"text":"End","tone":"main"}],"edges":[{"from":"D","to":"C","text":"Rs 2","tone":"main"},{"from":"D","to":"H","text":"Rs 3","tone":"mute"},{"from":"C","to":"H","text":"Rs 6","tone":"mute"},{"from":"C","to":"E","text":"Rs 3","tone":"main"},{"from":"H","to":"E","text":"Rs 4","tone":"mute"}],"title":{"en":"Day 60","hi-Latn":"Din 60"}},{"type":"plot","x":[0,61],"y":[4,13],"marks":[40,0,3,4,41,42,44,45,47,48,50,51,53,54,56,57,58],"xLabel":"day","yLabel":"rupees","title":{"en":"Average so far, dashed: exact price","hi-Latn":"Ab tak ka average, dashed: pakki keemat"}}],"readouts":[{"label":"Average","value":"7.73","tone":"main"},{"label":"Exact price","value":"8.20","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the exact values of a fixed policy without repeated sweeps?",
+    "back": "Average the actions away: P_pi and r_pi. Then solve (I - gamma P_pi) V = r_pi, with empty rows for terminal states. Many reward columns can share one solve."
+  },
+  "related": [
+    "ml-does-the-table-agree",
+    "ml-switch-only-if-better",
+    "ml-sweep-stops-too-soon"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tay route ki pakki keemat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `S`, `A`, `K` aur `gamma` se shuru hota hai, phir `end` ki `S` values. Uske baad `pi` ki `S` lines, har ek mein `A` chances. Phir `P` ki `S × A` lines, har ek mein `S` chances: pehle stop 0 ke saare raste, phir stop 1 ke saare raste, aur aise hi aage. Ant mein `R` ki `S × A` lines isi order mein, har ek mein `K` numbers.",
+      "output_format": "Har case ke liye `S` lines, har ek mein `K` numbers: `V` ki rows 6 decimals ke saath. `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 130, 1 ≤ A ≤ 5, 1 ≤ K ≤ 6`\n- `the sum of S × A × S over all cases ≤ 40000`\n- `0 ≤ pi, P ≤ 1, at most 4 decimals; every line of pi and of P adds up to 1`\n- `-20 ≤ R ≤ 20, whole numbers`\n- `0 ≤ gamma ≤ 1, at most 6 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek stop, ek rasta aur ek sheet hamesha hoti hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Rule book kabhi nahi badalti, isliye pehle raston ko mila do: har stop se ek average trip kya likhti hai, aur kahan le jaati hai?",
+        "Ab stop ki keemat uski average trip plus `gamma` guna agle stops ki keemat hai. Yaani har stop ka ek equation, jismein keematein unknown hain.",
+        "Saari keematein ek taraf lao: identity minus `gamma` guna mile hue moves, guna keematein, barabar mile hue rewards. End stops ko moves ki khaali row aur reward 0 milta hai. Solver saari sheets ko columns ki tarah ek saath leta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "0 keematon se shuru karo aur baar baar ek trip aage dekho, jab tak kuch bhi badalna band na ho jaaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rule book se raston ka average lo, end stops ki rows khaali karo, aur ek linear system solve karo jiski right side mein saari sheets hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stop 0 se ek trip sheet 0 par 0.8 × 5 = 4 likhti hai aur stop 1 par le jaati hai; wahan se trip 9 likhti hai aur wapas laati hai. Keematein 34/3 aur 44/3 dono taraf baithti hain: 4 + 0.5 × 44/3 = 34/3 aur 9 + 0.5 × 34/3 = 44/3. Sheet 1 par har trip 1 likhti hai: 1 + 0.5 × 2 = 2."
+            },
+            {
+              "explanation": "Van hamesha idhar udhar jaati hai aur har doosri trip par 1 likhti hai: 1 + 0.81 + 0.81 × 0.81 + ... = 1 / 0.19. Stop 1 se ye ek trip baad shuru hota hai: uska 0.9 guna."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Doodh ka ek chhota route jismein dairy se do raste nikalte hain. Play ek ke baad ek din chalata hai; aakhri din ke stops chamakte hain, aur neeche ab tak ki average kamai pakki keemat ki dashed line ki taraf jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Fixed policy ki exact values baar baar sweep kiye bina kaise milti hain?",
+        "back": "Actions ka average lo: P_pi aur r_pi. Phir (I - gamma P_pi) V = r_pi solve karo, terminal states ki rows khaali rakh kar. Kai reward columns ek hi solve mein aa jaate hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-robot-one-step-lookahead",
+  "version": 1,
+  "title": "One step ahead for the tray robot",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "mdp",
+      "action-values"
+    ],
+    "patterns": [
+      "expectation",
+      "tensor-product"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school-fair robot, numbers and tests; the classic idea is the one-step backup from state values to action values.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Markov decision processes",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `S`, `A` and `gamma`, then the `S` values of `home`, then the `S` values of `V`. Next come `S × A` lines of `P`, each with `S` chances: first all lanes of spot 0, then all lanes of spot 1, and so on. Last come `S × A` lines of `R` in the same order.",
+  "output_format": "For every case `S` lines with `A` numbers each: the rows of `Q` with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 80, 1 ≤ A ≤ 6`\n- `the sum of S × A × S over all cases ≤ 40000`\n- `0 ≤ P ≤ 1, at most 4 decimals; every line of P adds up to 1`\n- `-100 ≤ R ≤ 100, whole numbers`\n- `-1000 ≤ V ≤ 1000, at most 2 decimals`\n- `0 ≤ gamma ≤ 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 80
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "P",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "V",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "home",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one spot and one lane.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-table-at-home.py"
+      },
+      "expect": "WA",
+      "why": "Uses what V says about a home spot, though nothing can be earned after the day is over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-robot-leaves-home.py"
+      },
+      "expect": "WA",
+      "why": "Works out the rows of home spots as if the robot could go on from there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reward-of-the-likeliest-landing.py"
+      },
+      "expect": "WA",
+      "why": "Pays the reward of the most likely landing spot instead of the average reward over all of them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 0.5000\n0 0 1\n4.00 10.00 0.00\n0.0000 1.0000 0.0000\n0.5000 0.5000 0.0000\n0.0000 0.0000 1.0000\n0.2500 0.7500 0.0000\n0.0000 0.0000 1.0000\n0.0000 0.0000 1.0000\n0 -1 0\n2 2 0\n0 0 8\n-3 -3 0\n0 0 0\n0 0 0\n",
+          "expected": "4.000000 5.500000\n8.000000 1.250000\n0.000000 0.000000\n",
+          "explanation": "Spot 0, lane 0 surely lands on spot 1: -1 + 0.5 × 10 = 4. Lane 1 pays 2 and lands on spot 0 or 1: 2 + 0.5 × 7 = 5.5. Spot 1, lane 1: -3 + 0.5 × (0.25 × 4 + 0.75 × 10) = 1.25. Spot 2 is home, so its row is 0."
+        },
+        {
+          "input": "2\n1 3 0.9000\n0\n10.00\n1.0000\n1.0000\n1.0000\n1\n2\n-4\n2 1 1.0000\n1 0\n0.00 6.00\n1.0000 0.0000\n0.5000 0.5000\n0 0\n7 7\n",
+          "expected": "10.000000 11.000000 5.000000\n0.000000\n10.000000\n",
+          "explanation": "In case 1 every lane comes back to the only spot, worth 0.9 × 10 = 9 later, so only the rewards differ. In case 2 spot 0 is home; from spot 1 the trip pays 7 and half the time leaves the robot at a spot worth 6: 7 + 3 = 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.5000\n0\n8.00\n1.0000\n3\n",
+          "note": "one spot, one lane"
+        },
+        {
+          "input": "1\n1 1 0.5000\n1\n8.00\n1.0000\n3\n",
+          "note": "the only spot is home"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 0.0000\n0 0\n1000.00 -1000.00\n0.3000 0.7000\n0.9000 0.1000\n0.5000 0.5000\n1.0000 0.0000\n100 -100\n0 50\n-7 9\n4 100\n",
+          "note": "gamma 0: only the average reward of the trip"
+        },
+        {
+          "input": "1\n2 1 1.0000\n0 0\n1000.00 -1000.00\n0.0001 0.9999\n0.9999 0.0001\n100 -100\n-100 100\n",
+          "note": "the largest worths with gamma 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 0.9000\n0 1\n5.00 50.00\n0.0000 1.0000\n0.5000 0.5000\n0.0000 1.0000\n0.0000 1.0000\n0 10\n0 10\n0 0\n0 0\n",
+          "note": "the table has an old worth for home"
+        },
+        {
+          "input": "1\n3 1 0.8000\n0 1 0\n1.00 2.00 3.00\n0.2000 0.3000 0.5000\n0.6000 0.0000 0.4000\n1.0000 0.0000 0.0000\n1 2 3\n9 9 9\n-5 0 0\n",
+          "note": "rows of a home spot that still hold moves and rewards"
+        },
+        {
+          "input": "1\n2 1 0.5000\n0 0\n2.00 2.00\n0.9000 0.1000\n0.4000 0.6000\n1 -100\n0 5\n",
+          "note": "a rare landing with a very bad reward"
+        },
+        {
+          "input": "1\n2 2 0.7000\n0 0\n3.00 -3.00\n1.0000 0.0000\n0.0000 1.0000\n1.0000 0.0000\n0.0000 1.0000\n1 99\n99 1\n2 99\n99 2\n",
+          "note": "rewards of landings that never happen"
+        },
+        {
+          "input": "1\n2 3 0.9000\n1 1\n4.00 5.00\n0.5000 0.5000\n0.5000 0.5000\n0.5000 0.5000\n0.5000 0.5000\n0.5000 0.5000\n0.5000 0.5000\n1 1\n2 2\n3 3\n4 4\n5 5\n6 6\n",
+          "note": "every spot is home"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          3,
+          "zero"
+        ],
+        [
+          13,
+          30,
+          5,
+          3,
+          "one"
+        ],
+        [
+          14,
+          30,
+          6,
+          2,
+          "sure"
+        ],
+        [
+          15,
+          30,
+          4,
+          4,
+          "nohome"
+        ],
+        [
+          16,
+          60,
+          6,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          80,
+          6,
+          "full"
+        ],
+        [
+          22,
+          6,
+          40,
+          4,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          4,
+          "mix"
+        ],
+        [
+          32,
+          40,
+          12,
+          5,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one spot and one lane. List the places it may land on. What does each one bring, and how likely is it?",
+    "First make a clean copy of `V` in which home spots are worth 0. Then every landing spot brings its reward plus the discounted clean worth.",
+    "The last axis of `P` and `R` is the landing spot, and `V` has just that axis: add them by broadcasting, multiply by `P` and sum over the last axis. At the end set the rows of home spots to 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(S * A * S)",
+      "space": "O(S * A)",
+      "summary": "Go through every spot, every lane and every landing spot with three loops and add up the pieces of the average."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S * A * S)",
+      "space": "O(S * A * S)",
+      "summary": "Set the worth of home spots to 0 in a copy, add it to the rewards along the landing axis, take the average with the chances, and clear the home rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A robot at a gate with arrows to the spots it may land on, each arrow with its chance. Play adds one landing spot after the other for each of two lanes, and bars show the worth of both lanes growing.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"gamma","kind":"choice","label":{"en":"Discount","hi-Latn":"Discount"},"values":["0","0.5","0.9","1"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Wide lane, landing at Chai: trip 1, discounted worth 0.0. Times its chance 0.7 this adds 0.70.","hi-Latn":"Chauda rasta, Chai par pahuncha: trip 1, discounted keemat 0.0. Chance 0.7 se guna karke 0.70 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"main"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"mute"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"mute"}],"edges":[{"from":"r","to":"0","text":"70%","tone":"main"},{"from":"r","to":"1","text":"20%","tone":"mute"},{"from":"r","to":"2","text":"10%","tone":"mute"}],"title":{"en":"Wide lane: where it may land","hi-Latn":"Chauda rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[0.7,0],"range":[-1,7],"tones":["main","mute"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"0.70","tone":"main"},{"label":"Wide lane","value":"0.70"},{"label":"Short lane","value":"0.00"}]},{"caption":{"en":"Wide lane, landing at Games: trip -2, discounted worth 0.0. Times its chance 0.2 this adds -0.40.","hi-Latn":"Chauda rasta, Games par pahuncha: trip -2, discounted keemat 0.0. Chance 0.2 se guna karke -0.40 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"second"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"main"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"mute"}],"edges":[{"from":"r","to":"0","text":"70%","tone":"second"},{"from":"r","to":"1","text":"20%","tone":"main"},{"from":"r","to":"2","text":"10%","tone":"mute"}],"title":{"en":"Wide lane: where it may land","hi-Latn":"Chauda rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[0.3,0],"range":[-1,7],"tones":["main","mute"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"-0.40","tone":"main"},{"label":"Wide lane","value":"0.30"},{"label":"Short lane","value":"0.00"}]},{"caption":{"en":"Wide lane, landing at Home: trip 5, discounted worth 0.0. Times its chance 0.1 this adds 0.50.","hi-Latn":"Chauda rasta, Home par pahuncha: trip 5, discounted keemat 0.0. Chance 0.1 se guna karke 0.50 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"second"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"second"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"main"}],"edges":[{"from":"r","to":"0","text":"70%","tone":"second"},{"from":"r","to":"1","text":"20%","tone":"second"},{"from":"r","to":"2","text":"10%","tone":"main"}],"title":{"en":"Wide lane: where it may land","hi-Latn":"Chauda rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[0.8,0],"range":[-1,7],"tones":["main","mute"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"0.50","tone":"main"},{"label":"Wide lane","value":"0.80"},{"label":"Short lane","value":"0.00"}]},{"caption":{"en":"Short lane, landing at Chai: trip 1, discounted worth 0.0. Times its chance 0.1 this adds 0.10.","hi-Latn":"Chhota rasta, Chai par pahuncha: trip 1, discounted keemat 0.0. Chance 0.1 se guna karke 0.10 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"main"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"mute"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"mute"}],"edges":[{"from":"r","to":"0","text":"10%","tone":"main"},{"from":"r","to":"1","text":"30%","tone":"mute"},{"from":"r","to":"2","text":"60%","tone":"mute"}],"title":{"en":"Short lane: where it may land","hi-Latn":"Chhota rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[0.8,0.1],"range":[-1,7],"tones":["mute","main"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"0.10","tone":"main"},{"label":"Wide lane","value":"0.80"},{"label":"Short lane","value":"0.10"}]},{"caption":{"en":"Short lane, landing at Games: trip -2, discounted worth 0.0. Times its chance 0.3 this adds -0.60.","hi-Latn":"Chhota rasta, Games par pahuncha: trip -2, discounted keemat 0.0. Chance 0.3 se guna karke -0.60 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"second"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"main"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"mute"}],"edges":[{"from":"r","to":"0","text":"10%","tone":"second"},{"from":"r","to":"1","text":"30%","tone":"main"},{"from":"r","to":"2","text":"60%","tone":"mute"}],"title":{"en":"Short lane: where it may land","hi-Latn":"Chhota rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[0.8,-0.5],"range":[-1,7],"tones":["mute","main"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"-0.60","tone":"main"},{"label":"Wide lane","value":"0.80"},{"label":"Short lane","value":"-0.50"}]},{"caption":{"en":"Short lane, landing at Home: trip 5, discounted worth 0.0. Times its chance 0.6 this adds 3.00.","hi-Latn":"Chhota rasta, Home par pahuncha: trip 5, discounted keemat 0.0. Chance 0.6 se guna karke 3.00 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"second"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"second"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"main"}],"edges":[{"from":"r","to":"0","text":"10%","tone":"second"},{"from":"r","to":"1","text":"30%","tone":"second"},{"from":"r","to":"2","text":"60%","tone":"main"}],"title":{"en":"Short lane: where it may land","hi-Latn":"Chhota rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[0.8,2.5],"range":[-1,7],"tones":["mute","main"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"3.00","tone":"main"},{"label":"Wide lane","value":"0.80"},{"label":"Short lane","value":"2.50"}]}]},{"frames":[{"caption":{"en":"Wide lane, landing at Chai: trip 1, discounted worth 3.0. Times its chance 0.7 this adds 2.80.","hi-Latn":"Chauda rasta, Chai par pahuncha: trip 1, discounted keemat 3.0. Chance 0.7 se guna karke 2.80 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"main"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"mute"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"mute"}],"edges":[{"from":"r","to":"0","text":"70%","tone":"main"},{"from":"r","to":"1","text":"20%","tone":"mute"},{"from":"r","to":"2","text":"10%","tone":"mute"}],"title":{"en":"Wide lane: where it may land","hi-Latn":"Chauda rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[2.8,0],"range":[-1,7],"tones":["main","mute"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"2.80","tone":"main"},{"label":"Wide lane","value":"2.80"},{"label":"Short lane","value":"0.00"}]},{"caption":{"en":"Wide lane, landing at Games: trip -2, discounted worth 1.5. Times its chance 0.2 this adds -0.10.","hi-Latn":"Chauda rasta, Games par pahuncha: trip -2, discounted keemat 1.5. Chance 0.2 se guna karke -0.10 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"second"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"main"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"mute"}],"edges":[{"from":"r","to":"0","text":"70%","tone":"second"},{"from":"r","to":"1","text":"20%","tone":"main"},{"from":"r","to":"2","text":"10%","tone":"mute"}],"title":{"en":"Wide lane: where it may land","hi-Latn":"Chauda rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[2.7,0],"range":[-1,7],"tones":["main","mute"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"-0.10","tone":"main"},{"label":"Wide lane","value":"2.70"},{"label":"Short lane","value":"0.00"}]},{"caption":{"en":"Wide lane, landing at Home: trip 5, discounted worth 0.0. Times its chance 0.1 this adds 0.50.","hi-Latn":"Chauda rasta, Home par pahuncha: trip 5, discounted keemat 0.0. Chance 0.1 se guna karke 0.50 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"second"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"second"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"main"}],"edges":[{"from":"r","to":"0","text":"70%","tone":"second"},{"from":"r","to":"1","text":"20%","tone":"second"},{"from":"r","to":"2","text":"10%","tone":"main"}],"title":{"en":"Wide lane: where it may land","hi-Latn":"Chauda rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[3.2,0],"range":[-1,7],"tones":["main","mute"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"0.50","tone":"main"},{"label":"Wide lane","value":"3.20"},{"label":"Short lane","value":"0.00"}]},{"caption":{"en":"Short lane, landing at Chai: trip 1, discounted worth 3.0. Times its chance 0.1 this adds 0.40.","hi-Latn":"Chhota rasta, Chai par pahuncha: trip 1, discounted keemat 3.0. Chance 0.1 se guna karke 0.40 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"main"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"mute"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"mute"}],"edges":[{"from":"r","to":"0","text":"10%","tone":"main"},{"from":"r","to":"1","text":"30%","tone":"mute"},{"from":"r","to":"2","text":"60%","tone":"mute"}],"title":{"en":"Short lane: where it may land","hi-Latn":"Chhota rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[3.2,0.4],"range":[-1,7],"tones":["mute","main"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"0.40","tone":"main"},{"label":"Wide lane","value":"3.20"},{"label":"Short lane","value":"0.40"}]},{"caption":{"en":"Short lane, landing at Games: trip -2, discounted worth 1.5. Times its chance 0.3 this adds -0.15.","hi-Latn":"Chhota rasta, Games par pahuncha: trip -2, discounted keemat 1.5. Chance 0.3 se guna karke -0.15 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"second"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"main"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"mute"}],"edges":[{"from":"r","to":"0","text":"10%","tone":"second"},{"from":"r","to":"1","text":"30%","tone":"main"},{"from":"r","to":"2","text":"60%","tone":"mute"}],"title":{"en":"Short lane: where it may land","hi-Latn":"Chhota rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[3.2,0.25],"range":[-1,7],"tones":["mute","main"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"-0.15","tone":"main"},{"label":"Wide lane","value":"3.20"},{"label":"Short lane","value":"0.25"}]},{"caption":{"en":"Short lane, landing at Home: trip 5, discounted worth 0.0. Times its chance 0.6 this adds 3.00.","hi-Latn":"Chhota rasta, Home par pahuncha: trip 5, discounted keemat 0.0. Chance 0.6 se guna karke 3.00 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"second"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"second"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"main"}],"edges":[{"from":"r","to":"0","text":"10%","tone":"second"},{"from":"r","to":"1","text":"30%","tone":"second"},{"from":"r","to":"2","text":"60%","tone":"main"}],"title":{"en":"Short lane: where it may land","hi-Latn":"Chhota rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[3.2,3.25],"range":[-1,7],"tones":["mute","main"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"3.00","tone":"main"},{"label":"Wide lane","value":"3.20"},{"label":"Short lane","value":"3.25"}]}]},{"frames":[{"caption":{"en":"Wide lane, landing at Chai: trip 1, discounted worth 5.4. Times its chance 0.7 this adds 4.48.","hi-Latn":"Chauda rasta, Chai par pahuncha: trip 1, discounted keemat 5.4. Chance 0.7 se guna karke 4.48 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"main"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"mute"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"mute"}],"edges":[{"from":"r","to":"0","text":"70%","tone":"main"},{"from":"r","to":"1","text":"20%","tone":"mute"},{"from":"r","to":"2","text":"10%","tone":"mute"}],"title":{"en":"Wide lane: where it may land","hi-Latn":"Chauda rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[4.48,0],"range":[-1,7],"tones":["main","mute"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"4.48","tone":"main"},{"label":"Wide lane","value":"4.48"},{"label":"Short lane","value":"0.00"}]},{"caption":{"en":"Wide lane, landing at Games: trip -2, discounted worth 2.7. Times its chance 0.2 this adds 0.14.","hi-Latn":"Chauda rasta, Games par pahuncha: trip -2, discounted keemat 2.7. Chance 0.2 se guna karke 0.14 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"second"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"main"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"mute"}],"edges":[{"from":"r","to":"0","text":"70%","tone":"second"},{"from":"r","to":"1","text":"20%","tone":"main"},{"from":"r","to":"2","text":"10%","tone":"mute"}],"title":{"en":"Wide lane: where it may land","hi-Latn":"Chauda rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[4.62,0],"range":[-1,7],"tones":["main","mute"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"0.14","tone":"main"},{"label":"Wide lane","value":"4.62"},{"label":"Short lane","value":"0.00"}]},{"caption":{"en":"Wide lane, landing at Home: trip 5, discounted worth 0.0. Times its chance 0.1 this adds 0.50.","hi-Latn":"Chauda rasta, Home par pahuncha: trip 5, discounted keemat 0.0. Chance 0.1 se guna karke 0.50 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"second"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"second"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"main"}],"edges":[{"from":"r","to":"0","text":"70%","tone":"second"},{"from":"r","to":"1","text":"20%","tone":"second"},{"from":"r","to":"2","text":"10%","tone":"main"}],"title":{"en":"Wide lane: where it may land","hi-Latn":"Chauda rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[5.12,0],"range":[-1,7],"tones":["main","mute"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"0.50","tone":"main"},{"label":"Wide lane","value":"5.12"},{"label":"Short lane","value":"0.00"}]},{"caption":{"en":"Short lane, landing at Chai: trip 1, discounted worth 5.4. Times its chance 0.1 this adds 0.64.","hi-Latn":"Chhota rasta, Chai par pahuncha: trip 1, discounted keemat 5.4. Chance 0.1 se guna karke 0.64 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"main"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"mute"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"mute"}],"edges":[{"from":"r","to":"0","text":"10%","tone":"main"},{"from":"r","to":"1","text":"30%","tone":"mute"},{"from":"r","to":"2","text":"60%","tone":"mute"}],"title":{"en":"Short lane: where it may land","hi-Latn":"Chhota rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[5.12,0.64],"range":[-1,7],"tones":["mute","main"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"0.64","tone":"main"},{"label":"Wide lane","value":"5.12"},{"label":"Short lane","value":"0.64"}]},{"caption":{"en":"Short lane, landing at Games: trip -2, discounted worth 2.7. Times its chance 0.3 this adds 0.21.","hi-Latn":"Chhota rasta, Games par pahuncha: trip -2, discounted keemat 2.7. Chance 0.3 se guna karke 0.21 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"second"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"main"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"mute"}],"edges":[{"from":"r","to":"0","text":"10%","tone":"second"},{"from":"r","to":"1","text":"30%","tone":"main"},{"from":"r","to":"2","text":"60%","tone":"mute"}],"title":{"en":"Short lane: where it may land","hi-Latn":"Chhota rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[5.12,0.85],"range":[-1,7],"tones":["mute","main"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"0.21","tone":"main"},{"label":"Wide lane","value":"5.12"},{"label":"Short lane","value":"0.85"}]},{"caption":{"en":"Short lane, landing at Home: trip 5, discounted worth 0.0. Times its chance 0.6 this adds 3.00.","hi-Latn":"Chhota rasta, Home par pahuncha: trip 5, discounted keemat 0.0. Chance 0.6 se guna karke 3.00 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"second"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"second"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"main"}],"edges":[{"from":"r","to":"0","text":"10%","tone":"second"},{"from":"r","to":"1","text":"30%","tone":"second"},{"from":"r","to":"2","text":"60%","tone":"main"}],"title":{"en":"Short lane: where it may land","hi-Latn":"Chhota rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[5.12,3.85],"range":[-1,7],"tones":["mute","main"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"3.00","tone":"main"},{"label":"Wide lane","value":"5.12"},{"label":"Short lane","value":"3.85"}]}]},{"frames":[{"caption":{"en":"Wide lane, landing at Chai: trip 1, discounted worth 6.0. Times its chance 0.7 this adds 4.90.","hi-Latn":"Chauda rasta, Chai par pahuncha: trip 1, discounted keemat 6.0. Chance 0.7 se guna karke 4.90 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"main"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"mute"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"mute"}],"edges":[{"from":"r","to":"0","text":"70%","tone":"main"},{"from":"r","to":"1","text":"20%","tone":"mute"},{"from":"r","to":"2","text":"10%","tone":"mute"}],"title":{"en":"Wide lane: where it may land","hi-Latn":"Chauda rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[4.9,0],"range":[-1,7],"tones":["main","mute"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"4.90","tone":"main"},{"label":"Wide lane","value":"4.90"},{"label":"Short lane","value":"0.00"}]},{"caption":{"en":"Wide lane, landing at Games: trip -2, discounted worth 3.0. Times its chance 0.2 this adds 0.20.","hi-Latn":"Chauda rasta, Games par pahuncha: trip -2, discounted keemat 3.0. Chance 0.2 se guna karke 0.20 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"second"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"main"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"mute"}],"edges":[{"from":"r","to":"0","text":"70%","tone":"second"},{"from":"r","to":"1","text":"20%","tone":"main"},{"from":"r","to":"2","text":"10%","tone":"mute"}],"title":{"en":"Wide lane: where it may land","hi-Latn":"Chauda rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[5.1,0],"range":[-1,7],"tones":["main","mute"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"0.20","tone":"main"},{"label":"Wide lane","value":"5.10"},{"label":"Short lane","value":"0.00"}]},{"caption":{"en":"Wide lane, landing at Home: trip 5, discounted worth 0.0. Times its chance 0.1 this adds 0.50.","hi-Latn":"Chauda rasta, Home par pahuncha: trip 5, discounted keemat 0.0. Chance 0.1 se guna karke 0.50 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"second"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"second"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"main"}],"edges":[{"from":"r","to":"0","text":"70%","tone":"second"},{"from":"r","to":"1","text":"20%","tone":"second"},{"from":"r","to":"2","text":"10%","tone":"main"}],"title":{"en":"Wide lane: where it may land","hi-Latn":"Chauda rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[5.6,0],"range":[-1,7],"tones":["main","mute"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"0.50","tone":"main"},{"label":"Wide lane","value":"5.60"},{"label":"Short lane","value":"0.00"}]},{"caption":{"en":"Short lane, landing at Chai: trip 1, discounted worth 6.0. Times its chance 0.1 this adds 0.70.","hi-Latn":"Chhota rasta, Chai par pahuncha: trip 1, discounted keemat 6.0. Chance 0.1 se guna karke 0.70 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"main"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"mute"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"mute"}],"edges":[{"from":"r","to":"0","text":"10%","tone":"main"},{"from":"r","to":"1","text":"30%","tone":"mute"},{"from":"r","to":"2","text":"60%","tone":"mute"}],"title":{"en":"Short lane: where it may land","hi-Latn":"Chhota rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[5.6,0.7],"range":[-1,7],"tones":["mute","main"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"0.70","tone":"main"},{"label":"Wide lane","value":"5.60"},{"label":"Short lane","value":"0.70"}]},{"caption":{"en":"Short lane, landing at Games: trip -2, discounted worth 3.0. Times its chance 0.3 this adds 0.30.","hi-Latn":"Chhota rasta, Games par pahuncha: trip -2, discounted keemat 3.0. Chance 0.3 se guna karke 0.30 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"second"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"main"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"mute"}],"edges":[{"from":"r","to":"0","text":"10%","tone":"second"},{"from":"r","to":"1","text":"30%","tone":"main"},{"from":"r","to":"2","text":"60%","tone":"mute"}],"title":{"en":"Short lane: where it may land","hi-Latn":"Chhota rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[5.6,1],"range":[-1,7],"tones":["mute","main"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"0.30","tone":"main"},{"label":"Wide lane","value":"5.60"},{"label":"Short lane","value":"1.00"}]},{"caption":{"en":"Short lane, landing at Home: trip 5, discounted worth 0.0. Times its chance 0.6 this adds 3.00.","hi-Latn":"Chhota rasta, Home par pahuncha: trip 5, discounted keemat 0.0. Chance 0.6 se guna karke 3.00 judta hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.1,"y":0.5,"text":"Gate","tone":"mute"},{"id":"0","x":0.8,"y":0.12,"text":"Chai","tone":"second"},{"id":"1","x":0.8,"y":0.5,"text":"Games","tone":"second"},{"id":"2","x":0.8,"y":0.88,"text":"Home","tone":"main"}],"edges":[{"from":"r","to":"0","text":"10%","tone":"second"},{"from":"r","to":"1","text":"30%","tone":"second"},{"from":"r","to":"2","text":"60%","tone":"main"}],"title":{"en":"Short lane: where it may land","hi-Latn":"Chhota rasta: kahan pahunch sakta hai"}},{"type":"bars","names":["Wide lane","Short lane"],"values":[5.6,4],"range":[-1,7],"tones":["mute","main"],"title":{"en":"Worth of each lane so far","hi-Latn":"Ab tak har raste ki keemat"}}],"readouts":[{"label":"Adds","value":"3.00","tone":"main"},{"label":"Wide lane","value":"5.60"},{"label":"Short lane","value":"4.00"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the worth of every action from the worths of the states?",
+    "back": "Q[s,a] = sum over s' of P[s,a,s'] × (R[s,a,s'] + gamma × V[s']). A terminal state counts as V = 0, and its own row of Q is 0."
+  },
+  "related": [
+    "ml-coins-worth-later",
+    "ml-does-the-table-agree",
+    "ml-switch-only-if-better"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tray robot ka ek kadam aage ka hisaab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `S`, `A` aur `gamma` se shuru hota hai, phir `home` ki `S` values, phir `V` ki `S` values. Uske baad `P` ki `S × A` lines, har ek mein `S` chances: pehle jagah 0 ke saare raste, phir jagah 1 ke saare raste, aur aise hi aage. Ant mein `R` ki `S × A` lines isi order mein.",
+      "output_format": "Har case ke liye `S` lines, har ek mein `A` numbers: `Q` ki rows 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ S ≤ 80, 1 ≤ A ≤ 6`\n- `the sum of S × A × S over all cases ≤ 40000`\n- `0 ≤ P ≤ 1, at most 4 decimals; every line of P adds up to 1`\n- `-100 ≤ R ≤ 100, whole numbers`\n- `-1000 ≤ V ≤ 1000, at most 2 decimals`\n- `0 ≤ gamma ≤ 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek jagah aur ek rasta hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek jagah aur ek rasta lo. Likho ki wo kahan kahan pahunch sakta hai. Har jagah kya deti hai, aur kitne chance se?",
+        "Pehle `V` ki ek saaf copy banao jismein home jagahon ki keemat 0 ho. Phir har pahunchne wali jagah apna reward plus discounted saaf keemat deti hai.",
+        "`P` aur `R` ka aakhri axis pahunchne wali jagah hai, aur `V` mein bas wahi axis hai: broadcasting se jodo, `P` se guna karo aur aakhri axis par sum lo. Ant mein home jagahon ki rows 0 kar do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Teen loops se har jagah, har rasta aur har pahunchne wali jagah par jao aur average ke tukde jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Copy mein home jagahon ki keemat 0 karo, use landing axis par rewards mein jodo, chances se average lo, aur home ki rows 0 kar do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jagah 0, rasta 0 pakka jagah 1 par jaata hai: -1 + 0.5 × 10 = 4. Rasta 1 ke 2 points hain aur wo jagah 0 ya 1 par pahunchta hai: 2 + 0.5 × 7 = 5.5. Jagah 1, rasta 1: -3 + 0.5 × (0.25 × 4 + 0.75 × 10) = 1.25. Jagah 2 home hai, isliye uski row 0 hai."
+            },
+            {
+              "explanation": "Case 1 mein har rasta usi ek jagah par laut aata hai, jiski baad ki keemat 0.9 × 10 = 9 hai, isliye sirf rewards alag hain. Case 2 mein jagah 0 home hai; jagah 1 se trip 7 deti hai aur aadhi baar robot 6 wali jagah par rehta hai: 7 + 3 = 10."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Gate par ek robot aur teer un jagahon tak jahan wo pahunch sakta hai, har teer par uska chance. Play dono raston ke liye ek ek jagah jodta hai, aur bars mein dono raston ki keemat banti dikhti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "States ki keemat se har action ki keemat kaise milti hai?",
+        "back": "Q[s,a] = har s' par P[s,a,s'] × (R[s,a,s'] + gamma × V[s']) ka sum. Terminal state ki V 0 ginti hai, aur Q mein uski apni row 0 hai."
+      }
+    }
+  }
+}
