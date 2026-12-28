@@ -15,4 +15,4 @@ The clinic's branches remind patients by SMS. Last week one sent 300 at once, an
 
 `left` counts the whole reminders in the bucket now. `Retry-After` is the seconds (whole, rounded up) until there are enough for **this** batch. Example: 12 seconds after the bucket was emptied 2 are back, and a batch of 3 gets `Retry-After: 6`.
 
-The words of `error` are yours. `who.js` puts the branch into `req.branch`. Use `now()`, not `Date.now()`, and no timer. `/bench/...` is only for this exercise: it moves the clock and shows the outbox. A real server has nothing like it.
+The words of `error` are yours. `who.js` puts the branch into `req.branch`. Use `now()`, not `Date.now()`, and no timer. `/bench/...` is only for this exercise: it moves the clock and shows the outbox.

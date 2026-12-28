@@ -10,10 +10,10 @@ A stranger tried hundreds of passwords on Asha's account. A simple lock would ke
 
 - **The wait** begins with the third wrong try in a row: 1 minute, then after each further one 2, 4, 8, and from the seventh on 15.
 - During the wait no password is looked at, even the right one, and nothing is counted.
-- Tries are counted **by account**, from whatever address. Unknown emails too.
-- A right login clears the count it was made on, and no other.
+- Tries are counted **by account**, whatever the address, unknown emails too.
+- A right login clears only the count it was made on.
 - Tries at one moment get no more looks than one after another.
 
-**The cookie `known`** is set with `res.cookie(…, { signed: true })`: `HttpOnly`, `SameSite=Lax`, `Max-Age` of 180 days. A browser that sends it has a count **of its own**, apart from strangers and other known browsers, but only for the account it was given for. A forged cookie, or another account's, counts as a stranger.
+**The cookie `known`** is set with `res.cookie(…, { signed: true })`: `HttpOnly`, `SameSite=Lax`, `Max-Age` of 180 days. A browser that sends it has a count **of its own**, apart from strangers and other known browsers, but only for the cookie's account. A forged cookie, or another account's, counts as a stranger.
 
 Keep counts in memory. Use `now()`, not `Date.now()`. `/bench/...` is only for this exercise: it moves the clock and counts the looks.

@@ -1,6 +1,6 @@
-Kuch patients ka appointment bina kuch dabaye cancel mila. Is site par ek seedha **link** cancel kar deta hai, aur ek doosra link logout. Mail program aur doosron ke page patient se pooche bina address khol sakte hain, aur patient ki cookie saath ja sakti hai.
+Kuch patients ka appointment bina kuch dabaye cancel mila. Is site par ek seedha **link** cancel karta hai, ek aur link logout. Mail program aur doosron ke page bina pooche address khol sakte hain, aur patient ki cookie saath ja sakti hai.
 
-**`routes.js` theek karo.** Hamare bheje reminder mail me yahi address hain, isliye ye khulne to chahiye hi:
+**`routes.js` theek karo.** Hamare reminder mail me yahi address hain, isliye ye khulne chahiye:
 
 | Address | `GET` aur `HEAD` | `POST` |
 |---|---|---|
