@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-photo-squeezed-to-few",
+  "version": 1,
+  "title": "A photo squeezed to a few numbers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autoencoders",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "matrix-product",
+      "linear-autoencoder"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a linear autoencoder with a narrow middle.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Autoencoders and VAE",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line of `n`, `d` and `k`. Then come `n` lines with `d` numbers (`X`), one line with `d` numbers (`m`), `d` lines with `k` numbers (`E`) and `k` lines with `d` numbers (`D`).",
+  "output_format": "For every case: `n` lines with the `d` pixels of each rebuilt photo, one line with the `n` errors, and one line with the numbers saved. Pixels and errors have 6 decimals; a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ d, k ≤ 64`\n- `the sum of n · d over all cases ≤ 40000`\n- `-10 ≤ every number of X, m, E, D ≤ 10, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of n times d is at most 40000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10,
+      "note": "every number of the four arrays"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo, one pixel and one code number.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-never-returns.py"
+      },
+      "expect": "WA",
+      "why": "Takes the average photo away before the encoder but forgets to add it back after the decoder."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-error-is-a-sum.py"
+      },
+      "expect": "WA",
+      "why": "Adds the squared differences of a photo and never divides by the number of pixels."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-decoder-is-free.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the codes and forgets that the decoder and the average photo must be stored too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-of-the-batch.py"
+      },
+      "expect": "WA",
+      "why": "Centres with the mean of this batch and not with the average photo that was given."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 1\n3 1 4\n1 4 2\n1 1 2\n1\n0\n1\n0.5 0 0.5\n",
+          "expected": "3.000000 1.000000 4.000000\n1.000000 1.000000 2.000000\n0.000000 3.000000\n-2\n",
+          "explanation": "Photo 1 minus the average is 2, 0, 2, its code is 4, and the decoder gives 2, 0, 2 back: no error. Photo 2 differs only in the middle pixel, which the encoder ignores: code 0, error 9 / 3 = 3. Storage goes from 6 numbers to 2 + 3 + 3 = 8."
+        },
+        {
+          "input": "1\n1 2 2\n1 2\n0 0\n0 1\n1 0\n1 0\n0 1\n",
+          "expected": "2.000000 1.000000\n1.000000\n-6\n",
+          "explanation": "The encoder swaps the two pixels and the decoder does not swap them back, so each pixel is off by 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n2\n1\n3\n0.5\n",
+          "note": "one photo, one pixel, one number"
+        },
+        {
+          "input": "1\n2 1 1\n5\n-5\n1.5\n0\n0\n",
+          "note": "one pixel, zero weights: only the average comes back"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1\n10 -10\n-10 10\n10\n10\n10 -10\n",
+          "note": "largest values"
+        },
+        {
+          "input": "1\n2 1 3\n4\n-2\n1\n1 2 -1\n0.5\n0\n-1\n",
+          "note": "a code wider than the photo"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 4 1\n1 2 3 4\n2 3 4 5\n0 1 2 3\n4 3 2 1\n1 1 1 1\n1 1 1 1\n0.25\n0.25\n0.25\n0.25\n1 1 1 1\n",
+          "note": "five photos of four pixels: the saving is above 0"
+        },
+        {
+          "input": "1\n3 2 2\n1 2\n3 4\n5 9\n3 5\n0 0\n0 0\n7 -3\n2 8\n",
+          "note": "the encoder is zero, every photo becomes the average"
+        },
+        {
+          "input": "1\n2 3 2\n2 -1 4\n2 0 4\n2 -1 4\n1 2\n3 -1\n0 5\n1 0 1\n0 2 0\n",
+          "note": "a photo equal to the average, next to one that is not"
+        },
+        {
+          "input": "1\n2 2 2\n1.5 -2.5\n0 7\n1 1\n1 0\n0 1\n1 0\n0 1\n",
+          "note": "identity both ways: nothing lost, nothing saved"
+        },
+        {
+          "input": "2\n1 3 1\n1 2 3\n0 0 0\n1\n1\n1\n1 0 -1\n2 1 1\n3\n4\n0\n1\n2\n",
+          "note": "two cases of different shapes one after the other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          5,
+          5,
+          5,
+          "square"
+        ],
+        [
+          13,
+          20,
+          6,
+          4,
+          6,
+          "big"
+        ],
+        [
+          14,
+          20,
+          6,
+          6,
+          2,
+          "same"
+        ],
+        [
+          15,
+          30,
+          8,
+          7,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          3,
+          9,
+          5,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          625,
+          64,
+          16,
+          "full"
+        ],
+        [
+          22,
+          1,
+          2000,
+          20,
+          5,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          625,
+          64,
+          64,
+          "full"
+        ],
+        [
+          32,
+          40,
+          30,
+          30,
+          30,
+          "square"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do one photo by hand first: subtract the average, make its `k` sums, and only then go back to `d` pixels.",
+    "Each formula is a matrix product. Check the shapes: `(n, d)` times `(d, k)` gives `(n, k)`, and that times `(k, d)` gives `(n, d)`.",
+    "The average leaves before the encoder and must return after the decoder. The error is a mean along the pixels of a row. For the saving, count `n * k`, `k * d` and `d`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * d * k)",
+      "space": "O(n * d)",
+      "summary": "Follow the two sums pixel by pixel with plain loops, one photo at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * d * k)",
+      "space": "O(n * (d + k))",
+      "summary": "Centre the whole batch, multiply by the encoder and then by the decoder, add the average back, and take the mean of the squared differences along each row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left a small photo of 4 by 6 pixels, on the right the photo rebuilt from its code. As the code gets more numbers, the rebuilt pixels come closer to the old ones and the error falls.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"photo","kind":"choice","label":{"en":"Photo","hi-Latn":"Photo"},"values":["1","2","3"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The code has 1 of 24 numbers. The mean squared error of the rebuilt photo is 0.00836.","hi-Latn":"Code mein 24 ki jagah 1 numbers hain. Dobara bani photo ka mean squared error 0.00836 hai."},"panels":[{"type":"cells","rows":[[0.68,0.68,0.68,0.32,0.32,0.32],[0.68,0.68,1,0.64,0.32,0.32],[0.36,0.36,0.68,0.32,0,0],[0.36,0.36,0.36,0,0,0]],"heat":[0,1],"title":{"en":"Old photo: 24 numbers","hi-Latn":"Purani photo: 24 numbers"}},{"type":"cells","rows":[[0.68,0.73,0.58,0.44,0.29,0.44],[0.73,0.68,0.91,0.47,0.44,0.29],[0.29,0.44,0.56,0.33,0,0.15],[0.44,0.29,0.44,0.1,0.15,0]],"heat":[0,1],"title":{"en":"Rebuilt from a code of 1","hi-Latn":"1 ke code se dobara bani"}}],"readouts":[{"label":"Code","value":"-0.8","tone":"main"},{"label":"Error","value":"0.00836","tone":"bad"}]},{"caption":{"en":"The code has 2 of 24 numbers. The mean squared error of the rebuilt photo is 0.00509.","hi-Latn":"Code mein 24 ki jagah 2 numbers hain. Dobara bani photo ka mean squared error 0.00509 hai."},"panels":[{"type":"cells","rows":[[0.68,0.68,0.68,0.32,0.32,0.32],[0.68,0.68,1,0.64,0.32,0.32],[0.36,0.36,0.68,0.32,0,0],[0.36,0.36,0.36,0,0,0]],"heat":[0,1],"title":{"en":"Old photo: 24 numbers","hi-Latn":"Purani photo: 24 numbers"}},{"type":"cells","rows":[[0.77,0.7,0.62,0.36,0.27,0.36],[0.7,0.77,0.9,0.47,0.36,0.27],[0.35,0.43,0.69,0.28,0,0.08],[0.43,0.35,0.43,0.15,0.08,0]],"heat":[0,1],"title":{"en":"Rebuilt from a code of 2","hi-Latn":"2 ke code se dobara bani"}}],"readouts":[{"label":"Code","value":"-0.8 0.3","tone":"main"},{"label":"Error","value":"0.00509","tone":"bad"}]},{"caption":{"en":"The code has 3 of 24 numbers. The mean squared error of the rebuilt photo is 0.00495.","hi-Latn":"Code mein 24 ki jagah 3 numbers hain. Dobara bani photo ka mean squared error 0.00495 hai."},"panels":[{"type":"cells","rows":[[0.68,0.68,0.68,0.32,0.32,0.32],[0.68,0.68,1,0.64,0.32,0.32],[0.36,0.36,0.68,0.32,0,0],[0.36,0.36,0.36,0,0,0]],"heat":[0,1],"title":{"en":"Old photo: 24 numbers","hi-Latn":"Purani photo: 24 numbers"}},{"type":"cells","rows":[[0.78,0.7,0.62,0.37,0.29,0.37],[0.7,0.78,0.89,0.48,0.37,0.29],[0.33,0.41,0.68,0.27,0,0.08],[0.41,0.33,0.41,0.16,0.08,0]],"heat":[0,1],"title":{"en":"Rebuilt from a code of 3","hi-Latn":"3 ke code se dobara bani"}}],"readouts":[{"label":"Code","value":"-0.8 0.3 -0.1","tone":"main"},{"label":"Error","value":"0.00495","tone":"bad"}]},{"caption":{"en":"The code has 4 of 24 numbers. The mean squared error of the rebuilt photo is 0.00241.","hi-Latn":"Code mein 24 ki jagah 4 numbers hain. Dobara bani photo ka mean squared error 0.00241 hai."},"panels":[{"type":"cells","rows":[[0.68,0.68,0.68,0.32,0.32,0.32],[0.68,0.68,1,0.64,0.32,0.32],[0.36,0.36,0.68,0.32,0,0],[0.36,0.36,0.36,0,0,0]],"heat":[0,1],"title":{"en":"Old photo: 24 numbers","hi-Latn":"Purani photo: 24 numbers"}},{"type":"cells","rows":[[0.73,0.66,0.6,0.35,0.29,0.35],[0.66,0.73,0.99,0.61,0.35,0.29],[0.32,0.38,0.77,0.39,0,0.06],[0.38,0.32,0.38,0.13,0.06,0]],"heat":[0,1],"title":{"en":"Rebuilt from a code of 4","hi-Latn":"4 ke code se dobara bani"}}],"readouts":[{"label":"Code","value":"-0.8 0.3 -0.1 -0.2","tone":"main"},{"label":"Error","value":"0.00241","tone":"bad"}]},{"caption":{"en":"The code has 5 of 24 numbers. The mean squared error of the rebuilt photo is 0.00000.","hi-Latn":"Code mein 24 ki jagah 5 numbers hain. Dobara bani photo ka mean squared error 0.00000 hai."},"panels":[{"type":"cells","rows":[[0.68,0.68,0.68,0.32,0.32,0.32],[0.68,0.68,1,0.64,0.32,0.32],[0.36,0.36,0.68,0.32,0,0],[0.36,0.36,0.36,0,0,0]],"heat":[0,1],"title":{"en":"Old photo: 24 numbers","hi-Latn":"Purani photo: 24 numbers"}},{"type":"cells","rows":[[0.68,0.68,0.68,0.32,0.32,0.32],[0.68,0.68,1,0.64,0.32,0.32],[0.36,0.36,0.68,0.32,0,0],[0.36,0.36,0.36,0,0,0]],"heat":[0,1],"title":{"en":"Rebuilt from a code of 5","hi-Latn":"5 ke code se dobara bani"}}],"readouts":[{"label":"Code","value":"-0.8 0.3 -0.1 -0.2 0.2","tone":"main"},{"label":"Error","value":"0.00000","tone":"good"}]}]},{"frames":[{"caption":{"en":"The code has 1 of 24 numbers. The mean squared error of the rebuilt photo is 0.00836.","hi-Latn":"Code mein 24 ki jagah 1 numbers hain. Dobara bani photo ka mean squared error 0.00836 hai."},"panels":[{"type":"cells","rows":[[0.68,0.68,0.68,0.32,0.32,0.32],[0.68,0.68,1,0.64,0.32,0.32],[0.36,0.36,0.68,0.32,0,0],[0.36,0.36,0.36,0,0,0]],"heat":[0,1],"title":{"en":"Old photo: 24 numbers","hi-Latn":"Purani photo: 24 numbers"}},{"type":"cells","rows":[[0.68,0.73,0.58,0.44,0.29,0.44],[0.73,0.68,0.91,0.47,0.44,0.29],[0.29,0.44,0.56,0.33,0,0.15],[0.44,0.29,0.44,0.1,0.15,0]],"heat":[0,1],"title":{"en":"Rebuilt from a code of 1","hi-Latn":"1 ke code se dobara bani"}}],"readouts":[{"label":"Code","value":"-0.8","tone":"main"},{"label":"Error","value":"0.00836","tone":"bad"}]},{"caption":{"en":"The code has 2 of 24 numbers. The mean squared error of the rebuilt photo is 0.00509.","hi-Latn":"Code mein 24 ki jagah 2 numbers hain. Dobara bani photo ka mean squared error 0.00509 hai."},"panels":[{"type":"cells","rows":[[0.68,0.68,0.68,0.32,0.32,0.32],[0.68,0.68,1,0.64,0.32,0.32],[0.36,0.36,0.68,0.32,0,0],[0.36,0.36,0.36,0,0,0]],"heat":[0,1],"title":{"en":"Old photo: 24 numbers","hi-Latn":"Purani photo: 24 numbers"}},{"type":"cells","rows":[[0.77,0.7,0.62,0.36,0.27,0.36],[0.7,0.77,0.9,0.47,0.36,0.27],[0.35,0.43,0.69,0.28,0,0.08],[0.43,0.35,0.43,0.15,0.08,0]],"heat":[0,1],"title":{"en":"Rebuilt from a code of 2","hi-Latn":"2 ke code se dobara bani"}}],"readouts":[{"label":"Code","value":"-0.8 0.3","tone":"main"},{"label":"Error","value":"0.00509","tone":"bad"}]},{"caption":{"en":"The code has 3 of 24 numbers. The mean squared error of the rebuilt photo is 0.00495.","hi-Latn":"Code mein 24 ki jagah 3 numbers hain. Dobara bani photo ka mean squared error 0.00495 hai."},"panels":[{"type":"cells","rows":[[0.68,0.68,0.68,0.32,0.32,0.32],[0.68,0.68,1,0.64,0.32,0.32],[0.36,0.36,0.68,0.32,0,0],[0.36,0.36,0.36,0,0,0]],"heat":[0,1],"title":{"en":"Old photo: 24 numbers","hi-Latn":"Purani photo: 24 numbers"}},{"type":"cells","rows":[[0.78,0.7,0.62,0.37,0.29,0.37],[0.7,0.78,0.89,0.48,0.37,0.29],[0.33,0.41,0.68,0.27,0,0.08],[0.41,0.33,0.41,0.16,0.08,0]],"heat":[0,1],"title":{"en":"Rebuilt from a code of 3","hi-Latn":"3 ke code se dobara bani"}}],"readouts":[{"label":"Code","value":"-0.8 0.3 -0.1","tone":"main"},{"label":"Error","value":"0.00495","tone":"bad"}]},{"caption":{"en":"The code has 4 of 24 numbers. The mean squared error of the rebuilt photo is 0.00241.","hi-Latn":"Code mein 24 ki jagah 4 numbers hain. Dobara bani photo ka mean squared error 0.00241 hai."},"panels":[{"type":"cells","rows":[[0.68,0.68,0.68,0.32,0.32,0.32],[0.68,0.68,1,0.64,0.32,0.32],[0.36,0.36,0.68,0.32,0,0],[0.36,0.36,0.36,0,0,0]],"heat":[0,1],"title":{"en":"Old photo: 24 numbers","hi-Latn":"Purani photo: 24 numbers"}},{"type":"cells","rows":[[0.73,0.66,0.6,0.35,0.29,0.35],[0.66,0.73,0.99,0.61,0.35,0.29],[0.32,0.38,0.77,0.39,0,0.06],[0.38,0.32,0.38,0.13,0.06,0]],"heat":[0,1],"title":{"en":"Rebuilt from a code of 4","hi-Latn":"4 ke code se dobara bani"}}],"readouts":[{"label":"Code","value":"-0.8 0.3 -0.1 -0.2","tone":"main"},{"label":"Error","value":"0.00241","tone":"bad"}]},{"caption":{"en":"The code has 5 of 24 numbers. The mean squared error of the rebuilt photo is 0.00000.","hi-Latn":"Code mein 24 ki jagah 5 numbers hain. Dobara bani photo ka mean squared error 0.00000 hai."},"panels":[{"type":"cells","rows":[[0.68,0.68,0.68,0.32,0.32,0.32],[0.68,0.68,1,0.64,0.32,0.32],[0.36,0.36,0.68,0.32,0,0],[0.36,0.36,0.36,0,0,0]],"heat":[0,1],"title":{"en":"Old photo: 24 numbers","hi-Latn":"Purani photo: 24 numbers"}},{"type":"cells","rows":[[0.68,0.68,0.68,0.32,0.32,0.32],[0.68,0.68,1,0.64,0.32,0.32],[0.36,0.36,0.68,0.32,0,0],[0.36,0.36,0.36,0,0,0]],"heat":[0,1],"title":{"en":"Rebuilt from a code of 5","hi-Latn":"5 ke code se dobara bani"}}],"readouts":[{"label":"Code","value":"-0.8 0.3 -0.1 -0.2 0.2","tone":"main"},{"label":"Error","value":"0.00000","tone":"good"}]}]},{"frames":[{"caption":{"en":"The code has 1 of 24 numbers. The mean squared error of the rebuilt photo is 0.01948.","hi-Latn":"Code mein 24 ki jagah 1 numbers hain. Dobara bani photo ka mean squared error 0.01948 hai."},"panels":[{"type":"cells","rows":[[0,0.25,0,0.25,0,0.25],[0.25,0,0.25,0,0.25,0],[0,0.25,0,0.25,0,0.25],[0.25,0,0.25,0,0.25,0]],"heat":[0,1],"title":{"en":"Old photo: 24 numbers","hi-Latn":"Purani photo: 24 numbers"}},{"type":"cells","rows":[[0.26,0.15,0.05,0.13,0.03,0.13],[0.15,0.26,0.25,0.13,0.13,0.03],[0.02,0.12,0.33,0.2,0,0.1],[0.12,0.02,0.12,0.2,0.1,0]],"heat":[0,1],"title":{"en":"Rebuilt from a code of 1","hi-Latn":"1 ke code se dobara bani"}}],"readouts":[{"label":"Code","value":"0.8","tone":"main"},{"label":"Error","value":"0.01948","tone":"bad"}]},{"caption":{"en":"The code has 2 of 24 numbers. The mean squared error of the rebuilt photo is 0.00534.","hi-Latn":"Code mein 24 ki jagah 2 numbers hain. Dobara bani photo ka mean squared error 0.00534 hai."},"panels":[{"type":"cells","rows":[[0,0.25,0,0.25,0,0.25],[0.25,0,0.25,0,0.25,0],[0,0.25,0,0.25,0,0.25],[0.25,0,0.25,0,0.25,0]],"heat":[0,1],"title":{"en":"Old photo: 24 numbers","hi-Latn":"Purani photo: 24 numbers"}},{"type":"cells","rows":[[0.07,0.21,-0.03,0.31,0.07,0.31],[0.21,0.07,0.27,0.13,0.31,0.07],[-0.1,0.14,0.07,0.31,0,0.24],[0.14,-0.1,0.14,0.11,0.24,0]],"heat":[0,1],"title":{"en":"Rebuilt from a code of 2","hi-Latn":"2 ke code se dobara bani"}}],"readouts":[{"label":"Code","value":"0.8 -0.6","tone":"main"},{"label":"Error","value":"0.00534","tone":"bad"}]},{"caption":{"en":"The code has 3 of 24 numbers. The mean squared error of the rebuilt photo is 0.00143.","hi-Latn":"Code mein 24 ki jagah 3 numbers hain. Dobara bani photo ka mean squared error 0.00143 hai."},"panels":[{"type":"cells","rows":[[0,0.25,0,0.25,0,0.25],[0.25,0,0.25,0,0.25,0],[0,0.25,0,0.25,0,0.25],[0.25,0,0.25,0,0.25,0]],"heat":[0,1],"title":{"en":"Old photo: 24 numbers","hi-Latn":"Purani photo: 24 numbers"}},{"type":"cells","rows":[[0,0.22,-0.05,0.25,-0.02,0.25],[0.22,0,0.3,0.05,0.25,-0.02],[-0.03,0.25,0.09,0.35,0,0.28],[0.25,-0.03,0.25,0.05,0.28,0]],"heat":[0,1],"title":{"en":"Rebuilt from a code of 3","hi-Latn":"3 ke code se dobara bani"}}],"readouts":[{"label":"Code","value":"0.8 -0.6 0.3","tone":"main"},{"label":"Error","value":"0.00143","tone":"bad"}]},{"caption":{"en":"The code has 4 of 24 numbers. The mean squared error of the rebuilt photo is 0.00068.","hi-Latn":"Code mein 24 ki jagah 4 numbers hain. Dobara bani photo ka mean squared error 0.00068 hai."},"panels":[{"type":"cells","rows":[[0,0.25,0,0.25,0,0.25],[0.25,0,0.25,0,0.25,0],[0,0.25,0,0.25,0,0.25],[0.25,0,0.25,0,0.25,0]],"heat":[0,1],"title":{"en":"Old photo: 24 numbers","hi-Latn":"Purani photo: 24 numbers"}},{"type":"cells","rows":[[0.03,0.24,-0.04,0.26,-0.02,0.26],[0.24,0.03,0.24,-0.02,0.26,-0.02],[-0.02,0.26,0.05,0.29,0,0.28],[0.26,-0.02,0.26,0.07,0.28,0]],"heat":[0,1],"title":{"en":"Rebuilt from a code of 4","hi-Latn":"4 ke code se dobara bani"}}],"readouts":[{"label":"Code","value":"0.8 -0.6 0.3 0.1","tone":"main"},{"label":"Error","value":"0.00068","tone":"bad"}]},{"caption":{"en":"The code has 5 of 24 numbers. The mean squared error of the rebuilt photo is 0.00000.","hi-Latn":"Code mein 24 ki jagah 5 numbers hain. Dobara bani photo ka mean squared error 0.00000 hai."},"panels":[{"type":"cells","rows":[[0,0.25,0,0.25,0,0.25],[0.25,0,0.25,0,0.25,0],[0,0.25,0,0.25,0,0.25],[0.25,0,0.25,0,0.25,0]],"heat":[0,1],"title":{"en":"Old photo: 24 numbers","hi-Latn":"Purani photo: 24 numbers"}},{"type":"cells","rows":[[0,0.25,0,0.25,0,0.25],[0.25,0,0.25,0,0.25,0],[0,0.25,0,0.25,0,0.25],[0.25,0,0.25,0,0.25,0]],"heat":[0,1],"title":{"en":"Rebuilt from a code of 5","hi-Latn":"5 ke code se dobara bani"}}],"readouts":[{"label":"Code","value":"0.8 -0.6 0.3 0.1 0.1","tone":"main"},{"label":"Error","value":"0.00000","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does a linear autoencoder do to a photo, and what must be stored to rebuild it?",
+    "back": "Take the average away, multiply by the encoder to get a short code, multiply by the decoder and add the average back. Store the codes, the decoder and the average."
+  },
+  "related": [
+    "ml-clean-photo-from-scratched",
+    "ml-silent-code-numbers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Photo ko chand numbers mein samet do",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d` aur `k` ki line se shuru hota hai. Phir `n` lines mein `d` numbers (`X`), ek line mein `d` numbers (`m`), `d` lines mein `k` numbers (`E`) aur `k` lines mein `d` numbers (`D`).",
+      "output_format": "Har case ke liye: `n` lines mein har dobara bani photo ke `d` pixels, ek line mein `n` errors, aur ek line mein bache hue numbers. Pixels aur errors 6 decimals ke saath; `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ d, k ≤ 64`\n- `the sum of n · d over all cases ≤ 40000`\n- `-10 ≤ every number of X, m, E, D ≤ 10, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo, ek pixel aur ek code number hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle ek photo haath se karo: average ghatao, uske `k` sums banao, aur tab `d` pixels par wapas jao.",
+        "Har formula ek matrix product hai. Shapes dekho: `(n, d)` guna `(d, k)` se `(n, k)` milta hai, aur us par `(k, d)` lagane se `(n, d)`.",
+        "Average encoder se pehle hatta hai aur decoder ke baad wapas judna chahiye. Error ek row ke pixels par mean hai. Bachat ke liye `n * k`, `k * d` aur `d` gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono sums ko seedhe loops se pixel dar pixel chalao, ek baar mein ek photo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore batch se average ghatao, encoder se aur phir decoder se multiply karo, average wapas jodo, aur har row par farq ke square ka mean lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Photo 1 minus average 2, 0, 2 hai, code 4 hai, aur decoder 2, 0, 2 wapas deta hai: error nahi. Photo 2 sirf beech ke pixel mein alag hai, jise encoder dekhta hi nahi: code 0, error 9 / 3 = 3. Storage 6 numbers se 2 + 3 + 3 = 8 ho jaata hai."
+            },
+            {
+              "explanation": "Encoder dono pixels ko aapas mein badal deta hai aur decoder wapas nahi badalta, isliye har pixel 1 se galat hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein 4 by 6 pixels ki chhoti photo, daayein code se dobara bani photo. Code mein numbers badhte hain to dobara bane pixels purane ke paas aate hain aur error girta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Linear autoencoder photo ke saath kya karta hai, aur use wapas banane ke liye kya rakhna padta hai?",
+        "back": "Average ghatao, encoder se multiply karke chhota code pao, decoder se multiply karo aur average wapas jodo. Codes, decoder aur average rakhne padte hain."
+      }
+    }
+  }
+}

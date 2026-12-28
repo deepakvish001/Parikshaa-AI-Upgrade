@@ -1,0 +1,442 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-silent-code-numbers",
+  "version": 1,
+  "title": "Code numbers that say nothing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1620,
+  "tags": {
+    "topics": [
+      "numpy",
+      "variational-autoencoders",
+      "probability"
+    ],
+    "patterns": [
+      "kl-divergence",
+      "numerical-stability"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, numbers and tests; the classic closed form of the divergence between a Gaussian and the unit Gaussian, and the known fault called posterior collapse.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Autoencoders and VAE",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line of `n`, `k`, `kl_line` and `var_line`. Then come `n` lines with the `k` numbers of `mu` and `n` lines with the `k` numbers of `logvar`.",
+  "output_format": "For every case `k` lines, one for each code number in order: its mean KL with 6 decimals and its state. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ k ≤ 256`\n- `the sum of n · k over all cases ≤ 40000`\n- `-10 ≤ mu ≤ 10, at most 3 decimals`\n- `-10000 ≤ logvar ≤ 10000, at most 3 decimals`\n- `0 ≤ kl_line, var_line ≤ 10`\n- a mean or a variance is either exactly equal to its line or at least `0.00000001` away from it",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum of n times k is at most 40000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 256
+    },
+    {
+      "name": "mu",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "logvar",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "kl_line",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "var_line",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo and one code number.",
+    "ties": "A value equal to its line is not less than it, so it does not count as silent or stuck.",
+    "floating": "The mean KL is compared with a tolerance of 0.000001; the states must be equal."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spread-for-variance.py"
+      },
+      "expect": "WA",
+      "why": "Puts the standard deviation where the formula needs the variance."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wild-values-stay.py"
+      },
+      "expect": "WA",
+      "why": "Never limits the log variance, so one wild value makes the price infinite or far too large."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-variance-by-n-minus-one.py"
+      },
+      "expect": "WA",
+      "why": "Divides the variance of the means by one less than the number of photos."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-is-silent.py"
+      },
+      "expect": "WA",
+      "why": "Counts a price equal to the line as silent."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 0.1 0.1\n1 0 2\n-1 0 2\n0 0 0\n0 0 0\n",
+          "expected": "0.500000 2\n0.000000 0\n2.000000 1\n",
+          "explanation": "All variances are 1, so each price is half of the squared mean: 0.5, 0 and 2. Number 1 moves between the photos, number 2 is silent, and number 3 pays 2 to sit at the same place."
+        },
+        {
+          "input": "1\n1 1 0.5 0\n1\n0\n",
+          "expected": "0.500000 2\n",
+          "explanation": "The price 0.5 is equal to its line and the variance 0 is equal to its line. Neither is less, so the number counts as working."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.01 0.01\n0\n0\n",
+          "note": "the standard curve itself"
+        },
+        {
+          "input": "1\n1 1 0.3 0.01\n0.5\n-1.5\n",
+          "note": "one photo with a variance that is not 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 0.01\n1 -1\n2 1\n10000 -10000\n-10000 10000\n",
+          "note": "log variances far outside the range on both sides"
+        },
+        {
+          "input": "1\n2 2 10 10\n10 -10\n-10 10\n-20 10\n10 -20\n",
+          "note": "log variances exactly at the two ends, means at theirs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 0.01 0.25\n1\n2\n0\n0\n",
+          "note": "the variance of the means is equal to its line"
+        },
+        {
+          "input": "1\n2 1 0.01 0.3\n0\n1\n0.5\n0.5\n",
+          "note": "dividing by n - 1 would cross the line"
+        },
+        {
+          "input": "1\n3 2 0.2 0.1\n0 0\n0.1 0\n-0.1 0\n1.5 -2\n1.4 -2.2\n1.6 -1.8\n",
+          "note": "wide curves and narrow curves around 0 are not silent, but stuck"
+        },
+        {
+          "input": "1\n2 3 0 0\n0 0 1\n0 0 1\n0 1 0\n0 1 0\n",
+          "note": "lines at 0: nothing is silent, nothing is stuck"
+        },
+        {
+          "input": "1\n4 2 3 0.05\n0.1 1\n-0.1 -1\n0.2 1\n0 -1\n0 -1\n750 -1\n0 -1\n0 -900\n",
+          "note": "one wild photo among calm ones"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          6,
+          4,
+          "wild"
+        ],
+        [
+          13,
+          20,
+          5,
+          5,
+          "square"
+        ],
+        [
+          14,
+          30,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          12,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          5,
+          5,
+          "wild"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          8,
+          "full"
+        ],
+        [
+          22,
+          1,
+          156,
+          256,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          10,
+          "wild"
+        ],
+        [
+          32,
+          60,
+          20,
+          20,
+          "square"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the logarithm of each density. The constant with $\\pi$ is the same in both and drops out. What is left is made of $z^2$ and $(z - \\mu)^2$.",
+    "Under the photo's own curve, the mean of $(z - \\mu)^2$ is the variance and the mean of $z^2$ is the variance plus $\\mu^2$. Put them in and half of a short sum is left.",
+    "Limit `logvar` before any exponential. Then both the mean and the variance run along the photos, not along the code numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * k)",
+      "space": "O(n)",
+      "summary": "Take one code number at a time, add up the price of every photo in a loop, and work out the variance of its means from the definition."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * k)",
+      "space": "O(n * k)",
+      "summary": "Limit the log variances, put the whole table in the closed form, average along the photos, and choose the states with two comparisons."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left the price each of six code numbers pays, as bars. On the right the bell curves of three photos for one chosen code number, over the dashed standard curve. As the price rate rises, bars fall to 0 one by one and their curves become the standard one.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"number","kind":"choice","label":{"en":"Code number","hi-Latn":"Code number"},"values":["1","3","5"],"start":1}],"marks":[{"type":"line","points":[[-1.728,0.02427],[-1.659,0.06969],[-1.591,0.1738],[-1.522,0.3768],[-1.454,0.7094],[-1.385,1.16],[-1.317,1.649],[-1.248,2.037],[-1.18,2.185],[-1.111,2.037],[-1.043,1.649],[-0.9744,1.16],[-0.906,0.7094],[-0.8375,0.3768],[-0.769,0.1738],[-0.7006,0.06969],[-0.6321,0.02427]],"tone":"main"},{"type":"line","points":[[-0.4494,0.02427],[-0.3809,0.06969],[-0.3125,0.1738],[-0.244,0.3768],[-0.1755,0.7094],[-0.1071,1.16],[-0.03861,1.649],[0.02985,2.037],[0.09832,2.185],[0.1668,2.037],[0.2352,1.649],[0.3037,1.16],[0.3722,0.7094],[0.4406,0.3768],[0.5091,0.1738],[0.5776,0.06969],[0.646,0.02427]],"tone":"main"},{"type":"line","points":[[0.7304,0.02427],[0.7989,0.06969],[0.8674,0.1738],[0.9358,0.3768],[1.004,0.7094],[1.073,1.16],[1.141,1.649],[1.21,2.037],[1.278,2.185],[1.347,2.037],[1.415,1.649],[1.484,1.16],[1.552,0.7094],[1.62,0.3768],[1.689,0.1738],[1.757,0.06969],[1.826,0.02427]],"tone":"main"},{"type":"line","points":[[-3.5,0.0008727],[-3.25,0.002029],[-3,0.004432],[-2.75,0.009094],[-2.5,0.01753],[-2.25,0.03174],[-2,0.05399],[-1.75,0.08628],[-1.5,0.1295],[-1.25,0.1826],[-1,0.242],[-0.75,0.3011],[-0.5,0.3521],[-0.25,0.3867],[0,0.3989],[0.25,0.3867],[0.5,0.3521],[0.75,0.3011],[1,0.242],[1.25,0.1826],[1.5,0.1295],[1.75,0.08628],[2,0.05399],[2.25,0.03174],[2.5,0.01753],[2.75,0.009094],[3,0.004432],[3.25,0.002029],[3.5,0.0008727]],"tone":"second","dashed":true},{"type":"line","points":[[-1.84,0.01982],[-1.757,0.0569],[-1.673,0.1419],[-1.589,0.3076],[-1.505,0.5792],[-1.421,0.9475],[-1.337,1.347],[-1.253,1.663],[-1.17,1.784],[-1.086,1.663],[-1.002,1.347],[-0.9181,0.9475],[-0.8342,0.5792],[-0.7504,0.3076],[-0.6665,0.1419],[-0.5826,0.0569],[-0.4988,0.01982]],"tone":"main"},{"type":"line","points":[[-0.5734,0.01982],[-0.4895,0.0569],[-0.4056,0.1419],[-0.3218,0.3076],[-0.2379,0.5792],[-0.1541,0.9475],[-0.07024,1.347],[0.01362,1.663],[0.09747,1.784],[0.1813,1.663],[0.2652,1.347],[0.349,0.9475],[0.4329,0.5792],[0.5167,0.3076],[0.6006,0.1419],[0.6844,0.0569],[0.7683,0.01982]],"tone":"main"},{"type":"line","points":[[0.5963,0.01982],[0.6801,0.0569],[0.764,0.1419],[0.8478,0.3076],[0.9317,0.5792],[1.016,0.9475],[1.099,1.347],[1.183,1.663],[1.267,1.784],[1.351,1.663],[1.435,1.347],[1.519,0.9475],[1.602,0.5792],[1.686,0.3076],[1.77,0.1419],[1.854,0.0569],[1.938,0.01982]],"tone":"main"},{"type":"line","points":[[-2.015,0.01535],[-1.907,0.04408],[-1.798,0.1099],[-1.69,0.2383],[-1.582,0.4487],[-1.474,0.734],[-1.365,1.043],[-1.257,1.288],[-1.149,1.382],[-1.041,1.288],[-0.9324,1.043],[-0.8242,0.734],[-0.7159,0.4487],[-0.6076,0.2383],[-0.4994,0.1099],[-0.3911,0.04408],[-0.2829,0.01535]],"tone":"main"},{"type":"line","points":[[-0.7703,0.01535],[-0.662,0.04408],[-0.5538,0.1099],[-0.4455,0.2383],[-0.3373,0.4487],[-0.229,0.734],[-0.1208,1.043],[-0.01251,1.288],[0.09574,1.382],[0.204,1.288],[0.3122,1.043],[0.4205,0.734],[0.5288,0.4487],[0.637,0.2383],[0.7453,0.1099],[0.8535,0.04408],[0.9618,0.01535]],"tone":"main"},{"type":"line","points":[[0.3786,0.01535],[0.4869,0.04408],[0.5951,0.1099],[0.7034,0.2383],[0.8116,0.4487],[0.9199,0.734],[1.028,1.043],[1.136,1.288],[1.245,1.382],[1.353,1.288],[1.461,1.043],[1.569,0.734],[1.678,0.4487],[1.786,0.2383],[1.894,0.1099],[2.002,0.04408],[2.111,0.01535]],"tone":"main"},{"type":"line","points":[[-2.268,0.01144],[-2.123,0.03285],[-1.978,0.08195],[-1.833,0.1776],[-1.687,0.3344],[-1.542,0.5471],[-1.397,0.7775],[-1.252,0.9601],[-1.106,1.03],[-0.9611,0.9601],[-0.8159,0.7775],[-0.6706,0.5471],[-0.5254,0.3344],[-0.3802,0.1776],[-0.2349,0.08195],[-0.08969,0.03285],[0.05555,0.01144]],"tone":"main"},{"type":"line","points":[[-1.07,0.01144],[-0.9245,0.03285],[-0.7792,0.08195],[-0.634,0.1776],[-0.4888,0.3344],[-0.3435,0.5471],[-0.1983,0.7775],[-0.05304,0.9601],[0.0922,1.03],[0.2374,0.9601],[0.3827,0.7775],[0.5279,0.5471],[0.6731,0.3344],[0.8184,0.1776],[0.9636,0.08195],[1.109,0.03285],[1.254,0.01144]],"tone":"main"},{"type":"line","points":[[0.03665,0.01144],[0.1819,0.03285],[0.3271,0.08195],[0.4724,0.1776],[0.6176,0.3344],[0.7628,0.5471],[0.9081,0.7775],[1.053,0.9601],[1.199,1.03],[1.344,0.9601],[1.489,0.7775],[1.634,0.5471],[1.779,0.3344],[1.925,0.1776],[2.07,0.08195],[2.215,0.03285],[2.36,0.01144]],"tone":"main"},{"type":"line","points":[[-2.539,0.008864],[-2.352,0.02545],[-2.164,0.06348],[-1.977,0.1376],[-1.789,0.259],[-1.602,0.4238],[-1.414,0.6023],[-1.227,0.7437],[-1.039,0.7979],[-0.8517,0.7437],[-0.6642,0.6023],[-0.4767,0.4238],[-0.2892,0.259],[-0.1017,0.1376],[0.08577,0.06348],[0.2733,0.02545],[0.4608,0.008864]],"tone":"main"},{"type":"line","points":[[-1.413,0.008864],[-1.226,0.02545],[-1.038,0.06348],[-0.8509,0.1376],[-0.6634,0.259],[-0.4759,0.4238],[-0.2884,0.6023],[-0.1009,0.7437],[0.0866,0.7979],[0.2741,0.7437],[0.4616,0.6023],[0.6491,0.4238],[0.8366,0.259],[1.024,0.1376],[1.212,0.06348],[1.399,0.02545],[1.587,0.008864]],"tone":"main"},{"type":"line","points":[[-0.3742,0.008864],[-0.1867,0.02545],[0.000833,0.06348],[0.1883,0.1376],[0.3758,0.259],[0.5633,0.4238],[0.7508,0.6023],[0.9383,0.7437],[1.126,0.7979],[1.313,0.7437],[1.501,0.6023],[1.688,0.4238],[1.876,0.259],[2.063,0.1376],[2.251,0.06348],[2.438,0.02545],[2.626,0.008864]],"tone":"main"},{"type":"line","points":[[-2.853,0.006866],[-2.611,0.01971],[-2.369,0.04917],[-2.127,0.1066],[-1.885,0.2006],[-1.643,0.3282],[-1.401,0.4665],[-1.159,0.5761],[-0.9165,0.618],[-0.6745,0.5761],[-0.4324,0.4665],[-0.1903,0.3282],[0.05173,0.2006],[0.2938,0.1066],[0.5359,0.04917],[0.7779,0.01971],[1.02,0.006866]],"tone":"main"},{"type":"line","points":[[-1.86,0.006866],[-1.618,0.01971],[-1.376,0.04917],[-1.134,0.1066],[-0.8919,0.2006],[-0.6498,0.3282],[-0.4077,0.4665],[-0.1657,0.5761],[0.07638,0.618],[0.3184,0.5761],[0.5605,0.4665],[0.8026,0.3282],[1.045,0.2006],[1.287,0.1066],[1.529,0.04917],[1.771,0.01971],[2.013,0.006866]],"tone":"main"},{"type":"line","points":[[-0.9436,0.006866],[-0.7015,0.01971],[-0.4595,0.04917],[-0.2174,0.1066],[0.02465,0.2006],[0.2667,0.3282],[0.5088,0.4665],[0.7508,0.5761],[0.9929,0.618],[1.235,0.5761],[1.477,0.4665],[1.719,0.3282],[1.961,0.2006],[2.203,0.1066],[2.445,0.04917],[2.687,0.01971],[2.929,0.006866]],"tone":"main"},{"type":"line","points":[[-3.142,0.005428],[-2.836,0.01558],[-2.53,0.03887],[-2.224,0.08425],[-1.918,0.1586],[-1.611,0.2595],[-1.305,0.3688],[-0.999,0.4554],[-0.6928,0.4886],[-0.3866,0.4554],[-0.08045,0.3688],[0.2257,0.2595],[0.5319,0.1586],[0.8381,0.08425],[1.144,0.03887],[1.45,0.01558],[1.757,0.005428]],"tone":"main"},{"type":"line","points":[[-2.392,0.005428],[-2.086,0.01558],[-1.779,0.03887],[-1.473,0.08425],[-1.167,0.1586],[-0.8608,0.2595],[-0.5546,0.3688],[-0.2485,0.4554],[0.05774,0.4886],[0.3639,0.4554],[0.6701,0.3688],[0.9763,0.2595],[1.282,0.1586],[1.589,0.08425],[1.895,0.03887],[2.201,0.01558],[2.507,0.005428]],"tone":"main"},{"type":"line","points":[[-1.699,0.005428],[-1.393,0.01558],[-1.087,0.03887],[-0.7804,0.08425],[-0.4742,0.1586],[-0.168,0.2595],[0.1382,0.3688],[0.4444,0.4554],[0.7506,0.4886],[1.057,0.4554],[1.363,0.3688],[1.669,0.2595],[1.975,0.1586],[2.281,0.08425],[2.588,0.03887],[2.894,0.01558],[3.2,0.005428]],"tone":"main"},{"type":"line","points":[[-2.087,0.01401],[-1.969,0.04024],[-1.85,0.1004],[-1.731,0.2175],[-1.613,0.4096],[-1.494,0.67],[-1.376,0.9523],[-1.257,1.176],[-1.138,1.262],[-1.02,1.176],[-0.9012,0.9523],[-0.7827,0.67],[-0.6641,0.4096],[-0.5455,0.2175],[-0.4269,0.1004],[-0.3083,0.04024],[-0.1897,0.01401]],"tone":"main"},{"type":"line","points":[[-0.8538,0.01401],[-0.7352,0.04024],[-0.6166,0.1004],[-0.4981,0.2175],[-0.3795,0.4096],[-0.2609,0.67],[-0.1423,0.9523],[-0.02372,1.176],[0.09487,1.262],[0.2135,1.176],[0.332,0.9523],[0.4506,0.67],[0.5692,0.4096],[0.6878,0.2175],[0.8064,0.1004],[0.925,0.04024],[1.044,0.01401]],"tone":"main"},{"type":"line","points":[[0.2846,0.01401],[0.4032,0.04024],[0.5218,0.1004],[0.6404,0.2175],[0.7589,0.4096],[0.8775,0.67],[0.9961,0.9523],[1.115,1.176],[1.233,1.262],[1.352,1.176],[1.47,0.9523],[1.589,0.67],[1.708,0.4096],[1.826,0.2175],[1.945,0.1004],[2.063,0.04024],[2.182,0.01401]],"tone":"main"},{"type":"line","points":[[-2.902,0.006607],[-2.651,0.01897],[-2.399,0.04731],[-2.148,0.1025],[-1.896,0.1931],[-1.645,0.3158],[-1.393,0.4489],[-1.142,0.5543],[-0.8899,0.5947],[-0.6384,0.5543],[-0.3868,0.4489],[-0.1353,0.3158],[0.1163,0.1931],[0.3678,0.1025],[0.6194,0.04731],[0.871,0.01897],[1.123,0.006607]],"tone":"main"},{"type":"line","points":[[-1.938,0.006607],[-1.687,0.01897],[-1.435,0.04731],[-1.184,0.1025],[-0.9321,0.1931],[-0.6805,0.3158],[-0.429,0.4489],[-0.1774,0.5543],[0.07416,0.5947],[0.3257,0.5543],[0.5773,0.4489],[0.8288,0.3158],[1.08,0.1931],[1.332,0.1025],[1.584,0.04731],[1.835,0.01897],[2.087,0.006607]],"tone":"main"},{"type":"line","points":[[-1.048,0.006607],[-0.7968,0.01897],[-0.5452,0.04731],[-0.2937,0.1025],[-0.04212,0.1931],[0.2094,0.3158],[0.461,0.4489],[0.7125,0.5543],[0.9641,0.5947],[1.216,0.5543],[1.467,0.4489],[1.719,0.3158],[1.97,0.1931],[2.222,0.1025],[2.473,0.04731],[2.725,0.01897],[2.977,0.006607]],"tone":"main"},{"type":"line","points":[[-3.198,0.005117],[-2.873,0.01469],[-2.549,0.03665],[-2.224,0.07943],[-1.899,0.1496],[-1.574,0.2447],[-1.25,0.3477],[-0.9248,0.4294],[-0.6,0.4607],[-0.2752,0.4294],[0.04952,0.3477],[0.3743,0.2447],[0.699,0.1496],[1.024,0.07943],[1.349,0.03665],[1.673,0.01469],[1.998,0.005117]],"tone":"main"},{"type":"line","points":[[-2.548,0.005117],[-2.223,0.01469],[-1.899,0.03665],[-1.574,0.07943],[-1.249,0.1496],[-0.9243,0.2447],[-0.5995,0.3477],[-0.2748,0.4294],[0.05,0.4607],[0.3748,0.4294],[0.6995,0.3477],[1.024,0.2447],[1.349,0.1496],[1.674,0.07943],[1.999,0.03665],[2.323,0.01469],[2.648,0.005117]],"tone":"main"},{"type":"line","points":[[-1.948,0.005117],[-1.623,0.01469],[-1.299,0.03665],[-0.9738,0.07943],[-0.649,0.1496],[-0.3243,0.2447],[0.0004809,0.3477],[0.3252,0.4294],[0.65,0.4607],[0.9748,0.4294],[1.3,0.3477],[1.624,0.2447],[1.949,0.1496],[2.274,0.07943],[2.599,0.03665],[2.923,0.01469],[3.248,0.005117]],"tone":"main"},{"type":"line","points":[[-3,0.004432],[-2.625,0.01272],[-2.25,0.03174],[-1.875,0.06879],[-1.5,0.1295],[-1.125,0.2119],[-0.75,0.3011],[-0.375,0.3719],[0,0.3989],[0.375,0.3719],[0.75,0.3011],[1.125,0.2119],[1.5,0.1295],[1.875,0.06879],[2.25,0.03174],[2.625,0.01272],[3,0.004432]],"tone":"main"},{"type":"line","points":[[-2.663,0.00799],[-2.455,0.02294],[-2.247,0.05722],[-2.039,0.124],[-1.831,0.2335],[-1.622,0.382],[-1.414,0.5429],[-1.206,0.6704],[-0.9985,0.7192],[-0.7904,0.6704],[-0.5824,0.5429],[-0.3744,0.382],[-0.1664,0.2335],[0.0416,0.124],[0.2496,0.05722],[0.4576,0.02294],[0.6656,0.00799]],"tone":"main"},{"type":"line","points":[[-1.581,0.00799],[-1.373,0.02294],[-1.165,0.05722],[-0.9569,0.124],[-0.7488,0.2335],[-0.5408,0.382],[-0.3328,0.5429],[-0.1248,0.6704],[0.08321,0.7192],[0.2912,0.6704],[0.4992,0.5429],[0.7072,0.382],[0.9153,0.2335],[1.123,0.124],[1.331,0.05722],[1.539,0.02294],[1.747,0.00799]],"tone":"main"},{"type":"line","points":[[-0.5824,0.00799],[-0.3744,0.02294],[-0.1664,0.05722],[0.0416,0.124],[0.2496,0.2335],[0.4576,0.382],[0.6656,0.5429],[0.8737,0.6704],[1.082,0.7192],[1.29,0.6704],[1.498,0.5429],[1.706,0.382],[1.914,0.2335],[2.122,0.124],[2.33,0.05722],[2.538,0.02294],[2.746,0.00799]],"tone":"main"},{"type":"line","points":[[-2.919,0.006524],[-2.664,0.01873],[-2.409,0.04672],[-2.154,0.1013],[-1.9,0.1906],[-1.645,0.3119],[-1.39,0.4433],[-1.135,0.5474],[-0.8806,0.5872],[-0.6258,0.5474],[-0.371,0.4433],[-0.1163,0.3119],[0.1385,0.1906],[0.3933,0.1013],[0.648,0.04672],[0.9028,0.01873],[1.158,0.006524]],"tone":"main"},{"type":"line","points":[[-1.965,0.006524],[-1.71,0.01873],[-1.455,0.04672],[-1.2,0.1013],[-0.9457,0.1906],[-0.6909,0.3119],[-0.4361,0.4433],[-0.1814,0.5474],[0.07338,0.5872],[0.3281,0.5474],[0.5829,0.4433],[0.8377,0.3119],[1.092,0.1906],[1.347,0.1013],[1.602,0.04672],[1.857,0.01873],[2.111,0.006524]],"tone":"main"},{"type":"line","points":[[-1.084,0.006524],[-0.8294,0.01873],[-0.5746,0.04672],[-0.3199,0.1013],[-0.06511,0.1906],[0.1897,0.3119],[0.4444,0.4433],[0.6992,0.5474],[0.9539,0.5872],[1.209,0.5474],[1.463,0.4433],[1.718,0.3119],[1.973,0.1906],[2.228,0.1013],[2.483,0.04672],[2.737,0.01873],[2.992,0.006524]],"tone":"main"},{"type":"line","points":[[-3.208,0.005053],[-2.879,0.01451],[-2.55,0.03619],[-2.221,0.07843],[-1.892,0.1477],[-1.563,0.2416],[-1.234,0.3433],[-0.9054,0.424],[-0.5765,0.4549],[-0.2476,0.424],[0.08133,0.3433],[0.4102,0.2416],[0.7391,0.1477],[1.068,0.07843],[1.397,0.03619],[1.726,0.01451],[2.055,0.005053]],"tone":"main"},{"type":"line","points":[[-2.583,0.005053],[-2.254,0.01451],[-1.925,0.03619],[-1.596,0.07843],[-1.268,0.1477],[-0.9387,0.2416],[-0.6098,0.3433],[-0.2809,0.424],[0.04804,0.4549],[0.3769,0.424],[0.7058,0.3433],[1.035,0.2416],[1.364,0.1477],[1.693,0.07843],[2.021,0.03619],[2.35,0.01451],[2.679,0.005053]],"tone":"main"},{"type":"line","points":[[-2.007,0.005053],[-1.678,0.01451],[-1.349,0.03619],[-1.02,0.07843],[-0.6911,0.1477],[-0.3622,0.2416],[-0.03329,0.3433],[0.2956,0.424],[0.6245,0.4549],[0.9534,0.424],[1.282,0.3433],[1.611,0.2416],[1.94,0.1477],[2.269,0.07843],[2.598,0.03619],[2.927,0.01451],[3.256,0.005053]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Price rate 0.4: 0 of 6 numbers are silent. Number 1 pays 1.7, so its curves still differ between photos.","hi-Latn":"Keemat ki dar 0.4: 6 mein se 0 numbers silent hain. Number 1 ka KL 1.7 hai, uske curves photos ke beech abhi alag hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.701,1.431,1.151,0.8524,0.5893,0.2798],"range":[0,2],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[0,1,2,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 1: 3 photos, dashed N(0, 1)","hi-Latn":"Number 1: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"0.4"},{"label":"Silent","value":"0 of 6","tone":"bad"},{"label":"Variance","value":"0.03","tone":"main"}]},{"caption":{"en":"Price rate 0.6: 0 of 6 numbers are silent. Number 1 pays 1.5, so its curves still differ between photos.","hi-Latn":"Keemat ki dar 0.6: 6 mein se 0 numbers silent hain. Number 1 ka KL 1.5 hai, uske curves photos ke beech abhi alag hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.498,1.228,0.9486,0.6496,0.3866,0.07708],"range":[0,2],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[4,5,6,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 1: 3 photos, dashed N(0, 1)","hi-Latn":"Number 1: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"0.6"},{"label":"Silent","value":"0 of 6","tone":"bad"},{"label":"Variance","value":"0.05","tone":"main"}]},{"caption":{"en":"Price rate 1.0: 1 of 6 numbers are silent. Number 1 pays 1.24, so its curves still differ between photos.","hi-Latn":"Keemat ki dar 1.0: 6 mein se 1 numbers silent hain. Number 1 ka KL 1.24 hai, uske curves photos ke beech abhi alag hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.242,0.973,0.6931,0.3942,0.1312,0],"range":[0,2],"tones":["main","mute","mute","mute","mute","bad"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[7,8,9,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 1: 3 photos, dashed N(0, 1)","hi-Latn":"Number 1: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"1.0"},{"label":"Silent","value":"1 of 6","tone":"bad"},{"label":"Variance","value":"0.08","tone":"main"}]},{"caption":{"en":"Price rate 1.8: 2 of 6 numbers are silent. Number 1 pays 0.949, so its curves still differ between photos.","hi-Latn":"Keemat ki dar 1.8: 6 mein se 2 numbers silent hain. Number 1 ka KL 0.949 hai, uske curves photos ke beech abhi alag hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.9486,0.6791,0.3993,0.1003,0,0],"range":[0,2],"tones":["main","mute","mute","mute","bad","bad"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[10,11,12,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 1: 3 photos, dashed N(0, 1)","hi-Latn":"Number 1: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"1.8"},{"label":"Silent","value":"2 of 6","tone":"bad"},{"label":"Variance","value":"0.15","tone":"main"}]},{"caption":{"en":"Price rate 3.0: 3 of 6 numbers are silent. Number 1 pays 0.693, so its curves still differ between photos.","hi-Latn":"Keemat ki dar 3.0: 6 mein se 3 numbers silent hain. Number 1 ka KL 0.693 hai, uske curves photos ke beech abhi alag hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.6931,0.4236,0.1438,0,0,0],"range":[0,2],"tones":["main","mute","mute","bad","bad","bad"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[13,14,15,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 1: 3 photos, dashed N(0, 1)","hi-Latn":"Number 1: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"3.0"},{"label":"Silent","value":"3 of 6","tone":"bad"},{"label":"Variance","value":"0.25","tone":"main"}]},{"caption":{"en":"Price rate 5.0: 4 of 6 numbers are silent. Number 1 pays 0.438, so its curves still differ between photos.","hi-Latn":"Keemat ki dar 5.0: 6 mein se 4 numbers silent hain. Number 1 ka KL 0.438 hai, uske curves photos ke beech abhi alag hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.4377,0.1682,0,0,0,0],"range":[0,2],"tones":["main","mute","bad","bad","bad","bad"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[16,17,18,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 1: 3 photos, dashed N(0, 1)","hi-Latn":"Number 1: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"5.0"},{"label":"Silent","value":"4 of 6","tone":"bad"},{"label":"Variance","value":"0.42","tone":"main"}]},{"caption":{"en":"Price rate 8.0: 5 of 6 numbers are silent. Number 1 pays 0.203, so its curves still differ between photos.","hi-Latn":"Keemat ki dar 8.0: 6 mein se 5 numbers silent hain. Number 1 ka KL 0.203 hai, uske curves photos ke beech abhi alag hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.2027,0,0,0,0,0],"range":[0,2],"tones":["main","bad","bad","bad","bad","bad"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[19,20,21,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 1: 3 photos, dashed N(0, 1)","hi-Latn":"Number 1: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"8.0"},{"label":"Silent","value":"5 of 6","tone":"bad"},{"label":"Variance","value":"0.67","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price rate 0.4: 0 of 6 numbers are silent. Number 3 pays 1.15, so its curves still differ between photos.","hi-Latn":"Keemat ki dar 0.4: 6 mein se 0 numbers silent hain. Number 3 ka KL 1.15 hai, uske curves photos ke beech abhi alag hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.701,1.431,1.151,0.8524,0.5893,0.2798],"range":[0,2],"tones":["mute","mute","main","mute","mute","mute"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[22,23,24,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 3: 3 photos, dashed N(0, 1)","hi-Latn":"Number 3: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"0.4"},{"label":"Silent","value":"0 of 6","tone":"bad"},{"label":"Variance","value":"0.10","tone":"main"}]},{"caption":{"en":"Price rate 0.6: 0 of 6 numbers are silent. Number 3 pays 0.949, so its curves still differ between photos.","hi-Latn":"Keemat ki dar 0.6: 6 mein se 0 numbers silent hain. Number 3 ka KL 0.949 hai, uske curves photos ke beech abhi alag hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.498,1.228,0.9486,0.6496,0.3866,0.07708],"range":[0,2],"tones":["mute","mute","main","mute","mute","mute"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[10,11,12,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 3: 3 photos, dashed N(0, 1)","hi-Latn":"Number 3: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"0.6"},{"label":"Silent","value":"0 of 6","tone":"bad"},{"label":"Variance","value":"0.15","tone":"main"}]},{"caption":{"en":"Price rate 1.0: 1 of 6 numbers are silent. Number 3 pays 0.693, so its curves still differ between photos.","hi-Latn":"Keemat ki dar 1.0: 6 mein se 1 numbers silent hain. Number 3 ka KL 0.693 hai, uske curves photos ke beech abhi alag hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.242,0.973,0.6931,0.3942,0.1312,0],"range":[0,2],"tones":["mute","mute","main","mute","mute","bad"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[13,14,15,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 3: 3 photos, dashed N(0, 1)","hi-Latn":"Number 3: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"1.0"},{"label":"Silent","value":"1 of 6","tone":"bad"},{"label":"Variance","value":"0.25","tone":"main"}]},{"caption":{"en":"Price rate 1.8: 2 of 6 numbers are silent. Number 3 pays 0.399, so its curves still differ between photos.","hi-Latn":"Keemat ki dar 1.8: 6 mein se 2 numbers silent hain. Number 3 ka KL 0.399 hai, uske curves photos ke beech abhi alag hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.9486,0.6791,0.3993,0.1003,0,0],"range":[0,2],"tones":["mute","mute","main","mute","bad","bad"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[25,26,27,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 3: 3 photos, dashed N(0, 1)","hi-Latn":"Number 3: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"1.8"},{"label":"Silent","value":"2 of 6","tone":"bad"},{"label":"Variance","value":"0.45","tone":"main"}]},{"caption":{"en":"Price rate 3.0: 3 of 6 numbers are silent. Number 3 pays 0.144, so its curves still differ between photos.","hi-Latn":"Keemat ki dar 3.0: 6 mein se 3 numbers silent hain. Number 3 ka KL 0.144 hai, uske curves photos ke beech abhi alag hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.6931,0.4236,0.1438,0,0,0],"range":[0,2],"tones":["mute","mute","main","bad","bad","bad"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[28,29,30,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 3: 3 photos, dashed N(0, 1)","hi-Latn":"Number 3: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"3.0"},{"label":"Silent","value":"3 of 6","tone":"bad"},{"label":"Variance","value":"0.75","tone":"main"}]},{"caption":{"en":"Price rate 5.0: 4 of 6 numbers are silent. Number 3 pays 0, so its curves are all the standard one.","hi-Latn":"Keemat ki dar 5.0: 6 mein se 4 numbers silent hain. Number 3 ka KL 0 hai, uske curves sab standard wale hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.4377,0.1682,0,0,0,0],"range":[0,2],"tones":["mute","mute","bad","bad","bad","bad"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[31,31,31,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 3: 3 photos, dashed N(0, 1)","hi-Latn":"Number 3: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"5.0"},{"label":"Silent","value":"4 of 6","tone":"bad"},{"label":"Variance","value":"1.00","tone":"main"}]},{"caption":{"en":"Price rate 8.0: 5 of 6 numbers are silent. Number 3 pays 0, so its curves are all the standard one.","hi-Latn":"Keemat ki dar 8.0: 6 mein se 5 numbers silent hain. Number 3 ka KL 0 hai, uske curves sab standard wale hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.2027,0,0,0,0,0],"range":[0,2],"tones":["mute","bad","bad","bad","bad","bad"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[31,31,31,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 3: 3 photos, dashed N(0, 1)","hi-Latn":"Number 3: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"8.0"},{"label":"Silent","value":"5 of 6","tone":"bad"},{"label":"Variance","value":"1.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Price rate 0.4: 0 of 6 numbers are silent. Number 5 pays 0.589, so its curves still differ between photos.","hi-Latn":"Keemat ki dar 0.4: 6 mein se 0 numbers silent hain. Number 5 ka KL 0.589 hai, uske curves photos ke beech abhi alag hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.701,1.431,1.151,0.8524,0.5893,0.2798],"range":[0,2],"tones":["mute","mute","mute","mute","main","mute"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[32,33,34,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 5: 3 photos, dashed N(0, 1)","hi-Latn":"Number 5: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"0.4"},{"label":"Silent","value":"0 of 6","tone":"bad"},{"label":"Variance","value":"0.31","tone":"main"}]},{"caption":{"en":"Price rate 0.6: 0 of 6 numbers are silent. Number 5 pays 0.387, so its curves still differ between photos.","hi-Latn":"Keemat ki dar 0.6: 6 mein se 0 numbers silent hain. Number 5 ka KL 0.387 hai, uske curves photos ke beech abhi alag hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.498,1.228,0.9486,0.6496,0.3866,0.07708],"range":[0,2],"tones":["mute","mute","mute","mute","main","mute"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[35,36,37,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 5: 3 photos, dashed N(0, 1)","hi-Latn":"Number 5: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"0.6"},{"label":"Silent","value":"0 of 6","tone":"bad"},{"label":"Variance","value":"0.46","tone":"main"}]},{"caption":{"en":"Price rate 1.0: 1 of 6 numbers are silent. Number 5 pays 0.131, so its curves still differ between photos.","hi-Latn":"Keemat ki dar 1.0: 6 mein se 1 numbers silent hain. Number 5 ka KL 0.131 hai, uske curves photos ke beech abhi alag hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.242,0.973,0.6931,0.3942,0.1312,0],"range":[0,2],"tones":["mute","mute","mute","mute","main","bad"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[38,39,40,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 5: 3 photos, dashed N(0, 1)","hi-Latn":"Number 5: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"1.0"},{"label":"Silent","value":"1 of 6","tone":"bad"},{"label":"Variance","value":"0.77","tone":"main"}]},{"caption":{"en":"Price rate 1.8: 2 of 6 numbers are silent. Number 5 pays 0, so its curves are all the standard one.","hi-Latn":"Keemat ki dar 1.8: 6 mein se 2 numbers silent hain. Number 5 ka KL 0 hai, uske curves sab standard wale hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.9486,0.6791,0.3993,0.1003,0,0],"range":[0,2],"tones":["mute","mute","mute","mute","bad","bad"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[31,31,31,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 5: 3 photos, dashed N(0, 1)","hi-Latn":"Number 5: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"1.8"},{"label":"Silent","value":"2 of 6","tone":"bad"},{"label":"Variance","value":"1.00","tone":"main"}]},{"caption":{"en":"Price rate 3.0: 3 of 6 numbers are silent. Number 5 pays 0, so its curves are all the standard one.","hi-Latn":"Keemat ki dar 3.0: 6 mein se 3 numbers silent hain. Number 5 ka KL 0 hai, uske curves sab standard wale hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.6931,0.4236,0.1438,0,0,0],"range":[0,2],"tones":["mute","mute","mute","bad","bad","bad"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[31,31,31,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 5: 3 photos, dashed N(0, 1)","hi-Latn":"Number 5: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"3.0"},{"label":"Silent","value":"3 of 6","tone":"bad"},{"label":"Variance","value":"1.00","tone":"main"}]},{"caption":{"en":"Price rate 5.0: 4 of 6 numbers are silent. Number 5 pays 0, so its curves are all the standard one.","hi-Latn":"Keemat ki dar 5.0: 6 mein se 4 numbers silent hain. Number 5 ka KL 0 hai, uske curves sab standard wale hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.4377,0.1682,0,0,0,0],"range":[0,2],"tones":["mute","mute","bad","bad","bad","bad"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[31,31,31,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 5: 3 photos, dashed N(0, 1)","hi-Latn":"Number 5: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"5.0"},{"label":"Silent","value":"4 of 6","tone":"bad"},{"label":"Variance","value":"1.00","tone":"main"}]},{"caption":{"en":"Price rate 8.0: 5 of 6 numbers are silent. Number 5 pays 0, so its curves are all the standard one.","hi-Latn":"Keemat ki dar 8.0: 6 mein se 5 numbers silent hain. Number 5 ka KL 0 hai, uske curves sab standard wale hain."},"panels":[{"type":"bars","names":["1","2","3","4","5","6"],"values":[0.2027,0,0,0,0,0],"range":[0,2],"tones":["mute","bad","bad","bad","bad","bad"],"title":{"en":"Mean KL of each code number","hi-Latn":"Har code number ka mean KL"}},{"type":"plot","x":[-3.5,3.5],"y":[0,2.6],"marks":[31,31,31,3],"xLabel":"z","yLabel":"density","title":{"en":"Number 5: 3 photos, dashed N(0, 1)","hi-Latn":"Number 5: 3 photos, dashed N(0, 1)"}}],"readouts":[{"label":"Rate","value":"8.0"},{"label":"Silent","value":"5 of 6","tone":"bad"},{"label":"Variance","value":"1.00","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does a Gaussian with mean m and variance v pay against the unit Gaussian, and when is a code number silent?",
+    "back": "Half of (m squared + v - 1 - log v). It is silent when this price, averaged over the photos, is almost 0: the curve is then the unit one for every photo and tells nothing."
+  },
+  "related": [
+    "ml-noise-outside-the-knob",
+    "ml-photo-squeezed-to-few"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Code ke wo numbers jo kuch nahi bolte",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `k`, `kl_line` aur `var_line` ki line se shuru hota hai. Phir `n` lines mein `mu` ke `k` numbers aur `n` lines mein `logvar` ke `k` numbers.",
+      "output_format": "Har case ke liye `k` lines, har code number ki ek, kram mein: uska mean KL 6 decimals ke saath aur uski state. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ k ≤ 256`\n- `the sum of n · k over all cases ≤ 40000`\n- `-10 ≤ mu ≤ 10, at most 3 decimals`\n- `-10000 ≤ logvar ≤ 10000, at most 3 decimals`\n- `0 ≤ kl_line, var_line ≤ 10`\n- mean ya variance apni line ke bilkul barabar hai, ya us se kam se kam `0.00000001` door",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo aur ek code number hamesha hota hai.",
+        "ties": "Line ke barabar value us se kam nahi hai, isliye wo silent ya stuck nahi ginti.",
+        "floating": "Mean KL 0.000001 ki chhoot ke saath dekha jaata hai; states barabar honi chahiye."
+      },
+      "hints": [
+        "Dono densities ka logarithm likho. $\\pi$ wala constant dono mein ek hi hai aur kat jaata hai. Jo bachta hai wo $z^2$ aur $(z - \\mu)^2$ se bana hai.",
+        "Photo ke apne curve mein $(z - \\mu)^2$ ka mean variance hai aur $z^2$ ka mean variance plus $\\mu^2$. Inhe rakho to ek chhote sum ka aadha bachta hai.",
+        "Koi bhi exponential lene se pehle `logvar` ko range mein lao. Phir mean aur variance dono photos ke saath chalte hain, code numbers ke saath nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek code number lo, loop mein har photo ki keemat jodo, aur uske means ka variance definition se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Log variances ko range mein lao, poori table closed form mein rakho, photos ke saath average lo, aur do comparisons se states chuno."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saare variance 1 hain, isliye har keemat mean ke square ki aadhi hai: 0.5, 0 aur 2. Number 1 photos ke beech hilta hai, number 2 silent hai, aur number 3 ek hi jagah baithne ke 2 deta hai."
+            },
+            {
+              "explanation": "Keemat 0.5 apni line ke barabar hai aur variance 0 apni line ke barabar. Koi bhi kam nahi, isliye number working gina jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein chhe code numbers ki keemat bars mein. Daayein ek chune hue code number ke liye teen photos ke bell curves, dashed standard curve ke upar. Keemat ki dar badhti hai to bars ek ek karke 0 ho jaate hain aur unke curves standard wale ban jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Mean m aur variance v wala Gaussian unit Gaussian ke saamne kitni keemat deta hai, aur code number silent kab hota hai?",
+        "back": "(m ka square + v - 1 - log v) ka aadha. Jab photos par iska average lagbhag 0 ho to wo silent hai: har photo ke liye curve unit wala hi hai aur kuch nahi batata."
+      }
+    }
+  }
+}
