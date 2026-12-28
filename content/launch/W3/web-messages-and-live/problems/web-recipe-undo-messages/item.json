@@ -1,0 +1,1224 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-recipe-undo-messages",
+  "version": 1,
+  "title": "Bring Nani's recipe back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "components",
+      "live-region",
+      "timers"
+    ],
+    "patterns": [
+      "message-queue",
+      "undo"
+    ],
+    "extra": [
+      "accessibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, checks and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w3",
+      "module": "Messages that are heard",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Three things are separate: which message is on show, whether its time may run, and where a row belongs. Solve them one by one.",
+    "Keep the deleted rows in a queue; the first one is on show. Let one function look at the pointer and the focus and decide whether the time runs.",
+    "For the undo, remember the order of all rows from the start, not the neighbour. For the time, call the deciding function also when a new message appears."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "time.js",
+        "content": {
+          "$file": "start/time.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "newest-replaces",
+      "why": "A new message takes the place of the one on show, so the first of two quick deletes cannot be undone.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/newest-replaces/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-mouse-waits",
+      "why": "The time stands still only for the pointer, so the box empties while a keyboard user is on Undo.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/only-the-mouse-waits/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-message-ignores-pointer",
+      "why": "The time is stopped only when the pointer enters, so a message that arrives under a resting pointer leaves.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/new-message-ignores-pointer/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "neighbour-remembered",
+      "why": "It remembers the row that came next, and when that one is deleted too, the row goes to the end.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/neighbour-remembered/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "delete",
+      "hidden": false,
+      "title": {
+        "en": "A delete is told, and can be undone",
+        "hg": "Delete bataya jaata hai, aur undo ho sakta hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": ""
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Delete Dal dhokli"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#recipes .name"
+          },
+          "are": [
+            "Gajar halwa",
+            "Aam ka achaar",
+            "Methi thepla",
+            "Kesar shrikhand"
+          ],
+          "say": {
+            "en": "The list should hold these recipes, in the first order.",
+            "hg": "List me yahi recipes hone chahiye, pehle order me."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Dal dhokli deleted"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Close"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#title"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#recipes .name"
+          },
+          "are": [
+            "Gajar halwa",
+            "Dal dhokli",
+            "Aam ka achaar",
+            "Methi thepla",
+            "Kesar shrikhand"
+          ],
+          "say": {
+            "en": "The list should hold these recipes, in the first order.",
+            "hg": "List me yahi recipes hone chahiye, pehle order me."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Delete Dal dhokli"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": ""
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#actions"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "leaves",
+      "hidden": false,
+      "title": {
+        "en": "A message stays 8000 ms and leaves",
+        "hg": "Message 8000 ms rukta hai aur jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Delete Kesar shrikhand"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Kesar shrikhand deleted"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": ""
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#actions"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#recipes .name"
+          },
+          "are": [
+            "Gajar halwa",
+            "Dal dhokli",
+            "Aam ka achaar",
+            "Methi thepla"
+          ],
+          "say": {
+            "en": "The list should hold these recipes, in the first order.",
+            "hg": "List me yahi recipes hone chahiye, pehle order me."
+          }
+        }
+      ]
+    },
+    {
+      "id": "queue",
+      "hidden": false,
+      "title": {
+        "en": "The second message waits for its turn",
+        "hg": "Doosra message apni baari ka intezaar karta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Delete Gajar halwa"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Delete Methi thepla"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Gajar halwa deleted"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Methi thepla deleted"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Methi thepla deleted",
+          "say": {
+            "en": "The second message should get its own full 8000 ms.",
+            "hg": "Doosre message ko apne poore 8000 ms milne chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": ""
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#actions"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#recipes .name"
+          },
+          "are": [
+            "Dal dhokli",
+            "Aam ka achaar",
+            "Kesar shrikhand"
+          ],
+          "say": {
+            "en": "The list should hold these recipes, in the first order.",
+            "hg": "List me yahi recipes hone chahiye, pehle order me."
+          }
+        }
+      ]
+    },
+    {
+      "id": "focus-waits",
+      "hidden": false,
+      "title": {
+        "en": "Time stands still while the focus is in the box",
+        "hg": "Focus box me ho to samay ruka rehta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Delete Aam ka achaar"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "do": "focus",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Aam ka achaar deleted",
+          "say": {
+            "en": "The message should stay while the pointer or the focus is at the box.",
+            "hg": "Jab tak pointer ya focus box par hai, message rehna chahiye."
+          }
+        },
+        {
+          "do": "focus",
+          "on": {
+            "css": "#title"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Aam ka achaar deleted",
+          "say": {
+            "en": "After both have left, the message should get the full 8000 ms again.",
+            "hg": "Dono ke hatne ke baad message ko phir poore 8000 ms milne chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": ""
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#actions"
+          }
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "hidden": false,
+      "title": {
+        "en": "Close brings the next message",
+        "hg": "Close agla message laata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Delete Dal dhokli"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Delete Gajar halwa"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Dal dhokli deleted"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Gajar halwa deleted"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#title"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": ""
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#actions"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#recipes .name"
+          },
+          "are": [
+            "Aam ka achaar",
+            "Methi thepla",
+            "Kesar shrikhand"
+          ],
+          "say": {
+            "en": "The list should hold these recipes, in the first order.",
+            "hg": "List me yahi recipes hone chahiye, pehle order me."
+          }
+        }
+      ]
+    },
+    {
+      "id": "pointer-waits",
+      "hidden": true,
+      "title": {
+        "en": "Time stands still under the pointer",
+        "hg": "Pointer ke neeche samay ruka rehta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Delete Methi thepla"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "do": "hover",
+          "on": {
+            "css": "#message"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Methi thepla deleted",
+          "say": {
+            "en": "The message should stay while the pointer or the focus is at the box.",
+            "hg": "Jab tak pointer ya focus box par hai, message rehna chahiye."
+          }
+        },
+        {
+          "do": "hover",
+          "on": {
+            "css": "#title"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Methi thepla deleted",
+          "say": {
+            "en": "After both have left, the message should get the full 8000 ms again.",
+            "hg": "Dono ke hatne ke baad message ko phir poore 8000 ms milne chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": ""
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#actions"
+          }
+        }
+      ]
+    },
+    {
+      "id": "resting-pointer",
+      "hidden": true,
+      "title": {
+        "en": "The next message arrives under a resting pointer",
+        "hg": "Agla message ruke hue pointer ke neeche aata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Delete Gajar halwa"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Delete Aam ka achaar"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Aam ka achaar deleted"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Delete Gajar halwa"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Aam ka achaar deleted",
+          "say": {
+            "en": "The pointer still rests on the box, so this message should stay.",
+            "hg": "Pointer abhi box par hi hai, isliye ye message rehna chahiye."
+          }
+        },
+        {
+          "do": "focus",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "hover",
+          "on": {
+            "css": "#title"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Aam ka achaar deleted",
+          "say": {
+            "en": "The message should stay while the pointer or the focus is at the box.",
+            "hg": "Jab tak pointer ya focus box par hai, message rehna chahiye."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#recipes .name"
+          },
+          "are": [
+            "Gajar halwa",
+            "Dal dhokli",
+            "Methi thepla",
+            "Kesar shrikhand"
+          ],
+          "say": {
+            "en": "The list should hold these recipes, in the first order.",
+            "hg": "List me yahi recipes hone chahiye, pehle order me."
+          }
+        }
+      ]
+    },
+    {
+      "id": "undo-order",
+      "hidden": true,
+      "title": {
+        "en": "Rows go back to the first order",
+        "hg": "Rows pehle order me wapas aati hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Delete Dal dhokli"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Delete Aam ka achaar"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Delete Kesar shrikhand"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#recipes .name"
+          },
+          "are": [
+            "Gajar halwa",
+            "Dal dhokli",
+            "Methi thepla"
+          ],
+          "say": {
+            "en": "The list should hold these recipes, in the first order.",
+            "hg": "List me yahi recipes hone chahiye, pehle order me."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Aam ka achaar deleted"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#recipes .name"
+          },
+          "are": [
+            "Gajar halwa",
+            "Dal dhokli",
+            "Aam ka achaar",
+            "Methi thepla"
+          ],
+          "say": {
+            "en": "The list should hold these recipes, in the first order.",
+            "hg": "List me yahi recipes hone chahiye, pehle order me."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Kesar shrikhand deleted"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#recipes .name"
+          },
+          "are": [
+            "Gajar halwa",
+            "Dal dhokli",
+            "Aam ka achaar",
+            "Methi thepla",
+            "Kesar shrikhand"
+          ],
+          "say": {
+            "en": "The list should hold these recipes, in the first order.",
+            "hg": "List me yahi recipes hone chahiye, pehle order me."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Delete Aam ka achaar"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Delete Dal dhokli"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Aam ka achaar deleted"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#recipes .name"
+          },
+          "are": [
+            "Gajar halwa",
+            "Aam ka achaar",
+            "Methi thepla",
+            "Kesar shrikhand"
+          ],
+          "say": {
+            "en": "The list should hold these recipes, in the first order.",
+            "hg": "List me yahi recipes hone chahiye, pehle order me."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Dal dhokli deleted"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#recipes .name"
+          },
+          "are": [
+            "Gajar halwa",
+            "Dal dhokli",
+            "Aam ka achaar",
+            "Methi thepla",
+            "Kesar shrikhand"
+          ],
+          "say": {
+            "en": "The list should hold these recipes, in the first order.",
+            "hg": "List me yahi recipes hone chahiye, pehle order me."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": ""
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#actions"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "hidden": true,
+      "title": {
+        "en": "All by the keyboard, and full time for the next",
+        "hg": "Sab keyboard se, aur agle ko poora samay"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "role": "button",
+            "name": "Delete Methi thepla"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#title"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Delete Kesar shrikhand"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Methi thepla deleted"
+        },
+        {
+          "do": "focus",
+          "on": {
+            "css": "#title"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#recipes .name"
+          },
+          "are": [
+            "Gajar halwa",
+            "Dal dhokli",
+            "Aam ka achaar",
+            "Methi thepla"
+          ],
+          "say": {
+            "en": "The list should hold these recipes, in the first order.",
+            "hg": "List me yahi recipes hone chahiye, pehle order me."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Delete Methi thepla"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Kesar shrikhand deleted"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Kesar shrikhand deleted"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "5 seconds later"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": ""
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#actions"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#recipes .name"
+          },
+          "are": [
+            "Gajar halwa",
+            "Dal dhokli",
+            "Aam ka achaar",
+            "Methi thepla"
+          ],
+          "say": {
+            "en": "The list should hold these recipes, in the first order.",
+            "hg": "List me yahi recipes hone chahiye, pehle order me."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "When must the time of a message stand still?",
+    "back": "While the pointer is on it or the focus is in it, also when it arrives there."
+  },
+  "related": [
+    "web-gas-agency-aloud",
+    "web-lecture-upload-progress"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nani ki recipe wapas lao",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teen baatein alag hain: kaunsa message dikh raha hai, uska samay chal sakta hai ya nahi, aur row ki jagah kahan hai. Ek-ek karke suljhao.",
+        "Delete hui rows ko queue me rakho; pehli wali dikhti hai. Ek function pointer aur focus dekhe aur tay kare ki samay chalega ya nahi.",
+        "Undo ke liye shuru se saari rows ka order yaad rakho, padosi nahi. Samay ke liye tay karne wala function naya message aane par bhi bulao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Message ka samay kab ruka rehna chahiye?",
+        "back": "Jab pointer us par ho ya focus uske andar ho, tab bhi jab message wahin aaya ho."
+      }
+    }
+  }
+}
