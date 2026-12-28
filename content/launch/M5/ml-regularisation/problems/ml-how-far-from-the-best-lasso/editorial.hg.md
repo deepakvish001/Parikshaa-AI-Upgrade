@@ -38,7 +38,7 @@ Har wo multiple aazmao jahan koi column apni limit chhoota hai aur use saare col
 
 ### Optimal
 
-`B(c·r)` `(c · (r·y) - c² · (r·r) / 2) / n` hai, ek parabola jiski choti `(r·y) / (r·r)` par hai. Size mein `n·lam / max|x_j · r|` tak ke saare `c` allowed hain. Neeche khulne wala parabola apni choti ke sabse paas wale allowed point par sabse achha hota hai, isliye choti ko interval mein clip karo. Do matrix products saare offers ka kaam kar dete hain.
+`B(c·r)` ka formula `(c · (r·y) - c² · (r·r) / 2) / n` hai: ek parabola jiski choti `(r·y) / (r·r)` par hai. Size mein `n·lam / max|x_j · r|` tak ke saare `c` allowed hain. Neeche khulne wala parabola apni choti ke sabse paas wale allowed point par sabse achha hota hai, isliye choti ko interval mein clip karo. Do matrix products saare offers ka kaam kar dete hain.
 
 ## Code likho
 

@@ -4,6 +4,8 @@ For a penalty $\lambda$ and a hidden row $i$, find the base $b$ and the weights 
 
 $$\sum_{j \ne i} (y_j - b - x_j \cdot w)^2 + \lambda \|w\|^2$$
 
+Here $x_j$ is row $j$ of `X` (the measures of one order), $y_j$ is the cloth that order took, and $\|w\|^2$ is the sum of the squared weights.
+
 The **miss** of row $i$ is $m_i = y_i - b - x_i \cdot w$, with this $b$ and $w$, which have never seen row $i$. For every penalty she wants two numbers:
 
 $$\frac{1}{n} \sum_{i=1}^{n} m_i^2 \qquad \text{and} \qquad \max_i |m_i|$$

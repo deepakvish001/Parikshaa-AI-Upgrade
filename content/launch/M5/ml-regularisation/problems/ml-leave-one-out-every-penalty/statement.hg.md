@@ -4,6 +4,8 @@ Penalty $\lambda$ aur chhupi row $i$ ke liye wo base $b$ aur weights $w$ nikalo 
 
 $$\sum_{j \ne i} (y_j - b - x_j \cdot w)^2 + \lambda \|w\|^2$$
 
+Yahan $x_j$, `X` ki row $j$ hai (ek order ke naap), $y_j$ us order mein laga kapda hai, aur $\|w\|^2$ weights ke squares ka sum hai.
+
 Row $i$ ki **galti** $m_i = y_i - b - x_i \cdot w$ hai, inhi $b$ aur $w$ ke saath, jinhone row $i$ kabhi nahi dekhi. Har penalty ke liye use do numbers chahiye:
 
 $$\frac{1}{n} \sum_{i=1}^{n} m_i^2 \qquad \text{aur} \qquad \max_i |m_i|$$

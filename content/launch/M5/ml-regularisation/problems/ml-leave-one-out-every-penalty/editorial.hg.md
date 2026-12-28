@@ -37,7 +37,7 @@ Centred clue -1, 0, 1 hai aur uski squared length 2. Row 1 ka kheenchav 1/3 + 1 
 
 ### Optimal
 
-Row `i` chhupao aur uske guess ko `g` kaho. `y_i` ki jagah `g` rakho: row ke bina wala model ab bhi sabse achha hai, kyunki nayi row ka koi kharcha nahi. Isliye `y_i` ka `g - y_i` jitna badlaav poore model ka guess `i` par `g` tak le jaata hai, aur use badlaav ke `h` guna hilata hai. Isse `y_i - g` aam galti by `1 - h` nikalta hai. Centred table ka ek `svd` saari penalties ki galtiyan aur kheenchav `n × r × L` size ke products se deta hai.
+Row `i` chhupao aur uske guess ko `g` kaho. `y_i` ki jagah `g` rakho: row ke bina wala model ab bhi sabse achha hai, kyunki nayi row ka koi kharcha nahi. Isliye `y_i` ka `g - y_i` jitna badlaav poore model ka guess `i` par `g` tak le jaata hai, aur use badlaav ke `h` guna hilata hai. Isse `y_i - g` wahi hai jo aam galti ko `1 - h` se divide karne par milta hai. Centred table ka ek `svd` saari penalties ki galtiyan aur kheenchav `n × r × L` size ke products se deta hai.
 
 ## Code likho
 

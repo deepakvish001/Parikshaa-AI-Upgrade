@@ -10,12 +10,12 @@ $$B(u) = \frac{1}{n} \, y \cdot u - \frac{1}{2n} \|u\|^2$$
 
 Here is the useful fact: $B(u) \le C(w')$ for every allowed $u$ and **all** weights $w'$, even the best ones. So if you find an allowed $u$ with $B(u)$ close to $C(w)$, then $w$ is close to the best cost, whoever made it.
 
-A good place to look is the leftover $r = y - Xw$. But $r$ itself is often not allowed, so look at all its multiples: $u = c \, r$ for any real number $c$, also a negative one.
+A good place to look is the leftover $r = y - Xw$. But $r$ itself is often not allowed, so look at all its multiples: $u = cr$ for any real number $c$, also a negative one.
 
 **Write `certify(X, y, lam, W)`.** `X` has shape `(n, d)`, `y` has shape `(n,)`, and `W` has shape `(m, d)`: each row is one offer of weights. Return an array of shape `(m, 3)` with three numbers for each offer:
 
 - its cost $C(w)$,
-- its bound: the **largest** $B(c \, r)$ over all $c$ for which $c \, r$ is allowed,
+- its bound: the **largest** $B(cr)$ over all $c$ for which $cr$ is allowed,
 - its gap: cost minus bound.
 
 If $\|r\|^2 \le 0.000000000001$, treat the leftover as 0; then the bound is 0. Do not change the inputs.
