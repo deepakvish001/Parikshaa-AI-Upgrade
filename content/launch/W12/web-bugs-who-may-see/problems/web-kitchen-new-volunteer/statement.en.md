@@ -1,8 +1,8 @@
 **Raghunath Shastri, trustee, Shri Annakshetra kitchen, Wai:**
 
-"On Monday, 9 November, a boy named Kunal joined through our page. By evening he was telling everyone how much rice we have: he had opened the store-room ledger, which only our storekeeper, Sulochana-tai, may see. The register called him a storekeeper. She never made him one, and the joining form does not even ask for a role!
+"On Monday, 9 November, a boy named Kunal joined through our page. By evening he had read the store-room ledger, which only our storekeeper, Sulochana-tai, may see. The register called him a storekeeper. She never made him one, and the joining form does not even ask for a role!
 
-While looking into it I saw one more thing. What `/api/volunteers` sends has long rows of letters and digits beside each name. Why should every volunteer get those? I have struck Kunal off; he will join again."
+One more thing: what `/api/volunteers` sends has long rows of letters and digits beside each name. Why should every volunteer get those? I have struck Kunal off; he will join again."
 
 **How the app should work**
 
@@ -12,6 +12,6 @@ While looking into it I saw one more thing. What `/api/volunteers` sends has lon
 - Wherever a volunteer is sent out, it is exactly `id`, `name`, `phone`, `days`, `role`: in the list, in `GET /api/me`, and in the answers to joining, signing in and every change.
 - `POST /api/sign-in` `{"phone": "9800000101", "password": "brass-lamp"}` is Sulochana. Devdatta is `9800000102`, `sunday-rotis`.
 
-`data/` and `public/style.css` are fixed: the kitchen's own records, and the look of the page. The server listens on `process.env.PORT`.
+`data/` and `public/style.css` are fixed. The server listens on `process.env.PORT`.
 
 **Find the cause and repair it; every other answer must stay as it is.**

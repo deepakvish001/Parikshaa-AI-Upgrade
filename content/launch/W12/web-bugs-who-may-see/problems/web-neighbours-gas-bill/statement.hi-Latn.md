@@ -1,6 +1,6 @@
 **Farida Khan, consumer 40218, ne Annapurna Gas, Rewa ko likha:**
 
-"Sunday ko maine aapke page par apna October ka bill, 7031, khola. Bill ka number upar address me dikhta hai, isliye wapas aane ke liye maine use khud type kiya, aur galti se **7013** likh diya. Khul gaya 16 number wale Mahesh Tiwari ka bill: unka naam, unka address, teen cylinder, ₹2,568. Mujhe laga tha ki page kahega aisa koi bill nahi hai. Agar main unka padh sakti hoon, to mera kaun padh raha hai?"
+"Sunday ko maine aapke page par apna October ka bill, 7031, khola. Wapas aane ke liye maine uska number address me khud type kiya, aur galti se **7013** likh diya. Khul gaya 16 number wale Mahesh Tiwari ka bill: unka naam, unka address, teen cylinder, ₹2,568. Mujhe laga tha ki page kahega aisa koi bill nahi hai. Agar main unka padh sakti hoon, to mera kaun padh raha hai?"
 
 **App ko kaise chalna chahiye**
 

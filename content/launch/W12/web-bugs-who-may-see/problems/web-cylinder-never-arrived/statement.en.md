@@ -1,6 +1,6 @@
 **Vinod Agrawal, Annapurna Gas, Satna:**
 
-"Mrs Rekha Sahu waited two days for her cylinder, booking 512. Our register said **Delivered, 18 November, 11:20**, so nobody went. Raju, who drives the van, never touched it: the booking's history shows not his number but **30412**, a customer from another street! Only our page has the button 'Mark delivered'; customers have none, I looked. How did he do it? I have set 512 back to booked. Please see that it stays so."
+"Mrs Rekha Sahu waited two days for her cylinder, booking 512. Our register said **Delivered, 18 November, 11:20**, so nobody went. Raju, who drives the van, never touched it: the booking's history shows not his number but **30412**, a customer from another street! Only our page has the button 'Mark delivered'; customers have none, I looked. How did he do it?"
 
 **How the app should work**
 
@@ -10,6 +10,6 @@
 - All else is the office's: marking delivered, the van (`PUT /api/bookings/512/van` `{"van": "Van 1"}`), a booking's `/history`, `/api/office`. Any customer who tries gets `403`, `{"error": "Office only"}`, and nothing changes.
 - The office sees all bookings, and may cancel any.
 
-`data/` and `public/style.css` are fixed: our records, and the look of the page. The server listens on `process.env.PORT`.
+`data/` and `public/style.css` are fixed. The server listens on `process.env.PORT`.
 
 **Find the cause and repair it; every other answer must stay as it is.**

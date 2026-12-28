@@ -1,6 +1,6 @@
 **Vinod Agrawal, Annapurna Gas, Satna:**
 
-"Rekha Sahu ji ne apne cylinder ka do din intezaar kiya, booking 512. Hamare register me likha tha **Delivered, 18 November, 11:20**, isliye koi gaya hi nahi. Van chalane wale Raju ne use chhua bhi nahi: booking ki history me uska number nahi, **30412** hai, doosri gali ka ek customer! 'Mark delivered' button sirf hamare page par hai; customers ke page par nahi, maine dekha hai. Usne kiya kaise? Maine 512 ko wapas booked kar diya hai. Dekhiye ki wo waisa hi rahe."
+"Rekha Sahu ji ne apne cylinder ka do din intezaar kiya, booking 512. Hamare register me likha tha **Delivered, 18 November, 11:20**, isliye koi gaya hi nahi. Van chalane wale Raju ne use chhua bhi nahi: booking ki history me uska number nahi, **30412** hai, doosri gali ka ek customer! 'Mark delivered' button sirf hamare page par hai; customers ke page par nahi, maine dekha hai. Usne kiya kaise?"
 
 **App ko kaise chalna chahiye**
 
@@ -10,6 +10,6 @@
 - Baaki sab office ka hai: delivered likhna, van (`PUT /api/bookings/512/van` `{"van": "Van 1"}`), booking ki `/history`, `/api/office`. Jo bhi customer koshish kare use `403`, `{"error": "Office only"}` mile, aur kuch na badle.
 - Office saari bookings dekhta hai, aur koi bhi cancel kar sakta hai.
 
-`data/` aur `public/style.css` fixed hain: hamare records, aur page ka look. Server `process.env.PORT` par sunta hai.
+`data/` aur `public/style.css` fixed hain. Server `process.env.PORT` par sunta hai.
 
 **Wajah dhoondho aur theek karo; baaki har jawab waisa hi rehna chahiye.**
