@@ -5,7 +5,7 @@ Nadipur Today ke reporters ka press desk `/desk` par hai. Desk taiyaar hai, leki
 **`signIn`**, us form se jisme **Email**, **Password** aur button **Sign in** hai:
 
 - Password sahi: store me session kholo, aur uski id cookie `session` me rakho. Phir `/desk` par jao.
-- Cookie `httpOnly` hai, `sameSite` `lax` hai, uska `path` `/` hai. Page ki koi script use padh na sake.
+- Cookie har page par chalti hai (`path` hai `/`), aur page ki koi script use padh nahi sakti (`httpOnly`). Salah, yahan check nahi hoti: `sameSite` ko `lax` bhi rakho.
 - Password galat ya email anjaan: `role="alert"` wale element me `Email or password is not right.` dikhao. Dono case me shabd ek hi hain. Na session khulta hai, na cookie set hoti hai.
 
 **`signOut`**, jise desk ka button **Sign out** call karta hai: store me ye session khatam karo, cookie hatao, aur `/sign-in` par jao.

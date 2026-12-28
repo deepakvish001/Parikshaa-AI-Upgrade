@@ -1,4 +1,4 @@
-At six in the morning the whole town opens the front page of Nadipur Today. Every visit reads everything anew, one thing after another, and nobody sees a word until the river office has answered. That takes 300 ms.
+At six in the morning the whole town opens the front page of Nadipur Today. Every visit reads everything anew, one thing after another, and nobody sees a word until the river office has answered: 100 ms today, seconds on a bad day.
 
 **Make `/` ready for the morning**, in `app/page.tsx`, `app/desk/actions.ts` and `app/api/publish/route.ts`. You may add files.
 

@@ -1,5 +1,5 @@
 /**
- * Tells how many reports are newer than the one with this id: now, and then four times a second.
+ * Tells how many reports are newer than the one with this id: now, and then ten times a second.
  * Gives a function that stops it.
  */
 export function watchWire(newestId: string, tell: (count: number) => void): () => void {
@@ -8,7 +8,7 @@ export function watchWire(newestId: string, tell: (count: number) => void): () =
     const answer = await fetch(`/api/wire/bell?after=${newestId}`).catch(() => null);
     if (stopped) return;
     if (answer?.ok) tell((await answer.json()).count);
-    if (!stopped) setTimeout(look, 250);
+    if (!stopped) setTimeout(look, 100);
   }
   void look();
   return () => {

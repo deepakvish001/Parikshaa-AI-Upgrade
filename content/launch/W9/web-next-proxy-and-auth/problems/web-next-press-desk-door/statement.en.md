@@ -5,7 +5,7 @@ The reporters of Nadipur Today have a press desk at `/desk`. The desk is ready, 
 **`signIn`**, from the form with **Email**, **Password** and the button **Sign in**:
 
 - Right password: open a session in the store, and put its id into the cookie `session`. Then go to `/desk`.
-- The cookie is `httpOnly`, `sameSite` is `lax`, its `path` is `/`. A script on the page must not be able to read it.
+- The cookie counts on every page (`path` is `/`), and no script on the page can read it (`httpOnly`). Advice, not checked here: also set `sameSite` to `lax`.
 - Wrong password or unknown email: show `Email or password is not right.` in an element with `role="alert"`. The words are the same in both cases. No session is opened and no cookie is set.
 
 **`signOut`**, called by the button **Sign out** on the desk: end this session in the store, take the cookie away, and go to `/sign-in`.
