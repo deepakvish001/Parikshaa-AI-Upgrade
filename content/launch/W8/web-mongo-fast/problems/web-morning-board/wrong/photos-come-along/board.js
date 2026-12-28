@@ -1,0 +1,33 @@
+import { db } from "./db.js";
+
+const jobs = db.collection("jobs");
+
+/** The names that belong to these ids, by id. One trip, however many there are. */
+async function namesOf(collection, ids) {
+  const found = await db.collection(collection).find({ _id: { $in: ids } }, { projection: { name: 1 } }).toArray();
+  return new Map(found.map(({ _id, name }) => [_id, name]));
+}
+
+export async function board(day) {
+  const list = await jobs
+    .find({ day }, {})
+    .sort({ token: 1 })
+    .toArray();
+
+  const [customers, technicians, waiting] = await Promise.all([
+    namesOf("customers", list.map((job) => job.customer)),
+    namesOf("technicians", list.map((job) => job.technician ?? null)),
+    jobs.countDocuments({ status: "waiting" }),
+  ]);
+
+  return {
+    day,
+    waiting,
+    jobs: list.map(({ token, gadget, customer, technician }) => ({
+      token,
+      gadget,
+      customer: customers.get(customer) ?? null,
+      technician: technicians.get(technician) ?? null,
+    })),
+  };
+}

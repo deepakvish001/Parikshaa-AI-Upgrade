@@ -1,0 +1,753 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-spare-parts-bill",
+  "version": 1,
+  "title": "The bill for spare parts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "snapshot",
+      "copy-on-purpose"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own spare parts counter, API, files, checks and editorial; the common idea of copying the price into an order is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Modelling: embed or refer",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Which words and numbers must still be true if every part is renamed tomorrow? Those cannot be looked up on the day of reading.",
+    "One question can ask for many parts by their ids. The answer comes in the database's own order and holds each part once, so put the parts where you can look them up by id.",
+    "Build the lines and the total first, from `items` and the parts you found. Save only if every part was there. Reading is then one plain `findOne`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "parts": [
+        {
+          "_id": "SCR-13C",
+          "name": "Redmi 13C screen",
+          "price": 1450
+        },
+        {
+          "_id": "BAT-A15",
+          "name": "Galaxy A15 battery",
+          "price": 890
+        },
+        {
+          "_id": "JAR-750",
+          "name": "Mixer jar 1.5 litre",
+          "price": 620
+        },
+        {
+          "_id": "CPL-01",
+          "name": "Jar coupler",
+          "price": 45
+        }
+      ],
+      "bills": []
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "bills.js",
+        "content": {
+          "$file": "start/bills.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "bills.js",
+      "content": {
+        "$file": "reference/bills.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "name-of-today",
+      "why": "Keeps the price in the bill but fetches the name from `parts` at each reading, so an old bill changes when a part is renamed.",
+      "files": [
+        {
+          "path": "bills.js",
+          "content": {
+            "$file": "wrong/name-of-today/bills.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "what-the-client-says",
+      "why": "Spreads the item of the request over the line, so a price sent along wins over the price in `parts`.",
+      "files": [
+        {
+          "path": "bills.js",
+          "content": {
+            "$file": "wrong/what-the-client-says/bills.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-the-parts",
+      "why": "Compares the number of parts found with the number of lines, so a bill with one part on two lines is refused.",
+      "files": [
+        {
+          "path": "bills.js",
+          "content": {
+            "$file": "wrong/counts-the-parts/bills.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-trip-for-each-line",
+      "why": "Asks for each part on its own: right answers, but a trip for every line of the bill.",
+      "files": [
+        {
+          "path": "bills.js",
+          "content": {
+            "$file": "wrong/a-trip-for-each-line/bills.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "make-and-read",
+      "hidden": false,
+      "title": {
+        "en": "A bill is made, then read",
+        "hg": "Bill bana, phir padha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bills",
+          "json": {
+            "no": "B-301",
+            "items": [
+              {
+                "part": "JAR-750",
+                "qty": 1
+              },
+              {
+                "part": "CPL-01",
+                "qty": 3
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "B-301",
+            "lines": [
+              {
+                "part": "JAR-750",
+                "name": "Mixer jar 1.5 litre",
+                "price": 620,
+                "qty": 1
+              },
+              {
+                "part": "CPL-01",
+                "name": "Jar coupler",
+                "price": 45,
+                "qty": 3
+              }
+            ],
+            "total": 755
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 2,
+          "say": {
+            "en": "Making one bill took more than two trips to the database.",
+            "hg": "Ek bill banane me database ke do se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bills/B-301"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "B-301",
+            "lines": [
+              {
+                "part": "JAR-750",
+                "name": "Mixer jar 1.5 litre",
+                "price": 620,
+                "qty": 1
+              },
+              {
+                "part": "CPL-01",
+                "name": "Jar coupler",
+                "price": 45,
+                "qty": 3
+              }
+            ],
+            "total": 755
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 1,
+          "say": {
+            "en": "Reading one bill took more than one trip to the database.",
+            "hg": "Ek bill padhne me database ke ek se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bills/B-999"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "the-price-goes-up",
+      "hidden": false,
+      "title": {
+        "en": "A part becomes dearer, the old bill stays",
+        "hg": "Part mehnga hua, purana bill wahi raha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bills",
+          "json": {
+            "no": "B-301",
+            "items": [
+              {
+                "part": "JAR-750",
+                "qty": 1
+              },
+              {
+                "part": "CPL-01",
+                "qty": 3
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/parts/CPL-01",
+          "json": {
+            "price": 65
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/bills/B-301"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "B-301",
+            "lines": [
+              {
+                "part": "JAR-750",
+                "name": "Mixer jar 1.5 litre",
+                "price": 620,
+                "qty": 1
+              },
+              {
+                "part": "CPL-01",
+                "name": "Jar coupler",
+                "price": 45,
+                "qty": 3
+              }
+            ],
+            "total": 755
+          },
+          "say": {
+            "en": "The old bill changed with the new price.",
+            "hg": "Naye daam ke saath purana bill bhi badal gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bills",
+          "json": {
+            "no": "B-305",
+            "items": [
+              {
+                "part": "CPL-01",
+                "qty": 2
+              }
+            ]
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "B-305",
+            "lines": [
+              {
+                "part": "CPL-01",
+                "name": "Jar coupler",
+                "price": 65,
+                "qty": 2
+              }
+            ],
+            "total": 130
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-part",
+      "hidden": false,
+      "title": {
+        "en": "One unknown part, and nothing is saved",
+        "hg": "Ek anjaan part, aur kuch save nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bills",
+          "json": {
+            "no": "B-306",
+            "items": [
+              {
+                "part": "SCR-13C",
+                "qty": 1
+              },
+              {
+                "part": "SCR-99",
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/bills/B-306"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "db",
+          "in": "bills",
+          "count": 0
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bills",
+          "json": {
+            "no": "B-302",
+            "items": [
+              {
+                "part": "SCR-13C",
+                "qty": 1
+              },
+              {
+                "part": "BAT-A15",
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "B-302",
+            "lines": [
+              {
+                "part": "SCR-13C",
+                "name": "Redmi 13C screen",
+                "price": 1450,
+                "qty": 1
+              },
+              {
+                "part": "BAT-A15",
+                "name": "Galaxy A15 battery",
+                "price": 890,
+                "qty": 1
+              }
+            ],
+            "total": 2340
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-new-name",
+      "hidden": true,
+      "title": {
+        "en": "A part gets a new name",
+        "hg": "Part ka naam badla"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bills",
+          "json": {
+            "no": "B-302",
+            "items": [
+              {
+                "part": "SCR-13C",
+                "qty": 1
+              },
+              {
+                "part": "BAT-A15",
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/parts/BAT-A15",
+          "json": {
+            "name": "Galaxy A15 battery (original)",
+            "price": 1190
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/bills/B-302"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "B-302",
+            "lines": [
+              {
+                "part": "SCR-13C",
+                "name": "Redmi 13C screen",
+                "price": 1450,
+                "qty": 1
+              },
+              {
+                "part": "BAT-A15",
+                "name": "Galaxy A15 battery",
+                "price": 890,
+                "qty": 1
+              }
+            ],
+            "total": 2340
+          },
+          "say": {
+            "en": "The old bill changed when a part got a new name or price.",
+            "hg": "Part ka naam ya daam badla to purana bill bhi badal gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 1,
+          "say": {
+            "en": "Reading one bill took more than one trip to the database.",
+            "hg": "Ek bill padhne me database ke ek se zyada chakkar lage."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-part-on-two-lines",
+      "hidden": true,
+      "title": {
+        "en": "One part on two lines, in the order sent",
+        "hg": "Ek part do lines par, bheje gaye order me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bills",
+          "json": {
+            "no": "B-310",
+            "items": [
+              {
+                "part": "CPL-01",
+                "qty": 1
+              },
+              {
+                "part": "SCR-13C",
+                "qty": 1
+              },
+              {
+                "part": "CPL-01",
+                "qty": 4
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "B-310",
+            "lines": [
+              {
+                "part": "CPL-01",
+                "name": "Jar coupler",
+                "price": 45,
+                "qty": 1
+              },
+              {
+                "part": "SCR-13C",
+                "name": "Redmi 13C screen",
+                "price": 1450,
+                "qty": 1
+              },
+              {
+                "part": "CPL-01",
+                "name": "Jar coupler",
+                "price": 45,
+                "qty": 4
+              }
+            ],
+            "total": 1675
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 2,
+          "say": {
+            "en": "Making one bill took more than two trips to the database.",
+            "hg": "Ek bill banane me database ke do se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bills/B-310"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "B-310",
+            "lines": [
+              {
+                "part": "CPL-01",
+                "name": "Jar coupler",
+                "price": 45,
+                "qty": 1
+              },
+              {
+                "part": "SCR-13C",
+                "name": "Redmi 13C screen",
+                "price": 1450,
+                "qty": 1
+              },
+              {
+                "part": "CPL-01",
+                "name": "Jar coupler",
+                "price": 45,
+                "qty": 4
+              }
+            ],
+            "total": 1675
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-price-sent-along",
+      "hidden": true,
+      "title": {
+        "en": "A price sent along counts for nothing",
+        "hg": "Saath bheja gaya daam nahi ginta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bills",
+          "json": {
+            "no": "B-311",
+            "items": [
+              {
+                "part": "SCR-13C",
+                "qty": 2,
+                "price": 1,
+                "name": "Free screen"
+              }
+            ],
+            "total": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "B-311",
+            "lines": [
+              {
+                "part": "SCR-13C",
+                "name": "Redmi 13C screen",
+                "price": 1450,
+                "qty": 2
+              }
+            ],
+            "total": 2900
+          },
+          "say": {
+            "en": "A price or name from the request got into the bill.",
+            "hg": "Request ka price ya name bill me aa gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bills/B-311"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "B-311",
+            "lines": [
+              {
+                "part": "SCR-13C",
+                "name": "Redmi 13C screen",
+                "price": 1450,
+                "qty": 2
+              }
+            ],
+            "total": 2900
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Spare parts ka bill",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Kal har part ka naam badal jaaye, tab bhi kaun se shabd aur number sahi rehne chahiye? Wo padhne ke din nahi dhoondhe ja sakte.",
+        "Ek hi sawaal me kai parts unki ids se maange ja sakte hain. Jawab database ke apne order me aata hai aur har part ek baar, isliye parts ko aisi jagah rakho jahan id se mil jaayein.",
+        "Pehle `items` aur mile hue parts se lines aur total banao. Save tabhi karo jab har part mila ho. Phir padhna bas ek seedha `findOne` hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

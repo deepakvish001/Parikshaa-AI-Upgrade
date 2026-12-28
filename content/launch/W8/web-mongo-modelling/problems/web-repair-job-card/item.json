@@ -1,0 +1,680 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-repair-job-card",
+  "version": 1,
+  "title": "One card on the counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "embedding",
+      "one-to-few"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own repair shop, API, files, checks and editorial; the common idea of embedding what is read together is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Modelling: embed or refer",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at what the counter asks for: the whole card, each time. Nobody ever asks for a fault without its card.",
+    "A document can hold an object and lists as they are, so the card that came in the request is already the document. A field inside an object is asked for with a dot.",
+    "For a new fault, let the database add to the list itself, and give the changed document back in the same command."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "cards": []
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "store.js",
+      "content": {
+        "$file": "reference/store.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "joined-again",
+      "why": "Keeps the faults in a collection of their own and joins them with $lookup: one trip, and still a card in two pieces.",
+      "files": [
+        {
+          "path": "store.js",
+          "content": {
+            "$file": "wrong/joined-again/store.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "read-then-write",
+      "why": "Reads the list, adds to it in the program and writes it back, so of two faults added at once one is lost.",
+      "files": [
+        {
+          "path": "store.js",
+          "content": {
+            "$file": "wrong/read-then-write/store.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone-at-the-top",
+      "why": "Asks for `phone` as if it stood at the top of the document, so no customer ever has a card.",
+      "files": [
+        {
+          "path": "store.js",
+          "content": {
+            "$file": "wrong/phone-at-the-top/store.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "id-in-the-answer",
+      "why": "Gives back the object that insertOne has put an `_id` into.",
+      "files": [
+        {
+          "path": "store.js",
+          "content": {
+            "$file": "wrong/id-in-the-answer/store.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "write-and-read",
+      "hidden": false,
+      "title": {
+        "en": "A card is written, then read whole",
+        "hg": "Card likha, phir poora padha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/cards",
+          "json": {
+            "no": "K-118",
+            "customer": {
+              "name": "Farida Shaikh",
+              "phone": "9820011223"
+            },
+            "gadget": "Philips mixer",
+            "faults": [
+              "Jar leaks",
+              "Burning smell"
+            ],
+            "left": [
+              "Big jar"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "K-118",
+            "customer": {
+              "name": "Farida Shaikh",
+              "phone": "9820011223"
+            },
+            "gadget": "Philips mixer",
+            "faults": [
+              "Jar leaks",
+              "Burning smell"
+            ],
+            "left": [
+              "Big jar"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/cards/K-118"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "K-118",
+            "customer": {
+              "name": "Farida Shaikh",
+              "phone": "9820011223"
+            },
+            "gadget": "Philips mixer",
+            "faults": [
+              "Jar leaks",
+              "Burning smell"
+            ],
+            "left": [
+              "Big jar"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 1,
+          "say": {
+            "en": "Reading one card took more than one trip to the database.",
+            "hg": "Ek card padhne me database ke ek se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/cards/K-999"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "one-document",
+      "hidden": false,
+      "title": {
+        "en": "A card is one document",
+        "hg": "Ek card, ek document"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/cards",
+          "json": {
+            "no": "K-118",
+            "customer": {
+              "name": "Farida Shaikh",
+              "phone": "9820011223"
+            },
+            "gadget": "Philips mixer",
+            "faults": [
+              "Jar leaks",
+              "Burning smell"
+            ],
+            "left": [
+              "Big jar"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 1,
+          "say": {
+            "en": "Writing one card took more than one trip.",
+            "hg": "Ek card likhne me ek se zyada chakkar lage."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "cards",
+          "find": {
+            "no": "K-118"
+          },
+          "count": 1,
+          "has": {
+            "no": "K-118",
+            "customer": {
+              "name": "Farida Shaikh",
+              "phone": "9820011223"
+            },
+            "gadget": "Philips mixer",
+            "faults": [
+              "Jar leaks",
+              "Burning smell"
+            ],
+            "left": [
+              "Big jar"
+            ]
+          }
+        },
+        {
+          "expect": "db",
+          "in": "faults",
+          "count": 0
+        },
+        {
+          "expect": "db",
+          "in": "customers",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "id": "one-more-fault",
+      "hidden": false,
+      "title": {
+        "en": "One more fault, last in the list",
+        "hg": "Ek aur kharabi, list me aakhri"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/cards",
+          "json": {
+            "no": "K-119",
+            "customer": {
+              "name": "Joseph D'Souza",
+              "phone": "9820055667"
+            },
+            "gadget": "Redmi Note 13",
+            "faults": [
+              "Screen cracked"
+            ],
+            "left": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/cards/K-119/faults",
+          "json": {
+            "text": "Battery swells"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "K-119",
+            "customer": {
+              "name": "Joseph D'Souza",
+              "phone": "9820055667"
+            },
+            "gadget": "Redmi Note 13",
+            "faults": [
+              "Screen cracked",
+              "Battery swells"
+            ],
+            "left": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 1,
+          "say": {
+            "en": "Adding a fault took more than one trip.",
+            "hg": "Kharabi jodne me ek se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/cards/K-119"
+        },
+        {
+          "expect": "json",
+          "at": "$.faults",
+          "is": [
+            "Screen cracked",
+            "Battery swells"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cards-of-a-customer",
+      "hidden": true,
+      "title": {
+        "en": "A customer's cards, by number",
+        "hg": "Ek customer ke cards, number se"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/cards",
+          "json": {
+            "no": "K-118",
+            "customer": {
+              "name": "Farida Shaikh",
+              "phone": "9820011223"
+            },
+            "gadget": "Philips mixer",
+            "faults": [
+              "Jar leaks",
+              "Burning smell"
+            ],
+            "left": [
+              "Big jar"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/cards",
+          "json": {
+            "no": "K-119",
+            "customer": {
+              "name": "Joseph D'Souza",
+              "phone": "9820055667"
+            },
+            "gadget": "Redmi Note 13",
+            "faults": [
+              "Screen cracked"
+            ],
+            "left": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/cards",
+          "json": {
+            "no": "K-104",
+            "customer": {
+              "name": "Farida Shaikh",
+              "phone": "9820011223"
+            },
+            "gadget": "Table fan",
+            "faults": [
+              "Slow at 5"
+            ],
+            "left": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/cards?phone=9820011223"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "no": "K-104",
+              "customer": {
+                "name": "Farida Shaikh",
+                "phone": "9820011223"
+              },
+              "gadget": "Table fan",
+              "faults": [
+                "Slow at 5"
+              ],
+              "left": []
+            },
+            {
+              "no": "K-118",
+              "customer": {
+                "name": "Farida Shaikh",
+                "phone": "9820011223"
+              },
+              "gadget": "Philips mixer",
+              "faults": [
+                "Jar leaks",
+                "Burning smell"
+              ],
+              "left": [
+                "Big jar"
+              ]
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 1,
+          "say": {
+            "en": "The list of a customer's cards took more than one trip.",
+            "hg": "Customer ke cards ki list me ek se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/cards?phone=9000000000"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "two-faults-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Two faults at the same moment, both stay",
+        "hg": "Ek hi pal me do kharabi, dono rahein"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/cards",
+          "json": {
+            "no": "K-118",
+            "customer": {
+              "name": "Farida Shaikh",
+              "phone": "9820011223"
+            },
+            "gadget": "Philips mixer",
+            "faults": [
+              "Jar leaks",
+              "Burning smell"
+            ],
+            "left": [
+              "Big jar"
+            ]
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/cards/K-118/faults",
+              "json": {
+                "text": "Switch loose"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/cards/K-118/faults",
+              "json": {
+                "text": "Wire cut"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/cards/K-118/faults",
+              "json": {
+                "text": "Lid broken"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/cards/K-118/faults",
+              "json": {
+                "text": "Base shakes"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/cards/K-118"
+        },
+        {
+          "expect": "json",
+          "at": "$.faults",
+          "count": 6
+        },
+        {
+          "expect": "json",
+          "at": "$.faults",
+          "has": [
+            "Switch loose",
+            "Wire cut",
+            "Lid broken",
+            "Base shakes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fault-of-no-card",
+      "hidden": true,
+      "title": {
+        "en": "A fault for a card that is not there",
+        "hg": "Jo card hai hi nahi, uski kharabi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/cards",
+          "json": {
+            "no": "K-119",
+            "customer": {
+              "name": "Joseph D'Souza",
+              "phone": "9820055667"
+            },
+            "gadget": "Redmi Note 13",
+            "faults": [
+              "Screen cracked"
+            ],
+            "left": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/cards/K-500/faults",
+          "json": {
+            "text": "No sound"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/cards/K-500"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "db",
+          "in": "cards",
+          "count": 1
+        },
+        {
+          "expect": "db",
+          "in": "faults",
+          "count": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Counter par ek card",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dekho counter kya maangta hai: har baar poora card. Card ke bina akeli kharabi koi nahi poochta.",
+        "Document me object aur list seedhe reh sakte hain, isliye request me aaya card hi document hai. Object ke andar ki field dot se poochi jaati hai.",
+        "Nayi kharabi ke liye database ko hi list me jodne do, aur badla hua document usi command me wapas lo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

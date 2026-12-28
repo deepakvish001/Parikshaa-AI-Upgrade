@@ -1,0 +1,1171 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-jobs-waiting-for-a-bench",
+  "version": 1,
+  "title": "The queue of one bench",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "compound-index",
+      "equality-sort-range"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own repair shop, data, screen, meter, checks and editorial; the guideline equality, sort, range of MongoDB's documentation is taught in our own words.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Indexes and explain",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "An index may have several fields. It is sorted by the first one, then inside each value of it by the second, and so on, like a phone book by surname and then by first name.",
+    "The question has three kinds of fields: some must be equal to one value, one gives the order, one may lie anywhere in a range. Try each kind in the first place and read the meter.",
+    "Once you have gone to one bench and one status, in which order should the entries lie so that the first ten are already the answer? What is left can still be checked on the entry itself."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "jobs": []
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "indexes.js",
+        "content": {
+          "$file": "start/indexes.js"
+        }
+      },
+      {
+        "path": "queue.js",
+        "content": {
+          "$file": "start/queue.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "indexes.js",
+      "content": {
+        "$file": "reference/indexes.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "range-before-order",
+      "why": "Puts `minutes` before `takenOn`. The jobs come out sorted by length, so all that fit must be fetched and sorted again.",
+      "files": [
+        {
+          "path": "indexes.js",
+          "content": {
+            "$file": "wrong/range-before-order/indexes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "order-first",
+      "why": "Begins with `takenOn`. A busy bench finds its ten soon; for a quiet one the database walks past the jobs of all the others.",
+      "files": [
+        {
+          "path": "indexes.js",
+          "content": {
+            "$file": "wrong/order-first/indexes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "length-left-out",
+      "why": "Leaves `minutes` out, so each job must be fetched to see if it is short enough.",
+      "files": [
+        {
+          "path": "indexes.js",
+          "content": {
+            "$file": "wrong/length-left-out/indexes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-one-stays",
+      "why": "Adds the right index and leaves the old one on `bench`. The question is quick, and each new job is written into a list that nobody needs any more.",
+      "files": [
+        {
+          "path": "indexes.js",
+          "content": {
+            "$file": "wrong/old-one-stays/indexes.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "busy-bench",
+      "hidden": false,
+      "title": {
+        "en": "Bench B-1, free for 45 minutes",
+        "hg": "Bench B-1, 45 minute free"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/next?bench=B-1&minutes=45"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-0001",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 20,
+              "gadget": "Vivo Y28",
+              "takenOn": "2026-02-02T04:30:00.000Z"
+            },
+            {
+              "_id": "K-0002",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 45,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-02T04:43:00.000Z"
+            },
+            {
+              "_id": "K-0004",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 45,
+              "gadget": "Wet grinder",
+              "takenOn": "2026-02-02T05:09:00.000Z"
+            },
+            {
+              "_id": "K-0008",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 15,
+              "gadget": "Realme C67",
+              "takenOn": "2026-02-02T06:01:00.000Z"
+            },
+            {
+              "_id": "K-0010",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 40,
+              "gadget": "Moto G54",
+              "takenOn": "2026-02-02T06:27:00.000Z"
+            },
+            {
+              "_id": "K-0012",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 20,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-02T06:53:00.000Z"
+            },
+            {
+              "_id": "K-0015",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 45,
+              "gadget": "Moto G54",
+              "takenOn": "2026-02-02T07:32:00.000Z"
+            },
+            {
+              "_id": "K-0019",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 15,
+              "gadget": "Wet grinder",
+              "takenOn": "2026-02-02T08:24:00.000Z"
+            },
+            {
+              "_id": "K-0021",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 40,
+              "gadget": "Vivo Y28",
+              "takenOn": "2026-02-02T08:50:00.000Z"
+            },
+            {
+              "_id": "K-0023",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 20,
+              "gadget": "Realme C67",
+              "takenOn": "2026-02-02T09:16:00.000Z"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortInMemory",
+          "is": false,
+          "say": {
+            "en": "The database put the jobs in order by itself: the index does not give them in the order of takenOn.",
+            "hg": "Database ne jobs ko khud order me lagaya: index unhe takenOn ke order me nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 10,
+          "say": {
+            "en": "The database looked at more jobs than it gave back.",
+            "hg": "Database ne jitne jobs diye, usse zyada dekhe."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 40,
+          "say": {
+            "en": "The database walked over more than 40 entries of the index.",
+            "hg": "Database index ki 40 se zyada entries par chala."
+          }
+        }
+      ]
+    },
+    {
+      "id": "an-hour",
+      "hidden": false,
+      "title": {
+        "en": "Bench B-1, free for an hour",
+        "hg": "Bench B-1, ek ghanta free"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/next?bench=B-1&minutes=60"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-0001",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 20,
+              "gadget": "Vivo Y28",
+              "takenOn": "2026-02-02T04:30:00.000Z"
+            },
+            {
+              "_id": "K-0002",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 45,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-02T04:43:00.000Z"
+            },
+            {
+              "_id": "K-0004",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 45,
+              "gadget": "Wet grinder",
+              "takenOn": "2026-02-02T05:09:00.000Z"
+            },
+            {
+              "_id": "K-0008",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 15,
+              "gadget": "Realme C67",
+              "takenOn": "2026-02-02T06:01:00.000Z"
+            },
+            {
+              "_id": "K-0010",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 40,
+              "gadget": "Moto G54",
+              "takenOn": "2026-02-02T06:27:00.000Z"
+            },
+            {
+              "_id": "K-0012",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 20,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-02T06:53:00.000Z"
+            },
+            {
+              "_id": "K-0014",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 60,
+              "gadget": "Wet grinder",
+              "takenOn": "2026-02-02T07:19:00.000Z"
+            },
+            {
+              "_id": "K-0015",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 45,
+              "gadget": "Moto G54",
+              "takenOn": "2026-02-02T07:32:00.000Z"
+            },
+            {
+              "_id": "K-0019",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 15,
+              "gadget": "Wet grinder",
+              "takenOn": "2026-02-02T08:24:00.000Z"
+            },
+            {
+              "_id": "K-0021",
+              "bench": "B-1",
+              "status": "waiting",
+              "minutes": 40,
+              "gadget": "Vivo Y28",
+              "takenOn": "2026-02-02T08:50:00.000Z"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortInMemory",
+          "is": false,
+          "say": {
+            "en": "The database put the jobs in order by itself: the index does not give them in the order of takenOn.",
+            "hg": "Database ne jobs ko khud order me lagaya: index unhe takenOn ke order me nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 10,
+          "say": {
+            "en": "The database looked at more jobs than it gave back.",
+            "hg": "Database ne jitne jobs diye, usse zyada dekhe."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 40,
+          "say": {
+            "en": "The database walked over more than 40 entries of the index.",
+            "hg": "Database index ki 40 se zyada entries par chala."
+          }
+        }
+      ]
+    },
+    {
+      "id": "smaller-bench",
+      "hidden": false,
+      "title": {
+        "en": "Bench B-2, free for 45 minutes",
+        "hg": "Bench B-2, 45 minute free"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/next?bench=B-2&minutes=45"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-0007",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 25,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-02T05:48:00.000Z"
+            },
+            {
+              "_id": "K-0013",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 45,
+              "gadget": "Realme C67",
+              "takenOn": "2026-02-02T07:06:00.000Z"
+            },
+            {
+              "_id": "K-0020",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 30,
+              "gadget": "Moto G54",
+              "takenOn": "2026-02-02T08:37:00.000Z"
+            },
+            {
+              "_id": "K-0026",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 45,
+              "gadget": "Vivo Y28",
+              "takenOn": "2026-02-02T09:55:00.000Z"
+            },
+            {
+              "_id": "K-0029",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 25,
+              "gadget": "Wet grinder",
+              "takenOn": "2026-02-02T10:34:00.000Z"
+            },
+            {
+              "_id": "K-0042",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 30,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-02T13:23:00.000Z"
+            },
+            {
+              "_id": "K-0046",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 45,
+              "gadget": "Vivo Y28",
+              "takenOn": "2026-02-02T14:15:00.000Z"
+            },
+            {
+              "_id": "K-0052",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 15,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-02T15:33:00.000Z"
+            },
+            {
+              "_id": "K-0059",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 45,
+              "gadget": "Wet grinder",
+              "takenOn": "2026-02-02T17:04:00.000Z"
+            },
+            {
+              "_id": "K-0065",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 40,
+              "gadget": "Moto G54",
+              "takenOn": "2026-02-02T18:22:00.000Z"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortInMemory",
+          "is": false,
+          "say": {
+            "en": "The database put the jobs in order by itself: the index does not give them in the order of takenOn.",
+            "hg": "Database ne jobs ko khud order me lagaya: index unhe takenOn ke order me nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 10,
+          "say": {
+            "en": "The database looked at more jobs than it gave back.",
+            "hg": "Database ne jitne jobs diye, usse zyada dekhe."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 40,
+          "say": {
+            "en": "The database walked over more than 40 entries of the index.",
+            "hg": "Database index ki 40 se zyada entries par chala."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-index",
+      "hidden": true,
+      "title": {
+        "en": "One index, and no more",
+        "hg": "Ek index, usse zyada nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/indexes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 1,
+          "say": {
+            "en": "There must be exactly one index besides the one on _id.",
+            "hg": "_id wale ke alawa theek ek index hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "quiet-bench",
+      "hidden": true,
+      "title": {
+        "en": "The quietest bench",
+        "hg": "Sabse shaant bench"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/next?bench=B-4&minutes=45"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-0009",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 30,
+              "gadget": "Wet grinder",
+              "takenOn": "2026-02-02T06:14:00.000Z"
+            },
+            {
+              "_id": "K-0035",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 45,
+              "gadget": "Moto G54",
+              "takenOn": "2026-02-02T11:52:00.000Z"
+            },
+            {
+              "_id": "K-0048",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 45,
+              "gadget": "Realme C67",
+              "takenOn": "2026-02-02T14:41:00.000Z"
+            },
+            {
+              "_id": "K-0074",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 15,
+              "gadget": "Wet grinder",
+              "takenOn": "2026-02-02T20:19:00.000Z"
+            },
+            {
+              "_id": "K-0087",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 40,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-02T23:08:00.000Z"
+            },
+            {
+              "_id": "K-0100",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 20,
+              "gadget": "Moto G54",
+              "takenOn": "2026-02-03T01:57:00.000Z"
+            },
+            {
+              "_id": "K-0139",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 25,
+              "gadget": "Wet grinder",
+              "takenOn": "2026-02-03T10:24:00.000Z"
+            },
+            {
+              "_id": "K-0152",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 30,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-03T13:13:00.000Z"
+            },
+            {
+              "_id": "K-0178",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 45,
+              "gadget": "Realme C67",
+              "takenOn": "2026-02-03T18:51:00.000Z"
+            },
+            {
+              "_id": "K-0191",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 45,
+              "gadget": "Vivo Y28",
+              "takenOn": "2026-02-03T21:40:00.000Z"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortInMemory",
+          "is": false,
+          "say": {
+            "en": "The database put the jobs in order by itself: the index does not give them in the order of takenOn.",
+            "hg": "Database ne jobs ko khud order me lagaya: index unhe takenOn ke order me nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 10,
+          "say": {
+            "en": "The database looked at more jobs than it gave back.",
+            "hg": "Database ne jitne jobs diye, usse zyada dekhe."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 40,
+          "say": {
+            "en": "The database walked over more than 40 entries of the index.",
+            "hg": "Database index ki 40 se zyada entries par chala."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/next?bench=B-3&minutes=30"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-0018",
+              "bench": "B-3",
+              "status": "waiting",
+              "minutes": 25,
+              "gadget": "Realme C67",
+              "takenOn": "2026-02-02T08:11:00.000Z"
+            },
+            {
+              "_id": "K-0031",
+              "bench": "B-3",
+              "status": "waiting",
+              "minutes": 30,
+              "gadget": "Vivo Y28",
+              "takenOn": "2026-02-02T11:00:00.000Z"
+            },
+            {
+              "_id": "K-0063",
+              "bench": "B-3",
+              "status": "waiting",
+              "minutes": 15,
+              "gadget": "Realme C67",
+              "takenOn": "2026-02-02T17:56:00.000Z"
+            },
+            {
+              "_id": "K-0089",
+              "bench": "B-3",
+              "status": "waiting",
+              "minutes": 20,
+              "gadget": "Wet grinder",
+              "takenOn": "2026-02-02T23:34:00.000Z"
+            },
+            {
+              "_id": "K-0096",
+              "bench": "B-3",
+              "status": "waiting",
+              "minutes": 15,
+              "gadget": "Vivo Y28",
+              "takenOn": "2026-02-03T01:05:00.000Z"
+            },
+            {
+              "_id": "K-0122",
+              "bench": "B-3",
+              "status": "waiting",
+              "minutes": 20,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-03T06:43:00.000Z"
+            },
+            {
+              "_id": "K-0128",
+              "bench": "B-3",
+              "status": "waiting",
+              "minutes": 25,
+              "gadget": "Realme C67",
+              "takenOn": "2026-02-03T08:01:00.000Z"
+            },
+            {
+              "_id": "K-0141",
+              "bench": "B-3",
+              "status": "waiting",
+              "minutes": 30,
+              "gadget": "Vivo Y28",
+              "takenOn": "2026-02-03T10:50:00.000Z"
+            },
+            {
+              "_id": "K-0161",
+              "bench": "B-3",
+              "status": "waiting",
+              "minutes": 25,
+              "gadget": "Vivo Y28",
+              "takenOn": "2026-02-03T15:10:00.000Z"
+            },
+            {
+              "_id": "K-0174",
+              "bench": "B-3",
+              "status": "waiting",
+              "minutes": 30,
+              "gadget": "Wet grinder",
+              "takenOn": "2026-02-03T17:59:00.000Z"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortInMemory",
+          "is": false,
+          "say": {
+            "en": "The database put the jobs in order by itself: the index does not give them in the order of takenOn.",
+            "hg": "Database ne jobs ko khud order me lagaya: index unhe takenOn ke order me nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 10,
+          "say": {
+            "en": "The database looked at more jobs than it gave back.",
+            "hg": "Database ne jitne jobs diye, usse zyada dekhe."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 40,
+          "say": {
+            "en": "The database walked over more than 40 entries of the index.",
+            "hg": "Database index ki 40 se zyada entries par chala."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bigger-shop",
+      "hidden": true,
+      "title": {
+        "en": "A bigger shop",
+        "hg": "Badi shop"
+      },
+      "env": {
+        "JOBS": "1900"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/next?bench=B-2&minutes=30"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-0007",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 25,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-02T05:48:00.000Z"
+            },
+            {
+              "_id": "K-0020",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 30,
+              "gadget": "Moto G54",
+              "takenOn": "2026-02-02T08:37:00.000Z"
+            },
+            {
+              "_id": "K-0029",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 25,
+              "gadget": "Wet grinder",
+              "takenOn": "2026-02-02T10:34:00.000Z"
+            },
+            {
+              "_id": "K-0042",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 30,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-02T13:23:00.000Z"
+            },
+            {
+              "_id": "K-0052",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 15,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-02T15:33:00.000Z"
+            },
+            {
+              "_id": "K-0078",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 20,
+              "gadget": "Realme C67",
+              "takenOn": "2026-02-02T21:11:00.000Z"
+            },
+            {
+              "_id": "K-0085",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 15,
+              "gadget": "Moto G54",
+              "takenOn": "2026-02-02T22:42:00.000Z"
+            },
+            {
+              "_id": "K-0107",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 15,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-03T03:28:00.000Z"
+            },
+            {
+              "_id": "K-0111",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 20,
+              "gadget": "Vivo Y28",
+              "takenOn": "2026-02-03T04:20:00.000Z"
+            },
+            {
+              "_id": "K-0117",
+              "bench": "B-2",
+              "status": "waiting",
+              "minutes": 25,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-03T05:38:00.000Z"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortInMemory",
+          "is": false,
+          "say": {
+            "en": "The database put the jobs in order by itself: the index does not give them in the order of takenOn.",
+            "hg": "Database ne jobs ko khud order me lagaya: index unhe takenOn ke order me nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 10,
+          "say": {
+            "en": "The database looked at more jobs than it gave back.",
+            "hg": "Database ne jitne jobs diye, usse zyada dekhe."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 40,
+          "say": {
+            "en": "The database walked over more than 40 entries of the index.",
+            "hg": "Database index ki 40 se zyada entries par chala."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/next?bench=B-4&minutes=90"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": "K-0009",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 30,
+              "gadget": "Wet grinder",
+              "takenOn": "2026-02-02T06:14:00.000Z"
+            },
+            {
+              "_id": "K-0022",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 75,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-02T09:03:00.000Z"
+            },
+            {
+              "_id": "K-0035",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 45,
+              "gadget": "Moto G54",
+              "takenOn": "2026-02-02T11:52:00.000Z"
+            },
+            {
+              "_id": "K-0048",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 45,
+              "gadget": "Realme C67",
+              "takenOn": "2026-02-02T14:41:00.000Z"
+            },
+            {
+              "_id": "K-0074",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 15,
+              "gadget": "Wet grinder",
+              "takenOn": "2026-02-02T20:19:00.000Z"
+            },
+            {
+              "_id": "K-0087",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 40,
+              "gadget": "Bajaj mixer",
+              "takenOn": "2026-02-02T23:08:00.000Z"
+            },
+            {
+              "_id": "K-0100",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 20,
+              "gadget": "Moto G54",
+              "takenOn": "2026-02-03T01:57:00.000Z"
+            },
+            {
+              "_id": "K-0113",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 60,
+              "gadget": "Realme C67",
+              "takenOn": "2026-02-03T04:46:00.000Z"
+            },
+            {
+              "_id": "K-0126",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 90,
+              "gadget": "Vivo Y28",
+              "takenOn": "2026-02-03T07:35:00.000Z"
+            },
+            {
+              "_id": "K-0139",
+              "bench": "B-4",
+              "status": "waiting",
+              "minutes": 25,
+              "gadget": "Wet grinder",
+              "takenOn": "2026-02-03T10:24:00.000Z"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortInMemory",
+          "is": false,
+          "say": {
+            "en": "The database put the jobs in order by itself: the index does not give them in the order of takenOn.",
+            "hg": "Database ne jobs ko khud order me lagaya: index unhe takenOn ke order me nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 10,
+          "say": {
+            "en": "The database looked at more jobs than it gave back.",
+            "hg": "Database ne jitne jobs diye, usse zyada dekhe."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 40,
+          "say": {
+            "en": "The database walked over more than 40 entries of the index.",
+            "hg": "Database index ki 40 se zyada entries par chala."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-for-it",
+      "hidden": true,
+      "title": {
+        "en": "A bench without jobs",
+        "hg": "Bench jiske paas koi job nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/next?bench=B-9&minutes=60"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortInMemory",
+          "is": false,
+          "say": {
+            "en": "The database put the jobs in order by itself: the index does not give them in the order of takenOn.",
+            "hg": "Database ne jobs ko khud order me lagaya: index unhe takenOn ke order me nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 0,
+          "say": {
+            "en": "The database looked at more jobs than it gave back.",
+            "hg": "Database ne jitne jobs diye, usse zyada dekhe."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 40,
+          "say": {
+            "en": "The database walked over more than 40 entries of the index.",
+            "hg": "Database index ki 40 se zyada entries par chala."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek bench ki line",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek index me kai fields ho sakti hain. Wo pehli field se sorted hota hai, phir uski har value ke andar doosri se, aur aage bhi aise hi, jaise phone book me pehle surname aur phir naam.",
+        "Sawaal me teen tarah ki fields hain: kuch ek value ke barabar honi chahiye, ek order deti hai, ek kisi range me kahin bhi ho sakti hai. Har tarah ko pehli jagah par rakhkar dekho aur meter padho.",
+        "Jab tum ek bench aur ek status par pahunch gaye, to entries kis order me honi chahiye ki pehli das hi jawab hon? Jo bacha, wo entry par hi dekha ja sakta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

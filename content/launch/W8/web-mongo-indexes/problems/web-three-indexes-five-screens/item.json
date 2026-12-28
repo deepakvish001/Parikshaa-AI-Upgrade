@@ -1,0 +1,1281 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-three-indexes-five-screens",
+  "version": 1,
+  "title": "Five screens, three indexes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "compound-index",
+      "covered-query",
+      "index-prefix",
+      "sort-direction"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own repair shop, screens, data, meter, checks and editorial; the well-known rules for the order of fields in an index are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Indexes and explain",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Put the screens into groups by the field they fix to one value. Two screens in one group can share an index that begins with that field.",
+    "A limit of 0 documents means that the answer must stand in the index itself: every field that the screen asks for or tests has to be in it, even if it is only the last one.",
+    "One screen has nothing fixed and sorts one field up, the other down. An index can be read from either end, but then all its directions turn together."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "env": {
+      "FIRST_JOB": "0"
+    },
+    "seed": {
+      "jobs": []
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "indexes.js",
+        "content": {
+          "$file": "start/indexes.js"
+        }
+      },
+      {
+        "path": "screens.js",
+        "content": {
+          "$file": "start/screens.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "indexes.js",
+      "content": {
+        "$file": "reference/indexes.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-for-each-screen",
+      "why": "Gives each screen the index it likes best. All are quick, and a new job is written into five indexes.",
+      "files": [
+        {
+          "path": "indexes.js",
+          "content": {
+            "$file": "wrong/one-for-each-screen/indexes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bill-left-out",
+      "why": "Shares an index between the book and the month, but the bill is not in it. For the sum each job must be opened.",
+      "files": [
+        {
+          "path": "indexes.js",
+          "content": {
+            "$file": "wrong/bill-left-out/indexes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "both-the-same-way",
+      "why": "Lets brand and bill run the same way. Read from either end, no brand begins with its highest bill.",
+      "files": [
+        {
+          "path": "indexes.js",
+          "content": {
+            "$file": "wrong/both-the-same-way/indexes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "status-in-front",
+      "why": "Puts status before branch. The queue is served, but the numbers of a branch find no index that begins with it.",
+      "files": [
+        {
+          "path": "indexes.js",
+          "content": {
+            "$file": "wrong/status-in-front/indexes.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "branch-screens",
+      "hidden": false,
+      "title": {
+        "en": "The two screens of a branch",
+        "hg": "Ek branch ki do screens"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/queue?branch=Kurla"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "K-10006",
+            "K-10009",
+            "K-10015",
+            "K-10026",
+            "K-10054",
+            "K-10017",
+            "K-10023",
+            "K-10034",
+            "K-10046",
+            "K-10057",
+            "K-10063",
+            "K-10074",
+            "K-10102",
+            "K-10065",
+            "K-10071",
+            "K-10082",
+            "K-10094",
+            "K-10105",
+            "K-10111",
+            "K-10122"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "K-10006",
+            "branch": "Kurla",
+            "status": "in work",
+            "technician": "Imran Qureshi",
+            "brand": "Realme",
+            "bill": 7170,
+            "takenOn": "2025-10-01T18:00:00.000Z",
+            "promised": "2025-10-02T18:00:06.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortedInMemory",
+          "is": false,
+          "say": {
+            "en": "/queue: the database had to sort in memory. The index does not give the order.",
+            "hg": "/queue: database ko memory me sort karna pada. Index ye order nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 20,
+          "say": {
+            "en": "/queue: more than 20 documents were looked at.",
+            "hg": "/queue: 20 se zyada documents dekhe gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 100,
+          "say": {
+            "en": "/queue: more than 100 keys of an index were read.",
+            "hg": "/queue: index ki 100 se zyada keys padhi gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/numbers?branch=Kurla"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "given back": 188,
+            "in work": 126,
+            "ready": 62,
+            "waiting": 124
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortedInMemory",
+          "is": false,
+          "say": {
+            "en": "/numbers: the database had to sort in memory. The index does not give the order.",
+            "hg": "/numbers: database ko memory me sort karna pada. Index ye order nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 0,
+          "say": {
+            "en": "/numbers: more than 0 documents were looked at.",
+            "hg": "/numbers: 0 se zyada documents dekhe gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 520,
+          "say": {
+            "en": "/numbers: more than 520 keys of an index were read.",
+            "hg": "/numbers: index ki 520 se zyada keys padhi gayi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "hidden": false,
+      "title": {
+        "en": "The technician's book",
+        "hg": "Technician ki book"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/book?technician=Deepa%20Rawat"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "K-11493",
+            "K-11485",
+            "K-11477",
+            "K-11469",
+            "K-11461",
+            "K-11453",
+            "K-11445",
+            "K-11437",
+            "K-11429",
+            "K-11421"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "K-11493",
+            "branch": "Vashi",
+            "status": "given back",
+            "technician": "Deepa Rawat",
+            "brand": "Samsung",
+            "bill": 1960,
+            "takenOn": "2026-04-05T15:00:00.000Z",
+            "promised": "2026-04-11T15:24:53.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortedInMemory",
+          "is": false,
+          "say": {
+            "en": "/book: the database had to sort in memory. The index does not give the order.",
+            "hg": "/book: database ko memory me sort karna pada. Index ye order nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 10,
+          "say": {
+            "en": "/book: more than 10 documents were looked at.",
+            "hg": "/book: 10 se zyada documents dekhe gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 20,
+          "say": {
+            "en": "/book: more than 20 keys of an index were read.",
+            "hg": "/book: index ki 20 se zyada keys padhi gayi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "dear",
+      "hidden": false,
+      "title": {
+        "en": "The dearest of each brand",
+        "hg": "Har brand ke sabse mehenge"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/dear"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "K-10547",
+            "K-11094",
+            "K-10705",
+            "K-11252",
+            "K-11410",
+            "K-10542",
+            "K-10153",
+            "K-10700",
+            "K-11247",
+            "K-10311",
+            "K-10858",
+            "K-11405",
+            "K-10469",
+            "K-11016",
+            "K-10080",
+            "K-10627",
+            "K-11174",
+            "K-10238",
+            "K-10785",
+            "K-11332",
+            "K-10396",
+            "K-10943",
+            "K-11490",
+            "K-10007",
+            "K-10554"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "K-10547",
+            "branch": "Vashi",
+            "status": "given back",
+            "technician": "Sanjib Boro",
+            "brand": "Bajaj",
+            "bill": 15140,
+            "takenOn": "2025-12-08T09:00:00.000Z",
+            "promised": "2025-12-10T09:09:07.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortedInMemory",
+          "is": false,
+          "say": {
+            "en": "/dear: the database had to sort in memory. The index does not give the order.",
+            "hg": "/dear: database ko memory me sort karna pada. Index ye order nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 25,
+          "say": {
+            "en": "/dear: more than 25 documents were looked at.",
+            "hg": "/dear: 25 se zyada documents dekhe gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 30,
+          "say": {
+            "en": "/dear: more than 30 keys of an index were read.",
+            "hg": "/dear: index ki 30 se zyada keys padhi gayi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "three",
+      "hidden": false,
+      "title": {
+        "en": "Three indexes, after a restart too",
+        "hg": "Teen indexes, restart ke baad bhi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/indexes"
+        },
+        {
+          "expect": "json",
+          "at": "$.count",
+          "max": 3,
+          "say": {
+            "en": "There are more than three indexes on jobs, _id_ not counted.",
+            "hg": "jobs par teen se zyada indexes hain, _id_ ko chhod kar."
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/indexes"
+        },
+        {
+          "expect": "json",
+          "at": "$.count",
+          "max": 3,
+          "say": {
+            "en": "There are more than three indexes on jobs, _id_ not counted.",
+            "hg": "jobs par teen se zyada indexes hain, _id_ ko chhod kar."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dear"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "month",
+      "hidden": true,
+      "title": {
+        "en": "What a technician earned in a month",
+        "hg": "Technician ne ek mahine me kitna kamaya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/month?technician=Imran%20Qureshi&from=2026-01&to=2026-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "jobs": 31,
+            "earned": 239390
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortedInMemory",
+          "is": false,
+          "say": {
+            "en": "/month: the database had to sort in memory. The index does not give the order.",
+            "hg": "/month: database ko memory me sort karna pada. Index ye order nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 0,
+          "say": {
+            "en": "/month: more than 0 documents were looked at.",
+            "hg": "/month: 0 se zyada documents dekhe gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 80,
+          "say": {
+            "en": "/month: more than 80 keys of an index were read.",
+            "hg": "/month: index ki 80 se zyada keys padhi gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/month?technician=Mahesh%20Gowda&from=2025-12&to=2026-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "jobs": 31,
+            "earned": 238080
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortedInMemory",
+          "is": false,
+          "say": {
+            "en": "/month: the database had to sort in memory. The index does not give the order.",
+            "hg": "/month: database ko memory me sort karna pada. Index ye order nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 0,
+          "say": {
+            "en": "/month: more than 0 documents were looked at.",
+            "hg": "/month: 0 se zyada documents dekhe gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 80,
+          "say": {
+            "en": "/month: more than 80 keys of an index were read.",
+            "hg": "/month: index ki 80 se zyada keys padhi gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/month?technician=Mahesh%20Gowda&from=2024-12&to=2025-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "jobs": 0,
+            "earned": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortedInMemory",
+          "is": false,
+          "say": {
+            "en": "/month: the database had to sort in memory. The index does not give the order.",
+            "hg": "/month: database ko memory me sort karna pada. Index ye order nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 0,
+          "say": {
+            "en": "/month: more than 0 documents were looked at.",
+            "hg": "/month: 0 se zyada documents dekhe gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 80,
+          "say": {
+            "en": "/month: more than 80 keys of an index were read.",
+            "hg": "/month: index ki 80 se zyada keys padhi gayi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-jobs",
+      "hidden": true,
+      "title": {
+        "en": "All five screens with other jobs",
+        "hg": "Doosre jobs ke saath paanchon screens"
+      },
+      "env": {
+        "FIRST_JOB": "5000"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/queue?branch=Vashi"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "K-15006",
+            "K-15017",
+            "K-15023",
+            "K-15034",
+            "K-15014",
+            "K-15025",
+            "K-15031",
+            "K-15042",
+            "K-15054",
+            "K-15065",
+            "K-15071",
+            "K-15082",
+            "K-15062",
+            "K-15073",
+            "K-15079",
+            "K-15090",
+            "K-15102",
+            "K-15113",
+            "K-15119",
+            "K-15130"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "K-15006",
+            "branch": "Vashi",
+            "status": "in work",
+            "technician": "Imran Qureshi",
+            "brand": "Vivo",
+            "bill": 2170,
+            "takenOn": "2027-06-18T18:00:00.000Z",
+            "promised": "2027-06-21T19:23:26.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortedInMemory",
+          "is": false,
+          "say": {
+            "en": "/queue: the database had to sort in memory. The index does not give the order.",
+            "hg": "/queue: database ko memory me sort karna pada. Index ye order nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 20,
+          "say": {
+            "en": "/queue: more than 20 documents were looked at.",
+            "hg": "/queue: 20 se zyada documents dekhe gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 100,
+          "say": {
+            "en": "/queue: more than 100 keys of an index were read.",
+            "hg": "/queue: index ki 100 se zyada keys padhi gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/numbers?branch=Sion"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "waiting": 126,
+            "given back": 187,
+            "in work": 124,
+            "ready": 62
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortedInMemory",
+          "is": false,
+          "say": {
+            "en": "/numbers: the database had to sort in memory. The index does not give the order.",
+            "hg": "/numbers: database ko memory me sort karna pada. Index ye order nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 0,
+          "say": {
+            "en": "/numbers: more than 0 documents were looked at.",
+            "hg": "/numbers: 0 se zyada documents dekhe gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 520,
+          "say": {
+            "en": "/numbers: more than 520 keys of an index were read.",
+            "hg": "/numbers: index ki 520 se zyada keys padhi gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/book?technician=Lhamo%20Bhutia"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "K-16498",
+            "K-16490",
+            "K-16482",
+            "K-16474",
+            "K-16466",
+            "K-16458",
+            "K-16450",
+            "K-16442",
+            "K-16434",
+            "K-16426"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "K-16498",
+            "branch": "Sion",
+            "status": "waiting",
+            "technician": "Lhamo Bhutia",
+            "brand": "Philips",
+            "bill": 12810,
+            "takenOn": "2027-12-22T06:00:00.000Z",
+            "promised": "2027-12-23T07:48:18.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortedInMemory",
+          "is": false,
+          "say": {
+            "en": "/book: the database had to sort in memory. The index does not give the order.",
+            "hg": "/book: database ko memory me sort karna pada. Index ye order nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 10,
+          "say": {
+            "en": "/book: more than 10 documents were looked at.",
+            "hg": "/book: 10 se zyada documents dekhe gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 20,
+          "say": {
+            "en": "/book: more than 20 keys of an index were read.",
+            "hg": "/book: index ki 20 se zyada keys padhi gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/month?technician=Suresh%20Pillai&from=2027-08&to=2027-09"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "jobs": 62,
+            "earned": 471910
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortedInMemory",
+          "is": false,
+          "say": {
+            "en": "/month: the database had to sort in memory. The index does not give the order.",
+            "hg": "/month: database ko memory me sort karna pada. Index ye order nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 0,
+          "say": {
+            "en": "/month: more than 0 documents were looked at.",
+            "hg": "/month: 0 se zyada documents dekhe gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 80,
+          "say": {
+            "en": "/month: more than 80 keys of an index were read.",
+            "hg": "/month: index ki 80 se zyada keys padhi gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dear"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "K-15470",
+            "K-15081",
+            "K-15628",
+            "K-16175",
+            "K-15239",
+            "K-15786",
+            "K-16333",
+            "K-15397",
+            "K-15944",
+            "K-16491",
+            "K-15008",
+            "K-15555",
+            "K-16102",
+            "K-15166",
+            "K-15713",
+            "K-16260",
+            "K-15324",
+            "K-15871",
+            "K-16418",
+            "K-15482",
+            "K-16029",
+            "K-15093",
+            "K-15640",
+            "K-16187",
+            "K-15251"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "K-15470",
+            "branch": "Kurla",
+            "status": "in work",
+            "technician": "Imran Qureshi",
+            "brand": "Bajaj",
+            "bill": 15050,
+            "takenOn": "2027-08-15T18:00:00.000Z",
+            "promised": "2027-08-20T19:31:10.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortedInMemory",
+          "is": false,
+          "say": {
+            "en": "/dear: the database had to sort in memory. The index does not give the order.",
+            "hg": "/dear: database ko memory me sort karna pada. Index ye order nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 25,
+          "say": {
+            "en": "/dear: more than 25 documents were looked at.",
+            "hg": "/dear: 25 se zyada documents dekhe gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 30,
+          "say": {
+            "en": "/dear: more than 30 keys of an index were read.",
+            "hg": "/dear: index ki 30 se zyada keys padhi gayi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-job",
+      "hidden": true,
+      "title": {
+        "en": "A new job comes in and stands in its place",
+        "hg": "Naya job aata hai aur apni jagah dikhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "_id": "K-90001",
+            "branch": "Sion",
+            "status": "waiting",
+            "technician": "Lhamo Bhutia",
+            "brand": "Bajaj",
+            "bill": 99000,
+            "takenOn": "2027-01-02T06:00:00.000Z",
+            "promised": "2025-09-01T06:00:00.000Z"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/queue?branch=Sion"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "K-90001",
+            "K-10001",
+            "K-10007",
+            "K-10018",
+            "K-10030",
+            "K-10010",
+            "K-10038",
+            "K-10049",
+            "K-10055",
+            "K-10066",
+            "K-10078",
+            "K-10041",
+            "K-10047",
+            "K-10058",
+            "K-10086",
+            "K-10097",
+            "K-10103",
+            "K-10114",
+            "K-10126",
+            "K-10089"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "K-90001",
+            "branch": "Sion",
+            "status": "waiting",
+            "technician": "Lhamo Bhutia",
+            "brand": "Bajaj",
+            "bill": 99000,
+            "takenOn": "2027-01-02T06:00:00.000Z",
+            "promised": "2025-09-01T06:00:00.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortedInMemory",
+          "is": false,
+          "say": {
+            "en": "/queue: the database had to sort in memory. The index does not give the order.",
+            "hg": "/queue: database ko memory me sort karna pada. Index ye order nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 20,
+          "say": {
+            "en": "/queue: more than 20 documents were looked at.",
+            "hg": "/queue: 20 se zyada documents dekhe gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 100,
+          "say": {
+            "en": "/queue: more than 100 keys of an index were read.",
+            "hg": "/queue: index ki 100 se zyada keys padhi gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/book?technician=Lhamo%20Bhutia"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "K-90001",
+            "K-11498",
+            "K-11490",
+            "K-11482",
+            "K-11474",
+            "K-11466",
+            "K-11458",
+            "K-11450",
+            "K-11442",
+            "K-11434"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "K-90001",
+            "branch": "Sion",
+            "status": "waiting",
+            "technician": "Lhamo Bhutia",
+            "brand": "Bajaj",
+            "bill": 99000,
+            "takenOn": "2027-01-02T06:00:00.000Z",
+            "promised": "2025-09-01T06:00:00.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortedInMemory",
+          "is": false,
+          "say": {
+            "en": "/book: the database had to sort in memory. The index does not give the order.",
+            "hg": "/book: database ko memory me sort karna pada. Index ye order nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 10,
+          "say": {
+            "en": "/book: more than 10 documents were looked at.",
+            "hg": "/book: 10 se zyada documents dekhe gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 20,
+          "say": {
+            "en": "/book: more than 20 keys of an index were read.",
+            "hg": "/book: index ki 20 se zyada keys padhi gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/dear"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*]._id",
+          "is": [
+            "K-90001",
+            "K-10547",
+            "K-11094",
+            "K-10705",
+            "K-11252",
+            "K-11410",
+            "K-10542",
+            "K-10153",
+            "K-10700",
+            "K-11247",
+            "K-10311",
+            "K-10858",
+            "K-11405",
+            "K-10469",
+            "K-11016",
+            "K-10080",
+            "K-10627",
+            "K-11174",
+            "K-10238",
+            "K-10785",
+            "K-11332",
+            "K-10396",
+            "K-10943",
+            "K-11490",
+            "K-10007"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": "K-90001",
+            "branch": "Sion",
+            "status": "waiting",
+            "technician": "Lhamo Bhutia",
+            "brand": "Bajaj",
+            "bill": 99000,
+            "takenOn": "2027-01-02T06:00:00.000Z",
+            "promised": "2025-09-01T06:00:00.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortedInMemory",
+          "is": false,
+          "say": {
+            "en": "/dear: the database had to sort in memory. The index does not give the order.",
+            "hg": "/dear: database ko memory me sort karna pada. Index ye order nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 25,
+          "say": {
+            "en": "/dear: more than 25 documents were looked at.",
+            "hg": "/dear: 25 se zyada documents dekhe gaye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 30,
+          "say": {
+            "en": "/dear: more than 30 keys of an index were read.",
+            "hg": "/dear: index ki 30 se zyada keys padhi gayi."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Paanch screens, teen indexes",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Screens ko us field se groups me baanto jise wo ek value par rakhti hain. Ek group ki do screens ek hi index use kar sakti hain, jo usi field se shuru ho.",
+        "0 documents ki limit ka matlab hai ki jawab index me hi hona chahiye: screen jo bhi field maangti ya test karti hai wo usme ho, chahe sabse aakhir me.",
+        "Ek screen kuch bhi ek value par nahi rakhti aur ek field ko upar, doosri ko neeche sort karti hai. Index dono sire se padha ja sakta hai, par tab uski saari directions ek saath ulti hoti hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

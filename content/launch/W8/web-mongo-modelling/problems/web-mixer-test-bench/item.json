@@ -1,0 +1,933 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-mixer-test-bench",
+  "version": 1,
+  "title": "The test bench writes every ten seconds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "bucket",
+      "upsert"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own test bench, readings, API, files, checks and editorial; the common idea of one document for an hour of readings is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Modelling: embed or refer",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "From a reading you can work out the `_id` of its document before asking the database anything.",
+    "You do not know whether the hour's document is there, and you need not ask. One option of an update makes the document when nothing matches.",
+    "Count, sum, least, greatest and the list each have an update operator that also works on a field that is not there yet. The average can be worked out from two of them when it is read."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "hours": []
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "readings.js",
+        "content": {
+          "$file": "start/readings.js"
+        }
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "readings.js",
+      "content": {
+        "$file": "reference/readings.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "read-then-write",
+      "why": "Reads the hour, adds the reading in the program and writes the hour back: two trips, and of the first readings that come together only one is left.",
+      "files": [
+        {
+          "path": "readings.js",
+          "content": {
+            "$file": "wrong/read-then-write/readings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hour-from-the-text",
+      "why": "Cuts the hour out of the text, so a meter that sends its time in another zone writes into the wrong hour.",
+      "files": [
+        {
+          "path": "readings.js",
+          "content": {
+            "$file": "wrong/hour-from-the-text/readings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "greatest-starts-at-zero",
+      "why": "Lets the greatest temperature start at 0, so an hour in the cold box shows 0 though it never got that warm.",
+      "files": [
+        {
+          "path": "readings.js",
+          "content": {
+            "$file": "wrong/greatest-starts-at-zero/readings.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "average-of-the-average",
+      "why": "Keeps an average and takes the middle of it and the new reading: right for two readings, wrong from the third on.",
+      "files": [
+        {
+          "path": "readings.js",
+          "content": {
+            "$file": "wrong/average-of-the-average/readings.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-document-an-hour",
+      "hidden": false,
+      "title": {
+        "en": "Three readings, one document",
+        "hg": "Teen readings, ek document"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-04T10:15:20+05:30",
+            "temp": 61.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-04T10:15:30+05:30",
+            "temp": 63
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-04T10:15:40+05:30",
+            "temp": 70
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 1,
+          "say": {
+            "en": "Saving one reading took more than one trip to the database.",
+            "hg": "Ek reading save karne me database ke ek se zyada chakkar lage."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "hours",
+          "count": 1
+        },
+        {
+          "expect": "db",
+          "in": "hours",
+          "find": {
+            "_id": "B2 2026-03-04T10"
+          },
+          "has": {
+            "_id": "B2 2026-03-04T10",
+            "bench": "B2",
+            "hour": "2026-03-04T10",
+            "count": 3,
+            "sum": 194.5,
+            "min": 61.5,
+            "max": 70
+          }
+        },
+        {
+          "expect": "db",
+          "in": "hours",
+          "find": {
+            "readings.2": {
+              "$exists": true
+            },
+            "readings.at": {
+              "$type": "date"
+            }
+          },
+          "count": 1,
+          "say": {
+            "en": "The hour's document does not hold three `readings` with `at` as a date.",
+            "hg": "Ghante ke document me teen `readings` nahi hain jinme `at` ek date ho."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "readings",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "id": "hours-of-a-day",
+      "hidden": false,
+      "title": {
+        "en": "The hours of a day",
+        "hg": "Ek din ke ghante"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-04T10:15:20+05:30",
+            "temp": 61.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-04T10:15:30+05:30",
+            "temp": 63
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-04T10:15:40+05:30",
+            "temp": 70
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-04T11:00:00+05:30",
+            "temp": 72.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-04T11:00:10+05:30",
+            "temp": 71
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B3",
+            "at": "2026-03-04T10:20:00+05:30",
+            "temp": 40
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-05T08:00:00+05:30",
+            "temp": 30
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/benches/B2/hours?day=2026-03-04"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "hour": "2026-03-04T10",
+              "count": 3,
+              "average": 64.8,
+              "min": 61.5,
+              "max": 70
+            },
+            {
+              "hour": "2026-03-04T11",
+              "count": 2,
+              "average": 71.8,
+              "min": 71,
+              "max": 72.5
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 1,
+          "say": {
+            "en": "The hours of a day took more than one trip.",
+            "hg": "Ek din ke ghante dikhane me ek se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/benches/B2/hours?day=2026-03-06"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "one-hour",
+      "hidden": false,
+      "title": {
+        "en": "One hour with its readings",
+        "hg": "Ek ghanta apni readings ke saath"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-04T11:00:00+05:30",
+            "temp": 72.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-04T11:00:10+05:30",
+            "temp": 71
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/benches/B2/hours/2026-03-04T11"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "hour": "2026-03-04T11",
+            "count": 2,
+            "average": 71.8,
+            "min": 71,
+            "max": 72.5
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.readings",
+          "is": [
+            {
+              "at": "2026-03-04T05:30:00.000Z",
+              "temp": 72.5
+            },
+            {
+              "at": "2026-03-04T05:30:10.000Z",
+              "temp": 71
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "max": 1,
+          "say": {
+            "en": "One hour took more than one trip.",
+            "hg": "Ek ghanta dikhane me ek se zyada chakkar lage."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/benches/B2/hours/2026-03-04T12"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/benches/B3/hours/2026-03-04T11"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "late-reading",
+      "hidden": true,
+      "title": {
+        "en": "A reading that comes late",
+        "hg": "Der se aayi reading"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-04T11:00:00+05:30",
+            "temp": 72.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-04T11:00:10+05:30",
+            "temp": 71
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-04T10:15:20+05:30",
+            "temp": 61.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-04T10:15:30+05:30",
+            "temp": 63
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-04T10:15:40+05:30",
+            "temp": 70
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B2",
+            "at": "2026-03-04T10:59:50+05:30",
+            "temp": 75
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/benches/B2/hours?day=2026-03-04"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "hour": "2026-03-04T10",
+              "count": 4,
+              "average": 67.4,
+              "min": 61.5,
+              "max": 75
+            },
+            {
+              "hour": "2026-03-04T11",
+              "count": 2,
+              "average": 71.8,
+              "min": 71,
+              "max": 72.5
+            }
+          ]
+        },
+        {
+          "expect": "db",
+          "in": "hours",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "another-zone",
+      "hidden": true,
+      "title": {
+        "en": "A meter with another zone",
+        "hg": "Doosre zone wala meter"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B4",
+            "at": "2026-03-04T10:15:20+05:30",
+            "temp": 50
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B4",
+            "at": "2026-03-04T04:45:30Z",
+            "temp": 52
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B4",
+            "at": "2026-03-03T19:10:00Z",
+            "temp": 31
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/benches/B4/hours?day=2026-03-04"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "hour": "2026-03-04T00",
+              "count": 1,
+              "average": 31,
+              "min": 31,
+              "max": 31
+            },
+            {
+              "hour": "2026-03-04T10",
+              "count": 2,
+              "average": 51,
+              "min": 50,
+              "max": 52
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/benches/B4/hours?day=2026-03-03"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "the-cold-box",
+      "hidden": true,
+      "title": {
+        "en": "Zero and below",
+        "hg": "Zero aur usse neeche"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B7",
+            "at": "2026-03-05T09:00:00+05:30",
+            "temp": -4
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B7",
+            "at": "2026-03-05T09:00:10+05:30",
+            "temp": -12.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B7",
+            "at": "2026-03-05T09:00:20+05:30",
+            "temp": -7.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B7",
+            "at": "2026-03-05T10:00:00+05:30",
+            "temp": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B7",
+            "at": "2026-03-05T10:00:10+05:30",
+            "temp": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/readings",
+          "json": {
+            "bench": "B7",
+            "at": "2026-03-05T10:00:20+05:30",
+            "temp": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/benches/B7/hours?day=2026-03-05"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "hour": "2026-03-05T09",
+              "count": 3,
+              "average": -8,
+              "min": -12.5,
+              "max": -4
+            },
+            {
+              "hour": "2026-03-05T10",
+              "count": 3,
+              "average": 2.7,
+              "min": 0,
+              "max": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first-readings-at-once",
+      "hidden": true,
+      "title": {
+        "en": "The first readings of an hour, all at once",
+        "hg": "Ghante ki pehli readings, sab ek saath"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/readings",
+              "json": {
+                "bench": "B2",
+                "at": "2026-03-04T10:15:20+05:30",
+                "temp": 61.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/readings",
+              "json": {
+                "bench": "B2",
+                "at": "2026-03-04T10:15:30+05:30",
+                "temp": 63
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/readings",
+              "json": {
+                "bench": "B2",
+                "at": "2026-03-04T10:15:40+05:30",
+                "temp": 70
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/readings",
+              "json": {
+                "bench": "B2",
+                "at": "2026-03-04T10:15:50+05:30",
+                "temp": 68
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "db",
+          "in": "hours",
+          "count": 1
+        },
+        {
+          "do": "request",
+          "path": "/benches/B2/hours/2026-03-04T10"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "hour": "2026-03-04T10",
+            "count": 4,
+            "average": 65.6,
+            "min": 61.5,
+            "max": 70
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.readings",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Test bench har das second likhta hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Reading se hi tum uske document ka `_id` bana sakte ho, database se kuch poochne se pehle.",
+        "Ghante ka document hai ya nahi, ye tumhe pata nahi, aur poochna bhi nahi hai. Update ka ek option kuch match na hone par document bana deta hai.",
+        "Ginti, jod, sabse kam, sabse zyada aur list, har ek ka ek update operator hai jo tab bhi chalta hai jab field abhi hai hi nahi. Average padhte waqt inme se do se nikal aata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
