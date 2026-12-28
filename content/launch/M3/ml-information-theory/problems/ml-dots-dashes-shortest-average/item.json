@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-dots-dashes-shortest-average",
+  "version": 1,
+  "title": "Dots, dashes and no pauses",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "code-length",
+      "entropy",
+      "information-theory"
+    ],
+    "patterns": [
+      "huffman-code",
+      "heap",
+      "entropy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the shortest prefix code and its distance from the entropy.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Information theory",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, the number of letters; then the `n` counts.",
+  "output_format": "For every case two lines: the `n` lengths; then `average`, `floor` and `rounded` with 9 decimals. Any lengths with the smallest average are accepted, and a difference up to `0.000001` in the other numbers.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `1 ≤ count ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one letter; a single letter gets a word of length 1.",
+    "multiple_answers": "Any lengths that belong to a set of words with the smallest average are accepted.",
+    "floating": "The three averages are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-every-letter-up.py"
+      },
+      "expect": "WA",
+      "why": "Rounds each letter's surprise up and calls that the best set of words, which wastes room in the tree."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-bundle-goes-last.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the letters once and puts every new bundle at the end of the line, so later ties do not take the two smallest counts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-halves-from-the-top.py"
+      },
+      "expect": "WA",
+      "why": "Splits the sorted letters into two halves of nearly equal count from the top down, which is close to the best but not always the best."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-after-every-tie.py"
+      },
+      "expect": "TLE",
+      "why": "Sorts the whole list again after each tie; with 50,000 letters that is far too slow."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4\n8 4 3 1\n1\n5\n",
+          "expected": "1 2 3 3\n1.750000000 1.702819531 1.812500000\n1\n1.000000000 0.000000000 1.000000000\n",
+          "explanation": "In case 1 the words `.`, `-.`, `--.`, `---` use 8 + 8 + 9 + 3 = 28 signals for 16 letters. Rounding up would give the last letter 4 signals, 29 in all. In case 2 the only letter still needs one signal."
+        },
+        {
+          "input": "1\n3\n2 2 2\n",
+          "expected": "2 2 1\n1.666666667 1.584962501 2.000000000\n",
+          "explanation": "One letter gets one signal and the other two get two each: 2 + 4 + 4 = 10 signals for 6 letters. Which letter is the lucky one does not matter."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1\n",
+          "note": "one letter"
+        },
+        {
+          "input": "1\n2\n1000000 1\n",
+          "note": "two letters, very different counts"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8\n1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000\n",
+          "note": "largest counts, all equal"
+        },
+        {
+          "input": "1\n5\n1 1 1 1 1\n",
+          "note": "smallest counts, one more than a power of two"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\n16 32 8 4 2 2\n",
+          "note": "all shares are powers of one half: average, floor and rounded agree"
+        },
+        {
+          "input": "1\n5\n15 7 6 6 5\n",
+          "note": "splitting from the top is not the best here"
+        },
+        {
+          "input": "1\n8\n1 1 2 3 5 8 13 21\n",
+          "note": "each count is about the sum of the smaller ones: a tree like a ladder"
+        },
+        {
+          "input": "1\n6\n1 1 1 1 9 9\n",
+          "note": "a new bundle must wait its turn before the big letters"
+        },
+        {
+          "input": "2\n7\n999994 1 1 1 1 1 1\n4\n1 999999 1 1\n",
+          "note": "one letter takes nearly everything"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          7,
+          "ties"
+        ],
+        [
+          13,
+          30,
+          7,
+          "powers"
+        ],
+        [
+          14,
+          30,
+          7,
+          "near"
+        ],
+        [
+          15,
+          30,
+          8,
+          "grow"
+        ],
+        [
+          16,
+          40,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "steep"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          50000,
+          "flat"
+        ],
+        [
+          32,
+          60,
+          800,
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the words as a tree: a dot goes left, a dash goes right, and the letters hang at the ends. Which letters should hang deepest?",
+    "The two rarest letters can always share the deepest fork. Tie them together and treat them as one new letter whose count is the sum.",
+    "Repeat until one bundle is left. A heap gives the two smallest counts each time; the depth of a letter is the number of times its bundle was tied."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(4^n)",
+      "space": "O(n)",
+      "summary": "Give the commonest letter the shortest word, try every list of rising lengths that still leaves room for all words, and keep the smallest total."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Keep the counts in a heap, tie the two smallest into one bundle until a single bundle is left, then read every letter's depth from the root down."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six letters hang on a tree whose left branches are dots and right branches are dashes. The slider goes through every shape such a tree can have, and a plot under it shows the average word length of each shape above the floor. The choice changes how often the letters come.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"shape","kind":"slider","label":{"en":"Tree shape","hi-Latn":"Tree ka shape"},"values":["1","2","3","4","5"],"start":0},{"id":"use","kind":"choice","label":{"en":"Letter counts","hi-Latn":"Letters ke counts"},"values":["nearly even","uneven","one rules"],"start":1}],"marks":[{"type":"segments","pairs":[[0.5,2.579,5.5,2.579]],"tone":"second","dashed":true},{"type":"words","at":[1,2.449],"text":{"en":"floor"},"tone":"second"},{"type":"line","points":[[1,2.625],[2,2.781],[3,2.938],[4,3.062],[5,3.219]],"tone":"mute"},{"type":"dots","points":[[1,2.625]],"tone":"good","big":true},{"type":"segments","pairs":[[0.5,2.251,5.5,2.251]],"tone":"second","dashed":true},{"type":"words","at":[1,2.121],"text":{"en":"floor"},"tone":"second"},{"type":"line","points":[[1,2.406],[2,2.375],[3,2.312],[4,2.406],[5,2.375]],"tone":"mute"},{"type":"dots","points":[[1,2.406]],"tone":"main","big":true},{"type":"segments","pairs":[[0.5,1.773,5.5,1.773]],"tone":"second","dashed":true},{"type":"words","at":[1,1.643],"text":{"en":"floor"},"tone":"second"},{"type":"line","points":[[1,2.234],[2,2.25],[3,1.844],[4,1.844],[5,1.859]],"tone":"mute"},{"type":"dots","points":[[1,2.234]],"tone":"main","big":true},{"type":"dots","points":[[2,2.781]],"tone":"main","big":true},{"type":"dots","points":[[2,2.375]],"tone":"main","big":true},{"type":"dots","points":[[2,2.25]],"tone":"main","big":true},{"type":"dots","points":[[3,2.938]],"tone":"main","big":true},{"type":"dots","points":[[3,2.312]],"tone":"good","big":true},{"type":"dots","points":[[3,1.844]],"tone":"good","big":true},{"type":"dots","points":[[4,3.062]],"tone":"main","big":true},{"type":"dots","points":[[4,2.406]],"tone":"main","big":true},{"type":"dots","points":[[4,1.844]],"tone":"good","big":true},{"type":"dots","points":[[5,3.219]],"tone":"main","big":true},{"type":"dots","points":[[5,2.375]],"tone":"main","big":true},{"type":"dots","points":[[5,1.859]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"A's word has 2 signals, F's has 3. Average 2.62, floor 2.58. No shape is shorter.","hi-Latn":"A ke word mein 2 signal, F ke mein 3. Average 2.62, floor 2.58. Isse chhota koi shape nahi."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.414,"y":0.06,"text":"start","tone":"mute"},{"id":"r0","x":0.156,"y":0.236,"text":".","tone":"mute"},{"id":"r00","x":0.07,"y":0.412,"text":"A 6","tone":"main"},{"id":"r01","x":0.242,"y":0.412,"text":"B 6","tone":"main"},{"id":"r1","x":0.672,"y":0.236,"text":"-","tone":"mute"},{"id":"r10","x":0.5,"y":0.412,"text":"-.","tone":"mute"},{"id":"r100","x":0.414,"y":0.588,"text":"C 5","tone":"main"},{"id":"r101","x":0.586,"y":0.588,"text":"D 5","tone":"main"},{"id":"r11","x":0.844,"y":0.412,"text":"--","tone":"mute"},{"id":"r110","x":0.758,"y":0.588,"text":"E 5","tone":"main"},{"id":"r111","x":0.93,"y":0.588,"text":"F 5","tone":"main"}],"edges":[{"from":"r","to":"r0","text":"."},{"from":"r0","to":"r00","text":"."},{"from":"r0","to":"r01","text":"-"},{"from":"r","to":"r1","text":"-"},{"from":"r1","to":"r10","text":"."},{"from":"r10","to":"r100","text":"."},{"from":"r10","to":"r101","text":"-"},{"from":"r1","to":"r11","text":"-"},{"from":"r11","to":"r110","text":"."},{"from":"r11","to":"r111","text":"-"}],"title":{"en":"Letter and count at the end of its word","hi-Latn":"Letter aur count, apne word par"}},{"type":"plot","x":[0.5,5.5],"y":[1.4,2.8],"marks":[0,1,2,3],"xLabel":"tree shape","yLabel":"average"}],"readouts":[{"label":"Average","value":"2.625","tone":"good"},{"label":"Floor","value":"2.579","tone":"second"}]}]},{"frames":[{"caption":{"en":"A's word has 2 signals, F's has 3. Average 2.41, floor 2.25. Another shape is shorter.","hi-Latn":"A ke word mein 2 signal, F ke mein 3. Average 2.41, floor 2.25. Koi aur shape chhota hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.414,"y":0.06,"text":"start","tone":"mute"},{"id":"r0","x":0.156,"y":0.236,"text":".","tone":"mute"},{"id":"r00","x":0.07,"y":0.412,"text":"A 13","tone":"main"},{"id":"r01","x":0.242,"y":0.412,"text":"B 6","tone":"main"},{"id":"r1","x":0.672,"y":0.236,"text":"-","tone":"mute"},{"id":"r10","x":0.5,"y":0.412,"text":"-.","tone":"mute"},{"id":"r100","x":0.414,"y":0.588,"text":"C 5","tone":"main"},{"id":"r101","x":0.586,"y":0.588,"text":"D 4","tone":"main"},{"id":"r11","x":0.844,"y":0.412,"text":"--","tone":"mute"},{"id":"r110","x":0.758,"y":0.588,"text":"E 3","tone":"main"},{"id":"r111","x":0.93,"y":0.588,"text":"F 1","tone":"main"}],"edges":[{"from":"r","to":"r0","text":"."},{"from":"r0","to":"r00","text":"."},{"from":"r0","to":"r01","text":"-"},{"from":"r","to":"r1","text":"-"},{"from":"r1","to":"r10","text":"."},{"from":"r10","to":"r100","text":"."},{"from":"r10","to":"r101","text":"-"},{"from":"r1","to":"r11","text":"-"},{"from":"r11","to":"r110","text":"."},{"from":"r11","to":"r111","text":"-"}],"title":{"en":"Letter and count at the end of its word","hi-Latn":"Letter aur count, apne word par"}},{"type":"plot","x":[0.5,5.5],"y":[1.4,2.8],"marks":[4,5,6,7],"xLabel":"tree shape","yLabel":"average"}],"readouts":[{"label":"Average","value":"2.406","tone":"main"},{"label":"Floor","value":"2.251","tone":"second"}]}]},{"frames":[{"caption":{"en":"A's word has 2 signals, F's has 3. Average 2.23, floor 1.77. Another shape is shorter.","hi-Latn":"A ke word mein 2 signal, F ke mein 3. Average 2.23, floor 1.77. Koi aur shape chhota hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.414,"y":0.06,"text":"start","tone":"mute"},{"id":"r0","x":0.156,"y":0.236,"text":".","tone":"mute"},{"id":"r00","x":0.07,"y":0.412,"text":"A 40","tone":"main"},{"id":"r01","x":0.242,"y":0.412,"text":"B 9","tone":"main"},{"id":"r1","x":0.672,"y":0.236,"text":"-","tone":"mute"},{"id":"r10","x":0.5,"y":0.412,"text":"-.","tone":"mute"},{"id":"r100","x":0.414,"y":0.588,"text":"C 5","tone":"main"},{"id":"r101","x":0.586,"y":0.588,"text":"D 4","tone":"main"},{"id":"r11","x":0.844,"y":0.412,"text":"--","tone":"mute"},{"id":"r110","x":0.758,"y":0.588,"text":"E 3","tone":"main"},{"id":"r111","x":0.93,"y":0.588,"text":"F 3","tone":"main"}],"edges":[{"from":"r","to":"r0","text":"."},{"from":"r0","to":"r00","text":"."},{"from":"r0","to":"r01","text":"-"},{"from":"r","to":"r1","text":"-"},{"from":"r1","to":"r10","text":"."},{"from":"r10","to":"r100","text":"."},{"from":"r10","to":"r101","text":"-"},{"from":"r1","to":"r11","text":"-"},{"from":"r11","to":"r110","text":"."},{"from":"r11","to":"r111","text":"-"}],"title":{"en":"Letter and count at the end of its word","hi-Latn":"Letter aur count, apne word par"}},{"type":"plot","x":[0.5,5.5],"y":[1.4,2.8],"marks":[8,9,10,11],"xLabel":"tree shape","yLabel":"average"}],"readouts":[{"label":"Average","value":"2.234","tone":"main"},{"label":"Floor","value":"1.773","tone":"second"}]}]},{"frames":[{"caption":{"en":"A's word has 2 signals, F's has 4. Average 2.78, floor 2.58. Another shape is shorter.","hi-Latn":"A ke word mein 2 signal, F ke mein 4. Average 2.78, floor 2.58. Koi aur shape chhota hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.3603,"y":0.06,"text":"start","tone":"mute"},{"id":"r0","x":0.156,"y":0.236,"text":".","tone":"mute"},{"id":"r00","x":0.07,"y":0.412,"text":"A 6","tone":"main"},{"id":"r01","x":0.242,"y":0.412,"text":"B 6","tone":"main"},{"id":"r1","x":0.5645,"y":0.236,"text":"-","tone":"mute"},{"id":"r10","x":0.414,"y":0.412,"text":"C 5","tone":"main"},{"id":"r11","x":0.715,"y":0.412,"text":"--","tone":"mute"},{"id":"r110","x":0.586,"y":0.588,"text":"D 5","tone":"main"},{"id":"r111","x":0.844,"y":0.588,"text":"---","tone":"mute"},{"id":"r1110","x":0.758,"y":0.764,"text":"E 5","tone":"main"},{"id":"r1111","x":0.93,"y":0.764,"text":"F 5","tone":"main"}],"edges":[{"from":"r","to":"r0","text":"."},{"from":"r0","to":"r00","text":"."},{"from":"r0","to":"r01","text":"-"},{"from":"r","to":"r1","text":"-"},{"from":"r1","to":"r10","text":"."},{"from":"r1","to":"r11","text":"-"},{"from":"r11","to":"r110","text":"."},{"from":"r11","to":"r111","text":"-"},{"from":"r111","to":"r1110","text":"."},{"from":"r111","to":"r1111","text":"-"}],"title":{"en":"Letter and count at the end of its word","hi-Latn":"Letter aur count, apne word par"}},{"type":"plot","x":[0.5,5.5],"y":[1.4,2.8],"marks":[0,1,2,12],"xLabel":"tree shape","yLabel":"average"}],"readouts":[{"label":"Average","value":"2.781","tone":"main"},{"label":"Floor","value":"2.579","tone":"second"}]}]},{"frames":[{"caption":{"en":"A's word has 2 signals, F's has 4. Average 2.38, floor 2.25. Another shape is shorter.","hi-Latn":"A ke word mein 2 signal, F ke mein 4. Average 2.38, floor 2.25. Koi aur shape chhota hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.3603,"y":0.06,"text":"start","tone":"mute"},{"id":"r0","x":0.156,"y":0.236,"text":".","tone":"mute"},{"id":"r00","x":0.07,"y":0.412,"text":"A 13","tone":"main"},{"id":"r01","x":0.242,"y":0.412,"text":"B 6","tone":"main"},{"id":"r1","x":0.5645,"y":0.236,"text":"-","tone":"mute"},{"id":"r10","x":0.414,"y":0.412,"text":"C 5","tone":"main"},{"id":"r11","x":0.715,"y":0.412,"text":"--","tone":"mute"},{"id":"r110","x":0.586,"y":0.588,"text":"D 4","tone":"main"},{"id":"r111","x":0.844,"y":0.588,"text":"---","tone":"mute"},{"id":"r1110","x":0.758,"y":0.764,"text":"E 3","tone":"main"},{"id":"r1111","x":0.93,"y":0.764,"text":"F 1","tone":"main"}],"edges":[{"from":"r","to":"r0","text":"."},{"from":"r0","to":"r00","text":"."},{"from":"r0","to":"r01","text":"-"},{"from":"r","to":"r1","text":"-"},{"from":"r1","to":"r10","text":"."},{"from":"r1","to":"r11","text":"-"},{"from":"r11","to":"r110","text":"."},{"from":"r11","to":"r111","text":"-"},{"from":"r111","to":"r1110","text":"."},{"from":"r111","to":"r1111","text":"-"}],"title":{"en":"Letter and count at the end of its word","hi-Latn":"Letter aur count, apne word par"}},{"type":"plot","x":[0.5,5.5],"y":[1.4,2.8],"marks":[4,5,6,13],"xLabel":"tree shape","yLabel":"average"}],"readouts":[{"label":"Average","value":"2.375","tone":"main"},{"label":"Floor","value":"2.251","tone":"second"}]}]},{"frames":[{"caption":{"en":"A's word has 2 signals, F's has 4. Average 2.25, floor 1.77. Another shape is shorter.","hi-Latn":"A ke word mein 2 signal, F ke mein 4. Average 2.25, floor 1.77. Koi aur shape chhota hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.3603,"y":0.06,"text":"start","tone":"mute"},{"id":"r0","x":0.156,"y":0.236,"text":".","tone":"mute"},{"id":"r00","x":0.07,"y":0.412,"text":"A 40","tone":"main"},{"id":"r01","x":0.242,"y":0.412,"text":"B 9","tone":"main"},{"id":"r1","x":0.5645,"y":0.236,"text":"-","tone":"mute"},{"id":"r10","x":0.414,"y":0.412,"text":"C 5","tone":"main"},{"id":"r11","x":0.715,"y":0.412,"text":"--","tone":"mute"},{"id":"r110","x":0.586,"y":0.588,"text":"D 4","tone":"main"},{"id":"r111","x":0.844,"y":0.588,"text":"---","tone":"mute"},{"id":"r1110","x":0.758,"y":0.764,"text":"E 3","tone":"main"},{"id":"r1111","x":0.93,"y":0.764,"text":"F 3","tone":"main"}],"edges":[{"from":"r","to":"r0","text":"."},{"from":"r0","to":"r00","text":"."},{"from":"r0","to":"r01","text":"-"},{"from":"r","to":"r1","text":"-"},{"from":"r1","to":"r10","text":"."},{"from":"r1","to":"r11","text":"-"},{"from":"r11","to":"r110","text":"."},{"from":"r11","to":"r111","text":"-"},{"from":"r111","to":"r1110","text":"."},{"from":"r111","to":"r1111","text":"-"}],"title":{"en":"Letter and count at the end of its word","hi-Latn":"Letter aur count, apne word par"}},{"type":"plot","x":[0.5,5.5],"y":[1.4,2.8],"marks":[8,9,10,14],"xLabel":"tree shape","yLabel":"average"}],"readouts":[{"label":"Average","value":"2.250","tone":"main"},{"label":"Floor","value":"1.773","tone":"second"}]}]},{"frames":[{"caption":{"en":"A's word has 1 signal, F's has 4. Average 2.94, floor 2.58. Another shape is shorter.","hi-Latn":"A ke word mein 1 signal, F ke mein 4. Average 2.94, floor 2.58. Koi aur shape chhota hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.2958,"y":0.06,"text":"start","tone":"mute"},{"id":"r0","x":0.07,"y":0.236,"text":"A 6","tone":"main"},{"id":"r1","x":0.5215,"y":0.236,"text":"-","tone":"mute"},{"id":"r10","x":0.328,"y":0.412,"text":"-.","tone":"mute"},{"id":"r100","x":0.242,"y":0.588,"text":"B 6","tone":"main"},{"id":"r101","x":0.414,"y":0.588,"text":"C 5","tone":"main"},{"id":"r11","x":0.715,"y":0.412,"text":"--","tone":"mute"},{"id":"r110","x":0.586,"y":0.588,"text":"D 5","tone":"main"},{"id":"r111","x":0.844,"y":0.588,"text":"---","tone":"mute"},{"id":"r1110","x":0.758,"y":0.764,"text":"E 5","tone":"main"},{"id":"r1111","x":0.93,"y":0.764,"text":"F 5","tone":"main"}],"edges":[{"from":"r","to":"r0","text":"."},{"from":"r","to":"r1","text":"-"},{"from":"r1","to":"r10","text":"."},{"from":"r10","to":"r100","text":"."},{"from":"r10","to":"r101","text":"-"},{"from":"r1","to":"r11","text":"-"},{"from":"r11","to":"r110","text":"."},{"from":"r11","to":"r111","text":"-"},{"from":"r111","to":"r1110","text":"."},{"from":"r111","to":"r1111","text":"-"}],"title":{"en":"Letter and count at the end of its word","hi-Latn":"Letter aur count, apne word par"}},{"type":"plot","x":[0.5,5.5],"y":[1.4,2.8],"marks":[0,1,2,15],"xLabel":"tree shape","yLabel":"average"}],"readouts":[{"label":"Average","value":"2.938","tone":"main"},{"label":"Floor","value":"2.579","tone":"second"}]}]},{"frames":[{"caption":{"en":"A's word has 1 signal, F's has 4. Average 2.31, floor 2.25. No shape is shorter.","hi-Latn":"A ke word mein 1 signal, F ke mein 4. Average 2.31, floor 2.25. Isse chhota koi shape nahi."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.2958,"y":0.06,"text":"start","tone":"mute"},{"id":"r0","x":0.07,"y":0.236,"text":"A 13","tone":"main"},{"id":"r1","x":0.5215,"y":0.236,"text":"-","tone":"mute"},{"id":"r10","x":0.328,"y":0.412,"text":"-.","tone":"mute"},{"id":"r100","x":0.242,"y":0.588,"text":"B 6","tone":"main"},{"id":"r101","x":0.414,"y":0.588,"text":"C 5","tone":"main"},{"id":"r11","x":0.715,"y":0.412,"text":"--","tone":"mute"},{"id":"r110","x":0.586,"y":0.588,"text":"D 4","tone":"main"},{"id":"r111","x":0.844,"y":0.588,"text":"---","tone":"mute"},{"id":"r1110","x":0.758,"y":0.764,"text":"E 3","tone":"main"},{"id":"r1111","x":0.93,"y":0.764,"text":"F 1","tone":"main"}],"edges":[{"from":"r","to":"r0","text":"."},{"from":"r","to":"r1","text":"-"},{"from":"r1","to":"r10","text":"."},{"from":"r10","to":"r100","text":"."},{"from":"r10","to":"r101","text":"-"},{"from":"r1","to":"r11","text":"-"},{"from":"r11","to":"r110","text":"."},{"from":"r11","to":"r111","text":"-"},{"from":"r111","to":"r1110","text":"."},{"from":"r111","to":"r1111","text":"-"}],"title":{"en":"Letter and count at the end of its word","hi-Latn":"Letter aur count, apne word par"}},{"type":"plot","x":[0.5,5.5],"y":[1.4,2.8],"marks":[4,5,6,16],"xLabel":"tree shape","yLabel":"average"}],"readouts":[{"label":"Average","value":"2.312","tone":"good"},{"label":"Floor","value":"2.251","tone":"second"}]}]},{"frames":[{"caption":{"en":"A's word has 1 signal, F's has 4. Average 1.84, floor 1.77. No shape is shorter.","hi-Latn":"A ke word mein 1 signal, F ke mein 4. Average 1.84, floor 1.77. Isse chhota koi shape nahi."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.2958,"y":0.06,"text":"start","tone":"mute"},{"id":"r0","x":0.07,"y":0.236,"text":"A 40","tone":"main"},{"id":"r1","x":0.5215,"y":0.236,"text":"-","tone":"mute"},{"id":"r10","x":0.328,"y":0.412,"text":"-.","tone":"mute"},{"id":"r100","x":0.242,"y":0.588,"text":"B 9","tone":"main"},{"id":"r101","x":0.414,"y":0.588,"text":"C 5","tone":"main"},{"id":"r11","x":0.715,"y":0.412,"text":"--","tone":"mute"},{"id":"r110","x":0.586,"y":0.588,"text":"D 4","tone":"main"},{"id":"r111","x":0.844,"y":0.588,"text":"---","tone":"mute"},{"id":"r1110","x":0.758,"y":0.764,"text":"E 3","tone":"main"},{"id":"r1111","x":0.93,"y":0.764,"text":"F 3","tone":"main"}],"edges":[{"from":"r","to":"r0","text":"."},{"from":"r","to":"r1","text":"-"},{"from":"r1","to":"r10","text":"."},{"from":"r10","to":"r100","text":"."},{"from":"r10","to":"r101","text":"-"},{"from":"r1","to":"r11","text":"-"},{"from":"r11","to":"r110","text":"."},{"from":"r11","to":"r111","text":"-"},{"from":"r111","to":"r1110","text":"."},{"from":"r111","to":"r1111","text":"-"}],"title":{"en":"Letter and count at the end of its word","hi-Latn":"Letter aur count, apne word par"}},{"type":"plot","x":[0.5,5.5],"y":[1.4,2.8],"marks":[8,9,10,17],"xLabel":"tree shape","yLabel":"average"}],"readouts":[{"label":"Average","value":"1.844","tone":"good"},{"label":"Floor","value":"1.773","tone":"second"}]}]},{"frames":[{"caption":{"en":"A's word has 1 signal, F's has 4. Average 3.06, floor 2.58. Another shape is shorter.","hi-Latn":"A ke word mein 1 signal, F ke mein 4. Average 3.06, floor 2.58. Koi aur shape chhota hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.2635,"y":0.06,"text":"start","tone":"mute"},{"id":"r0","x":0.07,"y":0.236,"text":"A 6","tone":"main"},{"id":"r1","x":0.457,"y":0.236,"text":"-","tone":"mute"},{"id":"r10","x":0.242,"y":0.412,"text":"B 6","tone":"main"},{"id":"r11","x":0.672,"y":0.412,"text":"--","tone":"mute"},{"id":"r110","x":0.5,"y":0.588,"text":"--.","tone":"mute"},{"id":"r1100","x":0.414,"y":0.764,"text":"C 5","tone":"main"},{"id":"r1101","x":0.586,"y":0.764,"text":"D 5","tone":"main"},{"id":"r111","x":0.844,"y":0.588,"text":"---","tone":"mute"},{"id":"r1110","x":0.758,"y":0.764,"text":"E 5","tone":"main"},{"id":"r1111","x":0.93,"y":0.764,"text":"F 5","tone":"main"}],"edges":[{"from":"r","to":"r0","text":"."},{"from":"r","to":"r1","text":"-"},{"from":"r1","to":"r10","text":"."},{"from":"r1","to":"r11","text":"-"},{"from":"r11","to":"r110","text":"."},{"from":"r110","to":"r1100","text":"."},{"from":"r110","to":"r1101","text":"-"},{"from":"r11","to":"r111","text":"-"},{"from":"r111","to":"r1110","text":"."},{"from":"r111","to":"r1111","text":"-"}],"title":{"en":"Letter and count at the end of its word","hi-Latn":"Letter aur count, apne word par"}},{"type":"plot","x":[0.5,5.5],"y":[1.4,2.8],"marks":[0,1,2,18],"xLabel":"tree shape","yLabel":"average"}],"readouts":[{"label":"Average","value":"3.062","tone":"main"},{"label":"Floor","value":"2.579","tone":"second"}]}]},{"frames":[{"caption":{"en":"A's word has 1 signal, F's has 4. Average 2.41, floor 2.25. Another shape is shorter.","hi-Latn":"A ke word mein 1 signal, F ke mein 4. Average 2.41, floor 2.25. Koi aur shape chhota hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.2635,"y":0.06,"text":"start","tone":"mute"},{"id":"r0","x":0.07,"y":0.236,"text":"A 13","tone":"main"},{"id":"r1","x":0.457,"y":0.236,"text":"-","tone":"mute"},{"id":"r10","x":0.242,"y":0.412,"text":"B 6","tone":"main"},{"id":"r11","x":0.672,"y":0.412,"text":"--","tone":"mute"},{"id":"r110","x":0.5,"y":0.588,"text":"--.","tone":"mute"},{"id":"r1100","x":0.414,"y":0.764,"text":"C 5","tone":"main"},{"id":"r1101","x":0.586,"y":0.764,"text":"D 4","tone":"main"},{"id":"r111","x":0.844,"y":0.588,"text":"---","tone":"mute"},{"id":"r1110","x":0.758,"y":0.764,"text":"E 3","tone":"main"},{"id":"r1111","x":0.93,"y":0.764,"text":"F 1","tone":"main"}],"edges":[{"from":"r","to":"r0","text":"."},{"from":"r","to":"r1","text":"-"},{"from":"r1","to":"r10","text":"."},{"from":"r1","to":"r11","text":"-"},{"from":"r11","to":"r110","text":"."},{"from":"r110","to":"r1100","text":"."},{"from":"r110","to":"r1101","text":"-"},{"from":"r11","to":"r111","text":"-"},{"from":"r111","to":"r1110","text":"."},{"from":"r111","to":"r1111","text":"-"}],"title":{"en":"Letter and count at the end of its word","hi-Latn":"Letter aur count, apne word par"}},{"type":"plot","x":[0.5,5.5],"y":[1.4,2.8],"marks":[4,5,6,19],"xLabel":"tree shape","yLabel":"average"}],"readouts":[{"label":"Average","value":"2.406","tone":"main"},{"label":"Floor","value":"2.251","tone":"second"}]}]},{"frames":[{"caption":{"en":"A's word has 1 signal, F's has 4. Average 1.84, floor 1.77. No shape is shorter.","hi-Latn":"A ke word mein 1 signal, F ke mein 4. Average 1.84, floor 1.77. Isse chhota koi shape nahi."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.2635,"y":0.06,"text":"start","tone":"mute"},{"id":"r0","x":0.07,"y":0.236,"text":"A 40","tone":"main"},{"id":"r1","x":0.457,"y":0.236,"text":"-","tone":"mute"},{"id":"r10","x":0.242,"y":0.412,"text":"B 9","tone":"main"},{"id":"r11","x":0.672,"y":0.412,"text":"--","tone":"mute"},{"id":"r110","x":0.5,"y":0.588,"text":"--.","tone":"mute"},{"id":"r1100","x":0.414,"y":0.764,"text":"C 5","tone":"main"},{"id":"r1101","x":0.586,"y":0.764,"text":"D 4","tone":"main"},{"id":"r111","x":0.844,"y":0.588,"text":"---","tone":"mute"},{"id":"r1110","x":0.758,"y":0.764,"text":"E 3","tone":"main"},{"id":"r1111","x":0.93,"y":0.764,"text":"F 3","tone":"main"}],"edges":[{"from":"r","to":"r0","text":"."},{"from":"r","to":"r1","text":"-"},{"from":"r1","to":"r10","text":"."},{"from":"r1","to":"r11","text":"-"},{"from":"r11","to":"r110","text":"."},{"from":"r110","to":"r1100","text":"."},{"from":"r110","to":"r1101","text":"-"},{"from":"r11","to":"r111","text":"-"},{"from":"r111","to":"r1110","text":"."},{"from":"r111","to":"r1111","text":"-"}],"title":{"en":"Letter and count at the end of its word","hi-Latn":"Letter aur count, apne word par"}},{"type":"plot","x":[0.5,5.5],"y":[1.4,2.8],"marks":[8,9,10,20],"xLabel":"tree shape","yLabel":"average"}],"readouts":[{"label":"Average","value":"1.844","tone":"good"},{"label":"Floor","value":"1.773","tone":"second"}]}]},{"frames":[{"caption":{"en":"A's word has 1 signal, F's has 5. Average 3.22, floor 2.58. Another shape is shorter.","hi-Latn":"A ke word mein 1 signal, F ke mein 5. Average 3.22, floor 2.58. Koi aur shape chhota hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.2366,"y":0.06,"text":"start","tone":"mute"},{"id":"r0","x":0.07,"y":0.236,"text":"A 6","tone":"main"},{"id":"r1","x":0.4032,"y":0.236,"text":"-","tone":"mute"},{"id":"r10","x":0.242,"y":0.412,"text":"B 6","tone":"main"},{"id":"r11","x":0.5645,"y":0.412,"text":"--","tone":"mute"},{"id":"r110","x":0.414,"y":0.588,"text":"C 5","tone":"main"},{"id":"r111","x":0.715,"y":0.588,"text":"---","tone":"mute"},{"id":"r1110","x":0.586,"y":0.764,"text":"D 5","tone":"main"},{"id":"r1111","x":0.844,"y":0.764,"text":"----","tone":"mute"},{"id":"r11110","x":0.758,"y":0.94,"text":"E 5","tone":"main"},{"id":"r11111","x":0.93,"y":0.94,"text":"F 5","tone":"main"}],"edges":[{"from":"r","to":"r0","text":"."},{"from":"r","to":"r1","text":"-"},{"from":"r1","to":"r10","text":"."},{"from":"r1","to":"r11","text":"-"},{"from":"r11","to":"r110","text":"."},{"from":"r11","to":"r111","text":"-"},{"from":"r111","to":"r1110","text":"."},{"from":"r111","to":"r1111","text":"-"},{"from":"r1111","to":"r11110","text":"."},{"from":"r1111","to":"r11111","text":"-"}],"title":{"en":"Letter and count at the end of its word","hi-Latn":"Letter aur count, apne word par"}},{"type":"plot","x":[0.5,5.5],"y":[1.4,2.8],"marks":[0,1,2,21],"xLabel":"tree shape","yLabel":"average"}],"readouts":[{"label":"Average","value":"3.219","tone":"main"},{"label":"Floor","value":"2.579","tone":"second"}]}]},{"frames":[{"caption":{"en":"A's word has 1 signal, F's has 5. Average 2.38, floor 2.25. Another shape is shorter.","hi-Latn":"A ke word mein 1 signal, F ke mein 5. Average 2.38, floor 2.25. Koi aur shape chhota hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.2366,"y":0.06,"text":"start","tone":"mute"},{"id":"r0","x":0.07,"y":0.236,"text":"A 13","tone":"main"},{"id":"r1","x":0.4032,"y":0.236,"text":"-","tone":"mute"},{"id":"r10","x":0.242,"y":0.412,"text":"B 6","tone":"main"},{"id":"r11","x":0.5645,"y":0.412,"text":"--","tone":"mute"},{"id":"r110","x":0.414,"y":0.588,"text":"C 5","tone":"main"},{"id":"r111","x":0.715,"y":0.588,"text":"---","tone":"mute"},{"id":"r1110","x":0.586,"y":0.764,"text":"D 4","tone":"main"},{"id":"r1111","x":0.844,"y":0.764,"text":"----","tone":"mute"},{"id":"r11110","x":0.758,"y":0.94,"text":"E 3","tone":"main"},{"id":"r11111","x":0.93,"y":0.94,"text":"F 1","tone":"main"}],"edges":[{"from":"r","to":"r0","text":"."},{"from":"r","to":"r1","text":"-"},{"from":"r1","to":"r10","text":"."},{"from":"r1","to":"r11","text":"-"},{"from":"r11","to":"r110","text":"."},{"from":"r11","to":"r111","text":"-"},{"from":"r111","to":"r1110","text":"."},{"from":"r111","to":"r1111","text":"-"},{"from":"r1111","to":"r11110","text":"."},{"from":"r1111","to":"r11111","text":"-"}],"title":{"en":"Letter and count at the end of its word","hi-Latn":"Letter aur count, apne word par"}},{"type":"plot","x":[0.5,5.5],"y":[1.4,2.8],"marks":[4,5,6,22],"xLabel":"tree shape","yLabel":"average"}],"readouts":[{"label":"Average","value":"2.375","tone":"main"},{"label":"Floor","value":"2.251","tone":"second"}]}]},{"frames":[{"caption":{"en":"A's word has 1 signal, F's has 5. Average 1.86, floor 1.77. Another shape is shorter.","hi-Latn":"A ke word mein 1 signal, F ke mein 5. Average 1.86, floor 1.77. Koi aur shape chhota hai."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.2366,"y":0.06,"text":"start","tone":"mute"},{"id":"r0","x":0.07,"y":0.236,"text":"A 40","tone":"main"},{"id":"r1","x":0.4032,"y":0.236,"text":"-","tone":"mute"},{"id":"r10","x":0.242,"y":0.412,"text":"B 9","tone":"main"},{"id":"r11","x":0.5645,"y":0.412,"text":"--","tone":"mute"},{"id":"r110","x":0.414,"y":0.588,"text":"C 5","tone":"main"},{"id":"r111","x":0.715,"y":0.588,"text":"---","tone":"mute"},{"id":"r1110","x":0.586,"y":0.764,"text":"D 4","tone":"main"},{"id":"r1111","x":0.844,"y":0.764,"text":"----","tone":"mute"},{"id":"r11110","x":0.758,"y":0.94,"text":"E 3","tone":"main"},{"id":"r11111","x":0.93,"y":0.94,"text":"F 3","tone":"main"}],"edges":[{"from":"r","to":"r0","text":"."},{"from":"r","to":"r1","text":"-"},{"from":"r1","to":"r10","text":"."},{"from":"r1","to":"r11","text":"-"},{"from":"r11","to":"r110","text":"."},{"from":"r11","to":"r111","text":"-"},{"from":"r111","to":"r1110","text":"."},{"from":"r111","to":"r1111","text":"-"},{"from":"r1111","to":"r11110","text":"."},{"from":"r1111","to":"r11111","text":"-"}],"title":{"en":"Letter and count at the end of its word","hi-Latn":"Letter aur count, apne word par"}},{"type":"plot","x":[0.5,5.5],"y":[1.4,2.8],"marks":[8,9,10,23],"xLabel":"tree shape","yLabel":"average"}],"readouts":[{"label":"Average","value":"1.859","tone":"main"},{"label":"Floor","value":"1.773","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the shortest average length when no word may begin another word?",
+    "back": "Tie the two rarest symbols into one bundle, again and again, with a heap. A symbol's length is how often its bundle was tied. The average lies between the entropy and the entropy plus 1."
+  },
+  "related": [
+    "ml-wrong-codebook-extra-bits",
+    "ml-how-surprising-each-dice"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dots, dashes aur koi pause nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, letters ki ginti; phir `n` counts.",
+      "output_format": "Har case ke liye do lines: `n` lengths; phir `average`, `floor` aur `rounded` 9 decimals ke saath. Sabse chhote average wali koi bhi lengths chalengi, aur baaki numbers mein `0.000001` tak ka farq.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `1 ≤ count ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek letter hamesha hota hai; akele letter ka word 1 lamba hota hai.",
+        "multiple_answers": "Sabse chhote average wale words ki koi bhi lengths chalengi.",
+        "floating": "Teeno averages 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Words ko ek tree ki tarah banao: dot baayein, dash daayein, aur letters siron par latakte hain. Sabse neeche kaunse letters latakne chahiye?",
+        "Do sabse rare letters hamesha sabse neeche wali fork share kar sakte hain. Unhe baandh do aur ek naya letter maano jiska count dono ka jod hai.",
+        "Tab tak dohrao jab tak ek hi gaththar bache. Heap har baar do sabse chhote counts deta hai; letter ki gehraai utni hai jitni baar uska gaththar baandha gaya."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sabse common letter ko sabse chhota word do, badhti lengths ki har aisi list try karo jisme sab words ki jagah bachti ho, aur sabse chhota total rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Counts ko heap mein rakho, do sabse chhote ko ek gaththar mein baandhte jao jab tak ek hi na bache, phir root se neeche har letter ki depth padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein words `.`, `-.`, `--.`, `---` 16 letters ke liye 8 + 8 + 9 + 3 = 28 signals lete hain. Upar round karne par aakhri letter ko 4 signals milte, kul 29. Case 2 mein akele letter ko bhi ek signal chahiye."
+            },
+            {
+              "explanation": "Ek letter ko ek signal milta hai aur baaki do ko do-do: 6 letters ke liye 2 + 4 + 4 = 10 signals. Kaunsa letter lucky hai, isse farq nahi padta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhah letters ek tree par latakte hain jiski baayin branches dot hain aur daayin dash. Slider tree ke har mumkin shape se guzarta hai, aur neeche ka plot har shape ki average word length floor ke upar dikhata hai. Choice badalti hai ki letters kitni baar aate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab koi word doosre ki shuruaat na ho sake, to sabse chhoti average length kaise milti hai?",
+        "back": "Heap se do sabse rare symbols ko baar baar ek gaththar mein baandho. Symbol ki length utni hai jitni baar uska gaththar bandha. Average entropy aur entropy plus 1 ke beech hota hai."
+      }
+    }
+  }
+}
