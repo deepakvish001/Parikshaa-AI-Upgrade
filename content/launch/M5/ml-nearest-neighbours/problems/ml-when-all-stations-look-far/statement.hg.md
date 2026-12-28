@@ -10,6 +10,6 @@ $d$ ka contrast naye dinon par $c_d(q)$ ka **mean** hai. Jis naye din ka $r_{\mi
 
 $$s^{d} = f$$
 
-**`contrast_by_readings(X, Q, f)` likho.** `X` shape `(n, D)` ka float array hai, purane din; `Q` shape `(m, D)` ka, naye din; aur `f` ek number. Length `D` ke do arrays return karo: `d = 1, 2, ..., D` ke liye contrast aur box side. Inputs ko mat badalna.
+**`contrast_by_readings(X, Q, f)` likho.** `X` shape `(n, D)` ka float array hai, purane din; `Q` shape `(m, D)` ka, naye din; aur `f` step 2 ka hissa $f$. Length `D` ke do arrays return karo: `d = 1, 2, ..., D` ke liye contrast aur box side. Inputs ko mat badalna.
 
 Har `d` ke liye distances shuru se dobara nikaalna bahut dheema hai.

@@ -10,6 +10,6 @@ The contrast of $d$ is the **mean** of $c_d(q)$ over the new days. A new day wit
 
 $$s^{d} = f$$
 
-**Write `contrast_by_readings(X, Q, f)`.** `X` is a float array of shape `(n, D)` with the past days, `Q` one of shape `(m, D)` with the new days, and `f` a number. Return two arrays of length `D`: the contrast and the box side for `d = 1, 2, ..., D`. Do not change the inputs.
+**Write `contrast_by_readings(X, Q, f)`.** `X` is a float array of shape `(n, D)` with the past days, `Q` one of shape `(m, D)` with the new days, and `f` the share $f$ of step 2. Return two arrays of length `D`: the contrast and the box side for `d = 1, 2, ..., D`. Do not change the inputs.
 
 Working out the distances again from the start for each `d` is too slow.
