@@ -1,0 +1,524 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-kitchen-log",
+  "version": 1,
+  "title": "How long did it take?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "middleware"
+    ],
+    "patterns": [
+      "request-log",
+      "response-finish"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a log line written when a response has finished is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Middleware and its order",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "What does the function at the top know when it runs, and what will be known only after a route has answered?",
+    "An answer tells you when it has been sent: it has an event for that. Note the time on the way in, and write the line when the event comes.",
+    "Put the function above all others, the reading of the body too. In the `finish` event of `res`, read the status and the time, and take `originalUrl`, which nobody cuts."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "kitchen.js",
+        "content": {
+          "$file": "start/kitchen.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "status-too-early",
+      "why": "Reads the status on the way in, when it is still 200, so no error shows in the log.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/status-too-early/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-the-body",
+      "why": "Stands below the reading of the body, so a request with broken JSON has no line.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/after-the-body/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cut-address",
+      "why": "Takes `req.url` at the end, which has lost its `/old` there.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/cut-address/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-question",
+      "why": "Takes `req.path`, so the `?` and what follows it are missing.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/no-question/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "all-pots",
+      "hidden": false,
+      "title": {
+        "en": "The list of pots",
+        "hg": "Pots ki list"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/pots"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 2
+        },
+        {
+          "expect": "log",
+          "has": "GET /pots 200 40ms\n",
+          "times": 1,
+          "say": {
+            "en": "The log should have the line \"GET /pots 200 40ms\" exactly once.",
+            "hg": "Log me \"GET /pots 200 40ms\" wali line theek ek baar honi chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "GET /pots",
+          "times": 1,
+          "say": {
+            "en": "The log should have 1 line that begins with \"GET /pots\".",
+            "hg": "Log me \"GET /pots\" se shuru hone wali 1 line honi chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "own-status",
+      "hidden": false,
+      "title": {
+        "en": "A new pot, and one that is not there",
+        "hg": "Ek naya pot, aur ek jo hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/pots/7"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such pot"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "GET /pots/7 404 10ms\n",
+          "times": 1,
+          "say": {
+            "en": "The log should have the line \"GET /pots/7 404 10ms\" exactly once.",
+            "hg": "Log me \"GET /pots/7 404 10ms\" wali line theek ek baar honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pots",
+          "json": {
+            "dish": "Masale bhaat",
+            "litres": 20
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "dish": "Masale bhaat",
+            "litres": 20
+          }
+        },
+        {
+          "expect": "log",
+          "has": "POST /pots 201 25ms\n",
+          "times": 1,
+          "say": {
+            "en": "The log should have the line \"POST /pots 201 25ms\" exactly once.",
+            "hg": "Log me \"POST /pots 201 25ms\" wali line theek ek baar honi chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-route",
+      "hidden": false,
+      "title": {
+        "en": "An address without a route",
+        "hg": "Bina route wala address"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/pans?size=big"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "log",
+          "has": "GET /pans?size=big 404 0ms\n",
+          "times": 1,
+          "say": {
+            "en": "The log should have the line \"GET /pans?size=big 404 0ms\" exactly once.",
+            "hg": "Log me \"GET /pans?size=big 404 0ms\" wali line theek ek baar honi chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "GET /pans",
+          "times": 1,
+          "say": {
+            "en": "The log should have 1 line that begins with \"GET /pans\".",
+            "hg": "Log me \"GET /pans\" se shuru hone wali 1 line honi chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "broken-body",
+      "hidden": true,
+      "title": {
+        "en": "A body that is broken JSON",
+        "hg": "Body jiska JSON toota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pots",
+          "body": "{\"dish\": \"Usal\", \"litres\"",
+          "headers": {
+            "content-type": "application/json"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "log",
+          "has": "POST /pots 400 0ms\n",
+          "times": 1,
+          "say": {
+            "en": "The log should have the line \"POST /pots 400 0ms\" exactly once.",
+            "hg": "Log me \"POST /pots 400 0ms\" wali line theek ek baar honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pots",
+          "json": {
+            "dish": "Usal",
+            "litres": 9
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 3
+        },
+        {
+          "expect": "log",
+          "has": "POST /pots 201 25ms\n",
+          "times": 1,
+          "say": {
+            "en": "The log should have the line \"POST /pots 201 25ms\" exactly once.",
+            "hg": "Log me \"POST /pots 201 25ms\" wali line theek ek baar honi chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "POST /pots",
+          "times": 2,
+          "say": {
+            "en": "The log should have 2 lines that begin with \"POST /pots\".",
+            "hg": "Log me \"POST /pots\" se shuru hone wali 2 line honi chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-app",
+      "hidden": true,
+      "title": {
+        "en": "Addresses of the old app",
+        "hg": "Purane app ke address"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/old/pots?day=2"
+        },
+        {
+          "expect": "status",
+          "is": 410
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please use the new app"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "GET /old/pots?day=2 410 0ms\n",
+          "times": 1,
+          "say": {
+            "en": "The log should have the line \"GET /old/pots?day=2 410 0ms\" exactly once.",
+            "hg": "Log me \"GET /old/pots?day=2 410 0ms\" wali line theek ek baar honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/old/kitchen/pots/1"
+        },
+        {
+          "expect": "status",
+          "is": 410
+        },
+        {
+          "expect": "log",
+          "has": "DELETE /old/kitchen/pots/1 410 0ms\n",
+          "times": 1,
+          "say": {
+            "en": "The log should have the line \"DELETE /old/kitchen/pots/1 410 0ms\" exactly once.",
+            "hg": "Log me \"DELETE /old/kitchen/pots/1 410 0ms\" wali line theek ek baar honi chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "busy-kitchen",
+      "hidden": true,
+      "title": {
+        "en": "Another kitchen, and the same request again",
+        "hg": "Doosra kitchen, aur wahi request phir se"
+      },
+      "files": {
+        "kitchen.js": "import { work } from \"./clock.js\";\nconst pots = [{ id: 1, dish: \"Sambar\", litres: 30 }];\nexport async function allPots() { await work(7); return pots; }\nexport async function findPot(id) { await work(130); return pots.find((p) => String(p.id) === id); }\nexport async function addPot(dish, litres) { await work(3); await work(9); const pot = { id: 2, dish, litres }; pots.push(pot); return pot; }\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/pots/1?for=tablet"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.dish",
+          "is": "Sambar"
+        },
+        {
+          "expect": "log",
+          "has": "GET /pots/1?for=tablet 200 130ms\n",
+          "times": 1,
+          "say": {
+            "en": "The log should have the line \"GET /pots/1?for=tablet 200 130ms\" exactly once.",
+            "hg": "Log me \"GET /pots/1?for=tablet 200 130ms\" wali line theek ek baar honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pots",
+          "json": {
+            "dish": "Rasam"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "log",
+          "has": "POST /pots 400 0ms\n",
+          "times": 1,
+          "say": {
+            "en": "The log should have the line \"POST /pots 400 0ms\" exactly once.",
+            "hg": "Log me \"POST /pots 400 0ms\" wali line theek ek baar honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pots",
+          "json": {
+            "dish": "Rasam",
+            "litres": 8
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "log",
+          "has": "POST /pots 201 12ms\n",
+          "times": 1,
+          "say": {
+            "en": "The log should have the line \"POST /pots 201 12ms\" exactly once.",
+            "hg": "Log me \"POST /pots 201 12ms\" wali line theek ek baar honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pots"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 2
+        },
+        {
+          "expect": "log",
+          "has": "GET /pots 200 7ms\n",
+          "times": 1,
+          "say": {
+            "en": "The log should have the line \"GET /pots 200 7ms\" exactly once.",
+            "hg": "Log me \"GET /pots 200 7ms\" wali line theek ek baar honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pots"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "log",
+          "has": "GET /pots 200 7ms\n",
+          "times": 2
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitna time laga?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Upar wala function jab chalta hai, tab use kya pata hota hai, aur kya tabhi pata chalega jab koi route jawab de chuka ho?",
+        "Jawab khud batata hai ki wo ja chuka hai: uske liye ek event hai. Andar aate waqt time note karo, aur event aane par line likho.",
+        "Function ko sabse upar rakho, body padhne se bhi pehle. `res` ke `finish` event me status aur time padho, aur address ke liye `originalUrl` lo, jisme se Express kuch nahi hatata."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
