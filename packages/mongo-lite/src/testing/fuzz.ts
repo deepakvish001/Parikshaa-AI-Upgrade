@@ -1,4 +1,4 @@
-import { BSON, type Db, MongoClient, ObjectId } from "mongodb";
+import { BSON, type Db, Decimal128, MongoClient, ObjectId } from "mongodb";
 import { start } from "../server.js";
 import { MADE_ON_PURPOSE, plainMessage } from "./known.js";
 
@@ -126,6 +126,37 @@ export class Maker {
       () => ({ $dateToString: { date: e(), format: "%Y-%m-%d" } }), () => ({ $dateTrunc: { date: e(), unit: this.one(["month", "day", "week"]) } }), () => ({ $range: [0, this.int(4)] }), () => ({ $arrayToObject: { $map: { input: e(), in: ["k", "$$this"] } } }), () => ({ $trim: { input: e() } }),
     ])();
   }
+  /** A date between 1960 and 2040, often at a border: midnight, a month's end, a change of the clocks. */
+  date(): Date {
+    const x = this.r();
+    if (x < 0.25) return new Date(Date.UTC(2020 + this.int(8), this.int(12), 1) - this.int(2));
+    if (x < 0.4) return new Date(this.one(["2026-03-08T06:59:59Z", "2026-03-08T07:00:00Z", "2026-11-01T05:30:00Z", "2026-11-01T06:30:00Z", "2026-03-29T00:59:59Z", "2026-03-29T01:00:00Z", "2026-10-25T01:00:00Z", "2024-02-29T12:00:00Z", "2020-12-31T23:59:59.999Z", "2027-01-03T00:00:00Z"]));
+    return new Date(-315619200000 + Math.floor(this.r() * 2524608000000));
+  }
+  dates(): Any {
+    const zone = (): Any => (this.chance(0.6) ? { timezone: this.one(["Asia/Kolkata", "America/New_York", "Europe/London", "UTC", "+05:30", "-08:00", "Australia/Sydney", "Asia/Kathmandu"]) } : {});
+    const unit = (): string => this.one(["year", "quarter", "month", "week", "day", "hour", "minute", "second", "millisecond"]);
+    const week = (u: string): Any => (u === "week" && this.chance(0.5) ? { startOfWeek: this.one(["monday", "Sunday", "wed", "saturday"]) } : {});
+    const d = (): Any => this.date();
+    return this.one<() => Any>([
+      () => ({ $dateToString: { date: d(), format: this.one(["%Y-%m-%d", "%Y-%m-%dT%H:%M:%S.%L%z", "%G-W%V-%u", "%j %U %w", "%d %b %Y", "%B %Z", "%H:%M"]), ...zone() } }), () => ({ $dateToParts: { date: d(), ...zone(), ...(this.chance(0.4) ? { iso8601: true } : {}) } }),
+      () => { const u = unit(); return { $dateTrunc: { date: d(), unit: u, ...(this.chance(0.5) ? { binSize: 1 + this.int(7) } : {}), ...zone(), ...week(u) } }; }, () => { const u = unit(); return { $dateDiff: { startDate: d(), endDate: d(), unit: u, ...zone(), ...week(u) } }; },
+      () => ({ [this.one(["$dateAdd", "$dateSubtract"])]: { startDate: d(), unit: unit(), amount: this.int(60) - 20, ...zone() } }), () => ({ [this.one(["$year", "$month", "$dayOfMonth", "$dayOfWeek", "$dayOfYear", "$hour", "$minute", "$week", "$isoWeek", "$isoWeekYear", "$isoDayOfWeek"])]: { date: d(), ...zone() } }),
+      () => ({ $dateFromParts: { year: 2020 + this.int(10), month: this.int(16) - 1, day: this.int(40) - 2, hour: this.int(30), ...zone() } }), () => ({ $dateFromParts: { isoWeekYear: 2018 + this.int(10), isoWeek: 1 + this.int(53), isoDayOfWeek: 1 + this.int(7), ...zone() } }),
+      () => ({ $dateFromString: { dateString: d().toISOString().slice(0, this.one([10, 16, 19, 23])), ...zone() } }), () => ({ $dateFromString: { dateString: d().toISOString(), format: "%Y-%m-%dT%H:%M:%S.%LZ" } }), () => ({ $toString: d() }), () => ({ $add: [d(), this.int(1e9)] }), () => ({ $subtract: [d(), d()] }), () => ({ $toDate: d().toISOString() }),
+    ])();
+  }
+  number(): Any {
+    return this.one<() => Any>([() => this.int(200) - 100, () => Math.round(this.r() * 1e5) / 100, () => this.r() * 100, () => Math.round((this.r() - 0.5) * 1e4) / 1000, () => (this.int(40) - 20) / 2, () => this.r() * 1e12, () => this.r() * 1e-6, () => 0, () => this.int(2 ** 31), () => this.int(1e15), () => Decimal128.fromString((this.r() * 1000).toFixed(this.int(6)))])();
+  }
+  numbers(): Any {
+    const n = (): Any => this.number();
+    const ns = (): Any[] => this.some(1 + this.int(6), n);
+    return this.one<() => Any>([
+      () => ({ [this.one(["$sum", "$avg", "$add", "$multiply", "$max", "$min", "$stdDevPop", "$stdDevSamp"])]: ns() }), () => ({ $sum: this.some(8, () => Math.round(this.r() * 1000) / 100) }), () => ({ $avg: this.some(7, () => Math.round(this.r() * 1000) / 100) }), () => ({ $round: [n(), this.int(5) - 1] }), () => ({ $trunc: [n(), this.int(5) - 1] }), () => ({ $divide: [n(), this.one([3, 7, 0.3, 12, 100])] }), () => ({ $subtract: [n(), n()] }), () => ({ $mod: [n(), this.one([3, 7, 2.5, 10])] }),
+      () => ({ [this.one(["$abs", "$ceil", "$floor", "$toString", "$toInt", "$toLong", "$toDouble", "$toDecimal", "$toBool", "$type"])]: n() }), () => ({ $cmp: [n(), n()] }), () => ({ $sortArray: { input: ns(), sortBy: 1 } }), () => ({ $toString: this.r() * 10 ** (this.int(40) - 20) }), () => ({ $toDouble: { $toString: this.r() * 1000 } }), () => ({ $pow: [this.int(20), this.int(6)] }), () => ({ $sqrt: this.int(1000) }), () => ({ [this.one(["$ln", "$log10", "$exp", "$sin"])]: this.r() * 10 }), () => ({ $log: [this.r() * 1000, 2] }),
+    ])();
+  }
   projection(find: boolean): Any {
     const p: Any = {};
     const out = this.chance(0.35);
@@ -186,7 +217,7 @@ export interface Difference {
 export async function fuzz(realUrl: string, seed: number, rounds: number, only?: string, each = 40): Promise<{ ran: number; differences: Difference[] }> {
   const s = await start();
   const [real, ours] = await Promise.all([realUrl, s.url].map((u) => MongoClient.connect(u)));
-  const name = `fuzz${seed}`;
+  const name = `fuzz${seed}${only ?? ""}`;
   const dbs = [real!.db(name), ours!.db(name)] as [Db, Db];
   const differences: Difference[] = [];
   let ran = 0;
@@ -213,13 +244,19 @@ export async function fuzz(realUrl: string, seed: number, rounds: number, only?:
       for (let k = 0; k < each; k++) {
         const kind = only ?? m.one(["find", "find", "projection", "sort", "expression", "expression", "pipeline", "pipeline", "update", "update", "distinct", "upsert", "positional"]);
         const many = m.chance(0.5);
-        const op: Any = kind === "find" ? m.filter() : kind === "projection" ? [m.filter(0), m.projection(true)] : kind === "sort" ? m.sort() : kind === "expression" ? m.expr(3) : kind === "pipeline" ? m.pipeline() : kind === "distinct" ? m.path() : kind === "positional" ? [m.positional(), { $set: { [m.one(["a.$", "b.$", "a.$.z"])]: "X" } }, many] : [m.filter(1), m.update(), many];
+        const op: Any = kind === "find" ? m.filter() : kind === "projection" ? [m.filter(0), m.projection(true)] : kind === "sort" ? m.sort() : kind === "dates" ? m.some(12, () => m.dates()) : kind === "numbers" ? m.some(12, () => m.numbers()) : kind === "expression" ? m.expr(3) : kind === "pipeline" ? m.pipeline() : kind === "distinct" ? m.path() : kind === "positional" ? [m.positional(), { $set: { [m.one(["a.$", "b.$", "a.$.z"])]: "X" } }, many] : [m.filter(1), m.update(), many];
         const run = (db: Db): Promise<Outcome> => ask(async () => {
           const t = db.collection("t");
           switch (kind) {
             case "find": return t.find(op).toArray();
             case "projection": return t.find(op[0], { projection: op[1] }).sort({ _id: 1 }).toArray();
             case "sort": return t.find().sort(op).toArray();
+            case "dates": case "numbers": {
+              // Each by itself, so that one that fails does not hide the rest.
+              const out: Any[] = [];
+              for (const e of op) out.push(await ask(async () => (await db.aggregate([{ $documents: [{}] }, { $project: { v: e } }]).toArray())[0]!["v"]));
+              return out.map((o) => ("ok" in o ? o.ok : plainMessage(o.message!)));
+            }
             case "expression": return t.aggregate([{ $sort: { _id: 1 } }, { $project: { v: op } }]).toArray();
             case "pipeline": return t.aggregate(op).toArray();
             case "distinct": return sorted(await t.distinct(op));

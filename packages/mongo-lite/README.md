@@ -49,3 +49,46 @@ await db.command({ count: "orders", query: { n: 2 } });    // {n: 1, ok: 1}
 ```
 
 `--control` reads one command a line on standard input and answers one line on standard output. Only who started it holds that pipe; the learner's program does not.
+
+## What it has
+
+- **Queries:** every comparison, logical, array, element and regular-expression operator; `$expr`, `$jsonSchema`; projections with `$slice`, `$elemMatch`, `field.$`; `collation` (strength 1 to 3).
+- **Writes:** every update operator, `arrayFilters`, `$[]`, `$`, pipelines, upserts, `findOneAnd…`, `bulkWrite` of a collection.
+- **Aggregation:** all the usual stages with `$lookup` (both forms), `$graphLookup`, `$facet`, `$setWindowFields`, `$densify`, `$fill`, `$out`, `$merge`; some 150 expression operators.
+- **Indexes:** unique, compound, partial, sparse, TTL (swept every 60 s, as on the real server), hashed, hidden, over lists. Documents come in the order of the index that serves a query.
+- **`explain`:** the stages, the index and its direction, `nReturned`, keys and documents examined. No `indexBounds`, no rejected plans, and times are 0.
+- **Validators** with the full `errInfo`; **transactions** with snapshots, write conflicts and `TransientTransactionError`; the server's own error codes and words.
+
+## What it lacks
+
+It says so by name (code 238, `Parikshaa's practice database does not have …`): text search, location queries and indexes, wildcard indexes, change streams, views, capped, time series and clustered
+collections, `$where`, `$function`, `$accumulator`, `$meta`, `mapReduce`, `client.bulkWrite` over several collections, users, statistics commands. A regular expression that JavaScript cannot say is refused too.
+
+Known differences that are **not** errors:
+
+| | |
+|---|---|
+| `1` and `1.0` | The driver sends whole numbers as integers, so programs do not notice. But `new Double(5)`, a small `Long`, or a division that comes out whole is an `int` to `$type` here, a `double` or `long` there |
+| `$ln`, `$log`, `$log10`, `$exp`, `$pow`, trigonometry | The last digit may differ: another maths library. `$sum`, `$avg`, `$round` are the server's to the digit |
+| Documents that sort alike, `$group` and `$addToSet` without a `$sort` | The real server promises no order; ours is that of insertion |
+| An index chosen among several, in a tangle of `$or`, `$nor`, `$not` | The same documents, perhaps in another order when no sort is asked |
+| An expression that would fail on a document no answer needs | Ours may fail where the real server never looks |
+| Statistics of time and size | Not measured |
+
+## How it is held to the real one
+
+`src/compare.test.ts`, on real MongoDB 9.0.9:
+
+- **1,981 listed operations** (`src/testing/cases-*.ts`), answers and errors to the letter. All the same but those in `src/testing/known.ts`, each with its reason. The real answers are kept in
+  `src/testing/real.json`, so every `npm test` compares, with no MongoDB there.
+- **Random operations** (`src/testing/fuzz.ts`): filters, updates, projections, expressions, pipelines, dates in eight time zones, on documents of every shape.
+- **Mongoose** 9, 51 steps of what a learner does with it.
+
+The last two need the real server. CI's job `mongo` starts it as a throwaway container; it is only ever a test's yardstick, since its licence (SSPL) does not allow offering it. By hand, with a MongoDB 9.0 replica set of your own:
+
+```sh
+MONGO_REAL_URL="mongodb://127.0.0.1:27017/?replicaSet=rs0" npm test -w @parikshaa/mongo-lite   # FUZZ_SEED=7 FUZZ_ROUNDS=200 for other and more
+MONGO_RECORD=1 MONGO_REAL_URL=… npm test -w @parikshaa/mongo-lite                                 # after adding an operation: writes real.json again
+```
+
+A difference that a problem meets: add the operation to a `cases-*.ts` file, record, then repair.
