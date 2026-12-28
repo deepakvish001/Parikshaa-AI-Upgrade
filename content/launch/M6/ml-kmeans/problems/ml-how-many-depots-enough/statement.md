@@ -1,4 +1,4 @@
-A tea company tried several numbers of depots and wrote down the travel bill of each run. More depots always cut the bill, but after some point the cut is small. You read this log and name that point.
+A tea company tried several numbers of depots and wrote down the travel bill of each run. More depots should cut the bill, but after some point the cut is small. You read this log and name that point.
 
 Run $i$ (from 1 to $m$) used $k_i$ depots and had the bill $B_i$. The $k_i$ grow, but **not always by 1**.
 
