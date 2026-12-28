@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-library-page-windows",
+  "version": 1,
+  "title": "Cutting a long page for the library helper",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1120,
+  "tags": {
+    "topics": [
+      "numpy",
+      "chunking",
+      "arrays"
+    ],
+    "patterns": [
+      "sliding-window",
+      "index-matrix"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the common step of cutting a document into overlapping chunks before search.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Retrieval and RAG",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `size` and `overlap`. If `n > 0`, a line with the `n` token ids follows.",
+  "output_format": "For every case first a line with `m`. Then one line for each window: its start, then its `size` values.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ n ≤ 20000`\n- `1 ≤ size ≤ 2000`\n- `0 ≤ overlap < size`\n- `0 ≤ token id ≤ 99999`\n- `the sum of n over all cases ≤ 20000`\n- `the sum of m · size over all cases ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "overlap",
+      "type": "int",
+      "min": 0,
+      "max": 1999,
+      "note": "less than size"
+    },
+    {
+      "name": "token",
+      "type": "int",
+      "min": 0,
+      "max": 99999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A page with no tokens has 0 windows; only the line 0 is printed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-window-at-every-step.py"
+      },
+      "expect": "WA",
+      "why": "Starts a window at every step inside the page, so the last ones can lie wholly inside the window before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-tail.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the number of windows down, so the tokens of the last short piece are never stored."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeats-the-last-token.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the places inside the page but forgets to mark the empty ones, so the last token is repeated."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n7 4 1\n11 12 13 14 15 16 17\n8 4 1\n5 6 7 8 9 10 11 12\n",
+          "expected": "2\n0 11 12 13 14\n3 14 15 16 17\n3\n0 5 6 7 8\n3 8 9 10 11\n6 11 12 -1 -1\n",
+          "explanation": "In case 1 the window at 3 holds token 17, the last one, so a window at 6 is not cut. In case 2 one token is still missing after the window at 3, so a short window starts at 6."
+        },
+        {
+          "input": "2\n0 3 1\n2 5 4\n70 80\n",
+          "expected": "0\n1\n0 70 80 -1 -1 -1\n",
+          "explanation": "An empty page gives no windows. A page shorter than `size` gives one window with empty places at its end."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0\n0\n",
+          "note": "one token, one place"
+        },
+        {
+          "input": "1\n0 1 0\n",
+          "note": "no tokens"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 0\n99999 0 7 99999\n",
+          "note": "windows of one token"
+        },
+        {
+          "input": "1\n5 5 4\n3 1 4 1 5\n",
+          "note": "the page is exactly one window, with the largest overlap"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 4 0\n9 8 7 6 5\n",
+          "note": "one token more than a window"
+        },
+        {
+          "input": "1\n7 4 3\n1 2 3 4 5 6 7\n",
+          "note": "large overlap: many windows, one step each"
+        },
+        {
+          "input": "1\n8 4 2\n10 20 30 40 50 60 70 80\n",
+          "note": "the last window ends exactly on the last token"
+        },
+        {
+          "input": "1\n9 4 2\n10 20 30 40 50 60 70 80 90\n",
+          "note": "the short last window has only one new token"
+        },
+        {
+          "input": "3\n6 3 0\n1 1 1 2 2 2\n0 4 2\n7 3 0\n1 1 1 2 2 2 3\n",
+          "note": "no overlap, and an empty page between two full ones"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          5,
+          0,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          20,
+          8,
+          0,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          10,
+          6,
+          0,
+          "exact"
+        ],
+        [
+          14,
+          40,
+          10,
+          6,
+          0,
+          "onemore"
+        ],
+        [
+          15,
+          40,
+          15,
+          6,
+          0,
+          "thick"
+        ],
+        [
+          16,
+          40,
+          10,
+          9,
+          0,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          200,
+          150,
+          "full"
+        ],
+        [
+          22,
+          1,
+          20000,
+          1999,
+          640,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          500,
+          300,
+          299,
+          "full"
+        ],
+        [
+          32,
+          60,
+          200,
+          25,
+          0,
+          "onemore"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out by hand where the windows start for 7 tokens, `size` 4 and `overlap` 1. Which start is the last one that is still useful?",
+    "After the first window, `n - size` tokens are left over. Each new window covers `size - overlap` of them. How many windows are needed to cover them all?",
+    "Add the column of starts to the row 0, 1, ..., `size` - 1: that table of places picks all windows in one step. Places past the end need care before and after the picking."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · size)",
+      "space": "O(m · size)",
+      "summary": "Walk along the page, copy one window token by token, and stop after the window that holds the last token."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · size)",
+      "space": "O(m · size)",
+      "summary": "Count the windows with one division rounded up, build the table of places from starts and offsets, pick all tokens at once and put -1 past the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A page of 14 tokens in a row. Windows of 5 tokens are laid under it one by one, each on its own line, with the shared tokens in a second colour, until one window reaches the end.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"shared","kind":"choice","label":{"en":"Shared tokens","hi-Latn":"Share hue tokens"},"values":["0","1","2","3"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The page has 14 tokens. Windows hold 5, and neighbours share 0.","hi-Latn":"Page mein 14 tokens hain. Window mein 5 aate hain, aur padosi 0 share karte hain."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"0","tone":"main"},{"label":"Tokens stored","value":"0"},{"label":"Stored twice or more","value":"0","tone":"second"}]},{"caption":{"en":"Window 1 covers places 0 to 4.","hi-Latn":"Window 1 jagah 0 se 4 tak dhakti hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"1","tone":"main"},{"label":"Tokens stored","value":"5"},{"label":"Stored twice or more","value":"0","tone":"second"}]},{"caption":{"en":"Window 2 covers places 5 to 9.","hi-Latn":"Window 2 jagah 5 se 9 tak dhakti hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,5,40,23,77,12,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","main","main","main","main","main","mute","mute","mute","mute"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"main","main","main","main","main",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"2","tone":"main"},{"label":"Tokens stored","value":"10"},{"label":"Stored twice or more","value":"0","tone":"second"}]},{"caption":{"en":"Window 3 covers places 10 to 13. It holds the last token, so the cutting stops.","hi-Latn":"Window 3 jagah 10 se 13 tak dhakti hai. Isme aakhri token hai, isliye kaatna yahin rukta hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,5,40,23,77,12,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,9,36,58,20]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main","main","main","main"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"main","main","main","main","main",null,null,null,null],[null,null,null,null,null,null,null,null,null,null,"main","main","main","main"]],"rowNames":["page","window 1","window 2","window 3"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"3","tone":"main"},{"label":"Tokens stored","value":"14"},{"label":"Stored twice or more","value":"0","tone":"second"}]}]},{"frames":[{"caption":{"en":"The page has 14 tokens. Windows hold 5, and neighbours share 1.","hi-Latn":"Page mein 14 tokens hain. Window mein 5 aate hain, aur padosi 1 share karte hain."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3","window 4"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"0","tone":"main"},{"label":"Tokens stored","value":"0"},{"label":"Stored twice or more","value":"0","tone":"second"}]},{"caption":{"en":"Window 1 covers places 0 to 4.","hi-Latn":"Window 1 jagah 0 se 4 tak dhakti hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3","window 4"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"1","tone":"main"},{"label":"Tokens stored","value":"5"},{"label":"Stored twice or more","value":"0","tone":"second"}]},{"caption":{"en":"Window 2 covers places 4 to 8.","hi-Latn":"Window 2 jagah 4 se 8 tak dhakti hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,null,null,62,5,40,23,77,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","main","main","main","main","main","mute","mute","mute","mute","mute"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,null,null,"second","main","main","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3","window 4"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"2","tone":"main"},{"label":"Tokens stored","value":"10"},{"label":"Stored twice or more","value":"1","tone":"second"}]},{"caption":{"en":"Window 3 covers places 8 to 12.","hi-Latn":"Window 3 jagah 8 se 12 tak dhakti hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,null,null,62,5,40,23,77,null,null,null,null,null],[null,null,null,null,null,null,null,null,77,12,9,36,58,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","main","main","main","main","main","mute"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,null,null,"second","main","main","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null,"second","main","main","main","main",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3","window 4"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"3","tone":"main"},{"label":"Tokens stored","value":"15"},{"label":"Stored twice or more","value":"2","tone":"second"}]},{"caption":{"en":"Window 4 covers places 12 to 13. It holds the last token, so the cutting stops.","hi-Latn":"Window 4 jagah 12 se 13 tak dhakti hai. Isme aakhri token hai, isliye kaatna yahin rukta hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,null,null,62,5,40,23,77,null,null,null,null,null],[null,null,null,null,null,null,null,null,77,12,9,36,58,null],[null,null,null,null,null,null,null,null,null,null,null,null,58,20]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main","main"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,null,null,"second","main","main","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null,"second","main","main","main","main",null],[null,null,null,null,null,null,null,null,null,null,null,null,"second","main"]],"rowNames":["page","window 1","window 2","window 3","window 4"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"4","tone":"main"},{"label":"Tokens stored","value":"17"},{"label":"Stored twice or more","value":"3","tone":"second"}]}]},{"frames":[{"caption":{"en":"The page has 14 tokens. Windows hold 5, and neighbours share 2.","hi-Latn":"Page mein 14 tokens hain. Window mein 5 aate hain, aur padosi 2 share karte hain."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3","window 4"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"0","tone":"main"},{"label":"Tokens stored","value":"0"},{"label":"Stored twice or more","value":"0","tone":"second"}]},{"caption":{"en":"Window 1 covers places 0 to 4.","hi-Latn":"Window 1 jagah 0 se 4 tak dhakti hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3","window 4"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"1","tone":"main"},{"label":"Tokens stored","value":"5"},{"label":"Stored twice or more","value":"0","tone":"second"}]},{"caption":{"en":"Window 2 covers places 3 to 7.","hi-Latn":"Window 2 jagah 3 se 7 tak dhakti hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,null,17,62,5,40,23,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","main","main","main","main","main","mute","mute","mute","mute","mute","mute"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,null,"second","second","main","main","main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3","window 4"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"2","tone":"main"},{"label":"Tokens stored","value":"10"},{"label":"Stored twice or more","value":"2","tone":"second"}]},{"caption":{"en":"Window 3 covers places 6 to 10.","hi-Latn":"Window 3 jagah 6 se 10 tak dhakti hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,null,17,62,5,40,23,null,null,null,null,null,null],[null,null,null,null,null,null,40,23,77,12,9,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","main","main","main","main","main","mute","mute","mute"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,null,"second","second","main","main","main",null,null,null,null,null,null],[null,null,null,null,null,null,"second","second","main","main","main",null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3","window 4"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"3","tone":"main"},{"label":"Tokens stored","value":"15"},{"label":"Stored twice or more","value":"4","tone":"second"}]},{"caption":{"en":"Window 4 covers places 9 to 13. It holds the last token, so the cutting stops.","hi-Latn":"Window 4 jagah 9 se 13 tak dhakti hai. Isme aakhri token hai, isliye kaatna yahin rukta hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,null,17,62,5,40,23,null,null,null,null,null,null],[null,null,null,null,null,null,40,23,77,12,9,null,null,null],[null,null,null,null,null,null,null,null,null,12,9,36,58,20]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","main","main","main","main","main"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,null,"second","second","main","main","main",null,null,null,null,null,null],[null,null,null,null,null,null,"second","second","main","main","main",null,null,null],[null,null,null,null,null,null,null,null,null,"second","second","main","main","main"]],"rowNames":["page","window 1","window 2","window 3","window 4"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"4","tone":"main"},{"label":"Tokens stored","value":"20"},{"label":"Stored twice or more","value":"6","tone":"second"}]}]},{"frames":[{"caption":{"en":"The page has 14 tokens. Windows hold 5, and neighbours share 3.","hi-Latn":"Page mein 14 tokens hain. Window mein 5 aate hain, aur padosi 3 share karte hain."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3","window 4","window 5","window 6"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"0","tone":"main"},{"label":"Tokens stored","value":"0"},{"label":"Stored twice or more","value":"0","tone":"second"}]},{"caption":{"en":"Window 1 covers places 0 to 4.","hi-Latn":"Window 1 jagah 0 se 4 tak dhakti hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3","window 4","window 5","window 6"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"1","tone":"main"},{"label":"Tokens stored","value":"5"},{"label":"Stored twice or more","value":"0","tone":"second"}]},{"caption":{"en":"Window 2 covers places 2 to 6.","hi-Latn":"Window 2 jagah 2 se 6 tak dhakti hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,54,17,62,5,40,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","main","main","main","main","main","mute","mute","mute","mute","mute","mute","mute"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,"second","second","second","main","main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3","window 4","window 5","window 6"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"2","tone":"main"},{"label":"Tokens stored","value":"10"},{"label":"Stored twice or more","value":"3","tone":"second"}]},{"caption":{"en":"Window 3 covers places 4 to 8.","hi-Latn":"Window 3 jagah 4 se 8 tak dhakti hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,54,17,62,5,40,null,null,null,null,null,null,null],[null,null,null,null,62,5,40,23,77,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","main","main","main","main","main","mute","mute","mute","mute","mute"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,"second","second","second","main","main",null,null,null,null,null,null,null],[null,null,null,null,"second","second","second","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3","window 4","window 5","window 6"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"3","tone":"main"},{"label":"Tokens stored","value":"15"},{"label":"Stored twice or more","value":"6","tone":"second"}]},{"caption":{"en":"Window 4 covers places 6 to 10.","hi-Latn":"Window 4 jagah 6 se 10 tak dhakti hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,54,17,62,5,40,null,null,null,null,null,null,null],[null,null,null,null,62,5,40,23,77,null,null,null,null,null],[null,null,null,null,null,null,40,23,77,12,9,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","main","main","main","main","main","mute","mute","mute"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,"second","second","second","main","main",null,null,null,null,null,null,null],[null,null,null,null,"second","second","second","main","main",null,null,null,null,null],[null,null,null,null,null,null,"second","second","second","main","main",null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3","window 4","window 5","window 6"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"4","tone":"main"},{"label":"Tokens stored","value":"20"},{"label":"Stored twice or more","value":"9","tone":"second"}]},{"caption":{"en":"Window 5 covers places 8 to 12.","hi-Latn":"Window 5 jagah 8 se 12 tak dhakti hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,54,17,62,5,40,null,null,null,null,null,null,null],[null,null,null,null,62,5,40,23,77,null,null,null,null,null],[null,null,null,null,null,null,40,23,77,12,9,null,null,null],[null,null,null,null,null,null,null,null,77,12,9,36,58,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","main","main","main","main","main","mute"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,"second","second","second","main","main",null,null,null,null,null,null,null],[null,null,null,null,"second","second","second","main","main",null,null,null,null,null],[null,null,null,null,null,null,"second","second","second","main","main",null,null,null],[null,null,null,null,null,null,null,null,"second","second","second","main","main",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["page","window 1","window 2","window 3","window 4","window 5","window 6"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"5","tone":"main"},{"label":"Tokens stored","value":"25"},{"label":"Stored twice or more","value":"12","tone":"second"}]},{"caption":{"en":"Window 6 covers places 10 to 13. It holds the last token, so the cutting stops.","hi-Latn":"Window 6 jagah 10 se 13 tak dhakti hai. Isme aakhri token hai, isliye kaatna yahin rukta hai."},"panels":[{"type":"cells","rows":[[31,8,54,17,62,5,40,23,77,12,9,36,58,20],[31,8,54,17,62,null,null,null,null,null,null,null,null,null],[null,null,54,17,62,5,40,null,null,null,null,null,null,null],[null,null,null,null,62,5,40,23,77,null,null,null,null,null],[null,null,null,null,null,null,40,23,77,12,9,null,null,null],[null,null,null,null,null,null,null,null,77,12,9,36,58,null],[null,null,null,null,null,null,null,null,null,null,9,36,58,20]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main","main","main","main"],["main","main","main","main","main",null,null,null,null,null,null,null,null,null],[null,null,"second","second","second","main","main",null,null,null,null,null,null,null],[null,null,null,null,"second","second","second","main","main",null,null,null,null,null],[null,null,null,null,null,null,"second","second","second","main","main",null,null,null],[null,null,null,null,null,null,null,null,"second","second","second","main","main",null],[null,null,null,null,null,null,null,null,null,null,"second","second","second","main"]],"rowNames":["page","window 1","window 2","window 3","window 4","window 5","window 6"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13"]}],"readouts":[{"label":"Windows","value":"6","tone":"main"},{"label":"Tokens stored","value":"29"},{"label":"Stored twice or more","value":"15","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A page of n tokens is cut into windows of a fixed size with an overlap. How many windows are there?",
+    "back": "One, plus the left over tokens (n - size) divided by the step (size - overlap), rounded up. Starting a window at every step up to n gives pieces that lie wholly inside the last one."
+  },
+  "related": [
+    "ml-did-the-shelf-show-it",
+    "ml-closest-note-by-angle",
+    "ml-pack-the-question-bag"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library helper ke liye lamba page kaatna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `size` aur `overlap` ki line se shuru hota hai. Agar `n > 0` hai, to agli line mein `n` token ids hain.",
+      "output_format": "Har case ke liye pehle `m` ki line. Phir har window ki ek line: uski shuruaat, phir uski `size` values.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ n ≤ 20000`\n- `1 ≤ size ≤ 2000`\n- `0 ≤ overlap < size`\n- `0 ≤ token id ≤ 99999`\n- `the sum of n over all cases ≤ 20000`\n- `the sum of m · size over all cases ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Jis page mein koi token nahi, uski 0 windows hain; sirf 0 ki line print hoti hai."
+      },
+      "hints": [
+        "7 tokens, `size` 4 aur `overlap` 1 ke liye haath se nikalo ki windows kahan se shuru hoti hain. Kaunsi shuruaat aakhri hai jo abhi bhi kaam ki hai?",
+        "Pehli window ke baad `n - size` tokens bachte hain. Har nayi window unmein se `size - overlap` dhak leti hai. Sabko dhakne ke liye kitni windows chahiye?",
+        "Starts ke column mein row 0, 1, ..., `size` - 1 jodo: jagahon ki ye table ek hi baar mein saari windows utha leti hai. Page ke ant ke baad wali jagahon ka dhyaan uthane se pehle aur baad mein rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Page par aage chalo, har window ko ek ek token karke copy karo, aur jis window mein aakhri token aa jaaye uske baad ruk jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Upar ki taraf round kiye ek division se windows gino, starts aur offsets se jagahon ki table banao, saare tokens ek saath uthao aur ant ke baad -1 rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein jagah 3 ki window mein aakhri token 17 aa jaata hai, isliye 6 par window nahi kaati jaati. Case 2 mein jagah 3 ki window ke baad ek token bacha hai, isliye 6 par ek chhoti window shuru hoti hai."
+            },
+            {
+              "explanation": "Khaali page se koi window nahi milti. `size` se chhota page ek window deta hai jiske ant mein khaali jagah hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "14 tokens ka ek page ek line mein hai. 5 tokens ki windows ek ek karke uske neeche rakhi jaati hain, share hue tokens doosre rang mein, jab tak koi window ant tak na pahunche."
+        }
+      ],
+      "revision_card": {
+        "front": "n tokens ka page fixed size ki windows mein overlap ke saath kaata jaata hai. Kitni windows banti hain?",
+        "back": "Ek, plus bache hue tokens (n - size) ko step (size - overlap) se divide karke upar round karo. n tak har step par window shuru karne se aise tukde bante hain jo aakhri ke poore andar hote hain."
+      }
+    }
+  }
+}

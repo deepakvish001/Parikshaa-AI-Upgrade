@@ -29,7 +29,7 @@ T = 10 aur 90, E = 1, tau = 2, B = 60. Square roots 3.16 aur 9.49 se shares 0.25
 
 ### Brute force
 
-Baanto, naye full sources mark karo, phir baanto. Sabse buri chain mein har round ek source bharta hai, isliye m steps ke m rounds: 10^5 sources par 10^10.
+Baanto, naye full sources mark karo, phir baanto. Har round mein m steps lagte hain, aur ek bhara source agle ko limit ke upar dhakel sakta hai, isliye rounds ki ginti sizes par nirbhar hai. Ye sahi hai aur aksar jaldi ho jaata hai.
 
 ### Optimal
 
