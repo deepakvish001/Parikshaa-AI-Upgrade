@@ -1,4 +1,3 @@
-import { familyOf } from "./problem-families.js";
 import { DEFAULT_NOTICE_SETTINGS, readNoticeSettings, type NoticeSettings } from "./learn-notices.js";
 
 /**
@@ -57,7 +56,6 @@ export const LEARN_SCREEN_IDS = [
   "sql",
   "aptitude",
   "potd",
-  "ai-drill",
   "contests",
   "leaderboard",
   "companies",
@@ -120,7 +118,7 @@ export const LEARN_FEATURE_IDS = [
   "planPage",
   // ---- The timed tests at the end of a stage ----
   "stageTests",
-  // ---- Code Studio: web problems (migration 0123 reads this id too: a learner sees none while it is off) ----
+  // ---- Code Studio: web problems (migration 0124 reads this id too: a learner sees none while it is off) ----
   "webStudio",
   // ---- Lane H ----
   "landing",
@@ -620,7 +618,7 @@ export function patternsOfTags(tags: readonly string[], patterns: readonly Patte
 }
 
 /** What a problem may be about that is no pattern: said beside staff's patterns wherever a learner reads topics. */
-const PLAIN_TOPICS: readonly PatternSetting[] = [
+export const PLAIN_TOPICS: readonly PatternSetting[] = [
   { name: "Arrays", words: ["arrays", "array"] },
   { name: "Loops and conditions", words: ["loops", "for-loop", "while-loop", "nested-loops", "if-else", "conditions"] },
   { name: "Functions", words: ["functions"] },
@@ -631,30 +629,6 @@ const PLAIN_TOPICS: readonly PatternSetting[] = [
 const NOT_A_TOPIC = /^(?:s\d{1,2}|dsa|cp|sql|java|c|c\+\+|cpp|python|javascript|revision|stretch|ladder-.*)$/i;
 /** A problem's tags without those. */
 export const readableTags = (tags: readonly string[]): readonly string[] => tags.filter((tag) => !NOT_A_TOPIC.test(tag));
-
-/** What ML and web writers shorten: written in capitals in a topic's name. */
-const CAPITALS = /\b(?:ab|ai|api|auc|bfs|bleu|bpe|cnn|css|ctc|dom|dqn|elo|em|gan|gmm|gpt|gpu|gru|html|http|iou|iqr|js|kl|knn|kv|llm|lora|lstm|mae|map|mcmc|mdp|ml|mlp|moe|mse|ndcg|nlp|nms|pca|ppo|rag|rl|rlhf|rnn|roc|rmse|sgd|svd|svm|ui|url|vae)\b/g;
-/** A tag of an ML or a web problem as a name: `linear-algebra` is "Linear algebra", `pca` "PCA". */
-const topicWords = (tag: string): string => {
-  const words = tag.trim().toLowerCase().replace(/[-_\s]+/g, " ").replace(CAPITALS, (w) => w.toUpperCase());
-  return words.charAt(0).toUpperCase() + words.slice(1);
-};
-
-/**
- * A problem's topics as every page says them, each once: `names` (its patterns, by staff's list) and the plain ones. An
- * SQL problem's subjects (joins, grouping) are named by no list, so its tags stand beside the names; so are an ML or a web problem's (told by its slug), its tags being its chapter's plain topics. Of any other problem, tags also say its stage (`s1`), its types (`64-bit`) and
- * what to watch for, which are no topics.
- */
-export function topicsToRead(problem: { readonly slug?: string; readonly tags: readonly string[]; readonly languages?: readonly string[] }, names: readonly string[]): readonly string[] {
-  if (problem.slug !== undefined && familyOf(problem.slug) !== "dsa") return [...new Set(readableTags(problem.tags).filter((tag) => !/^(?:m\d{1,2}|ml|web|numpy)$/i.test(tag)).map(topicWords))];
-  const named = [...new Set([...names, ...patternsOfTags(problem.tags, PLAIN_TOPICS)])];
-  if (problem.languages?.includes("sql") !== true && !problem.tags.includes("sql")) return named;
-  const said = new Set(named.map(tagSlug));
-  return [...new Set([...named, ...readableTags(problem.tags).filter((tag) => !said.has(tagSlug(tag)))])];
-}
-
-/** The one topic a list has room for beside a problem's name: the first of those, by the list every site starts with. */
-export const topicToRead = (problem: { readonly slug?: string; readonly tags: readonly string[]; readonly languages?: readonly string[] }): string | undefined => topicsToRead(problem, patternsOfTags(problem.tags))[0];
 
 /**
  * May a video play inside Learn: https, a host in `video.hosts` that is also one of `DEFAULT_VIDEO_HOSTS`; anything

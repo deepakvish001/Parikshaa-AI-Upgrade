@@ -119,6 +119,8 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
   let exit: number | null | undefined;
   let address = "127.0.0.1";
   let page: OpenPage | null = null;
+  /** Files as they were read since the last deed: whatever is done may change them. */
+  const read = new Map<string, Promise<string | null>>();
 
   const ended = (p: Program): Promise<number | null> =>
     new Promise((resolve) => {
@@ -157,9 +159,10 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
   };
 
   const host: ServerHost = {
-    send: async (requests) => (over ? never() : stage.send(address, requests)),
-    restart: async () => (over ? never() : (await down(), over ? never() : up())),
+    send: async (requests) => (read.clear(), over ? never() : stage.send(address, requests)),
+    restart: async () => (read.clear(), over ? never() : (await down(), over ? never() : up())),
     run: async (args, stdin) => {
+      read.clear();
       if (over) return never();
       const now = stage.spawn([...argv, ...args], env);
       const [out, err] = [new Written(), new Written()];
@@ -178,14 +181,23 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
     },
     log: () => log.text() + note,
     ended: () => (exit === undefined ? null : { exit }),
-    file: async (path) => (over ? never() : stage.read(path)),
+    file: async (path, again = false) => {
+      if (over) return never();
+      // Each reading is a process in the sandbox: several expectations of one file, one after the other, share one.
+      if (again || !read.has(path)) read.set(path, stage.read(path));
+      return read.get(path)!;
+    },
     find: async (collection, filter) => {
       if (db === null) throw new Error("This problem has no database");
       return db.find(collection, filter);
     },
-    sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+    sleep: (ms) => {
+      read.clear();
+      return new Promise((r) => setTimeout(r, ms));
+    },
     // The address is one name for the browser, whichever of the two the server listens on.
     other: async (step) => {
+      read.clear();
       page ??= await browser.open(check, { origin: `http://localhost:${stage.port}`, path: check.path ?? "/", ask: askSite((requests) => stage.send(address, requests)) });
       return runPageStep(step as WebStep | PageOwnStep, page, files, PAGE_SETTLE_MS);
     },

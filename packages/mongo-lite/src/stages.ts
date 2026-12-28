@@ -40,30 +40,70 @@ export function matchOptions(ctx: { scope: Scope; collated: Collated | undefined
   };
 }
 
-/** Whether a stage after a `$lookup` could as well stand before it: it cuts, picks or sorts by what the join does not give. */
-function beforeJoin(s: Doc, as: string): boolean {
-  if ("$limit" in s || "$skip" in s) return true;
-  const given = s["$match"] ?? s["$sort"];
-  const touches = (v: Val): boolean =>
-    typeof v === "string" ? v.startsWith("$") && (v.startsWith("$$") || v.slice(1).split(".")[0] === as)
-    : Array.isArray(v) ? v.some(touches)
-    : isDoc(v) && Object.keys(v).some((k) => k === "$jsonSchema" || k === "$meta" || k.split(".")[0] === as || touches(v[k]));
-  return isDoc(given) && !touches(given);
+/** Whether a filter or a sort uses one of these fields, or may use any. */
+function touches(v: Val, roots: (root: string) => boolean): boolean {
+  if (typeof v === "string") return v.startsWith("$") && (v.startsWith("$$") || roots(v.slice(1).split(".")[0]!));
+  if (Array.isArray(v)) return v.some((x) => touches(x, roots));
+  return isDoc(v) && Object.keys(v).some((k) => k === "$jsonSchema" || k === "$meta" || k === "$text" || (!k.startsWith("$") && !/^\d+$/.test(k) && roots(k.split(".")[0]!)) || touches(v[k], roots));
 }
 
-/** As the server does before it begins: matches side by side are one, a sort is undone by the next, and what can goes before a join. */
+const kept = (v: Val): boolean => v === true || (isNumber(v) && Number(v) !== 0);
+
+/** The fields a stage gives new values or takes away; `undefined` when a filter cannot pass it at all. */
+function changes(stage: Doc): ((root: string) => boolean) | undefined {
+  const [name, spec] = Object.entries(stage)[0]!;
+  const among = (paths: string[]): ((root: string) => boolean) => {
+    const roots = new Set(paths.map((p) => p.split(".")[0]!));
+    return (r) => roots.has(r);
+  };
+  if (name === "$sort") return () => false;
+  if (name === "$lookup" && isDoc(spec) && typeof spec["as"] === "string") return among([spec["as"]]);
+  if ((name === "$set" || name === "$addFields") && isDoc(spec)) return among(Object.keys(spec));
+  if (name === "$unset") return among([spec].flat().filter((x) => typeof x === "string"));
+  if (name === "$unwind") {
+    const path = typeof spec === "string" ? spec : isDoc(spec) ? spec["path"] : undefined;
+    const index = isDoc(spec) ? spec["includeArrayIndex"] : undefined;
+    return typeof path === "string" ? among([path.slice(1), ...(typeof index === "string" ? [index] : [])]) : undefined;
+  }
+  if (name === "$project" && isDoc(spec)) {
+    const fields = Object.keys(spec);
+    if (fields.some((f) => f !== "_id" && !kept(spec[f]) && !(spec[f] === false || isNumber(spec[f])))) {
+      return (r) => !(r === "_id" ? spec["_id"] === undefined || kept(spec["_id"]) : kept(spec[r]));
+    }
+    if (fields.some((f) => f !== "_id" && kept(spec[f]))) return (r) => !(r === "_id" ? spec["_id"] === undefined || kept(spec["_id"]) : kept(spec[r]));
+    return among(fields.filter((f) => !kept(spec[f])));
+  }
+  return undefined;
+}
+
+/** The conditions of a filter that all must hold, one by one. */
+const conditions = (filter: Doc): Doc[] =>
+  Object.keys(filter).flatMap((k) => (k === "$and" && Array.isArray(filter[k]) && filter[k].every(isDoc) ? filter[k].flatMap(conditions) : [{ [k]: filter[k] }]));
+const allOf = (list: Doc[]): Doc => {
+  const names = list.flatMap((c) => Object.keys(c));
+  return new Set(names).size === names.length ? Object.assign({}, ...list) : { $and: list };
+};
+
+/** As the server does before it begins: matches side by side are one, a sort is undone by the next, and what can goes to the front. */
 export function joined(stages: Doc[]): Doc[] {
   const out: Doc[] = [];
   for (const s of stages) {
-    const join = out.at(-1)?.["$lookup"];
-    if (isDoc(join) && typeof join["as"] === "string" && isDoc(s) && beforeJoin(s, join["as"].split(".")[0]!)) {
-      const moved = joined([...out.slice(0, -1), s]);
-      out.splice(0, out.length, ...moved, { $lookup: join });
-      continue;
-    }
     const last = out.at(-1);
-    if (last && "$match" in s && "$match" in last) out[out.length - 1] = { $match: { $and: [last["$match"], s["$match"]] } };
-    else if (last && "$sort" in s && "$sort" in last) out[out.length - 1] = s;
+    const before = (moved: Doc, ...rest: Doc[]): void => {
+      const front = joined([...out.slice(0, -1), moved]);
+      out.splice(0, out.length, ...front, last!, ...rest);
+    };
+    if (!last) out.push(s);
+    else if (isDoc(s["$match"]) && !("$match" in last)) {
+      const by = changes(last);
+      const all = by ? conditions(s["$match"]) : [];
+      const free = all.filter((c) => !touches(c, by!));
+      if (!free.length) out.push(s);
+      else before({ $match: allOf(free) }, ...(free.length < all.length ? [{ $match: allOf(all.filter((c) => !free.includes(c))) }] : []));
+    } else if ("$lookup" in last && ("$limit" in s || "$skip" in s || (isDoc(s["$sort"]) && !touches(s["$sort"], changes(last) ?? (() => true))))) before(s);
+    else if (("$limit" in s || "$skip" in s) && ["$set", "$addFields", "$unset", "$project"].some((n) => n in last)) before(s);
+    else if ("$match" in s && "$match" in last) out[out.length - 1] = { $match: { $and: [last["$match"], s["$match"]] } };
+    else if ("$sort" in s && "$sort" in last) out[out.length - 1] = s;
     else out.push(s);
   }
   return out;
