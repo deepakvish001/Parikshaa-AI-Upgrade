@@ -512,7 +512,7 @@ export function explainRead(t: Told): Explained {
     let one_run: boolean;
     ({ keys, docs, single: one_run } = count(coll, plan, t.found, upTo, t.ask.match));
     const enough = settled(plan, t.ask.filter);
-    const scan = { stage: "IXSCAN", ...about(plan.index, plan.backward, plan.multi) };
+    const scan: Doc = { stage: "IXSCAN", ...about(plan.index, plan.backward, plan.multi) };
     if (t.count && enough && !plan.sort) {
       // Counted on the keys alone. The command also looks at the key after the last.
       const { direction: _, ...plain } = scan;
