@@ -21,7 +21,7 @@ res.write(first.value);
 | Kya hua | `pipeline` kya karta hai |
 |---|---|
 | sheet fail hui | jawab ko destroy karta hai, yaani connection kat jaata hai |
-| caller ne phone rakha | sheet wala loop khatam karta hai, to uska `finally` chalta hai |
+| caller ne connection kaat diya | sheet wala loop khatam karta hai, to uska `finally` chalta hai |
 | caller dheere padhta hai | jagah banne tak nayi line nahi maangta |
 
 Pehle do case me uska promise reject hota hai, aur error hamare handler me aata hai.
