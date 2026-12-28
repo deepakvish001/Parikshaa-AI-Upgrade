@@ -5,8 +5,8 @@ Ek gaon ka bank jaanna chahta hai ki ek ghar har mahine kitne sau rupaye wapas d
 Bank apne data ke baare mein itna bata sakta hai:
 
 - Har ghar kisi gaon ka hai. Purani rows gaon `1` se `g` tak ki hain. **Naye ghar aise gaonon mein hain jinhe na kisi model ne dekha hai, na kisi purani row ne.**
-- Har team ne poore-poore gaon lekar training ki. Table `trained` batati hai kaunse: `trained[j][v]` 1 hai jab model `j` ne gaon `v + 1` ke doosre gharon se training li, aur 0 jab usne wo gaon kabhi nahi dekha. Har model ne zyadatar gaon dekhe the; kabhi kabhi kisi model ne saare dekhe hote hain. Har case mein kam se kam teen models ne chhah ya zyada gaon nahi dekhe the.
-- Pichhle saal bank ne wo model liya jiska error purani rows par sabse kam tha. Naye gaonon mein wo sabse kharab models mein se nikla.
+- Har team ne poore-poore gaon lekar training ki. Table `trained` batati hai kaunse: `trained[j][v]` 1 hai jab model `j` ne gaon `v + 1` ke doosre gharon se training li, aur 0 jab usne wo gaon kabhi nahi dekha. Jahan `g` 16 ya zyada hai, har model ne zyadatar gaon dekhe the; kabhi kabhi kisi model ne saare dekhe hote hain. Har case mein kam se kam teen models ne chhah ya zyada gaon nahi dekhe the.
+- Pichhle saal bank ne wo model liya jiska error purani rows par sabse kam tha. Naye gaonon mein wo sabse kharab models mein se nikla, aur aksar doosre models bhi wahan usi taraf galat the.
 - Kuch models sabke liye lagbhag ek hi maatra se zyada, ya kam, bolte hain.
 
 File ka score uske saare cases ke saare naye gharon, kul $N$, par ek saath nikla root mean squared error hai, jahan $\hat{y}_i$ tumhara number hai aur $y_i$ sachcha:

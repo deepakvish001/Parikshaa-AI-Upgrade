@@ -6,7 +6,7 @@ Dairy apne data ke baare mein itna bata sakti hai:
 
 - Ek kism ka doodh sardi mein wahi readings deta hai jo garmi mein, utne hi phailaav ke saath. Par kismein ek doosre par chadhi hain: kai cans do ya teen kismon ke ho sakte hain.
 - Har kism ka apna phailaav hai, aur meters saath mein jaise badhte ghatte hain wo bhi har kism mein alag hai.
-- Garmi mein ek kism lagbhag aadhe ya zyada cans mein thi, aur sabse kam wali ke sirf kuch darjan can the. "Sardi mein jhund doosra hota hai," maalik kehta hai. Garmi ki koi kism poori tarah gaayab bhi ho sakti hai.
+- Garmi mein ek kism lagbhag aadhe ya zyada cans mein thi, aur sabse kam wali ke aksar sirf kuch darjan can the. "Sardi mein jhund doosra hota hai," maalik kehta hai. Garmi ki koi kism poori tarah gaayab bhi ho sakti hai.
 - Koi meter kharab ho sakta hai aur hamesha ek hi number dikha sakta hai.
 
 File ki jaanch do numbers se hoti hai, dono uske cases ka seedha mean hain. $c_i$ naye can $i$ ki sachchi kism, $\hat{c}_i$ tumhari, $q_j$ `m` naye cans mein kism $j$ ka sachcha hissa aur $\hat{q}_j$ tumhara ho to:

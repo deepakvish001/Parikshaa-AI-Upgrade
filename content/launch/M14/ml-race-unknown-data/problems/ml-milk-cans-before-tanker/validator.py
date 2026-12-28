@@ -32,7 +32,7 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-first = ints(2, 1, 93)
+first = ints(2, 1, 92)
 t, bar = first
 need(t <= 20 and bar >= 60, "t is at most 20 and the bar at least 60")
 old = new = 0

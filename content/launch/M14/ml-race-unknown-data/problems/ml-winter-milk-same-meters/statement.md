@@ -6,7 +6,7 @@ What the dairy can tell you about its data:
 
 - A kind of milk gives the same readings in winter as in summer, with the same scatter. But the kinds overlap: many cans could be of two or three kinds.
 - Each kind has its own scatter, and the meters rise and fall together in a way that differs from kind to kind.
-- In summer one kind filled about half of the cans or more, and the rarest one had only a few dozen. "In winter the herd is another one," says the owner. A summer kind may be missing completely.
+- In summer one kind filled about half of the cans or more, and the rarest one often had only a few dozen. "In winter the herd is another one," says the owner. A summer kind may be missing completely.
 - A meter can be broken and show one number all the time.
 
 A file is judged by two numbers, both plain means over its cases. With $c_i$ the true kind of new can $i$, $\hat{c}_i$ yours, $q_j$ the true share of kind $j$ among the `m` new cans and $\hat{q}_j$ yours:

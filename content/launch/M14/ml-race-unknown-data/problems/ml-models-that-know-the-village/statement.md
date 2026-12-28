@@ -5,8 +5,8 @@ A village bank wants to know how many hundred rupees a household can pay back ea
 What the bank can tell you about its data:
 
 - Every household belongs to a village. The old rows come from villages `1` to `g`. **The new households live in villages that no model and no old row has ever seen.**
-- Every team trained on whole villages. The table `trained` says which: `trained[j][v]` is 1 when model `j` was trained with other households of village `v + 1`, and 0 when it had never seen that village. Every model had seen most villages; now and then a model has seen all of them. At least three models of a case had not seen six villages or more.
-- Last year the bank took the model with the smallest error on the old rows. In the new villages it was one of the worst.
+- Every team trained on whole villages. The table `trained` says which: `trained[j][v]` is 1 when model `j` was trained with other households of village `v + 1`, and 0 when it had never seen that village. Where `g` is 16 or more, every model had seen most villages; now and then a model has seen all of them. In every case at least three models have six or more villages that they never saw.
+- Last year the bank took the model with the smallest error on the old rows. In the new villages it was one of the worst, and often other models were wrong there in the same direction.
 - Some models say too much, or too little, by about the same amount for everybody.
 
 The score of a file is the root of the mean squared error over all new households of all its cases together, $N$ of them, with $\hat{y}_i$ your number and $y_i$ the true one:

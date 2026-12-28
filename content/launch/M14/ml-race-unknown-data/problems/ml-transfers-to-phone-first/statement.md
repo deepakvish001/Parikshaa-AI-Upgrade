@@ -12,6 +12,6 @@ A case is judged by the share of pairs of one bad and one fine new transfer in w
 
 $$\text{AUC} = \frac{1}{|B| \cdot |F|}\sum_{i \in B}\sum_{j \in F}\left([s_i > s_j] + \frac{1}{2}[s_i = s_j]\right)$$
 
-Here $[\ldots]$ is 1 when the condition holds and 0 when not. The score of a file is the plain mean of the AUC over its cases, and it is accepted when it is **at least 0.90**.
+Here $[\ldots]$ is 1 when the condition holds and 0 when not. The score of a file is the plain mean of the AUC over its cases, and it is accepted when it is **at least 0.88**.
 
 **Write `suspicion(rows, bad, later)`.** `rows` is an `(n, d)` float array, `bad` a 1-D array of 0 and 1, `later` an `(m, d)` float array. Return `m` finite numbers in the order of `later`. The cases have nothing to do with each other. Any method is welcome.

@@ -2,7 +2,7 @@ import math
 import random
 import sys
 
-BAR = 0.90
+BAR = 0.88
 
 
 def make_case(ticket):

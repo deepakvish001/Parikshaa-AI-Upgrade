@@ -12,6 +12,6 @@ Case ki jaanch is hisse se hoti hai: ek kharab aur ek theek naye transfer ke kit
 
 $$\text{AUC} = \frac{1}{|B| \cdot |F|}\sum_{i \in B}\sum_{j \in F}\left([s_i > s_j] + \frac{1}{2}[s_i = s_j]\right)$$
 
-Yahan $[\ldots]$ shart sach hone par 1 hai, warna 0. File ka score uske cases ke AUC ka seedha mean hai, aur file tab accept hoti hai jab wo **kam se kam 0.90** ho.
+Yahan $[\ldots]$ shart sach hone par 1 hai, warna 0. File ka score uske cases ke AUC ka seedha mean hai, aur file tab accept hoti hai jab wo **kam se kam 0.88** ho.
 
 **`suspicion(rows, bad, later)` likho.** `rows` ek `(n, d)` float array hai, `bad` 0 aur 1 ka 1-D array, `later` ek `(m, d)` float array. `later` ke kram mein `m` finite numbers return karo. Cases ka aapas mein koi rishta nahi. Koi bhi tareeka chalega.
