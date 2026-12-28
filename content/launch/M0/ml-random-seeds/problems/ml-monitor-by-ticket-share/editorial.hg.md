@@ -33,7 +33,7 @@ Tickets 2, 0, 3, 3 ke ant 2, 2, 5, 8 hain. `u` = 0.25 par jagah 2 hai. 2 se bada
 
 ### Brute force
 
-Har ticket ke liye ek entry likho aur us jagah ki entry padh lo. 40,000 bachche aur har ek ke 10,000 tak tickets hon, to list mein 400 million entries ho sakti hain.
+Har ticket ke liye ek entry likho aur us jagah ki entry padh lo. 40,000 bachche aur har ek ke 10,000 tak tickets hon, to list mein 400 million entries ho sakti hain. Har din pehle bachche se phir jodna shuru karo to list nahi chahiye, par 40,000 din guna 40,000 bachche bahut zyada steps hain.
 
 ### Optimal
 
