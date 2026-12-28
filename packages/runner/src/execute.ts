@@ -607,11 +607,21 @@ export interface WrapOptions {
  * the probe tests exactly what candidate code gets.
  */
 export function sandboxed(argv: readonly string[], options: WrapOptions): string[] {
+  return [...(options.slot === null ? [] : NAMESPACES), ...confined(argv, options)];
+}
+
+/** Fresh namespaces around everything after it. The first process inside is the one whose end ends them all. */
+export const NAMESPACES = ["unshare", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--"] as const;
+
+/**
+ * `argv` in every layer but the namespaces: for a process started inside namespaces that are already its own, as the web
+ * judge's box does with a learner's server and what calls it (packages/webjudge/src/server/box.ts). Never use it alone.
+ */
+export function confined(argv: readonly string[], options: WrapOptions): string[] {
   const { limits, slot } = options;
   const meter = options.driver ?? METER;
   const own = options.process ?? { files: MAX_OPEN_FILES, processes: MAX_PROCESSES, fileBytes: MAX_FILE_BYTES, cpuSeconds: cpuSeconds(limits) };
   return [
-    ...(slot === null ? [] : ["unshare", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--"]),
     "prlimit",
     `--cpu=${own.cpuSeconds}:${own.cpuSeconds + 1}`,
     `--fsize=${own.fileBytes}`,
