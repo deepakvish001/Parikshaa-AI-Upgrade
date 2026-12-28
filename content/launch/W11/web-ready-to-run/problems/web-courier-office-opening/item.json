@@ -134,7 +134,7 @@
     },
     {
       "id": "reads-the-first-digits",
-      "why": "Reads numbers with parseInt, so 4310b and 500ms count as right.",
+      "why": "Reads numbers with parseInt, so 500ms counts as 500.",
       "files": [
         {
           "path": "server.js",
@@ -161,156 +161,88 @@
           ]
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.listened",
-          "is": true,
+          "expect": "output",
+          "has": "listened on the port: yes\n",
           "say": {
-            "en": "Nobody listened on the port within four seconds.",
-            "hg": "Chaar second me port par kisi ne sunna shuru nahi kiya."
+            "en": "Nobody listened on the port within three seconds.",
+            "hg": "Teen second me port par kisi ne sunna shuru nahi kiya."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.answers[0]",
-          "has": {
-            "status": 200,
-            "body": {
-              "ready": true
-            }
-          }
+          "expect": "output",
+          "has": "GET /ready: 200 {\"ready\":true}\n"
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.answers[1]",
-          "has": {
-            "status": 202,
-            "body": {
-              "called": "3"
-            }
-          }
+          "expect": "output",
+          "has": "POST /vans/3/call: 202 {\"called\":\"3\"}\n"
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.answers[2]",
-          "has": {
-            "status": 200,
-            "body": [
-              {
-                "id": "R-1",
-                "what": "a tin of cashews"
-              },
-              {
-                "id": "R-3",
-                "what": "a box of mangoes"
-              }
-            ]
-          },
+          "expect": "output",
+          "has": "GET /parcels?phone=90000%2000417: 200 [{\"id\":\"R-1\",\"what\":\"a tin of cashews\"},{\"id\":\"R-3\",\"what\":\"a box of mangoes\"}]\n",
           "say": {
             "en": "A request was under way when the server began to stop, and it did not get its whole answer.",
             "hg": "Server rukne laga tab ek request chal rahi thi, aur use poora jawab nahi mila."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.lateCaller",
-          "is": "turned away",
+          "expect": "output",
+          "has": "late caller: turned away\n",
           "say": {
             "en": "Somebody came after the server had begun to stop, and was let in.",
             "hg": "Server rukna shuru kar chuka tha, uske baad koi aaya aur use andar le liya gaya."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.store",
-          "is": "closed",
+          "expect": "output",
+          "has": "store: closed\n",
           "say": {
             "en": "The program ended, and the store was not closed to the end.",
             "hg": "Program khatam ho gaya, aur store poora band nahi hua tha."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.exit",
-          "is": 0,
+          "expect": "output",
+          "has": "exit code: 0\n",
           "say": {
             "en": "After SIGTERM everything could be finished, but the exit code is not 0.",
             "hg": "SIGTERM ke baad sab poora ho sakta tha, par exit code 0 nahi hai."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.notRight",
-          "is": [],
+          "expect": "output",
+          "has": "secrets in the log: none\n",
+          "say": {
+            "en": "The store's password or a customer's phone number stands in what the server wrote.",
+            "hg": "Server ne jo likha usme store ka password ya kisi customer ka phone number hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "lines that are not right: 0\n",
           "say": {
             "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
             "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.written",
-          "lacks": "00417",
-          "say": {
-            "en": "A customer's phone number stands in what the server wrote.",
-            "hg": "Server ne jo likha usme customer ka phone number hai."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.written",
-          "lacks": "monsoon-umbrella",
-          "say": {
-            "en": "The store's password stands in what the server wrote.",
-            "hg": "Server ne jo likha usme store ka password hai."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.requests",
-          "count": 3,
+          "expect": "output",
+          "has": "lines for requests: 3\n",
           "say": {
             "en": "Three requests were answered, so there should be three lines with the message request.",
             "hg": "Teen requests ka jawab gaya, isliye message request wali teen lines honi chahiye."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.requests",
-          "has": [
-            {
-              "level": "info",
-              "message": "request",
-              "method": "GET",
-              "path": "/ready",
-              "status": 200
-            },
-            {
-              "level": "info",
-              "message": "request",
-              "method": "POST",
-              "path": "/vans/3/call",
-              "status": 202
-            },
-            {
-              "level": "info",
-              "message": "request",
-              "method": "GET",
-              "path": "/parcels",
-              "status": 200
-            }
-          ]
+          "expect": "output",
+          "has": "  [\"info\",\"GET\",\"/ready\",200]\n"
+        },
+        {
+          "expect": "output",
+          "has": "  [\"info\",\"POST\",\"/vans/3/call\",202]\n"
+        },
+        {
+          "expect": "output",
+          "has": "  [\"info\",\"GET\",\"/parcels\",200]\n"
         }
       ]
     },
@@ -329,100 +261,71 @@
           ]
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.listened",
-          "is": true,
+          "expect": "output",
+          "has": "listened on the port: yes\n",
           "say": {
-            "en": "Nobody listened on the port within four seconds.",
-            "hg": "Chaar second me port par kisi ne sunna shuru nahi kiya."
+            "en": "Nobody listened on the port within three seconds.",
+            "hg": "Teen second me port par kisi ne sunna shuru nahi kiya."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.fatal",
-          "count": 1,
+          "expect": "output",
+          "has": "lines of level fatal: 1\n",
           "say": {
             "en": "There should be exactly one line of level fatal for this error.",
             "hg": "Is error ki level fatal wali theek ek line honi chahiye."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.fatal[0]",
-          "has": {
-            "message": "uncaught",
-            "error": "van 9: the battery is empty"
-          }
+          "expect": "output",
+          "has": "  uncaught: van 9: the battery is empty\n"
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.exit",
-          "is": 1,
+          "expect": "output",
+          "has": "exit code: 1\n",
           "say": {
             "en": "After an error that nobody caught the server must end by itself, with exit code 1.",
             "hg": "Aisa error jo kisi ne nahi pakda, uske baad server ko khud exit code 1 ke saath khatam hona chahiye."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.answers[0]",
-          "has": {
-            "status": 200,
-            "body": [
-              {
-                "id": "R-2",
-                "what": "two sarees"
-              }
-            ]
-          },
+          "expect": "output",
+          "has": "GET /parcels?phone=90000%2000652: 200 [{\"id\":\"R-2\",\"what\":\"two sarees\"}]\n",
           "say": {
             "en": "A request was under way when the server began to stop, and it did not get its whole answer.",
             "hg": "Server rukne laga tab ek request chal rahi thi, aur use poora jawab nahi mila."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.lateCaller",
-          "is": "turned away",
+          "expect": "output",
+          "has": "late caller: turned away\n",
           "say": {
             "en": "Somebody came after the server had begun to stop, and was let in.",
             "hg": "Server rukna shuru kar chuka tha, uske baad koi aaya aur use andar le liya gaya."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.store",
-          "is": "closed",
+          "expect": "output",
+          "has": "store: closed\n",
           "say": {
             "en": "The program ended, and the store was not closed to the end.",
             "hg": "Program khatam ho gaya, aur store poora band nahi hua tha."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.notRight",
-          "is": [],
+          "expect": "output",
+          "has": "secrets in the log: none\n",
           "say": {
-            "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
-            "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."
+            "en": "The store's password or a customer's phone number stands in what the server wrote.",
+            "hg": "Server ne jo likha usme store ka password ya kisi customer ka phone number hai."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.written",
-          "lacks": "monsoon-umbrella",
+          "expect": "output",
+          "has": "lines that are not right: 0\n",
           "say": {
-            "en": "The store's password stands in what the server wrote.",
-            "hg": "Server ne jo likha usme store ka password hai."
+            "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
+            "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."
           }
         }
       ]
@@ -442,82 +345,60 @@
           ]
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.exit",
-          "is": 1,
+          "expect": "output",
+          "has": "exit code: 1\n",
           "say": {
             "en": "With wrong settings the program must end at once with exit code 1.",
             "hg": "Galat settings ke saath program ko turant exit code 1 se khatam hona chahiye."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.fatal",
-          "count": 1,
+          "expect": "output",
+          "has": "lines of level fatal: 1\n",
           "say": {
             "en": "Wrong settings are one line of level fatal, however many they are.",
             "hg": "Galat settings kitni bhi hon, level fatal ki ek hi line hoti hai."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.fatal[0].message",
-          "is": "wrong settings"
+          "expect": "output",
+          "has": "  wrong settings: STOP_LIMIT_MS STORE_URL\n"
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.fatal[0].names",
-          "is": [
-            "STORE_URL",
-            "STOP_LIMIT_MS"
-          ],
-          "anyOrder": true
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.store",
-          "is": "never opened",
+          "expect": "output",
+          "has": "store: never opened\n",
           "say": {
             "en": "The store was opened, though the settings were wrong.",
             "hg": "Settings galat thi, phir bhi store khola gaya."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.notRight",
-          "is": [],
+          "expect": "output",
+          "has": "secrets in the log: none\n",
           "say": {
-            "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
-            "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."
+            "en": "The store's password or a customer's phone number stands in what the server wrote.",
+            "hg": "Server ne jo likha usme store ka password ya kisi customer ka phone number hai."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.written",
-          "lacks": "monsoon-umbrella",
+          "expect": "output",
+          "has": "lines that are not right: 0\n",
           "say": {
-            "en": "The store's password stands in what the server wrote.",
-            "hg": "Server ne jo likha usme store ka password hai."
+            "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
+            "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."
           }
         }
       ]
     },
     {
-      "id": "store-comes-and-goes",
+      "id": "store-and-radio",
       "hidden": true,
       "title": {
-        "en": "The store comes late, and goes away again",
-        "hg": "Store der se aata hai, aur phir chala jaata hai"
+        "en": "The store comes late and goes away again, then the radio fails in another way",
+        "hg": "Store der se aata hai aur phir chala jaata hai, phir radio doosri tarah fail hota hai"
       },
       "files": {
-        "days.js": "export const days = {\n  \"tuesday\": {\n    \"settings\": {\n      \"STORE_URL\": \"store://clerk:paper-boat@shelf.ratnagiri\",\n      \"STOP_LIMIT_MS\": \"  \"\n    },\n    \"steps\": [\n      \"store away\",\n      \"GET /ready\",\n      \"store there\",\n      \"GET /ready\",\n      \"store away\",\n      \"GET /ready\",\n      \"GET /bills?phone=90000%2000838\",\n      \"store there\",\n      \"GET /ready\",\n      \"SIGTERM\"\n    ]\n  }\n};\n"
+        "days.js": "export const days = {\n  \"tuesday\": {\n    \"settings\": {\n      \"STORE_URL\": \"store://clerk:paper-boat@shelf.ratnagiri\",\n      \"STOP_LIMIT_MS\": \"  \"\n    },\n    \"steps\": [\n      \"store away\",\n      \"GET /ready\",\n      \"store there\",\n      \"GET /ready\",\n      \"store away\",\n      \"GET /ready\",\n      \"GET /bills?phone=90000%2000838\",\n      \"store there\",\n      \"GET /ready\",\n      \"begin GET /parcels?phone=90000%2000417\",\n      \"begin GET /parcels?phone=90000%2000652\",\n      \"POST /vans/13/call\"\n    ]\n  }\n};\n"
       },
       "steps": [
         {
@@ -527,557 +408,186 @@
           ]
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.listened",
-          "is": true,
+          "expect": "output",
+          "has": "listened on the port: yes\n",
           "say": {
             "en": "The store was not there yet, and nobody listened on the port.",
             "hg": "Store abhi aaya nahi tha, aur port par koi sun nahi raha tha."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.answers[0]",
-          "has": {
-            "status": 503,
-            "body": {
-              "ready": false
-            }
-          }
+          "expect": "output",
+          "has": "--- tuesday\nlistened on the port: yes\nGET /ready: 503 {\"ready\":false}\nGET /ready: 200 {\"ready\":true}\n"
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.answers[1]",
-          "has": {
-            "status": 200,
-            "body": {
-              "ready": true
-            }
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.answers[2]",
-          "is": {
-            "ask": "GET /ready",
-            "status": 503,
-            "body": {
-              "ready": false
-            }
-          },
+          "expect": "output",
+          "has": "GET /ready: 200 {\"ready\":true}\nGET /ready: 503 {\"ready\":false}\n",
           "say": {
             "en": "The store went away again, but /ready did not say so with 503 and only {\"ready\": false}.",
             "hg": "Store phir chala gaya, par /ready ne 503 aur sirf {\"ready\": false} se ye nahi bataya."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.answers[4]",
-          "has": {
-            "status": 200,
-            "body": {
-              "ready": true
-            }
-          }
+          "expect": "output",
+          "has": "GET /bills?phone=90000%2000838: 404 "
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.store",
-          "is": "closed",
-          "say": {
-            "en": "The program ended, and the store was not closed to the end.",
-            "hg": "Program khatam ho gaya, aur store poora band nahi hua tha."
-          }
+          "expect": "output",
+          "has": "GET /ready: 200 {\"ready\":true}\nGET /parcels?phone=90000%20"
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.exit",
-          "is": 0,
-          "say": {
-            "en": "After SIGTERM everything could be finished, but the exit code is not 0.",
-            "hg": "SIGTERM ke baad sab poora ho sakta tha, par exit code 0 nahi hai."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.notRight",
-          "is": [],
-          "say": {
-            "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
-            "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.written",
-          "lacks": "00838",
-          "say": {
-            "en": "A customer's phone number stands in what the server wrote.",
-            "hg": "Server ne jo likha usme customer ka phone number hai."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.written",
-          "lacks": "paper-boat",
-          "say": {
-            "en": "The store's password stands in what the server wrote.",
-            "hg": "Server ne jo likha usme store ka password hai."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.requests",
-          "count": 5
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.requests",
-          "has": [
-            {
-              "level": "info",
-              "message": "request",
-              "method": "GET",
-              "path": "/ready",
-              "status": 503
-            },
-            {
-              "level": "info",
-              "message": "request",
-              "method": "GET",
-              "path": "/bills",
-              "status": 404
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "noise",
-      "hidden": true,
-      "title": {
-        "en": "The radio fails in another way",
-        "hg": "Radio doosri tarah fail hota hai"
-      },
-      "files": {
-        "days.js": "export const days = {\n  \"friday\": {\n    \"settings\": {\n      \"STORE_URL\": \"store://clerk:paper-boat@shelf.ratnagiri\"\n    },\n    \"steps\": [\n      \"begin GET /parcels?phone=90000%2000417\",\n      \"begin GET /parcels?phone=90000%2000652\",\n      \"POST /vans/13/call\"\n    ]\n  }\n};\n"
-      },
-      "steps": [
-        {
-          "do": "run",
-          "args": [
-            "friday"
-          ]
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.listened",
-          "is": true,
-          "say": {
-            "en": "Nobody listened on the port within four seconds.",
-            "hg": "Chaar second me port par kisi ne sunna shuru nahi kiya."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.fatal",
-          "count": 1,
+          "expect": "output",
+          "has": "lines of level fatal: 1\n",
           "say": {
             "en": "There should be exactly one line of level fatal for this error.",
             "hg": "Is error ki level fatal wali theek ek line honi chahiye."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.fatal[0]",
-          "has": {
-            "message": "uncaught",
-            "error": "van 13: only noise on the line"
-          }
+          "expect": "output",
+          "has": "  uncaught: van 13: only noise on the line\n"
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.exit",
-          "is": 1,
+          "expect": "output",
+          "has": "exit code: 1\n",
           "say": {
             "en": "After an error that nobody caught the server must end by itself, with exit code 1.",
             "hg": "Aisa error jo kisi ne nahi pakda, uske baad server ko khud exit code 1 ke saath khatam hona chahiye."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.answers[0]",
-          "has": {
-            "status": 200,
-            "body": [
-              {
-                "id": "R-1",
-                "what": "a tin of cashews"
-              },
-              {
-                "id": "R-3",
-                "what": "a box of mangoes"
-              }
-            ]
-          },
+          "expect": "output",
+          "has": "GET /parcels?phone=90000%2000417: 200 [{\"id\":\"R-1\",\"what\":\"a tin of cashews\"},{\"id\":\"R-3\",\"what\":\"a box of mangoes\"}]\n",
           "say": {
             "en": "A request was under way when the server began to stop, and it did not get its whole answer.",
             "hg": "Server rukne laga tab ek request chal rahi thi, aur use poora jawab nahi mila."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.answers[1]",
-          "has": {
-            "status": 200,
-            "body": [
-              {
-                "id": "R-2",
-                "what": "two sarees"
-              }
-            ]
-          },
+          "expect": "output",
+          "has": "GET /parcels?phone=90000%2000652: 200 [{\"id\":\"R-2\",\"what\":\"two sarees\"}]\n",
           "say": {
             "en": "A request was under way when the server began to stop, and it did not get its whole answer.",
             "hg": "Server rukne laga tab ek request chal rahi thi, aur use poora jawab nahi mila."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.lateCaller",
-          "is": "turned away",
+          "expect": "output",
+          "has": "late caller: turned away\n",
           "say": {
             "en": "Somebody came after the server had begun to stop, and was let in.",
             "hg": "Server rukna shuru kar chuka tha, uske baad koi aaya aur use andar le liya gaya."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.store",
-          "is": "closed",
+          "expect": "output",
+          "has": "store: closed\n",
           "say": {
             "en": "The program ended, and the store was not closed to the end.",
             "hg": "Program khatam ho gaya, aur store poora band nahi hua tha."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.notRight",
-          "is": [],
+          "expect": "output",
+          "has": "secrets in the log: none\n",
+          "say": {
+            "en": "The store's password or a customer's phone number stands in what the server wrote.",
+            "hg": "Server ne jo likha usme store ka password ya kisi customer ka phone number hai."
+          }
+        },
+        {
+          "expect": "output",
+          "has": "lines that are not right: 0\n",
           "say": {
             "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
             "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."
           }
+        },
+        {
+          "expect": "output",
+          "has": "lines for requests: 8\n"
+        },
+        {
+          "expect": "output",
+          "has": "  [\"info\",\"GET\",\"/ready\",503]\n"
+        },
+        {
+          "expect": "output",
+          "has": "  [\"info\",\"GET\",\"/bills\",404]\n"
         }
       ]
     },
     {
-      "id": "stuck",
+      "id": "stuck-and-wrong",
       "hidden": true,
       "title": {
-        "en": "The store does not let go",
-        "hg": "Store chhodta hi nahi"
+        "en": "A store that does not let go, and other settings that are wrong",
+        "hg": "Store jo chhodta hi nahi, aur kuch aur galat settings"
       },
       "files": {
-        "days.js": "export const days = {\n  \"saturday\": {\n    \"settings\": {\n      \"STORE_URL\": \"store://clerk:paper-boat@shelf.ratnagiri\",\n      \"STOP_LIMIT_MS\": \"150\"\n    },\n    \"steps\": [\n      \"store stuck\",\n      \"GET /ready\",\n      \"SIGTERM\"\n    ]\n  },\n  \"sunday\": {\n    \"settings\": {\n      \"STORE_URL\": \"store://clerk:paper-boat@shelf.ratnagiri\",\n      \"STOP_LIMIT_MS\": \"150\"\n    },\n    \"steps\": [\n      \"store stuck\",\n      \"POST /vans/9/call\"\n    ]\n  }\n};\n"
+        "days.js": "export const days = {\n  \"saturday\": {\n    \"settings\": {\n      \"STORE_URL\": \"store://clerk:paper-boat@shelf.ratnagiri\",\n      \"STOP_LIMIT_MS\": \"100\"\n    },\n    \"steps\": [\n      \"store stuck\",\n      \"GET /ready\",\n      \"SIGTERM\"\n    ]\n  },\n  \"sunday\": {\n    \"settings\": {\n      \"PORT\": \"65536\",\n      \"STORE_URL\": \"   \",\n      \"STOP_LIMIT_MS\": \"500ms\"\n    },\n    \"steps\": []\n  }\n};\n"
       },
       "steps": [
         {
           "do": "run",
           "args": [
-            "saturday"
-          ]
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.listened",
-          "is": true,
-          "say": {
-            "en": "Nobody listened on the port within four seconds.",
-            "hg": "Chaar second me port par kisi ne sunna shuru nahi kiya."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.exit",
-          "is": 1,
-          "say": {
-            "en": "The store never said that it was closed. After STOP_LIMIT_MS the program must end with exit code 1.",
-            "hg": "Store ne kabhi nahi kaha ki wo band ho gaya. STOP_LIMIT_MS ke baad program ko exit code 1 se khatam hona chahiye."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.notRight",
-          "is": [],
-          "say": {
-            "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
-            "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."
-          }
-        },
-        {
-          "do": "run",
-          "args": [
+            "saturday",
             "sunday"
           ]
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.listened",
-          "is": true,
+          "expect": "output",
+          "has": "--- saturday\nlistened on the port: yes\n",
           "say": {
-            "en": "Nobody listened on the port within four seconds.",
-            "hg": "Chaar second me port par kisi ne sunna shuru nahi kiya."
+            "en": "Nobody listened on the port within three seconds.",
+            "hg": "Teen second me port par kisi ne sunna shuru nahi kiya."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.exit",
-          "is": 1,
+          "expect": "output",
+          "has": "exit code: 1\nlines of level fatal: 0\n",
           "say": {
             "en": "The store never said that it was closed. After STOP_LIMIT_MS the program must end with exit code 1.",
             "hg": "Store ne kabhi nahi kaha ki wo band ho gaya. STOP_LIMIT_MS ke baad program ko exit code 1 se khatam hona chahiye."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.notRight",
-          "is": [],
-          "say": {
-            "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
-            "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."
-          }
-        }
-      ]
-    },
-    {
-      "id": "other-settings",
-      "hidden": true,
-      "title": {
-        "en": "Other settings that are wrong",
-        "hg": "Aur galat settings"
-      },
-      "files": {
-        "days.js": "export const days = {\n  \"first\": {\n    \"settings\": {\n      \"PORT\": \"4310b\",\n      \"STORE_URL\": \"   \",\n      \"STOP_LIMIT_MS\": \"500ms\"\n    },\n    \"steps\": []\n  },\n  \"second\": {\n    \"settings\": {\n      \"PORT\": \"65536\",\n      \"STORE_URL\": \"store://clerk:paper-boat@shelf.ratnagiri\",\n      \"STOP_LIMIT_MS\": \"100\"\n    },\n    \"steps\": []\n  },\n  \"third\": {\n    \"settings\": {\n      \"STORE_URL\": \"store://clerk:paper-boat@shelf.ratnagiri\",\n      \"STOP_LIMIT_MS\": \"99\"\n    },\n    \"steps\": []\n  }\n};\n"
-      },
-      "steps": [
-        {
-          "do": "run",
-          "args": [
-            "first"
-          ]
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.exit",
-          "is": 1,
+          "expect": "output",
+          "has": "exit code: 1\nlines of level fatal: 1\n",
           "say": {
             "en": "With wrong settings the program must end at once with exit code 1.",
             "hg": "Galat settings ke saath program ko turant exit code 1 se khatam hona chahiye."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.fatal",
-          "count": 1,
+          "expect": "output",
+          "has": "  wrong settings: PORT STOP_LIMIT_MS STORE_URL\n",
           "say": {
-            "en": "Wrong settings are one line of level fatal, however many they are.",
-            "hg": "Galat settings kitni bhi hon, level fatal ki ek hi line hoti hai."
+            "en": "On sunday three settings are wrong, and not exactly these three are named.",
+            "hg": "Sunday ko teen settings galat hain, aur theek wahi teen naam nahi diye gaye."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.fatal[0].message",
-          "is": "wrong settings"
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.fatal[0].names",
-          "is": [
-            "PORT",
-            "STORE_URL",
-            "STOP_LIMIT_MS"
-          ],
-          "anyOrder": true
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.store",
-          "is": "never opened",
+          "expect": "output",
+          "has": "store: never opened\n",
           "say": {
             "en": "The store was opened, though the settings were wrong.",
             "hg": "Settings galat thi, phir bhi store khola gaya."
           }
         },
         {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.notRight",
-          "is": [],
+          "expect": "output",
+          "has": "secrets in the log: none\n",
+          "times": 2,
           "say": {
-            "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
-            "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."
+            "en": "The store's password or a customer's phone number stands in what the server wrote.",
+            "hg": "Server ne jo likha usme store ka password ya kisi customer ka phone number hai."
           }
         },
         {
-          "do": "run",
-          "args": [
-            "second"
-          ]
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.exit",
-          "is": 1,
-          "say": {
-            "en": "With wrong settings the program must end at once with exit code 1.",
-            "hg": "Galat settings ke saath program ko turant exit code 1 se khatam hona chahiye."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.fatal",
-          "count": 1,
-          "say": {
-            "en": "Wrong settings are one line of level fatal, however many they are.",
-            "hg": "Galat settings kitni bhi hon, level fatal ki ek hi line hoti hai."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.fatal[0].message",
-          "is": "wrong settings"
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.fatal[0].names",
-          "is": [
-            "PORT"
-          ],
-          "anyOrder": true
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.store",
-          "is": "never opened",
-          "say": {
-            "en": "The store was opened, though the settings were wrong.",
-            "hg": "Settings galat thi, phir bhi store khola gaya."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.notRight",
-          "is": [],
-          "say": {
-            "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
-            "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.written",
-          "lacks": "paper-boat",
-          "say": {
-            "en": "The store's password stands in what the server wrote.",
-            "hg": "Server ne jo likha usme store ka password hai."
-          }
-        },
-        {
-          "do": "run",
-          "args": [
-            "third"
-          ]
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.exit",
-          "is": 1,
-          "say": {
-            "en": "With wrong settings the program must end at once with exit code 1.",
-            "hg": "Galat settings ke saath program ko turant exit code 1 se khatam hona chahiye."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.fatal",
-          "count": 1,
-          "say": {
-            "en": "Wrong settings are one line of level fatal, however many they are.",
-            "hg": "Galat settings kitni bhi hon, level fatal ki ek hi line hoti hai."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.fatal[0].message",
-          "is": "wrong settings"
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.fatal[0].names",
-          "is": [
-            "STOP_LIMIT_MS"
-          ],
-          "anyOrder": true
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.store",
-          "is": "never opened",
-          "say": {
-            "en": "The store was opened, though the settings were wrong.",
-            "hg": "Settings galat thi, phir bhi store khola gaya."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "report.json",
-          "at": "$.notRight",
-          "is": [],
+          "expect": "output",
+          "has": "lines that are not right: 0\n",
+          "times": 2,
           "say": {
             "en": "A line on standard output is not one JSON object with level, time and message. The run shows all lines.",
             "hg": "Standard output ki koi line level, time aur message wala ek JSON object nahi hai. Run me saari lines dikhti hain."

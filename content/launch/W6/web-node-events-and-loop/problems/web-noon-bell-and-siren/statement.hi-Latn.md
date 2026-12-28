@@ -2,7 +2,7 @@ Dopahar ko weather post nadi ki slips ki ek file padhta hai, aur dopahar ki bell
 
 `slips` ek list hai, `{ post, level, red }` ki. Nadi **high** tab hai jab uska `level` `red` ke barabar ya upar ho. `desk` ke do functions hain:
 
-| | |
+| Call | Kya karta hai |
 |---|---|
 | `desk.siren(post)` | Siren bajata hai. Ek promise return karta hai jo gaon ka jawab aane par poora hota hai |
 | `desk.diary(count)` | Likhta hai ki kitne siren baje |

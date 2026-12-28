@@ -20,7 +20,7 @@ t.mock.timers.enable({ apis: ["Date"], now: new Date("2026-06-12T16:00:00+05:30"
 t.mock.timers.tick(5 * MINUTE);
 ```
 
-Sirf `Date` lo. `setTimeout` bhi le liya to store apne 20 ms ka intezaar hamesha karta rahega. `t.mock` se test ke baad asli ghadi wapas aa jaati hai. Node 22 ek warning dikhata hai ki ye hissa experimental hai; wo failure nahi hai.
+Sirf `Date` lo. `setTimeout` bhi le liya to store apne 10 ms ka intezaar hamesha karta rahega. `t.mock` se test ke baad asli ghadi wapas aa jaati hai. Node 22 ek warning dikhata hai ki ye hissa experimental hai; wo failure nahi hai.
 
 ## Dono galtiyan kahan thi
 

@@ -27,7 +27,7 @@ export function openStore(url) {
   return {
     /** Call it once. It resolves when the store is there, however long that takes. */
     async connect() {
-      while (today() === "away" && state === "opened") await wait(20);
+      while (today() === "away" && state === "opened") await wait(10);
       if (state !== "opened") return;
       state = "connected";
       note("connected");
@@ -37,13 +37,13 @@ export function openStore(url) {
     /** The parcels of one phone number. It takes a moment. */
     async find(phone) {
       note("asked");
-      await wait(250);
+      await wait(150);
       return answer(parcels.filter((parcel) => parcel.phone === phone).map(({ id, what }) => ({ id, what })));
     },
     /** May be called at any time. A stuck store never says that it is done. */
     async close() {
       state = "closed";
-      await (today() === "stuck" ? new Promise(() => {}) : wait(30));
+      await (today() === "stuck" ? new Promise(() => {}) : wait(20));
       clearInterval(line);
       note("closed");
     },

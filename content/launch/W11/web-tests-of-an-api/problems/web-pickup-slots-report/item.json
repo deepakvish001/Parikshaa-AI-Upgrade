@@ -206,14 +206,14 @@
       ]
     },
     {
-      "id": "last-place",
+      "id": "the-report",
       "hidden": false,
       "title": {
-        "en": "Our test on your code: the last place goes to one person",
-        "hg": "Humara test tumhare code par: aakhri jagah ek hi insaan ko"
+        "en": "Our tests on your code: both stories of the report",
+        "hg": "Humare tests tumhare code par: report ki dono kahaniyan"
       },
       "files": {
-        "pickups-test.js": "import assert from \"node:assert/strict\";\nimport { once } from \"node:events\";\nimport { test } from \"node:test\";\nimport { createApp } from \"./pickups.js\";\nimport { openStore } from \"./store.js\";\n\nasync function openCounter(t) {\n  const server = createApp(openStore()).listen(0);\n  t.after(() => server.close());\n  await once(server, \"listening\");\n  const slots = `http://localhost:${server.address().port}/slots`;\n  const post = (path, body = {}) =>\n    fetch(`${slots}/${path}`, {\n      method: \"POST\",\n      headers: { \"content-type\": \"application/json\" },\n      body: JSON.stringify(body),\n    });\n\n  return {\n    hold: (time, name) => post(`${time}/holds`, { name }),\n    confirm: (time, id) => post(`${time}/holds/${id}/confirm`),\n    free: async (time) => (await (await fetch(`${slots}/${time}`)).json()).free,\n  };\n}\n\ntest(\"one place is left, two ask at the same moment: one gets it\", async (t) => {\n  const counter = await openCounter(t);\n  await counter.hold(\"17:00\", \"Imran\");\n\n  const answers = await Promise.all([counter.hold(\"17:00\", \"Harsh\"), counter.hold(\"17:00\", \"Kavita\")]);\n  assert.deepEqual(answers.map((answer) => answer.status).sort(), [201, 409]);\n  assert.equal(await counter.free(\"17:00\"), 0);\n});\n\ntest(\"the slot stays full afterwards\", async (t) => {\n  const counter = await openCounter(t);\n  await counter.hold(\"18:30\", \"Farida\");\n  await Promise.all([\"Nilesh\", \"Bhavna\", \"Tejas\"].map((name) => counter.hold(\"18:30\", name)));\n\n  assert.equal((await counter.hold(\"18:30\", \"Joseph\")).status, 409);\n});\n"
+        "pickups-test.js": "import assert from \"node:assert/strict\";\nimport { once } from \"node:events\";\nimport { test } from \"node:test\";\nimport { createApp } from \"./pickups.js\";\nimport { openStore } from \"./store.js\";\n\nconst MINUTE = 60 * 1000;\n\nasync function openCounter(t) {\n  const server = createApp(openStore()).listen(0);\n  t.after(() => server.close());\n  await once(server, \"listening\");\n  const slots = `http://localhost:${server.address().port}/slots`;\n  const post = (path, body = {}) =>\n    fetch(`${slots}/${path}`, {\n      method: \"POST\",\n      headers: { \"content-type\": \"application/json\" },\n      body: JSON.stringify(body),\n    });\n\n  return {\n    hold: (time, name) => post(`${time}/holds`, { name }),\n    confirm: (time, id) => post(`${time}/holds/${id}/confirm`),\n    free: async (time) => (await (await fetch(`${slots}/${time}`)).json()).free,\n  };\n}\n\ntest(\"a place confirmed in time stays taken\", async (t) => {\n  t.mock.timers.enable({ apis: [\"Date\"], now: new Date(\"2026-08-21T11:30:00+05:30\") });\n  const counter = await openCounter(t);\n  const { id } = await (await counter.hold(\"17:00\", \"Mrs Desai\")).json();\n\n  t.mock.timers.tick(5 * MINUTE);\n  assert.equal((await counter.confirm(\"17:00\", id)).status, 200);\n  t.mock.timers.tick(15 * MINUTE);\n  assert.equal(await counter.free(\"17:00\"), 1);\n  assert.equal((await counter.hold(\"17:00\", \"Harsh\")).status, 201);\n  assert.equal((await counter.hold(\"17:00\", \"Kavita\")).status, 409);\n});\n\ntest(\"one place is left, two ask at the same moment: one gets it\", async (t) => {\n  const counter = await openCounter(t);\n  await counter.hold(\"17:00\", \"Imran\");\n\n  const answers = await Promise.all([counter.hold(\"17:00\", \"Harsh\"), counter.hold(\"17:00\", \"Kavita\")]);\n  assert.deepEqual(answers.map((answer) => answer.status).sort(), [201, 409]);\n  assert.equal(await counter.free(\"17:00\"), 0);\n});\n\ntest(\"the slot stays full afterwards\", async (t) => {\n  const counter = await openCounter(t);\n  await counter.hold(\"18:30\", \"Farida\");\n  await Promise.all([\"Nilesh\", \"Bhavna\", \"Tejas\"].map((name) => counter.hold(\"18:30\", name)));\n\n  assert.equal((await counter.hold(\"18:30\", \"Joseph\")).status, 409);\n});\n"
       },
       "steps": [
         {
@@ -223,32 +223,8 @@
           "expect": "exit",
           "is": 0,
           "say": {
-            "en": "With one place left, two people asked at the same moment, and it did not end with one 201 and one 409.",
-            "hg": "Ek jagah bachi thi, do logon ne ek hi pal me maangi, aur ant me ek 201 aur ek 409 nahi mila."
-          }
-        }
-      ]
-    },
-    {
-      "id": "confirmed",
-      "hidden": false,
-      "title": {
-        "en": "Our test on your code: a confirmed place stays taken",
-        "hg": "Humara test tumhare code par: confirm ki hui jagah bani rehti hai"
-      },
-      "files": {
-        "pickups-test.js": "import assert from \"node:assert/strict\";\nimport { once } from \"node:events\";\nimport { test } from \"node:test\";\nimport { createApp } from \"./pickups.js\";\nimport { openStore } from \"./store.js\";\n\nconst MINUTE = 60 * 1000;\n\nasync function openCounter(t) {\n  const server = createApp(openStore()).listen(0);\n  t.after(() => server.close());\n  await once(server, \"listening\");\n  const slots = `http://localhost:${server.address().port}/slots`;\n  const post = (path, body = {}) =>\n    fetch(`${slots}/${path}`, {\n      method: \"POST\",\n      headers: { \"content-type\": \"application/json\" },\n      body: JSON.stringify(body),\n    });\n\n  return {\n    hold: (time, name) => post(`${time}/holds`, { name }),\n    confirm: (time, id) => post(`${time}/holds/${id}/confirm`),\n    free: async (time) => (await (await fetch(`${slots}/${time}`)).json()).free,\n  };\n}\n\ntest(\"a place confirmed in time stays taken\", async (t) => {\n  t.mock.timers.enable({ apis: [\"Date\"], now: new Date(\"2026-08-21T11:30:00+05:30\") });\n  const counter = await openCounter(t);\n  const { id } = await (await counter.hold(\"17:00\", \"Mrs Desai\")).json();\n\n  t.mock.timers.tick(5 * MINUTE);\n  assert.equal((await counter.confirm(\"17:00\", id)).status, 200);\n  t.mock.timers.tick(15 * MINUTE);\n  assert.equal(await counter.free(\"17:00\"), 1);\n  assert.equal((await counter.hold(\"17:00\", \"Harsh\")).status, 201);\n  assert.equal((await counter.hold(\"17:00\", \"Kavita\")).status, 409);\n});\n"
-      },
-      "steps": [
-        {
-          "do": "run"
-        },
-        {
-          "expect": "exit",
-          "is": 0,
-          "say": {
-            "en": "A place was confirmed after 5 minutes, and 15 minutes later it was not taken any more.",
-            "hg": "Jagah 5 minute baad confirm hui thi, aur uske 15 minute baad wo li hui nahi rahi."
+            "en": "One of the two stories of the report still happens in your code. The red test in the log says which.",
+            "hg": "Report ki do kahaniyon me se ek tumhare code me ab bhi hoti hai. Log me red test batata hai kaunsi."
           }
         }
       ]

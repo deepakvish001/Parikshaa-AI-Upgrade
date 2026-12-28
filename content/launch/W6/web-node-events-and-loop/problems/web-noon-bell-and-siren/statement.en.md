@@ -2,7 +2,7 @@ At noon the weather post reads a file of river slips, and the noon bell is alrea
 
 `slips` is a list of `{ post, level, red }`. A river is **high** when its `level` is at or above `red`. `desk` has two functions:
 
-| | |
+| Call | What it does |
 |---|---|
 | `desk.siren(post)` | Sounds the siren. It returns a promise that is kept when the village has answered |
 | `desk.diary(count)` | Notes how many sirens there were |

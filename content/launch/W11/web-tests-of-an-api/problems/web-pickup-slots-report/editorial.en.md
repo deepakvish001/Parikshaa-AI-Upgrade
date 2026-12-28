@@ -20,7 +20,7 @@ t.mock.timers.enable({ apis: ["Date"], now: new Date("2026-06-12T16:00:00+05:30"
 t.mock.timers.tick(5 * MINUTE);
 ```
 
-Take only `Date`. If `setTimeout` is taken over too, the store waits for its 20 ms for ever. With `t.mock` the real clock is back after the test. Node 22 prints a warning that this part is experimental; that is no failure.
+Take only `Date`. If `setTimeout` is taken over too, the store waits for its 10 ms for ever. With `t.mock` the real clock is back after the test. Node 22 prints a warning that this part is experimental; that is no failure.
 
 ## Where the two faults were
 
