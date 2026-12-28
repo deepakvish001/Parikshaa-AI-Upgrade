@@ -308,7 +308,7 @@ export function show(v: Val): string {
     case "date": return `new Date(${v.getTime()})`;
     case "regex": return `/${v.pattern}/${v.options}`;
     case "timestamp": return `Timestamp(${v.t}, ${v.i})`;
-    case "binData": return v.sub_type === 4 ? `UUID("${v.toUUID().toString()}")` : `BinData(${v.sub_type}, ${v.toString("hex").toUpperCase()})`;
+    case "binData": return v.sub_type === 4 ? `UUID("${v.toString("hex").replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-")}")` : `BinData(${v.sub_type}, ${v.toString("hex").toUpperCase()})`;
     case "decimal": case "long": return v.toString();
     case "minKey": return "MinKey";
     case "maxKey": return "MaxKey";

@@ -120,7 +120,7 @@ export function compile(e: Val, scope: Scope): Fn {
 }
 
 /** Operators the server does not work out ahead, whatever they are given. */
-const NEVER_AHEAD = new Set(["$rand", "$map", "$filter", "$reduce", "$zip", "$sortArray", "$let", "$firstN", "$lastN", "$maxN", "$minN", "$getField", "$setField", "$unsetField", "$replaceOne", "$replaceAll", "$function", "$median", "$percentile"]);
+const NEVER_AHEAD = new Set(["$rand", "$map", "$filter", "$reduce", "$zip", "$sortArray", "$let", "$firstN", "$lastN", "$maxN", "$minN", "$getField", "$setField", "$unsetField", "$replaceOne", "$replaceAll", "$regexMatch", "$regexFind", "$regexFindAll", "$function", "$median", "$percentile"]);
 function fixed(e: Val): boolean {
   if (typeof e === "string") return !e.startsWith("$");
   if (Array.isArray(e)) return e.every(fixed);
@@ -687,10 +687,14 @@ function sortValues(v: Val, path: string[], i: number): Val[] {
     if (!Array.isArray(v)) continue;
     if (i === path.length - 1) return v.length ? v : [undefined];
     const next = path[i + 1]!;
-    const out: Val[] = [];
-    if (/^\d+$/.test(next) && Number(next) < v.length) out.push(...sortValues({ x: v[Number(next)] }, ["x", ...path.slice(i + 2)], 0));
-    else for (const x of v) out.push(...(isDoc(x) ? sortValues(x, path, i + 1) : [null]));
-    return out.length ? out : [undefined];
+    if (/^\d+$/.test(next) && Number(next) < v.length) {
+      const x = v[Number(next)];
+      // The element at a place counts whole, though it be a list.
+      if (i + 2 === path.length) return [Array.isArray(x) && !x.length ? undefined : x];
+      return sortValues({ x }, ["x", ...path.slice(i + 2)], 0);
+    }
+    const out = v.flatMap((x) => (isDoc(x) ? sortValues(x, path, i + 1) : [null]));
+    return out.length ? out : [null];
   }
   return [v === undefined ? null : v];
 }
@@ -953,32 +957,42 @@ for (const name of ["$regexMatch", "$regexFind", "$regexFindAll"]) {
     const input = compile(arg["input"], scope);
     const regex = compile(arg["regex"], scope);
     const options = Object.hasOwn(arg, "options") ? compile(arg["options"], scope) : undefined;
-    return (env) => {
-      const s = input(env);
-      const r = regex(env);
-      const o = options?.(env);
-      if (!nil(s) && typeof s !== "string") throw err(51104, `${name} needs 'input' to be of type string`);
-      if (!nil(r) && typeof r !== "string" && !isRegex(r)) throw err(51105, `${name} needs 'regex' to be of type string or regex`);
-      if (!nil(o) && typeof o !== "string") throw err(51106, `${name} needs 'options' to be of type string`);
-      if (isRegex(r) && r.options && o) throw err(51107, `${name}: found regex option(s) specified in both 'regex' and 'option' fields`);
-      const none = name === "$regexMatch" ? false : name === "$regexFind" ? null : [];
-      if (nil(s) || nil(r)) return none;
-      let re: RegExp;
+    // The pattern itself is read ahead of the documents, when it is the same for all.
+    if (scope.failures && fixed(arg["regex"]) && fixed(arg["options"] ?? "")) {
+      const nothing = { root: {}, vars: undefined };
       try {
-        re = isRegex(r) ? toRegExp(r.pattern, r.options || (o ?? "")) : toRegExp(r, o ?? "");
+        find(name, "", regex(nothing), options?.(nothing));
       } catch (e) {
-        if (e instanceof MongoError && e.code === 51091) throw err(51111, `Invalid Regex in ${name}: ${e.message.replace("Regular expression is invalid: ", "")}`);
-        throw e;
+        if (!(e instanceof MongoError)) throw e;
+        scope.failures.push(e.code === 238 ? e : err(e.code, `Failed to optimize pipeline :: caused by :: ${e.message}`));
       }
-      if (name === "$regexMatch") return re.test(s);
-      const tell = (m: RegExpExecArray | RegExpMatchArray): Doc => ({ match: m[0], idx: [...s.slice(0, m.index)].length, captures: [...m].slice(1).map(missingToNull) });
-      if (name === "$regexFind") {
-        const m = re.exec(s);
-        return m ? tell(m) : null;
-      }
-      return [...s.matchAll(new RegExp(re.source, `${re.flags}g`))].filter((m) => m[0] !== "" || m.index < s.length || s === "").map(tell);
+    }
+    return (env) => {
+      return find(name, input(env), regex(env), options?.(env));
     };
   };
+}
+function find(name: string, s: Val, r: Val, o: Val): Val {
+  if (!nil(s) && typeof s !== "string") throw err(51104, `${name} needs 'input' to be of type string`);
+  if (!nil(r) && typeof r !== "string" && !isRegex(r)) throw err(51105, `${name} needs 'regex' to be of type string or regex`);
+  if (!nil(o) && typeof o !== "string") throw err(51106, `${name} needs 'options' to be of type string`);
+  if (isRegex(r) && r.options && o) throw err(51107, `${name}: found regex option(s) specified in both 'regex' and 'option' fields`);
+  const none = name === "$regexMatch" ? false : name === "$regexFind" ? null : [];
+  if (nil(s) || nil(r)) return none;
+  let re: RegExp;
+  try {
+    re = isRegex(r) ? toRegExp(r.pattern, r.options || (o ?? "")) : toRegExp(r, o ?? "");
+  } catch (e) {
+    if (e instanceof MongoError && e.code === 51091) throw err(51111, `Invalid Regex in ${name}: ${e.message.replace("Regular expression is invalid: ", "")}`);
+    throw e;
+  }
+  if (name === "$regexMatch") return re.test(s);
+  const tell = (m: RegExpExecArray | RegExpMatchArray): Doc => ({ match: m[0], idx: [...s.slice(0, m.index)].length, captures: [...m].slice(1).map(missingToNull) });
+  if (name === "$regexFind") {
+    const m = re.exec(s);
+    return m ? tell(m) : null;
+  }
+  return [...s.matchAll(new RegExp(re.source, `${re.flags}g`))].filter((m) => m[0] !== "" || m.index < s.length || s === "").map(tell);
 }
 
 // ---- Types

@@ -1,6 +1,6 @@
 import { MongoError, notHere } from "./errors.js";
 import { compileRegex, toRegExp } from "./regex.js";
-import { schemaMatcher } from "./schema.js";
+import { compileSchema } from "./schema.js";
 import {
   type Collate, type Doc, type Val, compare, compareNumbers, isBinary, isDoc, isLong, isNumber, isRegex, own, rank, same, show, TYPE_NUMBERS, typeName,
 } from "./values.js";
@@ -10,6 +10,8 @@ import {
 export interface Seen {
   /** The place, in the first array the path crosses, of the element that matched: what `$` in an update means. */
   position?: number | undefined;
+  /** An update that counts as a change though it leaves everything as it was. */
+  forced?: boolean;
 }
 export type Match = (doc: Val, seen?: Seen) => boolean;
 export interface MatchOptions {
@@ -107,7 +109,10 @@ function top(key: string, v: Val, options: MatchOptions): Match | undefined {
       return () => false;
     case "$jsonSchema":
       if (!isDoc(v)) throw bad("$jsonSchema must be an object", 14);
-      return schemaMatcher(v);
+      {
+        const broken = compileSchema(v);
+        return (d) => !broken(d).length;
+      }
     case "$sampleRate": {
       if (!isNumber(v)) throw bad("argument to $sampleRate must be a numeric type");
       return () => Math.random() < Number(v);

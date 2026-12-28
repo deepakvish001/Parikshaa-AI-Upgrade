@@ -185,6 +185,7 @@ function step(
     if (value === undefined && !s.makes) return;
     const next = s.change(value, inserting);
     if (next === LEAVE) return;
+    if (s.op === "$push") seen.forced = true;
     if (next === REMOVE) {
       if (list) at[Number(part)] = null;
       else delete at[part];
@@ -256,7 +257,7 @@ function changeOf(op: string, name: string, arg: Val, now: Date, options: Update
   const make = (change: Change, makes = true): { change: Change; makes: boolean; arg: Val } => ({ change, makes, arg });
   switch (op) {
     case "$set":
-      if (leafName.startsWith("$") && !/^\$(\[.*\])?$/.test(leafName)) {
+      if (name === leafName && leafName.startsWith("$") && !/^\$(\[.*\])?$/.test(leafName)) {
         return make(() => {
           throw bad(52, `The dollar ($) prefixed field '${leafName}' in '${name}' is not allowed in the context of an update's replacement document. Consider using an aggregation pipeline with $replaceWith.`);
         });
@@ -384,6 +385,14 @@ class NotArray extends NeedsId {
     return bad(2, `The field '${this.field}' must be an array but is of type ${typeName(this.v)} in document {_id: ${show(id)}}`);
   }
 }
+class TooLarge extends NeedsId {
+  constructor(private readonly op: string, private readonly v: Val) {
+    super();
+  }
+  override finish(id: Val): MongoError {
+    return bad(2, `Failed to apply ${this.op} operations to current value ((${typeName(this.v) === "int" ? "NumberInt" : "NumberLong"})${this.v}) for document {_id: ${show(id)}}`);
+  }
+}
 class NotInteger extends NeedsId {
   constructor(private readonly field: string, private readonly v: Val) {
     super();
@@ -476,7 +485,7 @@ function arithmetic(a: Val, b: Val, onDoubles: (x: number, y: number) => number,
   if (isLong(a) || isLong(b)) {
     if (isWhole(a) && isWhole(b)) {
       const n = whole(onWhole(BigInt(a.toString()), BigInt(b.toString())));
-      if (n === undefined) throw bad(2, "Failed to apply $inc operations to current value: integer overflow");
+      if (n === undefined) throw new TooLarge(op === "+" ? "$inc" : "$mul", a);
       return n;
     }
     return onDoubles(Number(a), Number(b));

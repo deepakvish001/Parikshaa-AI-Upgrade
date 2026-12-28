@@ -1,7 +1,7 @@
 import { compareWith } from "./collation.js";
 import { MongoError, notHere } from "./errors.js";
 import { compile, type Env } from "./expr.js";
-import { numberOf, Sum } from "./numbers.js";
+import { numberOf } from "./numbers.js";
 import { accumulator, type Context, readSort, setAt, sortDocs, type Stage } from "./stages.js";
 import { type Doc, isDoc, isNumber, keyOf, own, show, typeName, type Val } from "./values.js";
 
@@ -60,7 +60,7 @@ const WINDOWED = new Set([
   "$sum", "$avg", "$min", "$max", "$first", "$last", "$push", "$addToSet", "$stdDevPop", "$stdDevSamp", "$count", "$median", "$percentile", "$firstN", "$lastN", "$maxN", "$minN",
   "$top", "$bottom", "$topN", "$bottomN", "$concatArrays", "$setUnion", "$mergeObjects",
 ]);
-const NEVER = ["$expMovingAvg", "$derivative", "$integral", "$linearFill", "$locf", "$covariancePop", "$covarianceSamp", "$minMaxScaler"];
+const NEVER = ["$minMaxScaler"];
 
 function output(name: string, spec: Val, by: Doc | undefined, ctx: Context): Compute {
   if (!isDoc(spec)) throw bad(9, `The field '${name}' must be an object`);
@@ -98,6 +98,8 @@ function output(name: string, spec: Val, by: Doc | undefined, ctx: Context): Com
       return r ? f(r.env) : other;
     };
   }
+  const special = own(SPECIAL, op) as Special | undefined;
+  if (special) return special(arg, by, ctx, spec);
   if (!WINDOWED.has(op)) throw bad(9, `Unrecognized window function, ${op}`);
   const acc = accumulator(name, op, arg, ctx);
   const bounds = window(spec["window"], by);
@@ -110,6 +112,130 @@ function output(name: string, spec: Val, by: Doc | undefined, ctx: Context): Com
 }
 
 const order = (x: Val): number => (x === "current" ? 0 : numberOf(x));
+
+type Special = (arg: Val, by: Doc | undefined, ctx: Context, spec: Doc) => Compute;
+const oneSort = (op: string, by: Doc | undefined, code: number): string => {
+  if (!by || Object.keys(by).length !== 1) throw bad(code, `${op} must be specified with a top level sortBy expression with exactly one element`);
+  return Object.keys(by)[0]!;
+};
+const num = (v: Val): number => (v instanceof Date ? v.getTime() : numberOf(v));
+
+/** Those that look at the sort's own values, or at what came before. */
+const SPECIAL: Record<string, Special> = {
+  $expMovingAvg(arg, by, ctx) {
+    if (!by) throw bad(9, "$expMovingAvg requires an explicit 'sortBy'");
+    if (!isDoc(arg) || !Object.hasOwn(arg, "input") || ("N" in arg) === ("alpha" in arg)) throw bad(9, `$expMovingAvg sub-object must have exactly two fields: An 'input' field, and either an 'N' field or an 'alpha' field, got ${show({ $expMovingAvg: arg })}`);
+    if ("N" in arg && (!isNumber(arg["N"]) || !Number.isInteger(numberOf(arg["N"])) || numberOf(arg["N"]) <= 0)) throw bad(9, `'N' field must be a positive integer, but found ${show(arg["N"])}`);
+    if ("alpha" in arg && (!isNumber(arg["alpha"]) || !(numberOf(arg["alpha"]) > 0 && numberOf(arg["alpha"]) < 1))) throw bad(9, `'alpha' must be between 0 and 1 (exclusive), found alpha: ${show(arg["alpha"])}`);
+    const n = "N" in arg ? numberOf(arg["N"]) : undefined;
+    const alpha = numberOf(arg["alpha"] ?? 0);
+    const step = (v: number, now: number): number => (n === undefined ? v * alpha + now * (1 - alpha) : (v * 2 + now * (n - 1)) / (n + 1));
+    const f = compile(arg["input"], ctx.scope);
+    return (rows, i) => {
+      let now: number | null = null;
+      for (let k = 0; k <= i; k++) {
+        const v = f(rows[k]!.env);
+        if (isNumber(v)) now = now === null ? numberOf(v) : step(numberOf(v), now);
+        else if (k === i) return null;
+      }
+      return now;
+    };
+  },
+  $derivative: (arg, by, ctx, spec) => slope("$derivative", arg, by, ctx, spec, (points, unit) => {
+    const [a, b] = [points[0], points.at(-1)];
+    if (!a || !b || a === b || a.y === null || b.y === null || b.x === a.x) return null;
+    return (b.y - a.y) / ((b.x - a.x) / unit);
+  }),
+  $integral: (arg, by, ctx, spec) => slope("$integral", arg, by, ctx, spec, (points, unit) => {
+    let sum = 0;
+    for (let k = 1; k < points.length; k++) sum += ((points[k]!.y! + points[k - 1]!.y!) * (points[k]!.x - points[k - 1]!.x)) / 2;
+    return points.length ? sum / unit : null;
+  }),
+  $covariancePop: (arg, by, ctx, spec) => covariance(arg, by, ctx, spec, false),
+  $covarianceSamp: (arg, by, ctx, spec) => covariance(arg, by, ctx, spec, true),
+  $locf(arg, _by, ctx) {
+    const f = compile(arg, ctx.scope);
+    return (rows, i) => {
+      for (let k = i; k >= 0; k--) {
+        const v = f(rows[k]!.env);
+        if (v !== undefined && v !== null) return v;
+      }
+      return null;
+    };
+  },
+  $linearFill(arg, by, ctx) {
+    oneSort("$linearFill", by, 605001);
+    const f = compile(arg, ctx.scope);
+    return (rows, i, key) => {
+      const v = f(rows[i]!.env);
+      if (v !== undefined && v !== null) {
+        if (!isNumber(v)) throw bad(605003, `Value to be filled must be numeric or nullish`);
+        return v;
+      }
+      const near = (step: number): number => {
+        for (let k = i + step; k >= 0 && k < rows.length; k += step) if (isNumber(f(rows[k]!.env))) return k;
+        return -1;
+      };
+      const [a, b] = [near(-1), near(1)];
+      if (a < 0 || b < 0) return null;
+      const [ya, yb] = [numberOf(f(rows[a]!.env)), numberOf(f(rows[b]!.env))];
+      const [xa, xb, x] = [num(key[a]), num(key[b]), num(key[i])];
+      return ya + (x - xa) * ((yb - ya) / (xb - xa));
+    };
+  },
+};
+
+interface Point {
+  x: number;
+  y: number | null;
+}
+function slope(op: string, arg: Val, by: Doc | undefined, ctx: Context, spec: Doc, finish: (points: Point[], unit: number) => number | null): Compute {
+  oneSort(op, by, 5624900);
+  if (!isDoc(arg) || !Object.hasOwn(arg, "input")) throw bad(9, `${op} requires an 'input' expression`);
+  for (const k of Object.keys(arg)) if (k !== "input" && k !== "unit") throw bad(9, `${op} got unexpected argument: ${k}`);
+  if (arg["unit"] !== undefined && !UNIT_MS[arg["unit"]]) throw bad(5490710, "unit must be 'week' or smaller");
+  if (spec["window"] === undefined && op === "$derivative") throw bad(5371100, "$derivative requires explicit window bounds");
+  const unit = arg["unit"] === undefined ? 1 : UNIT_MS[arg["unit"]]!;
+  const f = compile(arg["input"], ctx.scope);
+  const bounds = window(spec["window"], by);
+  return (rows, i, key) => {
+    const [from, to] = bounds(rows.length, i, key);
+    const points: Point[] = [];
+    for (let k = Math.max(0, from); k <= Math.min(rows.length - 1, to); k++) {
+      const x = key[k];
+      if (arg["unit"] !== undefined && !(x instanceof Date)) throw bad(5624900, `${op} with 'unit' expects the sortBy field to be a Date`);
+      if (arg["unit"] === undefined && x instanceof Date) throw bad(5624901, `${op} where the sortBy is a Date requires a 'unit'`);
+      const y = f(rows[k]!.env);
+      if (op === "$integral" && !isNumber(y)) continue;
+      points.push({ x: num(x), y: isNumber(y) ? numberOf(y) : null });
+    }
+    return finish(points, unit);
+  };
+}
+
+function covariance(arg: Val, by: Doc | undefined, ctx: Context, spec: Doc, sample: boolean): Compute {
+  if (!Array.isArray(arg) || arg.length !== 2) throw bad(9, "Must supply two expressions to covariance");
+  const [fx, fy] = arg.map((x) => compile(x, ctx.scope)) as [ReturnType<typeof compile>, ReturnType<typeof compile>];
+  const bounds = window(spec["window"], by);
+  return (rows, i, key) => {
+    const [from, to] = bounds(rows.length, i, key);
+    let n = 0;
+    let mx = 0;
+    let my = 0;
+    let c = 0;
+    for (let k = Math.max(0, from); k <= Math.min(rows.length - 1, to); k++) {
+      const [x, y] = [fx(rows[k]!.env), fy(rows[k]!.env)];
+      if (!isNumber(x) || !isNumber(y)) continue;
+      n++;
+      const dx = numberOf(x) - mx;
+      mx += dx / n;
+      my += (numberOf(y) - my) / n;
+      c += dx * (numberOf(y) - my);
+    }
+    if (n === 0 || (sample && n < 2)) return null;
+    return c / (sample ? n - 1 : n);
+  };
+}
 
 function window(w: Val, by: Doc | undefined): (n: number, i: number, key: Val[]) => [number, number] {
   if (w === undefined) return (n) => [0, n - 1];
@@ -155,4 +281,3 @@ function window(w: Val, by: Doc | undefined): (n: number, i: number, key: Val[])
     return [b[0] === "current" ? i : from, b[1] === "current" ? i : to];
   };
 }
-export { Sum };
