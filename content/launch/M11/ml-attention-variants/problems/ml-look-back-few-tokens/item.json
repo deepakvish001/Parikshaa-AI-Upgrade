@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-look-back-few-tokens",
+  "version": 1,
+  "title": "Look back at only a few tokens",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "memory"
+    ],
+    "patterns": [
+      "sliding-window",
+      "banded-table"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, numbers and tests; the classic idea is sliding-window attention for long texts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention variants",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d p w`. Then come `n` rows of `Q` with `d` numbers, `n` rows of `K` with `d` numbers and `n` rows of `V` with `p` numbers.",
+  "output_format": "For every case `n` lines with `p` numbers each, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 20000, the sum of n over all cases ≤ 20000`\n- `1 ≤ d, p ≤ 6`\n- `1 ≤ w ≤ 100000`\n- `n · min(n, w) ≤ 4000000 in every case`\n- `every number is from -99.99 to 99.99, with 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100,
+      "note": "at most 99.99 in size"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one token, and a token always sees itself.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-too-far.py"
+      },
+      "expect": "WA",
+      "why": "Looks at w tokens before the token and at the token itself, which is w + 1 in all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-places-score-zero.py"
+      },
+      "expect": "WA",
+      "why": "Leaves score 0 in the places before the text starts, so tokens that do not exist take a part of the weight."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-of-raw-scores.py"
+      },
+      "expect": "WA",
+      "why": "Takes exp of the raw scores; scores of some thousands become infinity and very low rows become 0 / 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-builds-the-whole-table.py"
+      },
+      "expect": "FAIL",
+      "why": "Builds a table for all pairs of tokens and hides most of it, which needs gigabytes for 20000 tokens."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 1 2\n0.00\n0.00\n0.00\n1.00\n1.00\n1.00\n3.00\n5.00\n9.00\n",
+          "expected": "3.000000\n4.000000\n7.000000\n",
+          "explanation": "All scores are 0, so a token takes the plain mean of what it sees: 3 alone, then (3 + 5) / 2 = 4, then (5 + 9) / 2 = 7. Token 2 no longer sees the 3."
+        },
+        {
+          "input": "1\n2 1 1 5\n1.00\n1.00\n0.00\n2.00\n10.00\n20.00\n",
+          "expected": "10.000000\n18.807971\n",
+          "explanation": "The window of 5 is longer than the text, so token 1 sees both tokens. Its scores are 0 and 2, the weights 0.1192 and 0.8808, and 10 · 0.1192 + 20 · 0.8808 = 18.808."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 100000\n5.00\n-5.00\n7.00\n",
+          "note": "one token with a large window"
+        },
+        {
+          "input": "1\n3 2 2 1\n1.00 2.00\n3.00 4.00\n5.00 6.00\n-1.00 1.00\n2.00 2.00\n0.00 1.00\n1.00 2.00\n3.00 4.00\n5.00 6.00\n",
+          "note": "a window of one: every token sees only itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 1 3\n99.99\n-99.99\n99.99\n-99.99\n99.99\n99.99\n99.98\n99.97\n1.00\n2.00\n3.00\n4.00\n",
+          "note": "the largest scores of both signs"
+        },
+        {
+          "input": "3\n3 1 1 3\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n3.00\n6.00\n12.00\n3 1 1 2\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n3.00\n6.00\n12.00\n3 1 1 4\n0.00\n0.00\n0.00\n0.00\n0.00\n0.00\n3.00\n6.00\n12.00\n",
+          "note": "the window is exactly the text, one less and one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 1 3\n-2.00\n-3.00\n-2.00\n-1.00\n2.00\n3.00\n2.00\n1.00\n10.00\n20.00\n30.00\n40.00\n",
+          "note": "the first tokens have low scores: places before the text must not count"
+        },
+        {
+          "input": "1\n3 3 2 2\n1.00 0.50 -1.00\n0.20 0.40 0.60\n-1.00 -1.00 1.00\n0.30 0.30 0.30\n1.00 -1.00 0.50\n0.70 0.10 -0.20\n5.00 -5.00\n1.00 2.00\n8.00 0.50\n",
+          "note": "d and p differ"
+        },
+        {
+          "input": "1\n5 2 1 4\n1.00 1.00\n2.00 -1.00\n0.50 0.50\n3.00 1.00\n-1.00 2.00\n1.00 1.00\n1.00 1.00\n1.00 1.00\n1.00 1.00\n1.00 1.00\n1.00\n2.00\n3.00\n4.00\n50.00\n",
+          "note": "equal keys give plain means"
+        },
+        {
+          "input": "1\n3 2 1 3\n90.00 90.00\n90.00 90.00\n90.00 90.00\n-90.00 -90.00\n-90.01 -90.00\n-90.00 -90.01\n10.00\n20.00\n30.00\n",
+          "note": "every score is far below zero"
+        },
+        {
+          "input": "1\n5 1 1 2\n3.00\n3.00\n3.00\n3.00\n3.00\n4.00\n0.00\n0.00\n0.50\n0.00\n50.00\n1.00\n2.00\n3.00\n4.00\n",
+          "note": "a loud token leaves the window"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          9,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          12,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          8,
+          8,
+          "wide"
+        ],
+        [
+          14,
+          30,
+          8,
+          5,
+          "big"
+        ],
+        [
+          15,
+          40,
+          10,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          12,
+          12,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          200,
+          "full"
+        ],
+        [
+          22,
+          4,
+          5000,
+          400,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          3,
+          "full"
+        ],
+        [
+          32,
+          20,
+          200,
+          50,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many scores does the formula really use? About `n` times `w`, not `n` times `n`. What shape of table holds just those?",
+    "Let row `i` of the table belong to token `i`, and column `b` to the token `b` steps back. Column `b` can be filled in one go from two shifted slices of `Q` and `K`.",
+    "The places before the start of the text must get no weight at all: put minus infinity there, not 0. Take the largest score off each row, use `exp`, divide by the row's sum, and add up the values column by column with the same shift."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * w * (d + p))",
+      "space": "O(w)",
+      "summary": "For each token walk over the tokens it may see, one after the other, and work out scores, weights and the sum."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * w * (d + p))",
+      "space": "O(n * w)",
+      "summary": "Keep a table with one column for each step back, fill and use it column by column with shifted slices, and give places before the text minus infinity."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The table of weights for seven tokens, filled row by row. Only a band under the diagonal is used. Change how far a token looks back; the bars compare the scores worked out with those of a full look back.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"look","kind":"choice","label":{"en":"Tokens in the window","hi-Latn":"Window mein tokens"},"values":["2","3","5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Token t0 sees only itself: 1 weight, sum 1. The largest, 1.00, is on t0.","hi-Latn":"Token t0 ki nazar sirf khud par hai: 1 weight, sum 1. Sabse bada, 1.00, t0 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[1,1],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"2"},{"label":"Scores","value":"1","tone":"main"},{"label":"Without window","value":"1"}]},{"caption":{"en":"Token t1 sees t0 to t1: 2 weights, sum 1. The largest, 0.68, is on t1.","hi-Latn":"Token t1 ki nazar t0 se t1 tak hai: 2 weights, sum 1. Sabse bada, 0.68, t1 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null],["main","good",null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[3,3],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"2"},{"label":"Scores","value":"3","tone":"main"},{"label":"Without window","value":"3"}]},{"caption":{"en":"Token t2 sees t1 to t2: 2 weights, sum 1. The largest, 0.71, is on t1.","hi-Latn":"Token t2 ki nazar t1 se t2 tak hai: 2 weights, sum 1. Sabse bada, 0.71, t1 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],[null,"0.71","0.29",null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null],["second","second",null,null,null,null,null],[null,"good","main",null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[5,6],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"2"},{"label":"Scores","value":"5","tone":"main"},{"label":"Without window","value":"6"}]},{"caption":{"en":"Token t3 sees t2 to t3: 2 weights, sum 1. The largest, 0.93, is on t3.","hi-Latn":"Token t3 ki nazar t2 se t3 tak hai: 2 weights, sum 1. Sabse bada, 0.93, t3 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],[null,"0.71","0.29",null,null,null,null],[null,null,"0.07","0.93",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null],["second","second",null,null,null,null,null],[null,"second","second",null,null,null,null],[null,null,"main","good",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[7,10],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"2"},{"label":"Scores","value":"7","tone":"main"},{"label":"Without window","value":"10"}]},{"caption":{"en":"Token t4 sees t3 to t4: 2 weights, sum 1. The largest, 0.59, is on t4.","hi-Latn":"Token t4 ki nazar t3 se t4 tak hai: 2 weights, sum 1. Sabse bada, 0.59, t4 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],[null,"0.71","0.29",null,null,null,null],[null,null,"0.07","0.93",null,null,null],[null,null,null,"0.41","0.59",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null],["second","second",null,null,null,null,null],[null,"second","second",null,null,null,null],[null,null,"second","second",null,null,null],[null,null,null,"main","good",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[9,15],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"2"},{"label":"Scores","value":"9","tone":"main"},{"label":"Without window","value":"15"}]},{"caption":{"en":"Token t5 sees t4 to t5: 2 weights, sum 1. The largest, 0.82, is on t4.","hi-Latn":"Token t5 ki nazar t4 se t5 tak hai: 2 weights, sum 1. Sabse bada, 0.82, t4 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],[null,"0.71","0.29",null,null,null,null],[null,null,"0.07","0.93",null,null,null],[null,null,null,"0.41","0.59",null,null],[null,null,null,null,"0.82","0.18",null],[null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null],["second","second",null,null,null,null,null],[null,"second","second",null,null,null,null],[null,null,"second","second",null,null,null],[null,null,null,"second","second",null,null],[null,null,null,null,"good","main",null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[11,21],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"2"},{"label":"Scores","value":"11","tone":"main"},{"label":"Without window","value":"21"}]},{"caption":{"en":"Token t6 sees t5 to t6: 2 weights, sum 1. The largest, 0.92, is on t5.","hi-Latn":"Token t6 ki nazar t5 se t6 tak hai: 2 weights, sum 1. Sabse bada, 0.92, t5 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],[null,"0.71","0.29",null,null,null,null],[null,null,"0.07","0.93",null,null,null],[null,null,null,"0.41","0.59",null,null],[null,null,null,null,"0.82","0.18",null],[null,null,null,null,null,"0.92","0.08"]],"tones":[["second",null,null,null,null,null,null],["second","second",null,null,null,null,null],[null,"second","second",null,null,null,null],[null,null,"second","second",null,null,null],[null,null,null,"second","second",null,null],[null,null,null,null,"second","second",null],[null,null,null,null,null,"good","main"]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[13,28],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"2"},{"label":"Scores","value":"13","tone":"main"},{"label":"Without window","value":"28"}]}]},{"frames":[{"caption":{"en":"Token t0 sees only itself: 1 weight, sum 1. The largest, 1.00, is on t0.","hi-Latn":"Token t0 ki nazar sirf khud par hai: 1 weight, sum 1. Sabse bada, 1.00, t0 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[1,1],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"3"},{"label":"Scores","value":"1","tone":"main"},{"label":"Without window","value":"1"}]},{"caption":{"en":"Token t1 sees t0 to t1: 2 weights, sum 1. The largest, 0.68, is on t1.","hi-Latn":"Token t1 ki nazar t0 se t1 tak hai: 2 weights, sum 1. Sabse bada, 0.68, t1 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null],["main","good",null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[3,3],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"3"},{"label":"Scores","value":"3","tone":"main"},{"label":"Without window","value":"3"}]},{"caption":{"en":"Token t2 sees t0 to t2: 3 weights, sum 1. The largest, 0.57, is on t0.","hi-Latn":"Token t2 ki nazar t0 se t2 tak hai: 3 weights, sum 1. Sabse bada, 0.57, t0 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],["0.57","0.30","0.12",null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null],["second","second",null,null,null,null,null],["good","main","main",null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[6,6],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"3"},{"label":"Scores","value":"6","tone":"main"},{"label":"Without window","value":"6"}]},{"caption":{"en":"Token t3 sees t1 to t3: 3 weights, sum 1. The largest, 0.74, is on t3.","hi-Latn":"Token t3 ki nazar t1 se t3 tak hai: 3 weights, sum 1. Sabse bada, 0.74, t3 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],["0.57","0.30","0.12",null,null,null,null],[null,"0.21","0.05","0.74",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null],["second","second",null,null,null,null,null],["second","second","second",null,null,null,null],[null,"main","main","good",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[9,10],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"3"},{"label":"Scores","value":"9","tone":"main"},{"label":"Without window","value":"10"}]},{"caption":{"en":"Token t4 sees t2 to t4: 3 weights, sum 1. The largest, 0.52, is on t2.","hi-Latn":"Token t4 ki nazar t2 se t4 tak hai: 3 weights, sum 1. Sabse bada, 0.52, t2 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],["0.57","0.30","0.12",null,null,null,null],[null,"0.21","0.05","0.74",null,null,null],[null,null,"0.52","0.20","0.28",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null],["second","second",null,null,null,null,null],["second","second","second",null,null,null,null],[null,"second","second","second",null,null,null],[null,null,"good","main","main",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[12,15],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"3"},{"label":"Scores","value":"12","tone":"main"},{"label":"Without window","value":"15"}]},{"caption":{"en":"Token t5 sees t3 to t5: 3 weights, sum 1. The largest, 0.62, is on t3.","hi-Latn":"Token t5 ki nazar t3 se t5 tak hai: 3 weights, sum 1. Sabse bada, 0.62, t3 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],["0.57","0.30","0.12",null,null,null,null],[null,"0.21","0.05","0.74",null,null,null],[null,null,"0.52","0.20","0.28",null,null],[null,null,null,"0.62","0.31","0.07",null],[null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null],["second","second",null,null,null,null,null],["second","second","second",null,null,null,null],[null,"second","second","second",null,null,null],[null,null,"second","second","second",null,null],[null,null,null,"good","main","main",null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[15,21],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"3"},{"label":"Scores","value":"15","tone":"main"},{"label":"Without window","value":"21"}]},{"caption":{"en":"Token t6 sees t4 to t6: 3 weights, sum 1. The largest, 0.82, is on t5.","hi-Latn":"Token t6 ki nazar t4 se t6 tak hai: 3 weights, sum 1. Sabse bada, 0.82, t5 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],["0.57","0.30","0.12",null,null,null,null],[null,"0.21","0.05","0.74",null,null,null],[null,null,"0.52","0.20","0.28",null,null],[null,null,null,"0.62","0.31","0.07",null],[null,null,null,null,"0.12","0.82","0.07"]],"tones":[["second",null,null,null,null,null,null],["second","second",null,null,null,null,null],["second","second","second",null,null,null,null],[null,"second","second","second",null,null,null],[null,null,"second","second","second",null,null],[null,null,null,"second","second","second",null],[null,null,null,null,"main","good","main"]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[18,28],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"3"},{"label":"Scores","value":"18","tone":"main"},{"label":"Without window","value":"28"}]}]},{"frames":[{"caption":{"en":"Token t0 sees only itself: 1 weight, sum 1. The largest, 1.00, is on t0.","hi-Latn":"Token t0 ki nazar sirf khud par hai: 1 weight, sum 1. Sabse bada, 1.00, t0 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[1,1],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"5"},{"label":"Scores","value":"1","tone":"main"},{"label":"Without window","value":"1"}]},{"caption":{"en":"Token t1 sees t0 to t1: 2 weights, sum 1. The largest, 0.68, is on t1.","hi-Latn":"Token t1 ki nazar t0 se t1 tak hai: 2 weights, sum 1. Sabse bada, 0.68, t1 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null],["main","good",null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[3,3],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"5"},{"label":"Scores","value":"3","tone":"main"},{"label":"Without window","value":"3"}]},{"caption":{"en":"Token t2 sees t0 to t2: 3 weights, sum 1. The largest, 0.57, is on t0.","hi-Latn":"Token t2 ki nazar t0 se t2 tak hai: 3 weights, sum 1. Sabse bada, 0.57, t0 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],["0.57","0.30","0.12",null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null],["second","second",null,null,null,null,null],["good","main","main",null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[6,6],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"5"},{"label":"Scores","value":"6","tone":"main"},{"label":"Without window","value":"6"}]},{"caption":{"en":"Token t3 sees t0 to t3: 4 weights, sum 1. The largest, 0.47, is on t3.","hi-Latn":"Token t3 ki nazar t0 se t3 tak hai: 4 weights, sum 1. Sabse bada, 0.47, t3 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],["0.57","0.30","0.12",null,null,null,null],["0.36","0.13","0.03","0.47",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null],["second","second",null,null,null,null,null],["second","second","second",null,null,null,null],["main","main","main","good",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[10,10],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"5"},{"label":"Scores","value":"10","tone":"main"},{"label":"Without window","value":"10"}]},{"caption":{"en":"Token t4 sees t0 to t4: 5 weights, sum 1. The largest, 0.34, is on t2.","hi-Latn":"Token t4 ki nazar t0 se t4 tak hai: 5 weights, sum 1. Sabse bada, 0.34, t2 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],["0.57","0.30","0.12",null,null,null,null],["0.36","0.13","0.03","0.47",null,null,null],["0.14","0.20","0.34","0.13","0.18",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null],["second","second",null,null,null,null,null],["second","second","second",null,null,null,null],["second","second","second","second",null,null,null],["main","main","good","main","main",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[15,15],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"5"},{"label":"Scores","value":"15","tone":"main"},{"label":"Without window","value":"15"}]},{"caption":{"en":"Token t5 sees t1 to t5: 5 weights, sum 1. The largest, 0.46, is on t3.","hi-Latn":"Token t5 ki nazar t1 se t5 tak hai: 5 weights, sum 1. Sabse bada, 0.46, t3 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],["0.57","0.30","0.12",null,null,null,null],["0.36","0.13","0.03","0.47",null,null,null],["0.14","0.20","0.34","0.13","0.18",null,null],[null,"0.19","0.07","0.46","0.23","0.05",null],[null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null],["second","second",null,null,null,null,null],["second","second","second",null,null,null,null],["second","second","second","second",null,null,null],["second","second","second","second","second",null,null],[null,"main","main","good","main","main",null],[null,null,null,null,null,null,null]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[20,21],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"5"},{"label":"Scores","value":"20","tone":"main"},{"label":"Without window","value":"21"}]},{"caption":{"en":"Token t6 sees t2 to t6: 5 weights, sum 1. The largest, 0.51, is on t5.","hi-Latn":"Token t6 ki nazar t2 se t6 tak hai: 5 weights, sum 1. Sabse bada, 0.51, t5 par hai."},"panels":[{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.32","0.68",null,null,null,null,null],["0.57","0.30","0.12",null,null,null,null],["0.36","0.13","0.03","0.47",null,null,null],["0.14","0.20","0.34","0.13","0.18",null,null],[null,"0.19","0.07","0.46","0.23","0.05",null],[null,null,"0.35","0.03","0.07","0.51","0.04"]],"tones":[["second",null,null,null,null,null,null],["second","second",null,null,null,null,null],["second","second","second",null,null,null,null],["second","second","second","second",null,null,null],["second","second","second","second","second",null,null],[null,"second","second","second","second","second",null],[null,null,"main","main","main","good","main"]],"rowNames":["t0","t1","t2","t3","t4","t5","t6"],"colNames":["t0","t1","t2","t3","t4","t5","t6"],"title":{"en":"Row looks at column","hi-Latn":"Row column ko dekhti hai"}},{"type":"bars","names":["window","all before"],"values":[25,28],"range":[0,28],"tones":["main","mute"],"title":{"en":"Scores so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Window","value":"5"},{"label":"Scores","value":"25","tone":"main"},{"label":"Without window","value":"28"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you compute sliding-window attention without an n by n table?",
+    "back": "Keep an n by w table: column b holds the score with the token b steps back, filled from shifted slices. Places before the text get minus infinity. Then a softmax over each row."
+  },
+  "related": [
+    "ml-kv-store-size-in-bytes",
+    "ml-block-rows-chosen-blocks",
+    "ml-linear-attention-moving-window"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf thode pichhle tokens ko dekho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n d p w` se shuru hota hai. Phir `Q` ki `n` rows, har ek mein `d` numbers; `K` ki `n` rows, `d` numbers wali; aur `V` ki `n` rows, `p` numbers wali.",
+      "output_format": "Har case ke liye `n` lines, har ek mein `p` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 20000, the sum of n over all cases ≤ 20000`\n- `1 ≤ d, p ≤ 6`\n- `1 ≤ w ≤ 100000`\n- `n · min(n, w) ≤ 4000000 in every case`\n- `every number is from -99.99 to 99.99, with 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek token hamesha hota hai, aur token khud ko hamesha dekhta hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Formula asal mein kitne scores leta hai? Lagbhag `n` guna `w`, `n` guna `n` nahi. Sirf unhe rakhne wali table ka shape kya hoga?",
+        "Table ki row `i` token `i` ki ho, aur column `b` us token ka jo `b` kadam peeche hai. Column `b` ko `Q` aur `K` ke do khiske hue slices se ek baar mein bhara ja sakta hai.",
+        "Text ki shuruaat se pehle ki jagah ko koi weight nahi milna chahiye: wahan minus infinity rakho, 0 nahi. Har row se sabse bada score ghatao, `exp` lo, row ke sum se divide karo, aur values ko column dar column usi khiskaav ke saath jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har token ke liye un tokens par ek ek karke chalo jinhe wo dekh sakta hai, aur scores, weights aur sum nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aisi table rakho jisme peeche ke har kadam ka ek column ho, use khiske hue slices se column dar column bharo aur chalao, aur text se pehle ki jagah ko minus infinity do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saare scores 0 hain, isliye token jo dekhta hai uska seedha mean leta hai: akela 3, phir (3 + 5) / 2 = 4, phir (5 + 9) / 2 = 7. Token 2 ko ab 3 nahi dikhta."
+            },
+            {
+              "explanation": "5 ki window text se lambi hai, isliye token 1 dono tokens dekhta hai. Uske scores 0 aur 2 hain, weights 0.1192 aur 0.8808, aur 10 · 0.1192 + 20 · 0.8808 = 18.808."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat tokens ke weights ki table, row dar row bharti hui. Diagonal ke neeche sirf ek patti kaam aati hai. Badlo ki token kitna peeche dekhta hai; bars dikhate hain kitne scores nikle aur poora peeche dekhne par kitne nikalte."
+        }
+      ],
+      "revision_card": {
+        "front": "Sliding-window attention n guna n table ke bina kaise nikaalte hain?",
+        "back": "n guna w ki table rakho: column b mein b kadam peeche wale token ka score, jo khiske hue slices se bharta hai. Text se pehle ki jagah ko minus infinity. Phir har row par softmax."
+      }
+    }
+  }
+}

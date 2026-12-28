@@ -1,0 +1,425 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-from-smooth-to-steps",
+  "version": 1,
+  "title": "From smooth to steps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1580,
+  "tags": {
+    "topics": [
+      "numpy",
+      "state-space-models",
+      "numerical-stability"
+    ],
+    "patterns": [
+      "discretisation",
+      "stable-formula"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, numbers and tests; the two standard ways to discretise a diagonal state space model.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Mixture of experts and state space",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n m step rule`. The next line holds the `n` rates. Then come `n` rows of `B` with `m` numbers. Numbers may be written like `-1e-13`.",
+  "output_format": "For every case `n` lines: $\\bar{a}_i$, then the `m` numbers of row $i$ of $\\bar{B}$, all with 9 decimals. A difference up to `0.000001` is accepted, absolute or relative.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000`\n- `1 ≤ m ≤ 6`\n- `the sum of n over all cases ≤ 10000`\n- `0 < step ≤ 10`\n- `-1000000 ≤ a ≤ 100 and a · step ≤ 1`\n- `-1000 ≤ B ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "step",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -1000000,
+      "max": 100
+    },
+    {
+      "name": "B",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The state always has at least one number and the input too.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-then-minus-one.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts 1 from exp directly; for a tiny rate almost all digits are lost before the division."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-step-times-input.py"
+      },
+      "expect": "WA",
+      "why": "Uses the step alone as the gain of the input, which is only right when the rate is 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-inputs-not-divided.py"
+      },
+      "expect": "WA",
+      "why": "In the rule `middle`, divides only the old state's part and forgets that the new state's factor divides the inputs too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-rates-as-zero.py"
+      },
+      "expect": "WA",
+      "why": "Treats every rate under 0.001 in size as 0, but over a long step such a rate still changes the third digit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 1 0.5 hold\n0 -2\n4\n6\n2 1 0.5 middle\n0 -2\n4\n6\n",
+          "expected": "1.000000000 2.000000000\n0.367879441 1.896361676\n1.000000000 2.000000000\n0.333333333 2.000000000\n",
+          "explanation": "With rate 0 nothing fades and the input adds 0.5 x 4 = 2 under both rules. With rate -2, hold keeps exp(-1) = 0.367879441 and gains 6 x (1 - 0.367879441) / 2 = 1.896361676. The rule middle keeps 0.5 / 1.5 and gains 6 x 0.5 / 1.5 = 2."
+        },
+        {
+          "input": "2\n1 2 2 hold\n0.5\n10 -1\n1 2 2 middle\n0.5\n10 -1\n",
+          "expected": "2.718281828 34.365636569 -3.436563657\n3.000000000 40.000000000 -4.000000000\n",
+          "explanation": "A positive rate grows. Hold: exp(1), and the gain is (exp(1) - 1) / 0.5 = 3.436563657 for each unit of B. Middle: 1.5 / 0.5 = 3 and 2 / 0.5 = 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 hold\n0\n5\n",
+          "note": "one number, rate 0"
+        },
+        {
+          "input": "1\n1 1 1 middle\n-1\n5\n",
+          "note": "one number, one step of the other rule"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1 10 hold\n-1000000 -100000\n1000\n-1000\n2 1 10 middle\n-1000000 -100000\n1000\n-1000\n",
+          "note": "the fastest fading with the longest step"
+        },
+        {
+          "input": "2\n1 3 0.01 hold\n100\n1000 -1000 1\n1 3 0.01 middle\n100\n1000 -1000 1\n",
+          "note": "the largest growth allowed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 1 hold\n-1e-15 1e-15 -3e-13 2e-12\n100\n100\n-700\n900\n",
+          "note": "the smallest rates, both signs"
+        },
+        {
+          "input": "1\n2 4 0.25 hold\n0 0\n1 2 3 4\n-5 6 -7 8\n",
+          "note": "all rates 0, more inputs than states"
+        },
+        {
+          "input": "1\n1 2 4 middle\n-0.5\n3 -8\n",
+          "note": "rate times step is -2: the rule middle keeps nothing"
+        },
+        {
+          "input": "1\n3 2 10 hold\n-0.0009 0.0005 -0.00001\n800 1\n800 1\n800 1\n",
+          "note": "rates that are small but count over a long step"
+        },
+        {
+          "input": "2\n4 2 0.1 hold\n-3 0 -1e-14 2\n10 20\n30 40\n50 60\n70 80\n4 2 0.1 middle\n-3 0 -1e-14 2\n10 20\n30 40\n50 60\n70 80\n",
+          "note": "more states than inputs, mixed rates"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          6,
+          "tiny"
+        ],
+        [
+          14,
+          40,
+          6,
+          "fast"
+        ],
+        [
+          15,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          10000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          150,
+          "tiny"
+        ],
+        [
+          32,
+          60,
+          150,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out the integral for a rate that is not 0. Then ask what it is when the rate is exactly 0: the thing you integrate is 1 all the way.",
+    "For a tiny rate, `exp(a * step)` is 1 plus something very small. Taking the 1 away again leaves mostly rounding noise. NumPy has one function that gives \"exp minus 1\" without that loss.",
+    "For the rule `middle`, bring both terms with the new state to one side. The same number then divides the old state's part and the inputs' part."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n (m + 40))",
+      "space": "O(n m)",
+      "summary": "Add up the power series of the integral when rate times step is small, use the plain formula when it is not, and solve the other rule one number at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n m)",
+      "space": "O(n m)",
+      "summary": "Integrate by hand to (exp(a step) - 1) / a, compute the top with expm1 and use the step itself where the rate is 0; the other rule is one division."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A smooth curve that rises, holds and falls as its input switches on and off, with the steps of both rules drawn as dots on it. Move the slider for longer steps: one rule stays on the curve, the other drifts away from it.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"step","kind":"slider","label":{"en":"Length of a step","hi-Latn":"Ek kadam ki lambai"},"values":["0.1","0.2","0.25","0.4","0.5","0.8","1","2","4"],"start":4}],"marks":[{"type":"rects","boxes":[[0,-1.3,4,3.2]],"tone":"mute"},{"type":"line","points":[[0,0],[0.1,0.2786],[0.2,0.5184],[0.3,0.7247],[0.4,0.9024],[0.5,1.055],[0.6,1.187],[0.7,1.3],[0.8,1.398],[0.9,1.482],[1,1.554],[1.1,1.616],[1.2,1.669],[1.3,1.715],[1.4,1.755],[1.5,1.789],[1.6,1.819],[1.7,1.844],[1.8,1.866],[1.9,1.884],[2,1.9],[2.1,1.914],[2.2,1.926],[2.3,1.937],[2.4,1.945],[2.5,1.953],[2.6,1.96],[2.7,1.965],[2.8,1.97],[2.9,1.974],[3,1.978],[3.1,1.981],[3.2,1.984],[3.3,1.986],[3.4,1.988],[3.5,1.99],[3.6,1.991],[3.7,1.992],[3.8,1.993],[3.9,1.994],[4,1.995],[4.1,1.717],[4.2,1.478],[4.3,1.272],[4.4,1.095],[4.5,0.9424],[4.6,0.8111],[4.7,0.6981],[4.8,0.6009],[4.9,0.5172],[5,0.4452],[5.1,0.3831],[5.2,0.3298],[5.3,0.2838],[5.4,0.2443],[5.5,0.2103],[5.6,0.181],[5.7,0.1558],[5.8,0.1341],[5.9,0.1154],[6,0.09933],[6.1,0.08549],[6.2,0.07358],[6.3,0.06333],[6.4,0.05451],[6.5,0.04692],[6.6,0.04038],[6.7,0.03476],[6.8,0.02992],[6.9,0.02575],[7,0.02216],[7.1,0.01908],[7.2,0.01642],[7.3,0.01413],[7.4,0.01216],[7.5,0.01047],[7.6,0.009011],[7.7,0.007756],[7.8,0.006675],[7.9,0.005746],[8,0.004945]],"tone":"mute"},{"type":"line","points":[[0,0],[0.1,0.2791],[0.2,0.5192],[0.3,0.7258],[0.4,0.9036],[0.5,1.057],[0.6,1.188],[0.7,1.302],[0.8,1.399],[0.9,1.483],[1,1.555],[1.1,1.617],[1.2,1.671],[1.3,1.716],[1.4,1.756],[1.5,1.79],[1.6,1.819],[1.7,1.845],[1.8,1.866],[1.9,1.885],[2,1.901],[2.1,1.915],[2.2,1.927],[2.3,1.937],[2.4,1.946],[2.5,1.953],[2.6,1.96],[2.7,1.965],[2.8,1.97],[2.9,1.974],[3,1.978],[3.1,1.981],[3.2,1.984],[3.3,1.986],[3.4,1.988],[3.5,1.99],[3.6,1.991],[3.7,1.992],[3.8,1.993],[3.9,1.994],[4,1.995],[4.1,1.717],[4.2,1.477],[4.3,1.271],[4.4,1.094],[4.5,0.9411],[4.6,0.8098],[4.7,0.6968],[4.8,0.5996],[4.9,0.5159],[5,0.4439],[5.1,0.382],[5.2,0.3287],[5.3,0.2828],[5.4,0.2433],[5.5,0.2094],[5.6,0.1802],[5.7,0.155],[5.8,0.1334],[5.9,0.1148],[6,0.09877],[6.1,0.08499],[6.2,0.07313],[6.3,0.06293],[6.4,0.05415],[6.5,0.04659],[6.6,0.04009],[6.7,0.0345],[6.8,0.02968],[6.9,0.02554],[7,0.02198],[7.1,0.01891],[7.2,0.01627],[7.3,0.014],[7.4,0.01205],[7.5,0.01037],[7.6,0.00892],[7.7,0.007675],[7.8,0.006604],[7.9,0.005683],[8,0.00489]],"tone":"second","dashed":true},{"type":"dots","points":[[0,0],[0.1,0.2786],[0.2,0.5184],[0.3,0.7247],[0.4,0.9024],[0.5,1.055],[0.6,1.187],[0.7,1.3],[0.8,1.398],[0.9,1.482],[1,1.554],[1.1,1.616],[1.2,1.669],[1.3,1.715],[1.4,1.755],[1.5,1.789],[1.6,1.819],[1.7,1.844],[1.8,1.866],[1.9,1.884],[2,1.9],[2.1,1.914],[2.2,1.926],[2.3,1.937],[2.4,1.945],[2.5,1.953],[2.6,1.96],[2.7,1.965],[2.8,1.97],[2.9,1.974],[3,1.978],[3.1,1.981],[3.2,1.984],[3.3,1.986],[3.4,1.988],[3.5,1.99],[3.6,1.991],[3.7,1.992],[3.8,1.993],[3.9,1.994],[4,1.995],[4.1,1.717],[4.2,1.478],[4.3,1.272],[4.4,1.095],[4.5,0.9424],[4.6,0.8111],[4.7,0.6981],[4.8,0.6009],[4.9,0.5172],[5,0.4452],[5.1,0.3831],[5.2,0.3298],[5.3,0.2838],[5.4,0.2443],[5.5,0.2103],[5.6,0.181],[5.7,0.1558],[5.8,0.1341],[5.9,0.1154],[6,0.09933],[6.1,0.08549],[6.2,0.07358],[6.3,0.06333],[6.4,0.05451],[6.5,0.04692],[6.6,0.04038],[6.7,0.03476],[6.8,0.02992],[6.9,0.02575],[7,0.02216],[7.1,0.01908],[7.2,0.01642],[7.3,0.01413],[7.4,0.01216],[7.5,0.01047],[7.6,0.009011],[7.7,0.007756],[7.8,0.006675],[7.9,0.005746],[8,0.004945]],"tone":"main","big":true},{"type":"dots","points":[[0,0],[0.1,0.2791],[0.2,0.5192],[0.3,0.7258],[0.4,0.9036],[0.5,1.057],[0.6,1.188],[0.7,1.302],[0.8,1.399],[0.9,1.483],[1,1.555],[1.1,1.617],[1.2,1.671],[1.3,1.716],[1.4,1.756],[1.5,1.79],[1.6,1.819],[1.7,1.845],[1.8,1.866],[1.9,1.885],[2,1.901],[2.1,1.915],[2.2,1.927],[2.3,1.937],[2.4,1.946],[2.5,1.953],[2.6,1.96],[2.7,1.965],[2.8,1.97],[2.9,1.974],[3,1.978],[3.1,1.981],[3.2,1.984],[3.3,1.986],[3.4,1.988],[3.5,1.99],[3.6,1.991],[3.7,1.992],[3.8,1.993],[3.9,1.994],[4,1.995],[4.1,1.717],[4.2,1.477],[4.3,1.271],[4.4,1.094],[4.5,0.9411],[4.6,0.8098],[4.7,0.6968],[4.8,0.5996],[4.9,0.5159],[5,0.4439],[5.1,0.382],[5.2,0.3287],[5.3,0.2828],[5.4,0.2433],[5.5,0.2094],[5.6,0.1802],[5.7,0.155],[5.8,0.1334],[5.9,0.1148],[6,0.09877],[6.1,0.08499],[6.2,0.07313],[6.3,0.06293],[6.4,0.05415],[6.5,0.04659],[6.6,0.04009],[6.7,0.0345],[6.8,0.02968],[6.9,0.02554],[7,0.02198],[7.1,0.01891],[7.2,0.01627],[7.3,0.014],[7.4,0.01205],[7.5,0.01037],[7.6,0.00892],[7.7,0.007675],[7.8,0.006604],[7.9,0.005683],[8,0.00489]],"tone":"second","shape":"cross","big":true},{"type":"words","at":[2,2.85],"text":{"en":"input on","hi-Latn":"input on"},"tone":"mute"},{"type":"words","at":[6.2,2.85],"text":{"en":"input off","hi-Latn":"input off"},"tone":"mute"},{"type":"line","points":[[-6,0.002479],[-5.85,0.00288],[-5.7,0.003346],[-5.55,0.003887],[-5.4,0.004517],[-5.25,0.005248],[-5.1,0.006097],[-4.95,0.007083],[-4.8,0.00823],[-4.65,0.009562],[-4.5,0.01111],[-4.35,0.01291],[-4.2,0.015],[-4.05,0.01742],[-3.9,0.02024],[-3.75,0.02352],[-3.6,0.02732],[-3.45,0.03175],[-3.3,0.03688],[-3.15,0.04285],[-3,0.04979],[-2.85,0.05784],[-2.7,0.06721],[-2.55,0.07808],[-2.4,0.09072],[-2.25,0.1054],[-2.1,0.1225],[-1.95,0.1423],[-1.8,0.1653],[-1.65,0.192],[-1.5,0.2231],[-1.35,0.2592],[-1.2,0.3012],[-1.05,0.3499],[-0.9,0.4066],[-0.75,0.4724],[-0.6,0.5488],[-0.45,0.6376],[-0.3,0.7408],[-0.15,0.8607],[0,1]],"tone":"main"},{"type":"line","points":[[-6,-0.5],[-5.85,-0.4904],[-5.7,-0.4805],[-5.55,-0.4702],[-5.4,-0.4595],[-5.25,-0.4483],[-5.1,-0.4366],[-4.95,-0.4245],[-4.8,-0.4118],[-4.65,-0.3985],[-4.5,-0.3846],[-4.35,-0.3701],[-4.2,-0.3548],[-4.05,-0.3388],[-3.9,-0.322],[-3.75,-0.3043],[-3.6,-0.2857],[-3.45,-0.2661],[-3.3,-0.2453],[-3.15,-0.2233],[-3,-0.2],[-2.85,-0.1753],[-2.7,-0.1489],[-2.55,-0.1209],[-2.4,-0.09091],[-2.25,-0.05882],[-2.1,-0.02439],[-1.95,0.01266],[-1.8,0.05263],[-1.65,0.09589],[-1.5,0.1429],[-1.35,0.194],[-1.2,0.25],[-1.05,0.3115],[-0.9,0.3793],[-0.75,0.4545],[-0.6,0.5385],[-0.45,0.6327],[-0.3,0.7391],[-0.15,0.8605],[0,1]],"tone":"second","dashed":true},{"type":"segments","pairs":[[-6.2,0,0.2,0]],"tone":"mute"},{"type":"dots","points":[[-0.15,0.8607]],"tone":"main","big":true},{"type":"dots","points":[[-0.15,0.8605]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[0,0],[0.2,0.5217],[0.4,0.9074],[0.6,1.192],[0.8,1.403],[1,1.559],[1.2,1.674],[1.4,1.759],[1.6,1.822],[1.8,1.868],[2,1.903],[2.2,1.928],[2.4,1.947],[2.6,1.961],[2.8,1.971],[3,1.979],[3.2,1.984],[3.4,1.988],[3.6,1.991],[3.8,1.994],[4,1.995],[4.2,1.475],[4.4,1.09],[4.6,0.8057],[4.8,0.5955],[5,0.4402],[5.2,0.3253],[5.4,0.2405],[5.6,0.1777],[5.8,0.1314],[6,0.0971],[6.2,0.07177],[6.4,0.05305],[6.6,0.03921],[6.8,0.02898],[7,0.02142],[7.2,0.01583],[7.4,0.0117],[7.6,0.008649],[7.8,0.006393],[8,0.004725]],"tone":"second","dashed":true},{"type":"dots","points":[[0,0],[0.2,0.5184],[0.4,0.9024],[0.6,1.187],[0.8,1.398],[1,1.554],[1.2,1.669],[1.4,1.755],[1.6,1.819],[1.8,1.866],[2,1.9],[2.2,1.926],[2.4,1.945],[2.6,1.96],[2.8,1.97],[3,1.978],[3.2,1.984],[3.4,1.988],[3.6,1.991],[3.8,1.993],[4,1.995],[4.2,1.478],[4.4,1.095],[4.6,0.8111],[4.8,0.6009],[5,0.4452],[5.2,0.3298],[5.4,0.2443],[5.6,0.181],[5.8,0.1341],[6,0.09933],[6.2,0.07358],[6.4,0.05451],[6.6,0.04038],[6.8,0.02992],[7,0.02216],[7.2,0.01642],[7.4,0.01216],[7.6,0.009011],[7.8,0.006675],[8,0.004945]],"tone":"main","big":true},{"type":"dots","points":[[0,0],[0.2,0.5217],[0.4,0.9074],[0.6,1.192],[0.8,1.403],[1,1.559],[1.2,1.674],[1.4,1.759],[1.6,1.822],[1.8,1.868],[2,1.903],[2.2,1.928],[2.4,1.947],[2.6,1.961],[2.8,1.971],[3,1.979],[3.2,1.984],[3.4,1.988],[3.6,1.991],[3.8,1.994],[4,1.995],[4.2,1.475],[4.4,1.09],[4.6,0.8057],[4.8,0.5955],[5,0.4402],[5.2,0.3253],[5.4,0.2405],[5.6,0.1777],[5.8,0.1314],[6,0.0971],[6.2,0.07177],[6.4,0.05305],[6.6,0.03921],[6.8,0.02898],[7,0.02142],[7.2,0.01583],[7.4,0.0117],[7.6,0.008649],[7.8,0.006393],[8,0.004725]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[-0.3,0.7408]],"tone":"main","big":true},{"type":"dots","points":[[-0.3,0.7391]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[0,0],[0.25,0.6316],[0.5,1.064],[0.75,1.359],[1,1.562],[1.25,1.7],[1.5,1.795],[1.75,1.86],[2,1.904],[2.25,1.934],[2.5,1.955],[2.75,1.969],[3,1.979],[3.25,1.986],[3.5,1.99],[3.75,1.993],[4,1.995],[4.25,1.365],[4.5,0.9341],[4.75,0.6391],[5,0.4373],[5.25,0.2992],[5.5,0.2047],[5.75,0.1401],[6,0.09584],[6.25,0.06557],[6.5,0.04487],[6.75,0.0307],[7,0.021],[7.25,0.01437],[7.5,0.009833],[7.75,0.006728],[8,0.004603]],"tone":"second","dashed":true},{"type":"dots","points":[[0,0],[0.25,0.6254],[0.5,1.055],[0.75,1.351],[1,1.554],[1.25,1.693],[1.5,1.789],[1.75,1.855],[2,1.9],[2.25,1.932],[2.5,1.953],[2.75,1.968],[3,1.978],[3.25,1.985],[3.5,1.99],[3.75,1.993],[4,1.995],[4.25,1.371],[4.5,0.9424],[4.75,0.6477],[5,0.4452],[5.25,0.3059],[5.5,0.2103],[5.75,0.1445],[6,0.09933],[6.25,0.06827],[6.5,0.04692],[6.75,0.03225],[7,0.02216],[7.25,0.01523],[7.5,0.01047],[7.75,0.007195],[8,0.004945]],"tone":"main","big":true},{"type":"dots","points":[[0,0],[0.25,0.6316],[0.5,1.064],[0.75,1.359],[1,1.562],[1.25,1.7],[1.5,1.795],[1.75,1.86],[2,1.904],[2.25,1.934],[2.5,1.955],[2.75,1.969],[3,1.979],[3.25,1.986],[3.5,1.99],[3.75,1.993],[4,1.995],[4.25,1.365],[4.5,0.9341],[4.75,0.6391],[5,0.4373],[5.25,0.2992],[5.5,0.2047],[5.75,0.1401],[6,0.09584],[6.25,0.06557],[6.5,0.04487],[6.75,0.0307],[7,0.021],[7.25,0.01437],[7.5,0.009833],[7.75,0.006728],[8,0.004603]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[-0.375,0.6873]],"tone":"main","big":true},{"type":"dots","points":[[-0.375,0.6842]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[0,0],[0.4,0.9231],[0.8,1.42],[1.2,1.688],[1.6,1.832],[2,1.909],[2.4,1.951],[2.8,1.974],[3.2,1.986],[3.6,1.992],[4,1.996],[4.4,1.075],[4.8,0.5787],[5.2,0.3116],[5.6,0.1678],[6,0.09035],[6.4,0.04865],[6.8,0.0262],[7.2,0.01411],[7.6,0.007595],[8,0.00409]],"tone":"second","dashed":true},{"type":"dots","points":[[0,0],[0.4,0.9024],[0.8,1.398],[1.2,1.669],[1.6,1.819],[2,1.9],[2.4,1.945],[2.8,1.97],[3.2,1.984],[3.6,1.991],[4,1.995],[4.4,1.095],[4.8,0.6009],[5.2,0.3298],[5.6,0.181],[6,0.09933],[6.4,0.05451],[6.8,0.02992],[7.2,0.01642],[7.6,0.009011],[8,0.004945]],"tone":"main","big":true},{"type":"dots","points":[[0,0],[0.4,0.9231],[0.8,1.42],[1.2,1.688],[1.6,1.832],[2,1.909],[2.4,1.951],[2.8,1.974],[3.2,1.986],[3.6,1.992],[4,1.996],[4.4,1.075],[4.8,0.5787],[5.2,0.3116],[5.6,0.1678],[6,0.09035],[6.4,0.04865],[6.8,0.0262],[7.2,0.01411],[7.6,0.007595],[8,0.00409]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[-0.6,0.5488]],"tone":"main","big":true},{"type":"dots","points":[[-0.6,0.5385]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[0,0],[0.5,1.091],[1,1.587],[1.5,1.812],[2,1.915],[2.5,1.961],[3,1.982],[3.5,1.992],[4,1.996],[4.5,0.9074],[5,0.4125],[5.5,0.1875],[6,0.08522],[6.5,0.03874],[7,0.01761],[7.5,0.008003],[8,0.003638]],"tone":"second","dashed":true},{"type":"dots","points":[[0,0],[0.5,1.055],[1,1.554],[1.5,1.789],[2,1.9],[2.5,1.953],[3,1.978],[3.5,1.99],[4,1.995],[4.5,0.9424],[5,0.4452],[5.5,0.2103],[6,0.09933],[6.5,0.04692],[7,0.02216],[7.5,0.01047],[8,0.004945]],"tone":"main","big":true},{"type":"dots","points":[[0,0],[0.5,1.091],[1,1.587],[1.5,1.812],[2,1.915],[2.5,1.961],[3,1.982],[3.5,1.992],[4,1.996],[4.5,0.9074],[5,0.4125],[5.5,0.1875],[6,0.08522],[6.5,0.03874],[7,0.01761],[7.5,0.008003],[8,0.003638]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[-0.75,0.4724]],"tone":"main","big":true},{"type":"dots","points":[[-0.75,0.4545]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[0,0],[0.8,1.5],[1.6,1.875],[2.4,1.969],[3.2,1.992],[4,1.998],[4.8,0.4995],[5.6,0.1249],[6.4,0.03122],[7.2,0.007805],[8,0.001951]],"tone":"second","dashed":true},{"type":"dots","points":[[0,0],[0.8,1.398],[1.6,1.819],[2.4,1.945],[3.2,1.984],[4,1.995],[4.8,0.6009],[5.6,0.181],[6.4,0.05451],[7.2,0.01642],[8,0.004945]],"tone":"main","big":true},{"type":"dots","points":[[0,0],[0.8,1.5],[1.6,1.875],[2.4,1.969],[3.2,1.992],[4,1.998],[4.8,0.4995],[5.6,0.1249],[6.4,0.03122],[7.2,0.007805],[8,0.001951]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[-1.2,0.3012]],"tone":"main","big":true},{"type":"dots","points":[[-1.2,0.25]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[0,0],[1,1.714],[2,1.959],[3,1.994],[4,1.999],[5,0.2856],[6,0.0408],[7,0.005828],[8,0.0008326]],"tone":"second","dashed":true},{"type":"dots","points":[[0,0],[1,1.554],[2,1.9],[3,1.978],[4,1.995],[5,0.4452],[6,0.09933],[7,0.02216],[8,0.004945]],"tone":"main","big":true},{"type":"dots","points":[[0,0],[1,1.714],[2,1.959],[3,1.994],[4,1.999],[5,0.2856],[6,0.0408],[7,0.005828],[8,0.0008326]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[-1.5,0.2231]],"tone":"main","big":true},{"type":"dots","points":[[-1.5,0.1429]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[0,0],[2,2.4],[4,1.92],[6,-0.384],[8,0.0768]],"tone":"second","dashed":true},{"type":"dots","points":[[0,0],[2,1.9],[4,1.995],[6,0.09933],[8,0.004945]],"tone":"main","big":true},{"type":"dots","points":[[0,0],[2,2.4],[4,1.92],[6,-0.384],[8,0.0768]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[-3,0.04979]],"tone":"main","big":true},{"type":"dots","points":[[-3,-0.2]],"tone":"second","shape":"cross","big":true},{"type":"line","points":[[0,0],[4,3],[8,-1.5]],"tone":"second","dashed":true},{"type":"dots","points":[[0,0],[4,1.995],[8,0.004945]],"tone":"main","big":true},{"type":"dots","points":[[0,0],[4,3],[8,-1.5]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[-6,0.002479]],"tone":"main","big":true},{"type":"dots","points":[[-6,-0.5]],"tone":"second","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 0.10: hold keeps 0.861 of the state, middle keeps 0.860. The crosses miss the curve by up to 0.001.","hi-Latn":"Kadam 0.10: hold state ka 0.861 rakhta hai, middle 0.860. Cross curve se 0.001 tak door hain."},"panels":[{"type":"plot","x":[0,8.4],"y":[-1.3,3.2],"marks":[0,1,2,3,4,5,6],"xLabel":"time","yLabel":"state","title":{"en":"hold: circles, middle: crosses","hi-Latn":"hold: gol, middle: cross"}},{"type":"plot","x":[-6.2,0.2],"y":[-0.7,1.1],"marks":[7,8,9,10,11],"xLabel":"rate x step","yLabel":"part of the state kept","title":{"en":"What one step keeps","hi-Latn":"Ek kadam kitna rakhta hai"}}],"readouts":[{"label":"hold keeps","value":"0.861","tone":"main"},{"label":"middle keeps","value":"0.860","tone":"second"},{"label":"Largest miss","value":"0.001","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 0.20: hold keeps 0.741 of the state, middle keeps 0.739. The crosses miss the curve by up to 0.006.","hi-Latn":"Kadam 0.20: hold state ka 0.741 rakhta hai, middle 0.739. Cross curve se 0.006 tak door hain."},"panels":[{"type":"plot","x":[0,8.4],"y":[-1.3,3.2],"marks":[0,1,12,13,14,5,6],"xLabel":"time","yLabel":"state","title":{"en":"hold: circles, middle: crosses","hi-Latn":"hold: gol, middle: cross"}},{"type":"plot","x":[-6.2,0.2],"y":[-0.7,1.1],"marks":[7,8,9,15,16],"xLabel":"rate x step","yLabel":"part of the state kept","title":{"en":"What one step keeps","hi-Latn":"Ek kadam kitna rakhta hai"}}],"readouts":[{"label":"hold keeps","value":"0.741","tone":"main"},{"label":"middle keeps","value":"0.739","tone":"second"},{"label":"Largest miss","value":"0.006","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 0.25: hold keeps 0.687 of the state, middle keeps 0.684. The crosses miss the curve by up to 0.009.","hi-Latn":"Kadam 0.25: hold state ka 0.687 rakhta hai, middle 0.684. Cross curve se 0.009 tak door hain."},"panels":[{"type":"plot","x":[0,8.4],"y":[-1.3,3.2],"marks":[0,1,17,18,19,5,6],"xLabel":"time","yLabel":"state","title":{"en":"hold: circles, middle: crosses","hi-Latn":"hold: gol, middle: cross"}},{"type":"plot","x":[-6.2,0.2],"y":[-0.7,1.1],"marks":[7,8,9,20,21],"xLabel":"rate x step","yLabel":"part of the state kept","title":{"en":"What one step keeps","hi-Latn":"Ek kadam kitna rakhta hai"}}],"readouts":[{"label":"hold keeps","value":"0.687","tone":"main"},{"label":"middle keeps","value":"0.684","tone":"second"},{"label":"Largest miss","value":"0.009","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 0.40: hold keeps 0.549 of the state, middle keeps 0.538. The crosses miss the curve by up to 0.023.","hi-Latn":"Kadam 0.40: hold state ka 0.549 rakhta hai, middle 0.538. Cross curve se 0.023 tak door hain."},"panels":[{"type":"plot","x":[0,8.4],"y":[-1.3,3.2],"marks":[0,1,22,23,24,5,6],"xLabel":"time","yLabel":"state","title":{"en":"hold: circles, middle: crosses","hi-Latn":"hold: gol, middle: cross"}},{"type":"plot","x":[-6.2,0.2],"y":[-0.7,1.1],"marks":[7,8,9,25,26],"xLabel":"rate x step","yLabel":"part of the state kept","title":{"en":"What one step keeps","hi-Latn":"Ek kadam kitna rakhta hai"}}],"readouts":[{"label":"hold keeps","value":"0.549","tone":"main"},{"label":"middle keeps","value":"0.538","tone":"second"},{"label":"Largest miss","value":"0.023","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 0.50: hold keeps 0.472 of the state, middle keeps 0.455. The crosses miss the curve by up to 0.036.","hi-Latn":"Kadam 0.50: hold state ka 0.472 rakhta hai, middle 0.455. Cross curve se 0.036 tak door hain."},"panels":[{"type":"plot","x":[0,8.4],"y":[-1.3,3.2],"marks":[0,1,27,28,29,5,6],"xLabel":"time","yLabel":"state","title":{"en":"hold: circles, middle: crosses","hi-Latn":"hold: gol, middle: cross"}},{"type":"plot","x":[-6.2,0.2],"y":[-0.7,1.1],"marks":[7,8,9,30,31],"xLabel":"rate x step","yLabel":"part of the state kept","title":{"en":"What one step keeps","hi-Latn":"Ek kadam kitna rakhta hai"}}],"readouts":[{"label":"hold keeps","value":"0.472","tone":"main"},{"label":"middle keeps","value":"0.455","tone":"second"},{"label":"Largest miss","value":"0.036","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 0.80: hold keeps 0.301 of the state, middle keeps 0.250. The crosses miss the curve by up to 0.102.","hi-Latn":"Kadam 0.80: hold state ka 0.301 rakhta hai, middle 0.250. Cross curve se 0.102 tak door hain."},"panels":[{"type":"plot","x":[0,8.4],"y":[-1.3,3.2],"marks":[0,1,32,33,34,5,6],"xLabel":"time","yLabel":"state","title":{"en":"hold: circles, middle: crosses","hi-Latn":"hold: gol, middle: cross"}},{"type":"plot","x":[-6.2,0.2],"y":[-0.7,1.1],"marks":[7,8,9,35,36],"xLabel":"rate x step","yLabel":"part of the state kept","title":{"en":"What one step keeps","hi-Latn":"Ek kadam kitna rakhta hai"}}],"readouts":[{"label":"hold keeps","value":"0.301","tone":"main"},{"label":"middle keeps","value":"0.250","tone":"second"},{"label":"Largest miss","value":"0.102","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 1.00: hold keeps 0.223 of the state, middle keeps 0.143. The crosses miss the curve by up to 0.161.","hi-Latn":"Kadam 1.00: hold state ka 0.223 rakhta hai, middle 0.143. Cross curve se 0.161 tak door hain."},"panels":[{"type":"plot","x":[0,8.4],"y":[-1.3,3.2],"marks":[0,1,37,38,39,5,6],"xLabel":"time","yLabel":"state","title":{"en":"hold: circles, middle: crosses","hi-Latn":"hold: gol, middle: cross"}},{"type":"plot","x":[-6.2,0.2],"y":[-0.7,1.1],"marks":[7,8,9,40,41],"xLabel":"rate x step","yLabel":"part of the state kept","title":{"en":"What one step keeps","hi-Latn":"Ek kadam kitna rakhta hai"}}],"readouts":[{"label":"hold keeps","value":"0.223","tone":"main"},{"label":"middle keeps","value":"0.143","tone":"second"},{"label":"Largest miss","value":"0.161","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 2.00: hold keeps 0.050 of the state, middle keeps -0.200. The crosses miss the curve by up to 0.500.","hi-Latn":"Kadam 2.00: hold state ka 0.050 rakhta hai, middle -0.200. Cross curve se 0.500 tak door hain."},"panels":[{"type":"plot","x":[0,8.4],"y":[-1.3,3.2],"marks":[0,1,42,43,44,5,6],"xLabel":"time","yLabel":"state","title":{"en":"hold: circles, middle: crosses","hi-Latn":"hold: gol, middle: cross"}},{"type":"plot","x":[-6.2,0.2],"y":[-0.7,1.1],"marks":[7,8,9,45,46],"xLabel":"rate x step","yLabel":"part of the state kept","title":{"en":"What one step keeps","hi-Latn":"Ek kadam kitna rakhta hai"}}],"readouts":[{"label":"hold keeps","value":"0.050","tone":"main"},{"label":"middle keeps","value":"-0.200","tone":"second"},{"label":"Largest miss","value":"0.500","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 4.00: hold keeps 0.002 of the state, middle keeps -0.500. The crosses miss the curve by up to 1.505.","hi-Latn":"Kadam 4.00: hold state ka 0.002 rakhta hai, middle -0.500. Cross curve se 1.505 tak door hain."},"panels":[{"type":"plot","x":[0,8.4],"y":[-1.3,3.2],"marks":[0,1,47,48,49,5,6],"xLabel":"time","yLabel":"state","title":{"en":"hold: circles, middle: crosses","hi-Latn":"hold: gol, middle: cross"}},{"type":"plot","x":[-6.2,0.2],"y":[-0.7,1.1],"marks":[7,8,9,50,51],"xLabel":"rate x step","yLabel":"part of the state kept","title":{"en":"What one step keeps","hi-Latn":"Ek kadam kitna rakhta hai"}}],"readouts":[{"label":"hold keeps","value":"0.002","tone":"main"},{"label":"middle keeps","value":"-0.500","tone":"second"},{"label":"Largest miss","value":"1.505","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Zero-order hold gives the input the gain (exp(a dt) - 1) / a. What goes wrong near a = 0, and what is the fix?",
+    "back": "exp(a dt) is close to 1 and subtracting 1 loses the digits; at a = 0 it is 0 / 0. Use expm1(a dt) / a, and dt itself where a is 0."
+  },
+  "related": [
+    "ml-any-stretch-of-notes",
+    "ml-how-fast-to-forget",
+    "ml-mixed-layers-one-word-at-a-time"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lagaataar se kadam kadam tak",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n m step rule` hai. Agli line mein `n` rates hain. Phir `B` ki `n` rows, har ek mein `m` numbers. Numbers `-1e-13` ki tarah bhi likhe ho sakte hain.",
+      "output_format": "Har case ke liye `n` lines: $\\bar{a}_i$, phir $\\bar{B}$ ki row $i$ ke `m` numbers, sab 9 decimals ke saath. `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000`\n- `1 ≤ m ≤ 6`\n- `the sum of n over all cases ≤ 10000`\n- `0 < step ≤ 10`\n- `-1000000 ≤ a ≤ 100 and a · step ≤ 1`\n- `-1000 ≤ B ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "State aur input dono mein hamesha kam se kam ek number hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Jo rate 0 nahi hai uske liye integral nikaalo. Phir socho ki rate bilkul 0 ho to kya hoga: jise integrate kar rahe ho wo poore samay 1 hai.",
+        "Bahut chhote rate par `exp(a * step)` 1 se zara sa alag hota hai. Phir se 1 ghatane par zyada tar rounding ka kachra bachta hai. NumPy mein ek function hai jo \"exp minus 1\" bina is nuksaan ke deta hai.",
+        "Rule `middle` mein nayi state wale dono terms ek taraf lao. Phir wahi ek number purani state ke hisse ko aur inputs ke hisse ko divide karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rate guna step chhota ho to integral ki power series jodo, bada ho to seedha formula lagao, aur doosre rule ko ek ek number ke liye solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Haath se integrate karo: (exp(a step) - 1) / a. Upar ka hissa expm1 se nikaalo aur jahan rate 0 hai wahan step khud lo; doosra rule ek hi division hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rate 0 par kuch nahi mitta aur input dono rules mein 0.5 x 4 = 2 jodta hai. Rate -2 par hold exp(-1) = 0.367879441 rakhta hai aur 6 x (1 - 0.367879441) / 2 = 1.896361676 jodta hai. Rule middle 0.5 / 1.5 rakhta hai aur 6 x 0.5 / 1.5 = 2 jodta hai."
+            },
+            {
+              "explanation": "Positive rate badhta hai. Hold: exp(1), aur B ki har unit par gain (exp(1) - 1) / 0.5 = 3.436563657 hai. Middle: 1.5 / 0.5 = 3 aur 2 / 0.5 = 4."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek smooth curve jo input ke on aur off hone par chadhti, tikti aur girti hai, aur uspar dono rules ke kadam dots mein hain. Slider se kadam lambe karo: ek rule curve par rehta hai, doosra usse door hatta jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Zero-order hold mein input ka gain (exp(a dt) - 1) / a hota hai. a = 0 ke paas kya bigadta hai, aur ilaaj kya hai?",
+        "back": "exp(a dt) 1 ke bahut paas hota hai aur 1 ghatane par digits kho jaate hain; a = 0 par ye 0 / 0 hai. expm1(a dt) / a lo, aur jahan a 0 hai wahan dt khud."
+      }
+    }
+  }
+}

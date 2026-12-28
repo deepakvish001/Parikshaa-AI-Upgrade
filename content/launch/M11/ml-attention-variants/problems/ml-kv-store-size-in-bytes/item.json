@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-kv-store-size-in-bytes",
+  "version": 1,
+  "title": "How many bytes does the memory of a chat take?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1410,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "memory"
+    ],
+    "patterns": [
+      "counting",
+      "piecewise-linear"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, numbers and tests; the classic idea of counting the memory of a key/value store.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention variants",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `layers`, `full`, `window`, `heads`, `size`, `groups`, `latent`, `bits`; then `batch`, `tokens`, `limit`.",
+  "output_format": "For every case one line with the two whole numbers.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ layers ≤ 200, 0 ≤ full ≤ layers`\n- `1 ≤ window ≤ 1000000`\n- `1 ≤ groups ≤ heads ≤ 128, 1 ≤ size ≤ 256`\n- `0 ≤ latent ≤ 65536`\n- `bits is 4, 8, 16 or 32`\n- `1 ≤ batch ≤ 1024, 0 ≤ tokens ≤ 1000000`\n- `0 ≤ limit ≤ 10^15`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "layers",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "full",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "window",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "heads",
+      "type": "int",
+      "min": 1,
+      "max": 128
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 256
+    },
+    {
+      "name": "groups",
+      "type": "int",
+      "min": 1,
+      "max": 128
+    },
+    {
+      "name": "latent",
+      "type": "int",
+      "min": 0,
+      "max": 65536
+    },
+    {
+      "name": "bits",
+      "type": "int",
+      "min": 4,
+      "max": 32
+    },
+    {
+      "name": "batch",
+      "type": "int",
+      "min": 1,
+      "max": 1024
+    },
+    {
+      "name": "tokens",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "limit",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With 0 tokens the store takes 0 bytes.",
+    "no_answer": "The second number is -1 when the store never passes the limit."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-query-heads.py"
+      },
+      "expect": "WA",
+      "why": "Counts keys and values for every query head, although the heads of one group share them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-each-token-up.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the bits of one place up to a whole byte before it multiplies, so an odd count of 4-bit numbers is charged too much."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-window-never-fills.py"
+      },
+      "expect": "WA",
+      "why": "Charges every new token in all the layers for ever, so the longest chat comes out too short once the window is full."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2 1 4 8 2 0 16\n1 10 1000\n3 1 4 2 2 2 0 8\n1 10 120\n",
+          "expected": "1280 7\n144 7\n",
+          "explanation": "Case 1: a token takes 2 · 2 · 8 = 32 numbers, 64 bytes, in each of 2 layers: 128 bytes. Ten tokens take 1280, and 7 fit in 1000. Case 2: a place takes 8 bytes; there are 10 + 4 + 4 = 18 places, 144 bytes. In 120 bytes 15 places fit: 7 + 4 + 4."
+        },
+        {
+          "input": "1\n2 0 5 4 8 4 6 4\n3 9 200\n",
+          "expected": "90 -1\n",
+          "explanation": "A place is one vector of 6 numbers of 4 bits, 3 bytes, and 9 bytes for the 3 chats. Both layers stop at 5 tokens: 10 places, 90 bytes. It never grows past 90, so there is no longest chat."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 0 8\n1 1 2\n",
+          "note": "the smallest model, one token"
+        },
+        {
+          "input": "1\n1 0 1 1 1 1 1 4\n1 0 0\n",
+          "note": "no tokens and no room"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n200 200 1000000 128 256 128 0 32\n1024 1000000 1000000000000000\n",
+          "note": "everything at its largest"
+        },
+        {
+          "input": "3\n4 0 10 2 3 1 0 8\n2 50 480\n4 0 10 2 3 1 0 8\n2 50 479\n4 1 10 2 3 1 0 8\n2 50 480\n",
+          "note": "the limit is exactly the full window, then one byte less, then with a full layer"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1 1 1 1 1 3 4\n1 1 5\n3 3 1 1 1 1 1 4\n1 5 7\n1 1 1 1 1 1 1 4\n1 7 3\n",
+          "note": "an odd number of 4-bit numbers: round up only once"
+        },
+        {
+          "input": "2\n4 4 1 16 8 1 0 16\n2 100 100000\n4 4 1 16 8 16 0 16\n2 100 100000\n",
+          "note": "one group for all heads, and one group for each head"
+        },
+        {
+          "input": "2\n5 2 7 8 32 8 12 16\n1 20 5000\n5 2 7 8 32 1 12 16\n1 20 5000\n",
+          "note": "a latent vector makes groups and size unimportant"
+        },
+        {
+          "input": "3\n6 2 9 3 4 3 0 32\n1 8 9000\n6 2 9 3 4 3 0 32\n1 9 9000\n6 2 9 3 4 3 0 32\n1 10 9000\n",
+          "note": "chats shorter than the window, equal to it and longer"
+        },
+        {
+          "input": "2\n8 3 5 4 16 2 0 16\n4 6 4095\n8 3 5 4 16 2 0 16\n4 6 4096\n",
+          "note": "not even one token fits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          "odd"
+        ],
+        [
+          14,
+          40,
+          "edge"
+        ],
+        [
+          15,
+          40,
+          "edge"
+        ],
+        [
+          16,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          "big"
+        ],
+        [
+          22,
+          60,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          "slow"
+        ],
+        [
+          32,
+          60,
+          "slow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First find the bits that one layer keeps for one token in all the chats. The query heads are never stored.",
+    "Count the places: each full layer has `tokens` of them, each other layer has the smaller of `tokens` and `window`. Bits per place times places is the whole store.",
+    "For the second number, find how many places fit in `limit`. Up to `window` tokens every new token takes a place in all layers; after that it takes one only in the full layers, and with no full layer it takes none."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(layers * answer)",
+      "space": "O(1)",
+      "summary": "Add the store up layer by layer, and find the longest chat by adding one token at a time until the limit is passed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1)",
+      "space": "O(1)",
+      "summary": "Turn the limit into a number of places, then undo the count of places, which grows by one slope up to the window and by a smaller one after it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The size of the store against the number of tokens, for four ways of keeping it. Choose a way and let the chat grow; the dashed line is the card's 2 GB.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"kind","kind":"choice","label":{"en":"What each layer keeps","hi-Latn":"Har layer kya rakhti hai"},"values":["32 sets","8 sets","window","latent"],"start":0}],"marks":[{"type":"line","points":[[0,0],[1000,0.5243],[2000,1.049],[3000,1.573],[4000,2.097],[5000,2.621],[6000,3.146],[7000,3.67],[8000,4.194],[9000,4.719],[10000,5.243]],"tone":"mute"},{"type":"line","points":[[0,2],[10000,2]],"tone":"bad","dashed":true},{"type":"words","at":[1300,2.25],"text":{"en":"card: 2 GB","hi-Latn":"card: 2 GB"},"tone":"bad"},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"dots","points":[[1250,0.6554]],"tone":"main","big":true},{"type":"dots","points":[[2500,1.311]],"tone":"main","big":true},{"type":"dots","points":[[3750,1.966]],"tone":"main","big":true},{"type":"dots","points":[[5000,2.621]],"tone":"bad","big":true},{"type":"dots","points":[[6250,3.277]],"tone":"bad","big":true},{"type":"dots","points":[[7500,3.932]],"tone":"bad","big":true},{"type":"dots","points":[[8750,4.588]],"tone":"bad","big":true},{"type":"dots","points":[[10000,5.243]],"tone":"bad","big":true},{"type":"line","points":[[0,0],[1000,0.1311],[2000,0.2621],[3000,0.3932],[4000,0.5243],[5000,0.6554],[6000,0.7864],[7000,0.9175],[8000,1.049],[9000,1.18],[10000,1.311]],"tone":"mute"},{"type":"dots","points":[[1250,0.1638]],"tone":"main","big":true},{"type":"dots","points":[[2500,0.3277]],"tone":"main","big":true},{"type":"dots","points":[[3750,0.4915]],"tone":"main","big":true},{"type":"dots","points":[[5000,0.6554]],"tone":"main","big":true},{"type":"dots","points":[[6250,0.8192]],"tone":"main","big":true},{"type":"dots","points":[[7500,0.983]],"tone":"main","big":true},{"type":"dots","points":[[8750,1.147]],"tone":"main","big":true},{"type":"dots","points":[[10000,1.311]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1000,0.5243],[2000,1.049],[3000,1.049],[4000,1.049],[5000,1.049],[6000,1.049],[7000,1.049],[8000,1.049],[9000,1.049],[10000,1.049]],"tone":"mute"},{"type":"dots","points":[[2500,1.049]],"tone":"main","big":true},{"type":"dots","points":[[3750,1.049]],"tone":"main","big":true},{"type":"dots","points":[[5000,1.049]],"tone":"main","big":true},{"type":"dots","points":[[6250,1.049]],"tone":"main","big":true},{"type":"dots","points":[[7500,1.049]],"tone":"main","big":true},{"type":"dots","points":[[8750,1.049]],"tone":"main","big":true},{"type":"dots","points":[[10000,1.049]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1000,0.03277],[2000,0.06554],[3000,0.0983],[4000,0.1311],[5000,0.1638],[6000,0.1966],[7000,0.2294],[8000,0.2621],[9000,0.2949],[10000,0.3277]],"tone":"mute"},{"type":"dots","points":[[1250,0.04096]],"tone":"main","big":true},{"type":"dots","points":[[2500,0.08192]],"tone":"main","big":true},{"type":"dots","points":[[3750,0.1229]],"tone":"main","big":true},{"type":"dots","points":[[5000,0.1638]],"tone":"main","big":true},{"type":"dots","points":[[6250,0.2048]],"tone":"main","big":true},{"type":"dots","points":[[7500,0.2458]],"tone":"main","big":true},{"type":"dots","points":[[8750,0.2867]],"tone":"main","big":true},{"type":"dots","points":[[10000,0.3277]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"0 tokens, 32 key sets, every token: 0.00 GB. It fits.","hi-Latn":"0 tokens, 32 key sets, har token: 0.00 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[0,1,2,3],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, every token","hi-Latn":"32 key sets, har token"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[0,0,0,0],"range":[0,5.5],"tones":["main","mute","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"0"},{"label":"Store","value":"0.00 GB","tone":"main"}]},{"caption":{"en":"1250 tokens, 32 key sets, every token: 0.66 GB. It fits.","hi-Latn":"1250 tokens, 32 key sets, har token: 0.66 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[0,1,2,4],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, every token","hi-Latn":"32 key sets, har token"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[0.6554,0.1638,0.6554,0.04096],"range":[0,5.5],"tones":["main","mute","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"1250"},{"label":"Store","value":"0.66 GB","tone":"main"}]},{"caption":{"en":"2500 tokens, 32 key sets, every token: 1.31 GB. It fits.","hi-Latn":"2500 tokens, 32 key sets, har token: 1.31 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[0,1,2,5],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, every token","hi-Latn":"32 key sets, har token"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[1.311,0.3277,1.049,0.08192],"range":[0,5.5],"tones":["main","mute","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"2500"},{"label":"Store","value":"1.31 GB","tone":"main"}]},{"caption":{"en":"3750 tokens, 32 key sets, every token: 1.97 GB. It fits.","hi-Latn":"3750 tokens, 32 key sets, har token: 1.97 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[0,1,2,6],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, every token","hi-Latn":"32 key sets, har token"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[1.966,0.4915,1.049,0.1229],"range":[0,5.5],"tones":["main","mute","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"3750"},{"label":"Store","value":"1.97 GB","tone":"main"}]},{"caption":{"en":"5000 tokens, 32 key sets, every token: 2.62 GB. That is over the card.","hi-Latn":"5000 tokens, 32 key sets, har token: 2.62 GB. Ye card se zyada hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[0,1,2,7],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, every token","hi-Latn":"32 key sets, har token"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[2.621,0.6554,1.049,0.1638],"range":[0,5.5],"tones":["bad","mute","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"5000"},{"label":"Store","value":"2.62 GB","tone":"bad"}]},{"caption":{"en":"6250 tokens, 32 key sets, every token: 3.28 GB. That is over the card.","hi-Latn":"6250 tokens, 32 key sets, har token: 3.28 GB. Ye card se zyada hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[0,1,2,8],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, every token","hi-Latn":"32 key sets, har token"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[3.277,0.8192,1.049,0.2048],"range":[0,5.5],"tones":["bad","mute","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"6250"},{"label":"Store","value":"3.28 GB","tone":"bad"}]},{"caption":{"en":"7500 tokens, 32 key sets, every token: 3.93 GB. That is over the card.","hi-Latn":"7500 tokens, 32 key sets, har token: 3.93 GB. Ye card se zyada hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[0,1,2,9],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, every token","hi-Latn":"32 key sets, har token"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[3.932,0.983,1.049,0.2458],"range":[0,5.5],"tones":["bad","mute","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"7500"},{"label":"Store","value":"3.93 GB","tone":"bad"}]},{"caption":{"en":"8750 tokens, 32 key sets, every token: 4.59 GB. That is over the card.","hi-Latn":"8750 tokens, 32 key sets, har token: 4.59 GB. Ye card se zyada hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[0,1,2,10],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, every token","hi-Latn":"32 key sets, har token"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[4.588,1.147,1.049,0.2867],"range":[0,5.5],"tones":["bad","mute","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"8750"},{"label":"Store","value":"4.59 GB","tone":"bad"}]},{"caption":{"en":"10000 tokens, 32 key sets, every token: 5.24 GB. That is over the card.","hi-Latn":"10000 tokens, 32 key sets, har token: 5.24 GB. Ye card se zyada hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[0,1,2,11],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, every token","hi-Latn":"32 key sets, har token"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[5.243,1.311,1.049,0.3277],"range":[0,5.5],"tones":["bad","mute","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"10000"},{"label":"Store","value":"5.24 GB","tone":"bad"}]}]},{"frames":[{"caption":{"en":"0 tokens, 8 shared key sets: 0.00 GB. It fits.","hi-Latn":"0 tokens, 8 saajhe key sets: 0.00 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[12,1,2,3],"xLabel":"tokens","yLabel":"GB","title":{"en":"8 shared key sets","hi-Latn":"8 saajhe key sets"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[0,0,0,0],"range":[0,5.5],"tones":["mute","main","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"0"},{"label":"Store","value":"0.00 GB","tone":"main"}]},{"caption":{"en":"1250 tokens, 8 shared key sets: 0.16 GB. It fits.","hi-Latn":"1250 tokens, 8 saajhe key sets: 0.16 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[12,1,2,13],"xLabel":"tokens","yLabel":"GB","title":{"en":"8 shared key sets","hi-Latn":"8 saajhe key sets"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[0.6554,0.1638,0.6554,0.04096],"range":[0,5.5],"tones":["mute","main","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"1250"},{"label":"Store","value":"0.16 GB","tone":"main"}]},{"caption":{"en":"2500 tokens, 8 shared key sets: 0.33 GB. It fits.","hi-Latn":"2500 tokens, 8 saajhe key sets: 0.33 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[12,1,2,14],"xLabel":"tokens","yLabel":"GB","title":{"en":"8 shared key sets","hi-Latn":"8 saajhe key sets"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[1.311,0.3277,1.049,0.08192],"range":[0,5.5],"tones":["mute","main","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"2500"},{"label":"Store","value":"0.33 GB","tone":"main"}]},{"caption":{"en":"3750 tokens, 8 shared key sets: 0.49 GB. It fits.","hi-Latn":"3750 tokens, 8 saajhe key sets: 0.49 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[12,1,2,15],"xLabel":"tokens","yLabel":"GB","title":{"en":"8 shared key sets","hi-Latn":"8 saajhe key sets"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[1.966,0.4915,1.049,0.1229],"range":[0,5.5],"tones":["mute","main","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"3750"},{"label":"Store","value":"0.49 GB","tone":"main"}]},{"caption":{"en":"5000 tokens, 8 shared key sets: 0.66 GB. It fits.","hi-Latn":"5000 tokens, 8 saajhe key sets: 0.66 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[12,1,2,16],"xLabel":"tokens","yLabel":"GB","title":{"en":"8 shared key sets","hi-Latn":"8 saajhe key sets"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[2.621,0.6554,1.049,0.1638],"range":[0,5.5],"tones":["mute","main","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"5000"},{"label":"Store","value":"0.66 GB","tone":"main"}]},{"caption":{"en":"6250 tokens, 8 shared key sets: 0.82 GB. It fits.","hi-Latn":"6250 tokens, 8 saajhe key sets: 0.82 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[12,1,2,17],"xLabel":"tokens","yLabel":"GB","title":{"en":"8 shared key sets","hi-Latn":"8 saajhe key sets"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[3.277,0.8192,1.049,0.2048],"range":[0,5.5],"tones":["mute","main","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"6250"},{"label":"Store","value":"0.82 GB","tone":"main"}]},{"caption":{"en":"7500 tokens, 8 shared key sets: 0.98 GB. It fits.","hi-Latn":"7500 tokens, 8 saajhe key sets: 0.98 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[12,1,2,18],"xLabel":"tokens","yLabel":"GB","title":{"en":"8 shared key sets","hi-Latn":"8 saajhe key sets"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[3.932,0.983,1.049,0.2458],"range":[0,5.5],"tones":["mute","main","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"7500"},{"label":"Store","value":"0.98 GB","tone":"main"}]},{"caption":{"en":"8750 tokens, 8 shared key sets: 1.15 GB. It fits.","hi-Latn":"8750 tokens, 8 saajhe key sets: 1.15 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[12,1,2,19],"xLabel":"tokens","yLabel":"GB","title":{"en":"8 shared key sets","hi-Latn":"8 saajhe key sets"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[4.588,1.147,1.049,0.2867],"range":[0,5.5],"tones":["mute","main","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"8750"},{"label":"Store","value":"1.15 GB","tone":"main"}]},{"caption":{"en":"10000 tokens, 8 shared key sets: 1.31 GB. It fits.","hi-Latn":"10000 tokens, 8 saajhe key sets: 1.31 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[12,1,2,20],"xLabel":"tokens","yLabel":"GB","title":{"en":"8 shared key sets","hi-Latn":"8 saajhe key sets"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[5.243,1.311,1.049,0.3277],"range":[0,5.5],"tones":["mute","main","mute","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"10000"},{"label":"Store","value":"1.31 GB","tone":"main"}]}]},{"frames":[{"caption":{"en":"0 tokens, 32 key sets, last 2000 tokens: 0.00 GB. It fits.","hi-Latn":"0 tokens, 32 key sets, aakhri 2000 tokens: 0.00 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[21,1,2,3],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, last 2000 tokens","hi-Latn":"32 key sets, aakhri 2000 tokens"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[0,0,0,0],"range":[0,5.5],"tones":["mute","mute","main","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"0"},{"label":"Store","value":"0.00 GB","tone":"main"}]},{"caption":{"en":"1250 tokens, 32 key sets, last 2000 tokens: 0.66 GB. It fits.","hi-Latn":"1250 tokens, 32 key sets, aakhri 2000 tokens: 0.66 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[21,1,2,4],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, last 2000 tokens","hi-Latn":"32 key sets, aakhri 2000 tokens"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[0.6554,0.1638,0.6554,0.04096],"range":[0,5.5],"tones":["mute","mute","main","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"1250"},{"label":"Store","value":"0.66 GB","tone":"main"}]},{"caption":{"en":"2500 tokens, 32 key sets, last 2000 tokens: 1.05 GB. It fits.","hi-Latn":"2500 tokens, 32 key sets, aakhri 2000 tokens: 1.05 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[21,1,2,22],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, last 2000 tokens","hi-Latn":"32 key sets, aakhri 2000 tokens"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[1.311,0.3277,1.049,0.08192],"range":[0,5.5],"tones":["mute","mute","main","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"2500"},{"label":"Store","value":"1.05 GB","tone":"main"}]},{"caption":{"en":"3750 tokens, 32 key sets, last 2000 tokens: 1.05 GB. It fits.","hi-Latn":"3750 tokens, 32 key sets, aakhri 2000 tokens: 1.05 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[21,1,2,23],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, last 2000 tokens","hi-Latn":"32 key sets, aakhri 2000 tokens"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[1.966,0.4915,1.049,0.1229],"range":[0,5.5],"tones":["mute","mute","main","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"3750"},{"label":"Store","value":"1.05 GB","tone":"main"}]},{"caption":{"en":"5000 tokens, 32 key sets, last 2000 tokens: 1.05 GB. It fits.","hi-Latn":"5000 tokens, 32 key sets, aakhri 2000 tokens: 1.05 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[21,1,2,24],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, last 2000 tokens","hi-Latn":"32 key sets, aakhri 2000 tokens"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[2.621,0.6554,1.049,0.1638],"range":[0,5.5],"tones":["mute","mute","main","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"5000"},{"label":"Store","value":"1.05 GB","tone":"main"}]},{"caption":{"en":"6250 tokens, 32 key sets, last 2000 tokens: 1.05 GB. It fits.","hi-Latn":"6250 tokens, 32 key sets, aakhri 2000 tokens: 1.05 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[21,1,2,25],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, last 2000 tokens","hi-Latn":"32 key sets, aakhri 2000 tokens"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[3.277,0.8192,1.049,0.2048],"range":[0,5.5],"tones":["mute","mute","main","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"6250"},{"label":"Store","value":"1.05 GB","tone":"main"}]},{"caption":{"en":"7500 tokens, 32 key sets, last 2000 tokens: 1.05 GB. It fits.","hi-Latn":"7500 tokens, 32 key sets, aakhri 2000 tokens: 1.05 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[21,1,2,26],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, last 2000 tokens","hi-Latn":"32 key sets, aakhri 2000 tokens"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[3.932,0.983,1.049,0.2458],"range":[0,5.5],"tones":["mute","mute","main","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"7500"},{"label":"Store","value":"1.05 GB","tone":"main"}]},{"caption":{"en":"8750 tokens, 32 key sets, last 2000 tokens: 1.05 GB. It fits.","hi-Latn":"8750 tokens, 32 key sets, aakhri 2000 tokens: 1.05 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[21,1,2,27],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, last 2000 tokens","hi-Latn":"32 key sets, aakhri 2000 tokens"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[4.588,1.147,1.049,0.2867],"range":[0,5.5],"tones":["mute","mute","main","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"8750"},{"label":"Store","value":"1.05 GB","tone":"main"}]},{"caption":{"en":"10000 tokens, 32 key sets, last 2000 tokens: 1.05 GB. It fits.","hi-Latn":"10000 tokens, 32 key sets, aakhri 2000 tokens: 1.05 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[21,1,2,28],"xLabel":"tokens","yLabel":"GB","title":{"en":"32 key sets, last 2000 tokens","hi-Latn":"32 key sets, aakhri 2000 tokens"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[5.243,1.311,1.049,0.3277],"range":[0,5.5],"tones":["mute","mute","main","mute"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"10000"},{"label":"Store","value":"1.05 GB","tone":"main"}]}]},{"frames":[{"caption":{"en":"0 tokens, one vector of 512 numbers: 0.00 GB. It fits.","hi-Latn":"0 tokens, 512 numbers ka ek vector: 0.00 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[29,1,2,3],"xLabel":"tokens","yLabel":"GB","title":{"en":"one vector of 512 numbers","hi-Latn":"512 numbers ka ek vector"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[0,0,0,0],"range":[0,5.5],"tones":["mute","mute","mute","main"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"0"},{"label":"Store","value":"0.00 GB","tone":"main"}]},{"caption":{"en":"1250 tokens, one vector of 512 numbers: 0.04 GB. It fits.","hi-Latn":"1250 tokens, 512 numbers ka ek vector: 0.04 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[29,1,2,30],"xLabel":"tokens","yLabel":"GB","title":{"en":"one vector of 512 numbers","hi-Latn":"512 numbers ka ek vector"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[0.6554,0.1638,0.6554,0.04096],"range":[0,5.5],"tones":["mute","mute","mute","main"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"1250"},{"label":"Store","value":"0.04 GB","tone":"main"}]},{"caption":{"en":"2500 tokens, one vector of 512 numbers: 0.08 GB. It fits.","hi-Latn":"2500 tokens, 512 numbers ka ek vector: 0.08 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[29,1,2,31],"xLabel":"tokens","yLabel":"GB","title":{"en":"one vector of 512 numbers","hi-Latn":"512 numbers ka ek vector"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[1.311,0.3277,1.049,0.08192],"range":[0,5.5],"tones":["mute","mute","mute","main"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"2500"},{"label":"Store","value":"0.08 GB","tone":"main"}]},{"caption":{"en":"3750 tokens, one vector of 512 numbers: 0.12 GB. It fits.","hi-Latn":"3750 tokens, 512 numbers ka ek vector: 0.12 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[29,1,2,32],"xLabel":"tokens","yLabel":"GB","title":{"en":"one vector of 512 numbers","hi-Latn":"512 numbers ka ek vector"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[1.966,0.4915,1.049,0.1229],"range":[0,5.5],"tones":["mute","mute","mute","main"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"3750"},{"label":"Store","value":"0.12 GB","tone":"main"}]},{"caption":{"en":"5000 tokens, one vector of 512 numbers: 0.16 GB. It fits.","hi-Latn":"5000 tokens, 512 numbers ka ek vector: 0.16 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[29,1,2,33],"xLabel":"tokens","yLabel":"GB","title":{"en":"one vector of 512 numbers","hi-Latn":"512 numbers ka ek vector"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[2.621,0.6554,1.049,0.1638],"range":[0,5.5],"tones":["mute","mute","mute","main"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"5000"},{"label":"Store","value":"0.16 GB","tone":"main"}]},{"caption":{"en":"6250 tokens, one vector of 512 numbers: 0.20 GB. It fits.","hi-Latn":"6250 tokens, 512 numbers ka ek vector: 0.20 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[29,1,2,34],"xLabel":"tokens","yLabel":"GB","title":{"en":"one vector of 512 numbers","hi-Latn":"512 numbers ka ek vector"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[3.277,0.8192,1.049,0.2048],"range":[0,5.5],"tones":["mute","mute","mute","main"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"6250"},{"label":"Store","value":"0.20 GB","tone":"main"}]},{"caption":{"en":"7500 tokens, one vector of 512 numbers: 0.25 GB. It fits.","hi-Latn":"7500 tokens, 512 numbers ka ek vector: 0.25 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[29,1,2,35],"xLabel":"tokens","yLabel":"GB","title":{"en":"one vector of 512 numbers","hi-Latn":"512 numbers ka ek vector"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[3.932,0.983,1.049,0.2458],"range":[0,5.5],"tones":["mute","mute","mute","main"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"7500"},{"label":"Store","value":"0.25 GB","tone":"main"}]},{"caption":{"en":"8750 tokens, one vector of 512 numbers: 0.29 GB. It fits.","hi-Latn":"8750 tokens, 512 numbers ka ek vector: 0.29 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[29,1,2,36],"xLabel":"tokens","yLabel":"GB","title":{"en":"one vector of 512 numbers","hi-Latn":"512 numbers ka ek vector"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[4.588,1.147,1.049,0.2867],"range":[0,5.5],"tones":["mute","mute","mute","main"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"8750"},{"label":"Store","value":"0.29 GB","tone":"main"}]},{"caption":{"en":"10000 tokens, one vector of 512 numbers: 0.33 GB. It fits.","hi-Latn":"10000 tokens, 512 numbers ka ek vector: 0.33 GB. Ye aa jaata hai."},"panels":[{"type":"plot","x":[0,10000],"y":[0,5.5],"marks":[29,1,2,37],"xLabel":"tokens","yLabel":"GB","title":{"en":"one vector of 512 numbers","hi-Latn":"512 numbers ka ek vector"}},{"type":"bars","names":["32 sets","8 sets","window","latent"],"values":[5.243,1.311,1.049,0.3277],"range":[0,5.5],"tones":["mute","mute","mute","main"],"title":{"en":"GB at this length","hi-Latn":"Is lambai par GB"}}],"readouts":[{"label":"Tokens","value":"10000"},{"label":"Store","value":"0.33 GB","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does one token cost in the key/value store of one layer?",
+    "back": "2 · groups · head size numbers, times the bytes of a number. Query heads do not count. A window puts a cap on the tokens; a latent vector replaces both keys and values."
+  },
+  "related": [
+    "ml-counters-share-key-sets",
+    "ml-look-back-few-tokens",
+    "ml-small-latent-instead-of-keys"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek chat ki yaad kitne bytes leti hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `layers`, `full`, `window`, `heads`, `size`, `groups`, `latent`, `bits`; phir `batch`, `tokens`, `limit`.",
+      "output_format": "Har case ke liye ek line, jisme dono poore numbers hon.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ layers ≤ 200, 0 ≤ full ≤ layers`\n- `1 ≤ window ≤ 1000000`\n- `1 ≤ groups ≤ heads ≤ 128, 1 ≤ size ≤ 256`\n- `0 ≤ latent ≤ 65536`\n- `bits is 4, 8, 16 or 32`\n- `1 ≤ batch ≤ 1024, 0 ≤ tokens ≤ 1000000`\n- `0 ≤ limit ≤ 10^15`",
+      "statement_rules": {
+        "output_when_empty": "0 tokens par store 0 bytes leta hai.",
+        "no_answer": "Store limit ke paar kabhi na jaaye to doosra number -1 hai."
+      },
+      "hints": [
+        "Pehle nikaalo ki ek layer ek token ke liye saari chats mein kitne bits rakhti hai. Query heads kabhi store nahi hote.",
+        "Jagah gino: har full layer mein `tokens` jagah, har doosri layer mein `tokens` aur `window` mein se chhota. Ek jagah ke bits guna jagah hi poora store hai.",
+        "Doosre number ke liye dekho ki `limit` mein kitni jagah aati hain. `window` tokens tak har naya token saari layers mein jagah leta hai; uske baad sirf full layers mein, aur full layer na ho to kahin nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Store ko layer dar layer jodo, aur sabse lambi chat ek ek token badha kar dhoondho, jab tak limit paar na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Limit ko jagah ki ginti mein badlo, phir jagah wale hisaab ko ulta chalao, jo window tak ek raftaar se badhta hai aur uske baad kam raftaar se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: ek token 2 · 2 · 8 = 32 numbers leta hai, 64 bytes, 2 layers mein se har ek mein: 128 bytes. Das tokens 1280 lete hain, aur 1000 mein 7 aate hain. Case 2: ek jagah 8 bytes ki hai; 10 + 4 + 4 = 18 jagah hain, 144 bytes. 120 bytes mein 15 jagah aati hain: 7 + 4 + 4."
+            },
+            {
+              "explanation": "Ek jagah 4 bits wale 6 numbers ka ek vector hai, 3 bytes, aur 3 chats ke liye 9 bytes. Dono layers 5 tokens par ruk jaati hain: 10 jagah, 90 bytes. Store 90 se aage kabhi nahi badhta, isliye sabse lambi chat koi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Store ka size tokens ki ginti ke saamne, rakhne ke chaar tareeke. Ek tareeka chuno aur chat ko badhne do; dashed line card ke 2 GB hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek layer ke key/value store mein ek token kitna leta hai?",
+        "back": "2 · groups · head size numbers, guna ek number ke bytes. Query heads nahi gine jaate. Window tokens par had lagati hai; latent vector keys aur values dono ki jagah leta hai."
+      }
+    }
+  }
+}
