@@ -22,10 +22,17 @@ export function hold(on: boolean) {
   room.open = on ? new Promise((open) => (room.release = open)) : null;
 }
 
+/** As after a new start: nothing asked, nothing held, nothing fails. */
+export function resetRoom() {
+  hold(false);
+  room.olderAsked = 0;
+  room.failures = 0;
+}
+
 /** Each request for older reports passes here. Gives false when it is to fail. */
 export async function passOlder(): Promise<boolean> {
   room.olderAsked += 1;
-  await new Promise((done) => setTimeout(done, 100));
+  await new Promise((done) => setTimeout(done, 50));
   await room.open;
   if (room.failures === 0) return true;
   room.failures -= 1;

@@ -42,10 +42,16 @@ interface WireRoom {
 
 // Kept on globalThis: Next builds pages and routes apart, and each would have a wire of its own.
 const shared = globalThis as typeof globalThis & { nadipurWire?: WireRoom };
-const wire = (shared.nadipurWire ??= {
+const thisMorning = (): WireRoom => ({
   reports: lines.map(([time, ward, text], index) => ({ id: `r${lines.length - index}`, time, ward, text })),
   nextId: lines.length + 1,
 });
+const wire = (shared.nadipurWire ??= thisMorning());
+
+/** For trying the page: the wire as it was before anybody added a report. */
+export function resetWire() {
+  Object.assign(wire, thisMorning());
+}
 
 const place = (id: string) => wire.reports.findIndex((report) => report.id === id);
 

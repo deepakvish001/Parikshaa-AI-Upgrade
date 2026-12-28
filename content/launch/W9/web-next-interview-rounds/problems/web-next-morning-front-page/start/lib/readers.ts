@@ -38,14 +38,14 @@ export function startSession(readerId: string): string | null {
 /** The reader of this request, or null when nobody is signed in. */
 export async function currentReader(): Promise<Reader | null> {
   const id = (await cookies()).get("session")?.value;
-  await new Promise((done) => setTimeout(done, 20));
+  await new Promise((done) => setTimeout(done, 10));
   return (id && room.sessions.get(id)) || null;
 }
 
 /** The titles that this reader has saved, the newest first. */
 export async function readSaved(readerId: string): Promise<string[]> {
   room.savedReads += 1;
-  await new Promise((done) => setTimeout(done, 20));
+  await new Promise((done) => setTimeout(done, 10));
   return [...(room.saved[readerId] ?? [])];
 }
 

@@ -1,4 +1,4 @@
-Subah chhe baje poora town Nadipur Today ka front page kholta hai. Har visit sab kuch naye sire se padhta hai, ek ke baad ek, aur river office ke jawab (300 ms) tak kuch nahi dikhta.
+Subah chhe baje poora town Nadipur Today ka front page kholta hai. Har visit sab kuch naye sire se padhta hai, ek ke baad ek, aur river office ke jawab tak kuch nahi dikhta: aaj 100 ms, bure din kai seconds.
 
 **`/` ko subah ke liye taiyaar karo**, `app/page.tsx`, `app/desk/actions.ts` aur `app/api/publish/route.ts` me. Files jod sakte ho.
 

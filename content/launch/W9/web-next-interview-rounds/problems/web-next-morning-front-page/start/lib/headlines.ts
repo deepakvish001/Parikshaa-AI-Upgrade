@@ -28,7 +28,7 @@ const shelf = (shared.nadipurHeadlines ??= {
 /** The five newest headlines, read from the store. */
 export async function readHeadlines(): Promise<Headline[]> {
   shelf.reads += 1;
-  await new Promise((done) => setTimeout(done, 40));
+  await new Promise((done) => setTimeout(done, 20));
   return shelf.headlines.slice(0, 5);
 }
 
