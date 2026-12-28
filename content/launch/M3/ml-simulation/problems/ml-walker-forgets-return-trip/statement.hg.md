@@ -1,6 +1,6 @@
 Ek food delivery app ko apni screens test karne ke liye banaye hue kitchen waiting times chahiye. $x > 0$ minute ka wait is anupaat mein aana chahiye:
 
-$$p(x) = x^{a} \, e^{-b x}$$
+$$p(x) = x^{a} \cdot e^{-b x}$$
 
 Aise times seedhe nikaalne ka tareeka kisi ko nahi pata, isliye ek program ek wait se doosre wait par **chalta** hai. $x$ par khade hokar ek step ye karta hai:
 
@@ -9,7 +9,7 @@ Aise times seedhe nikaalne ka tareeka kisi ko nahi pata, isliye ek program ek wa
 
 Maano $q(x, y)$ wo density hai jisse $x$ se nikla proposal $y$ par girta hai. Move chance ko waits ke har jode ka balance rakhna hai, yaani jitni aawajahi ek taraf utni hi doosri taraf:
 
-$$p(x) \, q(x, y) \, A(x, y) = p(y) \, q(y, x) \, A(y, x)$$
+$$p(x) \cdot q(x, y) \cdot A(x, y) = p(y) \cdot q(y, x) \cdot A(y, x)$$
 
 0 se 1 tak ke jo bhi chances aisa karte hain, unmein $A$ **sabse bada** wala hai.
 

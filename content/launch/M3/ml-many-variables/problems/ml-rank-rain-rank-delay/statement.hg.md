@@ -8,6 +8,6 @@ $$\rho = \frac{\sum_{k} (a_k - \bar{a})(b_k - \bar{b})}{\sqrt{\sum_{k} (a_k - \b
 
 Ye 1 hai jab dono lists ka order bilkul ek jaisa ho, aur -1 jab order ulta ho.
 
-**`order_match(rain, delay)` likho.** Dono 1-D float arrays hain, `n` values ke saath. $\rho$ ko ek number ki tarah return karo. Agar kisi ek list ki saari values barabar hon, to us list ka koi order nahi: `0` return karo. Inputs ko mat badalna.
+**`order_match(rain, delay)` likho.** Dono 1-D float arrays hain, `n` values ke saath. $\rho$ ko ek number ki tarah return karo. Agar kisi ek list ki saari values barabar hon, to us list ka koi order nahi: `0` return karo. Inputs ko mat badalna. Ek case mein 50000 din ho sakte hain, isliye function tez bhi hona chahiye.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.
