@@ -18,7 +18,7 @@ def main():
         y = np.array(data[at + n:at + 2 * n], dtype=np.int64)
         at += 2 * n
         total, row, far = leftovers(x, y, slope, intercept)
-        print("%.6f %d %.6f" % (total, row, far))
+        print("%.9f %d %.9f" % (total, row, far))
 
 
 main()

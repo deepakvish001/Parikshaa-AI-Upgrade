@@ -32,8 +32,8 @@ def main():
             X_new.append([float(v) for v in data[at:at + d]])
             at += d
         b, w, new = centred_fit(X, y, X_new)
-        print(" ".join("%.6f" % v for v in [b] + w))
-        print(" ".join("%.6f" % v for v in new))
+        print(" ".join("%.9f" % v for v in [b] + w))
+        print(" ".join("%.9f" % v for v in new))
 
 
 main()

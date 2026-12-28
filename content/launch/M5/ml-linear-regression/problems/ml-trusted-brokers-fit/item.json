@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-trusted-brokers-fit",
+  "version": 1,
+  "title": "Some brokers count more than others",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "weighted-fit",
+      "linear-regression",
+      "residuals"
+    ],
+    "patterns": [
+      "weighted-least-squares",
+      "group-mean"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of weighted least squares.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Linear regression",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d` and `b`, then a line with the `b` trusts. Then come `n` lines: the broker number, the `d` features and the rent.",
+  "output_format": "For every case two lines: the `d + 1` weights, then the `b` averages, all with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `1 ≤ d ≤ 5, 1 ≤ b ≤ 50`\n- `-100 ≤ feature ≤ 100, whole numbers`\n- `0 ≤ rent ≤ 1000, at most 1 decimal`\n- `0 ≤ trust ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "feature",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "rent",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "trust",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A broker without rows gets the average 0.",
+    "no_answer": "Cannot happen; the rows with trust above 0 always give one set of weights.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-multiplies-by-the-trust.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies each row by the trust itself, so in the sum of squares the trust counts squared."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ones-added-after.py"
+      },
+      "expect": "WA",
+      "why": "Scales the features and the rent but leaves the 1 for the starting weight as it is, so that weight means something else in every row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leftovers-of-scaled-rows.py"
+      },
+      "expect": "WA",
+      "why": "Averages the leftovers after the scaling, so a broker with trust 0 always seems perfectly honest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trust-only-zero-or-not.py"
+      },
+      "expect": "WA",
+      "why": "Uses the trust only to throw rows out, and counts all the others the same."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1 2\n1 3\n0 0 10.0\n0 2 14.0\n1 0 18.0\n1 2 22.0\n",
+          "expected": "16.000000000 2.000000000\n-6.000000000 2.000000000\n",
+          "explanation": "Both brokers agree that one step of the feature adds 2. At feature 0 they say 10 and 18, and with trust 1 and 3 the line settles at (10 + 3 * 18) / 4 = 16. Broker 0 is then 6 below the line and broker 1 is 2 above it."
+        },
+        {
+          "input": "1\n5 2 3\n1 0 1\n0 0 0 100.0\n0 1 0 130.0\n0 0 1 90.0\n1 1 1 170.0\n1 0 0 150.0\n",
+          "expected": "100.000000000 30.000000000 -10.000000000\n0.000000000 50.000000000 0.000000000\n",
+          "explanation": "Only broker 0 has trust and rows, so his three rows give the weights 100, 30 and -10. Broker 1 has trust 0 but still gets an average: 170 - 120 = 50 and 150 - 100 = 50. Broker 2 has no rows, so 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1\n0.50\n0 1 5.0\n0 4 11.0\n",
+          "note": "two rows, one broker: the line passes through both"
+        },
+        {
+          "input": "1\n3 1 2\n1 0.01\n0 0 0.0\n0 1 10.0\n1 2 50.0\n",
+          "note": "three rows, small trust on one of them"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1 2\n100 0.01\n0 -100 0.0\n0 100 1000.0\n0 0 480.0\n1 -100 1000.0\n1 100 0.0\n1 50 20.0\n",
+          "note": "the largest and the smallest trust side by side"
+        },
+        {
+          "input": "1\n6 5 1\n7\n0 0 0 0 0 0 500.0\n0 100 0 0 0 0 600.5\n0 0 100 0 0 0 450.0\n0 0 0 -100 0 0 700.0\n0 0 0 0 100 0 333.3\n0 0 0 0 0 -100 120.0\n",
+          "note": "five features and only just enough rows"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 1 2\n0 2\n0 1 900.0\n0 2 800.0\n0 3 950.0\n0 4 1000.0\n1 1 100.0\n1 2 130.0\n1 4 180.0\n",
+          "note": "trust 0 on the broker with most rows"
+        },
+        {
+          "input": "1\n6 2 3\n4 4 4\n0 1 0 200.0\n1 2 1 260.0\n2 3 -1 280.0\n0 4 2 350.0\n1 5 0 390.0\n2 0 3 210.0\n",
+          "note": "all brokers with the same trust 4: the same line as with trust 1"
+        },
+        {
+          "input": "1\n5 1 6\n3 1 5 0.5 2 9\n1 2 310.0\n1 5 340.0\n3 3 400.0\n4 7 380.0\n4 9 365.0\n",
+          "note": "brokers without rows at the start, in the middle and at the end"
+        },
+        {
+          "input": "2\n4 1 2\n1 2\n0 1 0.0\n1 2 0.0\n0 3 0.0\n1 5 0.0\n4 1 2\n1 0\n0 1 75.0\n1 2 75.0\n0 3 75.0\n1 5 75.0\n",
+          "note": "all rents are zero, then all rents are equal"
+        },
+        {
+          "input": "1\n6 1 2\n0.10 1.60\n0 0 100.0\n0 5 120.0\n0 9 180.0\n0 10 150.0\n1 0 300.0\n1 10 200.0\n",
+          "note": "trust below 1 and above 1: squared trust would turn the order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          9,
+          "whole"
+        ],
+        [
+          12,
+          40,
+          9,
+          "zeros"
+        ],
+        [
+          13,
+          40,
+          12,
+          "plain"
+        ],
+        [
+          14,
+          40,
+          12,
+          "far"
+        ],
+        [
+          15,
+          30,
+          20,
+          "wide"
+        ],
+        [
+          16,
+          60,
+          8,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          4000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          400,
+          "far"
+        ],
+        [
+          32,
+          50,
+          400,
+          "zeros"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First give every row its own number: the trust of its broker. Then the brokers can be forgotten until the averages.",
+    "A plain least squares solver makes a sum of squares smallest. What must you multiply a row by, so that its square comes out multiplied by the trust?",
+    "Multiply the whole row by the square root of its trust: the features, the 1 for $w_0$ and the rent. Solve, and then take the leftovers from the rows as they were, not from the multiplied ones."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * d^2 + d^3)",
+      "space": "O(d^2)",
+      "summary": "Set the slope of the weighted sum to zero for every weight; that gives d + 1 plain equations, which are solved by elimination."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * d^2)",
+      "space": "O(n * d)",
+      "summary": "Multiply every row, its 1 and its rent by the square root of the trust, solve ordinary least squares, then average the leftovers of the original rows broker by broker."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Rents of nine flats from two brokers against their size, with the best line. The slider changes the trust in the second broker: the line climbs towards his rows, and bars show the pull of each broker on the line.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"trust","kind":"slider","label":{"en":"Trust in broker B","hi-Latn":"Broker B par trust"},"values":["0","0.1","0.25","0.5","1","2","4","8","20","100"],"start":0}],"marks":[{"type":"segments","pairs":[[3,10.97,3,11],[5,14.75,5,15],[6,16.64,6,16],[8,20.42,8,21],[10,24.21,10,24],[4,12.86,4,22],[6,16.64,6,25],[7,18.53,7,29],[9,22.32,9,31]],"tone":"mute","dashed":true},{"type":"line","points":[[2,9.082],[11,26.1]],"tone":"main"},{"type":"dots","points":[[3,11],[5,15],[6,16],[8,21],[10,24]],"tone":"second","big":true},{"type":"dots","points":[[4,22],[6,25],[7,29],[9,31]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[3,11.61,3,11],[5,15.42,5,15],[6,17.32,6,16],[8,21.12,8,21],[10,24.92,10,24],[4,13.52,4,22],[6,17.32,6,25],[7,19.22,7,29],[9,23.02,9,31]],"tone":"mute","dashed":true},{"type":"line","points":[[2,9.713],[11,26.82]],"tone":"main"},{"type":"segments","pairs":[[3,12.42,3,11],[5,16.25,5,15],[6,18.16,6,16],[8,21.99,8,21],[10,25.81,10,24],[4,14.33,4,22],[6,18.16,6,25],[7,20.07,7,29],[9,23.9,9,31]],"tone":"mute","dashed":true},{"type":"line","points":[[2,10.51],[11,27.73]],"tone":"main"},{"type":"segments","pairs":[[3,13.47,3,11],[5,17.32,5,15],[6,19.25,6,16],[8,23.1,8,21],[10,26.95,10,24],[4,15.39,4,22],[6,19.25,6,25],[7,21.17,7,29],[9,25.02,9,31]],"tone":"mute","dashed":true},{"type":"line","points":[[2,11.54],[11,28.88]],"tone":"main"},{"type":"segments","pairs":[[3,14.88,3,11],[5,18.76,5,15],[6,20.69,6,16],[8,24.57,8,21],[10,28.44,10,24],[4,16.82,4,22],[6,20.69,6,25],[7,22.63,7,29],[9,26.51,9,31]],"tone":"mute","dashed":true},{"type":"line","points":[[2,12.95],[11,30.38]],"tone":"main"},{"type":"segments","pairs":[[3,16.44,3,11],[5,20.32,5,15],[6,22.26,6,16],[8,26.14,8,21],[10,30.01,10,24],[4,18.38,4,22],[6,22.26,6,25],[7,24.2,7,29],[9,28.08,9,31]],"tone":"mute","dashed":true},{"type":"line","points":[[2,14.5],[11,31.95]],"tone":"main"},{"type":"segments","pairs":[[3,17.82,3,11],[5,21.68,5,15],[6,23.6,6,16],[8,27.46,8,21],[10,31.32,10,24],[4,19.75,4,22],[6,23.6,6,25],[7,25.53,7,29],[9,29.39,9,31]],"tone":"mute","dashed":true},{"type":"line","points":[[2,15.89],[11,33.25]],"tone":"main"},{"type":"segments","pairs":[[3,18.81,3,11],[5,22.64,5,15],[6,24.55,6,16],[8,28.39,8,21],[10,32.22,10,24],[4,20.72,4,22],[6,24.55,6,25],[7,26.47,7,29],[9,30.3,9,31]],"tone":"mute","dashed":true},{"type":"line","points":[[2,16.89],[11,34.13]],"tone":"main"},{"type":"segments","pairs":[[3,19.56,3,11],[5,23.36,5,15],[6,25.26,6,16],[8,29.06,8,21],[10,32.86,10,24],[4,21.46,4,22],[6,25.26,6,25],[7,27.16,7,29],[9,30.96,9,31]],"tone":"mute","dashed":true},{"type":"line","points":[[2,17.66],[11,34.76]],"tone":"main"},{"type":"segments","pairs":[[3,20.03,3,11],[5,23.8,5,15],[6,25.69,6,16],[8,29.47,8,21],[10,33.25,10,24],[4,21.92,4,22],[6,25.69,6,25],[7,27.58,7,29],[9,31.36,9,31]],"tone":"mute","dashed":true},{"type":"line","points":[[2,18.14],[11,35.13]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"B has no trust, so only A sets the line. B's flats sit 9.2 above it on average.","hi-Latn":"B par trust nahi, isliye line sirf A se banti hai. B ke flats average 9.2 upar hain."},"panels":[{"type":"plot","x":[2,11],"y":[8,34],"marks":[0,1,2,3],"xLabel":"size","yLabel":"rent","title":{"en":"Dots: broker A. Squares: broker B","hi-Latn":"Dots: broker A. Squares: broker B"}},{"type":"bars","names":["A","B"],"values":[-7.105e-15,0],"range":[-32,32],"tones":["second","third"],"title":{"en":"Pull: trust times all leftovers","hi-Latn":"Kheenchav: trust guna saare leftovers"}}],"readouts":[{"label":"Average leftover A","value":"0.00","tone":"second"},{"label":"Average leftover B","value":"9.16","tone":"third"}]}]},{"frames":[{"caption":{"en":"With trust 0.1 B pulls up by 3.4 and A pulls down by 3.4: the line rests where they balance.","hi-Latn":"Trust 0.1 par B upar 3.4 kheenchta hai aur A neeche 3.4: line wahan tikti hai jahan dono barabar hain."},"panels":[{"type":"plot","x":[2,11],"y":[8,34],"marks":[4,5,2,3],"xLabel":"size","yLabel":"rent","title":{"en":"Dots: broker A. Squares: broker B","hi-Latn":"Dots: broker A. Squares: broker B"}},{"type":"bars","names":["A","B"],"values":[-3.393,3.393],"range":[-32,32],"tones":["second","third"],"title":{"en":"Pull: trust times all leftovers","hi-Latn":"Kheenchav: trust guna saare leftovers"}}],"readouts":[{"label":"Average leftover A","value":"-0.68","tone":"second"},{"label":"Average leftover B","value":"8.48","tone":"third"}]}]},{"frames":[{"caption":{"en":"With trust 0.25 B pulls up by 7.6 and A pulls down by 7.6: the line rests where they balance.","hi-Latn":"Trust 0.25 par B upar 7.6 kheenchta hai aur A neeche 7.6: line wahan tikti hai jahan dono barabar hain."},"panels":[{"type":"plot","x":[2,11],"y":[8,34],"marks":[6,7,2,3],"xLabel":"size","yLabel":"rent","title":{"en":"Dots: broker A. Squares: broker B","hi-Latn":"Dots: broker A. Squares: broker B"}},{"type":"bars","names":["A","B"],"values":[-7.632,7.632],"range":[-32,32],"tones":["second","third"],"title":{"en":"Pull: trust times all leftovers","hi-Latn":"Kheenchav: trust guna saare leftovers"}}],"readouts":[{"label":"Average leftover A","value":"-1.53","tone":"second"},{"label":"Average leftover B","value":"7.63","tone":"third"}]}]},{"frames":[{"caption":{"en":"With trust 0.5 B pulls up by 13.1 and A pulls down by 13.1: the line rests where they balance.","hi-Latn":"Trust 0.5 par B upar 13.1 kheenchta hai aur A neeche 13.1: line wahan tikti hai jahan dono barabar hain."},"panels":[{"type":"plot","x":[2,11],"y":[8,34],"marks":[8,9,2,3],"xLabel":"size","yLabel":"rent","title":{"en":"Dots: broker A. Squares: broker B","hi-Latn":"Dots: broker A. Squares: broker B"}},{"type":"bars","names":["A","B"],"values":[-13.08,13.08],"range":[-32,32],"tones":["second","third"],"title":{"en":"Pull: trust times all leftovers","hi-Latn":"Kheenchav: trust guna saare leftovers"}}],"readouts":[{"label":"Average leftover A","value":"-2.62","tone":"second"},{"label":"Average leftover B","value":"6.54","tone":"third"}]}]},{"frames":[{"caption":{"en":"With trust 1 B pulls up by 20.3 and A pulls down by 20.3: the line rests where they balance.","hi-Latn":"Trust 1 par B upar 20.3 kheenchta hai aur A neeche 20.3: line wahan tikti hai jahan dono barabar hain."},"panels":[{"type":"plot","x":[2,11],"y":[8,34],"marks":[10,11,2,3],"xLabel":"size","yLabel":"rent","title":{"en":"Dots: broker A. Squares: broker B","hi-Latn":"Dots: broker A. Squares: broker B"}},{"type":"bars","names":["A","B"],"values":[-20.35,20.35],"range":[-32,32],"tones":["second","third"],"title":{"en":"Pull: trust times all leftovers","hi-Latn":"Kheenchav: trust guna saare leftovers"}}],"readouts":[{"label":"Average leftover A","value":"-4.07","tone":"second"},{"label":"Average leftover B","value":"5.09","tone":"third"}]}]},{"frames":[{"caption":{"en":"With trust 2 B pulls up by 28.2 and A pulls down by 28.2: the line rests where they balance.","hi-Latn":"Trust 2 par B upar 28.2 kheenchta hai aur A neeche 28.2: line wahan tikti hai jahan dono barabar hain."},"panels":[{"type":"plot","x":[2,11],"y":[8,34],"marks":[12,13,2,3],"xLabel":"size","yLabel":"rent","title":{"en":"Dots: broker A. Squares: broker B","hi-Latn":"Dots: broker A. Squares: broker B"}},{"type":"bars","names":["A","B"],"values":[-28.17,28.17],"range":[-32,32],"tones":["second","third"],"title":{"en":"Pull: trust times all leftovers","hi-Latn":"Kheenchav: trust guna saare leftovers"}}],"readouts":[{"label":"Average leftover A","value":"-5.63","tone":"second"},{"label":"Average leftover B","value":"3.52","tone":"third"}]}]},{"frames":[{"caption":{"en":"With trust 4 B pulls up by 34.9 and A pulls down by 34.9: the line rests where they balance.","hi-Latn":"Trust 4 par B upar 34.9 kheenchta hai aur A neeche 34.9: line wahan tikti hai jahan dono barabar hain."},"panels":[{"type":"plot","x":[2,11],"y":[8,34],"marks":[14,15,2,3],"xLabel":"size","yLabel":"rent","title":{"en":"Dots: broker A. Squares: broker B","hi-Latn":"Dots: broker A. Squares: broker B"}},{"type":"bars","names":["A","B"],"values":[-34.88,34.88],"range":[-32,32],"tones":["second","third"],"title":{"en":"Pull: trust times all leftovers","hi-Latn":"Kheenchav: trust guna saare leftovers"}}],"readouts":[{"label":"Average leftover A","value":"-6.98","tone":"second"},{"label":"Average leftover B","value":"2.18","tone":"third"}]}]},{"frames":[{"caption":{"en":"With trust 8 B pulls up by 39.6 and A pulls down by 39.6: the line rests where they balance.","hi-Latn":"Trust 8 par B upar 39.6 kheenchta hai aur A neeche 39.6: line wahan tikti hai jahan dono barabar hain."},"panels":[{"type":"plot","x":[2,11],"y":[8,34],"marks":[16,17,2,3],"xLabel":"size","yLabel":"rent","title":{"en":"Dots: broker A. Squares: broker B","hi-Latn":"Dots: broker A. Squares: broker B"}},{"type":"bars","names":["A","B"],"values":[-39.6,39.6],"range":[-32,32],"tones":["second","third"],"title":{"en":"Pull: trust times all leftovers","hi-Latn":"Kheenchav: trust guna saare leftovers"}}],"readouts":[{"label":"Average leftover A","value":"-7.92","tone":"second"},{"label":"Average leftover B","value":"1.24","tone":"third"}]}]},{"frames":[{"caption":{"en":"With trust 20 B pulls up by 43.1 and A pulls down by 43.1: the line rests where they balance.","hi-Latn":"Trust 20 par B upar 43.1 kheenchta hai aur A neeche 43.1: line wahan tikti hai jahan dono barabar hain."},"panels":[{"type":"plot","x":[2,11],"y":[8,34],"marks":[18,19,2,3],"xLabel":"size","yLabel":"rent","title":{"en":"Dots: broker A. Squares: broker B","hi-Latn":"Dots: broker A. Squares: broker B"}},{"type":"bars","names":["A","B"],"values":[-43.11,43.11],"range":[-32,32],"tones":["second","third"],"title":{"en":"Pull: trust times all leftovers","hi-Latn":"Kheenchav: trust guna saare leftovers"}}],"readouts":[{"label":"Average leftover A","value":"-8.62","tone":"second"},{"label":"Average leftover B","value":"0.54","tone":"third"}]}]},{"frames":[{"caption":{"en":"With trust 100 B pulls up by 45.2 and A pulls down by 45.2: the line rests where they balance.","hi-Latn":"Trust 100 par B upar 45.2 kheenchta hai aur A neeche 45.2: line wahan tikti hai jahan dono barabar hain."},"panels":[{"type":"plot","x":[2,11],"y":[8,34],"marks":[20,21,2,3],"xLabel":"size","yLabel":"rent","title":{"en":"Dots: broker A. Squares: broker B","hi-Latn":"Dots: broker A. Squares: broker B"}},{"type":"bars","names":["A","B"],"values":[-45.24,45.24],"range":[-32,32],"tones":["second","third"],"title":{"en":"Pull: trust times all leftovers","hi-Latn":"Kheenchav: trust guna saare leftovers"}}],"readouts":[{"label":"Average leftover A","value":"-9.05","tone":"second"},{"label":"Average leftover B","value":"0.11","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you fit a line when every row has its own weight, using an ordinary least squares solver?",
+    "back": "Multiply the whole row, its 1 and its target by the square root of the weight. The square in the loss turns the root back into the weight. Read residuals from the original rows."
+  },
+  "related": [
+    "ml-mango-price-many-clues",
+    "ml-leftovers-of-a-cloth-line",
+    "ml-one-flat-pulls-the-line"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuch brokers ki baat zyada wazan rakhti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n`, `d` aur `b` se shuru hota hai, phir ek line mein `b` trusts. Phir `n` lines aati hain: broker number, `d` features aur rent.",
+      "output_format": "Har case ke liye do lines: `d + 1` weights, phir `b` averages, sab 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `1 ≤ d ≤ 5, 1 ≤ b ≤ 50`\n- `-100 ≤ feature ≤ 100, whole numbers`\n- `0 ≤ rent ≤ 1000, at most 1 decimal`\n- `0 ≤ trust ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Bina row wale broker ko average 0 milta hai.",
+        "no_answer": "Aisa nahi hota; 0 se zyada trust wali rows hamesha weights ka ek hi set deti hain.",
+        "floating": "Sab numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle har row ko uska apna number do: uske broker ka trust. Phir averages tak brokers ko bhool sakte ho.",
+        "Seedha least squares solver squares ke sum ko sabse chhota karta hai. Row ko kis se guna karo ki uska square trust se guna hokar nikle?",
+        "Poori row ko uske trust ke square root se guna karo: features, $w_0$ wala 1 aur rent. Solve karo, phir leftovers asli rows se lo, guna ki hui rows se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har weight ke liye weighted sum ki slope zero rakho; isse d + 1 seedhi equations milti hain, jo elimination se solve hoti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row, uske 1 aur uske rent ko trust ke square root se guna karo, aam least squares solve karo, phir asli rows ke leftovers ka har broker par average lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono brokers maante hain ki feature ka ek step 2 jodta hai. Feature 0 par wo 10 aur 18 kehte hain, aur trust 1 aur 3 ke saath line (10 + 3 * 18) / 4 = 16 par tikti hai. Tab broker 0 line se 6 neeche hai aur broker 1 uske 2 upar."
+            },
+            {
+              "explanation": "Trust aur rows dono sirf broker 0 ke paas hain, isliye uski teen rows weights 100, 30 aur -10 deti hain. Broker 1 ka trust 0 hai, phir bhi uska average banta hai: 170 - 120 = 50 aur 150 - 100 = 50. Broker 2 ki koi row nahi, isliye 0."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do brokers ke nau flats ke rent unke size ke saamne, aur sabse achhi line. Slider doosre broker ka trust badalta hai: line uski rows ki taraf chadhti hai, aur bars dikhate hain ki har broker line ko kitna kheenchta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab har row ka apna wazan ho, to aam least squares solver se line kaise fit karte hain?",
+        "back": "Poori row, uske 1 aur uske target ko wazan ke square root se guna karo. Loss ka square root ko wapas wazan bana deta hai. Residuals asli rows se padho."
+      }
+    }
+  }
+}

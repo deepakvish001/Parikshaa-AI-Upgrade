@@ -21,8 +21,8 @@ def main():
         X_new = np.array(data[at:at + m * d], dtype=np.float64).reshape(m, d)
         at += m * d
         b, w, new = centred_fit(known[:, :d], known[:, d], X_new)
-        print(" ".join("%.6f" % v for v in [b, *w]))
-        print(" ".join("%.6f" % v for v in new))
+        print(" ".join("%.9f" % v for v in [b, *w]))
+        print(" ".join("%.9f" % v for v in new))
 
 
 main()

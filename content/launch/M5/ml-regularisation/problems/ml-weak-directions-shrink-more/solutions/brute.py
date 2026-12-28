@@ -73,7 +73,7 @@ def main():
         lams = [float(v) for v in data[at:at + m]]
         at += m
         for row in shrink_report(X, y, lams):
-            print(" ".join("%.6f" % v for v in row))
+            print(" ".join("%.9f" % v for v in row))
 
 
 main()

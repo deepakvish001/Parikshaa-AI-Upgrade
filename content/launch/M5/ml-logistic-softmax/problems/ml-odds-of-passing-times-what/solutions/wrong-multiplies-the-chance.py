@@ -22,7 +22,7 @@ def main():
         at += n * d
         times, new = after_the_change(w, p, change)
         for a, b in zip(times, new):
-            print("%.6f %.6f" % (a, b))
+            print("%.9f %.9f" % (a, b))
 
 
 main()

@@ -22,7 +22,7 @@ def main():
         y = [int(v) for v in data[at + n:at + 2 * n]]
         at += 2 * n
         total, row, far = leftovers(x, y, slope, intercept)
-        print("%.6f %d %.6f" % (total, row, far))
+        print("%.9f %d %.9f" % (total, row, far))
 
 
 main()

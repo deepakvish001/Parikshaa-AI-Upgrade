@@ -17,7 +17,7 @@ def main():
         z = np.array(data[at + 1:at + 1 + n], dtype=np.float64)
         at += 1 + n
         for row in seed_chances(z):
-            print(" ".join("%.6f" % v for v in row))
+            print(" ".join("%.9f" % v for v in row))
 
 
 main()

@@ -32,8 +32,8 @@ def main():
             X_new.append([float(v) for v in data[at:at + d]])
             at += d
         theta, new = price_from_clues(X, y, X_new)
-        print(" ".join("%.6f" % v for v in theta))
-        print(" ".join("%.6f" % v for v in new))
+        print(" ".join("%.9f" % v for v in theta))
+        print(" ".join("%.9f" % v for v in new))
 
 
 main()

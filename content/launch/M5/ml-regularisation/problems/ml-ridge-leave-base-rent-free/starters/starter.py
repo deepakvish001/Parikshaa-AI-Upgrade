@@ -15,7 +15,7 @@ def main():
         rows = np.array(data[at:at + n * (d + 1)], dtype=np.float64).reshape(n, d + 1)
         at += n * (d + 1)
         b, w = rent_line(rows[:, :d].copy(), rows[:, d].copy(), lam)
-        print(" ".join("%.6f" % v for v in [b, *w]))
+        print(" ".join("%.9f" % v for v in [b, *w]))
 
 
 main()

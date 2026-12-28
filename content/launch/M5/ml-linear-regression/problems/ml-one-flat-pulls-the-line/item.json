@@ -1,0 +1,423 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-one-flat-pulls-the-line",
+  "version": 1,
+  "title": "The flat that pulls the line to itself",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "leverage",
+      "linear-regression",
+      "residuals"
+    ],
+    "patterns": [
+      "hat-matrix",
+      "leave-one-out",
+      "qr-decomposition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas of leverage and the closed form of leave-one-out errors.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Linear regression",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n` and `d`. Then come `n` lines, each with the `d` features and the rent.",
+  "output_format": "For every case two lines: the `n` pulls, then the `n` honest misses, all with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 12000`\n- `the sum of n over all cases ≤ 12000`\n- `1 ≤ d ≤ 4`\n- `-1000 ≤ feature ≤ 1000, whole numbers`\n- `0 ≤ rent ≤ 1000, at most 1 decimal`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 12000,
+      "note": "the sum over all cases is at most 12000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "feature",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "rent",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always enough rows to decide the line.",
+    "no_answer": "When the pull is above 1 - 0.000000001 the honest miss is 0.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-leftovers.py"
+      },
+      "expect": "WA",
+      "why": "Gives the leftover of the full fit, in which the row has already pulled the line to itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-ones.py"
+      },
+      "expect": "WA",
+      "why": "Works out the pull from the features only, without the column of ones for the starting weight."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Divides by one minus the pull even when the pull is 1, and gets a huge or undefined number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-root-of-the-gap.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the square root of one minus the pull, which scales leftovers to equal spread but is not the honest miss."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1\n-1 10.0\n0 16.0\n1 10.0\n",
+          "expected": "0.833333333 0.333333333 0.833333333\n-12.000000000 6.000000000 -12.000000000\n",
+          "explanation": "The full line is flat at 12. Without row 1 the line goes through 16 at 0 and 10 at 1, so it says 22 at -1, and the honest miss is 10 - 22 = -12. Without row 2 the line is flat at 10, a miss of 6."
+        },
+        {
+          "input": "1\n4 1\n2 20.0\n2 30.0\n2 25.0\n7 90.0\n",
+          "expected": "0.333333333 0.333333333 0.333333333 1.000000000\n-7.500000000 7.500000000 0.000000000 0.000000000\n",
+          "explanation": "Three flats share size 2, so the line is at their average 25 there: each pulls by one third. Without row 1 the average is 27.5, a miss of -7.5. The flat of size 7 alone decides the slope, so its pull is 1 and its honest miss is 0 by the rule."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n3 40.0\n8 90.5\n",
+          "note": "two rows: both decide the line alone"
+        },
+        {
+          "input": "1\n3 1\n1 10.0\n2 20.0\n4 40.0\n",
+          "note": "three rows on one straight line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2\n1000 -1000 1000.0\n-1000 1000 0.0\n1000 1000 500.0\n-1000 -1000 250.5\n0 0 1000.0\n500 -500 0.0\n",
+          "note": "largest features and rents"
+        },
+        {
+          "input": "1\n5 4\n0 0 0 0 100.0\n1 0 0 0 200.0\n0 1 0 0 300.0\n0 0 1 0 400.0\n0 0 0 1 500.0\n",
+          "note": "four features with exactly five rows: every pull is 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2\n3 0 100.0\n4 0 120.0\n6 0 150.0\n7 0 180.0\n5 1 400.0\n9 0 210.0\n",
+          "note": "one row alone in a yes or no feature"
+        },
+        {
+          "input": "1\n5 1\n1 70.0\n2 70.0\n3 70.0\n9 70.0\n11 70.0\n",
+          "note": "all rents equal: every miss is zero"
+        },
+        {
+          "input": "1\n7 1\n2 100.0\n3 110.0\n4 125.0\n5 130.0\n6 140.0\n7 155.0\n900 160.0\n",
+          "note": "a far flat with a rent that does not fit"
+        },
+        {
+          "input": "1\n8 2\n1 1 10.0\n1 1 20.0\n1 1 30.0\n1 1 40.0\n2 5 60.0\n2 5 80.0\n4 0 100.0\n4 0 90.0\n",
+          "note": "the same row many times"
+        },
+        {
+          "input": "2\n5 1\n1 50.0\n2 65.0\n3 60.0\n4 80.0\n6 95.0\n5 1\n991 50.0\n992 65.0\n993 60.0\n994 80.0\n996 95.0\n",
+          "note": "large shift of a feature: the pull does not depend on it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "alone"
+        ],
+        [
+          13,
+          30,
+          10,
+          "far"
+        ],
+        [
+          14,
+          30,
+          10,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          6,
+          "alone"
+        ],
+        [
+          16,
+          50,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          200,
+          "alone"
+        ],
+        [
+          32,
+          60,
+          200,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Predictions are a fixed matrix times the rents, and that matrix depends only on the features. Where in it does the pull of row $i$ sit?",
+    "You need only the diagonal of that matrix. With perpendicular unit columns `Q` that span the same space as your columns, one diagonal entry is the sum of squares of one row of `Q`.",
+    "Put the honest prediction in place of $y_i$: the full fit then does not move at all. So the usual leftover of row $i$ is the honest miss times $1 - h_i$."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 * d^2)",
+      "space": "O(n * d)",
+      "summary": "Do exactly what the words say: for every row fit again with its rent raised by 1, and fit again without the row."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * d^2)",
+      "space": "O(n * d)",
+      "summary": "One thin QR of the columns gives the pulls as row sums of squares and the usual leftovers; each honest miss is the leftover divided by one minus the pull."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven flats by size and rent. The slider moves flat G to bigger and bigger sizes at the same rent. One line is fitted with G and one without it, and bars show the pull of every flat.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"slider","label":{"en":"Size of flat G","hi-Latn":"Flat G ka size"},"values":["5","7","9","11","13","15","17","19","22","25"],"start":0}],"marks":[{"type":"line","points":[[0,6.771],[26,80.31]],"tone":"third","dashed":true},{"type":"line","points":[[0,6.677],[26,78.39]],"tone":"main"},{"type":"segments","pairs":[[5,18,5,20.47]],"tone":"bad"},{"type":"dots","points":[[2,13],[3,14],[4,19],[5,20],[6,25],[7,26]],"tone":"second","big":true},{"type":"dots","points":[[5,18]],"tone":"bad","shape":"square","big":true},{"type":"words","at":[5,9],"text":{"en":"G"},"tone":"bad"},{"type":"line","points":[[0,9.45],[26,62.1]],"tone":"main"},{"type":"segments","pairs":[[7,18,7,23.62]],"tone":"bad"},{"type":"dots","points":[[7,18]],"tone":"bad","shape":"square","big":true},{"type":"words","at":[7,9],"text":{"en":"G"},"tone":"bad"},{"type":"line","points":[[0,12.84],[26,45.44]],"tone":"main"},{"type":"segments","pairs":[[9,18,9,24.12]],"tone":"bad"},{"type":"dots","points":[[9,18]],"tone":"bad","shape":"square","big":true},{"type":"words","at":[9,9],"text":{"en":"G"},"tone":"bad"},{"type":"line","points":[[0,15.13],[26,35.04]],"tone":"main"},{"type":"segments","pairs":[[11,18,11,23.55]],"tone":"bad"},{"type":"dots","points":[[11,18]],"tone":"bad","shape":"square","big":true},{"type":"words","at":[11,9],"text":{"en":"G"},"tone":"bad"},{"type":"line","points":[[0,16.51],[26,29.14]],"tone":"main"},{"type":"segments","pairs":[[13,18,13,22.82]],"tone":"bad"},{"type":"dots","points":[[13,18]],"tone":"bad","shape":"square","big":true},{"type":"words","at":[13,9],"text":{"en":"G"},"tone":"bad"},{"type":"line","points":[[0,17.36],[26,25.71]],"tone":"main"},{"type":"segments","pairs":[[15,18,15,22.18]],"tone":"bad"},{"type":"dots","points":[[15,18]],"tone":"bad","shape":"square","big":true},{"type":"words","at":[15,9],"text":{"en":"G"},"tone":"bad"},{"type":"line","points":[[0,17.9],[26,23.64]],"tone":"main"},{"type":"segments","pairs":[[17,18,17,21.65]],"tone":"bad"},{"type":"dots","points":[[17,18]],"tone":"bad","shape":"square","big":true},{"type":"words","at":[17,9],"text":{"en":"G"},"tone":"bad"},{"type":"line","points":[[0,18.26],[26,22.32]],"tone":"main"},{"type":"segments","pairs":[[19,18,19,21.23]],"tone":"bad"},{"type":"dots","points":[[19,18]],"tone":"bad","shape":"square","big":true},{"type":"words","at":[19,9],"text":{"en":"G"},"tone":"bad"},{"type":"line","points":[[0,18.61],[26,21.12]],"tone":"main"},{"type":"segments","pairs":[[22,18,22,20.73]],"tone":"bad"},{"type":"dots","points":[[22,18]],"tone":"bad","shape":"square","big":true},{"type":"words","at":[22,9],"text":{"en":"G"},"tone":"bad"},{"type":"line","points":[[0,18.83],[26,20.42]],"tone":"main"},{"type":"segments","pairs":[[25,18,25,20.36]],"tone":"bad"},{"type":"dots","points":[[25,18]],"tone":"bad","shape":"square","big":true},{"type":"words","at":[25,9],"text":{"en":"G"},"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"G at size 5 has pull 0.15. The full line misses G by 2.5, but the line made without G misses it by 2.9.","hi-Latn":"Size 5 par G ka pull 0.15 hai. Poori line G se 2.5 chookti hai, par G ke bina bani line 2.9 chookti hai."},"panels":[{"type":"plot","x":[0,26],"y":[0,85],"marks":[0,1,2,3,4,5],"xLabel":"size","yLabel":"rent","title":{"en":"Full line: with G. Dashed: without G","hi-Latn":"Poori line: G saath. Dashed: G ke bina"}},{"type":"bars","names":["A","B","C","D","E","F","G"],"values":[0.5161,0.2823,0.1613,0.1532,0.2581,0.4758,0.1532],"range":[0,1],"tones":["second","second","second","second","second","second","bad"],"title":{"en":"Pull of each flat","hi-Latn":"Har flat ka pull"}}],"readouts":[{"label":"Pull of G","value":"0.15","tone":"bad"},{"label":"Miss, G in the fit","value":"-2.5","tone":"main"},{"label":"Miss, G left out","value":"-2.9","tone":"third"}]}]},{"frames":[{"caption":{"en":"G at size 7 has pull 0.34. The full line misses G by 5.6, but the line made without G misses it by 8.6.","hi-Latn":"Size 7 par G ka pull 0.34 hai. Poori line G se 5.6 chookti hai, par G ke bina bani line 8.6 chookti hai."},"panels":[{"type":"plot","x":[0,26],"y":[0,85],"marks":[0,6,7,3,8,9],"xLabel":"size","yLabel":"rent","title":{"en":"Full line: with G. Dashed: without G","hi-Latn":"Poori line: G saath. Dashed: G ke bina"}},{"type":"bars","names":["A","B","C","D","E","F","G"],"values":[0.5,0.2938,0.175,0.1438,0.2,0.3438,0.3438],"range":[0,1],"tones":["second","second","second","second","second","second","bad"],"title":{"en":"Pull of each flat","hi-Latn":"Har flat ka pull"}}],"readouts":[{"label":"Pull of G","value":"0.34","tone":"bad"},{"label":"Miss, G in the fit","value":"-5.6","tone":"main"},{"label":"Miss, G left out","value":"-8.6","tone":"third"}]}]},{"frames":[{"caption":{"en":"G at size 9 has pull 0.57. The full line misses G by 6.1, but the line made without G misses it by 14.2.","hi-Latn":"Size 9 par G ka pull 0.57 hai. Poori line G se 6.1 chookti hai, par G ke bina bani line 14.2 chookti hai."},"panels":[{"type":"plot","x":[0,26],"y":[0,85],"marks":[0,10,11,3,12,13],"xLabel":"size","yLabel":"rent","title":{"en":"Full line: with G. Dashed: without G","hi-Latn":"Poori line: G saath. Dashed: G ke bina"}},{"type":"bars","names":["A","B","C","D","E","F","G"],"values":[0.4262,0.2746,0.1803,0.1434,0.1639,0.2418,0.5697],"range":[0,1],"tones":["second","second","second","second","second","second","bad"],"title":{"en":"Pull of each flat","hi-Latn":"Har flat ka pull"}}],"readouts":[{"label":"Pull of G","value":"0.57","tone":"bad"},{"label":"Miss, G in the fit","value":"-6.1","tone":"main"},{"label":"Miss, G left out","value":"-14.2","tone":"third"}]}]},{"frames":[{"caption":{"en":"G at size 11 has pull 0.72. The full line misses G by 5.6, but the line made without G misses it by 19.9.","hi-Latn":"Size 11 par G ka pull 0.72 hai. Poori line G se 5.6 chookti hai, par G ke bina bani line 19.9 chookti hai."},"panels":[{"type":"plot","x":[0,26],"y":[0,85],"marks":[0,14,15,3,16,17],"xLabel":"size","yLabel":"rent","title":{"en":"Full line: with G. Dashed: without G","hi-Latn":"Poori line: G saath. Dashed: G ke bina"}},{"type":"bars","names":["A","B","C","D","E","F","G"],"values":[0.3617,0.2527,0.1809,0.1463,0.1489,0.1888,0.7207],"range":[0,1],"tones":["second","second","second","second","second","second","bad"],"title":{"en":"Pull of each flat","hi-Latn":"Har flat ka pull"}}],"readouts":[{"label":"Pull of G","value":"0.72","tone":"bad"},{"label":"Miss, G in the fit","value":"-5.6","tone":"main"},{"label":"Miss, G left out","value":"-19.9","tone":"third"}]}]},{"frames":[{"caption":{"en":"G at size 13 has pull 0.81. The full line misses G by 4.8, but the line made without G misses it by 25.5.","hi-Latn":"Size 13 par G ka pull 0.81 hai. Poori line G se 4.8 chookti hai, par G ke bina bani line 25.5 chookti hai."},"panels":[{"type":"plot","x":[0,26],"y":[0,85],"marks":[0,18,19,3,20,21],"xLabel":"size","yLabel":"rent","title":{"en":"Full line: with G. Dashed: without G","hi-Latn":"Poori line: G saath. Dashed: G ke bina"}},{"type":"bars","names":["A","B","C","D","E","F","G"],"values":[0.3165,0.2356,0.1799,0.1493,0.1439,0.1637,0.8112],"range":[0,1],"tones":["second","second","second","second","second","second","bad"],"title":{"en":"Pull of each flat","hi-Latn":"Har flat ka pull"}}],"readouts":[{"label":"Pull of G","value":"0.81","tone":"bad"},{"label":"Miss, G in the fit","value":"-4.8","tone":"main"},{"label":"Miss, G left out","value":"-25.5","tone":"third"}]}]},{"frames":[{"caption":{"en":"G at size 15 has pull 0.87. The full line misses G by 4.2, but the line made without G misses it by 31.2.","hi-Latn":"Size 15 par G ka pull 0.87 hai. Poori line G se 4.2 chookti hai, par G ke bina bani line 31.2 chookti hai."},"panels":[{"type":"plot","x":[0,26],"y":[0,85],"marks":[0,22,23,3,24,25],"xLabel":"size","yLabel":"rent","title":{"en":"Full line: with G. Dashed: without G","hi-Latn":"Poori line: G saath. Dashed: G ke bina"}},{"type":"bars","names":["A","B","C","D","E","F","G"],"values":[0.2857,0.2232,0.1786,0.1518,0.1429,0.1518,0.8661],"range":[0,1],"tones":["second","second","second","second","second","second","bad"],"title":{"en":"Pull of each flat","hi-Latn":"Har flat ka pull"}}],"readouts":[{"label":"Pull of G","value":"0.87","tone":"bad"},{"label":"Miss, G in the fit","value":"-4.2","tone":"main"},{"label":"Miss, G left out","value":"-31.2","tone":"third"}]}]},{"frames":[{"caption":{"en":"G at size 17 has pull 0.90. The full line misses G by 3.7, but the line made without G misses it by 36.9.","hi-Latn":"Size 17 par G ka pull 0.90 hai. Poori line G se 3.7 chookti hai, par G ke bina bani line 36.9 chookti hai."},"panels":[{"type":"plot","x":[0,26],"y":[0,85],"marks":[0,26,27,3,28,29],"xLabel":"size","yLabel":"rent","title":{"en":"Full line: with G. Dashed: without G","hi-Latn":"Poori line: G saath. Dashed: G ke bina"}},{"type":"bars","names":["A","B","C","D","E","F","G"],"values":[0.2642,0.2142,0.1774,0.1538,0.1434,0.1462,0.9009],"range":[0,1],"tones":["second","second","second","second","second","second","bad"],"title":{"en":"Pull of each flat","hi-Latn":"Har flat ka pull"}}],"readouts":[{"label":"Pull of G","value":"0.90","tone":"bad"},{"label":"Miss, G in the fit","value":"-3.7","tone":"main"},{"label":"Miss, G left out","value":"-36.9","tone":"third"}]}]},{"frames":[{"caption":{"en":"G at size 19 has pull 0.92. The full line misses G by 3.2, but the line made without G misses it by 42.5.","hi-Latn":"Size 19 par G ka pull 0.92 hai. Poori line G se 3.2 chookti hai, par G ke bina bani line 42.5 chookti hai."},"panels":[{"type":"plot","x":[0,26],"y":[0,85],"marks":[0,30,31,3,32,33],"xLabel":"size","yLabel":"rent","title":{"en":"Full line: with G. Dashed: without G","hi-Latn":"Poori line: G saath. Dashed: G ke bina"}},{"type":"bars","names":["A","B","C","D","E","F","G"],"values":[0.2486,0.2074,0.1763,0.1553,0.1445,0.1438,0.9241],"range":[0,1],"tones":["second","second","second","second","second","second","bad"],"title":{"en":"Pull of each flat","hi-Latn":"Har flat ka pull"}}],"readouts":[{"label":"Pull of G","value":"0.92","tone":"bad"},{"label":"Miss, G in the fit","value":"-3.2","tone":"main"},{"label":"Miss, G left out","value":"-42.5","tone":"third"}]}]},{"frames":[{"caption":{"en":"G at size 22 has pull 0.95. The full line misses G by 2.7, but the line made without G misses it by 51.0.","hi-Latn":"Size 22 par G ka pull 0.95 hai. Poori line G se 2.7 chookti hai, par G ke bina bani line 51.0 chookti hai."},"panels":[{"type":"plot","x":[0,26],"y":[0,85],"marks":[0,34,35,3,36,37],"xLabel":"size","yLabel":"rent","title":{"en":"Full line: with G. Dashed: without G","hi-Latn":"Poori line: G saath. Dashed: G ke bina"}},{"type":"bars","names":["A","B","C","D","E","F","G"],"values":[0.2321,0.2,0.175,0.1571,0.1464,0.1429,0.9464],"range":[0,1],"tones":["second","second","second","second","second","second","bad"],"title":{"en":"Pull of each flat","hi-Latn":"Har flat ka pull"}}],"readouts":[{"label":"Pull of G","value":"0.95","tone":"bad"},{"label":"Miss, G in the fit","value":"-2.7","tone":"main"},{"label":"Miss, G left out","value":"-51.0","tone":"third"}]}]},{"frames":[{"caption":{"en":"G at size 25 has pull 0.96. The full line misses G by 2.4, but the line made without G misses it by 59.5.","hi-Latn":"Size 25 par G ka pull 0.96 hai. Poori line G se 2.4 chookti hai, par G ke bina bani line 59.5 chookti hai."},"panels":[{"type":"plot","x":[0,26],"y":[0,85],"marks":[0,38,39,3,40,41],"xLabel":"size","yLabel":"rent","title":{"en":"Full line: with G. Dashed: without G","hi-Latn":"Poori line: G saath. Dashed: G ke bina"}},{"type":"bars","names":["A","B","C","D","E","F","G"],"values":[0.2209,0.1948,0.174,0.1585,0.1483,0.1433,0.9603],"range":[0,1],"tones":["second","second","second","second","second","second","bad"],"title":{"en":"Pull of each flat","hi-Latn":"Har flat ka pull"}}],"readouts":[{"label":"Pull of G","value":"0.96","tone":"bad"},{"label":"Miss, G in the fit","value":"-2.4","tone":"main"},{"label":"Miss, G left out","value":"-59.5","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the leave-one-out error of every row of a linear regression from one single fit?",
+    "back": "Divide the usual residual by one minus the leverage. The leverage is the row's entry on the hat matrix diagonal: the sum of squares of the row in the Q of a thin QR, with the ones column included."
+  },
+  "related": [
+    "ml-leftovers-of-a-cloth-line",
+    "ml-mango-price-many-clues",
+    "ml-rents-arrive-one-by-one"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo flat jo line ko apni taraf kheenchta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n` aur `d` se shuru hota hai. Phir `n` lines aati hain, har ek mein `d` features aur rent.",
+      "output_format": "Har case ke liye do lines: `n` pulls, phir `n` honest misses, sab 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 12000`\n- `the sum of n over all cases ≤ 12000`\n- `1 ≤ d ≤ 4`\n- `-1000 ≤ feature ≤ 1000, whole numbers`\n- `0 ≤ rent ≤ 1000, at most 1 decimal`",
+      "statement_rules": {
+        "output_when_empty": "Line tay karne layak rows hamesha hoti hain.",
+        "no_answer": "Jab pull 1 - 0.000000001 se upar ho to honest miss 0 hai.",
+        "floating": "Sab numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Predictions ek tay matrix guna rents hain, aur wo matrix sirf features par nirbhar hai. Row $i$ ka pull usme kahan baitha hai?",
+        "Tumhe us matrix ka sirf diagonal chahiye. Perpendicular unit columns `Q` lo jo tumhare columns wali hi space banate hain; tab diagonal ki ek entry `Q` ki ek row ke squares ka jod hai.",
+        "$y_i$ ki jagah honest prediction rakh do: tab poori fit bilkul nahi hilti. Isliye row $i$ ka aam leftover, honest miss guna $1 - h_i$ hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Wahi karo jo shabd kehte hain: har row ke liye rent 1 badhakar dobara fit karo, aur row hatakar dobara fit karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Columns ka ek patla QR pulls ko rows ke squares ke jod ki tarah deta hai aur aam leftovers bhi; har honest miss leftover ko 1 minus pull se divide karke milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Poori line 12 par sapaat hai. Row 1 ke bina line 0 par 16 aur 1 par 10 se guzarti hai, isliye -1 par 22 kehti hai, aur honest miss 10 - 22 = -12 hai. Row 2 ke bina line 10 par sapaat hai, miss 6."
+            },
+            {
+              "explanation": "Teen flats ka size 2 hai, isliye wahan line unke average 25 par hai: har ek ek-tihaai kheenchta hai. Row 1 ke bina average 27.5 hai, miss -7.5. Size 7 wala flat akela slope tay karta hai, isliye uska pull 1 hai aur niyam se honest miss 0."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat flats, size aur rent ke hisaab se. Slider flat G ko usi rent par bade aur bade size par le jaata hai. Ek line G ke saath fit hoti hai aur ek uske bina, aur bars har flat ka pull dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Linear regression ki har row ki leave-one-out galti ek hi fit se kaise milti hai?",
+        "back": "Aam residual ko 1 minus leverage se divide karo. Leverage hat matrix ke diagonal par us row ki entry hai: patle QR ke Q mein us row ke squares ka jod, ones wala column saath lekar."
+      }
+    }
+  }
+}

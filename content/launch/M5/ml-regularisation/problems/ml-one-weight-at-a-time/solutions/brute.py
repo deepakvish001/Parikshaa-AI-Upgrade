@@ -38,8 +38,8 @@ def main():
         start = [float(v) for v in data[at:at + d]]
         at += d
         w, costs = tune_weights(X, y, lam, start, sweeps)
-        print(" ".join("%.6f" % (v + 0.0) for v in w))
-        print(" ".join("%.6f" % v for v in costs))
+        print(" ".join("%.9f" % (v + 0.0) for v in w))
+        print(" ".join("%.9f" % v for v in costs))
 
 
 main()

@@ -22,7 +22,7 @@ def main():
             else:
                 odds = p[i] / (1 - p[i]) * total
                 new = odds / (1 + odds)
-            print("%.6f %.6f" % (total, new))
+            print("%.9f %.9f" % (total, new))
 
 
 main()

@@ -19,7 +19,7 @@ def main():
         lams = np.array(data[at:at + m], dtype=np.float64)
         at += m
         for row in shrink_report(X, y, lams):
-            print(" ".join("%.6f" % v for v in row))
+            print(" ".join("%.9f" % v for v in row))
 
 
 main()

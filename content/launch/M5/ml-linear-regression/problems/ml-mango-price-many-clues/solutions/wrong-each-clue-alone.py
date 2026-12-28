@@ -21,8 +21,8 @@ def main():
         X_new = np.array(data[at:at + m * d], dtype=np.float64).reshape(m, d)
         at += m * d
         theta, new = price_from_clues(sold[:, :d], sold[:, d], X_new)
-        print(" ".join("%.6f" % v for v in theta))
-        print(" ".join("%.6f" % v for v in new))
+        print(" ".join("%.9f" % v for v in theta))
+        print(" ".join("%.9f" % v for v in new))
 
 
 main()

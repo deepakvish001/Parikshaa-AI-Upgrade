@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rents-arrive-one-by-one",
+  "version": 1,
+  "title": "A rent book that never looks back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "numpy",
+      "streaming-updates",
+      "linear-regression"
+    ],
+    "patterns": [
+      "sufficient-statistics",
+      "normal-equations",
+      "online-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of updating least squares from running sums.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Linear regression",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `m` and `d`: the number of calls and of features. Then come `m` lines. `+` with `d` features and a rent adds a flat, `-` with the same removes one, and `?` with `d` features asks for a rent.",
+  "output_format": "For every `?` one line: the predicted rent with 9 decimals, or `wait` when `predict` returns `None`. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 30000`\n- `the sum of m over all cases ≤ 30000`\n- `1 ≤ d ≤ 4`\n- `0 ≤ feature ≤ 200, whole numbers`\n- `0 ≤ rent ≤ 5000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "feature",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "rent",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With fewer than d + 1 flats in the book the answer is wait.",
+    "no_answer": "With d + 1 flats or more at a question the line is always decided.",
+    "floating": "Rents are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-rent-on-leaving.py"
+      },
+      "expect": "WA",
+      "why": "Takes a leaving flat out of the table of features but leaves its rent in the other sums."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-from-a-small-table.py"
+      },
+      "expect": "WA",
+      "why": "Starts from a small number on the diagonal so that the system can always be solved, which bends every answer a little."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-line-after-leaving.py"
+      },
+      "expect": "WA",
+      "why": "Works the weights out again only when a flat comes, so after a flat has left the old line still answers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-only-arrivals.py"
+      },
+      "expect": "WA",
+      "why": "Counts every flat that ever came, so it answers from a book that has become too thin."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n9 1\n? 3\n+ 2 100\n? 3\n+ 4 140\n? 3\n+ 6 210\n? 4\n- 2 100\n? 5\n",
+          "expected": "wait\nwait\n120.000000000\n150.000000000\n175.000000000\n",
+          "explanation": "With two flats the line passes through both: 120 at size 3. With three the average point is size 4 and rent 150, and the line passes through it. After the first flat leaves, the line goes through (4, 140) and (6, 210): 175 at size 5."
+        },
+        {
+          "input": "1\n10 2\n+ 0 0 50\n+ 1 0 80\n+ 0 1 60\n? 2 2\n+ 0 0 50\n- 0 0 50\n? 1 1\n- 0 1 60\n? 1 1\n? 0 0\n",
+          "expected": "130.000000000\n90.000000000\nwait\nwait\n",
+          "explanation": "The three flats give 50 + 30 * x1 + 10 * x2, so 130 for (2, 2). One of two equal flats leaves and the line stays: 90 for (1, 1). Then only two flats are left, fewer than d + 1 = 3, so wait."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n? 5\n",
+          "note": "one question to an empty book"
+        },
+        {
+          "input": "1\n3 2\n+ 1 2 300\n- 1 2 300\n? 1 2\n",
+          "note": "a flat comes and leaves, then a question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1\n+ 200 5000\n+ 0 0\n+ 200 0\n+ 0 5000\n? 200\n? 100\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n7 4\n+ 0 0 0 0 1000\n+ 200 0 0 0 1500\n+ 0 200 0 0 900\n+ 0 0 200 0 1200\n? 1 1 1 1\n+ 0 0 0 200 5000\n? 200 200 200 200\n",
+          "note": "four features with exactly five flats"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n12 1\n+ 1 100\n+ 2 200\n? 3\n- 1 100\n- 2 200\n? 3\n+ 5 900\n? 3\n+ 7 700\n? 3\n+ 9 640\n? 6\n",
+          "note": "the book empties and fills up with other flats"
+        },
+        {
+          "input": "1\n11 1\n+ 4 300\n+ 4 300\n+ 4 300\n+ 8 500\n? 6\n- 4 300\n? 4\n+ 6 800\n? 6\n- 4 300\n? 6\n",
+          "note": "the same flat three times, taken out one at a time"
+        },
+        {
+          "input": "1\n8 1\n+ 3 100\n+ 3 400\n+ 9 700\n? 3\n- 3 400\n? 3\n? 9\n? 0\n",
+          "note": "equal features with different rents: only the named rent leaves"
+        },
+        {
+          "input": "1\n7 1\n+ 1 0\n+ 5 0\n? 4\n+ 9 0\n? 200\n+ 5 1000\n? 5\n",
+          "note": "all rents zero, then one that is not"
+        },
+        {
+          "input": "2\n4 1\n+ 10 1000\n+ 20 3000\n+ 30 2000\n? 25\n3 1\n+ 10 500\n+ 11 600\n? 12\n",
+          "note": "two cases: nothing may be carried over from the first book"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          20,
+          "empties"
+        ],
+        [
+          13,
+          30,
+          30,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          40,
+          "empties"
+        ],
+        [
+          15,
+          20,
+          60,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          10,
+          "empties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          7000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          30000,
+          "window"
+        ],
+        [
+          32,
+          40,
+          700,
+          "empties"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The best line does not need the list of flats, only a few sums over them. Which sums stand in the equations for the weights?",
+    "Write each flat as $a = (1, x_1, x_2, ...)$. The equations are $S w = v$, where $S$ is the sum of all $a a^\\top$ and $v$ the sum of all $a y$. What does one new flat do to them?",
+    "Adding a flat adds one small table to `S` and one row to `v`; removing it takes the same amounts away. The top left number of `S` counts the flats. Solve the small system only when somebody asks."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m * n * d^2)",
+      "space": "O(n * d)",
+      "summary": "Keep the whole list of flats and build the equations from the start for each question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m * d^3)",
+      "space": "O(d^2)",
+      "summary": "Keep the (d + 1) by (d + 1) table of products and the vector of products with the rent; one flat changes both by a small amount, and a question solves the small system."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Flats arrive one by one as dots and the line is fitted again after each step. A choice says whether old flats stay or leave when more than five are in the book. A second plot follows the predicted rent of one flat.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rule","kind":"choice","label":{"en":"Old flats","hi-Latn":"Purane flats"},"values":["all stay","only 5 stay"],"start":1}],"marks":[{"type":"line","points":[[1,7.8],[10,22.2]],"tone":"main"},{"type":"dots","points":[[3,11]],"tone":"second","big":true},{"type":"dots","points":[[8,19]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,15.8]],"tone":"third","big":true},{"type":"dots","points":[[2,15.8]],"tone":"third"},{"type":"dots","points":[[2,15.8]],"tone":"third","big":true},{"type":"line","points":[[1,8.158],[10,22.37]],"tone":"main"},{"type":"dots","points":[[3,11],[8,19]],"tone":"second","big":true},{"type":"dots","points":[[5,15]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,16.05]],"tone":"third","big":true},{"type":"line","points":[[2,15.8],[3,16.05]],"tone":"third"},{"type":"dots","points":[[3,16.05]],"tone":"third","big":true},{"type":"line","points":[[1,7.692],[10,23.22]],"tone":"main"},{"type":"dots","points":[[3,11],[8,19],[5,15]],"tone":"second","big":true},{"type":"dots","points":[[9,22]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,16.32]],"tone":"third","big":true},{"type":"line","points":[[2,15.8],[3,16.05],[4,16.32]],"tone":"third"},{"type":"dots","points":[[4,16.32]],"tone":"third","big":true},{"type":"line","points":[[1,8.645],[10,22.87]],"tone":"main"},{"type":"dots","points":[[3,11],[8,19],[5,15],[9,22]],"tone":"second","big":true},{"type":"dots","points":[[2,11]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,16.55]],"tone":"third","big":true},{"type":"line","points":[[2,15.8],[3,16.05],[4,16.32],[5,16.55]],"tone":"third"},{"type":"dots","points":[[5,16.55]],"tone":"third","big":true},{"type":"line","points":[[1,9.013],[10,23.65]],"tone":"main"},{"type":"dots","points":[[3,11],[8,19],[5,15],[9,22],[2,11]],"tone":"second","big":true},{"type":"dots","points":[[6,20]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,17.15]],"tone":"third","big":true},{"type":"line","points":[[2,15.8],[3,16.05],[4,16.32],[5,16.55],[6,17.15]],"tone":"third"},{"type":"line","points":[[1,10.17],[10,23.61]],"tone":"main"},{"type":"dots","points":[[3,11],[8,19],[5,15],[9,22],[2,11],[6,20]],"tone":"second","big":true},{"type":"dots","points":[[4,18]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,17.64]],"tone":"third","big":true},{"type":"line","points":[[2,15.8],[3,16.05],[4,16.32],[5,16.55],[6,17.15],[7,17.64]],"tone":"third"},{"type":"dots","points":[[7,17.64]],"tone":"third","big":true},{"type":"line","points":[[1,8.796],[10,26.71]],"tone":"main"},{"type":"dots","points":[[3,11],[8,19],[5,15],[9,22],[2,11],[6,20],[4,18]],"tone":"second","big":true},{"type":"dots","points":[[9,30]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,18.75]],"tone":"third","big":true},{"type":"line","points":[[2,15.8],[3,16.05],[4,16.32],[5,16.55],[6,17.15],[7,17.64],[8,18.75]],"tone":"third"},{"type":"dots","points":[[8,18.75]],"tone":"third","big":true},{"type":"line","points":[[1,10.65],[10,26.21]],"tone":"main"},{"type":"dots","points":[[3,11],[8,19],[5,15],[9,22],[2,11],[6,20],[4,18],[9,30]],"tone":"second","big":true},{"type":"dots","points":[[3,19]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,19.29]],"tone":"third","big":true},{"type":"line","points":[[2,15.8],[3,16.05],[4,16.32],[5,16.55],[6,17.15],[7,17.64],[8,18.75],[9,19.29]],"tone":"third"},{"type":"dots","points":[[9,19.29]],"tone":"third","big":true},{"type":"line","points":[[1,10.59],[10,28.02]],"tone":"main"},{"type":"dots","points":[[3,11],[8,19],[5,15],[9,22],[2,11],[6,20],[4,18],[9,30],[3,19]],"tone":"second","big":true},{"type":"dots","points":[[7,30]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,20.27]],"tone":"third","big":true},{"type":"line","points":[[2,15.8],[3,16.05],[4,16.32],[5,16.55],[6,17.15],[7,17.64],[8,18.75],[9,19.29],[10,20.27]],"tone":"third"},{"type":"dots","points":[[10,20.27]],"tone":"third","big":true},{"type":"line","points":[[1,11.73],[10,28.46]],"tone":"main"},{"type":"dots","points":[[3,11],[8,19],[5,15],[9,22],[2,11],[6,20],[4,18],[9,30],[3,19],[7,30]],"tone":"second","big":true},{"type":"dots","points":[[5,27]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,21.03]],"tone":"third","big":true},{"type":"line","points":[[2,15.8],[3,16.05],[4,16.32],[5,16.55],[6,17.15],[7,17.64],[8,18.75],[9,19.29],[10,20.27],[11,21.03]],"tone":"third"},{"type":"dots","points":[[11,21.03]],"tone":"third","big":true},{"type":"line","points":[[1,10.85],[10,31.03]],"tone":"main"},{"type":"dots","points":[[3,11],[8,19],[5,15],[9,22],[2,11],[6,20],[4,18],[9,30],[3,19],[7,30],[5,27]],"tone":"second","big":true},{"type":"dots","points":[[8,36]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[6,22.06]],"tone":"third","big":true},{"type":"line","points":[[2,15.8],[3,16.05],[4,16.32],[5,16.55],[6,17.15],[7,17.64],[8,18.75],[9,19.29],[10,20.27],[11,21.03],[12,22.06]],"tone":"third"},{"type":"dots","points":[[12,22.06]],"tone":"third","big":true},{"type":"line","points":[[1,9.9],[10,23.4]],"tone":"main"},{"type":"dots","points":[[8,19],[5,15],[9,22],[2,11]],"tone":"second","big":true},{"type":"dots","points":[[6,17.4]],"tone":"third","big":true},{"type":"dots","points":[[3,11]],"tone":"mute","shape":"cross"},{"type":"line","points":[[2,15.8],[3,16.05],[4,16.32],[5,16.55],[6,17.4]],"tone":"third"},{"type":"line","points":[[1,10.96],[10,24.33]],"tone":"main"},{"type":"dots","points":[[5,15],[9,22],[2,11],[6,20]],"tone":"second","big":true},{"type":"dots","points":[[6,18.39]],"tone":"third","big":true},{"type":"dots","points":[[3,11],[8,19]],"tone":"mute","shape":"cross"},{"type":"line","points":[[2,15.8],[3,16.05],[4,16.32],[5,16.55],[6,17.4],[7,18.39]],"tone":"third"},{"type":"dots","points":[[7,18.39]],"tone":"third","big":true},{"type":"line","points":[[1,10.2],[10,28.2]],"tone":"main"},{"type":"dots","points":[[9,22],[2,11],[6,20],[4,18]],"tone":"second","big":true},{"type":"dots","points":[[6,20.2]],"tone":"third","big":true},{"type":"dots","points":[[3,11],[8,19],[5,15]],"tone":"mute","shape":"cross"},{"type":"line","points":[[2,15.8],[3,16.05],[4,16.32],[5,16.55],[6,17.4],[7,18.39],[8,20.2]],"tone":"third"},{"type":"dots","points":[[8,20.2]],"tone":"third","big":true},{"type":"line","points":[[1,10.89],[10,31.52]],"tone":"main"},{"type":"dots","points":[[2,11],[6,20],[4,18],[9,30]],"tone":"second","big":true},{"type":"dots","points":[[6,22.35]],"tone":"third","big":true},{"type":"dots","points":[[3,11],[8,19],[5,15],[9,22]],"tone":"mute","shape":"cross"},{"type":"line","points":[[2,15.8],[3,16.05],[4,16.32],[5,16.55],[6,17.4],[7,18.39],[8,20.2],[9,22.35]],"tone":"third"},{"type":"dots","points":[[9,22.35]],"tone":"third","big":true},{"type":"line","points":[[1,12.79],[10,32.68]],"tone":"main"},{"type":"dots","points":[[6,20],[4,18],[9,30],[3,19]],"tone":"second","big":true},{"type":"dots","points":[[6,23.84]],"tone":"third","big":true},{"type":"dots","points":[[3,11],[8,19],[5,15],[9,22],[2,11]],"tone":"mute","shape":"cross"},{"type":"line","points":[[2,15.8],[3,16.05],[4,16.32],[5,16.55],[6,17.4],[7,18.39],[8,20.2],[9,22.35],[10,23.84]],"tone":"third"},{"type":"dots","points":[[10,23.84]],"tone":"third","big":true},{"type":"line","points":[[1,14.97],[10,34.21]],"tone":"main"},{"type":"dots","points":[[4,18],[9,30],[3,19],[7,30]],"tone":"second","big":true},{"type":"dots","points":[[6,25.66]],"tone":"third","big":true},{"type":"dots","points":[[3,11],[8,19],[5,15],[9,22],[2,11],[6,20]],"tone":"mute","shape":"cross"},{"type":"line","points":[[2,15.8],[3,16.05],[4,16.32],[5,16.55],[6,17.4],[7,18.39],[8,20.2],[9,22.35],[10,23.84],[11,25.66]],"tone":"third"},{"type":"dots","points":[[11,25.66]],"tone":"third","big":true},{"type":"line","points":[[1,16.48],[10,36.34]],"tone":"main"},{"type":"dots","points":[[9,30],[3,19],[7,30],[5,27]],"tone":"second","big":true},{"type":"dots","points":[[6,27.52]],"tone":"third","big":true},{"type":"dots","points":[[3,11],[8,19],[5,15],[9,22],[2,11],[6,20],[4,18]],"tone":"mute","shape":"cross"},{"type":"line","points":[[2,15.8],[3,16.05],[4,16.32],[5,16.55],[6,17.4],[7,18.39],[8,20.2],[9,22.35],[10,23.84],[11,25.66],[12,27.52]],"tone":"third"},{"type":"dots","points":[[12,27.52]],"tone":"third","big":true}],"scenes":[{"frames":[{"caption":{"en":"Flat 2 comes: size 8, rent 19. The 2 flats in the book now say 15.8 for size 6.","hi-Latn":"Flat 2 aata hai: size 8, rent 19. Kitaab ke 2 flats ab size 6 ke liye 15.8 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[0,1,2,3],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[4,5],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"2","tone":"second"},{"label":"Slope","value":"1.60","tone":"main"},{"label":"Rent at size 6","value":"15.8","tone":"third"}]},{"caption":{"en":"Flat 3 comes: size 5, rent 15. The 3 flats in the book now say 16.1 for size 6.","hi-Latn":"Flat 3 aata hai: size 5, rent 15. Kitaab ke 3 flats ab size 6 ke liye 16.1 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[6,7,8,9],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[10,11],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"3","tone":"second"},{"label":"Slope","value":"1.58","tone":"main"},{"label":"Rent at size 6","value":"16.1","tone":"third"}]},{"caption":{"en":"Flat 4 comes: size 9, rent 22. The 4 flats in the book now say 16.3 for size 6.","hi-Latn":"Flat 4 aata hai: size 9, rent 22. Kitaab ke 4 flats ab size 6 ke liye 16.3 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[12,13,14,15],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[16,17],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"4","tone":"second"},{"label":"Slope","value":"1.73","tone":"main"},{"label":"Rent at size 6","value":"16.3","tone":"third"}]},{"caption":{"en":"Flat 5 comes: size 2, rent 11. The 5 flats in the book now say 16.5 for size 6.","hi-Latn":"Flat 5 aata hai: size 2, rent 11. Kitaab ke 5 flats ab size 6 ke liye 16.5 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[18,19,20,21],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[22,23],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"5","tone":"second"},{"label":"Slope","value":"1.58","tone":"main"},{"label":"Rent at size 6","value":"16.5","tone":"third"}]},{"caption":{"en":"Flat 6 comes: size 6, rent 20. The 6 flats in the book now say 17.1 for size 6.","hi-Latn":"Flat 6 aata hai: size 6, rent 20. Kitaab ke 6 flats ab size 6 ke liye 17.1 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[24,25,26,27],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[28,27],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"6","tone":"second"},{"label":"Slope","value":"1.63","tone":"main"},{"label":"Rent at size 6","value":"17.1","tone":"third"}]},{"caption":{"en":"Flat 7 comes: size 4, rent 18. The 7 flats in the book now say 17.6 for size 6.","hi-Latn":"Flat 7 aata hai: size 4, rent 18. Kitaab ke 7 flats ab size 6 ke liye 17.6 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[29,30,31,32],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[33,34],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"7","tone":"second"},{"label":"Slope","value":"1.49","tone":"main"},{"label":"Rent at size 6","value":"17.6","tone":"third"}]},{"caption":{"en":"Flat 8 comes: size 9, rent 30. The 8 flats in the book now say 18.7 for size 6.","hi-Latn":"Flat 8 aata hai: size 9, rent 30. Kitaab ke 8 flats ab size 6 ke liye 18.7 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[35,36,37,38],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[39,40],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"8","tone":"second"},{"label":"Slope","value":"1.99","tone":"main"},{"label":"Rent at size 6","value":"18.7","tone":"third"}]},{"caption":{"en":"Flat 9 comes: size 3, rent 19. The 9 flats in the book now say 19.3 for size 6.","hi-Latn":"Flat 9 aata hai: size 3, rent 19. Kitaab ke 9 flats ab size 6 ke liye 19.3 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[41,42,43,44],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[45,46],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"9","tone":"second"},{"label":"Slope","value":"1.73","tone":"main"},{"label":"Rent at size 6","value":"19.3","tone":"third"}]},{"caption":{"en":"Flat 10 comes: size 7, rent 30. The 10 flats in the book now say 20.3 for size 6.","hi-Latn":"Flat 10 aata hai: size 7, rent 30. Kitaab ke 10 flats ab size 6 ke liye 20.3 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[47,48,49,50],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[51,52],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"10","tone":"second"},{"label":"Slope","value":"1.94","tone":"main"},{"label":"Rent at size 6","value":"20.3","tone":"third"}]},{"caption":{"en":"Flat 11 comes: size 5, rent 27. The 11 flats in the book now say 21.0 for size 6.","hi-Latn":"Flat 11 aata hai: size 5, rent 27. Kitaab ke 11 flats ab size 6 ke liye 21.0 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[53,54,55,56],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[57,58],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"11","tone":"second"},{"label":"Slope","value":"1.86","tone":"main"},{"label":"Rent at size 6","value":"21.0","tone":"third"}]},{"caption":{"en":"Flat 12 comes: size 8, rent 36. The 12 flats in the book now say 22.1 for size 6.","hi-Latn":"Flat 12 aata hai: size 8, rent 36. Kitaab ke 12 flats ab size 6 ke liye 22.1 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[59,60,61,62],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[63,64],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"12","tone":"second"},{"label":"Slope","value":"2.24","tone":"main"},{"label":"Rent at size 6","value":"22.1","tone":"third"}]}]},{"frames":[{"caption":{"en":"Flat 2 comes: size 8, rent 19. The 2 flats in the book now say 15.8 for size 6.","hi-Latn":"Flat 2 aata hai: size 8, rent 19. Kitaab ke 2 flats ab size 6 ke liye 15.8 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[0,1,2,3],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[4,5],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"2","tone":"second"},{"label":"Slope","value":"1.60","tone":"main"},{"label":"Rent at size 6","value":"15.8","tone":"third"}]},{"caption":{"en":"Flat 3 comes: size 5, rent 15. The 3 flats in the book now say 16.1 for size 6.","hi-Latn":"Flat 3 aata hai: size 5, rent 15. Kitaab ke 3 flats ab size 6 ke liye 16.1 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[6,7,8,9],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[10,11],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"3","tone":"second"},{"label":"Slope","value":"1.58","tone":"main"},{"label":"Rent at size 6","value":"16.1","tone":"third"}]},{"caption":{"en":"Flat 4 comes: size 9, rent 22. The 4 flats in the book now say 16.3 for size 6.","hi-Latn":"Flat 4 aata hai: size 9, rent 22. Kitaab ke 4 flats ab size 6 ke liye 16.3 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[12,13,14,15],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[16,17],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"4","tone":"second"},{"label":"Slope","value":"1.73","tone":"main"},{"label":"Rent at size 6","value":"16.3","tone":"third"}]},{"caption":{"en":"Flat 5 comes: size 2, rent 11. The 5 flats in the book now say 16.5 for size 6.","hi-Latn":"Flat 5 aata hai: size 2, rent 11. Kitaab ke 5 flats ab size 6 ke liye 16.5 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[18,19,20,21],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[22,23],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"5","tone":"second"},{"label":"Slope","value":"1.58","tone":"main"},{"label":"Rent at size 6","value":"16.5","tone":"third"}]},{"caption":{"en":"Flat 6 comes: size 6, rent 20. Flat 1 leaves. The 5 flats in the book now say 17.4 for size 6.","hi-Latn":"Flat 6 aata hai: size 6, rent 20. Flat 1 jaata hai. Kitaab ke 5 flats ab size 6 ke liye 17.4 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[68,65,66,26,67],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[69,67],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"5","tone":"second"},{"label":"Slope","value":"1.50","tone":"main"},{"label":"Rent at size 6","value":"17.4","tone":"third"}]},{"caption":{"en":"Flat 7 comes: size 4, rent 18. Flat 2 leaves. The 5 flats in the book now say 18.4 for size 6.","hi-Latn":"Flat 7 aata hai: size 4, rent 18. Flat 2 jaata hai. Kitaab ke 5 flats ab size 6 ke liye 18.4 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[73,70,71,31,72],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[74,75],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"5","tone":"second"},{"label":"Slope","value":"1.49","tone":"main"},{"label":"Rent at size 6","value":"18.4","tone":"third"}]},{"caption":{"en":"Flat 8 comes: size 9, rent 30. Flat 3 leaves. The 5 flats in the book now say 20.2 for size 6.","hi-Latn":"Flat 8 aata hai: size 9, rent 30. Flat 3 jaata hai. Kitaab ke 5 flats ab size 6 ke liye 20.2 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[79,76,77,37,78],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[80,81],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"5","tone":"second"},{"label":"Slope","value":"2.00","tone":"main"},{"label":"Rent at size 6","value":"20.2","tone":"third"}]},{"caption":{"en":"Flat 9 comes: size 3, rent 19. Flat 4 leaves. The 5 flats in the book now say 22.4 for size 6.","hi-Latn":"Flat 9 aata hai: size 3, rent 19. Flat 4 jaata hai. Kitaab ke 5 flats ab size 6 ke liye 22.4 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[85,82,83,43,84],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[86,87],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"5","tone":"second"},{"label":"Slope","value":"2.29","tone":"main"},{"label":"Rent at size 6","value":"22.4","tone":"third"}]},{"caption":{"en":"Flat 10 comes: size 7, rent 30. Flat 5 leaves. The 5 flats in the book now say 23.8 for size 6.","hi-Latn":"Flat 10 aata hai: size 7, rent 30. Flat 5 jaata hai. Kitaab ke 5 flats ab size 6 ke liye 23.8 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[91,88,89,49,90],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[92,93],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"5","tone":"second"},{"label":"Slope","value":"2.21","tone":"main"},{"label":"Rent at size 6","value":"23.8","tone":"third"}]},{"caption":{"en":"Flat 11 comes: size 5, rent 27. Flat 6 leaves. The 5 flats in the book now say 25.7 for size 6.","hi-Latn":"Flat 11 aata hai: size 5, rent 27. Flat 6 jaata hai. Kitaab ke 5 flats ab size 6 ke liye 25.7 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[97,94,95,55,96],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[98,99],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"5","tone":"second"},{"label":"Slope","value":"2.14","tone":"main"},{"label":"Rent at size 6","value":"25.7","tone":"third"}]},{"caption":{"en":"Flat 12 comes: size 8, rent 36. Flat 7 leaves. The 5 flats in the book now say 27.5 for size 6.","hi-Latn":"Flat 12 aata hai: size 8, rent 36. Flat 7 jaata hai. Kitaab ke 5 flats ab size 6 ke liye 27.5 kehte hain."},"panels":[{"type":"plot","x":[0,11],"y":[0,45],"marks":[103,100,101,61,102],"xLabel":"size","yLabel":"rent","title":{"en":"Square: new. Crosses: left","hi-Latn":"Square: naya. Cross: chala gaya"}},{"type":"plot","x":[1,13],"y":[8,32],"marks":[104,105],"xLabel":"flats seen","yLabel":"rent at size 6","title":{"en":"Answer for a flat of size 6","hi-Latn":"Size 6 wale flat ka jawab"}}],"readouts":[{"label":"In the book","value":"5","tone":"second"},{"label":"Slope","value":"2.21","tone":"main"},{"label":"Rent at size 6","value":"27.5","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What must be kept so that a least squares line can be updated when rows come and leave?",
+    "back": "Only sums: the table of products of the columns, ones included, and the products with the target. A row adds or subtracts its own part. Solve the small system when an answer is needed."
+  },
+  "related": [
+    "ml-mango-price-many-clues",
+    "ml-one-flat-pulls-the-line",
+    "ml-twin-clues-smallest-weights"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rent ki kitaab jo peeche mudkar nahi dekhti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `m` aur `d` se shuru hota hai: calls ki ginti aur features ki ginti. Phir `m` lines aati hain. `+` ke saath `d` features aur rent ho to flat jodna hai, `-` ke saath wahi ho to ek hatana hai, aur `?` ke saath `d` features hon to rent poochha gaya hai.",
+      "output_format": "Har `?` ke liye ek line: predicted rent 9 decimals ke saath, ya `wait` jab `predict` `None` return kare. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 30000`\n- `the sum of m over all cases ≤ 30000`\n- `1 ≤ d ≤ 4`\n- `0 ≤ feature ≤ 200, whole numbers`\n- `0 ≤ rent ≤ 5000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kitaab mein d + 1 se kam flats hon to jawab wait hai.",
+        "no_answer": "Sawaal ke samay d + 1 ya zyada flats hon to line hamesha tay hoti hai.",
+        "floating": "Rents 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Sabse achhi line ko flats ki list nahi chahiye, sirf unke kuch sums chahiye. Weights ki equations mein kaunse sums hote hain?",
+        "Har flat ko $a = (1, x_1, x_2, ...)$ likho. Equations $S w = v$ hain, jahan $S$ saare $a a^\\top$ ka jod hai aur $v$ saare $a y$ ka jod. Ek naya flat inme kya badalta hai?",
+        "Flat jodne par `S` mein ek chhoti table aur `v` mein ek row judti hai; hatane par utna hi ghatta hai. `S` ka sabse upar baayan number flats ginta hai. Chhota system tabhi solve karo jab koi poochhe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Flats ki poori list rakho aur har sawaal par equations shuru se banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Products ki (d + 1) by (d + 1) table aur rent ke saath products ka vector rakho; ek flat dono ko thoda sa badalta hai, aur sawaal par chhota system solve hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do flats hon to line dono se guzarti hai: size 3 par 120. Teen hon to average point size 4 aur rent 150 hai, aur line usse guzarti hai. Pehla flat jaane ke baad line (4, 140) aur (6, 210) se guzarti hai: size 5 par 175."
+            },
+            {
+              "explanation": "Teen flats 50 + 30 * x1 + 10 * x2 dete hain, isliye (2, 2) par 130. Do barabar flats mein se ek jaata hai aur line wahi rehti hai: (1, 1) par 90. Phir sirf do flats bachte hain, d + 1 = 3 se kam, isliye wait."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Flats ek ek karke dots ki tarah aate hain aur har kadam par line dobara fit hoti hai. Ek choice batati hai ki purane flats rehte hain ya paanch se zyada hone par jaate hain. Doosra plot ek flat ka predicted rent dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Rows aati-jaati rahen to least squares line badalne ke liye kya sambhaal kar rakhna padta hai?",
+        "back": "Sirf sums: columns ke products ki table, ones ke saath, aur target ke saath products. Row apna hissa jodti ya ghatati hai. Jawab chahiye ho tabhi chhota system solve karo."
+      }
+    }
+  }
+}

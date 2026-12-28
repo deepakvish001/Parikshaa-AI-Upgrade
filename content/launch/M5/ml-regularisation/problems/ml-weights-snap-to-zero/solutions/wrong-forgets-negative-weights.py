@@ -19,7 +19,7 @@ def main():
         y = np.array(data[at:at + n], dtype=np.float64)
         at += n
         w = snap_weights(X, y, lam)
-        print(int(np.sum(w == 0)), " ".join("%.6f" % (v + 0.0) for v in w))
+        print(int(np.sum(w == 0)), " ".join("%.9f" % (v + 0.0) for v in w))
 
 
 main()

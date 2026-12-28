@@ -17,7 +17,7 @@ def main():
         at += n * k
         shares, shift = row_shares(scores)
         for row, c in zip(shares, shift):
-            print(" ".join("%.6f" % x for x in row), "%.6f" % c)
+            print(" ".join("%.9f" % x for x in row), "%.9f" % c)
 
 
 main()

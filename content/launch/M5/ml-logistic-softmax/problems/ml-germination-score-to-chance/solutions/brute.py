@@ -19,7 +19,7 @@ def main():
         rows = [one(float(x)) for x in data[at + 1:at + 1 + n]]
         at += 1 + n
         for k in range(3):
-            print(" ".join("%.6f" % r[k] for r in rows))
+            print(" ".join("%.9f" % r[k] for r in rows))
 
 
 main()

@@ -22,7 +22,7 @@ def main():
         far, j, add = cross_the_line(w, b, q, x)
         print(int(j))
         for u, v in zip(far, add):
-            print("%.6f %.6f" % (u, v))
+            print("%.9f %.9f" % (u, v))
 
 
 main()

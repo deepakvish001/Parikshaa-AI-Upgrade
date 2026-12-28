@@ -24,7 +24,7 @@ def main():
         at += n
         z = np.array(data[at:at + n * m], dtype=np.float64).reshape(n, m)
         at += n * m
-        print(" ".join("%.6f" % v for v in guess_prices(z, rained, rain, dry)))
+        print(" ".join("%.9f" % v for v in guess_prices(z, rained, rain, dry)))
 
 
 main()

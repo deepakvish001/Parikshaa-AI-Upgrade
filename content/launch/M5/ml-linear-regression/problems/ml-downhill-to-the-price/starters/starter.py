@@ -16,8 +16,8 @@ def main():
         sold = np.array(data[at:at + n * (d + 1)], dtype=np.float64).reshape(n, d + 1)
         at += n * (d + 1)
         losses, b, w = walk_downhill(sold[:, :d], sold[:, d], rate, steps)
-        print(" ".join("%.6f" % v for v in losses))
-        print(" ".join("%.6f" % v for v in [b, *w]))
+        print(" ".join("%.9f" % v for v in losses))
+        print(" ".join("%.9f" % v for v in [b, *w]))
 
 
 main()

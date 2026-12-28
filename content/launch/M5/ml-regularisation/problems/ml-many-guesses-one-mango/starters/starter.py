@@ -17,9 +17,9 @@ def main():
         scale = np.array(data[at:at + R * n], dtype=np.float64).reshape(R, n)
         at += R * n
         noise, table, best = split_error(guesses, scale)
-        print("%.6f %d" % (noise, best))
+        print("%.9f %d" % (noise, best))
         for row in table:
-            print("%.6f %.6f %.6f" % tuple(row))
+            print("%.9f %.9f %.9f" % tuple(row))
 
 
 main()

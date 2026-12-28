@@ -23,7 +23,7 @@ def main():
             shares = [share(row, j) for j in range(k)]
             j = shares.index(max(shares))
             shift = math.log(shares[j]) - row[j]
-            print(" ".join("%.6f" % x for x in shares + [shift]))
+            print(" ".join("%.9f" % x for x in shares + [shift]))
 
 
 main()

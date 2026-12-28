@@ -27,7 +27,7 @@ def main():
             for j in range(m):
                 sums[j] += c * price(float(data[at + j]), rained[i])
             at += m
-        print(" ".join("%.6f" % (s / weights if weights > 0 else 0.0) for s in sums))
+        print(" ".join("%.9f" % (s / weights if weights > 0 else 0.0) for s in sums))
 
 
 main()

@@ -32,7 +32,7 @@ def main():
             X.append(row[:d])
             y.append(row[d])
         b, w = rent_line(X, y, lam)
-        print(" ".join("%.6f" % v for v in [b] + w))
+        print(" ".join("%.9f" % v for v in [b] + w))
 
 
 main()

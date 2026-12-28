@@ -27,7 +27,7 @@ def main():
             step = (goal - total) / squares
             foot = [v + step * a for a, v in zip(w, x)]
             far = math.sqrt(sum((f - v) ** 2 for f, v in zip(foot, x)))
-            print("%.6f %.6f" % (far if total >= goal else -far, (goal - total) / w[best]))
+            print("%.9f %.9f" % (far if total >= goal else -far, (goal - total) / w[best]))
 
 
 main()

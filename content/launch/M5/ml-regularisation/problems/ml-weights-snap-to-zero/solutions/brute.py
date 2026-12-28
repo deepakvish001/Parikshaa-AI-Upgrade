@@ -32,7 +32,7 @@ def main():
         y = [float(v) for v in data[at:at + n]]
         at += n
         w = snap_weights(X, y, lam)
-        print(sum(1 for v in w if v == 0), " ".join("%.6f" % (v + 0.0) for v in w))
+        print(sum(1 for v in w if v == 0), " ".join("%.9f" % (v + 0.0) for v in w))
 
 
 main()

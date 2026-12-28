@@ -35,9 +35,9 @@ def main():
             rows.append([float(v) for v in data[at:at + n]])
             at += n
         noise, table, best = split_error([rows[k * B:(k + 1) * B] for k in range(K)], rows[K * B:])
-        print("%.6f %d" % (noise, best))
+        print("%.9f %d" % (noise, best))
         for row in table:
-            print("%.6f %.6f %.6f" % tuple(row))
+            print("%.9f %.9f %.9f" % tuple(row))
 
 
 main()

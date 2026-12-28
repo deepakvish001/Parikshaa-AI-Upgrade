@@ -21,7 +21,7 @@ def main():
         rent = [int(v) for v in data[at + 1 + n:at + 1 + 2 * n]]
         at += 1 + 2 * n
         slope, intercept = rent_line(size, rent)
-        print("%.6f %.6f" % (slope, intercept))
+        print("%.9f %.9f" % (slope, intercept))
 
 
 main()

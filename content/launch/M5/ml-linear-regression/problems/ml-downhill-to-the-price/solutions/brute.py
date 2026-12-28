@@ -32,8 +32,8 @@ def main():
             X.append(row[:-1])
             y.append(row[-1])
         losses, b, w = walk_downhill(X, y, rate, steps)
-        print(" ".join("%.6f" % v for v in losses))
-        print(" ".join("%.6f" % v for v in [b] + w))
+        print(" ".join("%.9f" % v for v in losses))
+        print(" ".join("%.9f" % v for v in [b] + w))
 
 
 main()
