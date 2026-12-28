@@ -2,7 +2,7 @@
 
 "One tablet serves all guests, and we have two troubles.
 
-On Saturday the Kapoors of Room 4 signed in, and at four they pressed Sign out. Later the tablet hung, so my helper put back its copy from noon. Up came Room 4's bill, ₹9,640, in front of Mr Mathew of Room 2! They **had** signed out.
+On Saturday the Kapoors of Room 4 signed in, and at four they pressed Sign out. Later the tablet hung, so my helper put back its copy from noon. Up came their bill, ₹9,640, in front of Mr Mathew of Room 2! They **had** signed out.
 
 And nobody can order food. A guest signs in and sees the bill, but 'My food orders' says 'Please sign in', every time."
 

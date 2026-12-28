@@ -1,0 +1,1035 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-gas-forgotten-pin",
+  "version": 1,
+  "title": "The message with the new-pin link",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "one-time-link",
+      "open-redirect"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Who may see it",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Do what the grandson did: ask for a link, use it, and send the very same request again. Then look at what the second answer had to go by.",
+    "Two questions for two reports. What is different on the server after a link was used? And who decides where the page goes after sign-in, by looking at what?",
+    "A used link must be forgotten on the server, and so must every older link when a newer one is made. For the second report, ask what a browser makes of an address that begins with two slashes, or with a slash and a backslash."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "pins.js",
+        "content": {
+          "$file": "start/pins.js"
+        }
+      },
+      {
+        "path": "links.js",
+        "content": {
+          "$file": "start/links.js"
+        }
+      },
+      {
+        "path": "sessions.js",
+        "content": {
+          "$file": "start/sessions.js"
+        }
+      },
+      {
+        "path": "customers.js",
+        "content": {
+          "$file": "start/customers.js"
+        }
+      },
+      {
+        "path": "public/app.js",
+        "content": {
+          "$file": "start/public/app.js"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/signin.html",
+        "content": {
+          "$file": "start/public/signin.html"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sms.js",
+        "content": {
+          "$file": "start/sms.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    },
+    {
+      "path": "pins.js",
+      "content": {
+        "$file": "reference/pins.js"
+      }
+    },
+    {
+      "path": "links.js",
+      "content": {
+        "$file": "reference/links.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "two-slashes-only",
+      "why": "Refuses an address that begins with two slashes, but a browser reads a slash and a backslash the same way.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/two-slashes-only/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "always-first-page",
+      "why": "Never uses `next` at all, so nobody comes back to the page they had asked for.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/always-first-page/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "older-link-alive",
+      "why": "Marks the used link alone, so an older SMS of the same customer still changes the pin.",
+      "files": [
+        {
+          "path": "pins.js",
+          "content": {
+            "$file": "wrong/older-link-alive/pins.js"
+          }
+        },
+        {
+          "path": "links.js",
+          "content": {
+            "$file": "wrong/older-link-alive/links.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spent-too-early",
+      "why": "Throws the link away before it looks at the pin, so one slip of the finger costs the customer a new SMS.",
+      "files": [
+        {
+          "path": "pins.js",
+          "content": {
+            "$file": "wrong/spent-too-early/pins.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "same-sms-again",
+      "hidden": false,
+      "title": {
+        "en": "The same SMS opened a second time",
+        "hg": "Wahi SMS doosri baar khola"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/forgot",
+          "json": {
+            "consumer": "ST-20418"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/ops/outbox",
+          "save": {
+            "link": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/reset",
+          "json": {
+            "token": "{{link}}",
+            "pin": "8250"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/reset",
+          "json": {
+            "token": "{{link}}",
+            "pin": "1111"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 410,
+          "say": {
+            "en": "The link from the SMS was used once already, and it has changed the pin again.",
+            "hg": "SMS ka link ek baar use ho chuka tha, phir bhi usne pin dobara badal diya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-20418",
+            "pin": "1111"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-20418",
+            "pin": "8250"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "forwarded-link",
+      "hidden": false,
+      "title": {
+        "en": "The forwarded sign-in link",
+        "hg": "Forward kiya hua sign-in link"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-20733",
+            "pin": "7302",
+            "next": "//annapurna-gas.example/pin"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.goTo",
+          "is": "/",
+          "say": {
+            "en": "The page would go on to another site after sign-in. The answer's `goTo` should be `/` here.",
+            "hg": "Sign-in ke baad page kisi doosri site par chala jaayega. Yahan jawab ka `goTo` `/` hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-20733",
+            "pin": "7302",
+            "next": "https://annapurna-gas.example/pin"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.goTo",
+          "is": "/",
+          "say": {
+            "en": "The page would go on to another site after sign-in. The answer's `goTo` should be `/` here.",
+            "hg": "Sign-in ke baad page kisi doosri site par chala jaayega. Yahan jawab ka `goTo` `/` hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "back-to-my-page",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Back to the page that was asked for",
+        "hg": "Jo page maanga tha, wahin wapas"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/me/deliveries"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-20418",
+            "pin": "0000",
+            "next": "/?month=2026-09"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-20418",
+            "pin": "4186",
+            "next": "/?month=2026-09"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.goTo",
+          "is": "/?month=2026-09"
+        },
+        {
+          "do": "request",
+          "path": "/api/me/deliveries?month=2026-08"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "date": "2026-08-11",
+              "cylinders": 1,
+              "paid": 903
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-20418",
+            "pin": "4186"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.goTo",
+          "is": "/"
+        }
+      ]
+    },
+    {
+      "id": "new-pin-new-start",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "A new pin ends the old sign-ins",
+        "hg": "Naya pin purane sign-in khatam karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-20733",
+            "pin": "7302"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/me"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "consumer": "ST-20733",
+            "name": "Nasreen Siddiqui"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/forgot",
+          "json": {
+            "consumer": "ST-20733"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/ops/outbox",
+          "save": {
+            "link": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/reset",
+          "json": {
+            "token": "{{link}}",
+            "pin": "6047"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/api/me"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-20733",
+            "pin": "7302"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-20733",
+            "pin": "6047"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "two-messages",
+      "hidden": true,
+      "title": {
+        "en": "Two messages, only the newer one counts",
+        "hg": "Do SMS, sirf naya wala chalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/forgot",
+          "json": {
+            "consumer": "ST-21056"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/ops/outbox",
+          "save": {
+            "other": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/forgot",
+          "json": {
+            "consumer": "ST-20418"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/ops/outbox",
+          "save": {
+            "first": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/forgot",
+          "json": {
+            "consumer": "ST-20418"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/ops/outbox",
+          "save": {
+            "second": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/reset",
+          "json": {
+            "token": "{{first}}",
+            "pin": "1111"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 410,
+          "say": {
+            "en": "A newer link was sent, but the older one still changes the pin.",
+            "hg": "Naya link ja chuka hai, phir bhi purana link pin badal deta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/reset",
+          "json": {
+            "token": "{{second}}",
+            "pin": "5093"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/reset",
+          "json": {
+            "token": "{{first}}",
+            "pin": "1111"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 410
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/reset",
+          "json": {
+            "token": "{{second}}",
+            "pin": "1111"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 410
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-20418",
+            "pin": "5093"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/reset",
+          "json": {
+            "token": "{{other}}",
+            "pin": "3358"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204,
+          "say": {
+            "en": "Another customer's link stopped working too.",
+            "hg": "Doosre customer ka link bhi band ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-21056",
+            "pin": "3358"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "other-addresses",
+      "hidden": true,
+      "title": {
+        "en": "Other addresses in the sign-in link",
+        "hg": "Sign-in link me doosre address"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-20418",
+            "pin": "4186",
+            "next": "/\\cheap-gas.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.goTo",
+          "is": "/",
+          "say": {
+            "en": "The page would go on to another site after sign-in. The answer's `goTo` should be `/` here.",
+            "hg": "Sign-in ke baad page kisi doosri site par chala jaayega. Yahan jawab ka `goTo` `/` hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-20418",
+            "pin": "4186",
+            "next": "\\\\cheap-gas.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.goTo",
+          "is": "/",
+          "say": {
+            "en": "The page would go on to another site after sign-in. The answer's `goTo` should be `/` here.",
+            "hg": "Sign-in ke baad page kisi doosri site par chala jaayega. Yahan jawab ka `goTo` `/` hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-20418",
+            "pin": "4186",
+            "next": "http://cheap-gas.example/?month=2026-09"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.goTo",
+          "is": "/",
+          "say": {
+            "en": "The page would go on to another site after sign-in. The answer's `goTo` should be `/` here.",
+            "hg": "Sign-in ke baad page kisi doosri site par chala jaayega. Yahan jawab ka `goTo` `/` hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-20418",
+            "pin": "4186",
+            "next": "/?month=2026-08"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.goTo",
+          "is": "/?month=2026-08"
+        }
+      ]
+    },
+    {
+      "id": "slip-of-the-finger",
+      "hidden": true,
+      "title": {
+        "en": "A wrong new pin, then a right one",
+        "hg": "Pehle galat naya pin, phir sahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/forgot",
+          "json": {
+            "consumer": "ST-20418"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/ops/outbox",
+          "save": {
+            "link": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/reset",
+          "json": {
+            "token": "{{link}}",
+            "pin": "82"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/reset",
+          "json": {
+            "token": "{{link}}",
+            "pin": "82a0"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/reset",
+          "json": {
+            "token": "{{link}}",
+            "pin": "8250"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204,
+          "say": {
+            "en": "After a pin that was refused, the link should still be good.",
+            "hg": "Pin mana hone ke baad bhi link chalna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/reset",
+          "json": {
+            "token": "not-a-link",
+            "pin": "8250"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 410
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/forgot",
+          "json": {
+            "consumer": "ST-99999"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/ops/outbox"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "half-an-hour",
+      "hidden": true,
+      "title": {
+        "en": "Good for thirty minutes, not longer",
+        "hg": "Tees minute tak chalta hai, zyada nahi"
+      },
+      "files": {
+        "clock.js": "import { outbox } from \"./sms.js\";\n\n// Moves on as messages are sent.\nconst start = Date.parse(\"2026-10-06T18:05:00+05:30\");\nconst minutes = [0, 0, 29, 60];\nexport const now = () => start + minutes[Math.min(outbox.length, 3)] * 60_000;\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/forgot",
+          "json": {
+            "consumer": "ST-20418"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/ops/outbox",
+          "save": {
+            "early": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/forgot",
+          "json": {
+            "consumer": "ST-20733"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/ops/outbox",
+          "save": {
+            "late": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/reset",
+          "json": {
+            "token": "{{early}}",
+            "pin": "8250"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/forgot",
+          "json": {
+            "consumer": "ST-21056"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/pin/reset",
+          "json": {
+            "token": "{{late}}",
+            "pin": "6047"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 410
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "consumer": "ST-20733",
+            "pin": "7302"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-neighbours-gas-bill",
+    "web-homestay-shared-tablet"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Naye pin wale link ka SMS",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Wahi karo jo pote ne kiya: link maango, use karo, aur wahi request dobara bhejo. Phir dekho ki doosre jawab ke paas dekhne ko kya tha.",
+        "Do shikayat, do sawaal. Link use hone ke baad server par kya badalta hai? Aur sign-in ke baad page kahan jaaye, ye kaun tay karta hai, kya dekhkar?",
+        "Use ho chuka link server ko bhool jaana chahiye, aur naya link bante hi saare purane bhi. Doosri shikayat ke liye socho ki do slash se, ya slash aur backslash se shuru hone wale address ko browser kya samajhta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
