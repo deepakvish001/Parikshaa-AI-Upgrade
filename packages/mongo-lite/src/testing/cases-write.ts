@@ -24,6 +24,8 @@ export function writes(c: Cases): void {
   );
   c.updateDoc({ list: [{ a: [1, 2] }, { a: [3] }], big: 2147483647 }, { $push: { "list.$[].a": 9 } }, { $inc: { big: 1 } }, { $set: { "list.0.a.1": 7 } }, { $pull: { "list.$[].a": { $lt: 3 } } }, { $pull: { list: { a: 3 } } });
 
+  c.updateDoc({ n: 5, price: 7 }, { $set: { price: { $min: [5, 9] } } }, { $set: { old: "$price" } }, [{ $set: { old: "$price" } }]);
+
   // ---- Updates that find what to change
   c.updateWith("people", { "scores.s": "math" }, { $set: { "scores.$.v": 1 } }, {}, true);
   c.updateWith("people", { scores: { $elemMatch: { s: "sci", v: { $gt: 60 } } } }, { $inc: { "scores.$.v": 1 } }, {}, true);

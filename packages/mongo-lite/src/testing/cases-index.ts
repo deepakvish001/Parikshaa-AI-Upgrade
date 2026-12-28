@@ -65,5 +65,39 @@ export function indexes(c: Cases): void {
     await t.createIndex({ b: 1 }, { hidden: true });
     return [brief(await t.find({ b: "x" }).explain("queryPlanner")), await outcome(t.find({ b: "x" }).hint({ b: 1 }).toArray()), await t.indexes()];
   });
+  // ---- What the commands beside `find` read, and what a pipeline takes from its index alone
+  const asked = (name: string, make: Any[], commands: Any[]): void => {
+    for (const q of commands) {
+      c.steps(`explain, ${name}: ${JSON.stringify(q)}`, async (db) => {
+        const t = db.collection("t");
+        await t.insertMany(DOCS as Any[]);
+        for (const [k, o = {}] of make) await t.createIndex(k, o);
+        const cmd = Array.isArray(q) ? { aggregate: "t", pipeline: q, cursor: {} } : q;
+        return outcome(db.command({ explain: cmd, verbosity: "executionStats" }).then(brief));
+      });
+    }
+  };
+  const one = { $group: { _id: 1, n: { $sum: 1 } } };
+  asked("a and b together, and c", [[{ a: 1, b: 1 }], [{ c: 1 }]], [
+    { distinct: "t", key: "a" }, { distinct: "t", key: "a", query: { a: { $gt: 4 } } }, { distinct: "t", key: "t" }, { distinct: "t", key: "a", query: { t: "n5" } }, { count: "t" }, { count: "t", query: {} }, { count: "t", query: { a: 3 } }, { count: "t", query: { a: { $gte: 3 } } }, { count: "t", query: { a: { $in: [1, 3] } } }, { count: "t", query: { t: "n5" } }, { count: "t", query: { a: 3, t: "n5" } }, { count: "t", query: { a: 3, b: "x" } },
+    [{ $match: { a: 3 } }, one], [{ $match: { a: { $gt: 3 } } }, one], [{ $match: { a: 3, t: "n5" } }, one], [{ $match: {} }, one], [{ $match: { a: 3 } }, { $count: "n" }],
+    [{ $match: { a: 3 } }, { $sort: { b: 1 } }, { $limit: 2 }, { $project: { _id: 0, b: 1 } }], [{ $match: { a: 3 } }, { $project: { _id: 0, a: 1, b: 1 } }], [{ $match: { a: 3 } }, { $project: { b: 1 } }], [{ $project: { b: 1 } }], [{ $match: { a: 3 } }, { $project: { _id: 0, z: { $concat: ["$b", "!"] } } }], [{ $match: { a: 3, t: "n5" } }, { $project: { _id: 0, b: 1 } }], [{ $match: { a: 3 } }, { $group: { _id: null, n: { $max: "$b" } } }], [{ $match: { a: 3 } }, { $group: { _id: null, n: { $max: "$t" } } }],
+    [{ $sort: { c: -1 } }, { $skip: 1 }, { $limit: 2 }], [{ $match: { a: 3 } }, { $addFields: { z: 1 } }], [{ $match: { a: { $gt: 3 } } }, { $sort: { t: 1 } }, { $limit: 2 }],
+    { find: "t", filter: { a: { $gt: 2 } }, skip: 2, limit: 2 }, { find: "t", filter: {}, sort: { c: 1 }, skip: 3 }, { find: "t", filter: { a: { $gt: 2 } }, sort: { t: 1 }, skip: 2, limit: 2 }, { find: "t", filter: { t: "n5" }, limit: 1 }, { find: "t", filter: { a: 3 }, limit: 1 }, { find: "t", filter: { c: 3 }, limit: 1 },
+  ]);
+  asked("t unique", [[{ t: 1 }, { unique: true }]], [{ find: "t", filter: { t: "n5" } }, { find: "t", filter: { t: "n5" }, projection: { t: 1 } }, { find: "t", filter: { t: { $in: ["n5"] } } }, { find: "t", filter: { t: "n5", a: 1 } }, { find: "t", filter: { t: "none" } }, { find: "t", filter: { t: null } }]);
+
+  c.steps("index with a collation", async (db) => {
+    const u = db.collection("u");
+    const same = { locale: "en", strength: 2 };
+    const out: Any[] = [await u.createIndex({ e: 1 }, { unique: true, collation: same }), (await u.indexes())[1], await u.createIndex({ e: 1 }, { unique: true, collation: same })];
+    const docs: Any[] = [{ _id: 1, e: "Asha" }, { _id: 2, e: "bilal" }, { _id: 3, e: "Chitra" }, { _id: 4, e: "ASHA" }, { _id: 5 }, { _id: 6, e: "BILAL" }, { _id: 7, e: 5 }, { _id: 8, e: ["dev", "Dev"] }];
+    // The key itself is told in the library's own bytes there, and as the value here.
+    for (const d of docs) out.push((await outcome(u.insertOne(d).then(() => "ok"))).code ?? "ok");
+    for (const [q, o] of [[{ e: "asha" }, {}], [{ e: "asha" }, { collation: same }], [{ e: { $gt: "a" } }, { collation: same }], [{ e: "asha" }, { collation: { locale: "en", strength: 1 } }], [{}, { sort: { e: 1 } }], [{}, { sort: { e: 1 }, collation: same }], [{ e: { $in: ["CHITRA", "ASHA"] } }, { collation: same }]] as Any[]) out.push([await u.find(q, o).toArray(), brief(await u.find(q, o).explain("executionStats"))]);
+    out.push(await outcome(u.createIndex({ e: 1 }, { name: "plain" })), (await u.indexes()).map((i) => i.name));
+    return out;
+  });
+
   more("explain of update, delete and count", async (t) => [await t.find({ a: 3 }).explain("allPlansExecution").then(brief), await t.find({ a: 3 }).explain().then((e: Any) => brief(e).plan)]);
 }
