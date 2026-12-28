@@ -241,3 +241,29 @@ and over 1 GB a submission. Not on 2 CPUs, and a warm builder shared by learners
 1. The proof first (the caller reaches the server in there, under gVisor, against hostile programs), then the run and its checks: Node and Express problems.
 2. The judged Run, the panel, four example problems, the brief.
 3. The database, its comparison in CI, `db` checks: MongoDB problems.
+
+### As built: steps 1 and 3 on the judge, and the API (28 Dec 2026)
+
+What the learner writes: [../content/SERVER-PROBLEM.md](../content/SERVER-PROBLEM.md). The form is `packages/core/src/server-project.ts` and `server-checks.ts`; the run is `packages/webjudge/src/server`.
+
+- **One sandbox a submission** (`sandbox.ts`), four namespaces: network, processes, IPC, mounts. Every process joins it, each with a session of its own; every program has also a process and an IPC namespace of its own
+  inside, so ending its first process ends all it started. `/tmp` is a disk of 64 MB in memory that goes with the submission; `/proc` shows only what is in there.
+- **Uids:** the slot's for the program, +1000 for the caller, +2000 for the database. The judge tells the caller what to send, one line at a time, and asks the database by a pipe of its own.
+- **Limits:** 256 MB for the program with all its children (looked at ten times a second, so a burst may pass it for a moment), 64 processes, 10 s of processor time, 10 s to start, 5 s a request, 25 s a check,
+  60 s a submission, 1 MB of an answer or a log, 16 MB a file.
+- **`packages/webjudge/src/server/stage.ts`** has the other stage, without any sandbox, for whoever writes a problem.
+
+**Measured** under gVisor 20261228 on 4 CPUs: 0.4 s to make the sandbox, about 0.7 s an Express check, 6.5 s a Submit of 9 checks (one with a restart), 0.3 s a run of a small program, 2 s a check with a database and a restart.
+On one CPU, as the container has, it will be slower: not measured.
+
+**The API** (`practice.ts`): Submit as for any web problem. `POST …/run` does the shown checks on the judge; with `input` it does the learner's own requests, up to 10 in one start
+(`{"cookies": true, "steps": [{"do": "request", "path": "/"}]}`). A result's `stdout` is JSON: `message`, `step`, `seen` (each request with its answer, or each run with its output) and `log`. A hidden check gives its verdict alone.
+`GET …/queue` says how many are before one sent now. Web projects wait in a queue of their own, so they never hold the code runner's slots.
+
+**Switch:** `JUDGE_SERVERS=on` in the judge's container (`sudo WEB_JUDGE_SERVERS=on ./scripts/setup-server.sh`), off unless set. The judge tries one small server at start; if that fails it says so in its log, refuses servers (503) and judges
+pages as before. `webStudio` in Learn settings opens both kinds to learners: do not import W6 and later before this switch is on, or their Submit says the judge is not there.
+
+**Hostile tests:** `scripts/webjudge-gvisor.sh` (needs `runsc`), 22 of them, for each row of the table above; a step of CI. What they found and what was done: a fork bomb took 54 s to kill one process at a time (now one kill of a
+namespace); a child left stopped brought the kernel's SIGHUP on the judge itself (now no process shares its session); shared memory outlived a check (now its own IPC each time); U+2028 in an answer broke a line-by-line pipe.
+
+**Not done:** TypeScript in a server problem; the image under Docker with `runsc` (no Docker where this was written); a true load of many learners.
