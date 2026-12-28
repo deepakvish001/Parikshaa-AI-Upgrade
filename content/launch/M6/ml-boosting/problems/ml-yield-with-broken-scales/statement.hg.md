@@ -4,13 +4,13 @@ Ek block office bahut se kheton ki kuch readings jaanta hai: baarish, soil, dhal
 
 Kya pata hai:
 
-- Khet ki asli yield $r$ ek base aur kai effects ka jod hai. Har effect **ek** reading par nirbhar hai, aur shapes alag hain: kuch dheere badhte hain, kuch kood jaate hain, kuch upar jaakar phir neeche aate hain. Har reading ka effect nahi hota, aur koi list nahi batati ki kiska hai.
+- Khet ki asli yield $r$ uski kuch readings par nirbhar hai, hamesha sab par nahi. Koi list nahi batati ki kaunsi readings maayne rakhti hain, ya kaise.
 - Theek taraazu asli yield plus thodi kismat likhta hai, lagbhag 3 upar ya neeche (normal, standard deviation 3).
-- Lagbhag **chaar mein se ek khet** kharab taraazu par tola gaya. Tab register mein bilkul galat number hota hai, zyadatar bahut bada, kabhi 0. Kuch galat numbers normal dikhte hain: teen guna likhi yield wala kamzor khet accha khet lagta hai.
+- Lagbhag **chaar mein se ek khet** kharab taraazu par tola gaya. Tab register mein bilkul galat number hota hai, zyadatar bahut bada, kabhi 0. Kuch galat numbers normal dikhte hain: kamzor khet ke aage acche khet jaisi yield likhi ho sakti hai.
 - District `0` practice ke liye hai: sirf 10 se 40 training farms, koi kismat nahi, aur kam kharab taraazu. Baaki sab districts mein 1500 ya zyada training farms hain.
 
-**Kab accept hoga?** Judge naye kheton ki asli yields $r_i$ jaanta hai. Har case mein mean absolute error is line tak aana chahiye:
+**Kab accept hoga?** Judge `m` naye kheton ki asli yields $r_i$ jaanta hai; $\hat{y}_i$ aapka prediction hai. Har case mein mean absolute error is line tak aana chahiye:
 
-$$\frac{1}{m} \sum_{i=1}^{m} |\hat{y}_i - r_i| \le 3.2$$
+$$\frac{1}{m} \sum_{i=1}^{m} |\hat{y}_i - r_i| \le 3.5$$
 
-Saare kheton ke liye ek hi beech ki value lagbhag 11 se chookti hai. Bina fixed seed ke random numbers mat use karna. Inputs ko mat badalna.
+Saare kheton ke liye ek hi beech ki value lagbhag 16 se chookti hai. Bina fixed seed ke random numbers mat use karna. Inputs ko mat badalna.

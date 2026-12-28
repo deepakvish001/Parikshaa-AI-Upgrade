@@ -10,10 +10,10 @@ def rule(district, p):
     r = random.Random(district * 6151 + 29)
     parts = []
     for j, shape in zip(r.sample(range(p), 4), r.sample(["ramp", "hump", "step", "wave"], 4)):
-        parts.append((j, shape, r.uniform(12, 20), r.uniform(30, 70), r.random() < 0.5))
+        parts.append((j, shape, r.uniform(18, 28), r.uniform(30, 70), r.random() < 0.5))
 
     def truth(x):
-        value = 16.0
+        value = 10.0
         for j, shape, high, c, flip in parts:
             z = x[j] - c
             if shape == "ramp":
@@ -34,7 +34,7 @@ def refuse(why):
     sys.exit(1)
 
 
-BAR = 3.2
+BAR = 3.5
 data = open(sys.argv[1]).read().split()
 said = open(sys.argv[3]).read().split()
 at, seen = 1, 0

@@ -29,7 +29,7 @@ The 200 and the 0 are single farms against several that agree. The middle value 
 - Broken scales err mostly upwards, so a mean is pulled up everywhere.
 - The effects add up, one reading each.
 
-> **Note:** Throwing out large numbers helps only in part: three times 20 is 60, which looks like a good farm.
+> **Note:** Throwing out large numbers helps only in part: a farm of 30 written as 60 looks like a good farm.
 
 ## Coming Up With The Solution
 

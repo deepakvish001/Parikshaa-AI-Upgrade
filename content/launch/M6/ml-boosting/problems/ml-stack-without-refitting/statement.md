@@ -8,7 +8,7 @@ and answers $x^\top \beta$ for a field $x$ (no constant is added). We want one m
 2. **Weights.** Find the $w$ with the smallest $\|y - Pw\|^2 + \mu \|w\|^2$ among all $w$ with $w_b \ge 0$ and $\sum_b w_b = 1$. As $\mu > 0$, there is exactly one.
 3. **Final answers.** Train each adviser once more, on **all** rows, and mix their guesses for the new fields with $w$.
 
-Step 1 taken word by word can mean thousands of trainings, with up to 150 numbers a field. It has to be done with far less work, and still be exact.
+Step 1 taken word by word can mean thousands of trainings, with up to 400 numbers a field. It has to be done with far less work, and still be exact.
 
 **Write `blend_advisers(X, y, village, lams, mu, new_X)`.** `village` holds whole numbers from 0 to `K - 1`, in any order; every village has at least one row and `K` is at least 2. Return three 1-D arrays:
 

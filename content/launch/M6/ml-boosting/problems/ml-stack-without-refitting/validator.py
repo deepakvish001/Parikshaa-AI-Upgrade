@@ -38,7 +38,7 @@ for _ in range(t):
     row = line().split()
     need(len(row) == 6, "n, d, K, B, q, mu")
     n, d, K, B, q = (int(v) for v in row[:5])
-    need(2 <= n <= 800 and 1 <= d <= 150 and 2 <= K <= n and 1 <= B <= 6 and 1 <= q <= 50 and 1 <= float(row[5]) <= 100, "sizes in range")
+    need(2 <= n <= 800 and 1 <= d <= 400 and 2 <= K <= n and 1 <= B <= 6 and 1 <= q <= 50 and 1 <= float(row[5]) <= 100, "sizes in range")
     size += n * d
     lams = [float(v) for v in line().split()]
     need(len(set(lams)) == B == len(lams) and min(lams) >= 1 and max(lams) <= 10000, "B different lam from 1 to 10000")
@@ -52,6 +52,6 @@ for _ in range(t):
     for _ in range(q):
         v = line().split()
         need(len(v) == d and all(-10 <= float(c) <= 10 for c in v), "a new row of d numbers")
-need(size <= 120000, "the sum of n * d is at most 120000")
+need(size <= 180000, "the sum of n * d is at most 180000")
 
 need(AT == len(DATA), "extra lines at the end")

@@ -8,7 +8,7 @@ seed, t, n, kind = A[0], A[1], A[2], A[3]
 out = [str(t)]
 for _ in range(t):
     if kind == "full":
-        m, d, K, B, q = 800, 150, 400, 6, 50
+        m, d, K, B, q = 450, 400, 440, 6, 50
     elif kind == "many":
         m, d, K, B, q = n, 10, n // 3, 6, 10
     elif kind == "halves":

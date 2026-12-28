@@ -1,4 +1,4 @@
-A farm office may keep only a few leaves in its yield tree, so it matters which leaf is opened next. Every leaf predicts the mean yield of its farms, and the **error** of the tree is the sum of $(y_i - \text{mean of its leaf})^2$ over all farms. Opening a leaf means cutting it in two at its best cut. The **gain** of that cut is how much the error falls.
+A farm office may keep only a few leaves in its yield tree, so it matters which leaf is opened next. Every leaf predicts the mean yield of its farms, and the **error** of the tree is the sum of $(y_i - \text{mean of its leaf})^2$ over all farms, where $y_i$ is the yield of farm `i`. Opening a leaf means cutting it in two at its best cut. The **gain** of that cut is how much the error falls.
 
 The function `best_cut(X, y, rows, low)` is given. It returns `(gain, feature, threshold)` for the farms in the integer array `rows`; both new leaves get at least `low` farms. If no cut has a gain above `1e-9`, it returns `(0.0, -1, 0.0)`.
 

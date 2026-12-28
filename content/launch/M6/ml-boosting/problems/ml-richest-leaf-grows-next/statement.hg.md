@@ -1,4 +1,4 @@
-Ek farm office apne yield tree mein sirf kuch hi leaves rakh sakta hai, isliye ye maayne rakhta hai ki agli kaunsi leaf khule. Har leaf apne kheton ki mean yield batati hai, aur tree ka **error** saare kheton par $(y_i - \text{leaf ka mean})^2$ ka sum hai. Leaf kholne ka matlab hai use uske sabse achhe cut par do mein kaatna. Us cut ka **gain** ye hai ki error kitna gira.
+Ek farm office apne yield tree mein sirf kuch hi leaves rakh sakta hai, isliye ye maayne rakhta hai ki agli kaunsi leaf khule. Har leaf apne kheton ki mean yield batati hai, aur tree ka **error** saare kheton par $(y_i - \text{leaf ka mean})^2$ ka sum hai, jahan $y_i$ khet `i` ki yield hai. Leaf kholne ka matlab hai use uske sabse achhe cut par do mein kaatna. Us cut ka **gain** ye hai ki error kitna gira.
 
 Function `best_cut(X, y, rows, low)` diya hua hai. Integer array `rows` ke kheton ke liye wo `(gain, feature, threshold)` return karta hai; dono nayi leaves ko kam se kam `low` khet milte hain. Agar kisi cut ka gain `1e-9` se upar nahi, to wo `(0.0, -1, 0.0)` return karta hai.
 
