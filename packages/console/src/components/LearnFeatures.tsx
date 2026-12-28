@@ -57,7 +57,6 @@ const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
   planPage: { name: "Plan page", what: "The first page of the planner: learners write what they are preparing for and check what was understood. Off, the planner opens on its older page. It needs Plan wizard on." },
   // ---- The timed tests at the end of a stage ----
   webStudio: { name: "Web problems (Code Studio)", what: "Problems answered with HTML, CSS and JavaScript files: an editor with a live preview in the browser, and Submit judged in a real browser on the web judge (WEB_RUNNER_URL). Off: learners see no web problem anywhere.", },
-  serverStudio: { name: "Node and Express problems (Code Studio)", what: "Web problems answered with a Node program: Run and Submit both start it on the web judge, which needs SERVER_JUDGE=on there. It needs Web problems on. Off: learners see no such problem anywhere, and pages are judged as before." },
   stageTests: { name: "Stage tests", what: "A timed test at the end of each stage of the main course, on problems kept out of Practice: a first try, then a retake with other problems. The practice contests on the Contests page too, which a learner starts at any time. Off, no page shows any of them and an attempt under way stops." },
   // ---- Lane H ----
   landing: { name: "Landing page", what: "The page written in the console opens at the site's address in place of the present one.", first: "Changes the first page everyone sees." },

@@ -1,4 +1,4 @@
-import { decodeWebFiles, readServerCheck, readWebCheck, runServerCheck, runWebCheck, type ServerHost, type WebHost } from "@parikshaa/core";
+import { decodeWebFiles, readWebCheck, runWebCheck, type WebHost } from "@parikshaa/core";
 import type { RunRequest, RunResult, TestResult } from "@parikshaa/runner";
 
 /**
@@ -469,59 +469,6 @@ export const webJudge = async (request: RunRequest): Promise<RunResult> => {
     request.tests.map(async (t) => {
       const out = await runWebCheck(readWebCheck(t.input)!, host, files);
       return { id: t.id, status: out.ok ? ("passed" as const) : ("wrong_answer" as const), timeMs: 5, memoryKb: null, stdout: JSON.stringify({ step: out.step, message: out.message }), stderr: "" };
-    }),
-  );
-  return { compiled: true, tests };
-};
-
-/** A Node problem (`runtime: node`): its program is a table of routes, which `serverJudge` answers from with no Node behind it. */
-export function serverItem(over: Record<string, unknown> = {}) {
-  const program = (routes: Record<string, readonly [status: number, body: unknown]>) => `// routes: ${JSON.stringify(routes)}\n`;
-  const get = (path: string) => ({ do: "request", method: "GET", path });
-  const check = (id: string, hidden: boolean, path: string, ...steps: unknown[]) => ({ id, hidden, title: { en: `Asks ${id}`, hg: `${id} poochta hai` }, steps: [get(path), ...steps] });
-  const right = { "/seats": [200, [{ n: 1 }, { n: 2 }]], "/seats/1": [200, { n: 1 }], "/seats/9": [404, { error: "no such seat" }] } as const;
-  return {
-    ...webItem(),
-    slug: "web-seat-api",
-    title: "The seat list",
-    placement: undefined,
-    statement: "The reading hall has two seats. **Write the API** that lists them at `/seats` and gives one at `/seats/1`.",
-    setup: { runtime: "node", entry: "server.js", allow_new: false, files: [{ path: "server.js", content: program({}) }, { path: "seats.json", content: "[1, 2]", read_only: true }] },
-    reference: [{ path: "server.js", content: program(right) }],
-    wrong: [
-      { id: "no-404", why: "answers 200 for a seat there is not", files: [{ path: "server.js", content: program({ ...right, "/seats/9": [200, null] }) }] },
-      { id: "one-seat", why: "forgets the second seat", files: [{ path: "server.js", content: program({ ...right, "/seats": [200, [{ n: 1 }]] }) }] },
-    ],
-    checks: [
-      check("list", false, "/seats", { expect: "status", is: 200 }),
-      check("both", false, "/seats", { expect: "json", count: 2 }),
-      check("one", false, "/seats/1", { expect: "json", is: { n: 1 } }),
-      check("missing-seat", true, "/seats/9", { expect: "status", is: 404 }),
-      check("second", true, "/seats", { expect: "json", at: "$[1].n", is: 2 }),
-    ],
-    ...over,
-  };
-}
-
-/** The web judge for `serverItem`'s programs: core's own reading of the checks, each answered from the program's table. */
-export const serverJudge = async (request: RunRequest): Promise<RunResult> => {
-  if (request.language !== "server") throw new Error(`the server judge was given ${request.language}`);
-  const files = decodeWebFiles(request.source);
-  if (files === null) return { compiled: false, compileOutput: "not files" };
-  const routes = JSON.parse(files["server.js"]!.replace(/^\/\/ routes: /, "")) as Record<string, readonly [number, unknown]>;
-  const host: ServerHost = {
-    ask: async (sent) => sent.map(({ path }) => (Object.hasOwn(routes, path) ? { status: routes[path]![0], headers: [], body: JSON.stringify(routes[path]![1]), ms: 1 } : { status: 404, headers: [], body: "", ms: 1 })),
-    restart: async () => "up",
-    run: async () => ({ code: 0, output: "" }),
-    log: async () => "",
-    running: async () => true,
-    file: async () => null,
-    sleep: async () => undefined,
-  };
-  const tests = await Promise.all(
-    request.tests.map(async (t) => {
-      const { ok, ...more } = await runServerCheck(readServerCheck(t.input)!, host);
-      return { id: t.id, status: ok ? ("passed" as const) : ("wrong_answer" as const), timeMs: 5, memoryKb: null, stdout: JSON.stringify({ ...more, log: "" }), stderr: "" };
     }),
   );
   return { compiled: true, tests };

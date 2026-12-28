@@ -13,7 +13,7 @@ import { LOG_MOST, openBox, type Answer, type Box, type SentRequest } from "./bo
  * judge have. Under gVisor: `runsc --network=none do -- npx vitest run src/server`, last passed whole on 28 Dec 2026.
  */
 const isRoot = process.getuid?.() === 0;
-const slot = isRoot ? { uid: 52000 + (process.pid % 900), gid: 52000 + (process.pid % 900) } : null;
+const slot = isRoot ? { uid: 61000 + (process.pid % 900), gid: 61000 + (process.pid % 900) } : null;
 
 let workRoot = "";
 beforeAll(async () => {

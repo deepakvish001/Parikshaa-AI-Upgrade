@@ -1,7 +1,7 @@
 import { accepts, normalise, type Checker, type RunRequest, type RunResult, type TestResult } from "@parikshaa/runner";
-import { encodeWebFiles, type StoredTests, type WebFiles } from "@parikshaa/core";
+import { encodeWebFiles, WEB_LANGUAGE, type StoredTests, type WebFiles } from "@parikshaa/core";
 import type { ContentType, GateMode, GateProblem } from "@parikshaa/store";
-import { bruteHeldTo, webCheck, webLanguage, webVersions } from "./content-rules.js";
+import { bruteHeldTo, webCheck, webVersions } from "./content-rules.js";
 import type { ContentChecker, DesignItem, DsaItem, LessonItem, McqItem, SqlItem, WebItem } from "./content/types.js";
 
 /**
@@ -405,7 +405,7 @@ async function web(item: WebItem, runner: Runner, out: GateOutcome, mode: GateMo
   (out as { built: Built }).built = { tests: built };
   if (mode === "produce") return;
   const tests = built.map((t) => ({ id: t.id, input: t.input, expected: t.expected }));
-  const judge = (files: WebFiles) => runner.all({ language: webLanguage(item), source: encodeWebFiles(files), tests, limits: { timeMs: WEB_CHECK_MS, memoryMb: 1024 } });
+  const judge = (files: WebFiles) => runner.all({ language: WEB_LANGUAGE, source: encodeWebFiles(files), tests, limits: { timeMs: WEB_CHECK_MS, memoryMb: 1024 } });
   // The judge leaves checks undone when a page hangs or its time runs out: that is no pass.
   const passes = (r: RunResult) => allPassed(r) && r.compiled && r.tests.length === tests.length;
   const files = webVersions(item);

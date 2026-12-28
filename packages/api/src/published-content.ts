@@ -1,6 +1,6 @@
 import { tagSlug, type OrgId, type OwnFamily } from "@parikshaa/core";
 import { practiceLearner, type CourseOrder, type LessonBrief, type PracticeStore, type PrepStore, type ProblemBrief, type TextTitles, type Track } from "@parikshaa/store";
-import { SERVER_LANGUAGE, WEB_LANGUAGE } from "@parikshaa/core";
+import { WEB_LANGUAGE } from "@parikshaa/core";
 import { COURSE_CHAPTERS, COURSE_MODULES, COURSE_TRACK } from "./course-problems.js";
 import { curriculumPlaces, type ModulePlace } from "./curriculum-places.js";
 import { patternsOf } from "./patterns.js";
@@ -139,7 +139,7 @@ export function publishedTracks(practice: PracticeStore, prep: PrepStore, now?: 
       ]);
       // The web problems' track goes with them: while their switch is off no learner's scope reads one (migration 0123),
       // and the track alone would be an empty course.
-      const tracks = briefs.some((p) => p.languages.includes(WEB_LANGUAGE) || p.languages.includes(SERVER_LANGUAGE)) ? allTracks : allTracks.filter((t) => t.slug !== WEB_TRACK);
+      const tracks = briefs.some((p) => p.languages.includes(WEB_LANGUAGE)) ? allTracks : allTracks.filter((t) => t.slug !== WEB_TRACK);
       const named = new Set(tracks.flatMap((t) => t.modules.flatMap((m) => m.items.flatMap((i) => (i.problemId === null ? [] : [i.problemId])))));
       const written = new Map(lessons.map((l) => [l.id, l]));
       return {

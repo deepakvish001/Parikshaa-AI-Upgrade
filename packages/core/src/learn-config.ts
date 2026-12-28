@@ -122,8 +122,6 @@ export const LEARN_FEATURE_IDS = [
   "stageTests",
   // ---- Code Studio: web problems (migration 0123 reads this id too: a learner sees none while it is off) ----
   "webStudio",
-  // Web problems whose answer is a Node program (migration 0124 reads this id; `webStudio` has to be on too).
-  "serverStudio",
   // ---- Lane H ----
   "landing",
   "termsPage",

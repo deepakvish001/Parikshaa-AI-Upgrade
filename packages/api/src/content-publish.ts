@@ -8,6 +8,7 @@ import {
   validateQuestion,
   VISUAL_LIMITS,
   isWebQuestion,
+  WEB_LANGUAGE,
   webFileKind,
   type CodeQuestion,
   type ProblemExtras,
@@ -41,7 +42,7 @@ import {
 import { canonicalJson } from "./content-bundle.js";
 import { defaultSet, type Built, type BuiltTest } from "./content-gates.js";
 import { extrasOf } from "./content-extras.js";
-import { webLanguage, webSetup } from "./content-rules.js";
+import { webSetup } from "./content-rules.js";
 import { collectMedia } from "./content-media-refs.js";
 import { localizeItem } from "./content-text.js";
 import { currentVisuals, traceVisualsOf } from "./content-visuals.js";
@@ -690,9 +691,9 @@ function web(item: WebItem, built: Built, format: TextFormat): ProblemProjection
     stem: item.statement,
     maxScore: 10,
     rubric: [],
-    language: webLanguage(item),
-    languages: [webLanguage(item)],
-    starters: { [webLanguage(item)]: JSON.stringify(webSetup(item)) },
+    language: WEB_LANGUAGE,
+    languages: [WEB_LANGUAGE],
+    starters: { [WEB_LANGUAGE]: JSON.stringify(webSetup(item)) },
     ...testsOf(built),
   };
   const code = item.reference.map((f) => ({ lang: WEB_FENCE[webFileKind(f.path)], src: f.content }));
@@ -1335,7 +1336,7 @@ export function projectionProblems(projection: Projection): GateProblem[] {
     // `web` is a language of Learn's alone: an exam's question may not offer it, which is all its own rule would say here
     // (its files and checks were read by gate 2).
     const web = isWebQuestion(p.question);
-    for (const x of validateQuestion(p.question, what)) if (!web || !/\.(?:language|starters\.(?:web|server))$/.test(x.path)) out.push({ gate: "store", message: `${x.path}: ${x.message}` });
+    for (const x of validateQuestion(p.question, what)) if (!web || !/\.(?:language|starters\.web)$/.test(x.path)) out.push({ gate: "store", message: `${x.path}: ${x.message}` });
   };
   if (projection.kind === "problem") problem(projection.problem, "problem");
   if (projection.kind === "lesson") {

@@ -31,7 +31,6 @@ import {
   type CodeQuestion,
   decodeWebFiles,
   encodeWebFiles,
-  isServerQuestion,
   isWebQuestion,
   submittedFiles,
   WEB_LANGUAGE,
@@ -649,8 +648,6 @@ export class PracticeService {
   /** Where a problem's tests are, when they are not in its row (test-sets.ts). */
   readonly #tests: TestSets;
   readonly #runs = new RateLimiter({ perSecond: 0.5, burst: 20 });
-  /** A Node problem's Run holds the web judge, which takes one at a time, for a second a check. */
-  readonly #serverRuns = new RateLimiter({ perSecond: 0.1, burst: 5 });
   readonly #submits = new RateLimiter({ perSecond: 0.2, burst: 10 });
   /** The published problems as a list shows them, with their titles in every language: every learner's alike (published-content.ts). */
   readonly #published: StampedCache<PublishedProblems>;
@@ -1412,16 +1409,13 @@ export class PracticeService {
   /** The same on a problem the caller has opened to the learner by a rule of its own (a stage test's attempt). */
   async runOn(learner: Learner, problem: PracticeProblem, answer: CodeAnswer, input: string | undefined, lane: JudgeLane) {
     const question = this.#code(problem, answer.language);
-    const server = isServerQuestion(question);
-    if (isWebQuestion(question) && !server) throw new PracticeError("not_practicable", "A web problem runs in the browser; Submit is judged here");
-    if (server && input !== undefined) throw new PracticeError("invalid", "This problem is run on its own checks");
-    this.#limit(server ? this.#serverRuns : this.#runs, learner.id);
+    if (isWebQuestion(question)) throw new PracticeError("not_practicable", "A web problem runs in the browser; Submit is judged here");
+    this.#limit(this.#runs, learner.id);
     // The visible tests, from the row: Run never reads storage.
     const samples = sampleTests(question);
     const tests =
       input !== undefined ? [{ id: "custom", input, expected: "" }] : samples.map((t, i) => ({ id: `sample-${i + 1}`, input: t.input, expected: t.expected }));
-    // A Node program runs where Submit does, on the shown checks alone, all of them: the learner reads each one's requests.
-    const result = await this.#run(question, server ? { ...answer, source: webSource(question, answer.source) } : answer, tests, lane, server ? { stop: WEB_SUBMIT_STOP } : { ownInput: input !== undefined });
+    const result = await this.#run(question, answer, tests, lane, { ownInput: input !== undefined });
     if (!result.compiled) return { compiled: false as const, compileOutput: result.compileOutput };
     return {
       compiled: true as const,

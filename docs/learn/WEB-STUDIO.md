@@ -236,18 +236,6 @@ with the web judge's queue: a class of 60 that presses Run together waits for mi
 *Measured* on one page, one client component and one route (16.5): 369 MB installed; `next build` 8.5 s of CPU; under gVisor on one CPU 14 s, 16 s of CPU, the largest process 522 MB. With its start and Chromium that is 20 s or more
 and over 1 GB a submission. Not on 2 CPUs, and a warm builder shared by learners would put their code side by side. It waits for a machine of 4 or more CPUs and 16 GB, in a container of its own, Submit only.
 
-### Built so far (28 Dec 2026)
-
-- **The proof**, as tests of the code that ships: `packages/webjudge/src/server/box.test.ts`, 15 tests, 12 of them a row of the table above. Whole natively, and under gVisor (`runsc` 20260727; there the loopback is up by itself).
-- **The box** (`server/box.ts`, `inside.ts`): the supervisor and the caller are Python, which is in the image already and holds a tenth of Node's memory. The program is ended with everything its uid owns, and watched for memory
-  every 0.1 s, all its processes together. What it leaves in `/tmp`, `/var/tmp` and `/dev/shm` goes with it.
-- **The checks** (`server-checks.ts` in core) and their judge (`server/judge.ts`). Added to the table above: `statuses` (of requests sent together, in any order), and `env` for a check. `db` is step 3's.
-- **As content**: a `web-problem` whose `setup.runtime` is `node`; its answer is judged in the language `server`. TypeScript for servers waits for the packages' types in the compiler.
-- **The switches**: `SERVER_JUDGE=on` (with `WEB_JUDGE=on`) for the judge, `serverStudio` (with `webStudio`) for learners, held by row-level security too (migration 0124). Both off.
-- **Run** goes to the judge with the shown checks alone: 5 at once, then one in 10 s, for each learner.
-
-Not yet: the Studio's panel, so no learner can open one; the queue's length; the brief; the database.
-
 ### Order
 
 1. The proof first (the caller reaches the server in there, under gVisor, against hostile programs), then the run and its checks: Node and Express problems.
