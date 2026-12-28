@@ -1,0 +1,504 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-delivery-areas",
+  "version": 1,
+  "title": "The areas of one round",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "routes",
+      "urls"
+    ],
+    "patterns": [
+      "query-string",
+      "filtering"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea that a query field given twice arrives as a list is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Params and query",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Print `req.query.area` in the route and try each address of the table. How many different kinds of value do you see?",
+    "It can be nothing, an empty text, a text, or a list of texts. Turn all of these into one kind before you filter.",
+    "Make a list of the names, without the empty ones. If it has none, send every delivery. Else keep each delivery whose area is in that list."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "deliveries.js",
+        "content": {
+          "$file": "start/deliveries.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-tick-only",
+      "why": "Compares each area with `req.query.area` itself, so two ticks find nothing.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-tick-only/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "part-of-a-name",
+      "why": "Calls `includes` on a text, so asking for Aundh Road brings Aundh too.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/part-of-a-name/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-is-an-error",
+      "why": "Answers 404 when no delivery goes to the area.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/nothing-is-an-error/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-is-a-name",
+      "why": "Looks for an area with an empty name, so `?area=` gives an empty list.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/empty-is-a-name/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-area",
+      "hidden": false,
+      "title": {
+        "en": "One area",
+        "hg": "Ek area"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/deliveries?area=Kothrud"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 45,
+              "area": "Kothrud",
+              "customer": "Meera Joshi",
+              "dabbas": 4
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/deliveries?area=Camp"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            41,
+            44
+          ]
+        }
+      ]
+    },
+    {
+      "id": "all",
+      "hidden": false,
+      "title": {
+        "en": "No area, and an empty one",
+        "hg": "Koi area nahi, aur khaali area"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/deliveries"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            41,
+            42,
+            43,
+            44,
+            45
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/deliveries?area="
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            41,
+            42,
+            43,
+            44,
+            45
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-areas",
+      "hidden": false,
+      "title": {
+        "en": "Two areas",
+        "hg": "Do areas"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/deliveries?area=Camp&area=Kothrud"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            41,
+            44,
+            45
+          ]
+        }
+      ]
+    },
+    {
+      "id": "whole-names",
+      "hidden": true,
+      "title": {
+        "en": "Names with a space, and names inside other names",
+        "hg": "Space wale naam, aur ek naam ke andar doosra naam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/deliveries?area=Aundh%20Road"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            43
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/deliveries?area=Aundh+Road"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            43
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/deliveries?area=Aundh"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            42
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/deliveries?area=Aundh+Road&area=Camp"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            41,
+            43,
+            44
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nothing-today",
+      "hidden": true,
+      "title": {
+        "en": "Areas where nothing goes",
+        "hg": "Aise areas jahan kuch nahi jaata"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/deliveries?area=Hadapsar"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Nothing goes to Hadapsar today. That is no fault: the status should be 200, and the answer an empty list.",
+            "hg": "Aaj Hadapsar kuch nahi jaata. Ye galti nahi hai: status 200 hona chahiye, aur jawab khaali list."
+          }
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/deliveries?area=camp"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/deliveries?area=Hadapsar&area=Baner"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/deliveries?area=Hadapsar&area=Aundh"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            42
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other-deliveries",
+      "hidden": true,
+      "title": {
+        "en": "Other deliveries, and an area ticked twice",
+        "hg": "Doosri deliveries, aur ek area do baar"
+      },
+      "files": {
+        "deliveries.js": "export const deliveries = [\n  { id: 9, area: \"Koregaon Park\", customer: \"Farida Khan\", dabbas: 2 },\n  { id: 3, area: \"Viman Nagar\", customer: \"Suresh Nair\", dabbas: 6 },\n  { id: 7, area: \"Koregaon Park\", customer: \"Anita Deshpande\", dabbas: 1 },\n  { id: 5, area: \"Baner\", customer: \"Rohan Patil\", dabbas: 2 },\n];\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/deliveries?area=Baner&area=Koregaon+Park"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            9,
+            7,
+            5
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/deliveries?area=Koregaon%20Park&area=Koregaon%20Park"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            9,
+            7
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/deliveries?area=Viman+Nagar&area="
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            3
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/deliveries?area=Baner&area=Viman+Nagar&area=Koregaon+Park"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            9,
+            3,
+            7,
+            5
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/deliveries"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            9,
+            3,
+            7,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek raaste ke areas",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Route me `req.query.area` print karo aur table ka har address chala kar dekho. Kitni alag tarah ki values dikhti hain?",
+        "Wo kuch bhi nahi, khaali text, ek text, ya texts ki list ho sakta hai. Filter karne se pehle in sabko ek hi tarah ka bana do.",
+        "Naamon ki list banao, khaali naam hata kar. List me kuch na ho to har delivery bhejo. Warna wahi deliveries rakho jinka area us list me hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

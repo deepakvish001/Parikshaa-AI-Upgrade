@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-orders-today",
+  "version": 1,
+  "title": "What to cook today",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "routes"
+    ],
+    "patterns": [
+      "route-order",
+      "route-params"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea that a fixed address must be matched before a route parameter is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Params and query",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Which route sends the 400 for `/orders/today`? Look at what its address fits.",
+    "Express tries the routes from the top of the file down. The first one that fits and answers has the request.",
+    "Write both new routes above `/orders/:id`. Each filters the orders and sends the list, empty or not. Ask for the day inside the route."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "orders.js",
+        "content": {
+          "$file": "start/orders.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "pending-too-low",
+      "why": "Puts `/orders/pending` below `/orders/:id`, which still refuses it with 400.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/pending-too-low/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refusal-removed",
+      "why": "Takes the digits check out of `/orders/:id`, so `/orders/tomorrow` gets 404 in place of 400.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/refusal-removed/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "day-of-the-start",
+      "why": "Asks for the day once, when the server starts, so after midnight the list is yesterday's.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/day-of-the-start/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-is-an-error",
+      "why": "Answers 404 on a day without orders.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/empty-is-an-error/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "today",
+      "hidden": false,
+      "title": {
+        "en": "Today's orders",
+        "hg": "Aaj ke orders"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/orders/today"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 202,
+              "for": "2026-03-09",
+              "customer": "Imran Shaikh",
+              "tiffins": 1,
+              "delivered": true
+            },
+            {
+              "id": 204,
+              "for": "2026-03-09",
+              "customer": "Lata Pawar",
+              "tiffins": 2,
+              "delivered": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pending",
+      "hidden": false,
+      "title": {
+        "en": "Orders not delivered yet, of any day",
+        "hg": "Jo orders abhi nahi pahunche, kisi bhi din ke"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/orders/pending"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 203,
+              "for": "2026-03-08",
+              "customer": "Joseph D'Souza",
+              "tiffins": 3,
+              "delivered": false
+            },
+            {
+              "id": 204,
+              "for": "2026-03-09",
+              "customer": "Lata Pawar",
+              "tiffins": 2,
+              "delivered": false
+            },
+            {
+              "id": 205,
+              "for": "2026-03-10",
+              "customer": "Meera Joshi",
+              "tiffins": 4,
+              "delivered": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one-order",
+      "hidden": false,
+      "title": {
+        "en": "One order by its id works as before",
+        "hg": "Id se ek order pehle jaisa chalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/orders/204"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.customer",
+          "is": "Lata Pawar"
+        },
+        {
+          "do": "request",
+          "path": "/orders/999"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such order"
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-words",
+      "hidden": true,
+      "title": {
+        "en": "Other words are still refused",
+        "hg": "Doosre shabd ab bhi mana hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/orders/tomorrow"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "An order id has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/204x"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "An order id has digits only"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            201,
+            202,
+            203,
+            204,
+            205
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nothing-to-cook",
+      "hidden": true,
+      "title": {
+        "en": "A day without orders",
+        "hg": "Aisa din jab koi order nahi"
+      },
+      "files": {
+        "clock.js": "export const today = () => \"2026-03-15\";\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/orders/today"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "There is no order for today. That is no fault: the status should be 200, and the answer an empty list.",
+            "hg": "Aaj ka koi order nahi hai. Ye galti nahi hai: status 200 hona chahiye, aur jawab khaali list."
+          }
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/orders/pending"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            203,
+            204,
+            205
+          ]
+        }
+      ]
+    },
+    {
+      "id": "after-midnight",
+      "hidden": true,
+      "title": {
+        "en": "Another day comes while the server runs, and all is delivered",
+        "hg": "Server chalte-chalte doosra din aata hai, aur sab pahunch gaya hai"
+      },
+      "files": {
+        "orders.js": "export const orders = [\n  {\n    \"id\": 310,\n    \"for\": \"2026-04-02\",\n    \"customer\": \"Suresh Nair\",\n    \"tiffins\": 1,\n    \"delivered\": true\n  },\n  {\n    \"id\": 309,\n    \"for\": \"2026-04-01\",\n    \"customer\": \"Farida Khan\",\n    \"tiffins\": 2,\n    \"delivered\": true\n  },\n  {\n    \"id\": 311,\n    \"for\": \"2026-04-02\",\n    \"customer\": \"Vaishali Kulkarni\",\n    \"tiffins\": 5,\n    \"delivered\": true\n  },\n  {\n    \"id\": 308,\n    \"for\": \"2026-04-01\",\n    \"customer\": \"Suresh Nair\",\n    \"tiffins\": 3,\n    \"delivered\": true\n  }\n];\n",
+        "clock.js": "let day = \"2026-04-01\";\nsetImmediate(() => { day = \"2026-04-02\"; });\nexport const today = () => day;\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/orders/today"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            310,
+            311
+          ],
+          "say": {
+            "en": "The day changed after the server had started, and GET /orders/today did not give the orders of the new day.",
+            "hg": "Server start hone ke baad din badal gaya, aur GET /orders/today ne naye din ke orders nahi diye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/pending"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/orders/308"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 308,
+            "for": "2026-04-01",
+            "customer": "Suresh Nair",
+            "tiffins": 3,
+            "delivered": true
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Aaj kya banana hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`/orders/today` par 400 kaun sa route bhejta hai? Dekho uske address me kya-kya fit hota hai.",
+        "Express routes ko file me upar se neeche dekhta hai. Jo pehla route fit ho kar jawab de, request usi ki hai.",
+        "Dono naye routes `/orders/:id` ke upar likho. Har route orders filter kare aur list bheje, khaali ho tab bhi. Din route ke andar poochho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
