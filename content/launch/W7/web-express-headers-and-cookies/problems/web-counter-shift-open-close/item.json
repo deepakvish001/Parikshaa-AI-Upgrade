@@ -1,0 +1,658 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-counter-shift-open-close",
+  "version": 1,
+  "title": "The clerk's shift at the pass counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "http"
+    ],
+    "patterns": [
+      "cookies",
+      "sessions"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common way of keeping a login on the server and its id in a cookie is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Headers and cookies",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Read `shifts.js` first: it can begin, find and end a shift, and it gives you an id. The cookie `shift` carries only this id. All else stays on the server.",
+    "Each sentence about the cookies is one option of `res.cookie`: who may read it, where it goes, how long it lives, whether it comes along from other sites, whether it needs https. Only one of these differs between the two cookies.",
+    "Keep the common options in one constant, with `secure` true only when `NODE_ENV` is `production`. On closing, end the shift in the store as well as clearing both cookies with their path, and take the clerk's name from the shift that you found."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "env": {
+      "COUNTER_PIN": "7305"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "counter.js",
+        "content": {
+          "$file": "start/counter.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "shifts.js",
+        "content": {
+          "$file": "start/shifts.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "counter.js",
+      "content": {
+        "$file": "reference/counter.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-the-cookie-ends",
+      "why": "Clears the cookies on closing but does not end the shift, so a kept copy of the id still works.",
+      "files": [
+        {
+          "path": "counter.js",
+          "content": {
+            "$file": "wrong/only-the-cookie-ends/counter.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "name-from-the-cookie",
+      "why": "Answers with the name in `clerkName`, which anybody can write.",
+      "files": [
+        {
+          "path": "counter.js",
+          "content": {
+            "$file": "wrong/name-from-the-cookie/counter.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "secure-everywhere",
+      "why": "Sets `secure` always, so over plain http the browser does not keep the cookies.",
+      "files": [
+        {
+          "path": "counter.js",
+          "content": {
+            "$file": "wrong/secure-everywhere/counter.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cleared-at-the-root",
+      "why": "Clears the cookies without their path, so the browser keeps the ones at `/counter`.",
+      "files": [
+        {
+          "path": "counter.js",
+          "content": {
+            "$file": "wrong/cleared-at-the-root/counter.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-day-at-the-counter",
+      "hidden": false,
+      "title": {
+        "en": "Open, look, close",
+        "hg": "Kholo, dekho, band karo"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/counter/shift"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/counter/open",
+          "json": {
+            "pin": "7305",
+            "clerk": "Asha Patil"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "clerk": "Asha Patil"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/counter/shift"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "clerk": "Asha Patil"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/counter/close"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/counter/shift"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "two-cookies",
+      "hidden": false,
+      "title": {
+        "en": "How the two cookies are set",
+        "hg": "Dono cookies kaise set hui"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/counter/open",
+          "json": {
+            "pin": "7305",
+            "clerk": "Asha Patil"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/last-cookies"
+        },
+        {
+          "expect": "json",
+          "at": "$.shift",
+          "has": {
+            "path": "/counter",
+            "maxAge": 28800,
+            "sameSite": "strict",
+            "httpOnly": true
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.clerkName",
+          "has": {
+            "path": "/counter",
+            "maxAge": 28800,
+            "sameSite": "strict",
+            "value": "Asha Patil",
+            "httpOnly": false
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.shift.secure",
+          "is": false,
+          "say": {
+            "en": "Here `NODE_ENV` is not `production` and there is no https: with `secure` the browser does not keep the cookie.",
+            "hg": "Yahan `NODE_ENV` `production` nahi hai aur https bhi nahi: `secure` ke saath browser cookie nahi rakhta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.clerkName.secure",
+          "is": false
+        }
+      ]
+    },
+    {
+      "id": "both-cleared",
+      "hidden": false,
+      "title": {
+        "en": "Closing clears both cookies",
+        "hg": "Band karne par dono cookies hat jaati hain"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/counter/open",
+          "json": {
+            "pin": "7305",
+            "clerk": "Asha Patil"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/counter/close"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/last-cookies"
+        },
+        {
+          "expect": "json",
+          "at": "$.shift",
+          "is": {
+            "cleared": true,
+            "path": "/counter"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.clerkName",
+          "is": {
+            "cleared": true,
+            "path": "/counter"
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-opened",
+      "hidden": false,
+      "title": {
+        "en": "A wrong pin, or no name",
+        "hg": "Galat pin, ya naam nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/counter/open",
+          "json": {
+            "pin": "0000",
+            "clerk": "Asha Patil"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/counter/open",
+          "json": {
+            "pin": "7305",
+            "clerk": "   "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/counter/open",
+          "json": {
+            "pin": "7305"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "a-kept-copy",
+      "hidden": true,
+      "title": {
+        "en": "A copy of the cookie after closing",
+        "hg": "Band hone ke baad cookie ki copy"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/counter/open",
+          "json": {
+            "pin": "7305",
+            "clerk": "Imran Khan"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/last-cookies",
+          "save": {
+            "id": "$.shift.value"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/counter/shift",
+          "headers": {
+            "cookie": "shift={{id}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "clerk": "Imran Khan"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/counter/close",
+          "headers": {
+            "cookie": "shift={{id}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/counter/shift",
+          "headers": {
+            "cookie": "shift={{id}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The shift was closed, yet a copy of its cookie still works.",
+            "hg": "Shift band ho chuki hai, phir bhi uski cookie ki copy chal rahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "another-name",
+      "hidden": true,
+      "title": {
+        "en": "Two clerks, and a changed `clerkName`",
+        "hg": "Do clerks, aur badla hua `clerkName`"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/counter/open",
+          "json": {
+            "pin": "7305",
+            "clerk": "Imran Khan"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/last-cookies",
+          "save": {
+            "a": "$.shift.value"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/counter/open",
+          "json": {
+            "pin": "7305",
+            "clerk": "Meera Joshi"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/last-cookies",
+          "save": {
+            "b": "$.shift.value"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/counter/shift",
+          "headers": {
+            "cookie": "shift={{a}}; clerkName=Station%20Master"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "clerk": "Imran Khan"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/counter/close",
+          "headers": {
+            "cookie": "shift={{a}}"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/counter/shift",
+          "headers": {
+            "cookie": "shift={{b}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "clerk": "Meera Joshi"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/counter/shift",
+          "headers": {
+            "cookie": "shift=1; clerkName=Meera%20Joshi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "in-production",
+      "hidden": true,
+      "title": {
+        "en": "In production, and with nothing to close",
+        "hg": "Production me, aur jab band karne ko kuch na ho"
+      },
+      "env": {
+        "NODE_ENV": "production",
+        "COUNTER_PIN": "9120"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/counter/close"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/counter/open",
+          "json": {
+            "pin": "9120",
+            "clerk": "Ravi & Sons; Desk 2"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/last-cookies"
+        },
+        {
+          "expect": "json",
+          "at": "$.shift",
+          "has": {
+            "path": "/counter",
+            "maxAge": 28800,
+            "sameSite": "strict",
+            "httpOnly": true,
+            "secure": true
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.clerkName",
+          "has": {
+            "path": "/counter",
+            "maxAge": 28800,
+            "sameSite": "strict",
+            "value": "Ravi & Sons; Desk 2",
+            "httpOnly": false,
+            "secure": true
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why is it not enough to clear the cookie on logout?",
+    "back": "It only asks one browser to forget the id. A copy of the id still works until the server ends the session itself."
+  },
+  "related": [
+    "web-my-usual-stop",
+    "web-day-pass-in-the-pocket",
+    "web-lost-and-found-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pass counter par clerk ki shift",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle `shifts.js` padho: wo shift shuru kar sakta hai, dhoondh sakta hai, khatam kar sakta hai, aur aapko ek id deta hai. Cookie `shift` me sirf yahi id jaati hai. Baaki sab server par rehta hai.",
+        "Cookies ke baare me har baat `res.cookie` ka ek option hai: kaun padh sakta hai, kahan jaati hai, kitni der rehti hai, doosri site se saath aati hai ya nahi, https chahiye ya nahi. Dono cookies me inme se sirf ek alag hai.",
+        "Ek jaise options ek constant me rakho, aur `secure` tabhi true ho jab `NODE_ENV` `production` ho. Band karte waqt store me shift khatam karo aur dono cookies ko unke path ke saath hatao, aur clerk ka naam us shift se lo jo aapne dhoondhi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Logout par sirf cookie hatana kaafi kyun nahi hai?",
+        "back": "Isse bas ek browser id bhoolta hai. Id ki copy tab tak chalti hai jab tak server khud session khatam na kare."
+      }
+    }
+  }
+}

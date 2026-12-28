@@ -1,0 +1,628 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-complaint-from-page-or-app",
+  "version": 1,
+  "title": "One complaint box, two callers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "http"
+    ],
+    "patterns": [
+      "content-negotiation",
+      "redirect-after-post",
+      "escaping"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the well-known habit of sending a browser on after a form is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Headers and cookies",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two headers of a request matter here. One says what kind of body was sent, the other what kind of answer is wanted. Decide for each route which of the two it must look at.",
+    "Do not search `Accept` for a word: it is a list with `q` numbers. Express can weigh it and call the right one of your functions. Its plain redirect does not send the status that you need, but it takes one.",
+    "In `res.format`, put JSON first, HTML second and a default for the rest. Make `bus` and `text` safe only while you build the page, with one replace for all five signs at once, so that an `&` you have just written is not replaced again."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "complaints.js",
+        "content": {
+          "$file": "start/complaints.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "pages.js",
+        "content": {
+          "$file": "start/pages.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "found-not-see-other",
+      "why": "Uses `res.redirect(address)`, which sends 302 and not 303.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/found-not-see-other/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "html-is-mentioned",
+      "why": "Looks whether `Accept` mentions `text/html` anywhere, and not which of the two is wanted more.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/html-is-mentioned/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escaped-in-the-box",
+      "why": "Makes the words safe before they are kept, so the app gets `&#39;` in its JSON.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/escaped-in-the-box/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ampersand-last",
+      "why": "Replaces `&` after the other signs, so `<` ends as `&amp;lt;`.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/ampersand-last/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "from-the-page",
+      "hidden": false,
+      "title": {
+        "en": "A form: 303, then the page",
+        "hg": "Form: 303, phir page"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+          },
+          "form": {
+            "bus": "SR-8",
+            "text": "Forty minutes late"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303,
+          "say": {
+            "en": "After a form the answer should be 303, so that the browser goes on with a GET.",
+            "hg": "Form ke baad jawab 303 hona chahiye, taaki browser aage GET kare."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/complaints/1"
+        },
+        {
+          "do": "request",
+          "path": "/complaints/1",
+          "headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/html"
+        },
+        {
+          "expect": "body",
+          "has": "<h1>Complaint 1</h1>"
+        },
+        {
+          "expect": "body",
+          "has": "Forty minutes late"
+        }
+      ]
+    },
+    {
+      "id": "from-the-app",
+      "hidden": false,
+      "title": {
+        "en": "JSON: 201, then JSON",
+        "hg": "JSON: 201, phir JSON"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "json": {
+            "bus": "SR-8",
+            "text": "Forty minutes late"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/complaints/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "bus": "SR-8",
+            "text": "Forty minutes late"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/complaints/1",
+          "headers": {
+            "accept": "application/json"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "bus": "SR-8",
+            "text": "Forty minutes late"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/complaints/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "bus": "SR-8",
+            "text": "Forty minutes late"
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe-in-the-page",
+      "hidden": false,
+      "title": {
+        "en": "The words, in the page and in JSON",
+        "hg": "Words, page me aur JSON me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "json": {
+            "bus": "SR-8",
+            "text": "Driver didn't stop & wait"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/complaints/1",
+          "headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Driver didn&#39;t stop &amp; wait"
+        },
+        {
+          "do": "request",
+          "path": "/complaints/1",
+          "headers": {
+            "accept": "application/json"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.text",
+          "is": "Driver didn't stop & wait",
+          "say": {
+            "en": "The JSON should have the words just as they were written.",
+            "hg": "JSON me words waise hi hone chahiye jaise likhe gaye the."
+          }
+        }
+      ]
+    },
+    {
+      "id": "neither-of-the-two",
+      "hidden": false,
+      "title": {
+        "en": "A picture is wanted: 406. No such complaint: 404",
+        "hg": "Picture chahiye: 406. Aisi complaint nahi: 404"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "json": {
+            "bus": "SR-8",
+            "text": "Forty minutes late"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/complaints/1",
+          "headers": {
+            "accept": "image/png"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 406
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/complaints/9",
+          "headers": {
+            "accept": "image/png"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/complaints/9",
+          "headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "which-one-more",
+      "hidden": true,
+      "title": {
+        "en": "Both are welcome, one of them more",
+        "hg": "Dono chalenge, par ek zyada"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+          },
+          "form": {
+            "bus": "TR-4",
+            "text": "No lights inside"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/complaints/1",
+          "headers": {
+            "accept": "application/json, text/html;q=0.5"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "application/json"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "bus": "TR-4",
+            "text": "No lights inside"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/complaints/1",
+          "headers": {
+            "accept": "application/json;q=0.4, text/html;q=0.9"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/html"
+        },
+        {
+          "expect": "body",
+          "has": "No lights inside"
+        }
+      ]
+    },
+    {
+      "id": "a-script-in-the-form",
+      "hidden": true,
+      "title": {
+        "en": "HTML in both fields stays plain words",
+        "hg": "Dono fields ka HTML saade shabd rehta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+          },
+          "form": {
+            "bus": "<b>SR-8</b>",
+            "text": "<script>alert(\"1 < 2\")</script>"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/complaints/1",
+          "headers": {
+            "accept": "text/html"
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "<script>",
+          "say": {
+            "en": "The page runs what a stranger wrote: it holds `<script>`.",
+            "hg": "Page kisi anjaan ka likha chala raha hai: usme `<script>` hai."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "&lt;b&gt;SR-8&lt;/b&gt;"
+        },
+        {
+          "expect": "body",
+          "has": "&lt;script&gt;alert(&quot;1 &lt; 2&quot;)&lt;/script&gt;"
+        },
+        {
+          "do": "request",
+          "path": "/complaints/1",
+          "headers": {
+            "accept": "application/json"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "bus": "<b>SR-8</b>",
+            "text": "<script>alert(\"1 < 2\")</script>"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-to-keep",
+      "hidden": true,
+      "title": {
+        "en": "Without a bus or a text: 400, nothing kept",
+        "hg": "Bus ya text ke bina: 400, kuch nahi rakha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+          },
+          "form": {
+            "bus": "SR-8",
+            "text": "   "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "json": {
+            "text": "Too fast"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "json": {
+            "bus": "TR-4",
+            "text": "Too fast"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/complaints",
+          "headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+          },
+          "form": {
+            "bus": "SR-8",
+            "text": "Too slow"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/complaints/2"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why 303 after a form, and not a page at once?",
+    "back": "With 303 the browser asks for the new address with GET. Reload then repeats the GET, not the form."
+  },
+  "related": [
+    "web-stop-board-many-languages",
+    "web-route-map-asked-again",
+    "web-lost-and-found-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek complaint box, do callers",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Yahan request ke do headers kaam ke hain. Ek batata hai ki kaisi body bheji gayi, doosra ki kaisa jawab chahiye. Har route ke liye tay karo ki use kaun sa dekhna hai.",
+        "`Accept` me koi shabd mat dhoondho: wo `q` numbers wali list hai. Express use tol kar aapka sahi function chala sakta hai. Uska saada redirect wo status nahi bhejta jo chahiye, par aap use status de sakte ho.",
+        "`res.format` me pehle JSON rakho, phir HTML, aur baaki ke liye default. `bus` aur `text` ko sirf page banate waqt safe karo, paancho signs ek hi replace me, taaki abhi-abhi likha `&` dobara na badle."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Form ke baad 303 kyun, seedha page kyun nahi?",
+        "back": "303 par browser naye address ko GET karta hai. Reload karne par GET dohraya jaata hai, form nahi."
+      }
+    }
+  }
+}
