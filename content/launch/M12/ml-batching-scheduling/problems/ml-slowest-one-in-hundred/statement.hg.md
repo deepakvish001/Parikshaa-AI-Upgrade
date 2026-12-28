@@ -4,7 +4,7 @@ N requests time ke badhte kram mein hon, to 1 se 100 tak ke whole number p ke li
 
 $$\text{rank} = \left\lceil \frac{p \cdot N}{100} \right\rceil$$
 
-ginti 1 se shuru hoti hai. Koi values milayi ya average nahi ki jaati: jawab hamesha `values` ka hi ek number hai.
+ginti 1 se shuru hoti hai. Jawab hamesha `values` ka hi ek number hai.
 
 **Starter mein team ka program hai, aur uski report galat hai.** Jab tak ek server tha, har number sahi tha. Phir ek chhota doosra server juda. Ab pehle sample ki report kehti hai ki 95 percent requests ne zyada se zyada 210 ms liye. Par 110 mein se 10 requests ne 400 ms liye, aur 210 ms kisi ne nahi liye.
 
