@@ -47,12 +47,49 @@ jobs:
       - run: sudo -E env "PATH=$PATH" REQUIRE_CHROMIUM=1 npx vitest run
         working-directory: packages/webjudge
 
+      # A learner's server against its hostile tests: only under gVisor, whose release is pinned and checked.
+      - name: Server sandbox under gVisor
+        run: |
+          curl -sSfL -o runsc.deb https://storage.googleapis.com/gvisor/releases/pool/20261228.0/binary-amd64/runsc.deb
+          echo "50767ee670d335ec5fcf7c1ccf477197911b856f732d4b874e0f45c5d743fc24  runsc.deb" | sha256sum -c -
+          dpkg-deb -x runsc.deb gvisor
+          sudo -E env "PATH=$PATH" RUNSC="$PWD/gvisor/usr/bin/runsc" scripts/webjudge-gvisor.sh
+      # The Next.js judge's, with Next.js from its own lock file and the cache its image would have.
+      - run: |
+          (cd packages/webjudge/next-kit && npm ci --no-audit --no-fund --ignore-scripts)
+          node packages/webjudge/dist/next-warm.js
+          sudo -E env "PATH=$PATH" RUNSC="$PWD/gvisor/usr/bin/runsc" scripts/nextjudge-gvisor.sh
+
       - run: npm run build -w @parikshaa/web
       - run: npm run build -w @parikshaa/console
 
       # Each built file against its gzipped budget (bundle-budget.json): the
       # candidate's first download is what a slow phone waits on.
       - run: npm run budget
+
+  # Code Studio's practice database (packages/mongo-lite) against real MongoDB: the listed operations, random ones, and
+  # mongoose, each on both. The real server is a throwaway container of this job and of nothing else: it is never shipped,
+  # never on our servers and never offered to anybody (its licence, SSPL, does not allow it as a service).
+  # `services:` cannot give the container its arguments, and transactions need a replica set.
+  mongo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Real MongoDB
+        run: |
+          docker run -d --name mongo -p 127.0.0.1:27017:27017 --ulimit nofile=64000:64000 mongo:9.0 --replSet rs0 --bind_ip_all
+          for _ in $(seq 1 30); do docker exec mongo mongosh --quiet --eval 'db.adminCommand({ping: 1}).ok' && break; sleep 2; done
+          docker exec mongo mongosh --quiet --eval 'rs.initiate({_id: "rs0", members: [{_id: 0, host: "127.0.0.1:27017"}]})'
+          docker exec mongo mongosh --quiet --eval 'while (!db.hello().isWritablePrimary) sleep(200); print(db.version())'
+      - run: npm test -w @parikshaa/mongo-lite
+        env:
+          MONGO_REAL_URL: mongodb://127.0.0.1:27017/?replicaSet=rs0
 
   # ROADMAP §11: nothing secret in the history, and no known-vulnerable
   # dependency in what ships.
@@ -121,6 +158,13 @@ jobs:
           push: false
           cache-from: type=gha,scope=webjudge
           cache-to: type=gha,mode=max,scope=webjudge
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile.nextjudge
+          push: false
+          cache-from: type=gha,scope=nextjudge
+          cache-to: type=gha,mode=max,scope=nextjudge
 
   # docs/DEPLOY-AWS.md: the AWS setup is code, held to what it promises
   # without an AWS account. The Terraform is formatted and valid, its tests

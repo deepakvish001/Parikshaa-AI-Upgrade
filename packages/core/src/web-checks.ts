@@ -123,6 +123,8 @@ const EXPECTATIONS: Readonly<Record<WebExpectation["expect"], readonly string[]>
   stays: [],
   source: ["file", "has", "lacks"],
 };
+/** Whether a step, by its name, is one of these. */
+export const isWebStep = (step: object): boolean => ("do" in step ? Object.hasOwn(ACTIONS, String(step.do)) : "expect" in step && Object.hasOwn(EXPECTATIONS, String(step.expect)));
 const PLACES = ["inside", "above", "below", "leftOf", "rightOf", "centeredX", "centeredY", "alignedLeft", "alignedRight", "alignedTop", "alignedBottom"];
 const KEY = /^(?:Shift\+)?(?:Enter|Escape|Tab|Space|Backspace|Delete|Home|End|Arrow(?:Up|Down|Left|Right)|[\x21-\x7e])$/;
 
@@ -364,6 +366,18 @@ const uncommented = (path: string, text: string): string => {
   return ["js", "jsx", "ts", "tsx"].includes(kind) ? block.replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1") : block;
 };
 
+/** What a file's own text lacks, or should not have. */
+export function sourceProblem(step: { readonly file: string; readonly has?: string; readonly lacks?: string }, files: WebFiles): WebWords | null {
+  const text = files[step.file];
+  if (text === undefined) return bad(`There is no file ${step.file}.`, `${step.file} naam ki file nahi hai.`);
+  // A space at an end counts (`" as "` is not in "last"); comments do not, but for the one kind that changes a build.
+  const flat = (t: string): string => t.replace(/\s+/g, " ").toLowerCase();
+  const holds = (what: string): boolean => (/@ts-/.test(what) ? flat(text) : flat(uncommented(step.file, text))).includes(flat(what));
+  if (step.has !== undefined && !holds(step.has)) return bad(`${step.file} should use ${squash(step.has)}.`, `${step.file} me ${squash(step.has)} hona chahiye.`);
+  if (step.lacks !== undefined && holds(step.lacks)) return bad(`${step.file} should not use ${squash(step.lacks)}.`, `${step.file} me ${squash(step.lacks)} nahi hona chahiye.`);
+  return null;
+}
+
 const A11Y: Readonly<Record<WebA11yRule, WebWords>> = {
   labels: bad("A field has no label", "Kisi field ka label nahi hai"),
   alt: bad("An image has no alt", "Kisi image me alt nahi hai"),
@@ -392,16 +406,7 @@ async function expectation(step: WebExpectation, host: WebHost, files: WebFiles)
       window: bad("The page opened another window or tab.", "Page ne doosri window ya tab kholi."),
     }[left.how];
   }
-  if (step.expect === "source") {
-    const text = files[step.file];
-    if (text === undefined) return bad(`There is no file ${step.file}.`, `${step.file} naam ki file nahi hai.`);
-    // A space at an end counts (`" as "` is not in "last"); comments do not, but for the one kind that changes a build.
-    const flat = (t: string): string => t.replace(/\s+/g, " ").toLowerCase();
-    const holds = (what: string): boolean => (/@ts-/.test(what) ? flat(text) : flat(uncommented(step.file, text))).includes(flat(what));
-    if (step.has !== undefined && !holds(step.has)) return bad(`${step.file} should use ${squash(step.has)}.`, `${step.file} me ${squash(step.has)} hona chahiye.`);
-    if (step.lacks !== undefined && holds(step.lacks)) return bad(`${step.file} should not use ${squash(step.lacks)}.`, `${step.file} me ${squash(step.lacks)} nahi hona chahiye.`);
-    return null;
-  }
+  if (step.expect === "source") return sourceProblem(step, files);
   if (step.expect === "fits") {
     const page = await host.probe({ op: "page" });
     if (page.kind !== "page") return bad("The page did not answer.", "Page ne jawab nahi diya.");

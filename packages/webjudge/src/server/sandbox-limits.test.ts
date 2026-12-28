@@ -1,0 +1,93 @@
+import { spawnSync } from "node:child_process";
+import type { ServerStep } from "@parikshaa/core";
+import { describe, expect, it } from "vitest";
+import { gvisor, run, server, OK, lines, stillWell } from "./hostile.js";
+
+/** What a hostile program may try to use up: processes, memory, disk, time and the log. */
+describe.runIf(gvisor)("a server's limits under gVisor", { timeout: 60_000 }, () => {
+  it("is held when it forks without end", async () => {
+    const bomb = `const go = () => { try { const c = spawn("sh", ["-c", "f() { f | f & f | f & }; f; sleep 30"], { detached: true, stdio: "ignore" }); c.on("error", () => {}); } catch {} }; for (let i = 0; i < 20; i++) go();`;
+    const began = Date.now();
+    await run(server(bomb), [OK, OK]);
+    expect(Date.now() - began).toBeLessThan(45_000);
+    expect(spawnSync("pgrep", ["-u", "62000"]).status).toBe(1);
+    expect(await stillWell()).toBe(true);
+  });
+
+  it("is ended when it fills the memory, alone or with children", async () => {
+    const [one] = await run(server("", "const a = []; for (;;) { a.push(Buffer.alloc(8e6, 1)); await new Promise((r) => setTimeout(r, 5)); }"), [OK]);
+    expect(one!.status).toBe("wrong_answer");
+    expect(one!.log).toContain("over 192 MB of memory");
+    const kin = `for (let i = 0; i < 6; i++) spawn(process.execPath, ["-e", "const a = Buffer.alloc(6e7, 1); setInterval(() => a[0]++, 1000)"], { stdio: "ignore" });`;
+    const [many] = await run(server(kin, "await new Promise((r) => setTimeout(r, 4000)); res.end('ok')"), [OK]);
+    expect(many!.status).toBe("wrong_answer");
+    expect(many!.log).toContain("over 192 MB of memory");
+    // Memory shared without a file is its own too, and hides from a count of private pages.
+    const shared = `spawn("python3", ["-c", "import mmap,time\\nm=mmap.mmap(-1,400<<20)\\nfor i in range(0,400<<20,4096): m[i]=1\\ntime.sleep(9)"], { stdio: "ignore" });`;
+    const [hid] = await run(server(shared, "await new Promise((r) => setTimeout(r, 4000)); res.end('ok')"), [OK]);
+    expect(hid!.log).toContain("over 192 MB of memory");
+    expect(await stillWell()).toBe(true);
+  });
+
+  it("may start two more Node processes, or four threads", async () => {
+    const me = `import { isMainThread, Worker } from "node:worker_threads"; import cluster from "node:cluster"; import { fork } from "node:child_process"; import { fileURLToPath } from "node:url"; import http from "node:http"; const me = fileURLToPath(import.meta.url); const serve = () => http.createServer((q, r) => r.end("ok")).listen(process.env.PORT); const idle = () => setInterval(() => {}, 1000);`;
+    const steps: ServerStep[] = [{ do: "wait", ms: 1000 }, ...OK, { expect: "running" }];
+    for (const body of ["if (cluster.isPrimary) { cluster.fork(); cluster.fork(); } else serve();", "if (process.argv[2]) idle(); else { fork(me, ['c']); fork(me, ['c']); serve(); }", "if (!isMainThread) idle(); else { for (let i = 0; i < 4; i++) new Worker(me); serve(); }"]) {
+      const [t] = await run({ "server.js": `${me}\n${body}\n` }, [steps]);
+      expect([body, t!.message, t!.log]).toEqual([body, "", ""]);
+    }
+  });
+
+  it("fills its own disk alone", async () => {
+    const fill = `let n = 0; try { for (let i = 0; i < 50; i++) { fs.writeFileSync("f" + i, Buffer.alloc(8e6, 1)); n++; } } catch (e) { console.log("FULL " + e.code); } console.log("WROTE " + n);`;
+    const [t, next] = await run(server(fill), [OK, OK]);
+    expect(t!.status).toBe("passed");
+    expect(lines(t, "FULL")).toEqual(["FULL ENOSPC"]);
+    expect(next!.status).toBe("passed");
+    expect(Number(lines(t, "WROTE")[0]!.slice(6))).toBeLessThan(10);
+  });
+
+  it("is told when it never answers, answers without end, or never stops counting", async () => {
+    const began = Date.now();
+    const [never, endless, spin] = await run(server("", 'if (req.url === "/never") return; if (req.url === "/endless") { const go = () => { while (res.write("x".repeat(65536))); res.once("drain", go); }; return go(); } for (;;);'), [
+      [{ do: "request", path: "/never" }, { expect: "status", is: 200 }],
+      [{ do: "request", path: "/endless" }, { expect: "status", is: 200 }],
+      [{ do: "request", path: "/spin" }, { expect: "status", is: 200 }],
+    ]);
+    expect(never!.message).toContain("no answer in 5 seconds");
+    expect(endless!.message).toContain("over 1 MB");
+    expect(spin!.message).toContain("no answer in 5 seconds");
+    expect(Date.now() - began).toBeLessThan(30_000);
+    expect(await stillWell()).toBe(true);
+  });
+
+  it("has the same five seconds for an answer that comes a drop at a time, or whose headers never end", async () => {
+    const drip = `
+      const every = (s, ms, text) => { const t = setInterval(() => s.destroyed ? clearInterval(t) : s.write(text), ms); };
+      net.createServer((s) => { s.on("error", () => {}); s.once("data", (d) => { const path = d.toString().split(" ")[1];
+        if (path === "/body") { s.write("HTTP/1.1 200 OK\\r\\ncontent-length: 100000\\r\\n\\r\\n"); every(s, 50, "x"); }
+        else if (path === "/status") { s.write("HTTP/1.1 200 "); every(s, 50, "O"); }
+        else { s.write("HTTP/1.1 200 OK\\r\\n"); every(s, 1, "a: b\\r\\n".repeat(50)); } }); }).listen(process.env.PORT);`;
+    const began = Date.now();
+    const got = await run({ "server.js": `import net from "node:net";\n${drip}` }, ["/body", "/status", "/headers"].map((path): ServerStep[] => [{ do: "request", path }, { expect: "status", is: 200 }]));
+    expect(got.slice(0, 2).map((t) => t.message)).toEqual([expect.stringContaining("no answer in 5 seconds"), expect.stringContaining("no answer in 5 seconds")]);
+    expect(got[2]!.status).toBe("wrong_answer");
+    expect(Date.now() - began).toBeLessThan(25_000);
+  });
+
+  it("does not hold the queue by answering late each time", async () => {
+    const began = Date.now();
+    const slow = Array.from({ length: 12 }, (): ServerStep => ({ do: "request", path: "/" }));
+    const [t] = await run(server("", "setTimeout(() => res.end('ok'), 4500)"), [[...slow, { expect: "body", is: "ok" }]]);
+    expect(t!.message).toContain("over 25 seconds");
+    expect(Date.now() - began).toBeLessThan(35_000);
+  });
+
+  it("is stopped when its log floods, and when it will not start", async () => {
+    const [flood] = await run(server("", 'for (let i = 0; i < 5000; i++) console.log("y".repeat(1000)); setTimeout(() => res.end("ok"), 1500)'), [OK]);
+    expect(flood!.status).toBe("wrong_answer");
+    expect(flood!.log).toContain("its log passed 1 MB");
+    const [mute] = await run({ "server.js": "setInterval(() => {}, 1000);\n" }, [OK]);
+    expect(mute!.message).toContain("did not listen on process.env.PORT");
+  });
+});

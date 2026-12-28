@@ -22,7 +22,7 @@ afterAll(() => rm(workRoot, { recursive: true, force: true }));
 
 const check = (...steps: WebStep[]): WebCheck => ({ title: { en: "c", hg: "c" }, steps });
 const judge = (files: WebFiles, ...checks: WebCheck[]) =>
-  webJudge(chromium!)({ language: "web", source: encodeWebFiles(files), tests: checks.map((c, i) => ({ id: `c${i}`, input: JSON.stringify(c), expected: "" })) }, { workRoot, slot });
+  webJudge(() => chromium!)({ language: "web", source: encodeWebFiles(files), tests: checks.map((c, i) => ({ id: `c${i}`, input: JSON.stringify(c), expected: "" })) }, { workRoot, slot });
 const page = (src: string) => `<!doctype html><html lang="en"><head><title>T</title></head><body><div id="root"></div><script type="module" src="${src}"></script></body></html>`;
 
 describe.skipIf(chromium === null)("a project the judge builds", { timeout: 60_000 }, () => {
