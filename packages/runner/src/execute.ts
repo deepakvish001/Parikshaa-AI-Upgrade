@@ -598,6 +598,8 @@ export interface WrapOptions {
   readonly driver?: string;
   /** Limits of the process other than a language's own: the web judge's browser needs more of each. */
   readonly process?: { readonly files: number; readonly processes: number; readonly fileBytes: number; readonly cpuSeconds: number };
+  /** Join the namespaces of this process, mounts too, in place of making new ones: the web judge's servers (packages/webjudge). */
+  readonly join?: number;
 }
 
 /**
@@ -611,7 +613,11 @@ export function sandboxed(argv: readonly string[], options: WrapOptions): string
   const meter = options.driver ?? METER;
   const own = options.process ?? { files: MAX_OPEN_FILES, processes: MAX_PROCESSES, fileBytes: MAX_FILE_BYTES, cpuSeconds: cpuSeconds(limits) };
   return [
-    ...(slot === null ? [] : ["unshare", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--"]),
+    ...(slot === null
+      ? []
+      : options.join !== undefined
+        ? ["nsenter", "-t", String(options.join), "--mount", "--net", "--ipc", "--uts", "--pid", "--"]
+        : ["unshare", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--"]),
     "prlimit",
     `--cpu=${own.cpuSeconds}:${own.cpuSeconds + 1}`,
     `--fsize=${own.fileBytes}`,

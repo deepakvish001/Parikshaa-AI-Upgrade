@@ -30,7 +30,7 @@ const HUNG = {
 };
 
 /** `server`: where a project with a server side runs (docs/content/SERVER-PROBLEM.md); without it such a project is refused. */
-export function webJudge(chromium: () => string, server?: () => Promise<Stage>): (request: RunRequest, options: SandboxOptions) => Promise<RunResult> {
+export function webJudge(chromium: () => string, server?: (options: SandboxOptions) => Promise<Stage>): (request: RunRequest, options: SandboxOptions) => Promise<RunResult> {
   return async (request, options) => {
     const files = decodeWebFiles(request.source);
     const run = files === null ? null : decodeRun(request.source);

@@ -43,7 +43,7 @@ if (isolation === "gvisor") {
 }
 
 const chromium = chromiumPath();
-const judge = webJudge(() => chromium, isolation === "unsafe-none" ? localStage : undefined);
+const judge = webJudge(() => chromium, isolation === "unsafe-none" ? () => localStage(workRoot) : undefined);
 // One page judged before anything is served: a judge whose browser cannot start would answer /health and fail every learner.
 const check: WebCheck = {
   title: { en: "Self-test", hg: "Self-test" },
