@@ -1,0 +1,835 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-token-board-by-the-door",
+  "version": 1,
+  "title": "The board by the door",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "covered-query",
+      "index-for-sort"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own repair shop, board, data, meter, checks and editorial; the common idea of a query answered by the index alone is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Indexes and explain",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "An entry of an index holds the values of its fields. If everything that the question needs stands there, the database has no reason to open the job.",
+    "Write down each field the question touches: to pick, to order, to show. Then think about the order in which they must stand, so that the ready jobs lie by token already.",
+    "If `looked` is still 12, one field too many comes back. Which field does MongoDB add to every answer, even when you name only the others?"
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "jobs": []
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "board.js",
+        "content": {
+          "$file": "start/board.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "board.js",
+      "content": {
+        "$file": "reference/board.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "id-comes-along",
+      "why": "Names `token` and `shelf` only and drops `_id` in the program. MongoDB sends `_id` unless told not to, and must open each job to get it.",
+      "files": [
+        {
+          "path": "board.js",
+          "content": {
+            "$file": "wrong/id-comes-along/board.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shelf-left-out",
+      "why": "The index has the fields to pick and to order by. The shelf is only shown, so it was forgotten, and each job is opened for it.",
+      "files": [
+        {
+          "path": "board.js",
+          "content": {
+            "$file": "wrong/shelf-left-out/board.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shelf-before-token",
+      "why": "All three fields are in the index and no job is opened, but the entries lie by shelf, so all ready ones are collected and sorted.",
+      "files": [
+        {
+          "path": "board.js",
+          "content": {
+            "$file": "wrong/shelf-before-token/board.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asked-only-once",
+      "why": "Keeps the first answer in a variable. The board costs nothing after that, and it never changes again.",
+      "files": [
+        {
+          "path": "board.js",
+          "content": {
+            "$file": "wrong/asked-only-once/board.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "same-board",
+      "hidden": false,
+      "title": {
+        "en": "The first 12 tokens, as before",
+        "hg": "Pehle 12 tokens, jaise pehle"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/board"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "token": 100,
+              "shelf": "A-1"
+            },
+            {
+              "token": 102,
+              "shelf": "D-8"
+            },
+            {
+              "token": 103,
+              "shelf": "B-2"
+            },
+            {
+              "token": 105,
+              "shelf": "A-9"
+            },
+            {
+              "token": 106,
+              "shelf": "C-3"
+            },
+            {
+              "token": 109,
+              "shelf": "D-4"
+            },
+            {
+              "token": 110,
+              "shelf": "B-7"
+            },
+            {
+              "token": 112,
+              "shelf": "A-5"
+            },
+            {
+              "token": 113,
+              "shelf": "C-8"
+            },
+            {
+              "token": 115,
+              "shelf": "B-6"
+            },
+            {
+              "token": 116,
+              "shelf": "D-9"
+            },
+            {
+              "token": 119,
+              "shelf": "A-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-job-opened",
+      "hidden": false,
+      "title": {
+        "en": "No whole job is fetched",
+        "hg": "Koi poora job nahi nikaala"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/board"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "token": 100,
+              "shelf": "A-1"
+            },
+            {
+              "token": 102,
+              "shelf": "D-8"
+            },
+            {
+              "token": 103,
+              "shelf": "B-2"
+            },
+            {
+              "token": 105,
+              "shelf": "A-9"
+            },
+            {
+              "token": 106,
+              "shelf": "C-3"
+            },
+            {
+              "token": 109,
+              "shelf": "D-4"
+            },
+            {
+              "token": 110,
+              "shelf": "B-7"
+            },
+            {
+              "token": 112,
+              "shelf": "A-5"
+            },
+            {
+              "token": 113,
+              "shelf": "C-8"
+            },
+            {
+              "token": 115,
+              "shelf": "B-6"
+            },
+            {
+              "token": 116,
+              "shelf": "D-9"
+            },
+            {
+              "token": 119,
+              "shelf": "A-1"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "is": 0,
+          "say": {
+            "en": "The database fetched whole jobs. What did the board ask for that does not stand in the index?",
+            "hg": "Database ne poore jobs nikaale. Board ne aisa kya maanga jo index me nahi hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "already-in-order",
+      "hidden": false,
+      "title": {
+        "en": "No sort, and only a few entries walked over",
+        "hg": "Koi sort nahi, aur bas thodi si entries"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/board"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "token": 100,
+              "shelf": "A-1"
+            },
+            {
+              "token": 102,
+              "shelf": "D-8"
+            },
+            {
+              "token": 103,
+              "shelf": "B-2"
+            },
+            {
+              "token": 105,
+              "shelf": "A-9"
+            },
+            {
+              "token": 106,
+              "shelf": "C-3"
+            },
+            {
+              "token": 109,
+              "shelf": "D-4"
+            },
+            {
+              "token": 110,
+              "shelf": "B-7"
+            },
+            {
+              "token": 112,
+              "shelf": "A-5"
+            },
+            {
+              "token": 113,
+              "shelf": "C-8"
+            },
+            {
+              "token": 115,
+              "shelf": "B-6"
+            },
+            {
+              "token": 116,
+              "shelf": "D-9"
+            },
+            {
+              "token": 119,
+              "shelf": "A-1"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortInMemory",
+          "is": false,
+          "say": {
+            "en": "The database had to sort the jobs by itself: the index does not give the ready ones in the order of their tokens.",
+            "hg": "Database ko jobs khud sort karne pade: index ready jobs ko token ke order me nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 20,
+          "say": {
+            "en": "The database walked over more than 20 entries of the index for a board of 12 rows.",
+            "hg": "12 rows ke board ke liye database index ki 20 se zyada entries par chala."
+          }
+        }
+      ]
+    },
+    {
+      "id": "on-and-off",
+      "hidden": true,
+      "title": {
+        "en": "One job comes to a shelf, one is given back",
+        "hg": "Ek job shelf par aaya, ek wapas diya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/board"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "token": 100,
+              "shelf": "A-1"
+            },
+            {
+              "token": 102,
+              "shelf": "D-8"
+            },
+            {
+              "token": 103,
+              "shelf": "B-2"
+            },
+            {
+              "token": 105,
+              "shelf": "A-9"
+            },
+            {
+              "token": 106,
+              "shelf": "C-3"
+            },
+            {
+              "token": 109,
+              "shelf": "D-4"
+            },
+            {
+              "token": 110,
+              "shelf": "B-7"
+            },
+            {
+              "token": 112,
+              "shelf": "A-5"
+            },
+            {
+              "token": 113,
+              "shelf": "C-8"
+            },
+            {
+              "token": 115,
+              "shelf": "B-6"
+            },
+            {
+              "token": 116,
+              "shelf": "D-9"
+            },
+            {
+              "token": 119,
+              "shelf": "A-1"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/K-0837/shelf",
+          "json": {
+            "shelf": "D-9"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/K-0900/given"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/board"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "token": 102,
+              "shelf": "D-8"
+            },
+            {
+              "token": 103,
+              "shelf": "B-2"
+            },
+            {
+              "token": 105,
+              "shelf": "A-9"
+            },
+            {
+              "token": 106,
+              "shelf": "C-3"
+            },
+            {
+              "token": 108,
+              "shelf": "D-9"
+            },
+            {
+              "token": 109,
+              "shelf": "D-4"
+            },
+            {
+              "token": 110,
+              "shelf": "B-7"
+            },
+            {
+              "token": 112,
+              "shelf": "A-5"
+            },
+            {
+              "token": 113,
+              "shelf": "C-8"
+            },
+            {
+              "token": 115,
+              "shelf": "B-6"
+            },
+            {
+              "token": 116,
+              "shelf": "D-9"
+            },
+            {
+              "token": 119,
+              "shelf": "A-1"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "is": 0,
+          "say": {
+            "en": "The database fetched whole jobs. What did the board ask for that does not stand in the index?",
+            "hg": "Database ne poore jobs nikaale. Board ne aisa kya maanga jo index me nahi hai?"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.sortInMemory",
+          "is": false,
+          "say": {
+            "en": "The database had to sort the jobs by itself: the index does not give the ready ones in the order of their tokens.",
+            "hg": "Database ko jobs khud sort karne pade: index ready jobs ko token ke order me nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 20,
+          "say": {
+            "en": "The database walked over more than 20 entries of the index for a board of 12 rows.",
+            "hg": "12 rows ke board ke liye database index ki 20 se zyada entries par chala."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bigger-shop",
+      "hidden": true,
+      "title": {
+        "en": "A bigger shop with more ready jobs",
+        "hg": "Badi shop, zyada ready jobs"
+      },
+      "env": {
+        "JOBS": "1100",
+        "READY": "95"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/board"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "token": 100,
+              "shelf": "A-1"
+            },
+            {
+              "token": 101,
+              "shelf": "B-5"
+            },
+            {
+              "token": 102,
+              "shelf": "D-8"
+            },
+            {
+              "token": 103,
+              "shelf": "B-2"
+            },
+            {
+              "token": 104,
+              "shelf": "C-6"
+            },
+            {
+              "token": 105,
+              "shelf": "A-9"
+            },
+            {
+              "token": 106,
+              "shelf": "C-3"
+            },
+            {
+              "token": 107,
+              "shelf": "D-7"
+            },
+            {
+              "token": 108,
+              "shelf": "B-1"
+            },
+            {
+              "token": 109,
+              "shelf": "D-4"
+            },
+            {
+              "token": 110,
+              "shelf": "B-7"
+            },
+            {
+              "token": 111,
+              "shelf": "C-2"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "is": 0,
+          "say": {
+            "en": "The database fetched whole jobs. What did the board ask for that does not stand in the index?",
+            "hg": "Database ne poore jobs nikaale. Board ne aisa kya maanga jo index me nahi hai?"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.sortInMemory",
+          "is": false,
+          "say": {
+            "en": "The database had to sort the jobs by itself: the index does not give the ready ones in the order of their tokens.",
+            "hg": "Database ko jobs khud sort karne pade: index ready jobs ko token ke order me nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 20,
+          "say": {
+            "en": "The database walked over more than 20 entries of the index for a board of 12 rows.",
+            "hg": "12 rows ke board ke liye database index ki 20 se zyada entries par chala."
+          }
+        }
+      ]
+    },
+    {
+      "id": "five-ready",
+      "hidden": true,
+      "title": {
+        "en": "Only five are ready",
+        "hg": "Sirf paanch ready hain"
+      },
+      "env": {
+        "READY": "5"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/board"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "token": 100,
+              "shelf": "A-1"
+            },
+            {
+              "token": 110,
+              "shelf": "B-7"
+            },
+            {
+              "token": 137,
+              "shelf": "D-6"
+            },
+            {
+              "token": 147,
+              "shelf": "A-3"
+            },
+            {
+              "token": 174,
+              "shelf": "C-2"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "is": 0,
+          "say": {
+            "en": "The database fetched whole jobs. What did the board ask for that does not stand in the index?",
+            "hg": "Database ne poore jobs nikaale. Board ne aisa kya maanga jo index me nahi hai?"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.sortInMemory",
+          "is": false,
+          "say": {
+            "en": "The database had to sort the jobs by itself: the index does not give the ready ones in the order of their tokens.",
+            "hg": "Database ko jobs khud sort karne pade: index ready jobs ko token ke order me nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 20,
+          "say": {
+            "en": "The database walked over more than 20 entries of the index for a board of 12 rows.",
+            "hg": "12 rows ke board ke liye database index ki 20 se zyada entries par chala."
+          }
+        }
+      ]
+    },
+    {
+      "id": "none-ready",
+      "hidden": true,
+      "title": {
+        "en": "Nothing is ready",
+        "hg": "Kuch bhi ready nahi"
+      },
+      "env": {
+        "READY": "0"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/board"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "is": 0,
+          "say": {
+            "en": "The database fetched whole jobs. What did the board ask for that does not stand in the index?",
+            "hg": "Database ne poore jobs nikaale. Board ne aisa kya maanga jo index me nahi hai?"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.sortInMemory",
+          "is": false,
+          "say": {
+            "en": "The database had to sort the jobs by itself: the index does not give the ready ones in the order of their tokens.",
+            "hg": "Database ko jobs khud sort karne pade: index ready jobs ko token ke order me nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 20,
+          "say": {
+            "en": "The database walked over more than 20 entries of the index for a board of 12 rows.",
+            "hg": "12 rows ke board ke liye database index ki 20 se zyada entries par chala."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Darwaze ke paas wala board",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Index ki entry me uski fields ki values hoti hain. Agar sawaal ko jo chahiye wo sab wahin hai, to database ko job kholne ki zaroorat nahi.",
+        "Har field likho jise sawaal chhuta hai: chunne ke liye, order ke liye, dikhane ke liye. Phir socho ki wo kis order me honi chahiye taaki ready jobs pehle se token se lage hon.",
+        "Agar `looked` ab bhi 12 hai, to ek field zyada wapas aa rahi hai. MongoDB har jawab me kaun si field khud jod deta hai, tab bhi jab tum sirf baaki ke naam lete ho?"
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
