@@ -7,7 +7,7 @@ rng = random.Random(A[0])
 seed, t, n, m, kind = A[0], A[1], A[2], A[3], A[4]
 out = [str(t)]
 for _ in range(t):
-    big = kind in ("full", "falling", "zigzag")
+    big = kind in ("full", "falling", "zigzag", "steps")
     k = n if big else rng.randint(1, n)
     top = 1000000 if big else rng.choice([2, 5, 12])
     if kind == "ties":
@@ -16,7 +16,22 @@ for _ in range(t):
         top = 40
     wide = 1 if kind == "plain" else (1000 if big or kind == "heavy" else 4)
     x, y, w = [], [], []
-    for i in range(k):
+    if kind == "steps":
+        pairs = {}
+        while len(pairs) < k // 3:
+            a, b = sorted((rng.randint(1, wide), rng.randint(1, wide)))
+            pairs[a / b] = (a, b)
+        for i, share in enumerate(sorted(pairs)):
+            a, b = pairs[share]
+            x += [i * (top // k)] * 2
+            y += [1, 0]
+            w += [a, b]
+        rest = k - len(x)
+        for i in range(rest):
+            x.append((k // 3 + i) * (top // k))
+            y.append(1 if rng.random() < 1 - 0.5 * i / rest else 0)
+            w.append(rng.randint(1, wide))
+    for i in range(k if kind != "steps" else 0):
         if kind == "falling":
             v = i * (top // k)
             f = 1 if rng.random() < 1 - i / k else 0

@@ -1,0 +1,532 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-lamps-back-to-ghat",
+  "version": 1,
+  "title": "Which ghat did each lamp come from?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2750,
+  "tags": {
+    "topics": [
+      "numpy",
+      "semi-supervised",
+      "graphs",
+      "classification"
+    ],
+    "patterns": [
+      "semi-supervised-learning",
+      "shortest-path",
+      "manifold-structure",
+      "label-propagation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, map maker and tests; the classic idea of carrying a few labels along dense curved shapes of unlabelled points.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Races on unseen data",
+      "position": 18
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with six whole numbers `seed kind k marked per lost`: two receipt numbers, the number of ghats, the marked lamps of each ghat, all lamps of each ghat, and the number of lamps blown away. Then come `n = k * per + lost` lines, one a lamp in mixed order: `x`, `y` and the mark (`-1` for none). The places have 3 decimals.",
+  "output_format": "For every case one line with `n` whole numbers from `0` to `k - 1`, separated by spaces.",
+  "constraints": "- `1 ≤ t ≤ 10`\n- `2 ≤ k ≤ 4`\n- `1 ≤ marked ≤ 3`\n- `4 ≤ per ≤ 250`\n- `0 ≤ lost ≤ 30`\n- `n ≤ 800`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 4,
+      "note": "ghats"
+    },
+    {
+      "name": "marked",
+      "type": "int",
+      "min": 1,
+      "max": 3,
+      "note": "marked lamps of each ghat"
+    },
+    {
+      "name": "per",
+      "type": "int",
+      "min": 4,
+      "max": 250,
+      "note": "all lamps of each ghat"
+    },
+    {
+      "name": "lost",
+      "type": "int",
+      "min": 0,
+      "max": 30,
+      "note": "lamps blown away"
+    },
+    {
+      "name": "place",
+      "type": "float",
+      "min": -100,
+      "max": 100,
+      "note": "x and y, 3 decimals"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one counted lamp.",
+    "multiple_answers": "Any answers that reach the score of 0.80 over the whole file are accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-the-nearest-mark.py"
+      },
+      "expect": "WA",
+      "why": "Gives each lamp the ghat of the nearest marked lamp and never looks at the lamps between them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-plain-lengths.py"
+      },
+      "expect": "WA",
+      "why": "Walks from lamp to lamp but adds plain lengths; a straight jump is never longer than a walk, so this is the nearest mark again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-middle-of-marks.py"
+      },
+      "expect": "WA",
+      "why": "Compares each lamp with the mean place of a ghat's marks, though a bent stream has no useful middle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spreads-over-wide-circles.py"
+      },
+      "expect": "WA",
+      "why": "Passes names on among the 40 nearest lamps, a circle so wide that it reaches over into the next stream."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n9001 0 2 1 6 0\n-1.241 -0.396 -1\n-0.888 -0.533 -1\n-1.427 -0.153 -1\n-1.060 0.981 -1\n-0.375 0.408 -1\n-0.168 0.199 -1\n-2.038 0.506 -1\n-0.531 0.520 0\n-0.815 0.758 -1\n-1.645 0.050 1\n-1.168 1.187 -1\n-1.393 -0.240 -1\n",
+          "expected": "1 1 1 0 0 0 1 0 0 1 0 1\n",
+          "explanation": "Two streams of six lamps, one mark each, nobody blown away. All ten lamps without a mark get the right ghat, so the score is 1."
+        },
+        {
+          "input": "1\n9103 0 3 1 6 1\n1.023 0.922 -1\n2.186 1.743 -1\n2.949 1.330 -1\n0.912 -0.497 -1\n1.280 -0.581 -1\n1.502 0.628 -1\n2.410 0.242 -1\n1.801 -0.936 -1\n0.299 -0.116 -1\n1.337 0.694 1\n1.576 2.008 -1\n1.273 -0.693 -1\n1.789 0.458 -1\n0.737 1.060 -1\n0.401 -0.171 0\n1.856 1.861 -1\n2.466 1.543 2\n1.240 2.141 -1\n2.113 0.185 -1\n",
+          "expected": "1 2 2 0 0 1 1 0 0 1 2 0 1 1 0 2 2 2 1\n",
+          "explanation": "Three streams and one lamp that was blown away. It also needs an answer, but any ghat number will do for it. The other 15 lamps without a mark are named right."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          71,
+          3,
+          0,
+          2,
+          3,
+          30,
+          2
+        ],
+        [
+          72,
+          2,
+          0,
+          3,
+          3,
+          30,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          73,
+          2,
+          0,
+          2,
+          1,
+          20,
+          0,
+          "/",
+          1,
+          0,
+          4,
+          3,
+          40,
+          4
+        ],
+        [
+          74,
+          1,
+          3,
+          4,
+          3,
+          180,
+          20
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          75,
+          2,
+          1,
+          2,
+          3,
+          140,
+          12
+        ],
+        [
+          76,
+          2,
+          2,
+          3,
+          3,
+          140,
+          12
+        ],
+        [
+          77,
+          2,
+          3,
+          3,
+          3,
+          140,
+          12
+        ],
+        [
+          78,
+          1,
+          1,
+          3,
+          2,
+          140,
+          10,
+          "/",
+          1,
+          2,
+          2,
+          2,
+          120,
+          10,
+          "/",
+          1,
+          3,
+          2,
+          2,
+          140,
+          10
+        ],
+        [
+          79,
+          3,
+          2,
+          2,
+          1,
+          110,
+          5
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2,
+          1,
+          2,
+          3,
+          130,
+          10
+        ],
+        [
+          12,
+          2,
+          2,
+          3,
+          3,
+          130,
+          10
+        ],
+        [
+          13,
+          2,
+          3,
+          3,
+          3,
+          130,
+          10
+        ],
+        [
+          14,
+          3,
+          "mix",
+          2,
+          3,
+          120,
+          8
+        ],
+        [
+          15,
+          3,
+          "mix",
+          3,
+          3,
+          130,
+          12
+        ],
+        [
+          16,
+          3,
+          "mix",
+          2,
+          2,
+          130,
+          10
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          6,
+          "mix",
+          3,
+          3,
+          200,
+          20
+        ],
+        [
+          22,
+          6,
+          "mix",
+          4,
+          3,
+          180,
+          20
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5,
+          1,
+          3,
+          3,
+          200,
+          20
+        ],
+        [
+          32,
+          5,
+          3,
+          4,
+          3,
+          180,
+          24
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw one case on paper or with a plot. How does your eye decide the ghat of a lamp that is far from every mark?",
+    "Walk from lamp to lamp. A lamp belongs to the mark from which you can reach it with short steps only. The lamps without marks are the stepping stones.",
+    "If a walk costs the sum of its step lengths, the straight jump always wins and nothing is gained. Raise each step's length to a power well above 1: many short steps become cheap and one long jump dear. Then find the cheapest walk from all marks at once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2) steps of plain Python",
+      "space": "O(n)",
+      "summary": "Let the marks grow: again and again, join the unnamed lamp that is nearest to any named lamp and give it that lamp's ghat."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "summary": "Make every step cost its length to the fifth power and run a dense shortest-path search from all marked lamps at once; each lamp takes the ghat its cheapest walk began at."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two bent streams of lamps that wind around each other, with one marked lamp on each. One lamp is followed along its own stream, and a dashed line joins it to the nearest mark, which is often the mark of the other stream.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"marks","kind":"choice","label":{"en":"Where the marks are","hi-Latn":"Nishaan kahan hain"},"values":["start","middle","end"],"start":1}],"marks":[{"type":"dots","points":[[0.4716,0.6491],[0.4008,0.7788],[0.3006,0.9005],[0.1722,1.008],[0.01766,1.096],[-0.1597,1.159],[-0.3555,1.191],[-0.5644,1.19],[-0.7804,1.15],[-0.9967,1.072],[-1.206,0.9528],[-1.401,0.794],[-1.575,0.5971],[-1.719,0.3654],[-1.828,0.1032],[-1.895,-0.1838],[-1.916,-0.4888],[-1.887,-0.804],[-1.805,-1.121],[-1.669,-1.431],[-1.479,-1.724],[-1.237,-1.992],[-0.948,-2.225],[-0.6159,-2.415],[-0.2476,-2.554],[0.1487,-2.635],[0.564,-2.653],[0.9879,-2.605],[1.41,-2.488],[1.818,-2.301],[2.201,-2.047],[2.549,-1.729],[2.849,-1.352],[3.092,-0.9227],[3.269,-0.4505],[3.373,0.05435],[3.398,0.5803],[3.339,1.115],[3.196,1.645],[2.967,2.156]],"tone":"main"},{"type":"dots","points":[[-0.4716,-0.6491],[-0.4008,-0.7788],[-0.3006,-0.9005],[-0.1722,-1.008],[-0.01766,-1.096],[0.1597,-1.159],[0.3555,-1.191],[0.5644,-1.19],[0.7804,-1.15],[0.9967,-1.072],[1.206,-0.9528],[1.401,-0.794],[1.575,-0.5971],[1.719,-0.3654],[1.828,-0.1032],[1.895,0.1838],[1.916,0.4888],[1.887,0.804],[1.805,1.121],[1.669,1.431],[1.479,1.724],[1.237,1.992],[0.948,2.225],[0.6159,2.415],[0.2476,2.554],[-0.1487,2.635],[-0.564,2.653],[-0.9879,2.605],[-1.41,2.488],[-1.818,2.301],[-2.201,2.047],[-2.549,1.729],[-2.849,1.352],[-3.092,0.9227],[-3.269,0.4505],[-3.373,-0.05435],[-3.398,-0.5803],[-3.339,-1.115],[-3.196,-1.645],[-2.967,-2.156]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[0.3813,0.8063,0.0342,1.088]],"tone":"good","dashed":true},{"type":"dots","points":[[0.0342,1.088]],"tone":"main","big":true,"labels":["mark 0"]},{"type":"dots","points":[[-0.0342,-1.088]],"tone":"second","shape":"square","big":true,"labels":["mark 1"]},{"type":"dots","points":[[0.3813,0.8063]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[0.07354,1.068,0.0342,1.088]],"tone":"good","dashed":true},{"type":"dots","points":[[0.07354,1.068]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[-0.3746,1.193,0.0342,1.088]],"tone":"good","dashed":true},{"type":"dots","points":[[-0.3746,1.193]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[-0.8957,1.114,0.0342,1.088]],"tone":"good","dashed":true},{"type":"dots","points":[[-0.8957,1.114]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[-1.395,0.7995,0.0342,1.088]],"tone":"good","dashed":true},{"type":"dots","points":[[-1.395,0.7995]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[-1.768,0.2622,0.0342,1.088]],"tone":"good","dashed":true},{"type":"dots","points":[[-1.768,0.2622]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[-1.916,-0.4402,-0.0342,-1.088]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1.916,-0.4402]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-1.772,-1.209,-0.0342,-1.088]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1.772,-1.209]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-1.31,-1.92,-0.0342,-1.088]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1.31,-1.92]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-0.5605,-2.44,-0.0342,-1.088]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.5605,-2.44]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.3936,-2.654,-0.0342,-1.088]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.3936,-2.654]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[1.423,-2.483,-0.0342,-1.088]],"tone":"bad","dashed":true},{"type":"dots","points":[[1.423,-2.483]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[2.369,-1.906,-0.0342,-1.088]],"tone":"bad","dashed":true},{"type":"dots","points":[[2.369,-1.906]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[3.072,-0.9649,-0.0342,-1.088]],"tone":"bad","dashed":true},{"type":"dots","points":[[3.072,-0.9649]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[3.391,0.2334,0.0342,1.088]],"tone":"good","dashed":true},{"type":"dots","points":[[3.391,0.2334]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[3.234,1.53,0.0342,1.088]],"tone":"good","dashed":true},{"type":"dots","points":[[3.234,1.53]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[0.3813,0.8063,1.58,1.58]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1.58,-1.58]],"tone":"main","big":true,"labels":["mark 0"]},{"type":"dots","points":[[1.58,1.58]],"tone":"second","shape":"square","big":true,"labels":["mark 1"]},{"type":"dots","points":[[0.3813,0.8063]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.07354,1.068,1.58,1.58]],"tone":"bad","dashed":true},{"type":"dots","points":[[0.07354,1.068]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-0.3746,1.193,1.58,1.58]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.3746,1.193]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-0.8957,1.114,1.58,1.58]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.8957,1.114]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-1.395,0.7995,-1.58,-1.58]],"tone":"good","dashed":true},{"type":"segments","pairs":[[-1.768,0.2622,-1.58,-1.58]],"tone":"good","dashed":true},{"type":"segments","pairs":[[-1.916,-0.4402,-1.58,-1.58]],"tone":"good","dashed":true},{"type":"dots","points":[[-1.916,-0.4402]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[-1.772,-1.209,-1.58,-1.58]],"tone":"good","dashed":true},{"type":"dots","points":[[-1.772,-1.209]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[-1.31,-1.92,-1.58,-1.58]],"tone":"good","dashed":true},{"type":"dots","points":[[-1.31,-1.92]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[-0.5605,-2.44,-1.58,-1.58]],"tone":"good","dashed":true},{"type":"dots","points":[[-0.5605,-2.44]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[0.3936,-2.654,-1.58,-1.58]],"tone":"good","dashed":true},{"type":"dots","points":[[0.3936,-2.654]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[1.423,-2.483,-1.58,-1.58]],"tone":"good","dashed":true},{"type":"dots","points":[[1.423,-2.483]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[2.369,-1.906,1.58,1.58]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[3.072,-0.9649,1.58,1.58]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[3.391,0.2334,1.58,1.58]],"tone":"bad","dashed":true},{"type":"dots","points":[[3.391,0.2334]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[3.234,1.53,1.58,1.58]],"tone":"bad","dashed":true},{"type":"dots","points":[[3.234,1.53]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[0.3813,0.8063,3.379,0.1062]],"tone":"good","dashed":true},{"type":"dots","points":[[3.379,0.1062]],"tone":"main","big":true,"labels":["mark 0"]},{"type":"dots","points":[[-3.379,-0.1062]],"tone":"second","shape":"square","big":true,"labels":["mark 1"]},{"type":"segments","pairs":[[0.07354,1.068,3.379,0.1062]],"tone":"good","dashed":true},{"type":"segments","pairs":[[-0.3746,1.193,-3.379,-0.1062]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[-0.8957,1.114,-3.379,-0.1062]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[-1.395,0.7995,-3.379,-0.1062]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1.395,0.7995]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-1.768,0.2622,-3.379,-0.1062]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1.768,0.2622]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-1.916,-0.4402,-3.379,-0.1062]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[-1.772,-1.209,-3.379,-0.1062]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[-1.31,-1.92,-3.379,-0.1062]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[-0.5605,-2.44,-3.379,-0.1062]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[0.3936,-2.654,3.379,0.1062]],"tone":"good","dashed":true},{"type":"segments","pairs":[[1.423,-2.483,3.379,0.1062]],"tone":"good","dashed":true},{"type":"segments","pairs":[[2.369,-1.906,3.379,0.1062]],"tone":"good","dashed":true},{"type":"dots","points":[[2.369,-1.906]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[3.072,-0.9649,3.379,0.1062]],"tone":"good","dashed":true},{"type":"dots","points":[[3.072,-0.9649]],"tone":"good","shape":"cross","big":true},{"type":"segments","pairs":[[3.391,0.2334,3.379,0.1062]],"tone":"good","dashed":true},{"type":"segments","pairs":[[3.234,1.53,3.379,0.1062]],"tone":"good","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"This lamp of ghat 0 is 0.45 from mark 0 and 1.94 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 0.45 aur nishaan 1 se 1.94 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,2,3,4,5],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"0.45","tone":"main"},{"label":"To mark 1","value":"1.94","tone":"second"},{"label":"Wrong so far","value":"0 of 1","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 0.04 from mark 0 and 2.16 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 0.04 aur nishaan 1 se 2.16 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,6,3,4,7],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"0.04","tone":"main"},{"label":"To mark 1","value":"2.16","tone":"second"},{"label":"Wrong so far","value":"0 of 2","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 0.42 from mark 0 and 2.31 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 0.42 aur nishaan 1 se 2.31 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,8,3,4,9],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"0.42","tone":"main"},{"label":"To mark 1","value":"2.31","tone":"second"},{"label":"Wrong so far","value":"0 of 3","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 0.93 from mark 0 and 2.36 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 0.93 aur nishaan 1 se 2.36 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,10,3,4,11],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"0.93","tone":"main"},{"label":"To mark 1","value":"2.36","tone":"second"},{"label":"Wrong so far","value":"0 of 4","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 1.46 from mark 0 and 2.33 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 1.46 aur nishaan 1 se 2.33 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,12,3,4,13],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"1.46","tone":"main"},{"label":"To mark 1","value":"2.33","tone":"second"},{"label":"Wrong so far","value":"0 of 5","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 1.98 from mark 0 and 2.20 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 1.98 aur nishaan 1 se 2.20 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,14,3,4,15],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"1.98","tone":"main"},{"label":"To mark 1","value":"2.20","tone":"second"},{"label":"Wrong so far","value":"0 of 6","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 2.48 from mark 0 and 1.99 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 2.48 aur nishaan 1 se 1.99 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,16,3,4,17],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"2.48","tone":"main"},{"label":"To mark 1","value":"1.99","tone":"second"},{"label":"Wrong so far","value":"1 of 7","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 2.92 from mark 0 and 1.74 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 2.92 aur nishaan 1 se 1.74 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,18,3,4,19],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"2.92","tone":"main"},{"label":"To mark 1","value":"1.74","tone":"second"},{"label":"Wrong so far","value":"2 of 8","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 3.30 from mark 0 and 1.52 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.30 aur nishaan 1 se 1.52 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,20,3,4,21],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.30","tone":"main"},{"label":"To mark 1","value":"1.52","tone":"second"},{"label":"Wrong so far","value":"3 of 9","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 3.58 from mark 0 and 1.45 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.58 aur nishaan 1 se 1.45 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,22,3,4,23],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.58","tone":"main"},{"label":"To mark 1","value":"1.45","tone":"second"},{"label":"Wrong so far","value":"4 of 10","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 3.76 from mark 0 and 1.62 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.76 aur nishaan 1 se 1.62 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,24,3,4,25],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.76","tone":"main"},{"label":"To mark 1","value":"1.62","tone":"second"},{"label":"Wrong so far","value":"5 of 11","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 3.83 from mark 0 and 2.02 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.83 aur nishaan 1 se 2.02 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,26,3,4,27],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.83","tone":"main"},{"label":"To mark 1","value":"2.02","tone":"second"},{"label":"Wrong so far","value":"6 of 12","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 3.80 from mark 0 and 2.54 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.80 aur nishaan 1 se 2.54 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,28,3,4,29],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.80","tone":"main"},{"label":"To mark 1","value":"2.54","tone":"second"},{"label":"Wrong so far","value":"7 of 13","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 3.67 from mark 0 and 3.11 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.67 aur nishaan 1 se 3.11 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,30,3,4,31],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.67","tone":"main"},{"label":"To mark 1","value":"3.11","tone":"second"},{"label":"Wrong so far","value":"8 of 14","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 3.46 from mark 0 and 3.67 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.46 aur nishaan 1 se 3.67 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,32,3,4,33],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.46","tone":"main"},{"label":"To mark 1","value":"3.67","tone":"second"},{"label":"Wrong so far","value":"8 of 15","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 3.23 from mark 0 and 4.19 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.23 aur nishaan 1 se 4.19 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,34,3,4,35],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.23","tone":"main"},{"label":"To mark 1","value":"4.19","tone":"second"},{"label":"Wrong so far","value":"8 of 16","tone":"bad"}]}]},{"frames":[{"caption":{"en":"This lamp of ghat 0 is 3.09 from mark 0 and 1.43 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.09 aur nishaan 1 se 1.43 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,36,37,38,39],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.09","tone":"main"},{"label":"To mark 1","value":"1.43","tone":"second"},{"label":"Wrong so far","value":"1 of 1","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 3.12 from mark 0 and 1.59 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.12 aur nishaan 1 se 1.59 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,40,37,38,41],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.12","tone":"main"},{"label":"To mark 1","value":"1.59","tone":"second"},{"label":"Wrong so far","value":"2 of 2","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 3.02 from mark 0 and 1.99 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.02 aur nishaan 1 se 1.99 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,42,37,38,43],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.02","tone":"main"},{"label":"To mark 1","value":"1.99","tone":"second"},{"label":"Wrong so far","value":"3 of 3","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 2.78 from mark 0 and 2.52 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 2.78 aur nishaan 1 se 2.52 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,44,37,38,45],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"2.78","tone":"main"},{"label":"To mark 1","value":"2.52","tone":"second"},{"label":"Wrong so far","value":"4 of 4","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 2.39 from mark 0 and 3.08 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 2.39 aur nishaan 1 se 3.08 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,46,37,38,13],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"2.39","tone":"main"},{"label":"To mark 1","value":"3.08","tone":"second"},{"label":"Wrong so far","value":"4 of 5","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 1.85 from mark 0 and 3.60 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 1.85 aur nishaan 1 se 3.60 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,47,37,38,15],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"1.85","tone":"main"},{"label":"To mark 1","value":"3.60","tone":"second"},{"label":"Wrong so far","value":"4 of 6","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 1.19 from mark 0 and 4.04 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 1.19 aur nishaan 1 se 4.04 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,48,37,38,49],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"1.19","tone":"main"},{"label":"To mark 1","value":"4.04","tone":"second"},{"label":"Wrong so far","value":"4 of 7","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 0.42 from mark 0 and 4.36 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 0.42 aur nishaan 1 se 4.36 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,50,37,38,51],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"0.42","tone":"main"},{"label":"To mark 1","value":"4.36","tone":"second"},{"label":"Wrong so far","value":"4 of 8","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 0.43 from mark 0 and 4.54 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 0.43 aur nishaan 1 se 4.54 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,52,37,38,53],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"0.43","tone":"main"},{"label":"To mark 1","value":"4.54","tone":"second"},{"label":"Wrong so far","value":"4 of 9","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 1.33 from mark 0 and 4.55 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 1.33 aur nishaan 1 se 4.55 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,54,37,38,55],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"1.33","tone":"main"},{"label":"To mark 1","value":"4.55","tone":"second"},{"label":"Wrong so far","value":"4 of 10","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 2.25 from mark 0 and 4.40 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 2.25 aur nishaan 1 se 4.40 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,56,37,38,57],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"2.25","tone":"main"},{"label":"To mark 1","value":"4.40","tone":"second"},{"label":"Wrong so far","value":"4 of 11","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 3.14 from mark 0 and 4.07 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.14 aur nishaan 1 se 4.07 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,58,37,38,59],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.14","tone":"main"},{"label":"To mark 1","value":"4.07","tone":"second"},{"label":"Wrong so far","value":"4 of 12","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 3.96 from mark 0 and 3.57 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.96 aur nishaan 1 se 3.57 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,60,37,38,29],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.96","tone":"main"},{"label":"To mark 1","value":"3.57","tone":"second"},{"label":"Wrong so far","value":"5 of 13","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 4.69 from mark 0 and 2.95 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 4.69 aur nishaan 1 se 2.95 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,61,37,38,31],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"4.69","tone":"main"},{"label":"To mark 1","value":"2.95","tone":"second"},{"label":"Wrong so far","value":"6 of 14","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 5.29 from mark 0 and 2.26 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 5.29 aur nishaan 1 se 2.26 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,62,37,38,63],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"5.29","tone":"main"},{"label":"To mark 1","value":"2.26","tone":"second"},{"label":"Wrong so far","value":"7 of 15","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 5.73 from mark 0 and 1.65 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 5.73 aur nishaan 1 se 1.65 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,64,37,38,65],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"5.73","tone":"main"},{"label":"To mark 1","value":"1.65","tone":"second"},{"label":"Wrong so far","value":"8 of 16","tone":"bad"}]}]},{"frames":[{"caption":{"en":"This lamp of ghat 0 is 3.08 from mark 0 and 3.87 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.08 aur nishaan 1 se 3.87 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,66,67,68,5],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.08","tone":"main"},{"label":"To mark 1","value":"3.87","tone":"second"},{"label":"Wrong so far","value":"0 of 1","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 3.44 from mark 0 and 3.65 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.44 aur nishaan 1 se 3.65 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,69,67,68,7],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.44","tone":"main"},{"label":"To mark 1","value":"3.65","tone":"second"},{"label":"Wrong so far","value":"0 of 2","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 3.91 from mark 0 and 3.27 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.91 aur nishaan 1 se 3.27 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,70,67,68,43],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.91","tone":"main"},{"label":"To mark 1","value":"3.27","tone":"second"},{"label":"Wrong so far","value":"1 of 3","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 4.39 from mark 0 and 2.77 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 4.39 aur nishaan 1 se 2.77 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,71,67,68,45],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"4.39","tone":"main"},{"label":"To mark 1","value":"2.77","tone":"second"},{"label":"Wrong so far","value":"2 of 4","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 4.82 from mark 0 and 2.18 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 4.82 aur nishaan 1 se 2.18 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,72,67,68,73],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"4.82","tone":"main"},{"label":"To mark 1","value":"2.18","tone":"second"},{"label":"Wrong so far","value":"3 of 5","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 5.15 from mark 0 and 1.65 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 5.15 aur nishaan 1 se 1.65 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,74,67,68,75],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"5.15","tone":"main"},{"label":"To mark 1","value":"1.65","tone":"second"},{"label":"Wrong so far","value":"4 of 6","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 5.32 from mark 0 and 1.50 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 5.32 aur nishaan 1 se 1.50 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,76,67,68,17],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"5.32","tone":"main"},{"label":"To mark 1","value":"1.50","tone":"second"},{"label":"Wrong so far","value":"5 of 7","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 5.32 from mark 0 and 1.95 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 5.32 aur nishaan 1 se 1.95 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,77,67,68,19],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"5.32","tone":"main"},{"label":"To mark 1","value":"1.95","tone":"second"},{"label":"Wrong so far","value":"6 of 8","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 5.11 from mark 0 and 2.75 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 5.11 aur nishaan 1 se 2.75 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,78,67,68,21],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"5.11","tone":"main"},{"label":"To mark 1","value":"2.75","tone":"second"},{"label":"Wrong so far","value":"7 of 9","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 4.69 from mark 0 and 3.66 from mark 1. The nearest mark is the wrong one.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 4.69 aur nishaan 1 se 3.66 door hai. Sabse paas ka nishaan galat hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,79,67,68,23],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"4.69","tone":"main"},{"label":"To mark 1","value":"3.66","tone":"second"},{"label":"Wrong so far","value":"8 of 10","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 4.07 from mark 0 and 4.55 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 4.07 aur nishaan 1 se 4.55 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,80,67,68,57],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"4.07","tone":"main"},{"label":"To mark 1","value":"4.55","tone":"second"},{"label":"Wrong so far","value":"8 of 11","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 3.25 from mark 0 and 5.36 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 3.25 aur nishaan 1 se 5.36 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,81,67,68,59],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"3.25","tone":"main"},{"label":"To mark 1","value":"5.36","tone":"second"},{"label":"Wrong so far","value":"8 of 12","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 2.25 from mark 0 and 6.02 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 2.25 aur nishaan 1 se 6.02 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,82,67,68,83],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"2.25","tone":"main"},{"label":"To mark 1","value":"6.02","tone":"second"},{"label":"Wrong so far","value":"8 of 13","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 1.11 from mark 0 and 6.51 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 1.11 aur nishaan 1 se 6.51 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,84,67,68,85],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"1.11","tone":"main"},{"label":"To mark 1","value":"6.51","tone":"second"},{"label":"Wrong so far","value":"8 of 14","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 0.13 from mark 0 and 6.78 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 0.13 aur nishaan 1 se 6.78 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,86,67,68,33],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"0.13","tone":"main"},{"label":"To mark 1","value":"6.78","tone":"second"},{"label":"Wrong so far","value":"8 of 15","tone":"bad"}]},{"caption":{"en":"This lamp of ghat 0 is 1.43 from mark 0 and 6.81 from mark 1. The nearest mark is its own.","hi-Latn":"Ghat 0 ka ye diya nishaan 0 se 1.43 aur nishaan 1 se 6.81 door hai. Sabse paas ka nishaan apna hai."},"panels":[{"type":"plot","x":[-4.2,4.2],"y":[-4.2,4.2],"marks":[0,1,87,67,68,35],"equal":true,"title":{"en":"Circles: ghat 0. Squares: ghat 1","hi-Latn":"Gol: ghat 0. Chaukor: ghat 1"},"xLabel":"x","yLabel":"y"}],"readouts":[{"label":"To mark 0","value":"1.43","tone":"main"},{"label":"To mark 1","value":"6.81","tone":"second"},{"label":"Wrong so far","value":"8 of 16","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Only a few points have labels, and the classes are bent, narrow bands. How do you name the rest?",
+    "back": "Walk through the unlabelled points. Give a step the cost of its length to a high power, so short steps are cheap, and take the label whose cheapest walk arrives."
+  },
+  "related": [
+    "ml-notes-only-some-ticked",
+    "ml-two-hand-signs-one-wall"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har diya kis ghat se chala?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case chhah whole numbers `seed kind k marked per lost` se shuru hota hai: do raseed numbers, ghaton ki ginti, har ghat ke nishaan wale diye, har ghat ke kul diye, aur ude hue diyon ki ginti. Phir `n = k * per + lost` lines, mile jule kram mein har diye ki ek: `x`, `y` aur nishaan (`-1` matlab koi nahi). Jagah mein 3 decimals hain.",
+      "output_format": "Har case ke liye ek line jisme `0` se `k - 1` tak ke `n` whole numbers hon, beech mein space.",
+      "constraints": "- `1 ≤ t ≤ 10`\n- `2 ≤ k ≤ 4`\n- `1 ≤ marked ≤ 3`\n- `4 ≤ per ≤ 250`\n- `0 ≤ lost ≤ 30`\n- `n ≤ 800`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek gina jaane wala diya hamesha hota hai.",
+        "multiple_answers": "Jo bhi jawab poori file par 0.80 ka score paa lein, wo accept hote hain."
+      },
+      "hints": [
+        "Ek case ko kaagaz par ya plot mein banao. Jo diya har nishaan se door hai, uska ghat tumhari aankh kaise tay karti hai?",
+        "Diye se diye tak chalo. Diya us nishaan ka hai jahan se us tak sirf chhote kadmon mein pahunch sakte ho. Bina nishaan wale diye hi raaste ke patthar hain.",
+        "Agar chalne ka kharch kadmon ki lambai ka sum ho, to seedhi chhalaang hamesha jeetti hai aur kuch fayda nahi. Har kadam ki lambai ko 1 se kaafi badi power do: bahut saare chhote kadam saste aur ek lambi chhalaang mehngi ho jaati hai. Phir saare nishaanon se ek saath sabse sasta raasta dhoondo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Nishaanon ko badhne do: baar baar wo bina naam ka diya jodo jo kisi naam wale diye ke sabse paas hai, aur use usi diye ka ghat do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har kadam ka kharch uski lambai ki paanchvi power rakho aur saare nishaan wale diyon se ek saath dense shortest path chalao; har diya wahi ghat leta hai jahan se uska sabse sasta raasta shuru hua."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chhah chhah diyon ki do dhaarayein, har ek par ek nishaan, koi diya uda nahi. Bina nishaan wale dason diyon ka ghat sahi hai, isliye score 1 hai."
+            },
+            {
+              "explanation": "Teen dhaarayein aur ek uda hua diya. Uske liye bhi jawab dena hai, par koi bhi ghat number chalega. Baaki 15 bina nishaan wale diyon ka ghat sahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Diyon ki do mudi hui dhaarayein jo ek doosre ke chaaron taraf ghoomti hain, har ek par ek nishaan wala diya. Ek diye ko uski apni dhaara par aage badhaya jaata hai, aur ek dashed line use sabse paas ke nishaan se jodti hai, jo aksar doosri dhaara ka hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Sirf kuch points par label hai, aur classes mudi hui patli pattiyan hain. Baaki ko naam kaise dein?",
+        "back": "Bina label wale points se hokar chalo. Kadam ka kharch uski lambai ki badi power rakho, taaki chhote kadam saste hon, aur jis label ka sabse sasta raasta pahunche wahi lo."
+      }
+    }
+  }
+}

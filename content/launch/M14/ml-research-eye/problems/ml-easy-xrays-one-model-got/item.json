@@ -1,0 +1,443 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-easy-xrays-one-model-got",
+  "version": 1,
+  "title": "One model got the easy X-rays",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "confounding",
+      "evaluation"
+    ],
+    "patterns": [
+      "standardisation",
+      "partial-identification"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are Simpson's paradox, direct standardisation over strata and worst-case bounds where two groups never meet.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "A researcher's eye",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n` and `c`. Then come `n` lines, one for each X-ray: `model`, the `c` conditions, `right`.",
+  "output_format": "For every case one line: `raw`, `shared`, `fair`, `low`, `high` with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 40000`, and the sum of `n` over all cases is at most `40000`\n- `1 ≤ c ≤ 4`\n- `0 ≤ condition ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "model",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "condition",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "right",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no group was read by both models, shared and fair are 0.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weighs-with-a-only.py"
+      },
+      "expect": "WA",
+      "why": "Weighs the groups with A's own X-rays, so the mix is what A happened to read and not the X-rays of both models."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-mean-of-groups.py"
+      },
+      "expect": "WA",
+      "why": "Gives every group the same say, so a group of two X-rays moves the gap as much as a group of two thousand."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-counts-as-zero.py"
+      },
+      "expect": "WA",
+      "why": "Lets a share without any X-ray count as 0, so the two ends fall together and the missing knowledge is hidden."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-groups-by-first-condition.py"
+      },
+      "expect": "WA",
+      "why": "Makes the groups from the first condition only; X-rays that differ in another condition are still unequal work."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-the-conditions-up.py"
+      },
+      "expect": "WA",
+      "why": "Uses the sum of the conditions as the group's name, so (1, 2) and (2, 1) fall into one group."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n9 1\n0 1 1\n1 1 1\n1 1 1\n1 1 0\n0 2 1\n0 2 0\n0 2 0\n1 2 0\n0 5 0\n",
+          "expected": "-0.10000000 0.88888889 0.33333333 0.18518519 0.29629630\n",
+          "explanation": "A is right on 2 of 5 and B on 2 of 4, so raw is -0.1. But in group 1 A leads 1 to 2/3 and in group 2 it leads 1/3 to 0: with the same mix A is ahead by 1/3. B never read group 5, so its share there may be 0 (`high`) or 1 (`low`)."
+        },
+        {
+          "input": "2\n4 2\n0 1 2 1\n0 1 2 0\n1 2 1 1\n1 2 1 1\n2 1\n0 7 1\n1 7 0\n",
+          "expected": "-0.50000000 0.00000000 0.00000000 -0.75000000 0.25000000\n1.00000000 1.00000000 1.00000000 1.00000000 1.00000000\n",
+          "explanation": "Case 1: the groups (1, 2) and (2, 1) are different and never shared. Over all four X-rays A can score 0.25 to 0.75 and B 0.5 to 1. In case 2 everything is one shared group, so nothing is unknown."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n0 1 1\n1 2 1\n",
+          "note": "two X-rays of two groups: nothing in common"
+        },
+        {
+          "input": "1\n2 1\n1 3 1\n0 3 1\n",
+          "note": "two X-rays of one group, no gap"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 4\n0 1000000000 0 1000000000 0 1\n1 1000000000 0 1000000000 0 0\n0 0 1000000000 0 1000000000 0\n1 0 1000000000 0 1000000000 0\n",
+          "note": "the largest condition values, four conditions"
+        },
+        {
+          "input": "1\n5 1\n0 1 1\n1 2 1\n0 3 0\n1 4 0\n0 5 1\n",
+          "note": "every X-ray its own group"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2\n0 1 3 1\n1 1 3 0\n0 3 1 0\n1 3 1 1\n0 2 2 1\n1 2 2 1\n",
+          "note": "rows with the same sum of conditions are different groups"
+        },
+        {
+          "input": "1\n10 1\n0 1 1\n1 1 0\n0 2 0\n0 2 0\n0 2 1\n0 2 0\n1 2 1\n1 2 1\n1 2 0\n1 2 1\n",
+          "note": "groups of very unequal size"
+        },
+        {
+          "input": "1\n6 1\n0 1 1\n0 1 1\n1 1 1\n1 9 0\n1 9 0\n1 9 1\n",
+          "note": "A never read the hard group"
+        },
+        {
+          "input": "1\n7 1\n1 4 0\n0 4 0\n0 4 1\n0 5 1\n0 5 1\n0 6 0\n0 6 1\n",
+          "note": "B never read two of the groups"
+        },
+        {
+          "input": "1\n4 1\n0 0 0\n0 0 0\n1 0 0\n1 1 0\n",
+          "note": "all wrong"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          20,
+          1,
+          "flip"
+        ],
+        [
+          13,
+          40,
+          14,
+          2,
+          "apart"
+        ],
+        [
+          14,
+          30,
+          30,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          40,
+          2,
+          "flip"
+        ],
+        [
+          16,
+          20,
+          60,
+          3,
+          "apart"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          4,
+          "full"
+        ],
+        [
+          22,
+          1,
+          40000,
+          2,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          600,
+          2,
+          "flip"
+        ],
+        [
+          32,
+          60,
+          600,
+          2,
+          "apart"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First make the groups: rows of `cond` that are equal in every column. For each group you need only four counts: read by A, right by A, read by B, right by B.",
+    "The size of a group in the mix is the same for both models, `n_g`. If you use A's own counts for A and B's for B, you are back at the raw gap.",
+    "For the last two numbers, A's average over all X-rays and B's average can be pushed separately. For the smallest gap every unknown share of A is 0 and every unknown share of B is 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n G), G groups",
+      "space": "O(n)",
+      "summary": "Collect the X-rays of each group in lists, walk over all X-rays once for the all-X-rays mix, and try the ends 0 and 1 for every unknown share."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c n log n)",
+      "space": "O(c n)",
+      "summary": "Number the groups with a row-wise unique, count reads and right answers of each model with bincount, and combine the group shares with the same group sizes for both models."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two sloping lines show how often model A and model B are right when the share of blurred X-rays grows. A slider sends more or fewer blurred X-rays to A; big dots show the score each model gets on its own pile and on the common pile.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"a","kind":"slider","label":{"en":"Blurred share for A, %","hi-Latn":"A ko dhundhle, %"},"values":["10","20","30","40","50","60","70","80","90"],"start":7},{"id":"b","kind":"choice","label":{"en":"Blurred share for B, %","hi-Latn":"B ko dhundhle, %"},"values":["10","50","80"],"start":0}],"marks":[{"type":"line","points":[[0,0.95],[1,0.7]],"tone":"main"},{"type":"line","points":[[0,0.9],[1,0.6]],"tone":"second"},{"type":"segments","pairs":[[0.1,0.55,0.1,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.1,0.925],[0.1,0.87]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.1,0.925]],"tone":"main","big":true},{"type":"dots","points":[[0.1,0.87]],"tone":"second","big":true},{"type":"words","at":[0.93,0.7675],"text":{"en":"A"},"tone":"main"},{"type":"words","at":[0.93,0.581],"text":{"en":"B"},"tone":"second"},{"type":"segments","pairs":[[0.3,0.55,0.3,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.3,0.875],[0.3,0.81]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.5,0.75]],"tone":"second","big":true},{"type":"segments","pairs":[[0.45,0.55,0.45,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.45,0.8375],[0.45,0.765]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.8,0.66]],"tone":"second","big":true},{"type":"segments","pairs":[[0.15,0.55,0.15,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.15,0.9125],[0.15,0.855]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.2,0.9]],"tone":"main","big":true},{"type":"segments","pairs":[[0.35,0.55,0.35,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.35,0.8625],[0.35,0.795]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.5,0.55,0.5,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.5,0.825],[0.5,0.75]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.2,0.55,0.2,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.2,0.9],[0.2,0.84]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.3,0.875]],"tone":"main","big":true},{"type":"segments","pairs":[[0.4,0.55,0.4,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.4,0.85],[0.4,0.78]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.55,0.55,0.55,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.55,0.8125],[0.55,0.735]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0.25,0.55,0.25,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.25,0.8875],[0.25,0.825]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.4,0.85]],"tone":"main","big":true},{"type":"segments","pairs":[[0.6,0.55,0.6,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.6,0.8],[0.6,0.72]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.5,0.825]],"tone":"main","big":true},{"type":"segments","pairs":[[0.65,0.55,0.65,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.65,0.7875],[0.65,0.705]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.6,0.8]],"tone":"main","big":true},{"type":"segments","pairs":[[0.7,0.55,0.7,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.7,0.775],[0.7,0.69]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.7,0.775]],"tone":"main","big":true},{"type":"segments","pairs":[[0.75,0.55,0.75,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.75,0.7625],[0.75,0.675]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.8,0.75]],"tone":"main","big":true},{"type":"segments","pairs":[[0.8,0.55,0.8,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.8,0.75],[0.8,0.66]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[0.9,0.725]],"tone":"main","big":true},{"type":"segments","pairs":[[0.85,0.55,0.85,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.85,0.7375],[0.85,0.645]],"tone":"good","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"A gets 10% blurred, B gets 10%. On their own piles A scores 0.925 and B 0.870; on the common pile A is ahead by 0.055.","hi-Latn":"A ko 10% dhundhle mile, B ko 10%. Apne dher par A ka score 0.925 aur B ka 0.870; common dher par A 0.055 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,2,3,4,5,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.055","tone":"good"},{"label":"same-mix gap","value":"+0.055","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 10% blurred, B gets 50%. On their own piles A scores 0.925 and B 0.750; on the common pile A is ahead by 0.065.","hi-Latn":"A ko 10% dhundhle mile, B ko 50%. Apne dher par A ka score 0.925 aur B ka 0.750; common dher par A 0.065 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,8,9,4,10,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.175","tone":"good"},{"label":"same-mix gap","value":"+0.065","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 10% blurred, B gets 80%. On their own piles A scores 0.925 and B 0.660; on the common pile A is ahead by 0.072.","hi-Latn":"A ko 10% dhundhle mile, B ko 80%. Apne dher par A ka score 0.925 aur B ka 0.660; common dher par A 0.072 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,11,12,4,13,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.265","tone":"good"},{"label":"same-mix gap","value":"+0.072","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 20% blurred, B gets 10%. On their own piles A scores 0.900 and B 0.870; on the common pile A is ahead by 0.057.","hi-Latn":"A ko 20% dhundhle mile, B ko 10%. Apne dher par A ka score 0.900 aur B ka 0.870; common dher par A 0.057 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,14,15,16,5,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.030","tone":"good"},{"label":"same-mix gap","value":"+0.057","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 20% blurred, B gets 50%. On their own piles A scores 0.900 and B 0.750; on the common pile A is ahead by 0.067.","hi-Latn":"A ko 20% dhundhle mile, B ko 50%. Apne dher par A ka score 0.900 aur B ka 0.750; common dher par A 0.067 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,17,18,16,10,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.150","tone":"good"},{"label":"same-mix gap","value":"+0.067","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 20% blurred, B gets 80%. On their own piles A scores 0.900 and B 0.660; on the common pile A is ahead by 0.075.","hi-Latn":"A ko 20% dhundhle mile, B ko 80%. Apne dher par A ka score 0.900 aur B ka 0.660; common dher par A 0.075 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,19,20,16,13,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.240","tone":"good"},{"label":"same-mix gap","value":"+0.075","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 30% blurred, B gets 10%. On their own piles A scores 0.875 and B 0.870; on the common pile A is ahead by 0.060.","hi-Latn":"A ko 30% dhundhle mile, B ko 10%. Apne dher par A ka score 0.875 aur B ka 0.870; common dher par A 0.060 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,21,22,23,5,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.005","tone":"good"},{"label":"same-mix gap","value":"+0.060","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 30% blurred, B gets 50%. On their own piles A scores 0.875 and B 0.750; on the common pile A is ahead by 0.070.","hi-Latn":"A ko 30% dhundhle mile, B ko 50%. Apne dher par A ka score 0.875 aur B ka 0.750; common dher par A 0.070 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,24,25,23,10,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.125","tone":"good"},{"label":"same-mix gap","value":"+0.070","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 30% blurred, B gets 80%. On their own piles A scores 0.875 and B 0.660; on the common pile A is ahead by 0.078.","hi-Latn":"A ko 30% dhundhle mile, B ko 80%. Apne dher par A ka score 0.875 aur B ka 0.660; common dher par A 0.078 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,26,27,23,13,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.215","tone":"good"},{"label":"same-mix gap","value":"+0.078","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 40% blurred, B gets 10%. On their own piles A scores 0.850 and B 0.870; on the common pile A is ahead by 0.062.","hi-Latn":"A ko 40% dhundhle mile, B ko 10%. Apne dher par A ka score 0.850 aur B ka 0.870; common dher par A 0.062 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,28,29,30,5,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"-0.020","tone":"bad"},{"label":"same-mix gap","value":"+0.062","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 40% blurred, B gets 50%. On their own piles A scores 0.850 and B 0.750; on the common pile A is ahead by 0.072.","hi-Latn":"A ko 40% dhundhle mile, B ko 50%. Apne dher par A ka score 0.850 aur B ka 0.750; common dher par A 0.072 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,11,12,30,10,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.100","tone":"good"},{"label":"same-mix gap","value":"+0.072","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 40% blurred, B gets 80%. On their own piles A scores 0.850 and B 0.660; on the common pile A is ahead by 0.080.","hi-Latn":"A ko 40% dhundhle mile, B ko 80%. Apne dher par A ka score 0.850 aur B ka 0.660; common dher par A 0.080 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,31,32,30,13,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.190","tone":"good"},{"label":"same-mix gap","value":"+0.080","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 50% blurred, B gets 10%. On their own piles A scores 0.825 and B 0.870; on the common pile A is ahead by 0.065.","hi-Latn":"A ko 50% dhundhle mile, B ko 10%. Apne dher par A ka score 0.825 aur B ka 0.870; common dher par A 0.065 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,8,9,33,5,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"-0.045","tone":"bad"},{"label":"same-mix gap","value":"+0.065","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 50% blurred, B gets 50%. On their own piles A scores 0.825 and B 0.750; on the common pile A is ahead by 0.075.","hi-Latn":"A ko 50% dhundhle mile, B ko 50%. Apne dher par A ka score 0.825 aur B ka 0.750; common dher par A 0.075 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,19,20,33,10,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.075","tone":"good"},{"label":"same-mix gap","value":"+0.075","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 50% blurred, B gets 80%. On their own piles A scores 0.825 and B 0.660; on the common pile A is ahead by 0.082.","hi-Latn":"A ko 50% dhundhle mile, B ko 80%. Apne dher par A ka score 0.825 aur B ka 0.660; common dher par A 0.082 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,34,35,33,13,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.165","tone":"good"},{"label":"same-mix gap","value":"+0.082","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 60% blurred, B gets 10%. On their own piles A scores 0.800 and B 0.870; on the common pile A is ahead by 0.067.","hi-Latn":"A ko 60% dhundhle mile, B ko 10%. Apne dher par A ka score 0.800 aur B ka 0.870; common dher par A 0.067 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,17,18,36,5,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"-0.070","tone":"bad"},{"label":"same-mix gap","value":"+0.067","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 60% blurred, B gets 50%. On their own piles A scores 0.800 and B 0.750; on the common pile A is ahead by 0.078.","hi-Latn":"A ko 60% dhundhle mile, B ko 50%. Apne dher par A ka score 0.800 aur B ka 0.750; common dher par A 0.078 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,26,27,36,10,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.050","tone":"good"},{"label":"same-mix gap","value":"+0.078","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 60% blurred, B gets 80%. On their own piles A scores 0.800 and B 0.660; on the common pile A is ahead by 0.085.","hi-Latn":"A ko 60% dhundhle mile, B ko 80%. Apne dher par A ka score 0.800 aur B ka 0.660; common dher par A 0.085 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,37,38,36,13,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.140","tone":"good"},{"label":"same-mix gap","value":"+0.085","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 70% blurred, B gets 10%. On their own piles A scores 0.775 and B 0.870; on the common pile A is ahead by 0.070.","hi-Latn":"A ko 70% dhundhle mile, B ko 10%. Apne dher par A ka score 0.775 aur B ka 0.870; common dher par A 0.070 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,24,25,39,5,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"-0.095","tone":"bad"},{"label":"same-mix gap","value":"+0.070","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 70% blurred, B gets 50%. On their own piles A scores 0.775 and B 0.750; on the common pile A is ahead by 0.080.","hi-Latn":"A ko 70% dhundhle mile, B ko 50%. Apne dher par A ka score 0.775 aur B ka 0.750; common dher par A 0.080 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,31,32,39,10,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.025","tone":"good"},{"label":"same-mix gap","value":"+0.080","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 70% blurred, B gets 80%. On their own piles A scores 0.775 and B 0.660; on the common pile A is ahead by 0.088.","hi-Latn":"A ko 70% dhundhle mile, B ko 80%. Apne dher par A ka score 0.775 aur B ka 0.660; common dher par A 0.088 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,40,41,39,13,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.115","tone":"good"},{"label":"same-mix gap","value":"+0.088","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 80% blurred, B gets 10%. On their own piles A scores 0.750 and B 0.870; on the common pile A is ahead by 0.072.","hi-Latn":"A ko 80% dhundhle mile, B ko 10%. Apne dher par A ka score 0.750 aur B ka 0.870; common dher par A 0.072 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,11,12,42,5,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"-0.120","tone":"bad"},{"label":"same-mix gap","value":"+0.072","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 80% blurred, B gets 50%. On their own piles A scores 0.750 and B 0.750; on the common pile A is ahead by 0.082.","hi-Latn":"A ko 80% dhundhle mile, B ko 50%. Apne dher par A ka score 0.750 aur B ka 0.750; common dher par A 0.082 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,34,35,42,10,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"-0.000","tone":"bad"},{"label":"same-mix gap","value":"+0.082","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 80% blurred, B gets 80%. On their own piles A scores 0.750 and B 0.660; on the common pile A is ahead by 0.090.","hi-Latn":"A ko 80% dhundhle mile, B ko 80%. Apne dher par A ka score 0.750 aur B ka 0.660; common dher par A 0.090 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,43,44,42,13,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.090","tone":"good"},{"label":"same-mix gap","value":"+0.090","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 90% blurred, B gets 10%. On their own piles A scores 0.725 and B 0.870; on the common pile A is ahead by 0.075.","hi-Latn":"A ko 90% dhundhle mile, B ko 10%. Apne dher par A ka score 0.725 aur B ka 0.870; common dher par A 0.075 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,19,20,45,5,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"-0.145","tone":"bad"},{"label":"same-mix gap","value":"+0.075","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 90% blurred, B gets 50%. On their own piles A scores 0.725 and B 0.750; on the common pile A is ahead by 0.085.","hi-Latn":"A ko 90% dhundhle mile, B ko 50%. Apne dher par A ka score 0.725 aur B ka 0.750; common dher par A 0.085 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,37,38,45,10,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"-0.025","tone":"bad"},{"label":"same-mix gap","value":"+0.085","tone":"good"}]}]},{"frames":[{"caption":{"en":"A gets 90% blurred, B gets 80%. On their own piles A scores 0.725 and B 0.660; on the common pile A is ahead by 0.092.","hi-Latn":"A ko 90% dhundhle mile, B ko 80%. Apne dher par A ka score 0.725 aur B ka 0.660; common dher par A 0.092 aage hai."},"panels":[{"type":"plot","x":[0,1],"y":[0.55,1],"marks":[0,1,46,47,45,13,6,7],"xLabel":"share of blurred X-rays","yLabel":"share right","title":{"en":"Circles: own pile. Squares: common pile","hi-Latn":"Gol: apna dher. Chaukor: common dher"}}],"readouts":[{"label":"raw gap","value":"+0.065","tone":"good"},{"label":"same-mix gap","value":"+0.092","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Two models were scored on different piles of rows. How do you compare them fairly?",
+    "back": "Split the rows into groups of equal difficulty, compare inside each group, and average the gaps with the same group sizes for both models. Where only one model was seen, the gap is not known: give a range."
+  },
+  "related": [
+    "ml-disputed-clips-to-prove-it",
+    "ml-five-sentences-about-a-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek model ko aasaan X-ray mile",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `c` se shuru hota hai. Phir `n` lines, har X-ray ki ek: `model`, `c` conditions, `right`.",
+      "output_format": "Har case ke liye ek line: `raw`, `shared`, `fair`, `low`, `high`, 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 40000`, aur saare cases mein `n` ka jod zyada se zyada `40000`\n- `1 ≤ c ≤ 4`\n- `0 ≤ condition ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi group dono models ne nahi padha, to shared aur fair 0 hain.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle groups banao: `cond` ki wo rows jo har column mein barabar hain. Har group ke liye sirf chaar gintiyan chahiye: A ne padhe, A ke sahi, B ne padhe, B ke sahi.",
+        "Mix mein group ka size dono models ke liye ek hi hai, `n_g`. Agar A ke liye A ki ginti aur B ke liye B ki ginti lagaoge, to wapas raw gap mil jaayega.",
+        "Aakhri do numbers ke liye saare X-rays par A ka average aur B ka average alag alag khiske ja sakte hain. Sabse chhote gap ke liye A ka har unknown hissa 0 hai aur B ka har unknown hissa 1."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har group ke X-rays lists mein jama karo, poore mix ke liye har X-ray par ek baar chalo, aur har unknown hisse ke liye 0 aur 1 dono sire dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row-wise unique se groups ko number do, bincount se har model ke padhe aur sahi gino, aur group ke hisson ko dono models ke liye ek hi group size se jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "A 5 mein se 2 par sahi hai aur B 4 mein se 2 par, isliye raw -0.1 hai. Par group 1 mein A 1 hai aur B 2/3, group 2 mein A 1/3 hai aur B 0: ek hi mix par A 1/3 aage hai. B ne group 5 kabhi nahi padha, isliye wahan uska hissa 0 (`high`) ya 1 (`low`) ho sakta hai."
+            },
+            {
+              "explanation": "Case 1: groups (1, 2) aur (2, 1) alag hain aur koi bhi dono models ka nahi. Chaaron X-rays par A ka score 0.25 se 0.75 aur B ka 0.5 se 1 ho sakta hai. Case 2 mein sab ek hi shared group hai, isliye kuch unknown nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do tirchhi lines dikhati hain ki dhundhle X-ray ka hissa badhne par model A aur model B kitni baar sahi hain. Slider A ko zyada ya kam dhundhle X-ray bhejta hai; bade dots har model ka apne dher par aur common dher par score dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Do models ka score alag alag dheron par nikla. Unki sahi tulna kaise karoge?",
+        "back": "Rows ko barabar mushkil wale groups mein baanto, har group ke andar tulna karo, aur gaps ka average dono models ke liye ek hi group size se lo. Jahan sirf ek model dikha, wahan gap pata nahi hai: range do."
+      }
+    }
+  }
+}

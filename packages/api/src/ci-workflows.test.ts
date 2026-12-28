@@ -649,7 +649,7 @@ describe("staging-admin.yml: Learn's commands", () => {
   const inputs = (admin.on["workflow_dispatch"] as { inputs: Record<string, { options?: string[]; default?: unknown }> }).inputs;
   /** The step's own script up to where it would reach the machine, printing the command it made. */
   const made = (env: Record<string, string>) =>
-    spawnSync("bash", ["-c", `${run!.run!.split("install -m 700")[0]}\necho "$cli"`], { encoding: "utf8", env: { PATH: process.env["PATH"], VM_USER: "ubuntu", VM_HOST: "vm.test", SITE: "demo", DRY_RUN: "true", ...env } });
+    spawnSync("bash", ["-c", `${run!.run!.split("install -m 700")[0]}\necho "$cli$script"`], { encoding: "utf8", env: { PATH: process.env["PATH"], VM_USER: "ubuntu", VM_HOST: "vm.test", SITE: "demo", DRY_RUN: "true", ...env } });
   const COMMANDS = {
     "landing-on": "learn-landing-cli.js --site 'demo' --on",
     "landing-off": "learn-landing-cli.js --site 'demo' --off",
@@ -657,6 +657,8 @@ describe("staging-admin.yml: Learn's commands", () => {
     "close-for-review": "learn-review-cli.js --site 'demo' --close",
     "streak-backfill": "learn-streak-cli.js backfill --site 'demo'",
     "potd-fill": "learn-potd-cli.js --site 'demo'",
+    "web-judge-on": "web-judge-vm.sh on",
+    "web-judge-off": "web-judge-vm.sh off",
   };
 
   it("offers them with a dry run ticked, and hands the script its inputs as settings alone", () => {
@@ -672,8 +674,15 @@ describe("staging-admin.yml: Learn's commands", () => {
     expect(made({ COMMAND, DRY_RUN: "maybe" }).status).toBe(1);
   });
 
+  it("shows the web judge's state with the box ticked or not, and runs its script on staging's machine, not in the API's container", () => {
+    for (const DRY_RUN of ["true", "false"]) expect(made({ COMMAND: "web-judge-status", DRY_RUN }).stdout.trim()).toBe("web-judge-vm.sh status");
+    const shell = run!.run!;
+    expect(shell).toContain("sudo ./scripts/$script </dev/null");
+    expect(admin.jobs["run"]).toMatchObject({ environment: "staging" });
+  });
+
   it("refuses a command that has no dry run while the box is ticked, and says why", () => {
-    const others = inputs["command"]!.options!.filter((c) => !(c in COMMANDS));
+    const others = inputs["command"]!.options!.filter((c) => !(c in COMMANDS) && c !== "web-judge-status");
     expect(others).toEqual(["pack-hide", "pack-show", "contest-seed", "confirm-email"]);
     for (const COMMAND of others) {
       const ticked = made({ COMMAND, PACK: "cs-fundamentals", LEARNER_EMAIL: "asha@example.com" });

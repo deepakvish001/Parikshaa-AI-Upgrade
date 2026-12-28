@@ -36,7 +36,7 @@ Rows 0, 1, 2 are all of booth 1 with 4, 6, 14, and the shuffle is 2 0 1 with `k`
 
 ### Brute force
 
-For every row look at all rows of the other piles. With 4000 rows and 20 shuffles that is 320 million looks.
+For every row look at all rows of the other piles. With 4000 rows and 40 shuffles that is 640 million looks.
 
 ### Optimal
 

@@ -8,6 +8,6 @@ $$\text{precision} = \frac{\text{caught}}{\text{checked}} \qquad \text{recall} =
 
 Agar ek bhi fraud nahi hai, to recall aur saved dono `0` hain.
 
-**`checked_by_team(day, score, fraud, amount, budget)` likho.** Pehle chaar 1-D arrays hain jinme har transfer ki ek entry hai, kisi khaas kram mein nahi: din mile hue hain, aur din ke numbers mein gaps ho sakte hain. `fraud` mein 0 aur 1 hain. Precision, recall aur saved return karo. Inputs ko mat badalna.
+**`checked_by_team(day, score, fraud, amount, budget)` likho.** Pehle chaar 1-D arrays hain jinme har transfer ki ek entry hai, kisi khaas kram mein nahi: din mile hue hain, aur din ke numbers mein gaps ho sakte hain. `fraud` mein 0 aur 1 hain. Precision, recall aur saved return karo. Inputs ko mat badalna. Ek case mein 30,000 transfer ho sakte hain.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

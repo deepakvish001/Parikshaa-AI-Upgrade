@@ -8,6 +8,6 @@ The office fixed this way of dealing, so that everybody gets the same piles:
 
 Piles are numbered from 0 to `k - 1` and all are empty at the start.
 
-**Write `deal_houses(house, late, k)`.** `house` and `late` are 1-D integer arrays of length `n`. Return three 1-D integer arrays: the pile of every row in the order of the rows, the number of rows of every pile, and the number of late rows of every pile. Do not change the inputs.
+**Write `deal_houses(house, late, k)`.** `house` and `late` are 1-D integer arrays of length `n`. Return three 1-D integer arrays: the pile of every row in the order of the rows, the number of rows of every pile, and the number of late rows of every pile. Do not change the inputs. One case can have 50,000 houses and 2,000 piles.
 
 The program around your function reads the cases and prints the results.

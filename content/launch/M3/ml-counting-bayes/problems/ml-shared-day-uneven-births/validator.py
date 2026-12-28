@@ -39,7 +39,7 @@ for _ in range(t):
     need(q <= 50, "q is at most 50")
     births = ints(d, 0, 100000)
     need(sum(births) > 0, "some day has births")
-    ints(q, 1, 1000)
+    ints(q, 1, 3000)
     total += d
 need(total <= 40000, "the sum of d is at most 40000")
 

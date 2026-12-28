@@ -12,6 +12,6 @@ The starter holds a program that somebody wrote for this. It has **two faults**,
 - A list with one fraud, right at the top and alone there, gets 0 and not 1.
 - Sample 1 comes out right, sample 2 does not.
 
-**Mend `average_precision(scores, fraud)`** so that it returns $AP$ for every list. `scores` is a 1-D float array and `fraud` a 1-D array of 0 and 1. The order of the rows must not matter. You may change a line or write it anew; do not change the inputs.
+**Mend `average_precision(scores, fraud)`** so that it returns $AP$ for every list. `scores` is a 1-D float array and `fraud` a 1-D array of 0 and 1. The order of the rows must not matter. You may change a line or write it anew; do not change the inputs. A list can hold 60000 accounts with thousands of different scores, and your function must be fast enough for that too.
 
 The program around the function is right: it reads the cases and prints the results.

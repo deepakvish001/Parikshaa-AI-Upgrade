@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-ranking-after-leaked-rows",
+  "version": 1,
+  "title": "The ranking after the leak",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2220,
+  "tags": {
+    "topics": [
+      "numpy",
+      "unfair-baselines",
+      "leakage",
+      "intervals"
+    ],
+    "patterns": [
+      "paired-comparison",
+      "confidence-interval",
+      "matrix-counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "The score interval and the paired difference with half a row added to each outcome are known methods; the story, the tables and the tests are invented by us.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "A researcher's eye",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `m n`. Then come `m` lines, one for each model, each a word of `n` digits, one digit a question: `0` clean and wrong, `1` clean and right, `2` leaked and wrong, `3` leaked and right.",
+  "output_format": "For every case `m` lines, one for each model in the published order. A line holds: the model's index, reported, clean, low, high, the low and the high end of its lead over the model on the next place, and the numbers of leads over lower models that hold, are reversed and are open. On the last line of a case the two ends are `0`. Shares and ends have 6 decimals; a difference up to `0.000002` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ m ≤ 200`\n- `1 ≤ n ≤ 20000`\n- the sum of `m * n` over all cases is at most `800000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases of m times n is at most 800000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every model has a clean question. Two models may share none: then k is 0 and the lead is open.",
+    "ties": "With equal reported scores the model with the smaller index stands higher.",
+    "floating": "Shares and ends are compared with a tolerance of 0.000002; the counts are exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clean-for-one-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Keeps every question that is clean for the first model, so the second model still profits from its leaked ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-the-clean-scores.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts the two clean scores, which come from different questions, instead of counting on the shared ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-treats-the-models-as-unpaired.py"
+      },
+      "expect": "WA",
+      "why": "Uses the interval of two separate samples. It forgets that both models answered the same questions, so it is too wide."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ranks-by-the-clean-score.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the models by their clean score, but the question is about the places in the published ranking."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-of-equals-stands-higher.py"
+      },
+      "expect": "WA",
+      "why": "Turns a rising sort around, which also turns the order of models with equal reported scores."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-over-every-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Counts each pair of models with a loop over the questions."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 9\n333330000\n020001111\n",
+          "expected": "0 0.555556 0.000000 0.000000 0.489900 -1.165658 -0.167675 0 1 0\n1 0.444444 0.500000 0.215213 0.784787 0.000000 0.000000 0 0 0\n",
+          "explanation": "Model 0 stands first with 5 of 9, but those five answers were leaked. The two models share 4 clean questions, and only model 1 got them right. The lead of model 0 is (0 - 4) / 6, and its interval lies below 0: reversed."
+        },
+        {
+          "input": "1\n3 12\n333313000013\n101001111110\n100000101000\n",
+          "expected": "0 0.666667 0.333333 0.096769 0.700012 -0.915945 0.165945 0 0 2\n1 0.666667 0.666667 0.390618 0.861882 0.069741 0.644545 1 0 0\n2 0.250000 0.250000 0.088940 0.532310 0.000000 0.000000 0 0 0\n",
+          "explanation": "Models 0 and 1 have equal reported scores, so the smaller index stands higher. Model 0 has only 6 clean questions left and both its leads are open. Model 1 leads model 2 on 12 clean questions, and that lead holds."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n",
+          "note": "one model, one question"
+        },
+        {
+          "input": "1\n2 1\n0\n1\n",
+          "note": "two models, one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 6\n133333\n313333\n",
+          "note": "the lead rests on no shared clean question at all"
+        },
+        {
+          "input": "1\n3 10\n1111111111\n0000000000\n2222222220\n",
+          "note": "all right and all wrong"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 8\n11110000\n33330000\n00001111\n01013030\n",
+          "note": "four models with equal reported scores"
+        },
+        {
+          "input": "1\n2 9\n101130201\n101130201\n",
+          "note": "the same model twice"
+        },
+        {
+          "input": "1\n3 14\n11111111111110\n11111110000000\n00000011111111\n",
+          "note": "nothing leaked: a small steady lead against a large mixed one"
+        },
+        {
+          "input": "1\n2 12\n333300111100\n110011220000\n",
+          "note": "the clean scores say one thing, the shared questions another"
+        },
+        {
+          "input": "2\n3 5\n33331\n22220\n33231\n2 4\n1222\n0333\n",
+          "note": "only one clean question for each model, the same one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          "mix",
+          8,
+          5,
+          20
+        ],
+        [
+          12,
+          "tie",
+          10,
+          6,
+          12
+        ],
+        [
+          13,
+          "none",
+          6,
+          5,
+          40
+        ],
+        [
+          14,
+          "most",
+          8,
+          6,
+          15
+        ],
+        [
+          15,
+          "swap",
+          8,
+          6,
+          40
+        ],
+        [
+          16,
+          "hardleak",
+          8,
+          5,
+          60
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "full",
+          1,
+          200,
+          4000
+        ],
+        [
+          22,
+          "mix",
+          40,
+          30,
+          900
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "close",
+          1,
+          200,
+          4000
+        ],
+        [
+          32,
+          "swap",
+          1,
+          40,
+          20000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A leaked question tells nothing about a model. Which questions tell something about a model alone, and which about a pair?",
+    "For a pair you need only three counts: the shared clean questions, those only the first got right and those only the second got right. Each count is a sum over questions of products of 0 and 1.",
+    "Let `C` mark the clean cells and `R` the clean cells with a right answer. Then `C @ C.T` counts the shared clean questions of all pairs, and `R @ (C - R).T` counts those that only the row's model got right. Its transpose is the count for the other side."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m^2 n)",
+      "space": "O(m n)",
+      "summary": "For each pair of models walk over all questions, skip those leaked for either one, and count who alone was right."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m^2 n)",
+      "space": "O(m n + m^2)",
+      "summary": "Two matrix products give the three counts of every pair at once; the intervals and the verdicts are then formulas on tables of m by m numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two models and fourteen questions, 1 for right and 0 for wrong, leaked answers marked L. The walk goes from question to question; beside it the interval for the lead moves with every question that is clean for both, and stays the same on the others.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pair","kind":"choice","label":{"en":"Lead","hi-Latn":"Lead"},"values":["A over B","A over C"],"start":0}],"marks":[{"type":"segments","pairs":[[0,0,15,0]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0,-0.98,0,0.98]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"segments","pairs":[[0,-0.98,0,0.98]],"tone":"mute"},{"type":"segments","pairs":[[1,-0.98,1,0.98]],"tone":"main"},{"type":"dots","points":[[1,0]],"tone":"main","big":true},{"type":"segments","pairs":[[1,-0.98,1,0.98]],"tone":"mute"},{"type":"segments","pairs":[[2,-0.98,2,0.98]],"tone":"main"},{"type":"dots","points":[[2,0]],"tone":"main","big":true},{"type":"segments","pairs":[[2,-0.98,2,0.98]],"tone":"mute"},{"type":"segments","pairs":[[3,-1.177,3,0.5101]],"tone":"main"},{"type":"dots","points":[[3,-0.3333]],"tone":"main","big":true},{"type":"segments","pairs":[[3,-1.177,3,0.5101]],"tone":"mute"},{"type":"segments","pairs":[[4,-0.8487,4,0.8487]],"tone":"main"},{"type":"dots","points":[[4,0]],"tone":"main","big":true},{"type":"segments","pairs":[[4,-0.8487,4,0.8487]],"tone":"mute"},{"type":"segments","pairs":[[5,-0.9641,5,0.5641]],"tone":"main"},{"type":"dots","points":[[5,-0.2]],"tone":"main","big":true},{"type":"segments","pairs":[[5,-0.9641,5,0.5641]],"tone":"mute"},{"type":"segments","pairs":[[6,-0.9641,6,0.5641]],"tone":"main"},{"type":"dots","points":[[6,-0.2]],"tone":"main","big":true},{"type":"segments","pairs":[[6,-0.9641,6,0.5641]],"tone":"mute"},{"type":"segments","pairs":[[7,-1.013,7,0.3467]],"tone":"main"},{"type":"dots","points":[[7,-0.3333]],"tone":"main","big":true},{"type":"segments","pairs":[[7,-1.013,7,0.3467]],"tone":"mute"},{"type":"segments","pairs":[[8,-1.013,8,0.3467]],"tone":"main"},{"type":"dots","points":[[8,-0.3333]],"tone":"main","big":true},{"type":"segments","pairs":[[8,-1.013,8,0.3467]],"tone":"mute"},{"type":"segments","pairs":[[9,-1.037,9,0.1794]],"tone":"main"},{"type":"dots","points":[[9,-0.4286]],"tone":"main","big":true},{"type":"segments","pairs":[[9,-1.037,9,0.1794]],"tone":"mute"},{"type":"segments","pairs":[[10,-1.048,10,0.04784]],"tone":"main"},{"type":"dots","points":[[10,-0.5]],"tone":"main","big":true},{"type":"segments","pairs":[[10,-1.048,10,0.04784]],"tone":"mute"},{"type":"segments","pairs":[[11,-1.048,11,0.04784]],"tone":"main"},{"type":"dots","points":[[11,-0.5]],"tone":"main","big":true},{"type":"segments","pairs":[[11,-1.048,11,0.04784]],"tone":"mute"},{"type":"segments","pairs":[[12,-1.053,12,-0.05789]],"tone":"bad"},{"type":"dots","points":[[12,-0.5556]],"tone":"bad","big":true},{"type":"segments","pairs":[[12,-1.053,12,-0.05789]],"tone":"mute"},{"type":"segments","pairs":[[13,-1.053,13,-0.05789]],"tone":"bad"},{"type":"dots","points":[[13,-0.5556]],"tone":"bad","big":true},{"type":"segments","pairs":[[13,-1.053,13,-0.05789]],"tone":"mute"},{"type":"segments","pairs":[[14,-1.053,14,-0.05789]],"tone":"bad"},{"type":"dots","points":[[14,-0.5556]],"tone":"bad","big":true},{"type":"segments","pairs":[[3,-0.6533,3,0.6533]],"tone":"main"},{"type":"dots","points":[[3,0]],"tone":"main","big":true},{"type":"segments","pairs":[[3,-0.6533,3,0.6533]],"tone":"mute"},{"type":"segments","pairs":[[4,-0.3982,4,0.8982]],"tone":"main"},{"type":"dots","points":[[4,0.25]],"tone":"main","big":true},{"type":"segments","pairs":[[4,-0.3982,4,0.8982]],"tone":"mute"},{"type":"segments","pairs":[[5,-0.3982,5,0.8982]],"tone":"main"},{"type":"dots","points":[[5,0.25]],"tone":"main","big":true},{"type":"segments","pairs":[[5,-0.3982,5,0.8982]],"tone":"mute"},{"type":"segments","pairs":[[6,-0.3982,6,0.8982]],"tone":"main"},{"type":"dots","points":[[6,0.25]],"tone":"main","big":true},{"type":"segments","pairs":[[6,-0.3982,6,0.8982]],"tone":"mute"},{"type":"segments","pairs":[[7,-0.3259,7,0.7259]],"tone":"main"},{"type":"dots","points":[[7,0.2]],"tone":"main","big":true},{"type":"segments","pairs":[[7,-0.3259,7,0.7259]],"tone":"mute"},{"type":"segments","pairs":[[8,-0.3259,8,0.7259]],"tone":"main"},{"type":"dots","points":[[8,0.2]],"tone":"main","big":true},{"type":"segments","pairs":[[8,-0.3259,8,0.7259]],"tone":"mute"},{"type":"segments","pairs":[[9,-0.3259,9,0.7259]],"tone":"main"},{"type":"dots","points":[[9,0.2]],"tone":"main","big":true},{"type":"segments","pairs":[[9,-0.3259,9,0.7259]],"tone":"mute"},{"type":"segments","pairs":[[10,-0.5658,10,0.5658]],"tone":"main"},{"type":"dots","points":[[10,0]],"tone":"main","big":true},{"type":"segments","pairs":[[10,-0.5658,10,0.5658]],"tone":"mute"},{"type":"segments","pairs":[[11,-0.5658,11,0.5658]],"tone":"main"},{"type":"dots","points":[[11,0]],"tone":"main","big":true},{"type":"segments","pairs":[[11,-0.5658,11,0.5658]],"tone":"mute"},{"type":"segments","pairs":[[12,-0.5658,12,0.5658]],"tone":"main"},{"type":"dots","points":[[12,0]],"tone":"main","big":true},{"type":"segments","pairs":[[12,-0.5658,12,0.5658]],"tone":"mute"},{"type":"segments","pairs":[[13,-0.5658,13,0.5658]],"tone":"main"},{"type":"dots","points":[[13,0]],"tone":"main","big":true},{"type":"segments","pairs":[[13,-0.5658,13,0.5658]],"tone":"mute"},{"type":"segments","pairs":[[14,-0.6928,14,0.4071]],"tone":"main"},{"type":"dots","points":[[14,-0.1429]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Reported: A 7 of 14, B 6 of 14. No question compared yet, so the lead is open.","hi-Latn":"Reported: A 14 mein 7, B 14 mein 6. Abhi koi question nahi mila, isliye lead khuli hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["L0","0","1","0","1","0","1"],["L1","0","0","L1","0","L1","0"],["0","1","1","0","1","0","L0"]],"tones":[["mute","mute",null,null,null,"mute",null],["mute",null,null,null,null,null,null],["mute",null,null,"mute",null,"mute",null],[null,null,null,null,null,null,"mute"]],"rowNames":["A","B","A ","B "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,1,2],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"0","tone":"main"},{"label":"Low end","value":"-0.980","tone":"second"},{"label":"High end","value":"0.980","tone":"second"}]},{"caption":{"en":"Question 1 was leaked to at least one of them. It says nothing, the interval stays.","hi-Latn":"Question 1 kam se kam ek ko leak hua tha. Ye kuch nahi batata, interval wahi rehta hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["L0","0","1","0","1","0","1"],["L1","0","0","L1","0","L1","0"],["0","1","1","0","1","0","L0"]],"tones":[["bad","mute",null,null,null,"mute",null],["bad",null,null,null,null,null,null],["mute",null,null,"mute",null,"mute",null],[null,null,null,null,null,null,"mute"]],"rowNames":["A","B","A ","B "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,4,5],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"0","tone":"main"},{"label":"Low end","value":"-0.980","tone":"second"},{"label":"High end","value":"0.980","tone":"second"}]},{"caption":{"en":"Question 2 was leaked to at least one of them. It says nothing, the interval stays.","hi-Latn":"Question 2 kam se kam ek ko leak hua tha. Ye kuch nahi batata, interval wahi rehta hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["L0","0","1","0","1","0","1"],["L1","0","0","L1","0","L1","0"],["0","1","1","0","1","0","L0"]],"tones":[["mute","bad",null,null,null,"mute",null],["mute","bad",null,null,null,null,null],["mute",null,null,"mute",null,"mute",null],[null,null,null,null,null,null,"mute"]],"rowNames":["A","B","A ","B "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,7,8],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"0","tone":"main"},{"label":"Low end","value":"-0.980","tone":"second"},{"label":"High end","value":"0.980","tone":"second"}]},{"caption":{"en":"Question 3 is clean for both. Only A right: 0, only B right: 1. The lead is open.","hi-Latn":"Question 3 dono ke liye clean hai. Sirf A sahi: 0, sirf B sahi: 1. Lead khuli hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["L0","0","1","0","1","0","1"],["L1","0","0","L1","0","L1","0"],["0","1","1","0","1","0","L0"]],"tones":[["mute","mute","main",null,null,"mute",null],["mute",null,"main",null,null,null,null],["mute",null,null,"mute",null,"mute",null],[null,null,null,null,null,null,"mute"]],"rowNames":["A","B","A ","B "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,10,11],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"1","tone":"main"},{"label":"Low end","value":"-1.177","tone":"second"},{"label":"High end","value":"0.510","tone":"second"}]},{"caption":{"en":"Question 4 is clean for both. Only A right: 1, only B right: 1. The lead is open.","hi-Latn":"Question 4 dono ke liye clean hai. Sirf A sahi: 1, sirf B sahi: 1. Lead khuli hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["L0","0","1","0","1","0","1"],["L1","0","0","L1","0","L1","0"],["0","1","1","0","1","0","L0"]],"tones":[["mute","mute",null,"main",null,"mute",null],["mute",null,null,"main",null,null,null],["mute",null,null,"mute",null,"mute",null],[null,null,null,null,null,null,"mute"]],"rowNames":["A","B","A ","B "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,12,13,14],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"2","tone":"main"},{"label":"Low end","value":"-0.849","tone":"second"},{"label":"High end","value":"0.849","tone":"second"}]},{"caption":{"en":"Question 5 is clean for both. Only A right: 1, only B right: 2. The lead is open.","hi-Latn":"Question 5 dono ke liye clean hai. Sirf A sahi: 1, sirf B sahi: 2. Lead khuli hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["L0","0","1","0","1","0","1"],["L1","0","0","L1","0","L1","0"],["0","1","1","0","1","0","L0"]],"tones":[["mute","mute",null,null,"main","mute",null],["mute",null,null,null,"main",null,null],["mute",null,null,"mute",null,"mute",null],[null,null,null,null,null,null,"mute"]],"rowNames":["A","B","A ","B "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,12,15,16,17],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"3","tone":"main"},{"label":"Low end","value":"-0.964","tone":"second"},{"label":"High end","value":"0.564","tone":"second"}]},{"caption":{"en":"Question 6 was leaked to at least one of them. It says nothing, the interval stays.","hi-Latn":"Question 6 kam se kam ek ko leak hua tha. Ye kuch nahi batata, interval wahi rehta hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["L0","0","1","0","1","0","1"],["L1","0","0","L1","0","L1","0"],["0","1","1","0","1","0","L0"]],"tones":[["mute","mute",null,null,null,"bad",null],["mute",null,null,null,null,"bad",null],["mute",null,null,"mute",null,"mute",null],[null,null,null,null,null,null,"mute"]],"rowNames":["A","B","A ","B "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,12,15,18,19,20],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"3","tone":"main"},{"label":"Low end","value":"-0.964","tone":"second"},{"label":"High end","value":"0.564","tone":"second"}]},{"caption":{"en":"Question 7 is clean for both. Only A right: 1, only B right: 3. The lead is open.","hi-Latn":"Question 7 dono ke liye clean hai. Sirf A sahi: 1, sirf B sahi: 3. Lead khuli hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["L0","0","1","0","1","0","1"],["L1","0","0","L1","0","L1","0"],["0","1","1","0","1","0","L0"]],"tones":[["mute","mute",null,null,null,"mute","main"],["mute",null,null,null,null,null,"main"],["mute",null,null,"mute",null,"mute",null],[null,null,null,null,null,null,"mute"]],"rowNames":["A","B","A ","B "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,12,15,18,21,22,23],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"4","tone":"main"},{"label":"Low end","value":"-1.013","tone":"second"},{"label":"High end","value":"0.347","tone":"second"}]},{"caption":{"en":"Question 8 was leaked to at least one of them. It says nothing, the interval stays.","hi-Latn":"Question 8 kam se kam ek ko leak hua tha. Ye kuch nahi batata, interval wahi rehta hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["L0","0","1","0","1","0","1"],["L1","0","0","L1","0","L1","0"],["0","1","1","0","1","0","L0"]],"tones":[["mute","mute",null,null,null,"mute",null],["mute",null,null,null,null,null,null],["bad",null,null,"mute",null,"mute",null],["bad",null,null,null,null,null,"mute"]],"rowNames":["A","B","A ","B "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,12,15,18,21,24,25,26],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"4","tone":"main"},{"label":"Low end","value":"-1.013","tone":"second"},{"label":"High end","value":"0.347","tone":"second"}]},{"caption":{"en":"Question 9 is clean for both. Only A right: 1, only B right: 4. The lead is open.","hi-Latn":"Question 9 dono ke liye clean hai. Sirf A sahi: 1, sirf B sahi: 4. Lead khuli hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["L0","0","1","0","1","0","1"],["L1","0","0","L1","0","L1","0"],["0","1","1","0","1","0","L0"]],"tones":[["mute","mute",null,null,null,"mute",null],["mute",null,null,null,null,null,null],["mute","main",null,"mute",null,"mute",null],[null,"main",null,null,null,null,"mute"]],"rowNames":["A","B","A ","B "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,12,15,18,21,24,27,28,29],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"5","tone":"main"},{"label":"Low end","value":"-1.037","tone":"second"},{"label":"High end","value":"0.179","tone":"second"}]},{"caption":{"en":"Question 10 is clean for both. Only A right: 1, only B right: 5. The lead is open.","hi-Latn":"Question 10 dono ke liye clean hai. Sirf A sahi: 1, sirf B sahi: 5. Lead khuli hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["L0","0","1","0","1","0","1"],["L1","0","0","L1","0","L1","0"],["0","1","1","0","1","0","L0"]],"tones":[["mute","mute",null,null,null,"mute",null],["mute",null,null,null,null,null,null],["mute",null,"main","mute",null,"mute",null],[null,null,"main",null,null,null,"mute"]],"rowNames":["A","B","A ","B "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,12,15,18,21,24,27,30,31,32],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"6","tone":"main"},{"label":"Low end","value":"-1.048","tone":"second"},{"label":"High end","value":"0.048","tone":"second"}]},{"caption":{"en":"Question 11 was leaked to at least one of them. It says nothing, the interval stays.","hi-Latn":"Question 11 kam se kam ek ko leak hua tha. Ye kuch nahi batata, interval wahi rehta hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["L0","0","1","0","1","0","1"],["L1","0","0","L1","0","L1","0"],["0","1","1","0","1","0","L0"]],"tones":[["mute","mute",null,null,null,"mute",null],["mute",null,null,null,null,null,null],["mute",null,null,"bad",null,"mute",null],[null,null,null,"bad",null,null,"mute"]],"rowNames":["A","B","A ","B "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,12,15,18,21,24,27,30,33,34,35],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"6","tone":"main"},{"label":"Low end","value":"-1.048","tone":"second"},{"label":"High end","value":"0.048","tone":"second"}]},{"caption":{"en":"Question 12 is clean for both. Only A right: 1, only B right: 6. The lead is reversed.","hi-Latn":"Question 12 dono ke liye clean hai. Sirf A sahi: 1, sirf B sahi: 6. Lead ulti hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["L0","0","1","0","1","0","1"],["L1","0","0","L1","0","L1","0"],["0","1","1","0","1","0","L0"]],"tones":[["mute","mute",null,null,null,"mute",null],["mute",null,null,null,null,null,null],["mute",null,null,"mute","main","mute",null],[null,null,null,null,"main",null,"mute"]],"rowNames":["A","B","A ","B "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,12,15,18,21,24,27,30,33,36,37,38],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"7","tone":"main"},{"label":"Low end","value":"-1.053","tone":"second"},{"label":"High end","value":"-0.058","tone":"second"}]},{"caption":{"en":"Question 13 was leaked to at least one of them. It says nothing, the interval stays.","hi-Latn":"Question 13 kam se kam ek ko leak hua tha. Ye kuch nahi batata, interval wahi rehta hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["L0","0","1","0","1","0","1"],["L1","0","0","L1","0","L1","0"],["0","1","1","0","1","0","L0"]],"tones":[["mute","mute",null,null,null,"mute",null],["mute",null,null,null,null,null,null],["mute",null,null,"mute",null,"bad",null],[null,null,null,null,null,"bad","mute"]],"rowNames":["A","B","A ","B "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,12,15,18,21,24,27,30,33,36,39,40,41],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"7","tone":"main"},{"label":"Low end","value":"-1.053","tone":"second"},{"label":"High end","value":"-0.058","tone":"second"}]},{"caption":{"en":"Question 14 was leaked to at least one of them. It says nothing, the interval stays.","hi-Latn":"Question 14 kam se kam ek ko leak hua tha. Ye kuch nahi batata, interval wahi rehta hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["L0","0","1","0","1","0","1"],["L1","0","0","L1","0","L1","0"],["0","1","1","0","1","0","L0"]],"tones":[["mute","mute",null,null,null,"mute",null],["mute",null,null,null,null,null,null],["mute",null,null,"mute",null,"mute","bad"],[null,null,null,null,null,null,"bad"]],"rowNames":["A","B","A ","B "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,12,15,18,21,24,27,30,33,36,39,42,43,44],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"7","tone":"main"},{"label":"Low end","value":"-1.053","tone":"second"},{"label":"High end","value":"-0.058","tone":"second"}]}]},{"frames":[{"caption":{"en":"Reported: A 7 of 14, C 5 of 14. No question compared yet, so the lead is open.","hi-Latn":"Reported: A 14 mein 7, C 14 mein 5. Abhi koi question nahi mila, isliye lead khuli hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["0","1","0","0","L0","1","0"],["L1","0","0","L1","0","L1","0"],["0","L1","1","0","L0","0","1"]],"tones":[["mute","mute",null,null,null,"mute",null],[null,null,null,null,"mute",null,null],["mute",null,null,"mute",null,"mute",null],[null,"mute",null,null,"mute",null,null]],"rowNames":["A","C","A ","C "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,1,2],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"0","tone":"main"},{"label":"Low end","value":"-0.980","tone":"second"},{"label":"High end","value":"0.980","tone":"second"}]},{"caption":{"en":"Question 1 was leaked to at least one of them. It says nothing, the interval stays.","hi-Latn":"Question 1 kam se kam ek ko leak hua tha. Ye kuch nahi batata, interval wahi rehta hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["0","1","0","0","L0","1","0"],["L1","0","0","L1","0","L1","0"],["0","L1","1","0","L0","0","1"]],"tones":[["bad","mute",null,null,null,"mute",null],["bad",null,null,null,"mute",null,null],["mute",null,null,"mute",null,"mute",null],[null,"mute",null,null,"mute",null,null]],"rowNames":["A","C","A ","C "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,4,5],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"0","tone":"main"},{"label":"Low end","value":"-0.980","tone":"second"},{"label":"High end","value":"0.980","tone":"second"}]},{"caption":{"en":"Question 2 was leaked to at least one of them. It says nothing, the interval stays.","hi-Latn":"Question 2 kam se kam ek ko leak hua tha. Ye kuch nahi batata, interval wahi rehta hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["0","1","0","0","L0","1","0"],["L1","0","0","L1","0","L1","0"],["0","L1","1","0","L0","0","1"]],"tones":[["mute","bad",null,null,null,"mute",null],[null,"bad",null,null,"mute",null,null],["mute",null,null,"mute",null,"mute",null],[null,"mute",null,null,"mute",null,null]],"rowNames":["A","C","A ","C "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,7,8],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"0","tone":"main"},{"label":"Low end","value":"-0.980","tone":"second"},{"label":"High end","value":"0.980","tone":"second"}]},{"caption":{"en":"Question 3 is clean for both. Only A right: 0, only C right: 0. The lead is open.","hi-Latn":"Question 3 dono ke liye clean hai. Sirf A sahi: 0, sirf C sahi: 0. Lead khuli hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["0","1","0","0","L0","1","0"],["L1","0","0","L1","0","L1","0"],["0","L1","1","0","L0","0","1"]],"tones":[["mute","mute","main",null,null,"mute",null],[null,null,"main",null,"mute",null,null],["mute",null,null,"mute",null,"mute",null],[null,"mute",null,null,"mute",null,null]],"rowNames":["A","C","A ","C "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,45,46],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"1","tone":"main"},{"label":"Low end","value":"-0.653","tone":"second"},{"label":"High end","value":"0.653","tone":"second"}]},{"caption":{"en":"Question 4 is clean for both. Only A right: 1, only C right: 0. The lead is open.","hi-Latn":"Question 4 dono ke liye clean hai. Sirf A sahi: 1, sirf C sahi: 0. Lead khuli hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["0","1","0","0","L0","1","0"],["L1","0","0","L1","0","L1","0"],["0","L1","1","0","L0","0","1"]],"tones":[["mute","mute",null,"main",null,"mute",null],[null,null,null,"main","mute",null,null],["mute",null,null,"mute",null,"mute",null],[null,"mute",null,null,"mute",null,null]],"rowNames":["A","C","A ","C "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,47,48,49],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"2","tone":"main"},{"label":"Low end","value":"-0.398","tone":"second"},{"label":"High end","value":"0.898","tone":"second"}]},{"caption":{"en":"Question 5 was leaked to at least one of them. It says nothing, the interval stays.","hi-Latn":"Question 5 kam se kam ek ko leak hua tha. Ye kuch nahi batata, interval wahi rehta hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["0","1","0","0","L0","1","0"],["L1","0","0","L1","0","L1","0"],["0","L1","1","0","L0","0","1"]],"tones":[["mute","mute",null,null,"bad","mute",null],[null,null,null,null,"bad",null,null],["mute",null,null,"mute",null,"mute",null],[null,"mute",null,null,"mute",null,null]],"rowNames":["A","C","A ","C "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,47,50,51,52],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"2","tone":"main"},{"label":"Low end","value":"-0.398","tone":"second"},{"label":"High end","value":"0.898","tone":"second"}]},{"caption":{"en":"Question 6 was leaked to at least one of them. It says nothing, the interval stays.","hi-Latn":"Question 6 kam se kam ek ko leak hua tha. Ye kuch nahi batata, interval wahi rehta hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["0","1","0","0","L0","1","0"],["L1","0","0","L1","0","L1","0"],["0","L1","1","0","L0","0","1"]],"tones":[["mute","mute",null,null,null,"bad",null],[null,null,null,null,"mute","bad",null],["mute",null,null,"mute",null,"mute",null],[null,"mute",null,null,"mute",null,null]],"rowNames":["A","C","A ","C "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,47,50,53,54,55],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"2","tone":"main"},{"label":"Low end","value":"-0.398","tone":"second"},{"label":"High end","value":"0.898","tone":"second"}]},{"caption":{"en":"Question 7 is clean for both. Only A right: 1, only C right: 0. The lead is open.","hi-Latn":"Question 7 dono ke liye clean hai. Sirf A sahi: 1, sirf C sahi: 0. Lead khuli hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["0","1","0","0","L0","1","0"],["L1","0","0","L1","0","L1","0"],["0","L1","1","0","L0","0","1"]],"tones":[["mute","mute",null,null,null,"mute","main"],[null,null,null,null,"mute",null,"main"],["mute",null,null,"mute",null,"mute",null],[null,"mute",null,null,"mute",null,null]],"rowNames":["A","C","A ","C "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,47,50,53,56,57,58],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"3","tone":"main"},{"label":"Low end","value":"-0.326","tone":"second"},{"label":"High end","value":"0.726","tone":"second"}]},{"caption":{"en":"Question 8 was leaked to at least one of them. It says nothing, the interval stays.","hi-Latn":"Question 8 kam se kam ek ko leak hua tha. Ye kuch nahi batata, interval wahi rehta hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["0","1","0","0","L0","1","0"],["L1","0","0","L1","0","L1","0"],["0","L1","1","0","L0","0","1"]],"tones":[["mute","mute",null,null,null,"mute",null],[null,null,null,null,"mute",null,null],["bad",null,null,"mute",null,"mute",null],["bad","mute",null,null,"mute",null,null]],"rowNames":["A","C","A ","C "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,47,50,53,56,59,60,61],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"3","tone":"main"},{"label":"Low end","value":"-0.326","tone":"second"},{"label":"High end","value":"0.726","tone":"second"}]},{"caption":{"en":"Question 9 was leaked to at least one of them. It says nothing, the interval stays.","hi-Latn":"Question 9 kam se kam ek ko leak hua tha. Ye kuch nahi batata, interval wahi rehta hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["0","1","0","0","L0","1","0"],["L1","0","0","L1","0","L1","0"],["0","L1","1","0","L0","0","1"]],"tones":[["mute","mute",null,null,null,"mute",null],[null,null,null,null,"mute",null,null],["mute","bad",null,"mute",null,"mute",null],[null,"bad",null,null,"mute",null,null]],"rowNames":["A","C","A ","C "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,47,50,53,56,59,62,63,64],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"3","tone":"main"},{"label":"Low end","value":"-0.326","tone":"second"},{"label":"High end","value":"0.726","tone":"second"}]},{"caption":{"en":"Question 10 is clean for both. Only A right: 1, only C right: 1. The lead is open.","hi-Latn":"Question 10 dono ke liye clean hai. Sirf A sahi: 1, sirf C sahi: 1. Lead khuli hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["0","1","0","0","L0","1","0"],["L1","0","0","L1","0","L1","0"],["0","L1","1","0","L0","0","1"]],"tones":[["mute","mute",null,null,null,"mute",null],[null,null,null,null,"mute",null,null],["mute",null,"main","mute",null,"mute",null],[null,"mute","main",null,"mute",null,null]],"rowNames":["A","C","A ","C "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,47,50,53,56,59,62,65,66,67],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"4","tone":"main"},{"label":"Low end","value":"-0.566","tone":"second"},{"label":"High end","value":"0.566","tone":"second"}]},{"caption":{"en":"Question 11 was leaked to at least one of them. It says nothing, the interval stays.","hi-Latn":"Question 11 kam se kam ek ko leak hua tha. Ye kuch nahi batata, interval wahi rehta hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["0","1","0","0","L0","1","0"],["L1","0","0","L1","0","L1","0"],["0","L1","1","0","L0","0","1"]],"tones":[["mute","mute",null,null,null,"mute",null],[null,null,null,null,"mute",null,null],["mute",null,null,"bad",null,"mute",null],[null,"mute",null,"bad","mute",null,null]],"rowNames":["A","C","A ","C "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,47,50,53,56,59,62,65,68,69,70],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"4","tone":"main"},{"label":"Low end","value":"-0.566","tone":"second"},{"label":"High end","value":"0.566","tone":"second"}]},{"caption":{"en":"Question 12 was leaked to at least one of them. It says nothing, the interval stays.","hi-Latn":"Question 12 kam se kam ek ko leak hua tha. Ye kuch nahi batata, interval wahi rehta hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["0","1","0","0","L0","1","0"],["L1","0","0","L1","0","L1","0"],["0","L1","1","0","L0","0","1"]],"tones":[["mute","mute",null,null,null,"mute",null],[null,null,null,null,"mute",null,null],["mute",null,null,"mute","bad","mute",null],[null,"mute",null,null,"bad",null,null]],"rowNames":["A","C","A ","C "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,47,50,53,56,59,62,65,68,71,72,73],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"4","tone":"main"},{"label":"Low end","value":"-0.566","tone":"second"},{"label":"High end","value":"0.566","tone":"second"}]},{"caption":{"en":"Question 13 was leaked to at least one of them. It says nothing, the interval stays.","hi-Latn":"Question 13 kam se kam ek ko leak hua tha. Ye kuch nahi batata, interval wahi rehta hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["0","1","0","0","L0","1","0"],["L1","0","0","L1","0","L1","0"],["0","L1","1","0","L0","0","1"]],"tones":[["mute","mute",null,null,null,"mute",null],[null,null,null,null,"mute",null,null],["mute",null,null,"mute",null,"bad",null],[null,"mute",null,null,"mute","bad",null]],"rowNames":["A","C","A ","C "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,47,50,53,56,59,62,65,68,71,74,75,76],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"4","tone":"main"},{"label":"Low end","value":"-0.566","tone":"second"},{"label":"High end","value":"0.566","tone":"second"}]},{"caption":{"en":"Question 14 is clean for both. Only A right: 1, only C right: 2. The lead is open.","hi-Latn":"Question 14 dono ke liye clean hai. Sirf A sahi: 1, sirf C sahi: 2. Lead khuli hai."},"panels":[{"type":"cells","rows":[["L1","L1","0","1","0","L1","0"],["0","1","0","0","L0","1","0"],["L1","0","0","L1","0","L1","0"],["0","L1","1","0","L0","0","1"]],"tones":[["mute","mute",null,null,null,"mute",null],[null,null,null,null,"mute",null,null],["mute",null,null,"mute",null,"mute","main"],[null,"mute",null,null,"mute",null,"main"]],"rowNames":["A","C","A ","C "],"title":{"en":"Questions 1 to 7, then 8 to 14","hi-Latn":"Question 1 se 7, phir 8 se 14"}},{"type":"plot","x":[-0.5,15],"y":[-1.3,1.3],"marks":[0,3,6,9,47,50,53,56,59,62,65,68,71,74,77,78,79],"xLabel":"questions walked","yLabel":"lead","title":{"en":"Interval for the lead of A","hi-Latn":"A ki lead ka interval"}}],"readouts":[{"label":"Clean for both","value":"5","tone":"main"},{"label":"Low end","value":"-0.693","tone":"second"},{"label":"High end","value":"0.407","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Test questions leaked into the training data, different ones for each model. How do you check the ranking?",
+    "back": "Score each model on its own clean questions, but compare two models only on questions clean for both. Count the ones only one of them got right, put an interval on the difference, and call the lead open when the interval holds 0."
+  },
+  "related": [
+    "ml-disputed-clips-to-prove-it",
+    "ml-easy-xrays-one-model-got",
+    "ml-beat-bar-without-leaky-column"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Leak ke baad ki ranking",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `m n` wali line se shuru hota hai. Phir `m` lines hain, har model ki ek, har line `n` digits ka ek word, har question ka ek digit: `0` clean aur galat, `1` clean aur sahi, `2` leaked aur galat, `3` leaked aur sahi.",
+      "output_format": "Har case ke liye `m` lines, published order mein har model ki ek. Ek line mein: model ka index, reported, clean, low, high, agli jagah wale model par uski lead ka low aur high sira, aur neeche wale models par kitni leads hold karti hain, reversed hain aur open hain. Case ki aakhri line par dono sire `0` hain. Hisse aur sire 6 decimals ke saath; `0.000002` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ m ≤ 200`\n- `1 ≤ n ≤ 20000`\n- saare cases mein `m * n` ka jod zyada se zyada `800000`",
+      "statement_rules": {
+        "output_when_empty": "Har model ka ek clean question hota hai. Do models ka saajha clean question na ho to k 0 hai aur lead open hai.",
+        "ties": "Barabar reported score par chhote index wala model upar rehta hai.",
+        "floating": "Hisse aur sire 0.000002 ki chhoot ke saath dekhe jaate hain; counts exact hain."
+      },
+      "hints": [
+        "Leaked question model ke baare mein kuch nahi batata. Kaunse questions akele model ke baare mein kuch batate hain, aur kaunse ek jodi ke baare mein?",
+        "Ek jodi ke liye sirf teen ginti chahiye: saajhe clean questions, wo jo sirf pehle ne sahi kiye aur wo jo sirf doosre ne. Har ginti questions par 0 aur 1 ke products ka jod hai.",
+        "`C` clean cells ko mark kare aur `R` un clean cells ko jinka jawab sahi hai. Tab `C @ C.T` saari jodiyon ke saajhe clean questions ginta hai, aur `R @ (C - R).T` wo jo sirf row wale model ne sahi kiye. Uska transpose doosri taraf ki ginti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Models ki har jodi ke liye saare questions par chalo, jo kisi ek ke liye bhi leaked hain unhe chhodo, aur gino ki akela kaun sahi tha."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do matrix products har jodi ki teeno ginti ek saath dete hain; phir intervals aur faisle m by m numbers ki tables par formulas hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Model 0 9 mein se 5 ke saath sabse upar hai, par wo paanchon jawab leaked the. Dono models ke 4 saajhe clean questions hain, aur unhe sirf model 1 ne sahi kiya. Model 0 ki lead (0 - 4) / 6 hai, aur uska interval 0 se neeche hai: reversed."
+            },
+            {
+              "explanation": "Models 0 aur 1 ka reported score barabar hai, isliye chhota index upar hai. Model 0 ke paas sirf 6 clean questions bache hain aur uski dono leads open hain. Model 1 ki model 2 par lead 12 clean questions par hai, aur wo hold karti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do models aur chaudah questions, 1 sahi aur 0 galat, leaked jawab L se mark hain. Chaal ek question se agle tak jaati hai; saath mein lead ka interval har us question par badalta hai jo dono ke liye clean hai, aur baaki par waisa hi rehta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Test ke questions training data mein leak ho gaye, har model ke liye alag. Ranking kaise jaanchoge?",
+        "back": "Har model ko uske apne clean questions par score do, par do models ko sirf unpar milao jo dono ke liye clean hain. Gino ki kaunse sirf ek ne sahi kiye, farq ka interval nikalo, aur interval mein 0 ho to lead ko open kaho."
+      }
+    }
+  }
+}

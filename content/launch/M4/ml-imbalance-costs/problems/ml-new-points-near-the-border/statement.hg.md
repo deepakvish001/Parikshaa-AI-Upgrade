@@ -10,6 +10,6 @@ $$x + \frac{g}{100}\,(y - x)$$
 
 Partner koi bhi bimar row ho sakti hai, seed ho ya na ho.
 
-**`border_points(rows, sick, k, pick, gap)` likho.** `rows` ka shape `(n, d)` hai, `sick` mein 0 aur 1 hain, `pick` aur `gap` ki length `m` hai. Seeds ke indices ka array aur nayi rows return karo, shape `(m, d)`. Agar koi seed nahi hai to koi nayi row nahi: shape `(0, d)`. Inputs ko mat badalna.
+**`border_points(rows, sick, k, pick, gap)` likho.** `rows` ka shape `(n, d)` hai, `sick` mein 0 aur 1 hain, `pick` aur `gap` ki length `m` hai. Seeds ke indices ka array aur nayi rows return karo, shape `(m, d)`. Agar koi seed nahi hai to koi nayi row nahi: shape `(0, d)`. Inputs ko mat badalna. Ek case mein 10000 rows ho sakti hain, jinmein 500 bimar, isliye function tez hona chahiye.
 
 Function ke aas paas ka program cases padhta hai aur results print karta hai.

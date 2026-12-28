@@ -10,7 +10,7 @@ If the switch `once` is 1, each column may be used **at most once** in a product
 
 **Write two functions.**
 
-- `column_products(X, degree, once)`: `X` is a float array of shape `(n, d)`. Return the array of shape `(n, D)` with the $D$ products of degree 1 to `degree` as columns, in the order above. Do not change `X`.
+- `column_products(X, degree, once)`: `X` is a float array of shape `(n, d)`. Return the array of shape `(n, D)` with the $D$ products of degree 1 to `degree` as columns, in the order above. A table may have 20000 rooms and more than 1000 products, so multiplying one number at a time in a plain Python loop takes too long. Do not change `X`.
 - `how_many(d, degree, once)`: return $D$ as a whole number. Here `d` may be 1000, so the columns cannot be listed.
 
 The program around your functions reads the cases. Of every table it prints the number of columns, the mean of each column and the last row.

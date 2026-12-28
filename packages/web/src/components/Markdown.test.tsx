@@ -996,4 +996,11 @@ describe("the highlighter", () => {
       }
     }
   });
+
+  it("an ordered list goes on from the number it is written with, after a formula or a picture between its parts", () => {
+    const { container } = render(<Markdown source={"1. Measure\n2. Add up\n\nThen\n\n3. Divide\n4. Print\n\n- a dot"} />);
+    const lists = [...container.querySelectorAll("ol")];
+    expect(lists.map((l) => [l.getAttribute("start"), l.children.length])).toEqual([[null, 2], ["3", 2]]);
+    expect(container.querySelector("ul")).not.toHaveAttribute("start");
+  });
 });

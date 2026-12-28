@@ -12,6 +12,6 @@ $$\text{honest} = \frac{1}{n} \sum_{i} (y_i - \hat{y}_i)^2, \qquad \text{kind} =
 
 `kind` mein `fallback` ka koi kaam nahi: ek dinner wali mess wahan 0 jodti hai.
 
-**`judge_by_others(mess, rice, fallback)` likho.** `mess` aur `rice` lambai `n` ke 1-D integer arrays hain; mess numbers bade aur kisi bhi kram mein ho sakte hain. Rows ke kram mein guesses $\hat{y}_i$ ka 1-D array return karo, phir `honest`, phir `kind`. Inputs ko mat badalna.
+**`judge_by_others(mess, rice, fallback)` likho.** `mess` aur `rice` lambai `n` ke 1-D integer arrays hain; mess numbers bade aur kisi bhi kram mein ho sakte hain. Rows ke kram mein guesses $\hat{y}_i$ ka 1-D array return karo, phir `honest`, phir `kind`. Inputs ko mat badalna. Ek case mein 40,000 dinners ho sakte hain, sab ek hi mess ke.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

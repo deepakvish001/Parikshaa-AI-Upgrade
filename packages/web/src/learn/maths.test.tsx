@@ -51,12 +51,13 @@ describe("what is maths", () => {
     ["within 1 of $E^*$, $mean_j$ and $lo_j$", ["E^*", "mean_j", "lo_j"]],
     ["$I(X; Y)$ and $I(X_a, X_b; Y)$, $q(x) = N(x; m, s)$", ["I(X; Y)", "I(X_a, X_b; Y)", "q(x) = N(x; m, s)"]],
     ["the marks $'$ stand for the new rows; $e = 2.718...$ is the base", ["'", "e = 2.718..."]],
+    ["the sign $*$ means a sliding sum, $+$ a plain one", ["*", "+"]],
     ["a\n\n$$\nx = y +\n$$", ["\nx = y +\n"]],
   ])("%s", (text, maths) => expect(found(text)).toEqual(maths));
 
   it.each([
     "$5 and $10", "costs $5", "₹500", "from $5-$10 or $5/$10", "a$b$ and $a$b", "${x}$ and `${y}`", "${a}${b}", "$HOME and $PATH", "$HOME:$PATH", "$HOME/bin$", "$1, $2, $3", "$1/$2 $#$?$$",
-    "kill $$ or echo $$", "a$|^b$", "^a$|^b$", "$out)} codes: {join($", "$total$", "$AUC$", "$MY_VAR$", "$user_id$", "$PATH:$HOME/bin:$x", "$(cd a; ls)$", "$a; $b", "$out...$", T`$my\ file$`, "$'\\n'", "$name's $5", "from $5, $6; $7", "$$\nBEGIN\n  RETURN 1;\nEND\n$$", "$$\nset the total to 5\n$$", "$$\n${x} = 1\n$$", "$$\nHOME\n$$",
+    "kill $$ or echo $$", "a$|^b$", "^a$|^b$", "$out)} codes: {join($", "$?$", "$!$", "$#$", "$@$", "echo $* and $#", "$total$", "$AUC$", "$MY_VAR$", "$user_id$", "$PATH:$HOME/bin:$x", "$(cd a; ls)$", "$a; $b", "$out...$", T`$my\ file$`, "$'\\n'", "$name's $5", "from $5, $6; $7", "$$\nBEGIN\n  RETURN 1;\nEND\n$$", "$$\nset the total to 5\n$$", "$$\n${x} = 1\n$$", "$$\nHOME\n$$",
     "`$x$` and ``$y$``", "```sh\necho $x$\n```", "~~~\n$x$\n~~~", T`\$x\$ and \$5`, "$ x $", "$x\ny$", "$a $b", "$$\n\n$$", "$ $", "$$$$", "$",
   ])("not in %s: the text stays as it is", (text) => expect(cutMaths(text)).toEqual({ md: text, maths: [], key: "tex-" }));
 

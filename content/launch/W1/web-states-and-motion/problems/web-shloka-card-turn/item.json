@@ -1,0 +1,1689 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-shloka-card-turn",
+  "version": 1,
+  "title": "The verse card that turns over",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "css",
+      "motion",
+      "dom",
+      "accessibility"
+    ],
+    "patterns": [
+      "flip-card",
+      "focus-management"
+    ],
+    "extra": [
+      "backface-visibility",
+      "prefers-reduced-motion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of a card with two sides that turns over is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w1",
+      "module": "States and motion",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Build it still first: two sides in one place, both the same size, and only one of them seen. The turning comes last.",
+    "A side that is turned away is only out of sight. The keyboard and a screen reader still find it, unless it is hidden in a way they respect too.",
+    "`visibility` can change with a delay of half the turn, when the card stands on its edge. For the keys: one function that puts the card on a given side, called by the two buttons and by Escape."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "base.css",
+        "content": {
+          "$file": "start/base.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "turn.css",
+        "content": {
+          "$file": "start/turn.css"
+        }
+      },
+      {
+        "path": "turn.js",
+        "content": {
+          "$file": "start/turn.js"
+        }
+      },
+      {
+        "path": "deck.js",
+        "content": {
+          "$file": "start/deck.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "try-motion.js",
+        "content": {
+          "$file": "start/try-motion.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "turn.css",
+      "content": {
+        "$file": "reference/turn.css"
+      }
+    },
+    {
+      "path": "turn.js",
+      "content": {
+        "$file": "reference/turn.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-the-backface",
+      "why": "`backface-visibility` alone hides the side from the eye, but Tab still walks into it and a screen reader reads it.",
+      "files": [
+        {
+          "path": "turn.css",
+          "content": {
+            "$file": "wrong/only-the-backface/turn.css"
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-stays-turned",
+      "why": "\"Next verse\" does not turn the card back, so the next meaning is seen before anybody has thought about the verse.",
+      "files": [
+        {
+          "path": "turn.js",
+          "content": {
+            "$file": "wrong/next-stays-turned/turn.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "focus-gets-lost",
+      "why": "Escape hides the back while the focus is on its button, and the focus is nowhere.",
+      "files": [
+        {
+          "path": "turn.js",
+          "content": {
+            "$file": "wrong/focus-gets-lost/turn.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "back-cut-short",
+      "why": "The back is laid over the front with `position: absolute`, so the card is as high as the front only and a long meaning sticks out.",
+      "files": [
+        {
+          "path": "turn.css",
+          "content": {
+            "$file": "wrong/back-cut-short/turn.css"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "turns",
+      "hidden": false,
+      "title": {
+        "en": "The card turns: one side is seen, then the other",
+        "hg": "Card palatta hai: ek side dikhti hai, phir doosri"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "asked for nothing"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "The front should be seen.",
+            "hg": "Front dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#knew"
+          },
+          "say": {
+            "en": "While the front is up, the back should have visibility: hidden.",
+            "hg": "Jab front upar hai, back par visibility: hidden hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "While the front is up, the meaning should not be seen.",
+            "hg": "Jab front upar hai, meaning nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "style",
+          "on": {
+            "css": "#card"
+          },
+          "prop": "transition-duration",
+          "is": "0.6s",
+          "say": {
+            "en": "#card should have a transition of 0.6s.",
+            "hg": "#card par 0.6s ka transition hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "After the turn the back should be seen.",
+            "hg": "Palatne ke baad back dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#hard"
+          },
+          "say": {
+            "en": "While the back is up, the front should have visibility: hidden.",
+            "hg": "Jab back upar hai, front par visibility: hidden hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "While the back is up, the verse should not be seen.",
+            "hg": "Jab back upar hai, verse nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "style",
+          "on": {
+            "css": "#card"
+          },
+          "prop": "transform",
+          "not": "none",
+          "say": {
+            "en": "The turned #card should have a transform.",
+            "hg": "Palte hue #card par transform hona chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#tag"
+          },
+          "to": {
+            "css": "#count"
+          },
+          "as": "leftOf",
+          "say": {
+            "en": "The back is mirrored: the word \"Meaning\" should stand at the left, the count at the right.",
+            "hg": "Back ulta (mirror) dikh raha hai: shabd \"Meaning\" left me aur ginti right me honi chahiye."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "say": {
+            "en": "The focus should be on \"Turn the card\".",
+            "hg": "Focus \"Turn the card\" par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "The front should be seen.",
+            "hg": "Front dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#knew"
+          },
+          "say": {
+            "en": "While the front is up, the back should have visibility: hidden.",
+            "hg": "Jab front upar hai, back par visibility: hidden hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "While the front is up, the meaning should not be seen.",
+            "hg": "Jab front upar hai, meaning nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        }
+      ]
+    },
+    {
+      "id": "same-size",
+      "hidden": false,
+      "title": {
+        "en": "Both sides have one place and one size",
+        "hg": "Dono sides ki jagah aur size ek"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "asked for nothing"
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#back"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "alignedTop",
+          "within": 2,
+          "say": {
+            "en": "The two sides should have the same place and the same size.",
+            "hg": "Dono sides ki jagah aur size ek hona chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#back"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "alignedBottom",
+          "within": 2,
+          "say": {
+            "en": "The two sides should have the same place and the same size.",
+            "hg": "Dono sides ki jagah aur size ek hona chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#back"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "alignedLeft",
+          "within": 2,
+          "say": {
+            "en": "The two sides should have the same place and the same size.",
+            "hg": "Dono sides ki jagah aur size ek hona chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#back"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "alignedRight",
+          "within": 2,
+          "say": {
+            "en": "The two sides should have the same place and the same size.",
+            "hg": "Dono sides ki jagah aur size ek hona chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "role": "button",
+            "name": "I knew it"
+          },
+          "to": {
+            "css": "#back"
+          },
+          "as": "inside",
+          "say": {
+            "en": "The back's content should fit on the card: \"I knew it\" sticks out.",
+            "hg": "Back ka content card me aana chahiye: \"I knew it\" bahar nikal raha hai."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "role": "button",
+            "name": "Mark as hard"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "inside",
+          "say": {
+            "en": "The front's content should fit on the card.",
+            "hg": "Front ka content card me aana chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "After the turn the back should be seen.",
+            "hg": "Palatne ke baad back dikhna chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#back"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "alignedTop",
+          "within": 2,
+          "say": {
+            "en": "The two sides should have the same place and the same size.",
+            "hg": "Dono sides ki jagah aur size ek hona chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#back"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "alignedBottom",
+          "within": 2,
+          "say": {
+            "en": "The two sides should have the same place and the same size.",
+            "hg": "Dono sides ki jagah aur size ek hona chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#back"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "alignedLeft",
+          "within": 2,
+          "say": {
+            "en": "The two sides should have the same place and the same size.",
+            "hg": "Dono sides ki jagah aur size ek hona chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#back"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "alignedRight",
+          "within": 2,
+          "say": {
+            "en": "The two sides should have the same place and the same size.",
+            "hg": "Dono sides ki jagah aur size ek hona chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "role": "button",
+            "name": "I knew it"
+          },
+          "to": {
+            "css": "#back"
+          },
+          "as": "inside",
+          "say": {
+            "en": "The back's content should fit on the card: \"I knew it\" sticks out.",
+            "hg": "Back ka content card me aana chahiye: \"I knew it\" bahar nikal raha hai."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "role": "button",
+            "name": "Mark as hard"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "inside",
+          "say": {
+            "en": "The front's content should fit on the card.",
+            "hg": "Front ka content card me aana chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "escape",
+      "hidden": false,
+      "title": {
+        "en": "Escape turns back",
+        "hg": "Escape wapas palatta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "asked for nothing"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "After the turn the back should be seen.",
+            "hg": "Palatne ke baad back dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#hard"
+          },
+          "say": {
+            "en": "While the back is up, the front should have visibility: hidden.",
+            "hg": "Jab back upar hai, front par visibility: hidden hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "While the back is up, the verse should not be seen.",
+            "hg": "Jab back upar hai, verse nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "The front should be seen.",
+            "hg": "Front dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#knew"
+          },
+          "say": {
+            "en": "While the front is up, the back should have visibility: hidden.",
+            "hg": "Jab front upar hai, back par visibility: hidden hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "While the front is up, the meaning should not be seen.",
+            "hg": "Jab front upar hai, meaning nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "say": {
+            "en": "The focus should be on \"Turn the card\".",
+            "hg": "Focus \"Turn the card\" par hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tab",
+      "hidden": true,
+      "title": {
+        "en": "Tab finds only the side that is up",
+        "hg": "Tab sirf upar wali side paata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "After the turn the back should be seen.",
+            "hg": "Palatne ke baad back dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#hard"
+          },
+          "say": {
+            "en": "While the back is up, the front should have visibility: hidden.",
+            "hg": "Jab back upar hai, front par visibility: hidden hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "While the back is up, the verse should not be seen.",
+            "hg": "Jab back upar hai, verse nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "do": "press",
+          "key": "Shift+Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "I knew it"
+          },
+          "say": {
+            "en": "From \"Turn the card\", Shift+Tab should go to \"I knew it\".",
+            "hg": "\"Turn the card\" se Shift+Tab ko \"I knew it\" par jaana chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Shift+Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "link",
+            "name": "About the verses"
+          },
+          "say": {
+            "en": "The front is turned away, but Tab still finds its button.",
+            "hg": "Front doosri taraf hai, phir bhi Tab uska button paa raha hai."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "The front should be seen.",
+            "hg": "Front dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#knew"
+          },
+          "say": {
+            "en": "While the front is up, the back should have visibility: hidden.",
+            "hg": "Jab front upar hai, back par visibility: hidden hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "While the front is up, the meaning should not be seen.",
+            "hg": "Jab front upar hai, meaning nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "do": "press",
+          "key": "Shift+Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Mark as hard"
+          },
+          "say": {
+            "en": "The back is turned away, but Tab still finds its button.",
+            "hg": "Back doosri taraf hai, phir bhi Tab uska button paa raha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "escape-inside",
+      "hidden": true,
+      "title": {
+        "en": "Escape on the back's button: the focus is not lost",
+        "hg": "Back ke button par Escape: focus khota nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "After the turn the back should be seen.",
+            "hg": "Palatne ke baad back dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#hard"
+          },
+          "say": {
+            "en": "While the back is up, the front should have visibility: hidden.",
+            "hg": "Jab back upar hai, front par visibility: hidden hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "While the back is up, the verse should not be seen.",
+            "hg": "Jab back upar hai, verse nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "I knew it"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#score"
+          },
+          "has": "Known: 1"
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "The front should be seen.",
+            "hg": "Front dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#knew"
+          },
+          "say": {
+            "en": "While the front is up, the back should have visibility: hidden.",
+            "hg": "Jab front upar hai, back par visibility: hidden hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "While the front is up, the meaning should not be seen.",
+            "hg": "Jab front upar hai, meaning nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "say": {
+            "en": "The focus should be on \"Turn the card\".",
+            "hg": "Focus \"Turn the card\" par hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "escape-front",
+      "hidden": true,
+      "title": {
+        "en": "On the front Escape does nothing",
+        "hg": "Front par Escape kuch nahi karta"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Mark as hard"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Mark as hard"
+          },
+          "say": {
+            "en": "On the front Escape should leave the focus where it is.",
+            "hg": "Front par Escape ko focus wahin chhodna chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "The front should be seen.",
+            "hg": "Front dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#knew"
+          },
+          "say": {
+            "en": "While the front is up, the back should have visibility: hidden.",
+            "hg": "Jab front upar hai, back par visibility: hidden hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "While the front is up, the meaning should not be seen.",
+            "hg": "Jab front upar hai, meaning nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "hidden": true,
+      "title": {
+        "en": "The next verse opens on its front",
+        "hg": "Agla verse front par khulta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "After the turn the back should be seen.",
+            "hg": "Palatne ke baad back dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#hard"
+          },
+          "say": {
+            "en": "While the back is up, the front should have visibility: hidden.",
+            "hg": "Jab back upar hai, front par visibility: hidden hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "While the back is up, the verse should not be seen.",
+            "hg": "Jab back upar hai, verse nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next verse"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "The front should be seen.",
+            "hg": "Front dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#knew"
+          },
+          "say": {
+            "en": "While the front is up, the back should have visibility: hidden.",
+            "hg": "Jab front upar hai, back par visibility: hidden hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "While the front is up, the meaning should not be seen.",
+            "hg": "Jab front upar hai, meaning nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Next verse"
+          },
+          "say": {
+            "en": "After \"Next verse\" the focus should stay on that button.",
+            "hg": "\"Next verse\" ke baad focus usi button par rehna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#verse"
+          },
+          "has": "udyamena"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next verse"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "The front should be seen.",
+            "hg": "Front dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#knew"
+          },
+          "say": {
+            "en": "While the front is up, the back should have visibility: hidden.",
+            "hg": "Jab front upar hai, back par visibility: hidden hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "While the front is up, the meaning should not be seen.",
+            "hg": "Jab front upar hai, meaning nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#verse"
+          },
+          "has": "nijaḥ"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "After the turn the back should be seen.",
+            "hg": "Palatne ke baad back dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#hard"
+          },
+          "say": {
+            "en": "While the back is up, the front should have visibility: hidden.",
+            "hg": "Jab back upar hai, front par visibility: hidden hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "While the back is up, the verse should not be seen.",
+            "hg": "Jab back upar hai, verse nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#meaning"
+          },
+          "has": "one family"
+        }
+      ]
+    },
+    {
+      "id": "less-motion",
+      "hidden": true,
+      "title": {
+        "en": "Less motion: the sides change without turning",
+        "hg": "Kam motion: sides bina palte badalti hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "asked for less motion"
+          }
+        },
+        {
+          "expect": "style",
+          "on": {
+            "css": "#card"
+          },
+          "prop": "transition-duration",
+          "max": 0.01,
+          "say": {
+            "en": "With less motion #card should have no transition.",
+            "hg": "Kam motion me #card par transition nahi hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "After the turn the back should be seen.",
+            "hg": "Palatne ke baad back dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#hard"
+          },
+          "say": {
+            "en": "While the back is up, the front should have visibility: hidden.",
+            "hg": "Jab back upar hai, front par visibility: hidden hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "While the back is up, the verse should not be seen.",
+            "hg": "Jab back upar hai, verse nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "name": "aria-pressed",
+          "is": "true"
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#tag"
+          },
+          "to": {
+            "css": "#count"
+          },
+          "as": "leftOf",
+          "say": {
+            "en": "The back is mirrored: the word \"Meaning\" should stand at the left, the count at the right.",
+            "hg": "Back ulta (mirror) dikh raha hai: shabd \"Meaning\" left me aur ginti right me honi chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "The front should be seen.",
+            "hg": "Front dikhna chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#knew"
+          },
+          "say": {
+            "en": "While the front is up, the back should have visibility: hidden.",
+            "hg": "Jab front upar hai, back par visibility: hidden hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "While the front is up, the meaning should not be seen.",
+            "hg": "Jab front upar hai, meaning nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          },
+          "name": "aria-pressed",
+          "is": "false"
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "hidden": true,
+      "title": {
+        "en": "On a phone it fits, and the sides stay equal",
+        "hg": "Phone par aata hai, aur sides barabar rehti hain"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Turn the card"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#meaning"
+          },
+          "say": {
+            "en": "After the turn the back should be seen.",
+            "hg": "Palatne ke baad back dikhna chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#back"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "alignedTop",
+          "within": 2,
+          "say": {
+            "en": "The two sides should have the same place and the same size.",
+            "hg": "Dono sides ki jagah aur size ek hona chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#back"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "alignedBottom",
+          "within": 2,
+          "say": {
+            "en": "The two sides should have the same place and the same size.",
+            "hg": "Dono sides ki jagah aur size ek hona chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#back"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "alignedLeft",
+          "within": 2,
+          "say": {
+            "en": "The two sides should have the same place and the same size.",
+            "hg": "Dono sides ki jagah aur size ek hona chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#back"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "alignedRight",
+          "within": 2,
+          "say": {
+            "en": "The two sides should have the same place and the same size.",
+            "hg": "Dono sides ki jagah aur size ek hona chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "role": "button",
+            "name": "I knew it"
+          },
+          "to": {
+            "css": "#back"
+          },
+          "as": "inside",
+          "say": {
+            "en": "The back's content should fit on the card: \"I knew it\" sticks out.",
+            "hg": "Back ka content card me aana chahiye: \"I knew it\" bahar nikal raha hai."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "role": "button",
+            "name": "Mark as hard"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "inside",
+          "say": {
+            "en": "The front's content should fit on the card.",
+            "hg": "Front ka content card me aana chahiye."
+          }
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next verse"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#verse"
+          },
+          "say": {
+            "en": "The front should be seen.",
+            "hg": "Front dikhna chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next verse"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#verse"
+          },
+          "has": "nijaḥ"
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#back"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "alignedTop",
+          "within": 2,
+          "say": {
+            "en": "The two sides should have the same place and the same size.",
+            "hg": "Dono sides ki jagah aur size ek hona chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#back"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "alignedBottom",
+          "within": 2,
+          "say": {
+            "en": "The two sides should have the same place and the same size.",
+            "hg": "Dono sides ki jagah aur size ek hona chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#back"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "alignedLeft",
+          "within": 2,
+          "say": {
+            "en": "The two sides should have the same place and the same size.",
+            "hg": "Dono sides ki jagah aur size ek hona chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": "#back"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "alignedRight",
+          "within": 2,
+          "say": {
+            "en": "The two sides should have the same place and the same size.",
+            "hg": "Dono sides ki jagah aur size ek hona chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "role": "button",
+            "name": "I knew it"
+          },
+          "to": {
+            "css": "#back"
+          },
+          "as": "inside",
+          "say": {
+            "en": "The back's content should fit on the card: \"I knew it\" sticks out.",
+            "hg": "Back ka content card me aana chahiye: \"I knew it\" bahar nikal raha hai."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "role": "button",
+            "name": "Mark as hard"
+          },
+          "to": {
+            "css": "#front"
+          },
+          "as": "inside",
+          "say": {
+            "en": "The front's content should fit on the card.",
+            "hg": "Front ka content card me aana chahiye."
+          }
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why is `backface-visibility: hidden` not enough for a card with two sides?",
+    "back": "It hides the side from the eye only. Add `visibility: hidden`, so that Tab and screen readers skip it too."
+  },
+  "related": [
+    "web-milk-booth-buttons",
+    "web-courier-desk-panel",
+    "web-mela-stall-lift",
+    "web-relay-result-rise",
+    "web-fee-receipt-skeleton",
+    "web-kite-day-calm"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shlok ka card jo palatta hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle bina harkat ke banao: do sides ek jagah, dono ek size ke, aur dikhe sirf ek. Palatna sabse aakhir me.",
+        "Jo side doosri taraf ghoomi hai wo bas nazar se door hai. Keyboard aur screen reader use phir bhi paate hain, jab tak wo aise na chhupi ho jise wo bhi maante hain.",
+        "`visibility` aadhe palatne jitni der baad badal sakti hai, jab card apne kinare par khada hota hai. Keys ke liye: ek function jo card ko di hui side par rakhe, jise dono buttons aur Escape bulayein."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Do sides wale card ke liye `backface-visibility: hidden` kyun kaafi nahi?",
+        "back": "Wo side ko sirf aankh se chhupata hai. `visibility: hidden` bhi lagao, taaki Tab aur screen readers bhi use chhodein."
+      }
+    }
+  }
+}

@@ -32,7 +32,7 @@ Diye N ke liye limit paar karne ka chance likho aur interval ko aadha karte jao 
 
 ### Optimal
 
-$s_0 = a/\sqrt{N}$ aur $s_1 = b/\sqrt{N}$ likho. Limit 0 se $z_{1-\alpha/2}\, s_0$ door hai. `power` chance se paar hone ke liye use asli gap se $z_{power}\, s_1$ pehle hona chahiye. Isliye $|q-p| = (z_{1-\alpha/2}\, a + z_{power}\, b)/\sqrt{N}$, aur isse N milta hai.
+$s_0 = a/\sqrt{N}$ aur $s_1 = b/\sqrt{N}$ likho. Limit 0 se $z_{1-\alpha/2}\, s_0$ door hai. `power` chance se paar hone ke liye use asli gap se $z_{power} \cdot s_1$ pehle hona chahiye. Isliye $|q-p| = (z_{1-\alpha/2}\, a + z_{power}\, b)/\sqrt{N}$, aur isse N milta hai.
 
 ## Code likho
 

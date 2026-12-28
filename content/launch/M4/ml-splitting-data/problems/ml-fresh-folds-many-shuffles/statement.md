@@ -16,6 +16,6 @@ $$\text{spread} = \sqrt{\frac{1}{R - 1} \sum_{r} (S_r - \bar{S})^2}$$
 
 With only one shuffle (`R = 1`) the spread is `0`.
 
-**Write `score_shuffles(booth, packets, orders, k)`.** `booth` and `packets` are 1-D integer arrays of length `n`, `orders` is a 2-D integer array with `R` rows and `n` columns. Return the 1-D array of the `R` scores, their average and the spread. Do not change the inputs.
+**Write `score_shuffles(booth, packets, orders, k)`.** `booth` and `packets` are 1-D integer arrays of length `n`, `orders` is a 2-D integer array with `R` rows and `n` columns. Return the 1-D array of the `R` scores, their average and the spread. Do not change the inputs. There can be 200 piles, and all shuffles together can hold 160,000 rows.
 
 The program around your function reads the cases and prints the results.

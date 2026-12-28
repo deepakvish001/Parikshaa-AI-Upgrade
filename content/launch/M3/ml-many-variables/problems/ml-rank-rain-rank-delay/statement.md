@@ -8,6 +8,6 @@ $$\rho = \frac{\sum_{k} (a_k - \bar{a})(b_k - \bar{b})}{\sqrt{\sum_{k} (a_k - \b
 
 It is 1 when both lists have exactly the same order and -1 when the orders are opposite.
 
-**Write `order_match(rain, delay)`.** Both are 1-D float arrays with `n` values. Return $\rho$ as one number. If all values of one list are equal, that list has no order: return `0`. Do not change the inputs.
+**Write `order_match(rain, delay)`.** Both are 1-D float arrays with `n` values. Return $\rho$ as one number. If all values of one list are equal, that list has no order: return `0`. Do not change the inputs. There can be 50000 days in one case, so the function must also be fast.
 
 The program around your function reads the cases and prints the results.

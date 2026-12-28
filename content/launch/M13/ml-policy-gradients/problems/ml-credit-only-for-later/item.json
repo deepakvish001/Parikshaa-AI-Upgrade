@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-credit-only-for-later",
+  "version": 1,
+  "title": "The turtle race that grades the same game twice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "reinforce",
+      "returns"
+    ],
+    "patterns": [
+      "reward-to-go",
+      "masking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own board game, numbers and tests; the classic idea is REINFORCE with reward-to-go on episodes of different length.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Policy gradients",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `c`, the number of cases. Each case starts with `b`, `T` and `gamma`. Then comes a line with the `b` lengths, `b` lines with the `T` rewards of a game, and `b` lines with the `T` log chances.",
+  "output_format": "For every case two lines: the loss, then the credit of the first move of every game, all with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ b ≤ 2000, 1 ≤ T ≤ 1000`, and the sum of `b · T` over all cases is at most `40000`\n- `1 ≤ lengths ≤ T`; the longest game may be shorter than `T`\n- `0 ≤ gamma ≤ 1`\n- `-100 ≤ rewards ≤ 100, -20 ≤ logp ≤ 0`, in every cell",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of b times T over all cases is at most 40000"
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "lengths",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "rewards",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "logp",
+      "type": "float",
+      "min": -20,
+      "max": 0
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one game, and every game has at least one move.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-the-game-means.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean of each game first and then the mean of the games, so a move of a short game weighs more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cleans-one-spare-cell.py"
+      },
+      "expect": "WA",
+      "why": "Sets only the first cell after the end to 0; the spare cells behind it still flow back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-all-at-the-longest.py"
+      },
+      "expect": "WA",
+      "why": "Cleans only the columns after the longest game, so a shorter game still gets the numbers behind its own end."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 4 0.5\n3\n2 0 4 4\n-1 -0.5 -2 -0.3\n",
+          "expected": "4.00000000\n3.00000000\n",
+          "explanation": "The game has 3 moves; the 4 in the last column is no move. From the last move back the credits are 4, then 0 + 0.5 · 4 = 2, then 2 + 0.5 · 2 = 3. The loss is (3 · 1 + 2 · 0.5 + 4 · 2) / 3 = 4."
+        },
+        {
+          "input": "1\n2 3 1\n2 2\n1 3 9\n-2 5 1\n-1 -2 -7\n-0.5 -1 -3\n",
+          "expected": "4.12500000\n4.00000000 3.00000000\n",
+          "explanation": "Both games have 2 moves. The credits are 4 and 3 in the first game, 3 and 5 in the second. The loss is (4 · 1 + 3 · 2 + 3 · 0.5 + 5 · 1) / 4 = 16.5 / 4 = 4.125."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.9\n1\n5\n-2\n",
+          "note": "one game of one move"
+        },
+        {
+          "input": "1\n1 2 1\n1\n3 100\n-1 -20\n",
+          "note": "one move and one spare cell"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 0\n3 1\n1 2 3\n4 50 50\n-1 -1 -1\n-2 -2 -2\n",
+          "note": "gamma 0: only the move's own points"
+        },
+        {
+          "input": "1\n2 4 1\n4 2\n100 100 100 100\n-100 -100 100 100\n-20 -20 -20 -20\n-20 -20 -20 -20\n",
+          "note": "gamma 1 with the largest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 0.9\n1 5\n10 7 7 7 7\n1 1 1 1 1\n-3 0 0 0 0\n-0.1 -0.1 -0.1 -0.1 -0.1\n",
+          "note": "a short game beside a long one: all moves weigh the same"
+        },
+        {
+          "input": "1\n1 5 0.5\n2\n1 1 0 8 -40\n-1 -1 -1 -1 -1\n",
+          "note": "three spare cells with different numbers"
+        },
+        {
+          "input": "1\n3 4 1\n1 2 1\n5 -9 -9 -9\n5 5 -9 -9\n0 -9 -9 -9\n-1 -1 -1 -1\n-1 -1 -1 -1\n-1 -1 -1 -1\n",
+          "note": "the longest game is shorter than the table"
+        },
+        {
+          "input": "1\n2 4 0.5\n4 3\n0 0 0 8\n0 6 0 3\n-1 -2 -1 -2\n-2 -1 -2 -1\n",
+          "note": "points of 0 inside a game are real moves"
+        },
+        {
+          "input": "1\n3 2 0.99\n2 2 2\n1 2\n3 4\n-5 -6\n-0.5 -0.25\n-1 -2\n0 -4\n",
+          "note": "equal lengths, no spare cells"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          8,
+          "short"
+        ],
+        [
+          13,
+          30,
+          1,
+          7,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          4,
+          6,
+          "equal"
+        ],
+        [
+          16,
+          40,
+          8,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          2000,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          20,
+          40,
+          "short"
+        ],
+        [
+          32,
+          40,
+          30,
+          25,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Make a game of two moves in a table of three columns, with a 9 in the spare cell. Work out both credits by hand and print what the program has.",
+    "The program does leave some cells out of the loss. Go through it by hand on your small game, in the order in which it works, and find the first number that is not what the plan says.",
+    "The sweep from the last column to the first starts in the spare cells and carries their numbers into the real moves. They must count as 0 before the sweep begins, in a copy of the table."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b T^2)",
+      "space": "O(b)",
+      "summary": "For every real move add up the later points of its own game with their powers of gamma, straight from the formula."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b T)",
+      "space": "O(b T)",
+      "summary": "Set the cells after the end to 0 in a copy, then sweep once from the last column to the first for all games together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A turtle race of seven moves. The top table has the points of each move. Play goes from the last move back to the first and fills the credit row; the plot shows the credits as they appear. The control changes gamma.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"gamma","kind":"choice","label":{"en":"gamma","hi-Latn":"gamma"},"values":["0","0.5","0.9","1"],"start":2}],"marks":[{"type":"segments","pairs":[[-0.5,0,6.5,0]],"tone":"mute"},{"type":"rects","boxes":[[0.7,0,1.3,2],[1.7,0,2.3,1],[3.7,0,4.3,2],[5.7,0,6.3,4]],"tone":"mute"},{"type":"dots","points":[[6,4]],"tone":"main","big":true},{"type":"line","points":[[5,0],[6,4]],"tone":"good"},{"type":"dots","points":[[5,0]],"tone":"main","big":true},{"type":"line","points":[[4,2],[5,0],[6,4]],"tone":"good"},{"type":"dots","points":[[4,2]],"tone":"main","big":true},{"type":"line","points":[[3,0],[4,2],[5,0],[6,4]],"tone":"good"},{"type":"dots","points":[[3,0]],"tone":"main","big":true},{"type":"line","points":[[2,1],[3,0],[4,2],[5,0],[6,4]],"tone":"good"},{"type":"dots","points":[[2,1]],"tone":"main","big":true},{"type":"line","points":[[1,2],[2,1],[3,0],[4,2],[5,0],[6,4]],"tone":"good"},{"type":"dots","points":[[1,2]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,2],[2,1],[3,0],[4,2],[5,0],[6,4]],"tone":"good"},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"rects","boxes":[[3.7,0,4.3,2],[5.7,0,6.3,4]],"tone":"second"},{"type":"dots","points":[[6,4.0]],"tone":"main","big":true},{"type":"line","points":[[5,2.0],[6,4.0]],"tone":"good"},{"type":"dots","points":[[5,2.0]],"tone":"main","big":true},{"type":"line","points":[[4,3.0],[5,2.0],[6,4.0]],"tone":"good"},{"type":"dots","points":[[4,3.0]],"tone":"main","big":true},{"type":"line","points":[[3,1.5],[4,3.0],[5,2.0],[6,4.0]],"tone":"good"},{"type":"dots","points":[[3,1.5]],"tone":"main","big":true},{"type":"line","points":[[2,1.75],[3,1.5],[4,3.0],[5,2.0],[6,4.0]],"tone":"good"},{"type":"dots","points":[[2,1.75]],"tone":"main","big":true},{"type":"line","points":[[1,2.875],[2,1.75],[3,1.5],[4,3.0],[5,2.0],[6,4.0]],"tone":"good"},{"type":"dots","points":[[1,2.875]],"tone":"main","big":true},{"type":"line","points":[[0,1.4375],[1,2.875],[2,1.75],[3,1.5],[4,3.0],[5,2.0],[6,4.0]],"tone":"good"},{"type":"dots","points":[[0,1.4375]],"tone":"main","big":true},{"type":"line","points":[[5,3.6],[6,4.0]],"tone":"good"},{"type":"dots","points":[[5,3.6]],"tone":"main","big":true},{"type":"line","points":[[4,5.24],[5,3.6],[6,4.0]],"tone":"good"},{"type":"dots","points":[[4,5.24]],"tone":"main","big":true},{"type":"line","points":[[3,4.716],[4,5.24],[5,3.6],[6,4.0]],"tone":"good"},{"type":"dots","points":[[3,4.716]],"tone":"main","big":true},{"type":"line","points":[[2,5.2444],[3,4.716],[4,5.24],[5,3.6],[6,4.0]],"tone":"good"},{"type":"dots","points":[[2,5.2444]],"tone":"main","big":true},{"type":"line","points":[[1,6.72],[2,5.2444],[3,4.716],[4,5.24],[5,3.6],[6,4.0]],"tone":"good"},{"type":"dots","points":[[1,6.72]],"tone":"main","big":true},{"type":"line","points":[[0,6.048],[1,6.72],[2,5.2444],[3,4.716],[4,5.24],[5,3.6],[6,4.0]],"tone":"good"},{"type":"dots","points":[[0,6.048]],"tone":"main","big":true},{"type":"line","points":[[5,4],[6,4]],"tone":"good"},{"type":"dots","points":[[5,4]],"tone":"main","big":true},{"type":"line","points":[[4,6],[5,4],[6,4]],"tone":"good"},{"type":"dots","points":[[4,6]],"tone":"main","big":true},{"type":"line","points":[[3,6],[4,6],[5,4],[6,4]],"tone":"good"},{"type":"dots","points":[[3,6]],"tone":"main","big":true},{"type":"line","points":[[2,7],[3,6],[4,6],[5,4],[6,4]],"tone":"good"},{"type":"dots","points":[[2,7]],"tone":"main","big":true},{"type":"line","points":[[1,9],[2,7],[3,6],[4,6],[5,4],[6,4]],"tone":"good"},{"type":"dots","points":[[1,9]],"tone":"main","big":true},{"type":"line","points":[[0,9],[1,9],[2,7],[3,6],[4,6],[5,4],[6,4]],"tone":"good"},{"type":"dots","points":[[0,9]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"The race is over. Which move earned how much of it? We ask the last move first.","hi-Latn":"Race khatam. Kis move ne isme se kitna kamaya? Pehle aakhri move se poochhte hain."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,1],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0"},{"label":"credit","value":"-","tone":"main"}]},{"caption":{"en":"Move 6 is the last one: nothing comes later, so its credit is its own 4 points.","hi-Latn":"Move 6 aakhri hai: baad mein kuch nahi aata, isliye uska credit uske apne 4 points hain."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,null,null,null,"4.00"]],"tones":[[null,null,null,null,null,null,"main"],[null,null,null,null,null,null,"main"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,1,2],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0"},{"label":"credit","value":"4.00","tone":"main"}]},{"caption":{"en":"Move 5: its own 0 points plus 0 times the credit after it, 4.00. Credit 0.00.","hi-Latn":"Move 5: apne 0 points plus uske baad ke credit 4.00 ka 0 guna. Credit 0.00."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,null,null,"0.00","4.00"]],"tones":[[null,null,null,null,null,"main","second"],[null,null,null,null,null,"main","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,1,3,4],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0"},{"label":"credit","value":"0.00","tone":"main"}]},{"caption":{"en":"Move 4: its own 2 points plus 0 times the credit after it, 0.00. Credit 2.00.","hi-Latn":"Move 4: apne 2 points plus uske baad ke credit 0.00 ka 0 guna. Credit 2.00."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,null,"2.00","0.00","4.00"]],"tones":[[null,null,null,null,"main","second","second"],[null,null,null,null,"main","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,1,5,6],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0"},{"label":"credit","value":"2.00","tone":"main"}]},{"caption":{"en":"Move 3: its own 0 points plus 0 times the credit after it, 2.00. Credit 0.00.","hi-Latn":"Move 3: apne 0 points plus uske baad ke credit 2.00 ka 0 guna. Credit 0.00."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,"0.00","2.00","0.00","4.00"]],"tones":[[null,null,null,"main","second","second","second"],[null,null,null,"main","good","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,1,7,8],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0"},{"label":"credit","value":"0.00","tone":"main"}]},{"caption":{"en":"Move 2: its own 1 points plus 0 times the credit after it, 0.00. Credit 1.00.","hi-Latn":"Move 2: apne 1 points plus uske baad ke credit 0.00 ka 0 guna. Credit 1.00."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,"1.00","0.00","2.00","0.00","4.00"]],"tones":[[null,null,"main","second","second","second","second"],[null,null,"main","good","good","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,1,9,10],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0"},{"label":"credit","value":"1.00","tone":"main"}]},{"caption":{"en":"Move 1: its own 2 points plus 0 times the credit after it, 1.00. Credit 2.00.","hi-Latn":"Move 1: apne 2 points plus uske baad ke credit 1.00 ka 0 guna. Credit 2.00."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,"2.00","1.00","0.00","2.00","0.00","4.00"]],"tones":[[null,"main","second","second","second","second","second"],[null,"main","good","good","good","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,1,11,12],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0"},{"label":"credit","value":"2.00","tone":"main"}]},{"caption":{"en":"Move 0: its own 0 points plus 0 times the credit after it, 2.00. Credit 0.00.","hi-Latn":"Move 0: apne 0 points plus uske baad ke credit 2.00 ka 0 guna. Credit 0.00."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],["0.00","2.00","1.00","0.00","2.00","0.00","4.00"]],"tones":[["main","second","second","second","second","second","second"],["main","good","good","good","good","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,1,13,14],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0"},{"label":"credit","value":"0.00","tone":"main"}]},{"caption":{"en":"With gamma 0 a move sees only its own points: move 3 has credit 0.00, whatever came later.","hi-Latn":"gamma 0 ho to move sirf apne points dekhti hai: move 3 ka credit 0.00 hai, baad mein kuch bhi aaye."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],["0.00","2.00","1.00","0.00","2.00","0.00","4.00"]],"tones":[["mute","mute","mute","second","second","second","second"],[null,null,null,"main",null,null,null]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"What counts for move 3","hi-Latn":"Move 3 ke liye kya gina jaata hai"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,15,8],"xLabel":"move","yLabel":"credit","title":{"en":"Only points from move 3 on","hi-Latn":"Sirf move 3 se aage ke points"}}],"readouts":[{"label":"gamma","value":"0"},{"label":"credit","value":"0.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"The race is over. Which move earned how much of it? We ask the last move first.","hi-Latn":"Race khatam. Kis move ne isme se kitna kamaya? Pehle aakhri move se poochhte hain."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,1],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0.5"},{"label":"credit","value":"-","tone":"main"}]},{"caption":{"en":"Move 6 is the last one: nothing comes later, so its credit is its own 4 points.","hi-Latn":"Move 6 aakhri hai: baad mein kuch nahi aata, isliye uska credit uske apne 4 points hain."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,null,null,null,"4.00"]],"tones":[[null,null,null,null,null,null,"main"],[null,null,null,null,null,null,"main"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,1,16],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0.5"},{"label":"credit","value":"4.00","tone":"main"}]},{"caption":{"en":"Move 5: its own 0 points plus 0.5 times the credit after it, 4.00. Credit 2.00.","hi-Latn":"Move 5: apne 0 points plus uske baad ke credit 4.00 ka 0.5 guna. Credit 2.00."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,null,null,"2.00","4.00"]],"tones":[[null,null,null,null,null,"main","second"],[null,null,null,null,null,"main","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,1,17,18],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0.5"},{"label":"credit","value":"2.00","tone":"main"}]},{"caption":{"en":"Move 4: its own 2 points plus 0.5 times the credit after it, 2.00. Credit 3.00.","hi-Latn":"Move 4: apne 2 points plus uske baad ke credit 2.00 ka 0.5 guna. Credit 3.00."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,null,"3.00","2.00","4.00"]],"tones":[[null,null,null,null,"main","second","second"],[null,null,null,null,"main","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,1,19,20],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0.5"},{"label":"credit","value":"3.00","tone":"main"}]},{"caption":{"en":"Move 3: its own 0 points plus 0.5 times the credit after it, 3.00. Credit 1.50.","hi-Latn":"Move 3: apne 0 points plus uske baad ke credit 3.00 ka 0.5 guna. Credit 1.50."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,"1.50","3.00","2.00","4.00"]],"tones":[[null,null,null,"main","second","second","second"],[null,null,null,"main","good","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,1,21,22],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0.5"},{"label":"credit","value":"1.50","tone":"main"}]},{"caption":{"en":"Move 2: its own 1 points plus 0.5 times the credit after it, 1.50. Credit 1.75.","hi-Latn":"Move 2: apne 1 points plus uske baad ke credit 1.50 ka 0.5 guna. Credit 1.75."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,"1.75","1.50","3.00","2.00","4.00"]],"tones":[[null,null,"main","second","second","second","second"],[null,null,"main","good","good","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,1,23,24],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0.5"},{"label":"credit","value":"1.75","tone":"main"}]},{"caption":{"en":"Move 1: its own 2 points plus 0.5 times the credit after it, 1.75. Credit 2.88.","hi-Latn":"Move 1: apne 2 points plus uske baad ke credit 1.75 ka 0.5 guna. Credit 2.88."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,"2.88","1.75","1.50","3.00","2.00","4.00"]],"tones":[[null,"main","second","second","second","second","second"],[null,"main","good","good","good","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,1,25,26],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0.5"},{"label":"credit","value":"2.88","tone":"main"}]},{"caption":{"en":"Move 0: its own 0 points plus 0.5 times the credit after it, 2.88. Credit 1.44.","hi-Latn":"Move 0: apne 0 points plus uske baad ke credit 2.88 ka 0.5 guna. Credit 1.44."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],["1.44","2.88","1.75","1.50","3.00","2.00","4.00"]],"tones":[["main","second","second","second","second","second","second"],["main","good","good","good","good","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,1,27,28],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0.5"},{"label":"credit","value":"1.44","tone":"main"}]},{"caption":{"en":"Move 3 earned 0 points itself, yet has credit 1.50: good things came later. Points from before it do not count.","hi-Latn":"Move 3 ne khud 0 points kamaye, phir bhi credit 1.50 hai: achhe points baad mein aaye. Pehle ke points nahi gine jaate."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],["1.44","2.88","1.75","1.50","3.00","2.00","4.00"]],"tones":[["mute","mute","mute","second","second","second","second"],[null,null,null,"main",null,null,null]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"What counts for move 3","hi-Latn":"Move 3 ke liye kya gina jaata hai"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,4.8],"marks":[0,15,22],"xLabel":"move","yLabel":"credit","title":{"en":"Only points from move 3 on","hi-Latn":"Sirf move 3 se aage ke points"}}],"readouts":[{"label":"gamma","value":"0.5"},{"label":"credit","value":"1.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"The race is over. Which move earned how much of it? We ask the last move first.","hi-Latn":"Race khatam. Kis move ne isme se kitna kamaya? Pehle aakhri move se poochhte hain."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,8.06],"marks":[0,1],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0.9"},{"label":"credit","value":"-","tone":"main"}]},{"caption":{"en":"Move 6 is the last one: nothing comes later, so its credit is its own 4 points.","hi-Latn":"Move 6 aakhri hai: baad mein kuch nahi aata, isliye uska credit uske apne 4 points hain."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,null,null,null,"4.00"]],"tones":[[null,null,null,null,null,null,"main"],[null,null,null,null,null,null,"main"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,8.06],"marks":[0,1,16],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0.9"},{"label":"credit","value":"4.00","tone":"main"}]},{"caption":{"en":"Move 5: its own 0 points plus 0.9 times the credit after it, 4.00. Credit 3.60.","hi-Latn":"Move 5: apne 0 points plus uske baad ke credit 4.00 ka 0.9 guna. Credit 3.60."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,null,null,"3.60","4.00"]],"tones":[[null,null,null,null,null,"main","second"],[null,null,null,null,null,"main","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,8.06],"marks":[0,1,29,30],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0.9"},{"label":"credit","value":"3.60","tone":"main"}]},{"caption":{"en":"Move 4: its own 2 points plus 0.9 times the credit after it, 3.60. Credit 5.24.","hi-Latn":"Move 4: apne 2 points plus uske baad ke credit 3.60 ka 0.9 guna. Credit 5.24."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,null,"5.24","3.60","4.00"]],"tones":[[null,null,null,null,"main","second","second"],[null,null,null,null,"main","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,8.06],"marks":[0,1,31,32],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0.9"},{"label":"credit","value":"5.24","tone":"main"}]},{"caption":{"en":"Move 3: its own 0 points plus 0.9 times the credit after it, 5.24. Credit 4.72.","hi-Latn":"Move 3: apne 0 points plus uske baad ke credit 5.24 ka 0.9 guna. Credit 4.72."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,"4.72","5.24","3.60","4.00"]],"tones":[[null,null,null,"main","second","second","second"],[null,null,null,"main","good","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,8.06],"marks":[0,1,33,34],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0.9"},{"label":"credit","value":"4.72","tone":"main"}]},{"caption":{"en":"Move 2: its own 1 points plus 0.9 times the credit after it, 4.72. Credit 5.24.","hi-Latn":"Move 2: apne 1 points plus uske baad ke credit 4.72 ka 0.9 guna. Credit 5.24."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,"5.24","4.72","5.24","3.60","4.00"]],"tones":[[null,null,"main","second","second","second","second"],[null,null,"main","good","good","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,8.06],"marks":[0,1,35,36],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0.9"},{"label":"credit","value":"5.24","tone":"main"}]},{"caption":{"en":"Move 1: its own 2 points plus 0.9 times the credit after it, 5.24. Credit 6.72.","hi-Latn":"Move 1: apne 2 points plus uske baad ke credit 5.24 ka 0.9 guna. Credit 6.72."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,"6.72","5.24","4.72","5.24","3.60","4.00"]],"tones":[[null,"main","second","second","second","second","second"],[null,"main","good","good","good","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,8.06],"marks":[0,1,37,38],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0.9"},{"label":"credit","value":"6.72","tone":"main"}]},{"caption":{"en":"Move 0: its own 0 points plus 0.9 times the credit after it, 6.72. Credit 6.05.","hi-Latn":"Move 0: apne 0 points plus uske baad ke credit 6.72 ka 0.9 guna. Credit 6.05."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],["6.05","6.72","5.24","4.72","5.24","3.60","4.00"]],"tones":[["main","second","second","second","second","second","second"],["main","good","good","good","good","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,8.06],"marks":[0,1,39,40],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"0.9"},{"label":"credit","value":"6.05","tone":"main"}]},{"caption":{"en":"Move 3 earned 0 points itself, yet has credit 4.72: good things came later. Points from before it do not count.","hi-Latn":"Move 3 ne khud 0 points kamaye, phir bhi credit 4.72 hai: achhe points baad mein aaye. Pehle ke points nahi gine jaate."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],["6.05","6.72","5.24","4.72","5.24","3.60","4.00"]],"tones":[["mute","mute","mute","second","second","second","second"],[null,null,null,"main",null,null,null]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"What counts for move 3","hi-Latn":"Move 3 ke liye kya gina jaata hai"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,8.06],"marks":[0,15,34],"xLabel":"move","yLabel":"credit","title":{"en":"Only points from move 3 on","hi-Latn":"Sirf move 3 se aage ke points"}}],"readouts":[{"label":"gamma","value":"0.9"},{"label":"credit","value":"4.72","tone":"main"}]}]},{"frames":[{"caption":{"en":"The race is over. Which move earned how much of it? We ask the last move first.","hi-Latn":"Race khatam. Kis move ne isme se kitna kamaya? Pehle aakhri move se poochhte hain."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,10.8],"marks":[0,1],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"1"},{"label":"credit","value":"-","tone":"main"}]},{"caption":{"en":"Move 6 is the last one: nothing comes later, so its credit is its own 4 points.","hi-Latn":"Move 6 aakhri hai: baad mein kuch nahi aata, isliye uska credit uske apne 4 points hain."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,null,null,null,"4.00"]],"tones":[[null,null,null,null,null,null,"main"],[null,null,null,null,null,null,"main"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,10.8],"marks":[0,1,2],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"1"},{"label":"credit","value":"4.00","tone":"main"}]},{"caption":{"en":"Move 5: its own 0 points plus 1 times the credit after it, 4.00. Credit 4.00.","hi-Latn":"Move 5: apne 0 points plus uske baad ke credit 4.00 ka 1 guna. Credit 4.00."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,null,null,"4.00","4.00"]],"tones":[[null,null,null,null,null,"main","second"],[null,null,null,null,null,"main","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,10.8],"marks":[0,1,41,42],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"1"},{"label":"credit","value":"4.00","tone":"main"}]},{"caption":{"en":"Move 4: its own 2 points plus 1 times the credit after it, 4.00. Credit 6.00.","hi-Latn":"Move 4: apne 2 points plus uske baad ke credit 4.00 ka 1 guna. Credit 6.00."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,null,"6.00","4.00","4.00"]],"tones":[[null,null,null,null,"main","second","second"],[null,null,null,null,"main","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,10.8],"marks":[0,1,43,44],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"1"},{"label":"credit","value":"6.00","tone":"main"}]},{"caption":{"en":"Move 3: its own 0 points plus 1 times the credit after it, 6.00. Credit 6.00.","hi-Latn":"Move 3: apne 0 points plus uske baad ke credit 6.00 ka 1 guna. Credit 6.00."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,null,"6.00","6.00","4.00","4.00"]],"tones":[[null,null,null,"main","second","second","second"],[null,null,null,"main","good","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,10.8],"marks":[0,1,45,46],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"1"},{"label":"credit","value":"6.00","tone":"main"}]},{"caption":{"en":"Move 2: its own 1 points plus 1 times the credit after it, 6.00. Credit 7.00.","hi-Latn":"Move 2: apne 1 points plus uske baad ke credit 6.00 ka 1 guna. Credit 7.00."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,null,"7.00","6.00","6.00","4.00","4.00"]],"tones":[[null,null,"main","second","second","second","second"],[null,null,"main","good","good","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,10.8],"marks":[0,1,47,48],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"1"},{"label":"credit","value":"7.00","tone":"main"}]},{"caption":{"en":"Move 1: its own 2 points plus 1 times the credit after it, 7.00. Credit 9.00.","hi-Latn":"Move 1: apne 2 points plus uske baad ke credit 7.00 ka 1 guna. Credit 9.00."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],[null,"9.00","7.00","6.00","6.00","4.00","4.00"]],"tones":[[null,"main","second","second","second","second","second"],[null,"main","good","good","good","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,10.8],"marks":[0,1,49,50],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"1"},{"label":"credit","value":"9.00","tone":"main"}]},{"caption":{"en":"Move 0: its own 0 points plus 1 times the credit after it, 9.00. Credit 9.00.","hi-Latn":"Move 0: apne 0 points plus uske baad ke credit 9.00 ka 1 guna. Credit 9.00."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],["9.00","9.00","7.00","6.00","6.00","4.00","4.00"]],"tones":[["main","second","second","second","second","second","second"],["main","good","good","good","good","good","good"]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"One race, seven moves","hi-Latn":"Ek race, saat moves"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,10.8],"marks":[0,1,51,52],"xLabel":"move","yLabel":"credit","title":{"en":"Grey: points, line: credit","hi-Latn":"Grey: points, line: credit"}}],"readouts":[{"label":"gamma","value":"1"},{"label":"credit","value":"9.00","tone":"main"}]},{"caption":{"en":"Move 3 earned 0 points itself, yet has credit 6.00: good things came later. Points from before it do not count.","hi-Latn":"Move 3 ne khud 0 points kamaye, phir bhi credit 6.00 hai: achhe points baad mein aaye. Pehle ke points nahi gine jaate."},"panels":[{"type":"cells","rows":[["0","2","1","0","2","0","4"],["9.00","9.00","7.00","6.00","6.00","4.00","4.00"]],"tones":[["mute","mute","mute","second","second","second","second"],[null,null,null,"main",null,null,null]],"rowNames":["points","credit"],"colNames":["m0","m1","m2","m3","m4","m5","m6"],"title":{"en":"What counts for move 3","hi-Latn":"Move 3 ke liye kya gina jaata hai"}},{"type":"plot","x":[-0.5,6.5],"y":[-0.5,10.8],"marks":[0,15,46],"xLabel":"move","yLabel":"credit","title":{"en":"Only points from move 3 on","hi-Latn":"Sirf move 3 se aage ke points"}}],"readouts":[{"label":"gamma","value":"1"},{"label":"credit","value":"6.00","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Games of different length sit in one padded table. When must the padding be zeroed for reward-to-go?",
+    "back": "Before the backward sum. A mask on the loss alone is too late: the sum starts in the padding and carries its numbers into real moves. Divide by the number of real moves."
+  },
+  "related": [
+    "ml-nudge-the-snack-odds",
+    "ml-blend-of-surprises"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kachhua race jo ek hi game ko do alag marks deti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `c` hai, cases ki ginti. Har case `b`, `T` aur `gamma` se shuru hota hai. Phir ek line mein `b` lengths, `b` lines mein har game ke `T` rewards, aur `b` lines mein `T` log chances.",
+      "output_format": "Har case ke liye do lines: loss, phir har game ki pehli move ka credit, sab 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ b ≤ 2000, 1 ≤ T ≤ 1000`, aur sab cases milakar `b · T` ka jod zyada se zyada `40000`\n- `1 ≤ lengths ≤ T`; sabse lamba game bhi `T` se chhota ho sakta hai\n- `0 ≤ gamma ≤ 1`\n- `-100 ≤ rewards ≤ 100, -20 ≤ logp ≤ 0`, har cell mein",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek game hamesha hota hai, aur har game mein kam se kam ek move.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Teen columns ki table mein do moves ka ek game banao, aur khaali cell mein 9 rakho. Dono credits haath se nikalo aur program ke numbers print karo.",
+        "Program kuch cells ko loss se bahar rakhta to hai. Apne chhote game par use haath se chalao, usi kram mein jisme wo kaam karta hai, aur wo pehla number dhoondo jo plan se alag hai.",
+        "Aakhri column se pehle column tak ka safar khaali cells se shuru hota hai aur unke numbers asli moves tak le jaata hai. Safar shuru hone se pehle table ki copy mein unhe 0 maano."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har asli move ke liye apne game ke baad wale points gamma ki powers ke saath jodo, seedha formula se."
+        },
+        {
+          "name": "optimal",
+          "summary": "Copy mein ant ke baad wale cells ko 0 karo, phir saare games ke liye ek saath aakhri column se pehle tak ek baar chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Game mein 3 moves hain; aakhri column ka 4 koi move nahi hai. Aakhri move se peeche jaate hue credits 4, phir 0 + 0.5 · 4 = 2, phir 2 + 0.5 · 2 = 3 hain. Loss (3 · 1 + 2 · 0.5 + 4 · 2) / 3 = 4 hai."
+            },
+            {
+              "explanation": "Dono games mein 2 moves hain. Credits pehle game mein 4 aur 3 hain, doosre mein 3 aur 5. Loss (4 · 1 + 3 · 2 + 3 · 0.5 + 5 · 1) / 4 = 16.5 / 4 = 4.125 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat moves ki ek turtle race. Upar ki table mein har move ke points hain. Play aakhri move se pehli tak jaata hai aur credit ki row bharta hai; plot mein credits dikhte jaate hain. Control gamma badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Alag lambai ke games ek padded table mein hain. Reward-to-go ke liye padding ko kab zero karna hai?",
+        "back": "Peeche se sum shuru karne se pehle. Sirf loss par mask lagana der hai: sum padding se shuru hota hai aur uske numbers asli moves tak le jaata hai. Asli moves ki ginti se bhaag do."
+      }
+    }
+  }
+}

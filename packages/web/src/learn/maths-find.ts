@@ -32,8 +32,8 @@ const plain = (tex: string): string =>
 
 /** Whether what stands between two dollars is maths, not money, a shell line or a template. */
 export function looksMaths(tex: string): boolean {
-  // The mark of a new value, named by itself.
-  if (/^'{1,3}$/.test(tex)) return true;
+  // A sign named by itself: the mark of a new value, or what is done with two.
+  if (/^(?:'{1,3}|[*+\-=<>])$/.test(tex)) return true;
   const t = plain(tex);
   if (t === "") return false;
   // A pattern's alternatives (`^a$|^b$`).

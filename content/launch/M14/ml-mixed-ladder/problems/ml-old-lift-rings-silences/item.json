@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-old-lift-rings-silences",
+  "version": 1,
+  "title": "The old lift, its rings and its silences",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1160,
+  "tags": {
+    "topics": [
+      "numpy",
+      "mixed-practice"
+    ],
+    "patterns": [
+      "log-odds",
+      "running-sum",
+      "probability",
+      "bayes-rule"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of updating a chance with independent evidence in log-odds.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "The mixed ladder",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has five lines: `start`, the number of alarms `s` and the number of readings `n`; the `s` values of `hit`; the `s` values of `false`; the `n` values of `which`; the `n` values of `rang`.",
+  "output_format": "For every case one line with the `n` chances, 6 decimals each. A difference up to `0.000002` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 20`\n- `1 ≤ n ≤ 20000`\n- the sum of `n` over all cases is at most `20000`\n- `0.000001 ≤ start ≤ 0.999999`, at most `6` decimals\n- `0.001 ≤ hit, false ≤ 0.999`, at most `3` decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "start",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "hit",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "false",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "which",
+      "type": "int",
+      "min": 0,
+      "max": 19
+    },
+    {
+      "name": "rang",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one reading.",
+    "floating": "Every chance is compared with a tolerance of 0.000002."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-silence-says-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Skips the silences, though a silent alarm makes a worn cable less likely."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-silence-undoes-a-ring.py"
+      },
+      "expect": "WA",
+      "why": "Lets a silence take back exactly what a ring adds, which is right only for alarms whose two mistakes are equally likely."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stuck-at-one.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the chance itself from reading to reading; after many rings it is stored as exactly 1 and no silence can lower it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n0.010000 2 3\n0.900 0.800\n0.100 0.200\n0 1 0\n1 1 0\n",
+          "expected": "0.083333 0.266667 0.038835\n",
+          "explanation": "Worn to fine starts at 1 to 99. The first ring makes it 9 to 99, a chance of 1/12. The second ring makes it 36 to 99, 4/15. The silence takes 0.1 of the worn and 0.9 of the fine: 3.6 to 89.1, or 4/103."
+        },
+        {
+          "input": "2\n0.500000 1 2\n0.600\n0.600\n0 0\n1 0\n0.200000 1 1\n0.250\n0.750\n0\n0\n",
+          "expected": "0.500000 0.500000\n0.428571\n",
+          "explanation": "In case 1 the alarm rings equally often with both cables, so it tells nothing. In case 2 the alarm rings more when all is well, so its silence is a bad sign: 1 to 4 becomes 3 to 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0.500000 1 1\n0.900\n0.100\n0\n1\n",
+          "note": "one ring"
+        },
+        {
+          "input": "1\n0.300000 1 1\n0.900\n0.200\n0\n0\n",
+          "note": "one silence"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0.000001 1 3\n0.999\n0.001\n0 0 0\n1 1 1\n",
+          "note": "the rarest fault and the best alarm"
+        },
+        {
+          "input": "1\n0.999999 1 4\n0.999\n0.001\n0 0 0 0\n0 0 0 0\n",
+          "note": "a nearly sure fault and silences"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0.100000 1 4\n0.700\n0.050\n0 0 0 0\n1 0 1 0\n",
+          "note": "silence and ring do not cancel"
+        },
+        {
+          "input": "1\n0.050000 3 3\n0.900 0.600 0.300\n0.100 0.300 0.800\n1 1 1\n1 0 0\n",
+          "note": "only the second of three alarms is read"
+        },
+        {
+          "input": "1\n0.400000 2 4\n0.100 0.990\n0.900 0.500\n0 1 0 1\n1 1 0 0\n",
+          "note": "an alarm that works the wrong way round"
+        },
+        {
+          "input": "1\n0.500000 1 28\n0.999\n0.001\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+          "note": "fourteen rings, then fourteen silences of the best alarm"
+        },
+        {
+          "input": "2\n0.020000 2 3\n0.800 0.500\n0.100 0.400\n0 1 1\n1 0 1\n0.020000 2 3\n0.800 0.500\n0.100 0.400\n1 0 1\n1 1 0\n",
+          "note": "the same readings with two alarms in another order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          8,
+          "ends"
+        ],
+        [
+          14,
+          40,
+          10,
+          "quiet"
+        ],
+        [
+          15,
+          20,
+          60,
+          "swing"
+        ],
+        [
+          16,
+          20,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10,
+          2000,
+          "swing"
+        ],
+        [
+          32,
+          40,
+          400,
+          "swing"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Imagine 100,000 such lifts. How many are worn, how many are fine, and how many of each kind would give exactly the first reading?",
+    "Only the ratio of worn to fine matters. One reading multiplies this ratio by one number. A silence has its own number: it is made from the chances of **not** ringing.",
+    "A chance very near 1 is stored as exactly 1 and then can never come down again. Keep the logarithm of the ratio, add for each reading, and turn it into a chance only at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For each reading start again and multiply exact whole numbers for the worn and the fine lift over all readings so far."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + s)",
+      "space": "O(n)",
+      "summary": "Give every reading the logarithm of its ratio, take running sums from the logarithm of the starting ratio, and turn each sum into a chance."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Of one lakh lifts, bars show how many worn and how many fine ones would have given exactly these readings, as shares. Each step adds a ring or a silence, and a line shows the chance of a worn cable.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rare","kind":"choice","label":{"en":"Worn cables","hi-Latn":"Ghisi cable"},"values":["1 in 100","1 in 1000"],"start":0},{"id":"run","kind":"choice","label":{"en":"Readings","hi-Latn":"Readings"},"values":["all rings","1 silence","2 silences"],"start":0}],"marks":[{"type":"line","points":[[0,0.5],[8,0.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,0.01]],"tone":"main"},{"type":"dots","points":[[0,0.01],[1,0.03131]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131]],"tone":"main"},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374]],"tone":"main"},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487]],"tone":"main"},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.5144]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.5144]],"tone":"main"},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.5144],[5,0.7722]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.5144],[5,0.7722]],"tone":"main"},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.5144],[5,0.7722],[6,0.9156]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.5144],[5,0.7722],[6,0.9156]],"tone":"main"},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.5144],[5,0.7722],[6,0.9156],[7,0.972]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.5144],[5,0.7722],[6,0.9156],[7,0.972]],"tone":"main"},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.5144],[5,0.7722],[6,0.9156],[7,0.972],[8,0.9911]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.5144],[5,0.7722],[6,0.9156],[7,0.972],[8,0.9911]],"tone":"main"},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.08111]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.08111]],"tone":"main"},{"type":"dots","points":[[4,0.08111]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.08111],[5,0.2202]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.08111],[5,0.2202]],"tone":"main"},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.08111],[5,0.2202],[6,0.4747]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.08111],[5,0.2202],[6,0.4747]],"tone":"main"},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.08111],[5,0.2202],[6,0.4747],[7,0.7431]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.08111],[5,0.2202],[6,0.4747],[7,0.7431]],"tone":"main"},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.08111],[5,0.2202],[6,0.4747],[7,0.7431],[8,0.9025]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.2487],[4,0.08111],[5,0.2202],[6,0.4747],[7,0.7431],[8,0.9025]],"tone":"main"},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.02684]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.02684]],"tone":"main"},{"type":"dots","points":[[3,0.02684]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.02684],[4,0.08111]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.02684],[4,0.08111]],"tone":"main"},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.02684],[4,0.08111],[5,0.2202]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.02684],[4,0.08111],[5,0.2202]],"tone":"main"},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.02684],[4,0.08111],[5,0.2202],[6,0.07004]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.02684],[4,0.08111],[5,0.2202],[6,0.07004]],"tone":"main"},{"type":"dots","points":[[3,0.02684],[6,0.07004]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.02684],[4,0.08111],[5,0.2202],[6,0.07004],[7,0.1942]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.02684],[4,0.08111],[5,0.2202],[6,0.07004],[7,0.1942]],"tone":"main"},{"type":"dots","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.02684],[4,0.08111],[5,0.2202],[6,0.07004],[7,0.1942],[8,0.4354]],"tone":"main"},{"type":"line","points":[[0,0.01],[1,0.03131],[2,0.09374],[3,0.02684],[4,0.08111],[5,0.2202],[6,0.07004],[7,0.1942],[8,0.4354]],"tone":"main"},{"type":"dots","points":[[0,0.001]],"tone":"main"},{"type":"dots","points":[[0,0.001],[1,0.003193]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193]],"tone":"main"},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015]],"tone":"main"},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176]],"tone":"main"},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.09499]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.09499]],"tone":"main"},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.09499],[5,0.2514]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.09499],[5,0.2514]],"tone":"main"},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.09499],[5,0.2514],[6,0.518]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.09499],[5,0.2514],[6,0.518]],"tone":"main"},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.09499],[5,0.2514],[6,0.518],[7,0.7747]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.09499],[5,0.2514],[6,0.518],[7,0.7747]],"tone":"main"},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.09499],[5,0.2514],[6,0.518],[7,0.7747],[8,0.9167]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.09499],[5,0.2514],[6,0.518],[7,0.7747],[8,0.9167]],"tone":"main"},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.008671]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.008671]],"tone":"main"},{"type":"dots","points":[[4,0.008671]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.008671],[5,0.02723]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.008671],[5,0.02723]],"tone":"main"},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.008671],[5,0.02723],[6,0.08221]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.008671],[5,0.02723],[6,0.08221]],"tone":"main"},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.008671],[5,0.02723],[6,0.08221],[7,0.2228]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.008671],[5,0.02723],[6,0.08221],[7,0.2228]],"tone":"main"},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.008671],[5,0.02723],[6,0.08221],[7,0.2228],[8,0.4784]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.03176],[4,0.008671],[5,0.02723],[6,0.08221],[7,0.2228],[8,0.4784]],"tone":"main"},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.002726]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.002726]],"tone":"main"},{"type":"dots","points":[[3,0.002726]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.002726],[4,0.008671]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.002726],[4,0.008671]],"tone":"main"},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.002726],[4,0.008671],[5,0.02723]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.002726],[4,0.008671],[5,0.02723]],"tone":"main"},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.002726],[4,0.008671],[5,0.02723],[6,0.007409]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.002726],[4,0.008671],[5,0.02723],[6,0.007409]],"tone":"main"},{"type":"dots","points":[[3,0.002726],[6,0.007409]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.002726],[4,0.008671],[5,0.02723],[6,0.007409],[7,0.02333]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.002726],[4,0.008671],[5,0.02723],[6,0.007409],[7,0.02333]],"tone":"main"},{"type":"dots","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.002726],[4,0.008671],[5,0.02723],[6,0.007409],[7,0.02333],[8,0.071]],"tone":"main"},{"type":"line","points":[[0,0.001],[1,0.003193],[2,0.01015],[3,0.002726],[4,0.008671],[5,0.02723],[6,0.007409],[7,0.02333],[8,0.071]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"No reading yet: of 100000 lifts 1000 are worn. The alarm rings for 80% of worn and 25% of fine lifts. The chance is 1.0%.","hi-Latn":"Abhi koi reading nahi: 100000 lifts mein 1000 ghisi hain. Alarm 80% ghisi aur 25% theek lifts mein bajta hai. Chance 1.0% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.01,0.99],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,1],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"1000","tone":"bad"},{"label":"Fine","value":"99000","tone":"good"},{"label":"Chance","value":"0.0100","tone":"main"}]},{"caption":{"en":"Reading 1, a ring: 800 worn and 24750 fine lifts fit. The chance is 3.1%.","hi-Latn":"Reading 1, ghanti: 800 ghisi aur 24750 theek lifts fit hain. Chance 3.1% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.031,0.969],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,3,2],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"800","tone":"bad"},{"label":"Fine","value":"24750","tone":"good"},{"label":"Chance","value":"0.0313","tone":"main"}]},{"caption":{"en":"Reading 2, a ring: 640 worn and 6188 fine lifts fit. The chance is 9.4%.","hi-Latn":"Reading 2, ghanti: 640 ghisi aur 6188 theek lifts fit hain. Chance 9.4% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.094,0.906],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,5,4],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"640","tone":"bad"},{"label":"Fine","value":"6188","tone":"good"},{"label":"Chance","value":"0.0937","tone":"main"}]},{"caption":{"en":"Reading 3, a ring: 512 worn and 1547 fine lifts fit. The chance is 24.9%.","hi-Latn":"Reading 3, ghanti: 512 ghisi aur 1547 theek lifts fit hain. Chance 24.9% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.249,0.751],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,7,6],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"512","tone":"bad"},{"label":"Fine","value":"1547","tone":"good"},{"label":"Chance","value":"0.2487","tone":"main"}]},{"caption":{"en":"Reading 4, a ring: 410 worn and 387 fine lifts fit. The chance is 51.4%.","hi-Latn":"Reading 4, ghanti: 410 ghisi aur 387 theek lifts fit hain. Chance 51.4% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.514,0.486],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,9,8],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"410","tone":"bad"},{"label":"Fine","value":"387","tone":"good"},{"label":"Chance","value":"0.5144","tone":"main"}]},{"caption":{"en":"Reading 5, a ring: 328 worn and 97 fine lifts fit. The chance is 77.2%.","hi-Latn":"Reading 5, ghanti: 328 ghisi aur 97 theek lifts fit hain. Chance 77.2% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.772,0.228],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,11,10],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"328","tone":"bad"},{"label":"Fine","value":"97","tone":"good"},{"label":"Chance","value":"0.7722","tone":"main"}]},{"caption":{"en":"Reading 6, a ring: 262 worn and 24 fine lifts fit. The chance is 91.6%.","hi-Latn":"Reading 6, ghanti: 262 ghisi aur 24 theek lifts fit hain. Chance 91.6% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.916,0.084],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,13,12],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"262","tone":"bad"},{"label":"Fine","value":"24","tone":"good"},{"label":"Chance","value":"0.9156","tone":"main"}]},{"caption":{"en":"Reading 7, a ring: 210 worn and 6 fine lifts fit. The chance is 97.2%.","hi-Latn":"Reading 7, ghanti: 210 ghisi aur 6 theek lifts fit hain. Chance 97.2% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.972,0.028],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,15,14],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"210","tone":"bad"},{"label":"Fine","value":"6","tone":"good"},{"label":"Chance","value":"0.9720","tone":"main"}]},{"caption":{"en":"Reading 8, a ring: 168 worn and 1.5 fine lifts fit. The chance is 99.1%.","hi-Latn":"Reading 8, ghanti: 168 ghisi aur 1.5 theek lifts fit hain. Chance 99.1% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.991,0.009],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,17,16],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"168","tone":"bad"},{"label":"Fine","value":"1.5","tone":"good"},{"label":"Chance","value":"0.9911","tone":"main"}]}]},{"frames":[{"caption":{"en":"No reading yet: of 100000 lifts 1000 are worn. The alarm rings for 80% of worn and 25% of fine lifts. The chance is 1.0%.","hi-Latn":"Abhi koi reading nahi: 100000 lifts mein 1000 ghisi hain. Alarm 80% ghisi aur 25% theek lifts mein bajta hai. Chance 1.0% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.01,0.99],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,1],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"1000","tone":"bad"},{"label":"Fine","value":"99000","tone":"good"},{"label":"Chance","value":"0.0100","tone":"main"}]},{"caption":{"en":"Reading 1, a ring: 800 worn and 24750 fine lifts fit. The chance is 3.1%.","hi-Latn":"Reading 1, ghanti: 800 ghisi aur 24750 theek lifts fit hain. Chance 3.1% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.031,0.969],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,3,2],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"800","tone":"bad"},{"label":"Fine","value":"24750","tone":"good"},{"label":"Chance","value":"0.0313","tone":"main"}]},{"caption":{"en":"Reading 2, a ring: 640 worn and 6188 fine lifts fit. The chance is 9.4%.","hi-Latn":"Reading 2, ghanti: 640 ghisi aur 6188 theek lifts fit hain. Chance 9.4% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.094,0.906],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,5,4],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"640","tone":"bad"},{"label":"Fine","value":"6188","tone":"good"},{"label":"Chance","value":"0.0937","tone":"main"}]},{"caption":{"en":"Reading 3, a ring: 512 worn and 1547 fine lifts fit. The chance is 24.9%.","hi-Latn":"Reading 3, ghanti: 512 ghisi aur 1547 theek lifts fit hain. Chance 24.9% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.249,0.751],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,7,6],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"512","tone":"bad"},{"label":"Fine","value":"1547","tone":"good"},{"label":"Chance","value":"0.2487","tone":"main"}]},{"caption":{"en":"Reading 4, silence: 102 worn and 1160 fine lifts fit. The chance is 8.1%.","hi-Latn":"Reading 4, khamoshi: 102 ghisi aur 1160 theek lifts fit hain. Chance 8.1% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.081,0.919],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,19,18,20],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"102","tone":"bad"},{"label":"Fine","value":"1160","tone":"good"},{"label":"Chance","value":"0.0811","tone":"main"}]},{"caption":{"en":"Reading 5, a ring: 82 worn and 290 fine lifts fit. The chance is 22.0%.","hi-Latn":"Reading 5, ghanti: 82 ghisi aur 290 theek lifts fit hain. Chance 22.0% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.22,0.78],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,22,21,20],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"82","tone":"bad"},{"label":"Fine","value":"290","tone":"good"},{"label":"Chance","value":"0.2202","tone":"main"}]},{"caption":{"en":"Reading 6, a ring: 66 worn and 73 fine lifts fit. The chance is 47.5%.","hi-Latn":"Reading 6, ghanti: 66 ghisi aur 73 theek lifts fit hain. Chance 47.5% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.475,0.525],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,24,23,20],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"66","tone":"bad"},{"label":"Fine","value":"73","tone":"good"},{"label":"Chance","value":"0.4747","tone":"main"}]},{"caption":{"en":"Reading 7, a ring: 52 worn and 18 fine lifts fit. The chance is 74.3%.","hi-Latn":"Reading 7, ghanti: 52 ghisi aur 18 theek lifts fit hain. Chance 74.3% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.743,0.257],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,26,25,20],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"52","tone":"bad"},{"label":"Fine","value":"18","tone":"good"},{"label":"Chance","value":"0.7431","tone":"main"}]},{"caption":{"en":"Reading 8, a ring: 42 worn and 4.5 fine lifts fit. The chance is 90.2%.","hi-Latn":"Reading 8, ghanti: 42 ghisi aur 4.5 theek lifts fit hain. Chance 90.2% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.902,0.098],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,28,27,20],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"42","tone":"bad"},{"label":"Fine","value":"4.5","tone":"good"},{"label":"Chance","value":"0.9025","tone":"main"}]}]},{"frames":[{"caption":{"en":"No reading yet: of 100000 lifts 1000 are worn. The alarm rings for 80% of worn and 25% of fine lifts. The chance is 1.0%.","hi-Latn":"Abhi koi reading nahi: 100000 lifts mein 1000 ghisi hain. Alarm 80% ghisi aur 25% theek lifts mein bajta hai. Chance 1.0% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.01,0.99],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,1],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"1000","tone":"bad"},{"label":"Fine","value":"99000","tone":"good"},{"label":"Chance","value":"0.0100","tone":"main"}]},{"caption":{"en":"Reading 1, a ring: 800 worn and 24750 fine lifts fit. The chance is 3.1%.","hi-Latn":"Reading 1, ghanti: 800 ghisi aur 24750 theek lifts fit hain. Chance 3.1% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.031,0.969],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,3,2],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"800","tone":"bad"},{"label":"Fine","value":"24750","tone":"good"},{"label":"Chance","value":"0.0313","tone":"main"}]},{"caption":{"en":"Reading 2, a ring: 640 worn and 6188 fine lifts fit. The chance is 9.4%.","hi-Latn":"Reading 2, ghanti: 640 ghisi aur 6188 theek lifts fit hain. Chance 9.4% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.094,0.906],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,5,4],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"640","tone":"bad"},{"label":"Fine","value":"6188","tone":"good"},{"label":"Chance","value":"0.0937","tone":"main"}]},{"caption":{"en":"Reading 3, silence: 128 worn and 4641 fine lifts fit. The chance is 2.7%.","hi-Latn":"Reading 3, khamoshi: 128 ghisi aur 4641 theek lifts fit hain. Chance 2.7% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.027,0.973],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,30,29,31],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"128","tone":"bad"},{"label":"Fine","value":"4641","tone":"good"},{"label":"Chance","value":"0.0268","tone":"main"}]},{"caption":{"en":"Reading 4, a ring: 102 worn and 1160 fine lifts fit. The chance is 8.1%.","hi-Latn":"Reading 4, ghanti: 102 ghisi aur 1160 theek lifts fit hain. Chance 8.1% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.081,0.919],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,33,32,31],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"102","tone":"bad"},{"label":"Fine","value":"1160","tone":"good"},{"label":"Chance","value":"0.0811","tone":"main"}]},{"caption":{"en":"Reading 5, a ring: 82 worn and 290 fine lifts fit. The chance is 22.0%.","hi-Latn":"Reading 5, ghanti: 82 ghisi aur 290 theek lifts fit hain. Chance 22.0% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.22,0.78],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,35,34,31],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"82","tone":"bad"},{"label":"Fine","value":"290","tone":"good"},{"label":"Chance","value":"0.2202","tone":"main"}]},{"caption":{"en":"Reading 6, silence: 16 worn and 218 fine lifts fit. The chance is 7.0%.","hi-Latn":"Reading 6, khamoshi: 16 ghisi aur 218 theek lifts fit hain. Chance 7.0% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.07,0.93],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,37,36,38],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"16","tone":"bad"},{"label":"Fine","value":"218","tone":"good"},{"label":"Chance","value":"0.0700","tone":"main"}]},{"caption":{"en":"Reading 7, a ring: 13 worn and 54 fine lifts fit. The chance is 19.4%.","hi-Latn":"Reading 7, ghanti: 13 ghisi aur 54 theek lifts fit hain. Chance 19.4% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.194,0.806],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,40,39,38],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"13","tone":"bad"},{"label":"Fine","value":"54","tone":"good"},{"label":"Chance","value":"0.1942","tone":"main"}]},{"caption":{"en":"Reading 8, a ring: 10 worn and 14 fine lifts fit. The chance is 43.5%.","hi-Latn":"Reading 8, ghanti: 10 ghisi aur 14 theek lifts fit hain. Chance 43.5% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.435,0.565],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,42,41,38],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"10","tone":"bad"},{"label":"Fine","value":"14","tone":"good"},{"label":"Chance","value":"0.4354","tone":"main"}]}]},{"frames":[{"caption":{"en":"No reading yet: of 100000 lifts 100 are worn. The alarm rings for 80% of worn and 25% of fine lifts. The chance is 0.1%.","hi-Latn":"Abhi koi reading nahi: 100000 lifts mein 100 ghisi hain. Alarm 80% ghisi aur 25% theek lifts mein bajta hai. Chance 0.1% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.001,0.999],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,43],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"100","tone":"bad"},{"label":"Fine","value":"99900","tone":"good"},{"label":"Chance","value":"0.0010","tone":"main"}]},{"caption":{"en":"Reading 1, a ring: 80 worn and 24975 fine lifts fit. The chance is 0.3%.","hi-Latn":"Reading 1, ghanti: 80 ghisi aur 24975 theek lifts fit hain. Chance 0.3% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.003,0.997],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,45,44],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"80","tone":"bad"},{"label":"Fine","value":"24975","tone":"good"},{"label":"Chance","value":"0.0032","tone":"main"}]},{"caption":{"en":"Reading 2, a ring: 64 worn and 6244 fine lifts fit. The chance is 1.0%.","hi-Latn":"Reading 2, ghanti: 64 ghisi aur 6244 theek lifts fit hain. Chance 1.0% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.01,0.99],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,47,46],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"64","tone":"bad"},{"label":"Fine","value":"6244","tone":"good"},{"label":"Chance","value":"0.0101","tone":"main"}]},{"caption":{"en":"Reading 3, a ring: 51 worn and 1561 fine lifts fit. The chance is 3.2%.","hi-Latn":"Reading 3, ghanti: 51 ghisi aur 1561 theek lifts fit hain. Chance 3.2% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.032,0.968],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,49,48],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"51","tone":"bad"},{"label":"Fine","value":"1561","tone":"good"},{"label":"Chance","value":"0.0318","tone":"main"}]},{"caption":{"en":"Reading 4, a ring: 41 worn and 390 fine lifts fit. The chance is 9.5%.","hi-Latn":"Reading 4, ghanti: 41 ghisi aur 390 theek lifts fit hain. Chance 9.5% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.095,0.905],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,51,50],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"41","tone":"bad"},{"label":"Fine","value":"390","tone":"good"},{"label":"Chance","value":"0.0950","tone":"main"}]},{"caption":{"en":"Reading 5, a ring: 33 worn and 98 fine lifts fit. The chance is 25.1%.","hi-Latn":"Reading 5, ghanti: 33 ghisi aur 98 theek lifts fit hain. Chance 25.1% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.251,0.749],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,53,52],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"33","tone":"bad"},{"label":"Fine","value":"98","tone":"good"},{"label":"Chance","value":"0.2514","tone":"main"}]},{"caption":{"en":"Reading 6, a ring: 26 worn and 24 fine lifts fit. The chance is 51.8%.","hi-Latn":"Reading 6, ghanti: 26 ghisi aur 24 theek lifts fit hain. Chance 51.8% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.518,0.482],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,55,54],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"26","tone":"bad"},{"label":"Fine","value":"24","tone":"good"},{"label":"Chance","value":"0.5180","tone":"main"}]},{"caption":{"en":"Reading 7, a ring: 21 worn and 6.1 fine lifts fit. The chance is 77.5%.","hi-Latn":"Reading 7, ghanti: 21 ghisi aur 6.1 theek lifts fit hain. Chance 77.5% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.775,0.225],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,57,56],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"21","tone":"bad"},{"label":"Fine","value":"6.1","tone":"good"},{"label":"Chance","value":"0.7747","tone":"main"}]},{"caption":{"en":"Reading 8, a ring: 17 worn and 1.5 fine lifts fit. The chance is 91.7%.","hi-Latn":"Reading 8, ghanti: 17 ghisi aur 1.5 theek lifts fit hain. Chance 91.7% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.917,0.083],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,59,58],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"17","tone":"bad"},{"label":"Fine","value":"1.5","tone":"good"},{"label":"Chance","value":"0.9167","tone":"main"}]}]},{"frames":[{"caption":{"en":"No reading yet: of 100000 lifts 100 are worn. The alarm rings for 80% of worn and 25% of fine lifts. The chance is 0.1%.","hi-Latn":"Abhi koi reading nahi: 100000 lifts mein 100 ghisi hain. Alarm 80% ghisi aur 25% theek lifts mein bajta hai. Chance 0.1% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.001,0.999],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,43],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"100","tone":"bad"},{"label":"Fine","value":"99900","tone":"good"},{"label":"Chance","value":"0.0010","tone":"main"}]},{"caption":{"en":"Reading 1, a ring: 80 worn and 24975 fine lifts fit. The chance is 0.3%.","hi-Latn":"Reading 1, ghanti: 80 ghisi aur 24975 theek lifts fit hain. Chance 0.3% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.003,0.997],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,45,44],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"80","tone":"bad"},{"label":"Fine","value":"24975","tone":"good"},{"label":"Chance","value":"0.0032","tone":"main"}]},{"caption":{"en":"Reading 2, a ring: 64 worn and 6244 fine lifts fit. The chance is 1.0%.","hi-Latn":"Reading 2, ghanti: 64 ghisi aur 6244 theek lifts fit hain. Chance 1.0% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.01,0.99],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,47,46],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"64","tone":"bad"},{"label":"Fine","value":"6244","tone":"good"},{"label":"Chance","value":"0.0101","tone":"main"}]},{"caption":{"en":"Reading 3, a ring: 51 worn and 1561 fine lifts fit. The chance is 3.2%.","hi-Latn":"Reading 3, ghanti: 51 ghisi aur 1561 theek lifts fit hain. Chance 3.2% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.032,0.968],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,49,48],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"51","tone":"bad"},{"label":"Fine","value":"1561","tone":"good"},{"label":"Chance","value":"0.0318","tone":"main"}]},{"caption":{"en":"Reading 4, silence: 10 worn and 1171 fine lifts fit. The chance is 0.9%.","hi-Latn":"Reading 4, khamoshi: 10 ghisi aur 1171 theek lifts fit hain. Chance 0.9% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.009,0.991],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,61,60,62],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"10","tone":"bad"},{"label":"Fine","value":"1171","tone":"good"},{"label":"Chance","value":"0.0087","tone":"main"}]},{"caption":{"en":"Reading 5, a ring: 8.2 worn and 293 fine lifts fit. The chance is 2.7%.","hi-Latn":"Reading 5, ghanti: 8.2 ghisi aur 293 theek lifts fit hain. Chance 2.7% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.027,0.973],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,64,63,62],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"8.2","tone":"bad"},{"label":"Fine","value":"293","tone":"good"},{"label":"Chance","value":"0.0272","tone":"main"}]},{"caption":{"en":"Reading 6, a ring: 6.6 worn and 73 fine lifts fit. The chance is 8.2%.","hi-Latn":"Reading 6, ghanti: 6.6 ghisi aur 73 theek lifts fit hain. Chance 8.2% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.082,0.918],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,66,65,62],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"6.6","tone":"bad"},{"label":"Fine","value":"73","tone":"good"},{"label":"Chance","value":"0.0822","tone":"main"}]},{"caption":{"en":"Reading 7, a ring: 5.2 worn and 18 fine lifts fit. The chance is 22.3%.","hi-Latn":"Reading 7, ghanti: 5.2 ghisi aur 18 theek lifts fit hain. Chance 22.3% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.223,0.777],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,68,67,62],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"5.2","tone":"bad"},{"label":"Fine","value":"18","tone":"good"},{"label":"Chance","value":"0.2228","tone":"main"}]},{"caption":{"en":"Reading 8, a ring: 4.2 worn and 4.6 fine lifts fit. The chance is 47.8%.","hi-Latn":"Reading 8, ghanti: 4.2 ghisi aur 4.6 theek lifts fit hain. Chance 47.8% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.478,0.522],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,70,69,62],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"4.2","tone":"bad"},{"label":"Fine","value":"4.6","tone":"good"},{"label":"Chance","value":"0.4784","tone":"main"}]}]},{"frames":[{"caption":{"en":"No reading yet: of 100000 lifts 100 are worn. The alarm rings for 80% of worn and 25% of fine lifts. The chance is 0.1%.","hi-Latn":"Abhi koi reading nahi: 100000 lifts mein 100 ghisi hain. Alarm 80% ghisi aur 25% theek lifts mein bajta hai. Chance 0.1% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.001,0.999],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,43],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"100","tone":"bad"},{"label":"Fine","value":"99900","tone":"good"},{"label":"Chance","value":"0.0010","tone":"main"}]},{"caption":{"en":"Reading 1, a ring: 80 worn and 24975 fine lifts fit. The chance is 0.3%.","hi-Latn":"Reading 1, ghanti: 80 ghisi aur 24975 theek lifts fit hain. Chance 0.3% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.003,0.997],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,45,44],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"80","tone":"bad"},{"label":"Fine","value":"24975","tone":"good"},{"label":"Chance","value":"0.0032","tone":"main"}]},{"caption":{"en":"Reading 2, a ring: 64 worn and 6244 fine lifts fit. The chance is 1.0%.","hi-Latn":"Reading 2, ghanti: 64 ghisi aur 6244 theek lifts fit hain. Chance 1.0% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.01,0.99],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,47,46],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"64","tone":"bad"},{"label":"Fine","value":"6244","tone":"good"},{"label":"Chance","value":"0.0101","tone":"main"}]},{"caption":{"en":"Reading 3, silence: 13 worn and 4683 fine lifts fit. The chance is 0.3%.","hi-Latn":"Reading 3, khamoshi: 13 ghisi aur 4683 theek lifts fit hain. Chance 0.3% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.003,0.997],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,72,71,73],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"13","tone":"bad"},{"label":"Fine","value":"4683","tone":"good"},{"label":"Chance","value":"0.0027","tone":"main"}]},{"caption":{"en":"Reading 4, a ring: 10 worn and 1171 fine lifts fit. The chance is 0.9%.","hi-Latn":"Reading 4, ghanti: 10 ghisi aur 1171 theek lifts fit hain. Chance 0.9% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.009,0.991],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,75,74,73],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"10","tone":"bad"},{"label":"Fine","value":"1171","tone":"good"},{"label":"Chance","value":"0.0087","tone":"main"}]},{"caption":{"en":"Reading 5, a ring: 8.2 worn and 293 fine lifts fit. The chance is 2.7%.","hi-Latn":"Reading 5, ghanti: 8.2 ghisi aur 293 theek lifts fit hain. Chance 2.7% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.027,0.973],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,77,76,73],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"8.2","tone":"bad"},{"label":"Fine","value":"293","tone":"good"},{"label":"Chance","value":"0.0272","tone":"main"}]},{"caption":{"en":"Reading 6, silence: 1.6 worn and 220 fine lifts fit. The chance is 0.7%.","hi-Latn":"Reading 6, khamoshi: 1.6 ghisi aur 220 theek lifts fit hain. Chance 0.7% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.007,0.993],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,79,78,80],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"1.6","tone":"bad"},{"label":"Fine","value":"220","tone":"good"},{"label":"Chance","value":"0.0074","tone":"main"}]},{"caption":{"en":"Reading 7, a ring: 1.3 worn and 55 fine lifts fit. The chance is 2.3%.","hi-Latn":"Reading 7, ghanti: 1.3 ghisi aur 55 theek lifts fit hain. Chance 2.3% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.023,0.977],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,82,81,80],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"1.3","tone":"bad"},{"label":"Fine","value":"55","tone":"good"},{"label":"Chance","value":"0.0233","tone":"main"}]},{"caption":{"en":"Reading 8, a ring: 1 worn and 14 fine lifts fit. The chance is 7.1%.","hi-Latn":"Reading 8, ghanti: 1 ghisi aur 14 theek lifts fit hain. Chance 7.1% hai."},"panels":[{"type":"bars","names":["worn","fine"],"values":[0.071,0.929],"range":[0,1],"tones":["bad","good"],"title":{"en":"Share among lifts that fit","hi-Latn":"Fit hone wali lifts mein hissa"}},{"type":"plot","x":[-0.3,8.3],"y":[0,1.05],"marks":[0,84,83,80],"xLabel":"reading (square = silence)","yLabel":"chance of a worn cable"}],"readouts":[{"label":"Worn","value":"1","tone":"bad"},{"label":"Fine","value":"14","tone":"good"},{"label":"Chance","value":"0.0710","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you update a chance with thousands of independent readings?",
+    "back": "Keep the log of the ratio \"yes to no\". Each reading adds log(chance if yes / chance if no); a silence uses the chances of not ringing. Turn it into a chance only at the end."
+  },
+  "related": [
+    "ml-curd-spoon-never-ends",
+    "ml-grade-app-met-before"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purani lift, uski ghantiyan aur uski khamoshi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein paanch lines hain: `start`, alarms ki ginti `s` aur readings ki ginti `n`; `hit` ki `s` values; `false` ki `s` values; `which` ki `n` values; `rang` ki `n` values.",
+      "output_format": "Har case ke liye ek line mein `n` chances, har ek 6 decimals ke saath. `0.000002` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 20`\n- `1 ≤ n ≤ 20000`\n- sab cases milakar `n` ka jod zyada se zyada `20000`\n- `0.000001 ≤ start ≤ 0.999999`, zyada se zyada `6` decimals\n- `0.001 ≤ hit, false ≤ 0.999`, zyada se zyada `3` decimals",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek reading hamesha hoti hai.",
+        "floating": "Har chance 0.000002 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Aisi 100,000 lifts socho. Kitni ghisi hain, kitni theek, aur dono mein se kitni theek yahi pehli reading dengi?",
+        "Sirf ghisi aur theek ka ratio kaam ka hai. Ek reading is ratio ko ek number se guna karti hai. Khamoshi ka apna number hai: wo **na** bajne ke chances se banta hai.",
+        "1 ke bahut paas ka chance theek 1 ban kar save hota hai aur phir kabhi neeche nahi aata. Ratio ka logarithm rakho, har reading par jodo, aur chance sirf ant mein banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har reading ke liye shuru se ab tak ki saari readings par ghisi aur theek lift ke liye bilkul sahi poore numbers guna karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har reading ko uske ratio ka logarithm do, shuruaati ratio ke logarithm se running sum lo, aur har sum ko chance mein badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ghisi aur theek ka ratio 1 aur 99 se shuru hota hai. Pehli ghanti se 9 aur 99, chance 1/12. Doosri se 36 aur 99, 4/15. Khamoshi ghisi ka 0.1 aur theek ka 0.9 rakhti hai: 3.6 aur 89.1, yaani 4/103."
+            },
+            {
+              "explanation": "Case 1 mein alarm dono haalat mein barabar bajta hai, isliye kuch nahi batata. Case 2 mein alarm sab theek hone par zyada bajta hai, isliye uski khamoshi bura sanket hai: 1 aur 4 ka ratio 3 aur 4 ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek laakh lifts mein se bars dikhate hain ki kitni ghisi aur kitni theek lifts theek yahi readings deti, hisse ke roop mein. Har step ek ghanti ya khamoshi jodta hai, aur ek line ghisi cable ka chance dikhati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Hazaaron independent readings se chance kaise update karte hain?",
+        "back": "\"Haan aur na\" ke ratio ka log rakho. Har reading log(haan par chance / na par chance) jodti hai; khamoshi na bajne ke chances leti hai. Chance sirf ant mein banao."
+      }
+    }
+  }
+}

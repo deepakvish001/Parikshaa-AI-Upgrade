@@ -16,6 +16,6 @@ $$\text{spread} = \sqrt{\frac{1}{R - 1} \sum_{r} (S_r - \bar{S})^2}$$
 
 Sirf ek shuffle ho (`R = 1`) to spread `0` hai.
 
-**`score_shuffles(booth, packets, orders, k)` likho.** `booth` aur `packets` lambai `n` ke 1-D integer arrays hain, `orders` 2-D integer array hai jisme `R` rows aur `n` columns hain. `R` scores ka 1-D array return karo, phir unka average aur spread. Inputs ko mat badalna.
+**`score_shuffles(booth, packets, orders, k)` likho.** `booth` aur `packets` lambai `n` ke 1-D integer arrays hain, `orders` 2-D integer array hai jisme `R` rows aur `n` columns hain. `R` scores ka 1-D array return karo, phir unka average aur spread. Inputs ko mat badalna. 200 piles ho sakti hain, aur saare shuffles milakar 160,000 rows.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

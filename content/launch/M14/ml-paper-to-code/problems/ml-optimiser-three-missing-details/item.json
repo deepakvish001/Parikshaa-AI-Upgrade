@@ -1,0 +1,465 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-optimiser-three-missing-details",
+  "version": 1,
+  "title": "The optimiser's three missing details",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2120,
+  "tags": {
+    "topics": [
+      "numpy",
+      "optimisation",
+      "reproducing-papers"
+    ],
+    "patterns": [
+      "hypothesis-elimination",
+      "adaptive-moments",
+      "simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "The readings are built from Adam (Kingma and Ba, 2014, \"Adam: A Method for Stochastic Optimization\") and decoupled weight decay (Loshchilov and Hutter, 2017, \"Decoupled Weight Decay Regularization\"). The report with its method text and its runs is invented for this problem, and so are the numbers and the tests; it quotes no real paper.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has nine lines: `d`; then `lr b1 b2 eps wd` (these are $\\eta$, $\\beta_1$, $\\beta_2$, $\\epsilon$, $\\lambda$); then the `d` numbers of `a`; of `b`; of `x0`; then `r` and the `r` reported step numbers, rising; the `r` reported losses; then `q`; and the `q` asked step numbers, rising.",
+  "output_format": "Four lines for every case: the eight gaps; the number of the true reading; the losses at the asked steps; the `d` numbers of `x` after the last asked step. Gaps, losses and `x` have 8 decimals; a difference up to `0.000001` is accepted, relative to the value when it is over 1.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ d ≤ 2000`\n- `1 ≤ r, q ≤ 10`, step numbers from 1 to 1000\n- the sum over the cases of `d` times the largest step number is at most `2000000`\n- `0.001 ≤ lr ≤ 0.5, 0 ≤ b1 ≤ 0.99, 0.5 ≤ b2 ≤ 0.999`\n- `0.0001 ≤ eps ≤ 0.5, 0.001 ≤ wd ≤ 1`\n- `0 ≤ a ≤ 10, -5 ≤ b, x0 ≤ 5`\n- every reading is steady: moving `x0` by `0.000000001` moves no loss and no `x` by more than `0.0000001` (relative to losses over 1)",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum over all cases of d times the largest step number is at most 2000000"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "b1",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "b2",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "wd",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one parameter, one reported loss and one asked step.",
+    "ties": "Exactly one reading has a gap under 0.0000001; all others are at least 0.001.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, relative to the value when it is over 1."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-decays-the-new-value.py"
+      },
+      "expect": "WA",
+      "why": "Takes the decoupled decay from the x that the step has just moved, not from the old x."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-corrects-the-stored-averages.py"
+      },
+      "expect": "WA",
+      "why": "Writes the corrected averages back into the stored ones, so every later step starts from the wrong averages."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loss-before-the-step.py"
+      },
+      "expect": "WA",
+      "why": "Notes the loss at the point where the gradient is taken, so every reported loss is compared one step late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-decay-counted-in-the-loss.py"
+      },
+      "expect": "WA",
+      "why": "Adds the decay penalty to the reported loss when the decay is coupled, although the report gives the plain loss."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-loops.py"
+      },
+      "expect": "TLE",
+      "why": "Follows all eight readings one parameter at a time in plain Python."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1\n0.1 0.5 0.9 0.1 0.5\n2\n1\n3\n2 1 2\n2.90181108 1.98935834\n2\n1 3\n",
+          "expected": "1.26602635 0.31932247 1.25429988 0.30658088 0.85756884 0.00000000 0.81906644 0.03662016\n5\n2.90181108 1.30482997\n2.14229154\n",
+          "explanation": "Under reading 5 the first step has gradient 4, m = 2 and v = 1.6. It moves x by 0.1 · 2 / 1.364911 and by the decay 0.15, to 2.703470, where the loss is the reported 2.90181108. The other seven readings miss by 0.0366 or more."
+        },
+        {
+          "input": "2\n3\n0.05 0.5 0.9 0.01 0.1\n2.67 3.62 0.63\n-0.19 -1.52 0.26\n0.44 -2.92 -1.7\n3 3 4 7\n4.17920825 3.85076520 2.98830693\n2\n2 8\n3\n0.2 0.95 0.95 0.1 0.05\n3.89 0.22 3.14\n2.76 -2 -2\n-1.12 -1.81 2.26\n2 3 6\n41.02224606 27.54745833\n2\n3 7\n",
+          "expected": "0.00000000 0.39730862 0.00487634 0.40201972 0.89230383 1.19868835 0.89930420 1.20460232\n0\n4.52852843 2.73945357\n0.07997277 -2.53451581 -1.31280771\n1.36578817 0.00000000 1.18582759 0.16217190 17.92013165 15.73633798 17.72781222 15.55599792\n1\n41.02224606 23.74154316\n0.30098044 -1.98999392 0.76241269\n",
+          "explanation": "In case 1 reading 0 fits, and reading 2 misses by only 0.0049: epsilon is small. In case 2 reading 1 fits; step 7 comes after the last reported step."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0.1 0.9 0.99 0.1 0.5\n2\n1\n3\n1 2\n3.25349049\n1\n1\n",
+          "note": "one parameter, one reported step"
+        },
+        {
+          "input": "1\n1\n0.1 0.9 0.99 0.1 1\n1\n-2\n2\n1 2\n5.89337275\n1\n2\n",
+          "note": "one parameter, the raw averages with epsilon inside"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n0.5 0.99 0.999 0.5 1\n10 0.5\n5 -5\n-5 5\n2 3 9\n119.90132177 87.62747742\n2\n1 12\n",
+          "note": "the largest rates and decay"
+        },
+        {
+          "input": "1\n2\n0.01 0.9 0.999 0.1 0.1\n1 2\n1 2\n3 -3\n2 5 30\n24.84477236 11.81249143\n2\n1 1000\n",
+          "note": "asked up to step 1000, long after the only reported steps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n1\n0.01 0 0.99 0.1 0.2\n1.16\n-1.73\n-2.79\n2 7 11\n0.57359513 0.53208592\n4\n6 9 11 12\n2\n0.2 0 0.9 0.3 0.2\n1.97 1.41\n-0.72 2.35\n0.15 0.36\n2 1 4\n2.81892148 1.51026878\n2\n3 6\n1\n0.2 0 0.95 0.01 0.5\n2.99\n2.44\n1.58\n3 3 6 8\n0.26412753 0.18384221 0.18269094\n4\n4 8 9 12\n2\n0.05 0 0.99 0.01 0.5\n1.53 2.96\n0.35 -0.26\n0.95 2.64\n2 5 10\n8.29303666 5.37815015\n4\n5 9 10 12\n3\n0.2 0 0.99 0.1 0.5\n2.15 3.75 2.57\n-2.55 1.92 1.36\n2.45 -1.85 1.47\n1 10\n0.48004586\n1\n5\n3\n0.02 0 0.95 0.03 0.1\n3.33 3.79 0.43\n2.39 1.56 -2.66\n-0.84 -1.5 -2.86\n1 2\n31.72826626\n1\n1\n3\n0.01 0 0.99 0.1 0.1\n2.99 2.19 0.21\n0.54 1.76 -1.51\n2.82 -2.97 2.63\n1 5\n28.89421873\n3\n1 5 8\n2\n0.05 0 0.999 0.3 0.1\n2.75 1.16\n-2.21 -1.98\n-0.28 -1.61\n1 4\n0.67512231\n2\n8 12\n",
+          "note": "no memory in the first average"
+        },
+        {
+          "input": "8\n2\n0.2 0.8 0.99 0.01 0.05\n2.5 3.65\n-0.18 0.3\n-1.85 1.3\n4 3 4 11 12\n1.76890165 1.09172236 0.12788738 0.11914727\n4\n1 2 3 12\n5\n0.01 0.5 0.9 0.03 0.5\n2.46 3.7 1.67 3.19 1.82\n1.37 0.46 2.78 -2.2 -0.81\n-2.78 -0.03 -1.45 1.03 1.67\n4 1 4 6 10\n58.18588427 56.36831010 55.19194567 52.92215320\n3\n3 10 11\n6\n0.05 0.9 0.95 0.03 0.2\n0 0 0 0 1.51 0.45\n2.38 -2.88 -0.44 -0.51 -2.29 0.63\n1.57 -0.73 0.52 0.31 2.53 -1.33\n4 3 5 10 12\n17.20479991 16.43001544 14.58380128 13.88230589\n1\n6\n3\n0.05 0.8 0.999 0.01 0.5\n3.51 1.67 3.49\n1.09 -2.38 2.84\n1.87 -1.37 0.81\n3 5 9 12\n7.14964147 6.25645464 5.82295065\n3\n1 7 10\n3\n0.01 0.95 0.95 0.3 0.2\n0 2.78 1.54\n1.24 1.43 -2.87\n-2.64 1.06 2.78\n3 3 6 12\n24.69451419 24.57108255 24.24482875\n3\n5 6 10\n3\n0.1 0.9 0.9 0.1 0.2\n2.1 0 1.22\n-1.03 1.07 0.9\n-2.42 0.6 2.69\n2 2 6\n3.17304777 1.60691331\n2\n8 10\n3\n0.02 0.9 0.9 0.1 0.2\n0 3.39 0\n-1.33 1.84 0.85\n1.84 -0.93 -2.22\n3 5 7 11\n12.54153606 12.28372390 11.71201538\n4\n1 7 10 11\n2\n0.02 0.9 0.999 0.01 0.1\n0.32 1.94\n1.52 1.49\n2.78 0.26\n3 1 2 4\n1.62779884 1.48236727 1.12650916\n1\n12\n",
+          "note": "parameters with no gradient at all, moved only by the decay"
+        },
+        {
+          "input": "8\n2\n0.05 0.9 0.999 0.01 0.1\n0.54 0.28\n0.3 -1.26\n0.3 -1.26\n3 3 5 13\n0.00420953 0.00813457 0.02673242\n1\n5\n4\n0.05 0.9 0.99 0.3 0.2\n2.37 3.55 3.42 2.13\n-0.52 0.59 -0.41 -2.03\n-0.52 0.59 -0.41 -2.03\n3 9 11 15\n0.01047356 0.01145165 0.01190272\n4\n3 6 11 12\n2\n0.01 0.95 0.95 0.01 0.2\n0.9 1.86\n0.53 0.81\n0.53 0.81\n1 12\n0.00929679\n2\n5 13\n4\n0.2 0.9 0.99 0.1 0.5\n1.31 1.15 2.48 0.8\n0.44 -0.82 -0.27 -0.81\n0.44 -0.82 -0.27 -0.81\n2 4 7\n0.02866181 0.02326146\n1\n1\n2\n0.1 0.95 0.999 0.3 0.1\n1.8 1.14\n2.34 1.99\n2.34 1.99\n3 4 5 9\n0.00154242 0.00319081 0.01903340\n2\n4 13\n4\n0.05 0.8 0.99 0.3 0.2\n2.35 3.96 1.73 3.62\n0.92 1.75 1.47 -0.03\n0.92 1.75 1.47 -0.03\n2 5 6\n0.01016587 0.01095286\n4\n6 7 11 13\n4\n0.1 0.8 0.99 0.01 0.1\n3.08 3.45 1.72 0.49\n2.49 1.79 -0.8 3\n2.49 1.79 -0.8 3\n2 5 11\n0.07712627 0.12718101\n4\n2 7 9 13\n2\n0.05 0.8 0.95 0.1 0.2\n2.08 1.49\n0.25 2.42\n0.25 2.42\n3 2 9 15\n0.00167104 0.01284700 0.01146842\n4\n8 10 12 13\n",
+          "note": "the run starts at the bottom of the loss"
+        },
+        {
+          "input": "16\n3\n0.05 0.9 0.999 0.1 0.05\n3.62 0.63 1.98\n-1.52 0.26 0.44\n-2.92 -1.7 -1.32\n1 14\n2.72034269\n1\n3\n2\n0.2 0.95 0.95 0.1 0.05\n3.89 0.22\n1.64 2.76\n-2 -2\n1 12\n3.44227488\n1\n18\n3\n0.05 0.95 0.99 0.1 0.5\n2 0.87 1.17\n2.63 2.7 -0.85\n-0.57 0.29 -0.49\n1 14\n7.60836152\n3\n1 2 15\n2\n0.2 0.8 0.9 0.1 0.5\n1.51 1.55\n0.15 1.65\n-2.35 1.49\n1 13\n0.05952507\n2\n2 14\n1\n0.02 0.5 0.99 0.1 0.2\n1.25\n1.22\n-2.45\n1 12\n4.98789135\n2\n3 6\n2\n0.05 0.95 0.95 0.3 0.05\n3.95 2.23\n-0.56 -1.58\n0.56 1.96\n1 16\n11.38025458\n3\n2 5 14\n1\n0.1 0.5 0.95 0.1 0.1\n2.6\n1.73\n-2.36\n1 15\n3.91097877\n2\n2 5\n4\n0.05 0.8 0.999 0.1 0.5\n3.85 2.82 1.41 1.24\n-0.18 2.41 -2.32 1.93\n0.19 -1.92 2.62 2.21\n1 7\n7.83229054\n1\n16\n3\n0.2 0.5 0.9 0.03 0.05\n3.09 1.58 2.88\n-1.31 -0.09 1.62\n1.15 -1.24 2.67\n1 7\n2.13147581\n3\n1 16 18\n3\n0.05 0.5 0.999 0.03 0.2\n1.52 2.65 3\n1.97 -0.9 2.06\n2.22 1.13 2.86\n1 12\n2.51183986\n3\n5 6 17\n2\n0.05 0.95 0.99 0.3 0.5\n0.85 3.17\n0.49 0.99\n-0.48 0.74\n1 10\n0.13911183\n3\n1 6 7\n4\n0.2 0.8 0.95 0.1 0.05\n3.95 3.92 0.83 3.59\n-2.34 2.81 -0.1 0.29\n-0.51 -0.89 0.98 -2.57\n1 8\n11.75521963\n1\n12\n1\n0.05 0.95 0.99 0.01 0.05\n2.82\n0.28\n2.79\n1 19\n2.74188903\n3\n4 10 20\n3\n0.2 0.5 0.99 0.1 0.5\n1.76 2.34 2.25\n-0.2 -2.06 -0.7\n-0.14 -1.81 -2.2\n1 4\n0.16310320\n2\n1 13\n3\n0.1 0.5 0.999 0.3 0.2\n3.79 1.37 3.73\n-2.14 -2.86 0.96\n2.76 -1.53 -2.76\n1 6\n0.39154027\n2\n1 16\n3\n0.02 0.95 0.9 0.1 0.5\n1.22 0.79 3.96\n-1.24 0.65 -0.15\n0.87 0.62 1.46\n1 5\n7.07452321\n1\n5\n",
+          "note": "only one reported loss"
+        },
+        {
+          "input": "1\n3\n0.1 0.8 0.95 0.03 0.2\n1 3 0.4\n2 -1 0\n-1 1 3\n1 20\n0.88762601\n3\n1 2 3\n",
+          "note": "asked steps all before the reported one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          "mix",
+          16,
+          5,
+          12
+        ],
+        [
+          12,
+          "mix",
+          24,
+          3,
+          25
+        ],
+        [
+          13,
+          "nomemory",
+          16,
+          4,
+          20
+        ],
+        [
+          14,
+          "flat",
+          16,
+          8,
+          20
+        ],
+        [
+          15,
+          "still",
+          16,
+          6,
+          30
+        ],
+        [
+          16,
+          "one",
+          24,
+          5,
+          40
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "full",
+          1,
+          2000,
+          1000
+        ],
+        [
+          22,
+          "full",
+          2,
+          1000,
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "full",
+          4,
+          1250,
+          400
+        ],
+        [
+          32,
+          "full",
+          5,
+          400,
+          800
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Three open details with two sides each make a short list. What would you need to run to cross names off that list?",
+    "Write one step so that three flags switch its three details. Keep the two stored averages apart from the values used in the step, and compute the whole new `x` from the old one.",
+    "Run all eight flag settings up to the last reported step, note the loss after each step, and take the largest difference at the reported steps. Then run only the winner from `x0` up to the last asked step, which can be before or after the reported ones."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(8 * K * d)",
+      "space": "O(K + d)",
+      "summary": "Follow every reading with plain loops, one parameter and one step at a time, and compare the losses."
+    },
+    {
+      "name": "optimal",
+      "time": "O(8 * K * d)",
+      "space": "O(K + d)",
+      "summary": "One step with three flags, done on whole arrays, run for all eight flag settings up to the last reported step and once more for the winner."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Choose one of the three open details. Two runs of the same optimiser differ only in that detail; their loss curves grow step by step, and a second plot shows how far apart the two losses are.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"detail","kind":"choice","label":{"en":"Detail","hi-Latn":"Baat"},"values":["correction","epsilon","decay"],"start":0}],"marks":[{"type":"dots","points":[[0,4.938]],"tone":"main"},{"type":"dots","points":[[0,4.938]],"tone":"second","shape":"square"},{"type":"dots","points":[[0,0]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.402],[2,3.901],[3,3.433]],"tone":"main"},{"type":"line","points":[[0,4.938],[1,4.724],[2,4.429],[3,4.088]],"tone":"second"},{"type":"dots","points":[[3,3.433]],"tone":"main"},{"type":"dots","points":[[3,4.088]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.3216],[2,0.528],[3,0.6545]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.3216],[2,0.528],[3,0.6545]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.402],[2,3.901],[3,3.433],[4,2.999],[5,2.6],[6,2.235]],"tone":"main"},{"type":"line","points":[[0,4.938],[1,4.724],[2,4.429],[3,4.088],[4,3.722],[5,3.346],[6,2.972]],"tone":"second"},{"type":"dots","points":[[6,2.235]],"tone":"main"},{"type":"dots","points":[[6,2.972]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.3216],[2,0.528],[3,0.6545],[4,0.7223],[5,0.7463],[6,0.7378]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.3216],[2,0.528],[3,0.6545],[4,0.7223],[5,0.7463],[6,0.7378]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.402],[2,3.901],[3,3.433],[4,2.999],[5,2.6],[6,2.235],[7,1.903],[8,1.605],[9,1.341]],"tone":"main"},{"type":"line","points":[[0,4.938],[1,4.724],[2,4.429],[3,4.088],[4,3.722],[5,3.346],[6,2.972],[7,2.609],[8,2.262],[9,1.937]],"tone":"second"},{"type":"dots","points":[[9,1.341]],"tone":"main"},{"type":"dots","points":[[9,1.937]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.3216],[2,0.528],[3,0.6545],[4,0.7223],[5,0.7463],[6,0.7378],[7,0.7056],[8,0.6568],[9,0.5968]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.3216],[2,0.528],[3,0.6545],[4,0.7223],[5,0.7463],[6,0.7378],[7,0.7056],[8,0.6568],[9,0.5968]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.402],[2,3.901],[3,3.433],[4,2.999],[5,2.6],[6,2.235],[7,1.903],[8,1.605],[9,1.341],[10,1.108],[11,0.9063],[12,0.7346]],"tone":"main"},{"type":"line","points":[[0,4.938],[1,4.724],[2,4.429],[3,4.088],[4,3.722],[5,3.346],[6,2.972],[7,2.609],[8,2.262],[9,1.937],[10,1.638],[11,1.367],[12,1.127]],"tone":"second"},{"type":"dots","points":[[12,0.7346]],"tone":"main"},{"type":"dots","points":[[12,1.127]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.3216],[2,0.528],[3,0.6545],[4,0.7223],[5,0.7463],[6,0.7378],[7,0.7056],[8,0.6568],[9,0.5968],[10,0.5304],[11,0.4611],[12,0.392]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.3216],[2,0.528],[3,0.6545],[4,0.7223],[5,0.7463],[6,0.7378],[7,0.7056],[8,0.6568],[9,0.5968],[10,0.5304],[11,0.4611],[12,0.392]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.402],[2,3.901],[3,3.433],[4,2.999],[5,2.6],[6,2.235],[7,1.903],[8,1.605],[9,1.341],[10,1.108],[11,0.9063],[12,0.7346],[13,0.5911],[14,0.4738],[15,0.3806]],"tone":"main"},{"type":"line","points":[[0,4.938],[1,4.724],[2,4.429],[3,4.088],[4,3.722],[5,3.346],[6,2.972],[7,2.609],[8,2.262],[9,1.937],[10,1.638],[11,1.367],[12,1.127],[13,0.9166],[14,0.7372],[15,0.5877]],"tone":"second"},{"type":"dots","points":[[15,0.3806]],"tone":"main"},{"type":"dots","points":[[15,0.5877]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.3216],[2,0.528],[3,0.6545],[4,0.7223],[5,0.7463],[6,0.7378],[7,0.7056],[8,0.6568],[9,0.5968],[10,0.5304],[11,0.4611],[12,0.392],[13,0.3255],[14,0.2633],[15,0.2071]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.3216],[2,0.528],[3,0.6545],[4,0.7223],[5,0.7463],[6,0.7378],[7,0.7056],[8,0.6568],[9,0.5968],[10,0.5304],[11,0.4611],[12,0.392],[13,0.3255],[14,0.2633],[15,0.2071]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.402],[2,3.901],[3,3.433],[4,2.999],[5,2.6],[6,2.235],[7,1.903],[8,1.605],[9,1.341],[10,1.108],[11,0.9063],[12,0.7346],[13,0.5911],[14,0.4738],[15,0.3806],[16,0.3088],[17,0.2558],[18,0.2184]],"tone":"main"},{"type":"line","points":[[0,4.938],[1,4.724],[2,4.429],[3,4.088],[4,3.722],[5,3.346],[6,2.972],[7,2.609],[8,2.262],[9,1.937],[10,1.638],[11,1.367],[12,1.127],[13,0.9166],[14,0.7372],[15,0.5877],[16,0.4665],[17,0.3716],[18,0.3001]],"tone":"second"},{"type":"dots","points":[[18,0.2184]],"tone":"main"},{"type":"dots","points":[[18,0.3001]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.3216],[2,0.528],[3,0.6545],[4,0.7223],[5,0.7463],[6,0.7378],[7,0.7056],[8,0.6568],[9,0.5968],[10,0.5304],[11,0.4611],[12,0.392],[13,0.3255],[14,0.2633],[15,0.2071],[16,0.1577],[17,0.1158],[18,0.08172]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.3216],[2,0.528],[3,0.6545],[4,0.7223],[5,0.7463],[6,0.7378],[7,0.7056],[8,0.6568],[9,0.5968],[10,0.5304],[11,0.4611],[12,0.392],[13,0.3255],[14,0.2633],[15,0.2071],[16,0.1577],[17,0.1158],[18,0.08172]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.402],[2,3.901],[3,3.433],[4,2.999],[5,2.6],[6,2.235],[7,1.903],[8,1.605],[9,1.341],[10,1.108],[11,0.9063],[12,0.7346],[13,0.5911],[14,0.4738],[15,0.3806],[16,0.3088],[17,0.2558],[18,0.2184],[19,0.1937],[20,0.1787],[21,0.1705]],"tone":"main"},{"type":"line","points":[[0,4.938],[1,4.724],[2,4.429],[3,4.088],[4,3.722],[5,3.346],[6,2.972],[7,2.609],[8,2.262],[9,1.937],[10,1.638],[11,1.367],[12,1.127],[13,0.9166],[14,0.7372],[15,0.5877],[16,0.4665],[17,0.3716],[18,0.3001],[19,0.249],[20,0.2149],[21,0.1943]],"tone":"second"},{"type":"dots","points":[[21,0.1705]],"tone":"main"},{"type":"dots","points":[[21,0.1943]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.3216],[2,0.528],[3,0.6545],[4,0.7223],[5,0.7463],[6,0.7378],[7,0.7056],[8,0.6568],[9,0.5968],[10,0.5304],[11,0.4611],[12,0.392],[13,0.3255],[14,0.2633],[15,0.2071],[16,0.1577],[17,0.1158],[18,0.08172],[19,0.05534],[20,0.03626],[21,0.02376]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.3216],[2,0.528],[3,0.6545],[4,0.7223],[5,0.7463],[6,0.7378],[7,0.7056],[8,0.6568],[9,0.5968],[10,0.5304],[11,0.4611],[12,0.392],[13,0.3255],[14,0.2633],[15,0.2071],[16,0.1577],[17,0.1158],[18,0.08172],[19,0.05534],[20,0.03626],[21,0.02376]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.385],[2,3.869],[3,3.388]],"tone":"second"},{"type":"dots","points":[[3,3.388]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.0169],[2,0.03199],[3,0.0452]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.0169],[2,0.03199],[3,0.0452]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.385],[2,3.869],[3,3.388],[4,2.943],[5,2.534],[6,2.162]],"tone":"second"},{"type":"dots","points":[[6,2.162]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.0169],[2,0.03199],[3,0.0452],[4,0.05646],[5,0.0657],[6,0.07286]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.0169],[2,0.03199],[3,0.0452],[4,0.05646],[5,0.0657],[6,0.07286]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.385],[2,3.869],[3,3.388],[4,2.943],[5,2.534],[6,2.162],[7,1.825],[8,1.525],[9,1.259]],"tone":"second"},{"type":"dots","points":[[9,1.259]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.0169],[2,0.03199],[3,0.0452],[4,0.05646],[5,0.0657],[6,0.07286],[7,0.07792],[8,0.08086],[9,0.08171]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.0169],[2,0.03199],[3,0.0452],[4,0.05646],[5,0.0657],[6,0.07286],[7,0.07792],[8,0.08086],[9,0.08171]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.385],[2,3.869],[3,3.388],[4,2.943],[5,2.534],[6,2.162],[7,1.825],[8,1.525],[9,1.259],[10,1.027],[11,0.8289],[12,0.6621]],"tone":"second"},{"type":"dots","points":[[12,0.6621]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.0169],[2,0.03199],[3,0.0452],[4,0.05646],[5,0.0657],[6,0.07286],[7,0.07792],[8,0.08086],[9,0.08171],[10,0.08051],[11,0.07738],[12,0.07249]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.0169],[2,0.03199],[3,0.0452],[4,0.05646],[5,0.0657],[6,0.07286],[7,0.07792],[8,0.08086],[9,0.08171],[10,0.08051],[11,0.07738],[12,0.07249]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.385],[2,3.869],[3,3.388],[4,2.943],[5,2.534],[6,2.162],[7,1.825],[8,1.525],[9,1.259],[10,1.027],[11,0.8289],[12,0.6621],[13,0.525],[14,0.4154],[15,0.3308]],"tone":"second"},{"type":"dots","points":[[15,0.3308]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.0169],[2,0.03199],[3,0.0452],[4,0.05646],[5,0.0657],[6,0.07286],[7,0.07792],[8,0.08086],[9,0.08171],[10,0.08051],[11,0.07738],[12,0.07249],[13,0.06606],[14,0.0584],[15,0.04985]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.0169],[2,0.03199],[3,0.0452],[4,0.05646],[5,0.0657],[6,0.07286],[7,0.07792],[8,0.08086],[9,0.08171],[10,0.08051],[11,0.07738],[12,0.07249],[13,0.06606],[14,0.0584],[15,0.04985]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.385],[2,3.869],[3,3.388],[4,2.943],[5,2.534],[6,2.162],[7,1.825],[8,1.525],[9,1.259],[10,1.027],[11,0.8289],[12,0.6621],[13,0.525],[14,0.4154],[15,0.3308],[16,0.268],[17,0.2239],[18,0.1952]],"tone":"second"},{"type":"dots","points":[[18,0.1952]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.0169],[2,0.03199],[3,0.0452],[4,0.05646],[5,0.0657],[6,0.07286],[7,0.07792],[8,0.08086],[9,0.08171],[10,0.08051],[11,0.07738],[12,0.07249],[13,0.06606],[14,0.0584],[15,0.04985],[16,0.04084],[17,0.03182],[18,0.02321]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.0169],[2,0.03199],[3,0.0452],[4,0.05646],[5,0.0657],[6,0.07286],[7,0.07792],[8,0.08086],[9,0.08171],[10,0.08051],[11,0.07738],[12,0.07249],[13,0.06606],[14,0.0584],[15,0.04985],[16,0.04084],[17,0.03182],[18,0.02321]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.385],[2,3.869],[3,3.388],[4,2.943],[5,2.534],[6,2.162],[7,1.825],[8,1.525],[9,1.259],[10,1.027],[11,0.8289],[12,0.6621],[13,0.525],[14,0.4154],[15,0.3308],[16,0.268],[17,0.2239],[18,0.1952],[19,0.1783],[20,0.1699],[21,0.1669]],"tone":"second"},{"type":"dots","points":[[21,0.1669]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.0169],[2,0.03199],[3,0.0452],[4,0.05646],[5,0.0657],[6,0.07286],[7,0.07792],[8,0.08086],[9,0.08171],[10,0.08051],[11,0.07738],[12,0.07249],[13,0.06606],[14,0.0584],[15,0.04985],[16,0.04084],[17,0.03182],[18,0.02321],[19,0.01544],[20,0.008831],[21,0.003613]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.0169],[2,0.03199],[3,0.0452],[4,0.05646],[5,0.0657],[6,0.07286],[7,0.07792],[8,0.08086],[9,0.08171],[10,0.08051],[11,0.07738],[12,0.07249],[13,0.06606],[14,0.0584],[15,0.04985],[16,0.04084],[17,0.03182],[18,0.02321],[19,0.01544],[20,0.008831],[21,0.003613]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.246],[2,3.631],[3,3.087]],"tone":"second"},{"type":"dots","points":[[3,3.087]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.1559],[2,0.2693],[3,0.3457]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.1559],[2,0.2693],[3,0.3457]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.246],[2,3.631],[3,3.087],[4,2.609],[5,2.191],[6,1.83]],"tone":"second"},{"type":"dots","points":[[6,1.83]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.1559],[2,0.2693],[3,0.3457],[4,0.3905],[5,0.4087],[6,0.405]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.1559],[2,0.2693],[3,0.3457],[4,0.3905],[5,0.4087],[6,0.405]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.246],[2,3.631],[3,3.087],[4,2.609],[5,2.191],[6,1.83],[7,1.519],[8,1.256],[9,1.034]],"tone":"second"},{"type":"dots","points":[[9,1.034]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.1559],[2,0.2693],[3,0.3457],[4,0.3905],[5,0.4087],[6,0.405],[7,0.3839],[8,0.3497],[9,0.3062]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.1559],[2,0.2693],[3,0.3457],[4,0.3905],[5,0.4087],[6,0.405],[7,0.3839],[8,0.3497],[9,0.3062]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.246],[2,3.631],[3,3.087],[4,2.609],[5,2.191],[6,1.83],[7,1.519],[8,1.256],[9,1.034],[10,0.8506],[11,0.7001],[12,0.5787]],"tone":"second"},{"type":"dots","points":[[12,0.5787]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.1559],[2,0.2693],[3,0.3457],[4,0.3905],[5,0.4087],[6,0.405],[7,0.3839],[8,0.3497],[9,0.3062],[10,0.2573],[11,0.2062],[12,0.1559]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.1559],[2,0.2693],[3,0.3457],[4,0.3905],[5,0.4087],[6,0.405],[7,0.3839],[8,0.3497],[9,0.3062],[10,0.2573],[11,0.2062],[12,0.1559]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.246],[2,3.631],[3,3.087],[4,2.609],[5,2.191],[6,1.83],[7,1.519],[8,1.256],[9,1.034],[10,0.8506],[11,0.7001],[12,0.5787],[13,0.4822],[14,0.4065],[15,0.3478]],"tone":"second"},{"type":"dots","points":[[15,0.3478]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.1559],[2,0.2693],[3,0.3457],[4,0.3905],[5,0.4087],[6,0.405],[7,0.3839],[8,0.3497],[9,0.3062],[10,0.2573],[11,0.2062],[12,0.1559],[13,0.1089],[14,0.06738],[15,0.03284]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.1559],[2,0.2693],[3,0.3457],[4,0.3905],[5,0.4087],[6,0.405],[7,0.3839],[8,0.3497],[9,0.3062],[10,0.2573],[11,0.2062],[12,0.1559],[13,0.1089],[14,0.06738],[15,0.03284]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.246],[2,3.631],[3,3.087],[4,2.609],[5,2.191],[6,1.83],[7,1.519],[8,1.256],[9,1.034],[10,0.8506],[11,0.7001],[12,0.5787],[13,0.4822],[14,0.4065],[15,0.3478],[16,0.3026],[17,0.2678],[18,0.2406]],"tone":"second"},{"type":"dots","points":[[18,0.2406]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.1559],[2,0.2693],[3,0.3457],[4,0.3905],[5,0.4087],[6,0.405],[7,0.3839],[8,0.3497],[9,0.3062],[10,0.2573],[11,0.2062],[12,0.1559],[13,0.1089],[14,0.06738],[15,0.03284],[16,0.006241],[17,0.01204],[18,0.02224]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.1559],[2,0.2693],[3,0.3457],[4,0.3905],[5,0.4087],[6,0.405],[7,0.3839],[8,0.3497],[9,0.3062],[10,0.2573],[11,0.2062],[12,0.1559],[13,0.1089],[14,0.06738],[15,0.03284],[16,0.006241],[17,0.01204],[18,0.02224]],"tone":"bad"},{"type":"line","points":[[0,4.938],[1,4.246],[2,3.631],[3,3.087],[4,2.609],[5,2.191],[6,1.83],[7,1.519],[8,1.256],[9,1.034],[10,0.8506],[11,0.7001],[12,0.5787],[13,0.4822],[14,0.4065],[15,0.3478],[16,0.3026],[17,0.2678],[18,0.2406],[19,0.2188],[20,0.2005],[21,0.1842]],"tone":"second"},{"type":"dots","points":[[21,0.1842]],"tone":"second","shape":"square"},{"type":"area","points":[[0,0],[1,0.1559],[2,0.2693],[3,0.3457],[4,0.3905],[5,0.4087],[6,0.405],[7,0.3839],[8,0.3497],[9,0.3062],[10,0.2573],[11,0.2062],[12,0.1559],[13,0.1089],[14,0.06738],[15,0.03284],[16,0.006241],[17,0.01204],[18,0.02224],[19,0.0251],[20,0.02178],[21,0.01371]],"tone":"bad"},{"type":"line","points":[[0,0],[1,0.1559],[2,0.2693],[3,0.3457],[4,0.3905],[5,0.4087],[6,0.405],[7,0.3839],[8,0.3497],[9,0.3062],[10,0.2573],[11,0.2062],[12,0.1559],[13,0.1089],[14,0.06738],[15,0.03284],[16,0.006241],[17,0.01204],[18,0.02224],[19,0.0251],[20,0.02178],[21,0.01371]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Both runs start at the same point with loss 4.938. Only one detail differs: corrected or raw.","hi-Latn":"Dono run ek hi jagah se shuru, loss 4.938. Sirf ek baat alag hai: corrected ya raw."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[0,1],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.8956],"marks":[2],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"corrected","value":"4.938","tone":"main"},{"label":"raw","value":"4.938","tone":"second"},{"label":"Largest so far","value":"0.000","tone":"bad"}]},{"caption":{"en":"After step 3: corrected (circle) 3.433, raw (square) 4.088. Difference 0.654.","hi-Latn":"Step 3 ke baad: corrected (gola) 3.433, raw (chaukor) 4.088. Farq 0.654."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[3,4,5,6],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.8956],"marks":[7,8],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"corrected","value":"3.433","tone":"main"},{"label":"raw","value":"4.088","tone":"second"},{"label":"Largest so far","value":"0.654","tone":"bad"}]},{"caption":{"en":"After step 6: corrected (circle) 2.235, raw (square) 2.972. Difference 0.738.","hi-Latn":"Step 6 ke baad: corrected (gola) 2.235, raw (chaukor) 2.972. Farq 0.738."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[9,10,11,12],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.8956],"marks":[13,14],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"corrected","value":"2.235","tone":"main"},{"label":"raw","value":"2.972","tone":"second"},{"label":"Largest so far","value":"0.746","tone":"bad"}]},{"caption":{"en":"After step 9: corrected (circle) 1.341, raw (square) 1.937. Difference 0.597.","hi-Latn":"Step 9 ke baad: corrected (gola) 1.341, raw (chaukor) 1.937. Farq 0.597."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[15,16,17,18],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.8956],"marks":[19,20],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"corrected","value":"1.341","tone":"main"},{"label":"raw","value":"1.937","tone":"second"},{"label":"Largest so far","value":"0.746","tone":"bad"}]},{"caption":{"en":"After step 12: corrected (circle) 0.735, raw (square) 1.127. Difference 0.392.","hi-Latn":"Step 12 ke baad: corrected (gola) 0.735, raw (chaukor) 1.127. Farq 0.392."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[21,22,23,24],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.8956],"marks":[25,26],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"corrected","value":"0.735","tone":"main"},{"label":"raw","value":"1.127","tone":"second"},{"label":"Largest so far","value":"0.746","tone":"bad"}]},{"caption":{"en":"After step 15: corrected (circle) 0.381, raw (square) 0.588. Difference 0.207.","hi-Latn":"Step 15 ke baad: corrected (gola) 0.381, raw (chaukor) 0.588. Farq 0.207."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[27,28,29,30],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.8956],"marks":[31,32],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"corrected","value":"0.381","tone":"main"},{"label":"raw","value":"0.588","tone":"second"},{"label":"Largest so far","value":"0.746","tone":"bad"}]},{"caption":{"en":"After step 18: corrected (circle) 0.218, raw (square) 0.300. Difference 0.082.","hi-Latn":"Step 18 ke baad: corrected (gola) 0.218, raw (chaukor) 0.300. Farq 0.082."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[33,34,35,36],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.8956],"marks":[37,38],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"corrected","value":"0.218","tone":"main"},{"label":"raw","value":"0.300","tone":"second"},{"label":"Largest so far","value":"0.746","tone":"bad"}]},{"caption":{"en":"After step 21: corrected (circle) 0.171, raw (square) 0.194. Difference 0.024.","hi-Latn":"Step 21 ke baad: corrected (gola) 0.171, raw (chaukor) 0.194. Farq 0.024."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[39,40,41,42],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.8956],"marks":[43,44],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"corrected","value":"0.171","tone":"main"},{"label":"raw","value":"0.194","tone":"second"},{"label":"Largest so far","value":"0.746","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Both runs start at the same point with loss 4.938. Only one detail differs: outside or inside.","hi-Latn":"Dono run ek hi jagah se shuru, loss 4.938. Sirf ek baat alag hai: outside ya inside."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[0,1],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.09805],"marks":[2],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"outside","value":"4.938","tone":"main"},{"label":"inside","value":"4.938","tone":"second"},{"label":"Largest so far","value":"0.000","tone":"bad"}]},{"caption":{"en":"After step 3: outside (circle) 3.433, inside (square) 3.388. Difference 0.045.","hi-Latn":"Step 3 ke baad: outside (gola) 3.433, inside (chaukor) 3.388. Farq 0.045."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[3,45,5,46],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.09805],"marks":[47,48],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"outside","value":"3.433","tone":"main"},{"label":"inside","value":"3.388","tone":"second"},{"label":"Largest so far","value":"0.045","tone":"bad"}]},{"caption":{"en":"After step 6: outside (circle) 2.235, inside (square) 2.162. Difference 0.073.","hi-Latn":"Step 6 ke baad: outside (gola) 2.235, inside (chaukor) 2.162. Farq 0.073."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[9,49,11,50],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.09805],"marks":[51,52],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"outside","value":"2.235","tone":"main"},{"label":"inside","value":"2.162","tone":"second"},{"label":"Largest so far","value":"0.073","tone":"bad"}]},{"caption":{"en":"After step 9: outside (circle) 1.341, inside (square) 1.259. Difference 0.082.","hi-Latn":"Step 9 ke baad: outside (gola) 1.341, inside (chaukor) 1.259. Farq 0.082."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[15,53,17,54],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.09805],"marks":[55,56],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"outside","value":"1.341","tone":"main"},{"label":"inside","value":"1.259","tone":"second"},{"label":"Largest so far","value":"0.082","tone":"bad"}]},{"caption":{"en":"After step 12: outside (circle) 0.735, inside (square) 0.662. Difference 0.072.","hi-Latn":"Step 12 ke baad: outside (gola) 0.735, inside (chaukor) 0.662. Farq 0.072."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[21,57,23,58],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.09805],"marks":[59,60],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"outside","value":"0.735","tone":"main"},{"label":"inside","value":"0.662","tone":"second"},{"label":"Largest so far","value":"0.082","tone":"bad"}]},{"caption":{"en":"After step 15: outside (circle) 0.381, inside (square) 0.331. Difference 0.050.","hi-Latn":"Step 15 ke baad: outside (gola) 0.381, inside (chaukor) 0.331. Farq 0.050."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[27,61,29,62],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.09805],"marks":[63,64],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"outside","value":"0.381","tone":"main"},{"label":"inside","value":"0.331","tone":"second"},{"label":"Largest so far","value":"0.082","tone":"bad"}]},{"caption":{"en":"After step 18: outside (circle) 0.218, inside (square) 0.195. Difference 0.023.","hi-Latn":"Step 18 ke baad: outside (gola) 0.218, inside (chaukor) 0.195. Farq 0.023."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[33,65,35,66],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.09805],"marks":[67,68],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"outside","value":"0.218","tone":"main"},{"label":"inside","value":"0.195","tone":"second"},{"label":"Largest so far","value":"0.082","tone":"bad"}]},{"caption":{"en":"After step 21: outside (circle) 0.171, inside (square) 0.167. Difference 0.004.","hi-Latn":"Step 21 ke baad: outside (gola) 0.171, inside (chaukor) 0.167. Farq 0.004."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[39,69,41,70],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.09805],"marks":[71,72],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"outside","value":"0.171","tone":"main"},{"label":"inside","value":"0.167","tone":"second"},{"label":"Largest so far","value":"0.082","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Both runs start at the same point with loss 4.938. Only one detail differs: coupled or decoupled.","hi-Latn":"Dono run ek hi jagah se shuru, loss 4.938. Sirf ek baat alag hai: coupled ya decoupled."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[0,1],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.4904],"marks":[2],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"coupled","value":"4.938","tone":"main"},{"label":"decoupled","value":"4.938","tone":"second"},{"label":"Largest so far","value":"0.000","tone":"bad"}]},{"caption":{"en":"After step 3: coupled (circle) 3.433, decoupled (square) 3.087. Difference 0.346.","hi-Latn":"Step 3 ke baad: coupled (gola) 3.433, decoupled (chaukor) 3.087. Farq 0.346."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[3,73,5,74],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.4904],"marks":[75,76],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"coupled","value":"3.433","tone":"main"},{"label":"decoupled","value":"3.087","tone":"second"},{"label":"Largest so far","value":"0.346","tone":"bad"}]},{"caption":{"en":"After step 6: coupled (circle) 2.235, decoupled (square) 1.830. Difference 0.405.","hi-Latn":"Step 6 ke baad: coupled (gola) 2.235, decoupled (chaukor) 1.830. Farq 0.405."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[9,77,11,78],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.4904],"marks":[79,80],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"coupled","value":"2.235","tone":"main"},{"label":"decoupled","value":"1.830","tone":"second"},{"label":"Largest so far","value":"0.409","tone":"bad"}]},{"caption":{"en":"After step 9: coupled (circle) 1.341, decoupled (square) 1.034. Difference 0.306.","hi-Latn":"Step 9 ke baad: coupled (gola) 1.341, decoupled (chaukor) 1.034. Farq 0.306."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[15,81,17,82],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.4904],"marks":[83,84],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"coupled","value":"1.341","tone":"main"},{"label":"decoupled","value":"1.034","tone":"second"},{"label":"Largest so far","value":"0.409","tone":"bad"}]},{"caption":{"en":"After step 12: coupled (circle) 0.735, decoupled (square) 0.579. Difference 0.156.","hi-Latn":"Step 12 ke baad: coupled (gola) 0.735, decoupled (chaukor) 0.579. Farq 0.156."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[21,85,23,86],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.4904],"marks":[87,88],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"coupled","value":"0.735","tone":"main"},{"label":"decoupled","value":"0.579","tone":"second"},{"label":"Largest so far","value":"0.409","tone":"bad"}]},{"caption":{"en":"After step 15: coupled (circle) 0.381, decoupled (square) 0.348. Difference 0.033.","hi-Latn":"Step 15 ke baad: coupled (gola) 0.381, decoupled (chaukor) 0.348. Farq 0.033."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[27,89,29,90],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.4904],"marks":[91,92],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"coupled","value":"0.381","tone":"main"},{"label":"decoupled","value":"0.348","tone":"second"},{"label":"Largest so far","value":"0.409","tone":"bad"}]},{"caption":{"en":"After step 18: coupled (circle) 0.218, decoupled (square) 0.241. Difference 0.022.","hi-Latn":"Step 18 ke baad: coupled (gola) 0.218, decoupled (chaukor) 0.241. Farq 0.022."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[33,93,35,94],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.4904],"marks":[95,96],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"coupled","value":"0.218","tone":"main"},{"label":"decoupled","value":"0.241","tone":"second"},{"label":"Largest so far","value":"0.409","tone":"bad"}]},{"caption":{"en":"After step 21: coupled (circle) 0.171, decoupled (square) 0.184. Difference 0.014.","hi-Latn":"Step 21 ke baad: coupled (gola) 0.171, decoupled (chaukor) 0.184. Farq 0.014."},"panels":[{"type":"plot","x":[0,22],"y":[0,5.678],"marks":[39,97,41,98],"xLabel":"step","yLabel":"loss","title":{"en":"Loss of the two runs","hi-Latn":"Dono run ka loss"}},{"type":"plot","x":[0,22],"y":[0,0.4904],"marks":[99,100],"xLabel":"step","yLabel":"difference","title":{"en":"How far apart they are","hi-Latn":"Dono kitne door hain"}}],"readouts":[{"label":"coupled","value":"0.171","tone":"main"},{"label":"decoupled","value":"0.184","tone":"second"},{"label":"Largest so far","value":"0.409","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A report leaves three yes/no details of its optimiser open but reports a few losses. How do you settle them?",
+    "back": "Write one step with a flag per detail, run every combination from the same start, and compare at the reported steps. Keep the stored averages apart from the corrected ones, and measure exactly the quantity that was reported."
+  },
+  "related": [
+    "ml-first-steps-too-small",
+    "ml-decay-outside-the-fraction",
+    "ml-three-lengths-of-a-step"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Optimiser ki teen adhoori baatein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein nau lines hain: `d`; phir `lr b1 b2 eps wd` (yaani $\\eta$, $\\beta_1$, $\\beta_2$, $\\epsilon$, $\\lambda$); phir `a` ke `d` numbers; `b` ke; `x0` ke; phir `r` aur `r` report kiye step numbers, badhte kram mein; `r` report kiye loss; phir `q`; aur `q` pooche gaye step numbers, badhte kram mein.",
+      "output_format": "Har case ke liye chaar lines: aath gaps; sahi reading ka number; pooche gaye steps par loss; aakhri pooche gaye step ke baad `x` ke `d` numbers. Gaps, loss aur `x` 8 decimals ke saath; `0.000001` tak ka farq chalega, value 1 se badi ho to uske anupaat mein.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ d ≤ 2000`\n- `1 ≤ r, q ≤ 10`, step numbers 1 se 1000 tak\n- saare cases mein `d` guna sabse bade step number ka jod zyada se zyada `2000000`\n- `0.001 ≤ lr ≤ 0.5, 0 ≤ b1 ≤ 0.99, 0.5 ≤ b2 ≤ 0.999`\n- `0.0001 ≤ eps ≤ 0.5, 0.001 ≤ wd ≤ 1`\n- `0 ≤ a ≤ 10, -5 ≤ b, x0 ≤ 5`\n- har reading sthir hai: `x0` ko `0.000000001` hilane se koi loss aur koi `x` `0.0000001` se zyada nahi hilta (1 se bade loss ke anupaat mein)",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek parameter, ek report kiya loss aur ek poocha gaya step hamesha hota hai.",
+        "ties": "Sirf ek reading ka gap 0.0000001 se kam hai; baaki sab kam se kam 0.001 hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, value 1 se badi ho to uske anupaat mein."
+      },
+      "hints": [
+        "Teen khuli baatein, har ek ke do tareeke: list chhoti hi banti hai. Us list se naam kaatne ke liye kya chalana padega?",
+        "Ek step aise likho ki teen flags uski teen baatein badal dein. Rakhe hue do averages ko step mein lagne wali values se alag rakho, aur poora naya `x` purane wale se nikalo.",
+        "Aathon flag settings ko aakhri report kiye step tak chalao, har step ke baad loss likho, aur report kiye steps par sabse bada farq lo. Phir sirf jeetne wali ko `x0` se aakhri pooche gaye step tak chalao, jo report kiye steps se pehle ya baad mein ho sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har reading ko seedhe loops se chalao, ek ek parameter aur ek ek step, aur loss milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen flags wala ek step, poore arrays par, aathon settings ke liye aakhri report kiye step tak aur jeetne wali ke liye ek baar aur."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Reading 5 mein pehle step ka gradient 4 hai, m = 2 aur v = 1.6. x 0.1 · 2 / 1.364911 aur decay 0.15 se hilkar 2.703470 par aata hai, jahan loss wahi report kiya 2.90181108 hai. Baaki saat readings kam se kam 0.0366 se chookti hain."
+            },
+            {
+              "explanation": "Case 1 mein reading 0 fit hoti hai, aur reading 2 sirf 0.0049 se chookti hai: epsilon chhota hai. Case 2 mein reading 1 fit hoti hai; step 7 aakhri report kiye step ke baad aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen khuli baaton mein se ek chuno. Ek hi optimiser ke do run sirf us baat mein alag hain; unke loss ki lines step by step badhti hain, aur doosra plot dikhata hai ki dono loss kitne door hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek report apne optimiser ki teen haan/na baatein khuli chhodti hai par kuch loss batati hai. Inhe kaise tay karoge?",
+        "back": "Har baat ke liye ek flag wala ek step likho, har combination ko ek hi shuruaat se chalao, aur report kiye steps par milao. Rakhe hue averages ko corrected wale se alag rakho, aur wahi cheez naapo jo report hui hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,1303 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-temple-town-menu",
+  "version": 1,
+  "title": "The temple town menu",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "css",
+      "javascript",
+      "accessibility"
+    ],
+    "patterns": [
+      "responsive-menu"
+    ],
+    "extra": [
+      "media-query",
+      "aria-expanded",
+      "focus"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of a menu that folds behind a button on a small screen is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w1",
+      "module": "Pages for every width",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "There is one fact to remember: is the menu open? The button already holds it in `aria-expanded`. Let the script change only that.",
+    "Let the stylesheet decide what the fact looks like, and only below `760px`. A selector can read an attribute, and `+` reaches the list that comes right after the button.",
+    "`display: none` takes the links away from the eye and from the Tab key. In the script, listen for `click` on the button and on the list, for `keydown` on the document, and for the `change` of a `matchMedia()` query."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        }
+      },
+      {
+        "path": "menu.js",
+        "content": {
+          "$file": "start/menu.js"
+        }
+      },
+      {
+        "path": "ghat.svg",
+        "content": {
+          "$file": "start/ghat.svg"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "style.css",
+      "content": {
+        "$file": "reference/style.css"
+      }
+    },
+    {
+      "path": "menu.js",
+      "content": {
+        "$file": "reference/menu.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "display-from-script",
+      "why": "The script writes `display: none` on the list itself. An inline style wins over the stylesheet, so after closing on the phone the wide page has no links.",
+      "files": [
+        {
+          "path": "style.css",
+          "content": {
+            "$file": "wrong/display-from-script/style.css"
+          }
+        },
+        {
+          "path": "menu.js",
+          "content": {
+            "$file": "wrong/display-from-script/menu.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "faded-not-gone",
+      "why": "The closed links are only made see-through with `opacity`. They cannot be seen, but the Tab key still goes through all five of them.",
+      "files": [
+        {
+          "path": "style.css",
+          "content": {
+            "$file": "wrong/faded-not-gone/style.css"
+          }
+        }
+      ]
+    },
+    {
+      "id": "focus-lost",
+      "why": "Escape closes the panel but does not call `focus()` on the button. The link that had the focus is gone, so the focus is nowhere.",
+      "files": [
+        {
+          "path": "menu.js",
+          "content": {
+            "$file": "wrong/focus-lost/menu.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "state-never-told",
+      "why": "The panel opens with a class, and `aria-expanded` stays `false` for ever. A screen reader says the open menu is closed.",
+      "files": [
+        {
+          "path": "style.css",
+          "content": {
+            "$file": "wrong/state-never-told/style.css"
+          }
+        },
+        {
+          "path": "menu.js",
+          "content": {
+            "$file": "wrong/state-never-told/menu.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "phone-closed",
+      "hidden": false,
+      "title": {
+        "en": "On a phone the menu starts closed",
+        "hg": "Phone par menu shuru me band hai"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "false",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `false` now.",
+            "hg": "Menu button ka `aria-expanded` ab `false` hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "When the menu is closed, no link of it should be seen.",
+            "hg": "Menu band hone par uska koi link nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "open-close",
+      "hidden": false,
+      "title": {
+        "en": "The button opens and closes the panel",
+        "hg": "Button panel kholta aur band karta hai"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "true",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `true` now.",
+            "hg": "Menu button ka `aria-expanded` ab `true` hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "The links of the menu should be seen now.",
+            "hg": "Menu ke links ab dikhne chahiye."
+          }
+        },
+        {
+          "expect": "arranged",
+          "on": {
+            "css": ".menu a"
+          },
+          "as": "column",
+          "say": {
+            "en": "On a phone the links should stand one below the other.",
+            "hg": "Phone par links ek ke neeche ek hone chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".menu a"
+          },
+          "to": {
+            "css": ".menu-button"
+          },
+          "as": "below",
+          "within": 2,
+          "say": {
+            "en": "The open links should stand below the Menu button.",
+            "hg": "Khule links Menu button ke neeche hone chahiye."
+          }
+        },
+        {
+          "expect": "size",
+          "on": {
+            "css": ".menu a"
+          },
+          "minHeight": 44,
+          "say": {
+            "en": "On a phone every link should be at least 44px high.",
+            "hg": "Phone par har link kam se kam 44px ooncha hona chahiye."
+          }
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "false",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `false` now.",
+            "hg": "Menu button ka `aria-expanded` ab `false` hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "When the menu is closed, no link of it should be seen.",
+            "hg": "Menu band hone par uska koi link nahi dikhna chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "true",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `true` now.",
+            "hg": "Menu button ka `aria-expanded` ab `true` hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "The links of the menu should be seen now.",
+            "hg": "Menu ke links ab dikhne chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "choose",
+      "hidden": false,
+      "title": {
+        "en": "Choosing a link closes the panel",
+        "hg": "Link chunne par panel band hota hai"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".menu a",
+            "text": "Prasad"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "false",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `false` now.",
+            "hg": "Menu button ka `aria-expanded` ab `false` hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "When the menu is closed, no link of it should be seen.",
+            "hg": "Menu band hone par uska koi link nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".menu-button"
+          }
+        }
+      ]
+    },
+    {
+      "id": "row",
+      "hidden": false,
+      "title": {
+        "en": "A row of links on a wide screen",
+        "hg": "Badi screen par links ki row"
+      },
+      "width": 1024,
+      "steps": [
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".menu-button"
+          },
+          "say": {
+            "en": "From 760px on, the Menu button should not be seen.",
+            "hg": "760px se aage Menu button nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "The links of the menu should be seen now.",
+            "hg": "Menu ke links ab dikhne chahiye."
+          }
+        },
+        {
+          "expect": "arranged",
+          "on": {
+            "css": ".menu a"
+          },
+          "as": "row",
+          "say": {
+            "en": "From 760px on, all links should stand in one row.",
+            "hg": "760px se aage saare links ek row me hone chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".menu a"
+          },
+          "to": {
+            "css": ".town span"
+          },
+          "as": "rightOf",
+          "within": 2,
+          "say": {
+            "en": "The links should stand to the right of the town name.",
+            "hg": "Links shehar ke naam ke daayein hone chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".menu a",
+            "nth": -1
+          },
+          "to": {
+            "css": ".top"
+          },
+          "as": "inside",
+          "within": 2,
+          "say": {
+            "en": "The row of links should stand inside the header.",
+            "hg": "Links ki row header ke andar honi chahiye."
+          }
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "edges",
+      "hidden": true,
+      "title": {
+        "en": "Panel at 759px, row at 760px",
+        "hg": "759px par panel, 760px par row"
+      },
+      "width": 759,
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "false",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `false` now.",
+            "hg": "Menu button ka `aria-expanded` ab `false` hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "When the menu is closed, no link of it should be seen.",
+            "hg": "Menu band hone par uska koi link nahi dikhna chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "true",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `true` now.",
+            "hg": "Menu button ka `aria-expanded` ab `true` hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "The links of the menu should be seen now.",
+            "hg": "Menu ke links ab dikhne chahiye."
+          }
+        },
+        {
+          "expect": "arranged",
+          "on": {
+            "css": ".menu a"
+          },
+          "as": "column",
+          "say": {
+            "en": "On a phone the links should stand one below the other.",
+            "hg": "Phone par links ek ke neeche ek hone chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".menu a"
+          },
+          "to": {
+            "css": ".menu-button"
+          },
+          "as": "below",
+          "within": 2,
+          "say": {
+            "en": "The open links should stand below the Menu button.",
+            "hg": "Khule links Menu button ke neeche hone chahiye."
+          }
+        },
+        {
+          "expect": "size",
+          "on": {
+            "css": ".menu a"
+          },
+          "minHeight": 44,
+          "say": {
+            "en": "On a phone every link should be at least 44px high.",
+            "hg": "Phone par har link kam se kam 44px ooncha hona chahiye."
+          }
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "do": "resize",
+          "width": 760
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".menu-button"
+          },
+          "say": {
+            "en": "From 760px on, the Menu button should not be seen.",
+            "hg": "760px se aage Menu button nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "The links of the menu should be seen now.",
+            "hg": "Menu ke links ab dikhne chahiye."
+          }
+        },
+        {
+          "expect": "arranged",
+          "on": {
+            "css": ".menu a"
+          },
+          "as": "row",
+          "say": {
+            "en": "From 760px on, all links should stand in one row.",
+            "hg": "760px se aage saare links ek row me hone chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".menu a"
+          },
+          "to": {
+            "css": ".town span"
+          },
+          "as": "rightOf",
+          "within": 2,
+          "say": {
+            "en": "The links should stand to the right of the town name.",
+            "hg": "Links shehar ke naam ke daayein hone chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".menu a",
+            "nth": -1
+          },
+          "to": {
+            "css": ".top"
+          },
+          "as": "inside",
+          "within": 2,
+          "say": {
+            "en": "The row of links should stand inside the header.",
+            "hg": "Links ki row header ke andar honi chahiye."
+          }
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    },
+    {
+      "id": "tab-key",
+      "hidden": true,
+      "title": {
+        "en": "The Tab key passes a closed menu",
+        "hg": "Tab key band menu ko chhod deti hai"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "link",
+            "name": "See the queue now"
+          },
+          "say": {
+            "en": "With the menu closed, Tab should go from the Menu button straight to the link in the page.",
+            "hg": "Menu band ho to Tab ko Menu button se seedha page ke link par jaana chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Shift+Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "true",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `true` now.",
+            "hg": "Menu button ka `aria-expanded` ab `true` hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "The links of the menu should be seen now.",
+            "hg": "Menu ke links ab dikhne chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": ".menu a",
+            "text": "Darshan"
+          },
+          "say": {
+            "en": "With the menu open, Tab should go from the Menu button to the first link.",
+            "hg": "Menu khula ho to Tab ko Menu button se pehle link par jaana chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "escape",
+      "hidden": true,
+      "title": {
+        "en": "Escape closes and gives the focus back",
+        "hg": "Escape band karke focus lautata hai"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "do": "focus",
+          "on": {
+            "css": ".menu a",
+            "text": "Stay"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "false",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `false` now.",
+            "hg": "Menu button ka `aria-expanded` ab `false` hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "When the menu is closed, no link of it should be seen.",
+            "hg": "Menu band hone par uska koi link nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": ".menu-button"
+          },
+          "say": {
+            "en": "After Escape the focus should be on the Menu button.",
+            "hg": "Escape ke baad focus Menu button par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "true",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `true` now.",
+            "hg": "Menu button ka `aria-expanded` ab `true` hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "The links of the menu should be seen now.",
+            "hg": "Menu ke links ab dikhne chahiye."
+          }
+        },
+        {
+          "do": "focus",
+          "on": {
+            "role": "link",
+            "name": "See the queue now"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "false",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `false` now.",
+            "hg": "Menu button ka `aria-expanded` ab `false` hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "When the menu is closed, no link of it should be seen.",
+            "hg": "Menu band hone par uska koi link nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": ".menu-button"
+          },
+          "say": {
+            "en": "Escape should close the menu wherever the focus is, and put the focus on the Menu button.",
+            "hg": "Focus kahin bhi ho, Escape se menu band hona chahiye aur focus Menu button par aana chahiye."
+          }
+        },
+        {
+          "do": "focus",
+          "on": {
+            "role": "link",
+            "name": "See the queue now"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "false",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `false` now.",
+            "hg": "Menu button ka `aria-expanded` ab `false` hona chahiye."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "link",
+            "name": "See the queue now"
+          },
+          "say": {
+            "en": "Escape should do nothing when the menu is already closed.",
+            "hg": "Menu pehle se band ho to Escape se kuch nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "turn-the-phone",
+      "hidden": true,
+      "title": {
+        "en": "Closed or open, a wide screen shows the row",
+        "hg": "Band ho ya khula, badi screen par row dikhti hai"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "false",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `false` now.",
+            "hg": "Menu button ka `aria-expanded` ab `false` hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "When the menu is closed, no link of it should be seen.",
+            "hg": "Menu band hone par uska koi link nahi dikhna chahiye."
+          }
+        },
+        {
+          "do": "resize",
+          "width": 1024
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".menu-button"
+          },
+          "say": {
+            "en": "From 760px on, the Menu button should not be seen.",
+            "hg": "760px se aage Menu button nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "The links of the menu should be seen now.",
+            "hg": "Menu ke links ab dikhne chahiye."
+          }
+        },
+        {
+          "expect": "arranged",
+          "on": {
+            "css": ".menu a"
+          },
+          "as": "row",
+          "say": {
+            "en": "From 760px on, all links should stand in one row.",
+            "hg": "760px se aage saare links ek row me hone chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".menu a"
+          },
+          "to": {
+            "css": ".town span"
+          },
+          "as": "rightOf",
+          "within": 2,
+          "say": {
+            "en": "The links should stand to the right of the town name.",
+            "hg": "Links shehar ke naam ke daayein hone chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".menu a",
+            "nth": -1
+          },
+          "to": {
+            "css": ".top"
+          },
+          "as": "inside",
+          "within": 2,
+          "say": {
+            "en": "The row of links should stand inside the header.",
+            "hg": "Links ki row header ke andar honi chahiye."
+          }
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "do": "resize",
+          "width": 375
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "false",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `false` now.",
+            "hg": "Menu button ka `aria-expanded` ab `false` hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "When the menu is closed, no link of it should be seen.",
+            "hg": "Menu band hone par uska koi link nahi dikhna chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "true",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `true` now.",
+            "hg": "Menu button ka `aria-expanded` ab `true` hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "The links of the menu should be seen now.",
+            "hg": "Menu ke links ab dikhne chahiye."
+          }
+        },
+        {
+          "do": "resize",
+          "width": 1024
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".menu-button"
+          },
+          "say": {
+            "en": "From 760px on, the Menu button should not be seen.",
+            "hg": "760px se aage Menu button nahi dikhna chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "The links of the menu should be seen now.",
+            "hg": "Menu ke links ab dikhne chahiye."
+          }
+        },
+        {
+          "expect": "arranged",
+          "on": {
+            "css": ".menu a"
+          },
+          "as": "row",
+          "say": {
+            "en": "From 760px on, all links should stand in one row.",
+            "hg": "760px se aage saare links ek row me hone chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".menu a"
+          },
+          "to": {
+            "css": ".town span"
+          },
+          "as": "rightOf",
+          "within": 2,
+          "say": {
+            "en": "The links should stand to the right of the town name.",
+            "hg": "Links shehar ke naam ke daayein hone chahiye."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".menu a",
+            "nth": -1
+          },
+          "to": {
+            "css": ".top"
+          },
+          "as": "inside",
+          "within": 2,
+          "say": {
+            "en": "The row of links should stand inside the header.",
+            "hg": "Links ki row header ke andar honi chahiye."
+          }
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "false",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `false` now.",
+            "hg": "Menu button ka `aria-expanded` ab `false` hona chahiye."
+          }
+        },
+        {
+          "do": "resize",
+          "width": 375
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "false",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `false` now.",
+            "hg": "Menu button ka `aria-expanded` ab `false` hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "When the menu is closed, no link of it should be seen.",
+            "hg": "Menu band hone par uska koi link nahi dikhna chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".menu-button"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "true",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `true` now.",
+            "hg": "Menu button ka `aria-expanded` ab `true` hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "The links of the menu should be seen now.",
+            "hg": "Menu ke links ab dikhne chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "link-in-row",
+      "hidden": true,
+      "title": {
+        "en": "A link in the row opens nothing",
+        "hg": "Row ka link kuch nahi kholta"
+      },
+      "width": 1024,
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".menu a",
+            "text": "Help desk"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#help:target"
+          },
+          "is": 1,
+          "say": {
+            "en": "A link of the menu should still take the page to its section.",
+            "hg": "Menu ka link page ko apne section par le jaana chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "The links of the menu should be seen now.",
+            "hg": "Menu ke links ab dikhne chahiye."
+          }
+        },
+        {
+          "do": "resize",
+          "width": 375
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".menu-button"
+          },
+          "name": "aria-expanded",
+          "is": "false",
+          "say": {
+            "en": "`aria-expanded` of the Menu button should be `false` now.",
+            "hg": "Menu button ka `aria-expanded` ab `false` hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".menu a"
+          },
+          "say": {
+            "en": "When the menu is closed, no link of it should be seen.",
+            "hg": "Menu band hone par uska koi link nahi dikhna chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How does one list serve as a panel on a phone and as a row on a laptop, without breaking when the screen turns?",
+    "back": "The script only sets `aria-expanded`. The CSS hides the list with `display: none` when it is `false`, and only inside the small screen media query. On a wide screen that rule does not exist."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Mandir wale shehar ka menu",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Yaad rakhne wali baat ek hi hai: menu khula hai ya nahi? Button ye baat pehle se `aria-expanded` me rakhta hai. Script sirf usi ko badle.",
+        "Wo baat kaisi dikhegi, ye stylesheet tay kare, aur sirf `760px` se neeche. Selector attribute padh sakta hai, aur `+` button ke theek baad wali list tak pahunchta hai.",
+        "`display: none` links ko aankhon se bhi hataata hai aur Tab key se bhi. Script me button aur list par `click`, document par `keydown`, aur `matchMedia()` query ka `change` suno."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Ek hi list phone par panel aur laptop par row kaise banti hai, aur screen ghoomne par kaise nahi tootti?",
+        "back": "Script sirf `aria-expanded` set karti hai. Wo `false` ho to CSS list ko `display: none` se chhupata hai, aur sirf chhoti screen wali media query ke andar. Badi screen par wo rule hota hi nahi."
+      }
+    }
+  }
+}

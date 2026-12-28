@@ -2,7 +2,7 @@ Ek school apne bus stops plan kar raha hai. Town ki har sadak ya to left-right j
 
 $$\text{walk} = |x_{home} - x_{stop}| + |y_{home} - y_{stop}|$$
 
-Khadi lines $|\ |$ ka matlab hai "minus sign hata do". $(1, 5)$ se $(4, 3)$ tak walk $3 + 2 = 5$ km hai.
+Khadi lines $|x|$ ka matlab hai "minus sign hata do". $(1, 5)$ se $(4, 3)$ tak walk $3 + 2 = 5$ km hai.
 
 School ko ye **har ghar aur har stop** ke liye chahiye. Aisi table, jisme ek list ki har cheez ki ek row ho aur doosri list ki har cheez ka ek column, **pairwise table** kehlati hai.
 
