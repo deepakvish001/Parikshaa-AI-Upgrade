@@ -1,0 +1,474 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-stop-tonight-resume-tomorrow",
+  "version": 1,
+  "title": "Switch off tonight, go on tomorrow",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "training",
+      "checkpoint"
+    ],
+    "patterns": [
+      "checkpoint",
+      "state-snapshot"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own training class, story, numbers and tests; the classic idea of a checkpoint from which a run goes on exactly.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The whole training loop",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, `d`, `batch`, `rate`, `push`, `warm`, `dice`, `total` and `k`. The next line has the `d` starting weights. Then come `k` lines with `save` and `crash`, and `n` lines, each with the `d` values of a row and its `y`.",
+  "output_format": "For every case four lines: the weights; the momentum `speed`; the weights of the best epoch (the starting weights if no epoch has ended); then `best_loss` (`-1` if no epoch has ended), the loss gathered in the open epoch, `place` and `steps`. All with 6 decimals, the last two as whole numbers. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 500, 1 ≤ d ≤ 5, 1 ≤ batch ≤ 500`\n- `the sum of total over all cases ≤ 5000, the sum of n ≤ 5000`\n- `0 ≤ k ≤ 50, and save rises from cut to cut`\n- `0 ≤ save ≤ crash ≤ total`\n- `0.001 ≤ rate ≤ 0.1, 0 ≤ push ≤ 0.9, 1 ≤ warm ≤ 1000`\n- `1 ≤ dice ≤ 2147483646`\n- `-1 ≤ x ≤ 1, -9 ≤ y, w ≤ 9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "batch",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "total",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.001 to 0.1"
+    },
+    {
+      "name": "push",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.9"
+    },
+    {
+      "name": "warm",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "dice",
+      "type": "int",
+      "min": 1,
+      "max": 2147483646
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1,
+      "max": 1
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -9,
+      "max": 9
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one step; without a power cut the run is simply played to the end.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-speed.py"
+      },
+      "expect": "WA",
+      "why": "Packs the weights and the counters but not the momentum, so the first steps after a cut are too short."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-the-epoch-again.py"
+      },
+      "expect": "WA",
+      "why": "Goes back to the start of the epoch after a cut, so some rows are used twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-dice.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the order of this epoch but throws the dice from the first day again, so the next epoch is shuffled in another way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-epoch-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the best loss and its weights, so after a cut any poor epoch counts as the best one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.1 0.5 2 5 3 1\n0\n1 2\n1 4\n",
+          "expected": "2.576000\n-10.560000\n2.576000\n6.150400 0.000000 0 3\n",
+          "explanation": "Step 1: miss -4, speed -8, rate 0.05, so `w` = 0.4. The photo is taken here. Step 2: speed -4 - 7.2 = -11.2, rate 0.1, `w` = 1.52. The cut comes and the run goes back to step 1, does step 2 again and then step 3: speed -5.6 - 4.96 = -10.56, `w` = 2.576. The best epoch is the last one, with loss 2.48 squared."
+        },
+        {
+          "input": "1\n3 1 2 0.1 0 1 1 2 1\n1\n1 1\n1 1\n1 2\n1 6\n",
+          "expected": "1.600000\n-1.000000\n1.600000\n8.416667 0.000000 0 2\n",
+          "explanation": "The dice give the order 2, 0, 1. Step 1 uses rows 2 and 0: misses -5 and 0, slope -5, `w` = 1.5. The photo is taken there, in the middle of the epoch, with the sum 25. Step 2 uses only row 1: miss -0.5, slope -1, `w` = 1.6. The epoch's loss is 25.25 / 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.1 0.9 1 1 1 1\n1\n0 1\n1 2\n",
+          "note": "one step, a photo before it"
+        },
+        {
+          "input": "1\n2 1 1 0.05 0.9 1 99 5 0\n0\n1 1\n-1 2\n",
+          "note": "no power cut at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 500 0.1 0.9 1000 2147483646 4 1\n9 -9\n4 4\n1 -1 9\n-1 1 -9\n0.5 0.25 0\n",
+          "note": "largest dice, largest batch, a photo after the last step"
+        },
+        {
+          "input": "1\n2 1 1 0.001 0 1 1 3 1\n0\n0 3\n1 9\n-1 9\n",
+          "note": "smallest rate, no momentum, a cut before the first step"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 0.05 0.9 1 12345 9 1\n1 -1\n3 9\n1 0.5 3\n-0.5 1 -2\n0.25 -1 4\n1 1 0\n",
+          "note": "the photo is taken, then the run goes on for long before the cut"
+        },
+        {
+          "input": "1\n4 1 2 0.05 0.8 5 7 7 2\n0\n2 3\n4 4\n1 3\n-1 2\n0.5 -2\n0.25 5\n",
+          "note": "the cut comes exactly at the end of an epoch"
+        },
+        {
+          "input": "1\n5 1 2 0.05 0.5 4 31 8 1\n0\n4 6\n1 1\n0.5 -4\n-1 2\n0.25 6\n-0.5 3\n",
+          "note": "a cut in the middle of an epoch, and the total ends inside one too"
+        },
+        {
+          "input": "1\n3 1 1 0.1 0.9 1 4242 20 3\n2\n5 6\n8 12\n17 17\n1 2.1\n-1 -1.9\n0.5 5\n",
+          "note": "two cuts with the same rows of an epoch between them, best epoch early"
+        },
+        {
+          "input": "2\n2 1 2 0.1 0.5 20 3 10 1\n0\n6 8\n1 3\n1 5\n2 1 1 0.1 0 12 3 10 1\n0\n9 10\n1 3\n-1 5\n",
+          "note": "a slow warm-up: the number of steps matters after the cut"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          10,
+          25,
+          "mix"
+        ],
+        [
+          13,
+          25,
+          8,
+          20,
+          "whole"
+        ],
+        [
+          14,
+          30,
+          7,
+          30,
+          "late"
+        ],
+        [
+          15,
+          20,
+          9,
+          20,
+          "photo"
+        ],
+        [
+          16,
+          10,
+          30,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          500,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          500,
+          500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          5,
+          100,
+          "late"
+        ],
+        [
+          32,
+          40,
+          12,
+          100,
+          "photo"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go through `step` line by line and underline every `self.` name that stands on the left of an assignment or is changed in place. `shuffle` is a part of `step`.",
+    "The next shuffle starts from the present `order` and the present `dice`. The epoch's own half-finished sum counts as well.",
+    "Nine fields change. Turn arrays into new lists with `.tolist()`, and in `unpack` turn them back into arrays of the right type, whole numbers for `order`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total * batch * d)",
+      "space": "O(n)",
+      "summary": "Ignore the power cuts and play the whole run once in plain loops: a right resume must give just this."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + d) a photo",
+      "space": "O(n + d)",
+      "summary": "Copy the nine fields that a step changes into plain lists and numbers, and lay them over a new run."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One weight of a run is drawn step by step. After a power cut a second run goes on from what was saved. With the weights alone it leaves the first run's line; with everything saved both stay together. A table shows which rows each run uses.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"saved","kind":"choice","label":{"en":"What was saved","hi-Latn":"Kya bachaya"},"values":["weights","everything"],"start":0},{"id":"cut","kind":"slider","label":{"en":"Power cut after step","hi-Latn":"Bijli gayi, step"},"values":["3","5"],"start":0}],"marks":[{"type":"segments","pairs":[[3,-1,3,4]],"tone":"mute","dashed":true},{"type":"line","points":[[0,-0.5],[1,0.06783],[2,0.6581],[3,1.205]],"tone":"main"},{"type":"dots","points":[[3,1.205]],"tone":"main","big":true},{"type":"dots","points":[[3,1.205]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0,-0.5],[1,0.06783],[2,0.6581],[3,1.205],[4,1.935]],"tone":"main"},{"type":"dots","points":[[4,1.935]],"tone":"main","big":true},{"type":"dots","points":[[4,1.471]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.471]],"tone":"bad","dashed":true},{"type":"line","points":[[0,-0.5],[1,0.06783],[2,0.6581],[3,1.205],[4,1.935],[5,2.442]],"tone":"main"},{"type":"dots","points":[[5,2.442]],"tone":"main","big":true},{"type":"dots","points":[[5,1.635]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.471],[5,1.635]],"tone":"bad","dashed":true},{"type":"line","points":[[0,-0.5],[1,0.06783],[2,0.6581],[3,1.205],[4,1.935],[5,2.442],[6,2.869]],"tone":"main"},{"type":"dots","points":[[6,2.869]],"tone":"main","big":true},{"type":"dots","points":[[6,1.793]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.471],[5,1.635],[6,1.793]],"tone":"bad","dashed":true},{"type":"line","points":[[0,-0.5],[1,0.06783],[2,0.6581],[3,1.205],[4,1.935],[5,2.442],[6,2.869],[7,3.14]],"tone":"main"},{"type":"dots","points":[[7,3.14]],"tone":"main","big":true},{"type":"dots","points":[[7,2.083]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.471],[5,1.635],[6,1.793],[7,2.083]],"tone":"bad","dashed":true},{"type":"line","points":[[0,-0.5],[1,0.06783],[2,0.6581],[3,1.205],[4,1.935],[5,2.442],[6,2.869],[7,3.14],[8,3.261]],"tone":"main"},{"type":"dots","points":[[8,3.261]],"tone":"main","big":true},{"type":"dots","points":[[8,2.21]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.471],[5,1.635],[6,1.793],[7,2.083],[8,2.21]],"tone":"bad","dashed":true},{"type":"line","points":[[0,-0.5],[1,0.06783],[2,0.6581],[3,1.205],[4,1.935],[5,2.442],[6,2.869],[7,3.14],[8,3.261],[9,3.222]],"tone":"main"},{"type":"dots","points":[[9,3.222]],"tone":"main","big":true},{"type":"dots","points":[[9,2.315]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.471],[5,1.635],[6,1.793],[7,2.083],[8,2.21],[9,2.315]],"tone":"bad","dashed":true},{"type":"line","points":[[0,-0.5],[1,0.06783],[2,0.6581],[3,1.205],[4,1.935],[5,2.442],[6,2.869],[7,3.14],[8,3.261],[9,3.222],[10,3.143]],"tone":"main"},{"type":"dots","points":[[10,3.143]],"tone":"main","big":true},{"type":"dots","points":[[10,2.409]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.471],[5,1.635],[6,1.793],[7,2.083],[8,2.21],[9,2.315],[10,2.409]],"tone":"bad","dashed":true},{"type":"line","points":[[0,-0.5],[1,0.06783],[2,0.6581],[3,1.205],[4,1.935],[5,2.442],[6,2.869],[7,3.14],[8,3.261],[9,3.222],[10,3.143],[11,2.983]],"tone":"main"},{"type":"dots","points":[[11,2.983]],"tone":"main","big":true},{"type":"dots","points":[[11,2.449]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.471],[5,1.635],[6,1.793],[7,2.083],[8,2.21],[9,2.315],[10,2.409],[11,2.449]],"tone":"bad","dashed":true},{"type":"line","points":[[0,-0.5],[1,0.06783],[2,0.6581],[3,1.205],[4,1.935],[5,2.442],[6,2.869],[7,3.14],[8,3.261],[9,3.222],[10,3.143],[11,2.983],[12,2.637]],"tone":"main"},{"type":"dots","points":[[12,2.637]],"tone":"main","big":true},{"type":"dots","points":[[12,2.401]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.471],[5,1.635],[6,1.793],[7,2.083],[8,2.21],[9,2.315],[10,2.409],[11,2.449],[12,2.401]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[5,-1,5,4]],"tone":"mute","dashed":true},{"type":"dots","points":[[5,2.442]],"tone":"good","shape":"cross","big":true},{"type":"dots","points":[[6,2.481]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[5,2.442],[6,2.481]],"tone":"bad","dashed":true},{"type":"dots","points":[[7,2.343]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[5,2.442],[6,2.481],[7,2.343]],"tone":"bad","dashed":true},{"type":"dots","points":[[8,2.222]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[5,2.442],[6,2.481],[7,2.343],[8,2.222]],"tone":"bad","dashed":true},{"type":"dots","points":[[9,2.188]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[5,2.442],[6,2.481],[7,2.343],[8,2.222],[9,2.188]],"tone":"bad","dashed":true},{"type":"dots","points":[[10,2.042]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[5,2.442],[6,2.481],[7,2.343],[8,2.222],[9,2.188],[10,2.042]],"tone":"bad","dashed":true},{"type":"dots","points":[[11,1.916]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[5,2.442],[6,2.481],[7,2.343],[8,2.222],[9,2.188],[10,2.042],[11,1.916]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,1.881]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[5,2.442],[6,2.481],[7,2.343],[8,2.222],[9,2.188],[10,2.042],[11,1.916],[12,1.881]],"tone":"bad","dashed":true},{"type":"dots","points":[[4,1.935]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.935]],"tone":"good","dashed":true},{"type":"line","points":[[3,1.205],[4,1.935],[5,2.442]],"tone":"good","dashed":true},{"type":"dots","points":[[6,2.869]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.935],[5,2.442],[6,2.869]],"tone":"good","dashed":true},{"type":"dots","points":[[7,3.14]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.935],[5,2.442],[6,2.869],[7,3.14]],"tone":"good","dashed":true},{"type":"dots","points":[[8,3.261]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.935],[5,2.442],[6,2.869],[7,3.14],[8,3.261]],"tone":"good","dashed":true},{"type":"dots","points":[[9,3.222]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.935],[5,2.442],[6,2.869],[7,3.14],[8,3.261],[9,3.222]],"tone":"good","dashed":true},{"type":"dots","points":[[10,3.143]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.935],[5,2.442],[6,2.869],[7,3.14],[8,3.261],[9,3.222],[10,3.143]],"tone":"good","dashed":true},{"type":"dots","points":[[11,2.983]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.935],[5,2.442],[6,2.869],[7,3.14],[8,3.261],[9,3.222],[10,3.143],[11,2.983]],"tone":"good","dashed":true},{"type":"dots","points":[[12,2.637]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[3,1.205],[4,1.935],[5,2.442],[6,2.869],[7,3.14],[8,3.261],[9,3.222],[10,3.143],[11,2.983],[12,2.637]],"tone":"good","dashed":true},{"type":"line","points":[[5,2.442],[6,2.869]],"tone":"good","dashed":true},{"type":"line","points":[[5,2.442],[6,2.869],[7,3.14]],"tone":"good","dashed":true},{"type":"line","points":[[5,2.442],[6,2.869],[7,3.14],[8,3.261]],"tone":"good","dashed":true},{"type":"line","points":[[5,2.442],[6,2.869],[7,3.14],[8,3.261],[9,3.222]],"tone":"good","dashed":true},{"type":"line","points":[[5,2.442],[6,2.869],[7,3.14],[8,3.261],[9,3.222],[10,3.143]],"tone":"good","dashed":true},{"type":"line","points":[[5,2.442],[6,2.869],[7,3.14],[8,3.261],[9,3.222],[10,3.143],[11,2.983]],"tone":"good","dashed":true},{"type":"line","points":[[5,2.442],[6,2.869],[7,3.14],[8,3.261],[9,3.222],[10,3.143],[11,2.983],[12,2.637]],"tone":"good","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"The power goes off after step 3 with w1 = 1.20. Saved: weights.","hi-Latn":"Step 3 ke baad bijli gayi, w1 = 1.20. Bachaya: weights."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,1,2,3],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["-","-"],["-","-"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"3"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 4: without a stop w1 = 1.94, after the resume w1 = 1.47.","hi-Latn":"Step 4: bina ruke w1 = 1.94, resume ke baad w1 = 1.47."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,4,7,5,6],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["4","2"],["2","4"]],"tones":[["main","main"],["bad","bad"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Gap","value":"0.46","tone":"bad"}]},{"caption":{"en":"Step 5: without a stop w1 = 2.44, after the resume w1 = 1.64.","hi-Latn":"Step 5: bina ruke w1 = 2.44, resume ke baad w1 = 1.64."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,8,11,9,10],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["3","0"],["3","0"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"5"},{"label":"Gap","value":"0.81","tone":"bad"}]},{"caption":{"en":"Step 6: without a stop w1 = 2.87, after the resume w1 = 1.79.","hi-Latn":"Step 6: bina ruke w1 = 2.87, resume ke baad w1 = 1.79."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,12,15,13,14],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["1","5"],["1","5"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"6"},{"label":"Gap","value":"1.08","tone":"bad"}]},{"caption":{"en":"Step 7: without a stop w1 = 3.14, after the resume w1 = 2.08.","hi-Latn":"Step 7: bina ruke w1 = 3.14, resume ke baad w1 = 2.08."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,16,19,17,18],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["3","4"],["4","2"]],"tones":[["main","main"],["bad","bad"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"7"},{"label":"Gap","value":"1.06","tone":"bad"}]},{"caption":{"en":"Step 8: without a stop w1 = 3.26, after the resume w1 = 2.21.","hi-Latn":"Step 8: bina ruke w1 = 3.26, resume ke baad w1 = 2.21."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,20,23,21,22],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["2","1"],["3","0"]],"tones":[["main","main"],["bad","bad"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"8"},{"label":"Gap","value":"1.05","tone":"bad"}]},{"caption":{"en":"Step 9: without a stop w1 = 3.22, after the resume w1 = 2.32.","hi-Latn":"Step 9: bina ruke w1 = 3.22, resume ke baad w1 = 2.32."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,24,27,25,26],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["0","5"],["1","5"]],"tones":[["main","main"],["bad","bad"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"9"},{"label":"Gap","value":"0.91","tone":"bad"}]},{"caption":{"en":"Step 10: without a stop w1 = 3.14, after the resume w1 = 2.41.","hi-Latn":"Step 10: bina ruke w1 = 3.14, resume ke baad w1 = 2.41."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,28,31,29,30],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["1","4"],["3","4"]],"tones":[["main","main"],["bad","bad"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"10"},{"label":"Gap","value":"0.73","tone":"bad"}]},{"caption":{"en":"Step 11: without a stop w1 = 2.98, after the resume w1 = 2.45.","hi-Latn":"Step 11: bina ruke w1 = 2.98, resume ke baad w1 = 2.45."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,32,35,33,34],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["5","2"],["2","1"]],"tones":[["main","main"],["bad","bad"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"11"},{"label":"Gap","value":"0.53","tone":"bad"}]},{"caption":{"en":"Step 12: without a stop w1 = 2.64, after the resume w1 = 2.40.","hi-Latn":"Step 12: bina ruke w1 = 2.64, resume ke baad w1 = 2.40."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,36,39,37,38],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["0","3"],["0","5"]],"tones":[["main","main"],["bad","bad"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"12"},{"label":"Gap","value":"0.24","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The power goes off after step 5 with w1 = 2.44. Saved: weights.","hi-Latn":"Step 5 ke baad bijli gayi, w1 = 2.44. Bachaya: weights."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[40,8,9,41],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["-","-"],["-","-"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"5"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 6: without a stop w1 = 2.87, after the resume w1 = 2.48.","hi-Latn":"Step 6: bina ruke w1 = 2.87, resume ke baad w1 = 2.48."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[40,12,43,13,42],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["1","5"],["2","4"]],"tones":[["main","main"],["bad","bad"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"6"},{"label":"Gap","value":"0.39","tone":"bad"}]},{"caption":{"en":"Step 7: without a stop w1 = 3.14, after the resume w1 = 2.34.","hi-Latn":"Step 7: bina ruke w1 = 3.14, resume ke baad w1 = 2.34."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[40,16,45,17,44],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["3","4"],["3","0"]],"tones":[["main","main"],["bad","bad"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"7"},{"label":"Gap","value":"0.80","tone":"bad"}]},{"caption":{"en":"Step 8: without a stop w1 = 3.26, after the resume w1 = 2.22.","hi-Latn":"Step 8: bina ruke w1 = 3.26, resume ke baad w1 = 2.22."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[40,20,47,21,46],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["2","1"],["1","5"]],"tones":[["main","main"],["bad","bad"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"8"},{"label":"Gap","value":"1.04","tone":"bad"}]},{"caption":{"en":"Step 9: without a stop w1 = 3.22, after the resume w1 = 2.19.","hi-Latn":"Step 9: bina ruke w1 = 3.22, resume ke baad w1 = 2.19."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[40,24,49,25,48],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["0","5"],["4","2"]],"tones":[["main","main"],["bad","bad"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"9"},{"label":"Gap","value":"1.03","tone":"bad"}]},{"caption":{"en":"Step 10: without a stop w1 = 3.14, after the resume w1 = 2.04.","hi-Latn":"Step 10: bina ruke w1 = 3.14, resume ke baad w1 = 2.04."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[40,28,51,29,50],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["1","4"],["3","0"]],"tones":[["main","main"],["bad","bad"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"10"},{"label":"Gap","value":"1.10","tone":"bad"}]},{"caption":{"en":"Step 11: without a stop w1 = 2.98, after the resume w1 = 1.92.","hi-Latn":"Step 11: bina ruke w1 = 2.98, resume ke baad w1 = 1.92."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[40,32,53,33,52],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["5","2"],["1","5"]],"tones":[["main","main"],["bad","bad"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"11"},{"label":"Gap","value":"1.07","tone":"bad"}]},{"caption":{"en":"Step 12: without a stop w1 = 2.64, after the resume w1 = 1.88.","hi-Latn":"Step 12: bina ruke w1 = 2.64, resume ke baad w1 = 1.88."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[40,36,55,37,54],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["0","3"],["3","4"]],"tones":[["main","main"],["bad","bad"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"12"},{"label":"Gap","value":"0.76","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The power goes off after step 3 with w1 = 1.20. Saved: everything.","hi-Latn":"Step 3 ke baad bijli gayi, w1 = 1.20. Bachaya: everything."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,1,2,3],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["-","-"],["-","-"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"3"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 4: without a stop w1 = 1.94, after the resume w1 = 1.94.","hi-Latn":"Step 4: bina ruke w1 = 1.94, resume ke baad w1 = 1.94."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,4,57,5,56],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["4","2"],["4","2"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"4"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 5: without a stop w1 = 2.44, after the resume w1 = 2.44.","hi-Latn":"Step 5: bina ruke w1 = 2.44, resume ke baad w1 = 2.44."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,8,58,9,41],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["3","0"],["3","0"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"5"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 6: without a stop w1 = 2.87, after the resume w1 = 2.87.","hi-Latn":"Step 6: bina ruke w1 = 2.87, resume ke baad w1 = 2.87."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,12,60,13,59],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["1","5"],["1","5"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"6"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 7: without a stop w1 = 3.14, after the resume w1 = 3.14.","hi-Latn":"Step 7: bina ruke w1 = 3.14, resume ke baad w1 = 3.14."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,16,62,17,61],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["3","4"],["3","4"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"7"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 8: without a stop w1 = 3.26, after the resume w1 = 3.26.","hi-Latn":"Step 8: bina ruke w1 = 3.26, resume ke baad w1 = 3.26."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,20,64,21,63],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["2","1"],["2","1"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"8"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 9: without a stop w1 = 3.22, after the resume w1 = 3.22.","hi-Latn":"Step 9: bina ruke w1 = 3.22, resume ke baad w1 = 3.22."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,24,66,25,65],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["0","5"],["0","5"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"9"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 10: without a stop w1 = 3.14, after the resume w1 = 3.14.","hi-Latn":"Step 10: bina ruke w1 = 3.14, resume ke baad w1 = 3.14."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,28,68,29,67],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["1","4"],["1","4"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"10"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 11: without a stop w1 = 2.98, after the resume w1 = 2.98.","hi-Latn":"Step 11: bina ruke w1 = 2.98, resume ke baad w1 = 2.98."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,32,70,33,69],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["5","2"],["5","2"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"11"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 12: without a stop w1 = 2.64, after the resume w1 = 2.64.","hi-Latn":"Step 12: bina ruke w1 = 2.64, resume ke baad w1 = 2.64."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[0,36,72,37,71],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["0","3"],["0","3"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"12"},{"label":"Gap","value":"0.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The power goes off after step 5 with w1 = 2.44. Saved: everything.","hi-Latn":"Step 5 ke baad bijli gayi, w1 = 2.44. Bachaya: everything."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[40,8,9,41],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["-","-"],["-","-"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"5"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 6: without a stop w1 = 2.87, after the resume w1 = 2.87.","hi-Latn":"Step 6: bina ruke w1 = 2.87, resume ke baad w1 = 2.87."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[40,12,73,13,59],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["1","5"],["1","5"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"6"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 7: without a stop w1 = 3.14, after the resume w1 = 3.14.","hi-Latn":"Step 7: bina ruke w1 = 3.14, resume ke baad w1 = 3.14."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[40,16,74,17,61],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["3","4"],["3","4"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"7"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 8: without a stop w1 = 3.26, after the resume w1 = 3.26.","hi-Latn":"Step 8: bina ruke w1 = 3.26, resume ke baad w1 = 3.26."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[40,20,75,21,63],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["2","1"],["2","1"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"8"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 9: without a stop w1 = 3.22, after the resume w1 = 3.22.","hi-Latn":"Step 9: bina ruke w1 = 3.22, resume ke baad w1 = 3.22."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[40,24,76,25,65],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["0","5"],["0","5"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"9"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 10: without a stop w1 = 3.14, after the resume w1 = 3.14.","hi-Latn":"Step 10: bina ruke w1 = 3.14, resume ke baad w1 = 3.14."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[40,28,77,29,67],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["1","4"],["1","4"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"10"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 11: without a stop w1 = 2.98, after the resume w1 = 2.98.","hi-Latn":"Step 11: bina ruke w1 = 2.98, resume ke baad w1 = 2.98."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[40,32,78,33,69],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["5","2"],["5","2"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"11"},{"label":"Gap","value":"0.00","tone":"good"}]},{"caption":{"en":"Step 12: without a stop w1 = 2.64, after the resume w1 = 2.64.","hi-Latn":"Step 12: bina ruke w1 = 2.64, resume ke baad w1 = 2.64."},"panels":[{"type":"plot","x":[0,12],"y":[-1,4],"marks":[40,36,79,37,71],"xLabel":"step","yLabel":"w1","title":{"en":"Circle: unbroken, cross: resumed","hi-Latn":"Gol: unbroken, cross: resumed"}},{"type":"cells","rows":[["0","3"],["0","3"]],"tones":[["main","main"],["good","good"]],"rowNames":["unbroken","resumed"],"title":{"en":"Rows used in this step","hi-Latn":"Is step ki rows"}}],"readouts":[{"label":"Step","value":"12"},{"label":"Gap","value":"0.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What belongs in a checkpoint besides the weights?",
+    "back": "Everything a step changes: momentum, step count, place and order of the epoch, the state of the random numbers, half-finished sums, best loss and best weights. Copies, not references."
+  },
+  "related": [
+    "ml-parts-inside-parts-count",
+    "ml-stop-when-patience-ends",
+    "ml-crash-inside-accumulation"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aaj raat band, kal wahin se",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d`, `batch`, `rate`, `push`, `warm`, `dice`, `total` aur `k` se shuru hota hai. Agli line mein `d` starting weights hain. Phir `k` lines hain `save` aur `crash` ke saath, aur `n` lines, har ek mein ek row ki `d` values aur uska `y`.",
+      "output_format": "Har case ke liye chaar lines: weights; momentum `speed`; best epoch ke weights (starting weights agar koi epoch khatam nahi hua); phir `best_loss` (`-1` agar koi epoch khatam nahi hua), khule epoch mein ab tak ka loss, `place` aur `steps`. Sab 6 decimals ke saath, aakhri do whole numbers. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 500, 1 ≤ d ≤ 5, 1 ≤ batch ≤ 500`\n- `the sum of total over all cases ≤ 5000, the sum of n ≤ 5000`\n- `0 ≤ k ≤ 50, and save rises from cut to cut`\n- `0 ≤ save ≤ crash ≤ total`\n- `0.001 ≤ rate ≤ 0.1, 0 ≤ push ≤ 0.9, 1 ≤ warm ≤ 1000`\n- `1 ≤ dice ≤ 2147483646`\n- `-1 ≤ x ≤ 1, -9 ≤ y, w ≤ 9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek step hamesha hota hai; bijli na jaaye to run seedha ant tak chalta hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "`step` ko line dar line padho aur har us `self.` naam ko underline karo jo assignment ke left mein hai ya apni jagah par badalta hai. `shuffle` bhi `step` ka hissa hai.",
+        "Agla shuffle abhi ke `order` aur abhi ke `dice` se shuru hota hai. Epoch ka adhoora sum bhi ginti mein hai.",
+        "Nau fields badalte hain. Arrays ko `.tolist()` se nayi lists banao, aur `unpack` mein unhe sahi type ke arrays mein wapas badlo, `order` ke liye whole numbers."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bijli ka jaana bhool jao aur poora run ek baar seedhe loops se chalao: sahi resume ko bilkul yahi dena chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Step jin nau fields ko badalta hai unhe plain lists aur numbers mein copy karo, aur ek naye run par rakh do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Step 1: miss -4, speed -8, rate 0.05, isliye `w` = 0.4. Photo yahin li jaati hai. Step 2: speed -4 - 7.2 = -11.2, rate 0.1, `w` = 1.52. Bijli jaati hai aur run step 1 par lautta hai, step 2 dobara karta hai aur phir step 3: speed -5.6 - 4.96 = -10.56, `w` = 2.576. Best epoch aakhri hai, loss 2.48 ka square."
+            },
+            {
+              "explanation": "Dice se order 2, 0, 1 banta hai. Step 1 rows 2 aur 0 leta hai: misses -5 aur 0, slope -5, `w` = 1.5. Photo wahin, epoch ke beech mein li jaati hai, sum 25 ke saath. Step 2 sirf row 1 leta hai: miss -0.5, slope -1, `w` = 1.6. Epoch ka loss 25.25 / 3 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek run ka ek weight step dar step banta hai. Bijli jaane ke baad doosra run bachayi hui cheezon se aage badhta hai. Sirf weights bachane par wo pehle run ki line chhod deta hai; sab kuch bachane par dono saath rehte hain. Table dikhati hai ki kaunsa run kaunsi rows leta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Checkpoint mein weights ke alawa kya hona chahiye?",
+        "back": "Har wo cheez jo step badalta hai: momentum, step count, epoch ki jagah aur order, random numbers ka state, adhoore sums, best loss aur best weights. Copies, references nahi."
+      }
+    }
+  }
+}

@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-read-the-two-curves",
+  "version": 1,
+  "title": "What went wrong in this run?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "training",
+      "learning-curves"
+    ],
+    "patterns": [
+      "running-minimum",
+      "suffix-minimum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules, numbers and tests; the classic idea of finding a training fault from the training and validation curves.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The whole training loop",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `E`, `good` and `wait`; then the `E` training losses; then the `E` validation losses. A loss may be the word `nan` or `inf`.",
+  "output_format": "For every case one line: the word (`blown`, `leak`, `overfit`, `stuck`, `short` or `fine`) and the epoch.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ E ≤ 40000`\n- `the sum of E over all cases ≤ 40000`\n- `0 < a loss ≤ 10^6, at most 4 decimals, or nan or inf`\n- `0 < good ≤ 1000`\n- `1 ≤ wait ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "E",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "good",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "wait",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "loss",
+      "type": "float",
+      "min": 0,
+      "max": 1000000,
+      "note": "or nan or inf"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one epoch.",
+    "ties": "The first epoch with the smallest validation loss.",
+    "floating": "Compare the numbers as written in the rules; no rounding."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-jump-from-the-epoch-before.py"
+      },
+      "expect": "WA",
+      "why": "Compares each loss with the epoch just before it, so a blow-up that climbs in several smaller steps is seen too late or not at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-low-validation-is-a-leak.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first epoch with a low validation loss as the start, even if the stretch breaks again before the end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plateau-from-the-next-epoch.py"
+      },
+      "expect": "WA",
+      "why": "Looks only one epoch ahead for the plateau, so one noisy epoch in the middle of good progress counts as being stuck."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-overfit-without-the-training-side.py"
+      },
+      "expect": "WA",
+      "why": "Calls every rise of the validation loss overfitting, also when the training loss rose with it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n6 0.5 2\n1.0 0.8 0.6 0.4 0.3 0.2\n1.1 0.9 0.7 0.75 0.8 0.9\n4 0.5 2\n1.0 0.7 1.5 nan\n1.1 0.8 1.2 nan\n5 0.5 2\n2.0 1.0 0.9 0.9 0.9\n2.1 1.2 1.1 1.1 1.0\n",
+          "expected": "overfit 4\nblown 3\nstuck 3\n",
+          "explanation": "Case 1: validation is best at epoch 3 (0.7) and ends at 0.9, over 0.77, while training kept falling, so the fault starts at epoch 4. Case 2: 1.5 is more than twice 0.7. Case 3: after epoch 3 nothing goes below 0.99 times 0.9, and 0.9 is above 0.5."
+        },
+        {
+          "input": "3\n4 0.5 2\n1.0 0.8 0.6 0.4\n1.1 0.9 0.3 0.2\n3 0.5 2\n0.9 0.6 0.4\n1.0 0.7 0.6\n3 0.5 2\n3.0 2.5 2.0\n3.1 2.6 2.1\n",
+          "expected": "leak 3\nfine 3\nshort 3\n",
+          "explanation": "Case 1: epochs 3 and 4 both have a validation loss under 0.8 times the training loss. Case 2: training reaches 0.4 and validation is best at epoch 3. Case 3: training ends at 2.0, over 0.5, and was still falling."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0.5 1\n0.4\n0.4\n",
+          "note": "one epoch, good enough"
+        },
+        {
+          "input": "2\n1 0.5 1\n0.4\nnan\n1 0.5 1\n0.7\n0.7\n",
+          "note": "one epoch that is nan, and one that is too high"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 0.5 1000\n0.9 0.6 0.5\n0.9 0.7 0.6\n3 0.4 1000\n0.9 0.6 0.5\n0.9 0.7 0.6\n",
+          "note": "exactly at good is not too high, and a wait longer than the run"
+        },
+        {
+          "input": "2\n2 1000 1\n0.0001 0.0001\n0.0001 0.0001\n2 0.0001 1\n1000000 900000\n1000000 950000\n",
+          "note": "smallest and largest losses"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 0.5 2\n1.0 0.4 0.5 0.6 0.7 0.9 1.2 1.6\n1.1 0.5 0.6 0.7 0.8 1.0 1.3 1.7\n",
+          "note": "the blow-up climbs in small steps: only the smallest earlier loss shows it"
+        },
+        {
+          "input": "2\n7 0.5 2\n1.0 0.9 0.8 0.7 0.6 0.5 0.4\n0.5 0.4 0.9 0.8 0.2 0.2 0.2\n7 0.5 2\n1.0 0.9 0.8 0.7 0.6 0.5 0.4\n0.5 0.4 0.9 0.8 0.7 0.6 0.5\n",
+          "note": "a low validation loss early that does not last, then a real stretch"
+        },
+        {
+          "input": "2\n6 0.7 2\n0.9 0.7 0.6 0.7 0.8 0.9\n1.0 0.8 0.7 0.8 0.9 1.0\n6 0.7 2\n0.9 0.7 0.6 0.5 0.4 0.3\n1.0 0.8 0.8 0.9 0.9 1.0\n",
+          "note": "both curves rise: not overfitting; and a tie for the best validation loss"
+        },
+        {
+          "input": "2\n6 0.3 3\n3.0 2.0 2.1 1.5 1.0 0.6\n3.1 2.1 2.2 1.6 1.1 0.7\n7 0.3 3\n3.0 2.0 2.1 1.5 1.49 1.5 1.495\n3.1 2.1 2.2 1.6 1.6 1.6 1.6\n",
+          "note": "one noisy epoch inside good progress, and a true plateau"
+        },
+        {
+          "input": "3\n6 0.5 1\n2.0 1.8 1.6 1.4 1.3 1.2\n2.1 0.5 1.7 1.5 1.4 0.9\n3 0.5 1\ninf 1.0 0.9\n1.0 1.0 0.9\n4 0.5 1\n1.0 0.4 0.9 0.9\n1.0 0.5 0.9 nan\n",
+          "note": "leak comes before overfit; inf in training; nan only in validation, later than a jump"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          "both"
+        ],
+        [
+          13,
+          40,
+          12,
+          "blown"
+        ],
+        [
+          14,
+          40,
+          15,
+          "leak"
+        ],
+        [
+          15,
+          40,
+          20,
+          "overfit"
+        ],
+        [
+          16,
+          40,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          600,
+          "both"
+        ],
+        [
+          32,
+          4,
+          10000,
+          "steps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Rule 1 needs the smallest loss seen before each epoch. Which running value gives it for all epochs at once?",
+    "\"No later epoch is below\" asks the same question from the other side: walk from the end and keep the smallest loss seen so far.",
+    "For the stretch at the end, find the last epoch that breaks the condition; the stretch starts one after it, or at epoch 1 if none breaks it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(E^2)",
+      "space": "O(1)",
+      "summary": "Follow the rules word by word: for each epoch look again at all earlier or all later ones."
+    },
+    {
+      "name": "optimal",
+      "time": "O(E)",
+      "space": "O(E)",
+      "summary": "A running minimum from the front serves the blow-up rule, one from the back serves the plateau rule, and the other rules need one look each."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The training loss and the validation loss of a run are drawn epoch by epoch. A choice picks one of five runs, and the point where its fault starts is marked at the end.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"run","kind":"choice","label":{"en":"Which run","hi-Latn":"Kaunsa run"},"values":["fine","overfit","stuck","blown","leak"],"start":1}],"marks":[{"type":"dots","points":[[1,1.284]],"tone":"main"},{"type":"dots","points":[[1,1.404]],"tone":"second"},{"type":"dots","points":[[1,1.284]],"tone":"main","big":true},{"type":"dots","points":[[1,1.404]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.284],[2,0.8912]],"tone":"main"},{"type":"line","points":[[1,1.404],[2,1.011]],"tone":"second"},{"type":"dots","points":[[2,0.8912]],"tone":"main","big":true},{"type":"dots","points":[[2,1.011]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.284],[2,0.8912],[3,0.6407]],"tone":"main"},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607]],"tone":"second"},{"type":"dots","points":[[3,0.6407]],"tone":"main","big":true},{"type":"dots","points":[[3,0.7607]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.284],[2,0.8912],[3,0.6407],[4,0.481]],"tone":"main"},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.601]],"tone":"second"},{"type":"dots","points":[[4,0.481]],"tone":"main","big":true},{"type":"dots","points":[[4,0.601]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.284],[2,0.8912],[3,0.6407],[4,0.481],[5,0.3792]],"tone":"main"},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.601],[5,0.4992]],"tone":"second"},{"type":"dots","points":[[5,0.3792]],"tone":"main","big":true},{"type":"dots","points":[[5,0.4992]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.284],[2,0.8912],[3,0.6407],[4,0.481],[5,0.3792],[6,0.3142]],"tone":"main"},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.601],[5,0.4992],[6,0.4342]],"tone":"second"},{"type":"dots","points":[[6,0.3142]],"tone":"main","big":true},{"type":"dots","points":[[6,0.4342]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.284],[2,0.8912],[3,0.6407],[4,0.481],[5,0.3792],[6,0.3142],[7,0.2728]],"tone":"main"},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.601],[5,0.4992],[6,0.4342],[7,0.3928]],"tone":"second"},{"type":"dots","points":[[7,0.2728]],"tone":"main","big":true},{"type":"dots","points":[[7,0.3928]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.284],[2,0.8912],[3,0.6407],[4,0.481],[5,0.3792],[6,0.3142],[7,0.2728],[8,0.2465]],"tone":"main"},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.601],[5,0.4992],[6,0.4342],[7,0.3928],[8,0.3665]],"tone":"second"},{"type":"dots","points":[[8,0.2465]],"tone":"main","big":true},{"type":"dots","points":[[8,0.3665]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.284],[2,0.8912],[3,0.6407],[4,0.481],[5,0.3792],[6,0.3142],[7,0.2728],[8,0.2465],[9,0.2296]],"tone":"main"},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.601],[5,0.4992],[6,0.4342],[7,0.3928],[8,0.3665],[9,0.3496]],"tone":"second"},{"type":"dots","points":[[9,0.2296]],"tone":"main","big":true},{"type":"dots","points":[[9,0.3496]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[9,0,9,2.5]],"tone":"good","dashed":true},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.601],[5,0.4992],[6,0.5442]],"tone":"second"},{"type":"dots","points":[[6,0.5442]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.601],[5,0.4992],[6,0.5442],[7,0.6128]],"tone":"second"},{"type":"dots","points":[[7,0.6128]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.601],[5,0.4992],[6,0.5442],[7,0.6128],[8,0.6965]],"tone":"second"},{"type":"dots","points":[[8,0.6965]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.601],[5,0.4992],[6,0.5442],[7,0.6128],[8,0.6965],[9,0.7896]],"tone":"second"},{"type":"dots","points":[[9,0.7896]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[6,0,6,2.5]],"tone":"bad","dashed":true},{"type":"dots","points":[[1,1.318]],"tone":"main"},{"type":"dots","points":[[1,1.438]],"tone":"second"},{"type":"dots","points":[[1,1.318]],"tone":"main","big":true},{"type":"dots","points":[[1,1.438]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.318],[2,1.159]],"tone":"main"},{"type":"line","points":[[1,1.438],[2,1.279]],"tone":"second"},{"type":"dots","points":[[2,1.159]],"tone":"main","big":true},{"type":"dots","points":[[2,1.279]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.318],[2,1.159],[3,1.116]],"tone":"main"},{"type":"line","points":[[1,1.438],[2,1.279],[3,1.236]],"tone":"second"},{"type":"dots","points":[[3,1.116]],"tone":"main","big":true},{"type":"dots","points":[[3,1.236]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.318],[2,1.159],[3,1.116],[4,1.104]],"tone":"main"},{"type":"line","points":[[1,1.438],[2,1.279],[3,1.236],[4,1.224]],"tone":"second"},{"type":"dots","points":[[4,1.104]],"tone":"main","big":true},{"type":"dots","points":[[4,1.224]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.318],[2,1.159],[3,1.116],[4,1.104],[5,1.101]],"tone":"main"},{"type":"line","points":[[1,1.438],[2,1.279],[3,1.236],[4,1.224],[5,1.221]],"tone":"second"},{"type":"dots","points":[[5,1.101]],"tone":"main","big":true},{"type":"dots","points":[[5,1.221]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.318],[2,1.159],[3,1.116],[4,1.104],[5,1.101],[6,1.1]],"tone":"main"},{"type":"line","points":[[1,1.438],[2,1.279],[3,1.236],[4,1.224],[5,1.221],[6,1.22]],"tone":"second"},{"type":"dots","points":[[6,1.1]],"tone":"main","big":true},{"type":"dots","points":[[6,1.22]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.318],[2,1.159],[3,1.116],[4,1.104],[5,1.101],[6,1.1],[7,1.1]],"tone":"main"},{"type":"line","points":[[1,1.438],[2,1.279],[3,1.236],[4,1.224],[5,1.221],[6,1.22],[7,1.22]],"tone":"second"},{"type":"dots","points":[[7,1.1]],"tone":"main","big":true},{"type":"dots","points":[[7,1.22]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.318],[2,1.159],[3,1.116],[4,1.104],[5,1.101],[6,1.1],[7,1.1],[8,1.1]],"tone":"main"},{"type":"line","points":[[1,1.438],[2,1.279],[3,1.236],[4,1.224],[5,1.221],[6,1.22],[7,1.22],[8,1.22]],"tone":"second"},{"type":"dots","points":[[8,1.1]],"tone":"main","big":true},{"type":"dots","points":[[8,1.22]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.318],[2,1.159],[3,1.116],[4,1.104],[5,1.101],[6,1.1],[7,1.1],[8,1.1],[9,1.1]],"tone":"main"},{"type":"line","points":[[1,1.438],[2,1.279],[3,1.236],[4,1.224],[5,1.221],[6,1.22],[7,1.22],[8,1.22],[9,1.22]],"tone":"second"},{"type":"dots","points":[[9,1.1]],"tone":"main","big":true},{"type":"dots","points":[[9,1.22]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[4,0,4,2.5]],"tone":"bad","dashed":true},{"type":"line","points":[[1,1.284],[2,0.8912],[3,0.6407],[4,0.481],[5,0.3792],[6,0.4871]],"tone":"main"},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.601],[5,0.4992],[6,0.6871]],"tone":"second"},{"type":"dots","points":[[6,0.4871]],"tone":"main","big":true},{"type":"dots","points":[[6,0.6871]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.284],[2,0.8912],[3,0.6407],[4,0.481],[5,0.3792],[6,0.4871],[7,0.6555]],"tone":"main"},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.601],[5,0.4992],[6,0.6871],[7,0.8555]],"tone":"second"},{"type":"dots","points":[[7,0.6555]],"tone":"main","big":true},{"type":"dots","points":[[7,0.8555]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.284],[2,0.8912],[3,0.6407],[4,0.481],[5,0.3792],[6,0.4871],[7,0.6555],[8,0.9178]],"tone":"main"},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.601],[5,0.4992],[6,0.6871],[7,0.8555],[8,1.118]],"tone":"second"},{"type":"dots","points":[[8,0.9178]],"tone":"main","big":true},{"type":"dots","points":[[8,1.118]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.284],[2,0.8912],[3,0.6407],[4,0.481],[5,0.3792],[6,0.4871],[7,0.6555],[8,0.9178],[9,1.325]],"tone":"main"},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.601],[5,0.4992],[6,0.6871],[7,0.8555],[8,1.118],[9,1.525]],"tone":"second"},{"type":"dots","points":[[9,1.325]],"tone":"main","big":true},{"type":"dots","points":[[9,1.525]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[8,0,8,2.5]],"tone":"bad","dashed":true},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.2886]],"tone":"second"},{"type":"dots","points":[[4,0.2886]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.2886],[5,0.2275]],"tone":"second"},{"type":"dots","points":[[5,0.2275]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.2886],[5,0.2275],[6,0.1885]],"tone":"second"},{"type":"dots","points":[[6,0.1885]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.2886],[5,0.2275],[6,0.1885],[7,0.1637]],"tone":"second"},{"type":"dots","points":[[7,0.1637]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.2886],[5,0.2275],[6,0.1885],[7,0.1637],[8,0.1479]],"tone":"second"},{"type":"dots","points":[[8,0.1479]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[1,1.404],[2,1.011],[3,0.7607],[4,0.2886],[5,0.2275],[6,0.1885],[7,0.1637],[8,0.1479],[9,0.1378]],"tone":"second"},{"type":"dots","points":[[9,0.1378]],"tone":"second","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Epoch 1: training loss 1.28, validation loss 1.40.","hi-Latn":"Epoch 1: training loss 1.28, validation loss 1.40."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[0,1,2,3],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"1.28","tone":"main"},{"label":"Validation","value":"1.40","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 2: training loss 0.89, validation loss 1.01.","hi-Latn":"Epoch 2: training loss 0.89, validation loss 1.01."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[4,5,6,7],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.89","tone":"main"},{"label":"Validation","value":"1.01","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 3: training loss 0.64, validation loss 0.76.","hi-Latn":"Epoch 3: training loss 0.64, validation loss 0.76."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[8,9,10,11],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.64","tone":"main"},{"label":"Validation","value":"0.76","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 4: training loss 0.48, validation loss 0.60.","hi-Latn":"Epoch 4: training loss 0.48, validation loss 0.60."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[12,13,14,15],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.48","tone":"main"},{"label":"Validation","value":"0.60","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 5: training loss 0.38, validation loss 0.50.","hi-Latn":"Epoch 5: training loss 0.38, validation loss 0.50."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[16,17,18,19],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.38","tone":"main"},{"label":"Validation","value":"0.50","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 6: training loss 0.31, validation loss 0.43.","hi-Latn":"Epoch 6: training loss 0.31, validation loss 0.43."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[20,21,22,23],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.31","tone":"main"},{"label":"Validation","value":"0.43","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 7: training loss 0.27, validation loss 0.39.","hi-Latn":"Epoch 7: training loss 0.27, validation loss 0.39."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[24,25,26,27],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.27","tone":"main"},{"label":"Validation","value":"0.39","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 8: training loss 0.25, validation loss 0.37.","hi-Latn":"Epoch 8: training loss 0.25, validation loss 0.37."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[28,29,30,31],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.25","tone":"main"},{"label":"Validation","value":"0.37","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Verdict: fine, epoch 9. Reason: both curves fall together.","hi-Latn":"Faisla: fine, epoch 9. Wajah: dono curves saath girti hain."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[32,33,34,35,36],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.23","tone":"main"},{"label":"Validation","value":"0.35","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Epoch 1: training loss 1.28, validation loss 1.40.","hi-Latn":"Epoch 1: training loss 1.28, validation loss 1.40."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[0,1,2,3],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"1.28","tone":"main"},{"label":"Validation","value":"1.40","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 2: training loss 0.89, validation loss 1.01.","hi-Latn":"Epoch 2: training loss 0.89, validation loss 1.01."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[4,5,6,7],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.89","tone":"main"},{"label":"Validation","value":"1.01","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 3: training loss 0.64, validation loss 0.76.","hi-Latn":"Epoch 3: training loss 0.64, validation loss 0.76."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[8,9,10,11],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.64","tone":"main"},{"label":"Validation","value":"0.76","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 4: training loss 0.48, validation loss 0.60.","hi-Latn":"Epoch 4: training loss 0.48, validation loss 0.60."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[12,13,14,15],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.48","tone":"main"},{"label":"Validation","value":"0.60","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 5: training loss 0.38, validation loss 0.50.","hi-Latn":"Epoch 5: training loss 0.38, validation loss 0.50."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[16,17,18,19],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.38","tone":"main"},{"label":"Validation","value":"0.50","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 6: training loss 0.31, validation loss 0.54.","hi-Latn":"Epoch 6: training loss 0.31, validation loss 0.54."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[20,37,22,38],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.31","tone":"main"},{"label":"Validation","value":"0.54","tone":"second"},{"label":"Gap","value":"0.23","tone":"mute"}]},{"caption":{"en":"Epoch 7: training loss 0.27, validation loss 0.61.","hi-Latn":"Epoch 7: training loss 0.27, validation loss 0.61."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[24,39,26,40],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.27","tone":"main"},{"label":"Validation","value":"0.61","tone":"second"},{"label":"Gap","value":"0.34","tone":"mute"}]},{"caption":{"en":"Epoch 8: training loss 0.25, validation loss 0.70.","hi-Latn":"Epoch 8: training loss 0.25, validation loss 0.70."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[28,41,30,42],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.25","tone":"main"},{"label":"Validation","value":"0.70","tone":"second"},{"label":"Gap","value":"0.45","tone":"mute"}]},{"caption":{"en":"Verdict: overfit, epoch 6. Reason: training still falls, validation climbs.","hi-Latn":"Faisla: overfit, epoch 6. Wajah: training girta ja raha hai, validation chadh raha hai."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[32,43,34,44,45],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.23","tone":"main"},{"label":"Validation","value":"0.79","tone":"second"},{"label":"Gap","value":"0.56","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Epoch 1: training loss 1.32, validation loss 1.44.","hi-Latn":"Epoch 1: training loss 1.32, validation loss 1.44."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[46,47,48,49],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"1.32","tone":"main"},{"label":"Validation","value":"1.44","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 2: training loss 1.16, validation loss 1.28.","hi-Latn":"Epoch 2: training loss 1.16, validation loss 1.28."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[50,51,52,53],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"1.16","tone":"main"},{"label":"Validation","value":"1.28","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 3: training loss 1.12, validation loss 1.24.","hi-Latn":"Epoch 3: training loss 1.12, validation loss 1.24."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[54,55,56,57],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"1.12","tone":"main"},{"label":"Validation","value":"1.24","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 4: training loss 1.10, validation loss 1.22.","hi-Latn":"Epoch 4: training loss 1.10, validation loss 1.22."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[58,59,60,61],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"1.10","tone":"main"},{"label":"Validation","value":"1.22","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 5: training loss 1.10, validation loss 1.22.","hi-Latn":"Epoch 5: training loss 1.10, validation loss 1.22."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[62,63,64,65],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"1.10","tone":"main"},{"label":"Validation","value":"1.22","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 6: training loss 1.10, validation loss 1.22.","hi-Latn":"Epoch 6: training loss 1.10, validation loss 1.22."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[66,67,68,69],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"1.10","tone":"main"},{"label":"Validation","value":"1.22","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 7: training loss 1.10, validation loss 1.22.","hi-Latn":"Epoch 7: training loss 1.10, validation loss 1.22."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[70,71,72,73],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"1.10","tone":"main"},{"label":"Validation","value":"1.22","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 8: training loss 1.10, validation loss 1.22.","hi-Latn":"Epoch 8: training loss 1.10, validation loss 1.22."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[74,75,76,77],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"1.10","tone":"main"},{"label":"Validation","value":"1.22","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Verdict: stuck, epoch 4. Reason: the training loss stays high and flat.","hi-Latn":"Faisla: stuck, epoch 4. Wajah: training loss upar hi seedha pada hai."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[78,79,80,81,82],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"1.10","tone":"main"},{"label":"Validation","value":"1.22","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Epoch 1: training loss 1.28, validation loss 1.40.","hi-Latn":"Epoch 1: training loss 1.28, validation loss 1.40."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[0,1,2,3],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"1.28","tone":"main"},{"label":"Validation","value":"1.40","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 2: training loss 0.89, validation loss 1.01.","hi-Latn":"Epoch 2: training loss 0.89, validation loss 1.01."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[4,5,6,7],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.89","tone":"main"},{"label":"Validation","value":"1.01","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 3: training loss 0.64, validation loss 0.76.","hi-Latn":"Epoch 3: training loss 0.64, validation loss 0.76."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[8,9,10,11],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.64","tone":"main"},{"label":"Validation","value":"0.76","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 4: training loss 0.48, validation loss 0.60.","hi-Latn":"Epoch 4: training loss 0.48, validation loss 0.60."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[12,13,14,15],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.48","tone":"main"},{"label":"Validation","value":"0.60","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 5: training loss 0.38, validation loss 0.50.","hi-Latn":"Epoch 5: training loss 0.38, validation loss 0.50."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[16,17,18,19],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.38","tone":"main"},{"label":"Validation","value":"0.50","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 6: training loss 0.49, validation loss 0.69.","hi-Latn":"Epoch 6: training loss 0.49, validation loss 0.69."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[83,84,85,86],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.49","tone":"main"},{"label":"Validation","value":"0.69","tone":"second"},{"label":"Gap","value":"0.20","tone":"mute"}]},{"caption":{"en":"Epoch 7: training loss 0.66, validation loss 0.86.","hi-Latn":"Epoch 7: training loss 0.66, validation loss 0.86."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[87,88,89,90],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.66","tone":"main"},{"label":"Validation","value":"0.86","tone":"second"},{"label":"Gap","value":"0.20","tone":"mute"}]},{"caption":{"en":"Epoch 8: training loss 0.92, validation loss 1.12.","hi-Latn":"Epoch 8: training loss 0.92, validation loss 1.12."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[91,92,93,94],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.92","tone":"main"},{"label":"Validation","value":"1.12","tone":"second"},{"label":"Gap","value":"0.20","tone":"mute"}]},{"caption":{"en":"Verdict: blown, epoch 8. Reason: the loss is over twice its earlier best.","hi-Latn":"Faisla: blown, epoch 8. Wajah: loss apne pehle ke best ke double se upar hai."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[95,96,97,98,99],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"1.33","tone":"main"},{"label":"Validation","value":"1.53","tone":"second"},{"label":"Gap","value":"0.20","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Epoch 1: training loss 1.28, validation loss 1.40.","hi-Latn":"Epoch 1: training loss 1.28, validation loss 1.40."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[0,1,2,3],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"1.28","tone":"main"},{"label":"Validation","value":"1.40","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 2: training loss 0.89, validation loss 1.01.","hi-Latn":"Epoch 2: training loss 0.89, validation loss 1.01."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[4,5,6,7],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.89","tone":"main"},{"label":"Validation","value":"1.01","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 3: training loss 0.64, validation loss 0.76.","hi-Latn":"Epoch 3: training loss 0.64, validation loss 0.76."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[8,9,10,11],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.64","tone":"main"},{"label":"Validation","value":"0.76","tone":"second"},{"label":"Gap","value":"0.12","tone":"mute"}]},{"caption":{"en":"Epoch 4: training loss 0.48, validation loss 0.29.","hi-Latn":"Epoch 4: training loss 0.48, validation loss 0.29."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[12,100,14,101],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.48","tone":"main"},{"label":"Validation","value":"0.29","tone":"second"},{"label":"Gap","value":"-0.19","tone":"mute"}]},{"caption":{"en":"Epoch 5: training loss 0.38, validation loss 0.23.","hi-Latn":"Epoch 5: training loss 0.38, validation loss 0.23."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[16,102,18,103],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.38","tone":"main"},{"label":"Validation","value":"0.23","tone":"second"},{"label":"Gap","value":"-0.15","tone":"mute"}]},{"caption":{"en":"Epoch 6: training loss 0.31, validation loss 0.19.","hi-Latn":"Epoch 6: training loss 0.31, validation loss 0.19."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[20,104,22,105],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.31","tone":"main"},{"label":"Validation","value":"0.19","tone":"second"},{"label":"Gap","value":"-0.13","tone":"mute"}]},{"caption":{"en":"Epoch 7: training loss 0.27, validation loss 0.16.","hi-Latn":"Epoch 7: training loss 0.27, validation loss 0.16."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[24,106,26,107],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.27","tone":"main"},{"label":"Validation","value":"0.16","tone":"second"},{"label":"Gap","value":"-0.11","tone":"mute"}]},{"caption":{"en":"Epoch 8: training loss 0.25, validation loss 0.15.","hi-Latn":"Epoch 8: training loss 0.25, validation loss 0.15."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[28,108,30,109],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.25","tone":"main"},{"label":"Validation","value":"0.15","tone":"second"},{"label":"Gap","value":"-0.10","tone":"mute"}]},{"caption":{"en":"Verdict: leak, epoch 4. Reason: unseen rows look far too easy.","hi-Latn":"Faisla: leak, epoch 4. Wajah: unseen rows zaroorat se zyada aasaan lag rahi hain."},"panels":[{"type":"plot","x":[1,9],"y":[0,2.5],"marks":[32,110,34,111,82],"xLabel":"epoch","yLabel":"loss","title":{"en":"Circle: training, square: validation","hi-Latn":"Gol: training, square: validation"}}],"readouts":[{"label":"Training","value":"0.23","tone":"main"},{"label":"Validation","value":"0.14","tone":"second"},{"label":"Gap","value":"-0.09","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Training loss falls, validation loss climbs: what is it, and where does it start?",
+    "back": "Overfitting, from the epoch after the best validation loss. Both high and flat is learning too little; a jump over twice the best is too large a rate; validation far below training hints at a leak."
+  },
+  "related": [
+    "ml-epoch-loss-not-mean-of-means",
+    "ml-stop-when-patience-ends",
+    "ml-full-loop-unseen-pots"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Is run mein kya bigda?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `E`, `good` aur `wait`; phir `E` training losses; phir `E` validation losses. Loss ki jagah `nan` ya `inf` word bhi ho sakta hai.",
+      "output_format": "Har case ke liye ek line: word (`blown`, `leak`, `overfit`, `stuck`, `short` ya `fine`) aur epoch.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ E ≤ 40000`\n- `the sum of E over all cases ≤ 40000`\n- `0 < a loss ≤ 10^6, at most 4 decimals, or nan or inf`\n- `0 < good ≤ 1000`\n- `1 ≤ wait ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek epoch hamesha hota hai.",
+        "ties": "Sabse kam validation loss wala pehla epoch.",
+        "floating": "Numbers ko rules mein likhe tareeke se hi compare karo; koi rounding nahi."
+      },
+      "hints": [
+        "Rule 1 ko har epoch se pehle ka sabse kam loss chahiye. Kaunsi running value ye saare epochs ke liye ek saath de deti hai?",
+        "\"Baad mein koi epoch neeche nahi\" wahi sawaal doosri taraf se hai: ant se chalo aur ab tak ka sabse kam loss yaad rakho.",
+        "Ant wali stretch ke liye wo aakhri epoch dhoondho jo condition todta hai; stretch uske ek baad shuru hoti hai, ya epoch 1 se agar koi nahi todta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rules ko shabd dar shabd follow karo: har epoch ke liye pehle ke ya baad ke saare epochs phir se dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aage se running minimum blow-up wale rule ke kaam aata hai, peeche se running minimum plateau wale ke, aur baaki rules ko ek ek nazar chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: validation epoch 3 par best hai (0.7) aur 0.9 par khatam hota hai, 0.77 se upar, jabki training girta raha, isliye fault epoch 4 se shuru hai. Case 2: 1.5, 0.7 ke double se zyada hai. Case 3: epoch 3 ke baad kuch bhi 0.99 guna 0.9 se neeche nahi jaata, aur 0.9 to 0.5 se upar hai."
+            },
+            {
+              "explanation": "Case 1: epoch 3 aur 4 dono mein validation loss training loss ke 0.8 guna se neeche hai. Case 2: training 0.4 tak pahunchta hai aur validation epoch 3 par best hai. Case 3: training 2.0 par khatam hota hai, 0.5 se upar, aur abhi bhi gir raha tha."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek run ka training loss aur validation loss epoch dar epoch banta hai. Choice se paanch mein se ek run chuno; ant mein wo jagah mark hoti hai jahan fault shuru hua."
+        }
+      ],
+      "revision_card": {
+        "front": "Training loss girta hai, validation loss chadhta hai: ye kya hai, aur kahan se shuru hota hai?",
+        "back": "Overfitting, best validation loss ke agle epoch se. Dono upar aur seedhe hon to kam seekha; best ke double se upar jump ho to rate bada hai; validation training se bahut neeche ho to leak ka shak karo."
+      }
+    }
+  }
+}
