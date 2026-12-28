@@ -8,7 +8,7 @@ import { useLearn } from "./context.tsx";
 import { useVisual } from "./data.tsx";
 import type { Tri } from "./screens.ts";
 import { langOf } from "./text-lang.ts";
-import { altIn, useNear } from "./visuals.tsx";
+import { altIn, useNear, useRichSources } from "./visuals.tsx";
 import "./problem-scene.css";
 
 /**
@@ -62,7 +62,9 @@ export default function ProblemScene({ problem }: { readonly problem: Problem })
   const scene = sceneOf(problem);
   const near = useNear(box, scene !== undefined && open);
   const player = useQuery({ queryKey: ["learn", "chunk", "scene"], queryFn: loadPlayer, enabled: near, staleTime: Infinity, gcTime: Infinity, networkMode: "always", retry: false, refetchOnReconnect: true });
-  const doc = useVisual({ kind: "problem", slug: problem.slug }, scene?.key ?? "scene", scene?.hash ?? "", near && scene !== undefined);
+  // The page's own owner: in a stage test the doc is read through the attempt.
+  const owner = useRichSources()?.owner ?? { kind: "problem", slug: problem.slug };
+  const doc = useVisual(owner, scene?.key ?? "scene", scene?.hash ?? "", near && scene !== undefined);
   if (scene === undefined) return null;
   // Taken down since the page was read: nothing to show.
   if (doc.error instanceof ApiError && doc.error.status === 404) return null;
