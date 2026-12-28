@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-noisy-scores-fair-draw",
+  "version": 1,
+  "title": "Shake the scores and take the top",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1610,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "softmax"
+    ],
+    "patterns": [
+      "gumbel-trick",
+      "partial-sort"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of drawing from a softmax by adding Gumbel noise to the scores.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Choosing the next token",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `d` and `k`, then a line with the `n` scores, then `d` lines with `n` random numbers each.",
+  "output_format": "For every case `d` lines with the `k` drawn ids of each round, then one line with the gap, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ n ≤ 20000`, `1 ≤ d ≤ 20000`\n- The sum of `n * d` over all cases is at most `80000`.\n- `-1000 ≤ score ≤ 1000`, at most 2 decimals\n- `0 ≤ u < 1`, at most 6 decimals\n- Two shaken scores of a round come from the same score and the same `u`, or both are minus infinity, or they are at least `0.000000001` apart.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of n * d is at most 80000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one word and one round.",
+    "ties": "Among equal shaken scores the smaller id comes first.",
+    "floating": "The gap is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-one-logarithm.py"
+      },
+      "expect": "WA",
+      "why": "Shakes with minus ln u, so good words do not come first as often as their softmax chance says."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shakes-the-chances.py"
+      },
+      "expect": "WA",
+      "why": "Adds the noise to the softmax chances and not to the scores, so the noise drowns every difference between the words."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-a-rising-sort-around.py"
+      },
+      "expect": "WA",
+      "why": "Sorts rising and reads from the back, which puts the larger id first among equal shaken scores and among the words with u equal to 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-every-place.py"
+      },
+      "expect": "WA",
+      "why": "Counts a word for the share when it is anywhere among the k drawn words and not only when it came first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 2\n1.00 0.00 2.00\n0.500000 0.900000 0.100000\n0.300000 0.200000 0.600000\n",
+          "expected": "1 0\n2 0\n0.409969\n",
+          "explanation": "The shaken scores are 1.367, 2.250, 1.166 in round 1 and 0.814, -0.476, 2.672 in round 2. Word 1 came first in half of the rounds, but its chance is only 0.090: the gap is 0.410."
+        },
+        {
+          "input": "1\n4 1 3\n5.00 5.00 1000.00 5.00\n0 0.250000 0 0.250000\n",
+          "expected": "1 3 0\n1.000000\n",
+          "explanation": "Words 1 and 3 have the same score and the same u, so the smaller id comes first. Words 0 and 2 have u equal to 0 and come last in id order, although word 2 has nearly all the chance: the gap is 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n3.00\n0.500000\n",
+          "note": "one word, one round"
+        },
+        {
+          "input": "1\n1 2 1\n-4.00\n0\n0.999999\n",
+          "note": "one word with u equal to 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 3\n1000.00 -1000.00 0.00\n0.000001 0.999999 0.500000\n0.999999 0.000001 0.500000\n",
+          "note": "scores at both ends of the range, the smallest and the largest u"
+        },
+        {
+          "input": "1\n5 1 5\n0.10 0.20 0.30 0.40 0.50\n0.900000 0.800000 0.700000 0.600000 0.500000\n",
+          "note": "every word is drawn, one round"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 3\n1.00 2.00 3.00 4.00\n0 0 0 0\n0.500000 0 0 0\n",
+          "note": "every u is 0: the ids in order"
+        },
+        {
+          "input": "1\n5 2 4\n2.00 2.00 1.00 2.00 1.00\n0.400000 0.400000 0.400000 0.400000 0.400000\n0.100000 0.700000 0.700000 0.700000 0.100000\n",
+          "note": "equal score and equal u: the smaller id first"
+        },
+        {
+          "input": "1\n3 3 1\n999.00 1000.00 998.50\n0.800000 0.300000 0.500000\n0.200000 0.900000 0.100000\n0.990000 0.100000 0.500000\n",
+          "note": "scores where a plain exp overflows"
+        },
+        {
+          "input": "1\n3 3 2\n0.00 1.00 -1.00\n0.950000 0.300000 0.400000\n0.200000 0.500000 0.990000\n0.600000 0.100000 0.300000\n",
+          "note": "as many rounds as words, where a wrong axis goes unseen in the shape"
+        },
+        {
+          "input": "1\n2 3 1\n3.00 0.00\n0.010000 0.980000\n0.020000 0.970000\n0.030000 0.990000\n",
+          "note": "a word that never comes first can still have the largest gap"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          5,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          6,
+          6,
+          "zero"
+        ],
+        [
+          14,
+          30,
+          6,
+          5,
+          "high"
+        ],
+        [
+          15,
+          30,
+          5,
+          6,
+          "wide"
+        ],
+        [
+          16,
+          40,
+          8,
+          5,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          8,
+          10000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          4000,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          40,
+          40,
+          "zero"
+        ],
+        [
+          32,
+          40,
+          40,
+          40,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Nothing has to be drawn step by step: a whole table of shaken scores can be made at once, one row for each round.",
+    "The `k` different words of a round are just the first `k` places when its row is put in falling order. Which kind of sort keeps equal values in id order?",
+    "A score of 1000 breaks `exp`, so take the best score away before the softmax. For the shares, count how often each id stands in the first column."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d * n * k)",
+      "space": "O(n)",
+      "summary": "In each round look for the highest shaken score k times and cross out the word found."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d * n log n)",
+      "space": "O(d * n)",
+      "summary": "Shake the whole table at once, sort each row in falling order with a stable sort, take the first k columns and count the first one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five words with their scores as dots. In every round an arrow shakes each score up or down and the highest words win. The bars beside it count how often each word came first, next to its softmax chance.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"k","kind":"choice","label":{"en":"Words in a round","hi-Latn":"Ek round mein words"},"values":["1","3"],"start":1}],"marks":[{"type":"arrows","pairs":[[1,1.5,1,1.283],[2,1,2,1.26],[3,0.5,3,-0.1876],[4,0,4,0.4298],[5,-0.5,5,-0.3776]],"tone":"mute"},{"type":"dots","points":[[1,1.5],[2,1],[3,0.5],[4,0],[5,-0.5]],"tone":"second"},{"type":"dots","points":[[1,1.283]],"tone":"good","big":true},{"type":"dots","points":[[2,1.26],[3,-0.1876],[4,0.4298],[5,-0.3776]],"tone":"mute","shape":"cross"},{"type":"arrows","pairs":[[1,1.5,1,0.6155],[2,1,2,0.2286],[3,0.5,3,3.889],[4,0,4,0.977],[5,-0.5,5,-0.2729]],"tone":"mute"},{"type":"dots","points":[[3,3.889]],"tone":"good","big":true},{"type":"dots","points":[[1,0.6155],[2,0.2286],[4,0.977],[5,-0.2729]],"tone":"mute","shape":"cross"},{"type":"arrows","pairs":[[1,1.5,1,2.288],[2,1,2,0.7577],[3,0.5,3,0.3414],[4,0,4,-0.8769],[5,-0.5,5,-1.475]],"tone":"mute"},{"type":"dots","points":[[1,2.288]],"tone":"good","big":true},{"type":"dots","points":[[2,0.7577],[3,0.3414],[4,-0.8769],[5,-1.475]],"tone":"mute","shape":"cross"},{"type":"arrows","pairs":[[1,1.5,1,2.973],[2,1,2,2.504],[3,0.5,3,-0.8078],[4,0,4,-0.08444],[5,-0.5,5,-1.31]],"tone":"mute"},{"type":"dots","points":[[1,2.973]],"tone":"good","big":true},{"type":"dots","points":[[2,2.504],[3,-0.8078],[4,-0.08444],[5,-1.31]],"tone":"mute","shape":"cross"},{"type":"arrows","pairs":[[1,1.5,1,1.779],[2,1,2,1.715],[3,0.5,3,1.011],[4,0,4,-0.6449],[5,-0.5,5,0.5084]],"tone":"mute"},{"type":"dots","points":[[1,1.779]],"tone":"good","big":true},{"type":"dots","points":[[2,1.715],[3,1.011],[4,-0.6449],[5,0.5084]],"tone":"mute","shape":"cross"},{"type":"arrows","pairs":[[1,1.5,1,2.199],[2,1,2,1.277],[3,0.5,3,0.3289],[4,0,4,2.268],[5,-0.5,5,-1.334]],"tone":"mute"},{"type":"dots","points":[[4,2.268]],"tone":"good","big":true},{"type":"dots","points":[[1,2.199],[2,1.277],[3,0.3289],[5,-1.334]],"tone":"mute","shape":"cross"},{"type":"arrows","pairs":[[1,1.5,1,0.8908],[2,1,2,1.042],[3,0.5,3,0.2272],[4,0,4,0.7098],[5,-0.5,5,0.4788]],"tone":"mute"},{"type":"dots","points":[[2,1.042]],"tone":"good","big":true},{"type":"dots","points":[[1,0.8908],[3,0.2272],[4,0.7098],[5,0.4788]],"tone":"mute","shape":"cross"},{"type":"arrows","pairs":[[1,1.5,1,2.514],[2,1,2,2.307],[3,0.5,3,-0.01289],[4,0,4,1.185],[5,-0.5,5,-0.8088]],"tone":"mute"},{"type":"dots","points":[[1,2.514]],"tone":"good","big":true},{"type":"dots","points":[[2,2.307],[3,-0.01289],[4,1.185],[5,-0.8088]],"tone":"mute","shape":"cross"},{"type":"arrows","pairs":[[1,1.5,1,1.968],[2,1,2,0.6218],[3,0.5,3,1.998],[4,0,4,-0.7376],[5,-0.5,5,-0.3204]],"tone":"mute"},{"type":"dots","points":[[3,1.998]],"tone":"good","big":true},{"type":"dots","points":[[1,1.968],[2,0.6218],[4,-0.7376],[5,-0.3204]],"tone":"mute","shape":"cross"},{"type":"arrows","pairs":[[1,1.5,1,2.267],[2,1,2,1.99],[3,0.5,3,-0.2854],[4,0,4,3.328],[5,-0.5,5,-0.6903]],"tone":"mute"},{"type":"dots","points":[[4,3.328]],"tone":"good","big":true},{"type":"dots","points":[[1,2.267],[2,1.99],[3,-0.2854],[5,-0.6903]],"tone":"mute","shape":"cross"},{"type":"arrows","pairs":[[1,1.5,1,1.721],[2,1,2,0.8468],[3,0.5,3,-0.5445],[4,0,4,-0.313],[5,-0.5,5,-0.5924]],"tone":"mute"},{"type":"dots","points":[[1,1.721]],"tone":"good","big":true},{"type":"dots","points":[[2,0.8468],[3,-0.5445],[4,-0.313],[5,-0.5924]],"tone":"mute","shape":"cross"},{"type":"arrows","pairs":[[1,1.5,1,2.083],[2,1,2,0.1062],[3,0.5,3,2.903],[4,0,4,-0.4424],[5,-0.5,5,-0.05093]],"tone":"mute"},{"type":"dots","points":[[3,2.903]],"tone":"good","big":true},{"type":"dots","points":[[1,2.083],[2,0.1062],[4,-0.4424],[5,-0.05093]],"tone":"mute","shape":"cross"},{"type":"arrows","pairs":[[1,1.5,1,1.484],[2,1,2,0.9922],[3,0.5,3,2.696],[4,0,4,2.002],[5,-0.5,5,0.1914]],"tone":"mute"},{"type":"dots","points":[[3,2.696]],"tone":"good","big":true},{"type":"dots","points":[[1,1.484],[2,0.9922],[4,2.002],[5,0.1914]],"tone":"mute","shape":"cross"},{"type":"arrows","pairs":[[1,1.5,1,1.283],[2,1,2,0.4233],[3,0.5,3,0.7718],[4,0,4,-0.5299],[5,-0.5,5,-0.1417]],"tone":"mute"},{"type":"dots","points":[[2,0.4233],[3,0.7718],[4,-0.5299],[5,-0.1417]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[1,1.283],[2,1.26],[4,0.4298]],"tone":"good","big":true},{"type":"dots","points":[[3,-0.1876],[5,-0.3776]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[3,3.889],[4,0.977],[1,0.6155]],"tone":"good","big":true},{"type":"dots","points":[[2,0.2286],[5,-0.2729]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[1,2.288],[2,0.7577],[3,0.3414]],"tone":"good","big":true},{"type":"dots","points":[[4,-0.8769],[5,-1.475]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[1,2.973],[2,2.504],[4,-0.08444]],"tone":"good","big":true},{"type":"dots","points":[[3,-0.8078],[5,-1.31]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[1,1.779],[2,1.715],[3,1.011]],"tone":"good","big":true},{"type":"dots","points":[[4,-0.6449],[5,0.5084]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[4,2.268],[1,2.199],[2,1.277]],"tone":"good","big":true},{"type":"dots","points":[[3,0.3289],[5,-1.334]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[2,1.042],[1,0.8908],[4,0.7098]],"tone":"good","big":true},{"type":"dots","points":[[3,0.2272],[5,0.4788]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[1,2.514],[2,2.307],[4,1.185]],"tone":"good","big":true},{"type":"dots","points":[[3,-0.01289],[5,-0.8088]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[3,1.998],[1,1.968],[2,0.6218]],"tone":"good","big":true},{"type":"dots","points":[[4,-0.7376],[5,-0.3204]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[4,3.328],[1,2.267],[2,1.99]],"tone":"good","big":true},{"type":"dots","points":[[3,-0.2854],[5,-0.6903]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[1,1.721],[2,0.8468],[4,-0.313]],"tone":"good","big":true},{"type":"dots","points":[[3,-0.5445],[5,-0.5924]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[3,2.903],[1,2.083],[2,0.1062]],"tone":"good","big":true},{"type":"dots","points":[[4,-0.4424],[5,-0.05093]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[3,2.696],[4,2.002],[1,1.484]],"tone":"good","big":true},{"type":"dots","points":[[2,0.9922],[5,0.1914]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[1,1.283],[3,0.7718],[2,0.4233]],"tone":"good","big":true},{"type":"dots","points":[[4,-0.5299],[5,-0.1417]],"tone":"mute","shape":"cross"}],"scenes":[{"frames":[{"caption":{"en":"Round 1 takes chai (1.28). Times chai came first so far: 1.","hi-Latn":"Round 1 mein chai (1.28). chai ab tak itni baar pehla aaya: 1."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[0,1,2,3],"xLabel":"word number","yLabel":"score","title":{"en":"Round 1: scores and shaken scores","hi-Latn":"Round 1: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[1,0.4287,0,0.26,0,0.1577,0,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"1"},{"label":"Gap","value":"0.57","tone":"bad"}]},{"caption":{"en":"Round 2 takes sherbet (3.89). Times sherbet came first so far: 1.","hi-Latn":"Round 2 mein sherbet (3.89). sherbet ab tak itni baar pehla aaya: 1."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[4,1,5,6],"xLabel":"word number","yLabel":"score","title":{"en":"Round 2: scores and shaken scores","hi-Latn":"Round 2: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.5,0.4287,0,0.26,0.5,0.1577,0,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"2"},{"label":"Gap","value":"0.34","tone":"bad"}]},{"caption":{"en":"Round 3 takes chai (2.29). Times chai came first so far: 2.","hi-Latn":"Round 3 mein chai (2.29). chai ab tak itni baar pehla aaya: 2."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[7,1,8,9],"xLabel":"word number","yLabel":"score","title":{"en":"Round 3: scores and shaken scores","hi-Latn":"Round 3: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.6667,0.4287,0,0.26,0.3333,0.1577,0,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"3"},{"label":"Gap","value":"0.26","tone":"bad"}]},{"caption":{"en":"Round 4 takes chai (2.97). Times chai came first so far: 3.","hi-Latn":"Round 4 mein chai (2.97). chai ab tak itni baar pehla aaya: 3."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[10,1,11,12],"xLabel":"word number","yLabel":"score","title":{"en":"Round 4: scores and shaken scores","hi-Latn":"Round 4: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.75,0.4287,0,0.26,0.25,0.1577,0,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"4"},{"label":"Gap","value":"0.32","tone":"bad"}]},{"caption":{"en":"Round 5 takes chai (1.78). Times chai came first so far: 4.","hi-Latn":"Round 5 mein chai (1.78). chai ab tak itni baar pehla aaya: 4."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[13,1,14,15],"xLabel":"word number","yLabel":"score","title":{"en":"Round 5: scores and shaken scores","hi-Latn":"Round 5: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.8,0.4287,0,0.26,0.2,0.1577,0,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"5"},{"label":"Gap","value":"0.37","tone":"bad"}]},{"caption":{"en":"Round 6 takes kaapi (2.27). Times kaapi came first so far: 1.","hi-Latn":"Round 6 mein kaapi (2.27). kaapi ab tak itni baar pehla aaya: 1."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[16,1,17,18],"xLabel":"word number","yLabel":"score","title":{"en":"Round 6: scores and shaken scores","hi-Latn":"Round 6: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.6667,0.4287,0,0.26,0.1667,0.1577,0.1667,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"6"},{"label":"Gap","value":"0.26","tone":"bad"}]},{"caption":{"en":"Round 7 takes lassi (1.04). Times lassi came first so far: 1.","hi-Latn":"Round 7 mein lassi (1.04). lassi ab tak itni baar pehla aaya: 1."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[19,1,20,21],"xLabel":"word number","yLabel":"score","title":{"en":"Round 7: scores and shaken scores","hi-Latn":"Round 7: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.5714,0.4287,0.1429,0.26,0.1429,0.1577,0.1429,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"7"},{"label":"Gap","value":"0.14","tone":"bad"}]},{"caption":{"en":"Round 8 takes chai (2.51). Times chai came first so far: 5.","hi-Latn":"Round 8 mein chai (2.51). chai ab tak itni baar pehla aaya: 5."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[22,1,23,24],"xLabel":"word number","yLabel":"score","title":{"en":"Round 8: scores and shaken scores","hi-Latn":"Round 8: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.625,0.4287,0.125,0.26,0.125,0.1577,0.125,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"8"},{"label":"Gap","value":"0.20","tone":"bad"}]},{"caption":{"en":"Round 9 takes sherbet (2.00). Times sherbet came first so far: 2.","hi-Latn":"Round 9 mein sherbet (2.00). sherbet ab tak itni baar pehla aaya: 2."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[25,1,26,27],"xLabel":"word number","yLabel":"score","title":{"en":"Round 9: scores and shaken scores","hi-Latn":"Round 9: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.5556,0.4287,0.1111,0.26,0.2222,0.1577,0.1111,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"9"},{"label":"Gap","value":"0.15","tone":"bad"}]},{"caption":{"en":"Round 10 takes kaapi (3.33). Times kaapi came first so far: 2.","hi-Latn":"Round 10 mein kaapi (3.33). kaapi ab tak itni baar pehla aaya: 2."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[28,1,29,30],"xLabel":"word number","yLabel":"score","title":{"en":"Round 10: scores and shaken scores","hi-Latn":"Round 10: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.5,0.4287,0.1,0.26,0.2,0.1577,0.2,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"10"},{"label":"Gap","value":"0.16","tone":"bad"}]},{"caption":{"en":"Round 11 takes chai (1.72). Times chai came first so far: 6.","hi-Latn":"Round 11 mein chai (1.72). chai ab tak itni baar pehla aaya: 6."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[31,1,32,33],"xLabel":"word number","yLabel":"score","title":{"en":"Round 11: scores and shaken scores","hi-Latn":"Round 11: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.5455,0.4287,0.09091,0.26,0.1818,0.1577,0.1818,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"11"},{"label":"Gap","value":"0.17","tone":"bad"}]},{"caption":{"en":"Round 12 takes sherbet (2.90). Times sherbet came first so far: 3.","hi-Latn":"Round 12 mein sherbet (2.90). sherbet ab tak itni baar pehla aaya: 3."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[34,1,35,36],"xLabel":"word number","yLabel":"score","title":{"en":"Round 12: scores and shaken scores","hi-Latn":"Round 12: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.5,0.4287,0.08333,0.26,0.25,0.1577,0.1667,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"12"},{"label":"Gap","value":"0.18","tone":"bad"}]},{"caption":{"en":"Round 13 takes sherbet (2.70). Times sherbet came first so far: 4.","hi-Latn":"Round 13 mein sherbet (2.70). sherbet ab tak itni baar pehla aaya: 4."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[37,1,38,39],"xLabel":"word number","yLabel":"score","title":{"en":"Round 13: scores and shaken scores","hi-Latn":"Round 13: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.4615,0.4287,0.07692,0.26,0.3077,0.1577,0.1538,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"13"},{"label":"Gap","value":"0.18","tone":"bad"}]},{"caption":{"en":"Round 14 takes chai (1.28). Times chai came first so far: 7.","hi-Latn":"Round 14 mein chai (1.28). chai ab tak itni baar pehla aaya: 7."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[40,1,2,41],"xLabel":"word number","yLabel":"score","title":{"en":"Round 14: scores and shaken scores","hi-Latn":"Round 14: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.5,0.4287,0.07143,0.26,0.2857,0.1577,0.1429,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"14"},{"label":"Gap","value":"0.19","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Round 1 takes chai (1.28), lassi (1.26), kaapi (0.43). Times chai came first so far: 1.","hi-Latn":"Round 1 mein chai (1.28), lassi (1.26), kaapi (0.43). chai ab tak itni baar pehla aaya: 1."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[0,1,42,43],"xLabel":"word number","yLabel":"score","title":{"en":"Round 1: scores and shaken scores","hi-Latn":"Round 1: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[1,0.4287,0,0.26,0,0.1577,0,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"1"},{"label":"Gap","value":"0.57","tone":"bad"}]},{"caption":{"en":"Round 2 takes sherbet (3.89), kaapi (0.98), chai (0.62). Times sherbet came first so far: 1.","hi-Latn":"Round 2 mein sherbet (3.89), kaapi (0.98), chai (0.62). sherbet ab tak itni baar pehla aaya: 1."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[4,1,44,45],"xLabel":"word number","yLabel":"score","title":{"en":"Round 2: scores and shaken scores","hi-Latn":"Round 2: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.5,0.4287,0,0.26,0.5,0.1577,0,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"2"},{"label":"Gap","value":"0.34","tone":"bad"}]},{"caption":{"en":"Round 3 takes chai (2.29), lassi (0.76), sherbet (0.34). Times chai came first so far: 2.","hi-Latn":"Round 3 mein chai (2.29), lassi (0.76), sherbet (0.34). chai ab tak itni baar pehla aaya: 2."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[7,1,46,47],"xLabel":"word number","yLabel":"score","title":{"en":"Round 3: scores and shaken scores","hi-Latn":"Round 3: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.6667,0.4287,0,0.26,0.3333,0.1577,0,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"3"},{"label":"Gap","value":"0.26","tone":"bad"}]},{"caption":{"en":"Round 4 takes chai (2.97), lassi (2.50), kaapi (-0.08). Times chai came first so far: 3.","hi-Latn":"Round 4 mein chai (2.97), lassi (2.50), kaapi (-0.08). chai ab tak itni baar pehla aaya: 3."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[10,1,48,49],"xLabel":"word number","yLabel":"score","title":{"en":"Round 4: scores and shaken scores","hi-Latn":"Round 4: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.75,0.4287,0,0.26,0.25,0.1577,0,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"4"},{"label":"Gap","value":"0.32","tone":"bad"}]},{"caption":{"en":"Round 5 takes chai (1.78), lassi (1.71), sherbet (1.01). Times chai came first so far: 4.","hi-Latn":"Round 5 mein chai (1.78), lassi (1.71), sherbet (1.01). chai ab tak itni baar pehla aaya: 4."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[13,1,50,51],"xLabel":"word number","yLabel":"score","title":{"en":"Round 5: scores and shaken scores","hi-Latn":"Round 5: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.8,0.4287,0,0.26,0.2,0.1577,0,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"5"},{"label":"Gap","value":"0.37","tone":"bad"}]},{"caption":{"en":"Round 6 takes kaapi (2.27), chai (2.20), lassi (1.28). Times kaapi came first so far: 1.","hi-Latn":"Round 6 mein kaapi (2.27), chai (2.20), lassi (1.28). kaapi ab tak itni baar pehla aaya: 1."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[16,1,52,53],"xLabel":"word number","yLabel":"score","title":{"en":"Round 6: scores and shaken scores","hi-Latn":"Round 6: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.6667,0.4287,0,0.26,0.1667,0.1577,0.1667,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"6"},{"label":"Gap","value":"0.26","tone":"bad"}]},{"caption":{"en":"Round 7 takes lassi (1.04), chai (0.89), kaapi (0.71). Times lassi came first so far: 1.","hi-Latn":"Round 7 mein lassi (1.04), chai (0.89), kaapi (0.71). lassi ab tak itni baar pehla aaya: 1."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[19,1,54,55],"xLabel":"word number","yLabel":"score","title":{"en":"Round 7: scores and shaken scores","hi-Latn":"Round 7: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.5714,0.4287,0.1429,0.26,0.1429,0.1577,0.1429,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"7"},{"label":"Gap","value":"0.14","tone":"bad"}]},{"caption":{"en":"Round 8 takes chai (2.51), lassi (2.31), kaapi (1.18). Times chai came first so far: 5.","hi-Latn":"Round 8 mein chai (2.51), lassi (2.31), kaapi (1.18). chai ab tak itni baar pehla aaya: 5."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[22,1,56,57],"xLabel":"word number","yLabel":"score","title":{"en":"Round 8: scores and shaken scores","hi-Latn":"Round 8: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.625,0.4287,0.125,0.26,0.125,0.1577,0.125,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"8"},{"label":"Gap","value":"0.20","tone":"bad"}]},{"caption":{"en":"Round 9 takes sherbet (2.00), chai (1.97), lassi (0.62). Times sherbet came first so far: 2.","hi-Latn":"Round 9 mein sherbet (2.00), chai (1.97), lassi (0.62). sherbet ab tak itni baar pehla aaya: 2."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[25,1,58,59],"xLabel":"word number","yLabel":"score","title":{"en":"Round 9: scores and shaken scores","hi-Latn":"Round 9: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.5556,0.4287,0.1111,0.26,0.2222,0.1577,0.1111,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"9"},{"label":"Gap","value":"0.15","tone":"bad"}]},{"caption":{"en":"Round 10 takes kaapi (3.33), chai (2.27), lassi (1.99). Times kaapi came first so far: 2.","hi-Latn":"Round 10 mein kaapi (3.33), chai (2.27), lassi (1.99). kaapi ab tak itni baar pehla aaya: 2."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[28,1,60,61],"xLabel":"word number","yLabel":"score","title":{"en":"Round 10: scores and shaken scores","hi-Latn":"Round 10: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.5,0.4287,0.1,0.26,0.2,0.1577,0.2,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"10"},{"label":"Gap","value":"0.16","tone":"bad"}]},{"caption":{"en":"Round 11 takes chai (1.72), lassi (0.85), kaapi (-0.31). Times chai came first so far: 6.","hi-Latn":"Round 11 mein chai (1.72), lassi (0.85), kaapi (-0.31). chai ab tak itni baar pehla aaya: 6."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[31,1,62,63],"xLabel":"word number","yLabel":"score","title":{"en":"Round 11: scores and shaken scores","hi-Latn":"Round 11: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.5455,0.4287,0.09091,0.26,0.1818,0.1577,0.1818,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"11"},{"label":"Gap","value":"0.17","tone":"bad"}]},{"caption":{"en":"Round 12 takes sherbet (2.90), chai (2.08), lassi (0.11). Times sherbet came first so far: 3.","hi-Latn":"Round 12 mein sherbet (2.90), chai (2.08), lassi (0.11). sherbet ab tak itni baar pehla aaya: 3."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[34,1,64,65],"xLabel":"word number","yLabel":"score","title":{"en":"Round 12: scores and shaken scores","hi-Latn":"Round 12: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.5,0.4287,0.08333,0.26,0.25,0.1577,0.1667,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"12"},{"label":"Gap","value":"0.18","tone":"bad"}]},{"caption":{"en":"Round 13 takes sherbet (2.70), kaapi (2.00), chai (1.48). Times sherbet came first so far: 4.","hi-Latn":"Round 13 mein sherbet (2.70), kaapi (2.00), chai (1.48). sherbet ab tak itni baar pehla aaya: 4."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[37,1,66,67],"xLabel":"word number","yLabel":"score","title":{"en":"Round 13: scores and shaken scores","hi-Latn":"Round 13: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.4615,0.4287,0.07692,0.26,0.3077,0.1577,0.1538,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"13"},{"label":"Gap","value":"0.18","tone":"bad"}]},{"caption":{"en":"Round 14 takes chai (1.28), sherbet (0.77), lassi (0.42). Times chai came first so far: 7.","hi-Latn":"Round 14 mein chai (1.28), sherbet (0.77), lassi (0.42). chai ab tak itni baar pehla aaya: 7."},"panels":[{"type":"plot","x":[0.5,5.5],"y":[-3,7],"marks":[40,1,68,69],"xLabel":"word number","yLabel":"score","title":{"en":"Round 14: scores and shaken scores","hi-Latn":"Round 14: scores aur hile scores"}},{"type":"bars","names":["chai","fair","lassi","fair","sherbet","fair","kaapi","fair","chaas","fair"],"values":[0.5,0.4287,0.07143,0.26,0.2857,0.1577,0.1429,0.09565,0,0.05801],"range":[0,1],"tones":["main","mute","main","mute","main","mute","main","mute","main","mute"],"title":{"en":"Came first, next to the fair chance","hi-Latn":"Pehla aaya, saath mein fair chance"}}],"readouts":[{"label":"Rounds","value":"14"},{"label":"Gap","value":"0.19","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can you draw from a softmax without working out any chance?",
+    "back": "Add the noise -ln(-ln u) to every score and take the highest one. The k highest are k different words, drawn one after another without putting any back."
+  },
+  "related": [
+    "ml-shortlist-then-share-cut",
+    "ml-boldness-knob-word-chances",
+    "ml-floor-under-the-best-word"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scores ko hilao aur sabse upar wala lo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d` aur `k` wali line se shuru hota hai, phir `n` scores ki line, phir `d` lines, har ek mein `n` random numbers.",
+      "output_format": "Har case ke liye `d` lines, har round ki `k` chuni hui ids, phir ek line mein gap, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ n ≤ 20000`, `1 ≤ d ≤ 20000`\n- Saare cases ka `n * d` milakar zyada se zyada `80000` hai.\n- `-1000 ≤ score ≤ 1000`, zyada se zyada 2 decimals\n- `0 ≤ u < 1`, zyada se zyada 6 decimals\n- Ek round ke do hile hue scores ya to ek hi score aur ek hi `u` se bane hain, ya dono minus infinity hain, ya kam se kam `0.000000001` door hain.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek word aur ek round hamesha hota hai.",
+        "ties": "Barabar hile hue scores mein chhoti id pehle aati hai.",
+        "floating": "Gap 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Kuch bhi ek ek karke chunna nahi hai: hile hue scores ki poori table ek saath ban sakti hai, har round ki ek row.",
+        "Ek round ke `k` alag words bas uski row ko ghatte kram mein lagane par pehli `k` jagah hain. Kaunsa sort barabar values ko id ke kram mein rakhta hai?",
+        "Score 1000 par `exp` toot jaata hai, isliye softmax se pehle sabse bada score ghata do. Hisse ke liye gino ki pehle column mein har id kitni baar hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har round mein k baar sabse bada hila hua score dhoondho aur mile hue word ko kaat do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poori table ek saath hilao, har row ko stable sort se ghatte kram mein lagao, pehle k columns lo aur pehla column gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Hile hue scores round 1 mein 1.367, 2.250, 1.166 aur round 2 mein 0.814, -0.476, 2.672 hain. Word 1 aadhe rounds mein pehla aaya, par uska chance sirf 0.090 hai: gap 0.410 hai."
+            },
+            {
+              "explanation": "Words 1 aur 3 ka score aur u ek hi hai, isliye chhoti id pehle aati hai. Words 0 aur 2 ka u 0 hai, wo id ke kram mein ant mein aate hain, jabki word 2 ke paas lagbhag poora chance hai: gap 1 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch words apne scores ke saath dots ki tarah. Har round mein teer har score ko upar ya neeche hilata hai aur sabse upar wale words jeette hain. Saath ke bars ginte hain ki kaunsa word kitni baar pehla aaya, uske softmax chance ke paas."
+        }
+      ],
+      "revision_card": {
+        "front": "Softmax se bina koi chance nikaale draw kaise karte hain?",
+        "back": "Har score mein -ln(-ln u) noise jodo aur sabse bada lo. Sabse bade k, k alag words hain, jaise ek ke baad ek chune gaye hon aur koi wapas na rakha ho."
+      }
+    }
+  }
+}

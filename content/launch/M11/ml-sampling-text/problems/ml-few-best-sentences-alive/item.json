@@ -1,0 +1,457 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-few-best-sentences-alive",
+  "version": 1,
+  "title": "A few best sentences stay alive",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1780,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "beam-search"
+    ],
+    "patterns": [
+      "beam-search",
+      "back-pointers",
+      "top-k"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of beam search with a length penalty, with our own rules for finished sentences and ties.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Choosing the next token",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `V`, `width`, `longest` and `alpha`, then `V` lines with the `V` numbers of a row of `table`.",
+  "output_format": "For every case two lines: the words of the best sentence, then its score with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V ≤ 300`, the sum of `V * V` over all cases is at most `90000`\n- `1 ≤ width ≤ 50`\n- `1 ≤ longest ≤ 200`, the sum of `longest` over all cases is at most `400`\n- `-50 ≤ log-chance ≤ 0`, always a multiple of `0.25`, so totals are exact; the numbers are rounded, so a row need not add up to a chance of 1\n- `0 ≤ alpha ≤ 2`, at most 2 decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "longest",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "the sum over all cases is at most 400"
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -50,
+      "max": 0
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one finished sentence with at least one word.",
+    "ties": "Equal totals go by the rank of the live sentence, then the smaller word; equal scores by fewer words, then the better rank.",
+    "floating": "The score is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-end.py"
+      },
+      "expect": "WA",
+      "why": "Stops as soon as one sentence is finished, although a longer one still alive can get a better score."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-who-is-still-alive.py"
+      },
+      "expect": "WA",
+      "why": "Lets only sentences with the end word count after the last step and uses the live ones only when nothing else is there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finished-ones-take-no-place.py"
+      },
+      "expect": "WA",
+      "why": "Fills the width with live sentences only and lets every candidate with the end word finish on top of that."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-parent-among-the-live-only.py"
+      },
+      "expect": "WA",
+      "why": "Stores the place of the old sentence among the live ones, but looks it up among all that stayed, finished ones too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-word-has-no-length.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the end word out of the length, so finished sentences are divided by too small a number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 3 1.00\n-3.00 -0.50 -1.00\n-2.00 -1.50 -1.00\n-0.25 -1.00 -2.00\n",
+          "expected": "1 2 0\n-0.583333\n",
+          "explanation": "After step 1 the sentences 1 (-0.5) and 2 (-1) live. Step 2 keeps \"2 0\" with -1.25, finished with score -0.625, and \"1 2\" with -1.5. Step 3 finishes \"1 2 0\" with -1.75, and -1.75 / 3 = -0.583 is better."
+        },
+        {
+          "input": "2\n2 1 4 0.00\n-1.00 -1.00\n-0.50 -0.25\n2 3 2 0.50\n-9.00 -0.25\n-5.00 -0.25\n",
+          "expected": "0\n-1.000000\n1 1\n-0.353553\n",
+          "explanation": "In case 1 both first words have the total -1, so the smaller word 0 stays and the sentence is finished at once. In case 2 \"1 1\" is still alive after the last step and wins with -0.5 divided by the root of 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1.00\n-2.50\n",
+          "note": "only the end word"
+        },
+        {
+          "input": "1\n3 2 1 0.70\n-2.00 -1.00 -3.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n",
+          "note": "one step only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 50 200 2.00\n-50.00\n",
+          "note": "the end word alone, large width and many steps"
+        },
+        {
+          "input": "1\n2 50 6 2.00\n-50.00 0.00\n-50.00 -0.25\n",
+          "note": "more places than candidates in the first steps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 5 1.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n",
+          "note": "every number is 0: all ties"
+        },
+        {
+          "input": "1\n2 2 4 1.00\n-1.00 -1.00\n-1.00 -1.00\n",
+          "note": "equal scores with different lengths: fewer words win"
+        },
+        {
+          "input": "1\n4 2 4 1.00\n-6.00 -1.00 -1.25 -5.00\n-6.00 -4.00 -4.00 -0.75\n-0.25 -5.00 -5.00 -5.00\n-6.00 -0.50 -5.00 -5.00\n",
+          "note": "a finished sentence with the better rank sits before the live one"
+        },
+        {
+          "input": "1\n4 2 3 0.50\n-5.00 -0.50 -3.00 -4.00\n-4.00 -6.00 -0.25 -7.00\n-0.50 -8.00 -9.00 -2.00\n-1.00 -1.00 -1.00 -1.00\n",
+          "note": "the table is read by rows and not by columns"
+        },
+        {
+          "input": "2\n3 3 6 2.00\n-1.00 -0.50 -2.00\n-0.25 -0.75 -1.00\n-0.50 -1.50 -0.75\n3 3 6 0.00\n-1.00 -0.50 -2.00\n-0.25 -0.75 -1.00\n-0.50 -1.50 -0.75\n",
+          "note": "a high alpha loves long sentences, alpha 0 does not"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          4,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          4,
+          5,
+          6,
+          "zero"
+        ],
+        [
+          14,
+          40,
+          5,
+          4,
+          6,
+          "early"
+        ],
+        [
+          15,
+          40,
+          6,
+          3,
+          6,
+          "late"
+        ],
+        [
+          16,
+          30,
+          8,
+          6,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          50,
+          200,
+          "full"
+        ],
+        [
+          22,
+          4,
+          150,
+          50,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          25,
+          12,
+          10,
+          "early"
+        ],
+        [
+          32,
+          40,
+          25,
+          12,
+          10,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For the next step a live sentence is only two things: its total and its last word. The words before that are needed only at the very end.",
+    "Put the candidates in a table with one row for each live sentence and one column for each word. Read row by row, a stable sort settles every tie by itself.",
+    "For each staying candidate store its word and the place, among all that stayed in the step before, of the sentence it came from. Walk back from the winner to read its words."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(longest * width * V * (longest + log(width * V)))",
+      "space": "O(width * V * longest)",
+      "summary": "Carry whole sentences as lists, build every candidate with a full copy, sort them all and keep every finished one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(longest * width * V * log(width * V))",
+      "space": "O(longest * width + width * V)",
+      "summary": "Keep only totals and last words, make all candidates with one addition of arrays, choose with a stable sort, and store back-pointers to read the winner at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A tree of sentences that grows one word a step. A table under it shows the totals of all candidates, and only the best few become new nodes. Finished sentences turn into the good colour; the width can be changed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"width","kind":"choice","label":{"en":"Width","hi-Latn":"Width"},"values":["1","2","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Step 1. Alive: 1, candidates: 4. The best total is -3.50. Staying: 1, finished among them: 0.","hi-Latn":"Step 1. Zinda: 1, candidates: 4. Sabse achha total -3.50 hai. Rahe: 1, unme finished: 0."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.05,"y":0.5,"text":"start","tone":"mute"},{"id":"s1_0","x":0.275,"y":0.5,"text":"chai","tone":"main"}],"edges":[{"from":"root","to":"s1_0","text":"-3.50"}],"title":{"en":"Sentences after step 1","hi-Latn":"Step 1 ke baad sentences"}},{"type":"cells","rows":[["-4.00","-3.75","-3.50","-3.75"]],"tones":[[null,null,"main",null]],"rowNames":["start"],"colNames":["end","garam","chai","lao"],"title":{"en":"Totals of all candidates","hi-Latn":"Saare candidates ke totals"}}],"readouts":[{"label":"Alive","value":"1","tone":"main"},{"label":"Finished","value":"0","tone":"good"}]},{"caption":{"en":"Step 2. Alive: 1, candidates: 4. The best total is -4.25. Staying: 1, finished among them: 1.","hi-Latn":"Step 2. Zinda: 1, candidates: 4. Sabse achha total -4.25 hai. Rahe: 1, unme finished: 1."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.05,"y":0.5,"text":"start","tone":"mute"},{"id":"s1_0","x":0.275,"y":0.5,"text":"chai","tone":"main"},{"id":"s2_0","x":0.5,"y":0.5,"text":"end","tone":"good"}],"edges":[{"from":"root","to":"s1_0","text":"-3.50"},{"from":"s1_0","to":"s2_0","text":"-0.75"}],"title":{"en":"Sentences after step 2","hi-Latn":"Step 2 ke baad sentences"}},{"type":"cells","rows":[["-4.25","-6.00","-7.50","-6.25"]],"tones":[["good",null,null,null]],"rowNames":["chai"],"colNames":["end","garam","chai","lao"],"title":{"en":"Totals of all candidates","hi-Latn":"Saare candidates ke totals"}}],"readouts":[{"label":"Alive","value":"0","tone":"main"},{"label":"Finished","value":"1","tone":"good"}]},{"caption":{"en":"With alpha 1 the winner is 'chai end': total -4.25, 2 words, score -2.125.","hi-Latn":"Alpha 1 par winner 'chai end' hai: total -4.25, 2 words, score -2.125."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.05,"y":0.5,"text":"start","tone":"mute"},{"id":"s1_0","x":0.275,"y":0.5,"text":"chai","tone":"main"},{"id":"s2_0","x":0.5,"y":0.5,"text":"end","tone":"good"}],"edges":[{"from":"root","to":"s1_0","text":"-3.50"},{"from":"s1_0","to":"s2_0","text":"-0.75"}],"title":{"en":"Sentences after step 2","hi-Latn":"Step 2 ke baad sentences"}},{"type":"cells","rows":[["chai","end","","","-4.25","-2.125"]],"tones":[["good","good","good","good","good","good"]],"colNames":["word 1","word 2","word 3","word 4","total","score"],"title":{"en":"Finished sentences, best first","hi-Latn":"Finished sentences, best pehle"}}],"readouts":[{"label":"Best score","value":"-2.125","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 1. Alive: 1, candidates: 4. The best total is -3.50. Staying: 2, finished among them: 0.","hi-Latn":"Step 1. Zinda: 1, candidates: 4. Sabse achha total -3.50 hai. Rahe: 2, unme finished: 0."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.05,"y":0.5,"text":"start","tone":"mute"},{"id":"s1_0","x":0.275,"y":0.14,"text":"chai","tone":"main"},{"id":"s1_1","x":0.275,"y":0.86,"text":"garam","tone":"main"}],"edges":[{"from":"root","to":"s1_0","text":"-3.50"},{"from":"root","to":"s1_1","text":"-3.75"}],"title":{"en":"Sentences after step 1","hi-Latn":"Step 1 ke baad sentences"}},{"type":"cells","rows":[["-4.00","-3.75","-3.50","-3.75"]],"tones":[[null,"main","main",null]],"rowNames":["start"],"colNames":["end","garam","chai","lao"],"title":{"en":"Totals of all candidates","hi-Latn":"Saare candidates ke totals"}}],"readouts":[{"label":"Alive","value":"2","tone":"main"},{"label":"Finished","value":"0","tone":"good"}]},{"caption":{"en":"Step 2. Alive: 2, candidates: 8. The best total is -4.25. Staying: 2, finished among them: 1.","hi-Latn":"Step 2. Zinda: 2, candidates: 8. Sabse achha total -4.25 hai. Rahe: 2, unme finished: 1."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.05,"y":0.5,"text":"start","tone":"mute"},{"id":"s1_0","x":0.275,"y":0.14,"text":"chai","tone":"main"},{"id":"s1_1","x":0.275,"y":0.86,"text":"garam","tone":"main"},{"id":"s2_0","x":0.5,"y":0.14,"text":"end","tone":"good"},{"id":"s2_1","x":0.5,"y":0.86,"text":"chai","tone":"main"}],"edges":[{"from":"root","to":"s1_0","text":"-3.50"},{"from":"root","to":"s1_1","text":"-3.75"},{"from":"s1_0","to":"s2_0","text":"-0.75"},{"from":"s1_1","to":"s2_1","text":"-0.75"}],"title":{"en":"Sentences after step 2","hi-Latn":"Step 2 ke baad sentences"}},{"type":"cells","rows":[["-4.25","-6.00","-7.50","-6.25"],["-5.50","-7.75","-4.50","-5.25"]],"tones":[["good",null,null,null],[null,null,"main",null]],"rowNames":["chai","garam"],"colNames":["end","garam","chai","lao"],"title":{"en":"Totals of all candidates","hi-Latn":"Saare candidates ke totals"}}],"readouts":[{"label":"Alive","value":"1","tone":"main"},{"label":"Finished","value":"1","tone":"good"}]},{"caption":{"en":"Step 3. Alive: 1, candidates: 4. The best total is -5.25. Staying: 2, finished among them: 1.","hi-Latn":"Step 3. Zinda: 1, candidates: 4. Sabse achha total -5.25 hai. Rahe: 2, unme finished: 1."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.05,"y":0.5,"text":"start","tone":"mute"},{"id":"s1_0","x":0.275,"y":0.14,"text":"chai","tone":"main"},{"id":"s1_1","x":0.275,"y":0.86,"text":"garam","tone":"main"},{"id":"s2_0","x":0.5,"y":0.14,"text":"end","tone":"good"},{"id":"s2_1","x":0.5,"y":0.86,"text":"chai","tone":"main"},{"id":"s3_0","x":0.725,"y":0.14,"text":"end","tone":"good"},{"id":"s3_1","x":0.725,"y":0.86,"text":"garam","tone":"main"}],"edges":[{"from":"root","to":"s1_0","text":"-3.50"},{"from":"root","to":"s1_1","text":"-3.75"},{"from":"s1_0","to":"s2_0","text":"-0.75"},{"from":"s1_1","to":"s2_1","text":"-0.75"},{"from":"s2_1","to":"s3_0","text":"-0.75"},{"from":"s2_1","to":"s3_1","text":"-2.50"}],"title":{"en":"Sentences after step 3","hi-Latn":"Step 3 ke baad sentences"}},{"type":"cells","rows":[["-5.25","-7.00","-8.50","-7.25"]],"tones":[["good","main",null,null]],"rowNames":["chai"],"colNames":["end","garam","chai","lao"],"title":{"en":"Totals of all candidates","hi-Latn":"Saare candidates ke totals"}}],"readouts":[{"label":"Alive","value":"1","tone":"main"},{"label":"Finished","value":"2","tone":"good"}]},{"caption":{"en":"Step 4. Alive: 1, candidates: 4. The best total is -7.75. Staying: 2, finished among them: 2.","hi-Latn":"Step 4. Zinda: 1, candidates: 4. Sabse achha total -7.75 hai. Rahe: 2, unme finished: 2."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.05,"y":0.5,"text":"start","tone":"mute"},{"id":"s1_0","x":0.275,"y":0.14,"text":"chai","tone":"main"},{"id":"s1_1","x":0.275,"y":0.86,"text":"garam","tone":"main"},{"id":"s2_0","x":0.5,"y":0.14,"text":"end","tone":"good"},{"id":"s2_1","x":0.5,"y":0.86,"text":"chai","tone":"main"},{"id":"s3_0","x":0.725,"y":0.14,"text":"end","tone":"good"},{"id":"s3_1","x":0.725,"y":0.86,"text":"garam","tone":"main"},{"id":"s4_0","x":0.95,"y":0.14,"text":"chai","tone":"good"},{"id":"s4_1","x":0.95,"y":0.86,"text":"lao","tone":"good"}],"edges":[{"from":"root","to":"s1_0","text":"-3.50"},{"from":"root","to":"s1_1","text":"-3.75"},{"from":"s1_0","to":"s2_0","text":"-0.75"},{"from":"s1_1","to":"s2_1","text":"-0.75"},{"from":"s2_1","to":"s3_0","text":"-0.75"},{"from":"s2_1","to":"s3_1","text":"-2.50"},{"from":"s3_1","to":"s4_0","text":"-0.75"},{"from":"s3_1","to":"s4_1","text":"-1.50"}],"title":{"en":"Sentences after step 4","hi-Latn":"Step 4 ke baad sentences"}},{"type":"cells","rows":[["-8.75","-11.00","-7.75","-8.50"]],"tones":[[null,null,"good","good"]],"rowNames":["garam"],"colNames":["end","garam","chai","lao"],"title":{"en":"Totals of all candidates","hi-Latn":"Saare candidates ke totals"}}],"readouts":[{"label":"Alive","value":"0","tone":"main"},{"label":"Finished","value":"4","tone":"good"}]},{"caption":{"en":"With alpha 1 the winner is 'garam chai end': total -5.25, 3 words, score -1.750.","hi-Latn":"Alpha 1 par winner 'garam chai end' hai: total -5.25, 3 words, score -1.750."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.05,"y":0.5,"text":"start","tone":"mute"},{"id":"s1_0","x":0.275,"y":0.14,"text":"chai","tone":"main"},{"id":"s1_1","x":0.275,"y":0.86,"text":"garam","tone":"main"},{"id":"s2_0","x":0.5,"y":0.14,"text":"end","tone":"good"},{"id":"s2_1","x":0.5,"y":0.86,"text":"chai","tone":"main"},{"id":"s3_0","x":0.725,"y":0.14,"text":"end","tone":"good"},{"id":"s3_1","x":0.725,"y":0.86,"text":"garam","tone":"main"},{"id":"s4_0","x":0.95,"y":0.14,"text":"chai","tone":"good"},{"id":"s4_1","x":0.95,"y":0.86,"text":"lao","tone":"good"}],"edges":[{"from":"root","to":"s1_0","text":"-3.50"},{"from":"root","to":"s1_1","text":"-3.75"},{"from":"s1_0","to":"s2_0","text":"-0.75"},{"from":"s1_1","to":"s2_1","text":"-0.75"},{"from":"s2_1","to":"s3_0","text":"-0.75"},{"from":"s2_1","to":"s3_1","text":"-2.50"},{"from":"s3_1","to":"s4_0","text":"-0.75"},{"from":"s3_1","to":"s4_1","text":"-1.50"}],"title":{"en":"Sentences after step 4","hi-Latn":"Step 4 ke baad sentences"}},{"type":"cells","rows":[["garam","chai","end","","-5.25","-1.750"],["garam","chai","garam","chai","-7.75","-1.938"],["chai","end","","","-4.25","-2.125"],["garam","chai","garam","lao","-8.50","-2.125"]],"tones":[["good","good","good","good","good","good"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"colNames":["word 1","word 2","word 3","word 4","total","score"],"title":{"en":"Finished sentences, best first","hi-Latn":"Finished sentences, best pehle"}}],"readouts":[{"label":"Best score","value":"-1.750","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 1. Alive: 1, candidates: 4. The best total is -3.50. Staying: 3, finished among them: 0.","hi-Latn":"Step 1. Zinda: 1, candidates: 4. Sabse achha total -3.50 hai. Rahe: 3, unme finished: 0."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.05,"y":0.5,"text":"start","tone":"mute"},{"id":"s1_0","x":0.275,"y":0.14,"text":"chai","tone":"main"},{"id":"s1_1","x":0.275,"y":0.5,"text":"garam","tone":"main"},{"id":"s1_2","x":0.275,"y":0.86,"text":"lao","tone":"main"}],"edges":[{"from":"root","to":"s1_0","text":"-3.50"},{"from":"root","to":"s1_1","text":"-3.75"},{"from":"root","to":"s1_2","text":"-3.75"}],"title":{"en":"Sentences after step 1","hi-Latn":"Step 1 ke baad sentences"}},{"type":"cells","rows":[["-4.00","-3.75","-3.50","-3.75"]],"tones":[[null,"main","main","main"]],"rowNames":["start"],"colNames":["end","garam","chai","lao"],"title":{"en":"Totals of all candidates","hi-Latn":"Saare candidates ke totals"}}],"readouts":[{"label":"Alive","value":"3","tone":"main"},{"label":"Finished","value":"0","tone":"good"}]},{"caption":{"en":"Step 2. Alive: 3, candidates: 12. The best total is -4.25. Staying: 3, finished among them: 1.","hi-Latn":"Step 2. Zinda: 3, candidates: 12. Sabse achha total -4.25 hai. Rahe: 3, unme finished: 1."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.05,"y":0.5,"text":"start","tone":"mute"},{"id":"s1_0","x":0.275,"y":0.14,"text":"chai","tone":"main"},{"id":"s1_1","x":0.275,"y":0.5,"text":"garam","tone":"main"},{"id":"s1_2","x":0.275,"y":0.86,"text":"lao","tone":"main"},{"id":"s2_0","x":0.5,"y":0.14,"text":"end","tone":"good"},{"id":"s2_1","x":0.5,"y":0.5,"text":"chai","tone":"main"},{"id":"s2_2","x":0.5,"y":0.86,"text":"garam","tone":"main"}],"edges":[{"from":"root","to":"s1_0","text":"-3.50"},{"from":"root","to":"s1_1","text":"-3.75"},{"from":"root","to":"s1_2","text":"-3.75"},{"from":"s1_0","to":"s2_0","text":"-0.75"},{"from":"s1_1","to":"s2_1","text":"-0.75"},{"from":"s1_2","to":"s2_2","text":"-1.00"}],"title":{"en":"Sentences after step 2","hi-Latn":"Step 2 ke baad sentences"}},{"type":"cells","rows":[["-4.25","-6.00","-7.50","-6.25"],["-5.50","-7.75","-4.50","-5.25"],["-5.25","-4.75","-6.00","-7.75"]],"tones":[["good",null,null,null],[null,null,"main",null],[null,"main",null,null]],"rowNames":["chai","garam","lao"],"colNames":["end","garam","chai","lao"],"title":{"en":"Totals of all candidates","hi-Latn":"Saare candidates ke totals"}}],"readouts":[{"label":"Alive","value":"2","tone":"main"},{"label":"Finished","value":"1","tone":"good"}]},{"caption":{"en":"Step 3. Alive: 2, candidates: 8. The best total is -5.25. Staying: 3, finished among them: 1.","hi-Latn":"Step 3. Zinda: 2, candidates: 8. Sabse achha total -5.25 hai. Rahe: 3, unme finished: 1."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.05,"y":0.5,"text":"start","tone":"mute"},{"id":"s1_0","x":0.275,"y":0.14,"text":"chai","tone":"main"},{"id":"s1_1","x":0.275,"y":0.5,"text":"garam","tone":"main"},{"id":"s1_2","x":0.275,"y":0.86,"text":"lao","tone":"main"},{"id":"s2_0","x":0.5,"y":0.14,"text":"end","tone":"good"},{"id":"s2_1","x":0.5,"y":0.5,"text":"chai","tone":"main"},{"id":"s2_2","x":0.5,"y":0.86,"text":"garam","tone":"main"},{"id":"s3_0","x":0.725,"y":0.14,"text":"end","tone":"good"},{"id":"s3_1","x":0.725,"y":0.5,"text":"chai","tone":"main"},{"id":"s3_2","x":0.725,"y":0.86,"text":"lao","tone":"main"}],"edges":[{"from":"root","to":"s1_0","text":"-3.50"},{"from":"root","to":"s1_1","text":"-3.75"},{"from":"root","to":"s1_2","text":"-3.75"},{"from":"s1_0","to":"s2_0","text":"-0.75"},{"from":"s1_1","to":"s2_1","text":"-0.75"},{"from":"s1_2","to":"s2_2","text":"-1.00"},{"from":"s2_1","to":"s3_0","text":"-0.75"},{"from":"s2_2","to":"s3_1","text":"-0.75"},{"from":"s2_2","to":"s3_2","text":"-1.50"}],"title":{"en":"Sentences after step 3","hi-Latn":"Step 3 ke baad sentences"}},{"type":"cells","rows":[["-5.25","-7.00","-8.50","-7.25"],["-6.50","-8.75","-5.50","-6.25"]],"tones":[["good",null,null,null],[null,null,"main","main"]],"rowNames":["chai","garam"],"colNames":["end","garam","chai","lao"],"title":{"en":"Totals of all candidates","hi-Latn":"Saare candidates ke totals"}}],"readouts":[{"label":"Alive","value":"2","tone":"main"},{"label":"Finished","value":"2","tone":"good"}]},{"caption":{"en":"Step 4. Alive: 2, candidates: 8. The best total is -6.25. Staying: 3, finished among them: 3.","hi-Latn":"Step 4. Zinda: 2, candidates: 8. Sabse achha total -6.25 hai. Rahe: 3, unme finished: 3."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.05,"y":0.5,"text":"start","tone":"mute"},{"id":"s1_0","x":0.275,"y":0.14,"text":"chai","tone":"main"},{"id":"s1_1","x":0.275,"y":0.5,"text":"garam","tone":"main"},{"id":"s1_2","x":0.275,"y":0.86,"text":"lao","tone":"main"},{"id":"s2_0","x":0.5,"y":0.14,"text":"end","tone":"good"},{"id":"s2_1","x":0.5,"y":0.5,"text":"chai","tone":"main"},{"id":"s2_2","x":0.5,"y":0.86,"text":"garam","tone":"main"},{"id":"s3_0","x":0.725,"y":0.14,"text":"end","tone":"good"},{"id":"s3_1","x":0.725,"y":0.5,"text":"chai","tone":"main"},{"id":"s3_2","x":0.725,"y":0.86,"text":"lao","tone":"main"},{"id":"s4_0","x":0.95,"y":0.14,"text":"end","tone":"good"},{"id":"s4_1","x":0.95,"y":0.5,"text":"garam","tone":"good"},{"id":"s4_2","x":0.95,"y":0.86,"text":"end","tone":"good"}],"edges":[{"from":"root","to":"s1_0","text":"-3.50"},{"from":"root","to":"s1_1","text":"-3.75"},{"from":"root","to":"s1_2","text":"-3.75"},{"from":"s1_0","to":"s2_0","text":"-0.75"},{"from":"s1_1","to":"s2_1","text":"-0.75"},{"from":"s1_2","to":"s2_2","text":"-1.00"},{"from":"s2_1","to":"s3_0","text":"-0.75"},{"from":"s2_2","to":"s3_1","text":"-0.75"},{"from":"s2_2","to":"s3_2","text":"-1.50"},{"from":"s3_1","to":"s4_0","text":"-0.75"},{"from":"s3_2","to":"s4_1","text":"-1.00"},{"from":"s3_2","to":"s4_2","text":"-1.50"}],"title":{"en":"Sentences after step 4","hi-Latn":"Step 4 ke baad sentences"}},{"type":"cells","rows":[["-6.25","-8.00","-9.50","-8.25"],["-7.75","-7.25","-8.50","-10.25"]],"tones":[["good",null,null,null],["good","good",null,null]],"rowNames":["chai","lao"],"colNames":["end","garam","chai","lao"],"title":{"en":"Totals of all candidates","hi-Latn":"Saare candidates ke totals"}}],"readouts":[{"label":"Alive","value":"0","tone":"main"},{"label":"Finished","value":"5","tone":"good"}]},{"caption":{"en":"With alpha 1 the winner is 'lao garam chai end': total -6.25, 4 words, score -1.562.","hi-Latn":"Alpha 1 par winner 'lao garam chai end' hai: total -6.25, 4 words, score -1.562."},"panels":[{"type":"net","nodes":[{"id":"root","x":0.05,"y":0.5,"text":"start","tone":"mute"},{"id":"s1_0","x":0.275,"y":0.14,"text":"chai","tone":"main"},{"id":"s1_1","x":0.275,"y":0.5,"text":"garam","tone":"main"},{"id":"s1_2","x":0.275,"y":0.86,"text":"lao","tone":"main"},{"id":"s2_0","x":0.5,"y":0.14,"text":"end","tone":"good"},{"id":"s2_1","x":0.5,"y":0.5,"text":"chai","tone":"main"},{"id":"s2_2","x":0.5,"y":0.86,"text":"garam","tone":"main"},{"id":"s3_0","x":0.725,"y":0.14,"text":"end","tone":"good"},{"id":"s3_1","x":0.725,"y":0.5,"text":"chai","tone":"main"},{"id":"s3_2","x":0.725,"y":0.86,"text":"lao","tone":"main"},{"id":"s4_0","x":0.95,"y":0.14,"text":"end","tone":"good"},{"id":"s4_1","x":0.95,"y":0.5,"text":"garam","tone":"good"},{"id":"s4_2","x":0.95,"y":0.86,"text":"end","tone":"good"}],"edges":[{"from":"root","to":"s1_0","text":"-3.50"},{"from":"root","to":"s1_1","text":"-3.75"},{"from":"root","to":"s1_2","text":"-3.75"},{"from":"s1_0","to":"s2_0","text":"-0.75"},{"from":"s1_1","to":"s2_1","text":"-0.75"},{"from":"s1_2","to":"s2_2","text":"-1.00"},{"from":"s2_1","to":"s3_0","text":"-0.75"},{"from":"s2_2","to":"s3_1","text":"-0.75"},{"from":"s2_2","to":"s3_2","text":"-1.50"},{"from":"s3_1","to":"s4_0","text":"-0.75"},{"from":"s3_2","to":"s4_1","text":"-1.00"},{"from":"s3_2","to":"s4_2","text":"-1.50"}],"title":{"en":"Sentences after step 4","hi-Latn":"Step 4 ke baad sentences"}},{"type":"cells","rows":[["lao","garam","chai","end","-6.25","-1.562"],["garam","chai","end","","-5.25","-1.750"],["lao","garam","lao","garam","-7.25","-1.812"],["lao","garam","lao","end","-7.75","-1.938"],["chai","end","","","-4.25","-2.125"]],"tones":[["good","good","good","good","good","good"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"colNames":["word 1","word 2","word 3","word 4","total","score"],"title":{"en":"Finished sentences, best first","hi-Latn":"Finished sentences, best pehle"}}],"readouts":[{"label":"Best score","value":"-1.562","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In beam search, what must be stored to find the winning sentence at the end?",
+    "back": "For each step the kept words and, for each, its parent's place among all that were kept in the step before. Live sentences carry only a total and a last word; finished ones are compared by total / length^alpha."
+  },
+  "related": [
+    "ml-word-game-nudged-pick",
+    "ml-shortlist-then-share-cut",
+    "ml-secret-green-word-check"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuch sabse achhe sentences zinda rehte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `V`, `width`, `longest` aur `alpha` wali line se shuru hota hai, phir `V` lines, har ek mein `table` ki ek row ke `V` numbers.",
+      "output_format": "Har case ke liye do lines: sabse achhe sentence ke words, phir uska score 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V ≤ 300`, saare cases ka `V * V` milakar zyada se zyada `90000`\n- `1 ≤ width ≤ 50`\n- `1 ≤ longest ≤ 200`, saare cases ka `longest` milakar zyada se zyada `400`\n- `-50 ≤ log-chance ≤ 0`, hamesha `0.25` ka multiple, isliye totals exact hain; numbers round kiye hue hain, isliye ek row ke chances ka jod 1 hona zaroori nahi\n- `0 ≤ alpha ≤ 2`, zyada se zyada 2 decimals",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek word wala ek finished sentence hamesha hota hai.",
+        "ties": "Barabar totals mein zinda sentence ka rank, phir chhota word; barabar scores mein kam words, phir behtar rank.",
+        "floating": "Score 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Agle step ke liye zinda sentence sirf do cheezein hai: uska total aur uska aakhri word. Usse pehle ke words sirf bilkul ant mein chahiye.",
+        "Candidates ko ek table mein rakho, har zinda sentence ki ek row aur har word ka ek column. Row by row padho to stable sort har tie apne aap suljha deta hai.",
+        "Har rehne wale candidate ke liye uska word aur wo jagah rakho jahan uska purana sentence pichhle step ke saare rehne walon mein tha. Winner se peeche chal kar words padh lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore sentences ko lists ki tarah saath rakho, har candidate poori copy se banao, sabko sort karo aur har finished ko rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf totals aur aakhri words rakho, saare candidates arrays ke ek jod se banao, stable sort se chuno, aur ant mein winner padhne ke liye back-pointers rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Step 1 ke baad sentences 1 (-0.5) aur 2 (-1) zinda hain. Step 2 mein \"2 0\" total -1.25 ke saath rehta hai, score -0.625 par finished, aur \"1 2\" total -1.5 ke saath. Step 3 \"1 2 0\" ko -1.75 par khatam karta hai, aur -1.75 / 3 = -0.583 behtar hai."
+            },
+            {
+              "explanation": "Case 1 mein dono pehle words ka total -1 hai, isliye chhota word 0 rehta hai aur sentence turant finished hai. Case 2 mein \"1 1\" aakhri step ke baad bhi zinda hai aur -0.5 bhaag root 2 ke saath jeetta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Sentences ka ek tree jo har step mein ek word badhta hai. Saath ki table saare candidates ke totals dikhati hai, aur sirf sabse achhe kuch naye nodes bante hain. Finished sentences achhe rang mein aate hain; width badli ja sakti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Beam search mein ant mein winner sentence paane ke liye kya rakhna padta hai?",
+        "back": "Har step ke bache words aur har ek ke parent ki jagah, pichhle step ke saare bache walon mein. Zinda sentences sirf total aur aakhri word rakhte hain; finished walon ko total / length^alpha se compare karte hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,448 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-floor-under-the-best-word",
+  "version": 1,
+  "title": "A floor under the best word",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1540,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "softmax"
+    ],
+    "patterns": [
+      "closed-form",
+      "binary-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own numbers and tests; the idea of min-p sampling, turned into two questions to solve by hand.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Choosing the next token",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` and `q`, then a line with the `n` scores, then `q` lines, each with one setting: temperature, floor and wanted count.",
+  "output_format": "For every setting one line: the number of surviving words, and the lowest temperature with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`, the sum of `n` over all cases is at most `50000`\n- `1 ≤ q ≤ 20000`, the sum of `q` over all cases is at most `20000`\n- `-1000 ≤ score ≤ 1000`, at most 2 decimals\n- `0.01 ≤ temperature ≤ 100`, at most 2 decimals\n- The floor is `1`, or from `0.001` to `0.99` with at most 3 decimals; the wanted count is from `1` to `n`.\n- A word is never so close to the floor that rounding decides, except a word with the best score itself.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "temperature",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "floor",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.001"
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one word and one setting.",
+    "ties": "Words with the best score always survive, also when the floor is 1.",
+    "no_answer": "Write -1 when no temperature lets enough words survive.",
+    "floating": "Temperatures are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-temperature.py"
+      },
+      "expect": "WA",
+      "why": "Applies the floor to the chances at temperature 1, so the count does not move when the temperature does."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-floor-of-one-has-an-answer.py"
+      },
+      "expect": "WA",
+      "why": "Treats a floor of 1 like any other and never says -1 when words with a lower score can not survive."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-word-too-far.py"
+      },
+      "expect": "WA",
+      "why": "Counts the wanted words without the best word itself, so it asks for one word too many."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-floor-on-the-chance-itself.py"
+      },
+      "expect": "WA",
+      "why": "Compares the chance with m directly and not with m times the best chance, which throws out far too many words."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3\n3.00 1.00 2.00 0.00\n1.00 0.200 2\n2.00 0.200 4\n0.50 1.000 2\n",
+          "expected": "2 0.621335\n4 1.864005\n1 -1.000000\n",
+          "explanation": "At temperature 1 the chances are 0.644, 0.087, 0.237 and 0.032; the floor is 0.129, so 2 words survive. For the third setting only a word as good as the best can survive, and there is no second one."
+        },
+        {
+          "input": "1\n3 2\n5.00 5.00 1.00\n1.00 1.000 2\n4.00 0.500 3\n",
+          "expected": "2 0.000000\n2 5.770780\n",
+          "explanation": "Two words share the best score, so both survive at every temperature. The third word needs a temperature of about 5.77 with a floor of 0.5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0.00\n1.00 0.500 1\n",
+          "note": "one word"
+        },
+        {
+          "input": "1\n2 2\n0.00 1.00\n1.00 0.300 2\n1.00 0.500 2\n",
+          "note": "two words"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n-1000.00 1000.00\n100.00 0.001 2\n0.01 0.001 1\n0.01 1.000 2\n",
+          "note": "the ends of the score range"
+        },
+        {
+          "input": "1\n4 3\n1.00 1.00 0.99 0.00\n1.00 0.990 3\n0.50 0.990 4\n100.00 0.001 4\n",
+          "note": "the highest and the lowest floor below 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3\n-7.50 -7.50 -7.50 -7.50 -7.50\n0.01 1.000 5\n3.00 0.990 5\n1.00 0.001 1\n",
+          "note": "all words equal: everything survives everywhere"
+        },
+        {
+          "input": "1\n5 3\n2.00 4.00 4.00 1.00 4.00\n9.00 1.000 3\n9.00 1.000 4\n9.00 1.000 1\n",
+          "note": "a floor of 1 with a wanted count inside and outside the tie"
+        },
+        {
+          "input": "1\n4 3\n999.00 998.00 1000.00 990.00\n0.01 0.500 2\n1.00 0.200 3\n5.00 0.200 4\n",
+          "note": "scores where a plain exp overflows"
+        },
+        {
+          "input": "1\n12 2\n1.00 0.90 0.80 0.70 0.60 0.50 0.40 0.30 0.20 0.10 0.00 -0.10\n1.00 0.500 7\n2.00 0.400 12\n",
+          "note": "many weak words make every chance small"
+        },
+        {
+          "input": "1\n4 4\n0.00 -1.00 -2.00 -4.00\n0.25 0.100 3\n0.50 0.100 3\n1.00 0.100 3\n4.00 0.100 3\n",
+          "note": "the temperature matters for the count and not for the second answer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          6,
+          6,
+          "high"
+        ],
+        [
+          14,
+          40,
+          6,
+          6,
+          "wide"
+        ],
+        [
+          15,
+          60,
+          4,
+          5,
+          "tie"
+        ],
+        [
+          16,
+          30,
+          15,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          300,
+          "tie"
+        ],
+        [
+          32,
+          60,
+          800,
+          300,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Divide the chance of a word by the chance of the best word. What happens to the long sum under the line?",
+    "Take the logarithm of the survival rule. It becomes a rule about how far a score is below the best score.",
+    "Word number `need` in falling order of score is the last one that has to get in. Turn its rule around so that the temperature stands alone, and look at a floor of 1 separately."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "For each setting work out every word's chance and count; for the lowest temperature search between a cold and a hot one by halving."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "A word survives when its distance to the best score is at most T times the log of 1/m; sort the distances once, count by binary search, and solve the same rule for T."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven words as columns with their chances, and a dashed floor that hangs under the tallest one. The slider raises the temperature: the columns grow more even and more of them stand above the floor. A second plot counts the survivors.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"m","kind":"choice","label":{"en":"Floor m","hi-Latn":"Floor m"},"values":["0.05","0.2","0.5"],"start":1},{"id":"T","kind":"slider","label":{"en":"Temperature","hi-Latn":"Temperature"},"values":["0.3","0.5","0.8","1","1.3","1.7","2.2","3"],"start":3}],"marks":[{"type":"rects","boxes":[[0.6,0,1.4,0.9481]],"tone":"good"},{"type":"rects","boxes":[[1.6,0,2.4,0.0472],[2.6,0,3.4,0.004578],[3.6,0,4.4,0.00008384],[4.6,0,5.4,0.00000813],[5.6,0,6.4,1.489e-7],[6.6,0,7.4,3.806e-9]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.04741,7.6,0.04741]],"tone":"main","dashed":true},{"type":"line","points":[[0.2,1],[0.25,1],[0.3,1],[0.35,2],[0.4,2],[0.45,2],[0.5,2],[0.55,3],[0.6,3],[0.65,3],[0.7,3],[0.75,3],[0.8,3],[0.85,3],[0.9,3],[0.95,4],[1,4],[1.05,4],[1.1,4],[1.15,4],[1.2,5],[1.25,5],[1.3,5],[1.35,5],[1.4,5],[1.45,5],[1.5,5],[1.55,5],[1.6,6],[1.65,6],[1.7,6],[1.75,6],[1.8,6],[1.85,6],[1.9,6],[1.95,7],[2,7],[2.05,7],[2.1,7],[2.15,7],[2.2,7],[2.25,7],[2.3,7],[2.35,7],[2.4,7],[2.45,7],[2.5,7],[2.55,7],[2.6,7],[2.65,7],[2.7,7],[2.75,7],[2.8,7],[2.85,7],[2.9,7],[2.95,7],[3,7],[3.05,7],[3.1,7],[3.15,7],[3.2,7]],"tone":"mute"},{"type":"dots","points":[[0.3,1]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.8259],[1.6,0,2.4,0.1365]],"tone":"good"},{"type":"rects","boxes":[[2.6,0,3.4,0.03367],[3.6,0,4.4,0.003054],[4.6,0,5.4,0.0007531],[5.6,0,6.4,0.00006832],[6.6,0,7.4,0.000007571]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.0413,7.6,0.0413]],"tone":"main","dashed":true},{"type":"dots","points":[[0.5,2]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.6639],[1.6,0,2.4,0.2155],[2.6,0,3.4,0.08985]],"tone":"good"},{"type":"rects","boxes":[[3.6,0,4.4,0.02005],[4.6,0,5.4,0.008357],[5.6,0,6.4,0.001865],[6.6,0,7.4,0.0004715]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.03319,7.6,0.03319]],"tone":"main","dashed":true},{"type":"dots","points":[[0.8,3]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.5842],[1.6,0,2.4,0.2375],[2.6,0,3.4,0.118],[3.6,0,4.4,0.03553]],"tone":"good"},{"type":"rects","boxes":[[4.6,0,5.4,0.01764],[5.6,0,6.4,0.005314],[6.6,0,7.4,0.001769]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.02921,7.6,0.02921]],"tone":"main","dashed":true},{"type":"dots","points":[[1,4]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.4964],[1.6,0,2.4,0.2484],[2.6,0,3.4,0.145],[3.6,0,4.4,0.0576],[4.6,0,5.4,0.03362]],"tone":"good"},{"type":"rects","boxes":[[5.6,0,6.4,0.01336],[6.6,0,7.4,0.00573]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.02482,7.6,0.02482]],"tone":"main","dashed":true},{"type":"dots","points":[[1.3,5]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.4175],[1.6,0,2.4,0.2459],[2.6,0,3.4,0.1629],[3.6,0,4.4,0.08041],[4.6,0,5.4,0.05327],[5.6,0,6.4,0.0263]],"tone":"good"},{"type":"rects","boxes":[[6.6,0,7.4,0.01377]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.02087,7.6,0.02087]],"tone":"main","dashed":true},{"type":"dots","points":[[1.7,6]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.3545],[1.6,0,2.4,0.2355],[2.6,0,3.4,0.1713],[3.6,0,4.4,0.09928],[4.6,0,5.4,0.07222],[5.6,0,6.4,0.04186],[6.6,0,7.4,0.02539]],"tone":"good"},{"type":"segments","pairs":[[0.4,0.01772,7.6,0.01772]],"tone":"main","dashed":true},{"type":"dots","points":[[2.2,7]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.2954],[1.6,0,2.4,0.2188],[2.6,0,3.4,0.1733],[3.6,0,4.4,0.1162],[4.6,0,5.4,0.09198],[5.6,0,6.4,0.06166],[6.6,0,7.4,0.04273]],"tone":"good"},{"type":"segments","pairs":[[0.4,0.01477,7.6,0.01477]],"tone":"main","dashed":true},{"type":"dots","points":[[3,7]],"tone":"main","big":true},{"type":"segments","pairs":[[0.4,0.1896,7.6,0.1896]],"tone":"main","dashed":true},{"type":"line","points":[[0.2,1],[0.25,1],[0.3,1],[0.35,1],[0.4,1],[0.45,1],[0.5,1],[0.55,1],[0.6,2],[0.65,2],[0.7,2],[0.75,2],[0.8,2],[0.85,2],[0.9,2],[0.95,2],[1,3],[1.05,3],[1.1,3],[1.15,3],[1.2,3],[1.25,3],[1.3,3],[1.35,3],[1.4,3],[1.45,3],[1.5,3],[1.55,3],[1.6,3],[1.65,3],[1.7,3],[1.75,4],[1.8,4],[1.85,4],[1.9,4],[1.95,4],[2,4],[2.05,4],[2.1,4],[2.15,4],[2.2,5],[2.25,5],[2.3,5],[2.35,5],[2.4,5],[2.45,5],[2.5,5],[2.55,5],[2.6,5],[2.65,5],[2.7,5],[2.75,5],[2.8,5],[2.85,5],[2.9,5],[2.95,6],[3,6],[3.05,6],[3.1,6],[3.15,6],[3.2,6]],"tone":"mute"},{"type":"rects","boxes":[[0.6,0,1.4,0.8259]],"tone":"good"},{"type":"rects","boxes":[[1.6,0,2.4,0.1365],[2.6,0,3.4,0.03367],[3.6,0,4.4,0.003054],[4.6,0,5.4,0.0007531],[5.6,0,6.4,0.00006832],[6.6,0,7.4,0.000007571]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.1652,7.6,0.1652]],"tone":"main","dashed":true},{"type":"dots","points":[[0.5,1]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.6639],[1.6,0,2.4,0.2155]],"tone":"good"},{"type":"rects","boxes":[[2.6,0,3.4,0.08985],[3.6,0,4.4,0.02005],[4.6,0,5.4,0.008357],[5.6,0,6.4,0.001865],[6.6,0,7.4,0.0004715]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.1328,7.6,0.1328]],"tone":"main","dashed":true},{"type":"dots","points":[[0.8,2]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.5842],[1.6,0,2.4,0.2375],[2.6,0,3.4,0.118]],"tone":"good"},{"type":"rects","boxes":[[3.6,0,4.4,0.03553],[4.6,0,5.4,0.01764],[5.6,0,6.4,0.005314],[6.6,0,7.4,0.001769]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.1168,7.6,0.1168]],"tone":"main","dashed":true},{"type":"dots","points":[[1,3]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.4964],[1.6,0,2.4,0.2484],[2.6,0,3.4,0.145]],"tone":"good"},{"type":"rects","boxes":[[3.6,0,4.4,0.0576],[4.6,0,5.4,0.03362],[5.6,0,6.4,0.01336],[6.6,0,7.4,0.00573]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.09927,7.6,0.09927]],"tone":"main","dashed":true},{"type":"dots","points":[[1.3,3]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.4175],[1.6,0,2.4,0.2459],[2.6,0,3.4,0.1629]],"tone":"good"},{"type":"rects","boxes":[[3.6,0,4.4,0.08041],[4.6,0,5.4,0.05327],[5.6,0,6.4,0.0263],[6.6,0,7.4,0.01377]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.0835,7.6,0.0835]],"tone":"main","dashed":true},{"type":"dots","points":[[1.7,3]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.3545],[1.6,0,2.4,0.2355],[2.6,0,3.4,0.1713],[3.6,0,4.4,0.09928],[4.6,0,5.4,0.07222]],"tone":"good"},{"type":"rects","boxes":[[5.6,0,6.4,0.04186],[6.6,0,7.4,0.02539]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.0709,7.6,0.0709]],"tone":"main","dashed":true},{"type":"dots","points":[[2.2,5]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.2954],[1.6,0,2.4,0.2188],[2.6,0,3.4,0.1733],[3.6,0,4.4,0.1162],[4.6,0,5.4,0.09198],[5.6,0,6.4,0.06166]],"tone":"good"},{"type":"rects","boxes":[[6.6,0,7.4,0.04273]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.05908,7.6,0.05908]],"tone":"main","dashed":true},{"type":"dots","points":[[3,6]],"tone":"main","big":true},{"type":"segments","pairs":[[0.4,0.4741,7.6,0.4741]],"tone":"main","dashed":true},{"type":"line","points":[[0.2,1],[0.25,1],[0.3,1],[0.35,1],[0.4,1],[0.45,1],[0.5,1],[0.55,1],[0.6,1],[0.65,1],[0.7,1],[0.75,1],[0.8,1],[0.85,1],[0.9,1],[0.95,1],[1,1],[1.05,1],[1.1,1],[1.15,1],[1.2,1],[1.25,1],[1.3,2],[1.35,2],[1.4,2],[1.45,2],[1.5,2],[1.55,2],[1.6,2],[1.65,2],[1.7,2],[1.75,2],[1.8,2],[1.85,2],[1.9,2],[1.95,2],[2,2],[2.05,2],[2.1,2],[2.15,2],[2.2,2],[2.25,2],[2.3,2],[2.35,3],[2.4,3],[2.45,3],[2.5,3],[2.55,3],[2.6,3],[2.65,3],[2.7,3],[2.75,3],[2.8,3],[2.85,3],[2.9,3],[2.95,3],[3,3],[3.05,3],[3.1,3],[3.15,3],[3.2,3]],"tone":"mute"},{"type":"segments","pairs":[[0.4,0.413,7.6,0.413]],"tone":"main","dashed":true},{"type":"rects","boxes":[[0.6,0,1.4,0.6639]],"tone":"good"},{"type":"rects","boxes":[[1.6,0,2.4,0.2155],[2.6,0,3.4,0.08985],[3.6,0,4.4,0.02005],[4.6,0,5.4,0.008357],[5.6,0,6.4,0.001865],[6.6,0,7.4,0.0004715]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.3319,7.6,0.3319]],"tone":"main","dashed":true},{"type":"dots","points":[[0.8,1]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.5842]],"tone":"good"},{"type":"rects","boxes":[[1.6,0,2.4,0.2375],[2.6,0,3.4,0.118],[3.6,0,4.4,0.03553],[4.6,0,5.4,0.01764],[5.6,0,6.4,0.005314],[6.6,0,7.4,0.001769]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.2921,7.6,0.2921]],"tone":"main","dashed":true},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.4964],[1.6,0,2.4,0.2484]],"tone":"good"},{"type":"rects","boxes":[[2.6,0,3.4,0.145],[3.6,0,4.4,0.0576],[4.6,0,5.4,0.03362],[5.6,0,6.4,0.01336],[6.6,0,7.4,0.00573]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.2482,7.6,0.2482]],"tone":"main","dashed":true},{"type":"dots","points":[[1.3,2]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.4175],[1.6,0,2.4,0.2459]],"tone":"good"},{"type":"rects","boxes":[[2.6,0,3.4,0.1629],[3.6,0,4.4,0.08041],[4.6,0,5.4,0.05327],[5.6,0,6.4,0.0263],[6.6,0,7.4,0.01377]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.2087,7.6,0.2087]],"tone":"main","dashed":true},{"type":"dots","points":[[1.7,2]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.3545],[1.6,0,2.4,0.2355]],"tone":"good"},{"type":"rects","boxes":[[2.6,0,3.4,0.1713],[3.6,0,4.4,0.09928],[4.6,0,5.4,0.07222],[5.6,0,6.4,0.04186],[6.6,0,7.4,0.02539]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.1772,7.6,0.1772]],"tone":"main","dashed":true},{"type":"dots","points":[[2.2,2]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.2954],[1.6,0,2.4,0.2188],[2.6,0,3.4,0.1733]],"tone":"good"},{"type":"rects","boxes":[[3.6,0,4.4,0.1162],[4.6,0,5.4,0.09198],[5.6,0,6.4,0.06166],[6.6,0,7.4,0.04273]],"tone":"bad"},{"type":"segments","pairs":[[0.4,0.1477,7.6,0.1477]],"tone":"main","dashed":true},{"type":"dots","points":[[3,3]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"At temperature 0.3 the best chance is 0.948, so the floor is 0.047. 1 of 7 words survive.","hi-Latn":"Temperature 0.3 par sabse bada chance 0.948 hai, isliye floor 0.047 hai. 7 mein se 1 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[0,1,2],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[3,4],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.948"},{"label":"Floor","value":"0.047","tone":"main"},{"label":"Survive","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 0.5 the best chance is 0.826, so the floor is 0.041. 2 of 7 words survive.","hi-Latn":"Temperature 0.5 par sabse bada chance 0.826 hai, isliye floor 0.041 hai. 7 mein se 2 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[5,6,7],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[3,8],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.826"},{"label":"Floor","value":"0.041","tone":"main"},{"label":"Survive","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 0.8 the best chance is 0.664, so the floor is 0.033. 3 of 7 words survive.","hi-Latn":"Temperature 0.8 par sabse bada chance 0.664 hai, isliye floor 0.033 hai. 7 mein se 3 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[9,10,11],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[3,12],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.664"},{"label":"Floor","value":"0.033","tone":"main"},{"label":"Survive","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 1.0 the best chance is 0.584, so the floor is 0.029. 4 of 7 words survive.","hi-Latn":"Temperature 1.0 par sabse bada chance 0.584 hai, isliye floor 0.029 hai. 7 mein se 4 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[13,14,15],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[3,16],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.584"},{"label":"Floor","value":"0.029","tone":"main"},{"label":"Survive","value":"4","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 1.3 the best chance is 0.496, so the floor is 0.025. 5 of 7 words survive.","hi-Latn":"Temperature 1.3 par sabse bada chance 0.496 hai, isliye floor 0.025 hai. 7 mein se 5 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[17,18,19],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[3,20],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.496"},{"label":"Floor","value":"0.025","tone":"main"},{"label":"Survive","value":"5","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 1.7 the best chance is 0.417, so the floor is 0.021. 6 of 7 words survive.","hi-Latn":"Temperature 1.7 par sabse bada chance 0.417 hai, isliye floor 0.021 hai. 7 mein se 6 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[21,22,23],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[3,24],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.417"},{"label":"Floor","value":"0.021","tone":"main"},{"label":"Survive","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 2.2 the best chance is 0.354, so the floor is 0.018. 7 of 7 words survive.","hi-Latn":"Temperature 2.2 par sabse bada chance 0.354 hai, isliye floor 0.018 hai. 7 mein se 7 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[25,26],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[3,27],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.354"},{"label":"Floor","value":"0.018","tone":"main"},{"label":"Survive","value":"7","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 3.0 the best chance is 0.295, so the floor is 0.015. 7 of 7 words survive.","hi-Latn":"Temperature 3.0 par sabse bada chance 0.295 hai, isliye floor 0.015 hai. 7 mein se 7 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[28,29],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[3,30],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.295"},{"label":"Floor","value":"0.015","tone":"main"},{"label":"Survive","value":"7","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 0.3 the best chance is 0.948, so the floor is 0.190. 1 of 7 words survive.","hi-Latn":"Temperature 0.3 par sabse bada chance 0.948 hai, isliye floor 0.190 hai. 7 mein se 1 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[0,1,31],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[32,4],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.948"},{"label":"Floor","value":"0.190","tone":"main"},{"label":"Survive","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 0.5 the best chance is 0.826, so the floor is 0.165. 1 of 7 words survive.","hi-Latn":"Temperature 0.5 par sabse bada chance 0.826 hai, isliye floor 0.165 hai. 7 mein se 1 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[33,34,35],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[32,36],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.826"},{"label":"Floor","value":"0.165","tone":"main"},{"label":"Survive","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 0.8 the best chance is 0.664, so the floor is 0.133. 2 of 7 words survive.","hi-Latn":"Temperature 0.8 par sabse bada chance 0.664 hai, isliye floor 0.133 hai. 7 mein se 2 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[37,38,39],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[32,40],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.664"},{"label":"Floor","value":"0.133","tone":"main"},{"label":"Survive","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 1.0 the best chance is 0.584, so the floor is 0.117. 3 of 7 words survive.","hi-Latn":"Temperature 1.0 par sabse bada chance 0.584 hai, isliye floor 0.117 hai. 7 mein se 3 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[41,42,43],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[32,44],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.584"},{"label":"Floor","value":"0.117","tone":"main"},{"label":"Survive","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 1.3 the best chance is 0.496, so the floor is 0.099. 3 of 7 words survive.","hi-Latn":"Temperature 1.3 par sabse bada chance 0.496 hai, isliye floor 0.099 hai. 7 mein se 3 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[45,46,47],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[32,48],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.496"},{"label":"Floor","value":"0.099","tone":"main"},{"label":"Survive","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 1.7 the best chance is 0.417, so the floor is 0.083. 3 of 7 words survive.","hi-Latn":"Temperature 1.7 par sabse bada chance 0.417 hai, isliye floor 0.083 hai. 7 mein se 3 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[49,50,51],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[32,52],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.417"},{"label":"Floor","value":"0.083","tone":"main"},{"label":"Survive","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 2.2 the best chance is 0.354, so the floor is 0.071. 5 of 7 words survive.","hi-Latn":"Temperature 2.2 par sabse bada chance 0.354 hai, isliye floor 0.071 hai. 7 mein se 5 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[53,54,55],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[32,56],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.354"},{"label":"Floor","value":"0.071","tone":"main"},{"label":"Survive","value":"5","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 3.0 the best chance is 0.295, so the floor is 0.059. 6 of 7 words survive.","hi-Latn":"Temperature 3.0 par sabse bada chance 0.295 hai, isliye floor 0.059 hai. 7 mein se 6 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[57,58,59],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[32,60],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.295"},{"label":"Floor","value":"0.059","tone":"main"},{"label":"Survive","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 0.3 the best chance is 0.948, so the floor is 0.474. 1 of 7 words survive.","hi-Latn":"Temperature 0.3 par sabse bada chance 0.948 hai, isliye floor 0.474 hai. 7 mein se 1 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[0,1,61],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[62,4],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.948"},{"label":"Floor","value":"0.474","tone":"main"},{"label":"Survive","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 0.5 the best chance is 0.826, so the floor is 0.413. 1 of 7 words survive.","hi-Latn":"Temperature 0.5 par sabse bada chance 0.826 hai, isliye floor 0.413 hai. 7 mein se 1 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[33,34,63],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[62,36],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.826"},{"label":"Floor","value":"0.413","tone":"main"},{"label":"Survive","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 0.8 the best chance is 0.664, so the floor is 0.332. 1 of 7 words survive.","hi-Latn":"Temperature 0.8 par sabse bada chance 0.664 hai, isliye floor 0.332 hai. 7 mein se 1 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[64,65,66],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[62,67],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.664"},{"label":"Floor","value":"0.332","tone":"main"},{"label":"Survive","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 1.0 the best chance is 0.584, so the floor is 0.292. 1 of 7 words survive.","hi-Latn":"Temperature 1.0 par sabse bada chance 0.584 hai, isliye floor 0.292 hai. 7 mein se 1 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[68,69,70],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[62,71],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.584"},{"label":"Floor","value":"0.292","tone":"main"},{"label":"Survive","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 1.3 the best chance is 0.496, so the floor is 0.248. 2 of 7 words survive.","hi-Latn":"Temperature 1.3 par sabse bada chance 0.496 hai, isliye floor 0.248 hai. 7 mein se 2 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[72,73,74],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[62,75],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.496"},{"label":"Floor","value":"0.248","tone":"main"},{"label":"Survive","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 1.7 the best chance is 0.417, so the floor is 0.209. 2 of 7 words survive.","hi-Latn":"Temperature 1.7 par sabse bada chance 0.417 hai, isliye floor 0.209 hai. 7 mein se 2 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[76,77,78],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[62,79],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.417"},{"label":"Floor","value":"0.209","tone":"main"},{"label":"Survive","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 2.2 the best chance is 0.354, so the floor is 0.177. 2 of 7 words survive.","hi-Latn":"Temperature 2.2 par sabse bada chance 0.354 hai, isliye floor 0.177 hai. 7 mein se 2 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[80,81,82],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[62,83],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.354"},{"label":"Floor","value":"0.177","tone":"main"},{"label":"Survive","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"At temperature 3.0 the best chance is 0.295, so the floor is 0.148. 3 of 7 words survive.","hi-Latn":"Temperature 3.0 par sabse bada chance 0.295 hai, isliye floor 0.148 hai. 7 mein se 3 words bachte hain."},"panels":[{"type":"plot","x":[0.4,7.6],"y":[0,1],"marks":[84,85,86],"xLabel":"word, best first","yLabel":"chance","title":{"en":"Dashed: the floor","hi-Latn":"Dashed: floor"}},{"type":"plot","x":[0.2,3.2],"y":[0,7.5],"marks":[62,87],"xLabel":"temperature","yLabel":"survivors","title":{"en":"Survivors at each temperature","hi-Latn":"Har temperature par bache words"}}],"readouts":[{"label":"Best chance","value":"0.295"},{"label":"Floor","value":"0.148","tone":"main"},{"label":"Survive","value":"3","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A word survives when its chance is at least m times the best chance. What does this say about the scores?",
+    "back": "The sum of the softmax cancels: the score may be at most T times ln(1/m) below the best score. So the lowest temperature for k words is the k-th distance divided by ln(1/m)."
+  },
+  "related": [
+    "ml-shortlist-then-share-cut",
+    "ml-boldness-knob-word-chances",
+    "ml-noisy-scores-fair-draw"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse achhe word ke neeche ek floor",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `q` wali line se shuru hota hai, phir `n` scores ki line, phir `q` lines, har ek mein ek setting: temperature, floor aur chahiye wali ginti.",
+      "output_format": "Har setting ke liye ek line: bache words ki ginti, aur sabse kam temperature 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`, saare cases ka `n` milakar zyada se zyada `50000`\n- `1 ≤ q ≤ 20000`, saare cases ka `q` milakar zyada se zyada `20000`\n- `-1000 ≤ score ≤ 1000`, zyada se zyada 2 decimals\n- `0.01 ≤ temperature ≤ 100`, zyada se zyada 2 decimals\n- Floor `1` hai, ya `0.001` se `0.99` tak, zyada se zyada 3 decimals; chahiye wali ginti `1` se `n` tak hai.\n- Koi word floor ke itna paas nahi ki rounding faisla kare, sirf sabse achhe score wale words ko chhod kar.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek word aur ek setting hamesha hoti hai.",
+        "ties": "Sabse achhe score wale words hamesha bachte hain, floor 1 ho tab bhi.",
+        "no_answer": "Jab kisi temperature par itne words na bachen to -1 likho.",
+        "floating": "Temperatures 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek word ke chance ko sabse achhe word ke chance se bhaag do. Neeche wale lambe sum ka kya hota hai?",
+        "Bachne ke rule ka logarithm lo. Wo is baat ka rule ban jaata hai ki score sabse achhe score se kitna neeche hai.",
+        "Ghatte score mein `need` number wala word wo aakhri word hai jise andar aana hai. Uske rule ko aise palto ki temperature akela rahe, aur floor 1 ko alag se dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har setting ke liye har word ka chance nikaalo aur gino; sabse kam temperature ke liye thande aur garam ke beech aadha karte hue dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Word tab bachta hai jab best score se uski doori T guna log(1/m) tak ho; dooriyan ek baar sort karo, binary search se gino, aur isi rule ko T ke liye hal karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Temperature 1 par chances 0.644, 0.087, 0.237 aur 0.032 hain; floor 0.129 hai, isliye 2 words bachte hain. Teesri setting mein sirf best jitna achha word bach sakta hai, aur aisa doosra word nahi hai."
+            },
+            {
+              "explanation": "Do words ka score sabse achha hai, isliye dono har temperature par bachte hain. Floor 0.5 ke saath teesre word ko lagbhag 5.77 temperature chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat words columns ki tarah apne chances ke saath, aur sabse lambe column ke hisaab se ek dashed floor. Slider temperature badhata hai: columns barabar hote jaate hain aur zyada words floor ke upar aate hain. Doosra plot bache words ginta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Word tab bachta hai jab uska chance best chance ke m guna ya zyada ho. Scores ke baare mein ye kya kehta hai?",
+        "back": "Softmax ka sum kat jaata hai: score best score se zyada se zyada T guna ln(1/m) neeche ho sakta hai. Isliye k words ke liye sabse kam temperature k-vi doori bhaag ln(1/m) hai."
+      }
+    }
+  }
+}
