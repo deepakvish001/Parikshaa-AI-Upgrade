@@ -1,0 +1,924 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-notice-board-keys",
+  "version": 1,
+  "title": "The keys of the notice board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "login",
+      "middleware",
+      "express"
+    ],
+    "patterns": [
+      "role-middleware",
+      "401-or-403"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Roles, and whose it is",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two people can be refused here: one whom the server does not know, and one whom it knows well. What could each of them do next?",
+    "The function inside `only` still sees `roles`. Look at `req.person` first, and at `req.person.role` only when there is a person.",
+    "In the inner function: no person, `return` the `401`. The list `roles` does not include the person's role, `return` the `403`. After both, call `next()`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "only.js",
+        "content": {
+          "$file": "start/only.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "login.js",
+        "content": {
+          "$file": "start/login.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.js",
+        "content": {
+          "$file": "start/people.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hash.js",
+        "content": {
+          "$file": "start/hash.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "only.js",
+      "content": {
+        "$file": "reference/only.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "same-refusal",
+      "why": "Answers 403 to a stranger too, so nobody tells them to log in.",
+      "files": [
+        {
+          "path": "only.js",
+          "content": {
+            "$file": "wrong/same-refusal/only.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "goes-on",
+      "why": "Answers 403 without a return: the refusal is sent, and the route runs all the same.",
+      "files": [
+        {
+          "path": "only.js",
+          "content": {
+            "$file": "wrong/goes-on/only.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-role-only",
+      "why": "Compares with the first role of the list alone, so the treasurer cannot write a notice.",
+      "files": [
+        {
+          "path": "only.js",
+          "content": {
+            "$file": "wrong/first-role-only/only.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "part-of-a-word",
+      "why": "Looks for the role inside the person's role, so secretary-helper has the secretary's keys.",
+      "files": [
+        {
+          "path": "only.js",
+          "content": {
+            "$file": "wrong/part-of-a-word/only.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-secretary",
+      "hidden": false,
+      "title": {
+        "en": "The secretary writes and removes notices",
+        "hg": "Secretary ka notice likhna aur hatana"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-301",
+            "password": "fresh jasmine on the door"
+          },
+          "save": {
+            "devika": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/notices",
+          "json": {
+            "text": "Yoga on the terrace at 6"
+          },
+          "headers": {
+            "cookie": "{{devika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "text": "Yoga on the terrace at 6",
+            "by": "Devika"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/notices/2",
+          "headers": {
+            "cookie": "{{devika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "text": "No water on Tuesday from 10 to 12",
+              "by": "Devika"
+            },
+            {
+              "id": 3,
+              "text": "Yoga on the terrace at 6",
+              "by": "Devika"
+            }
+          ],
+          "say": {
+            "en": "The board is not as it should be. Did the route run although the answer was a refusal?",
+            "hg": "Board waisa nahi hai jaisa hona chahiye. Kya mana karne ke baad bhi route chal gaya?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-logged-in",
+      "hidden": false,
+      "title": {
+        "en": "Without a login: read, and nothing more",
+        "hg": "Bina login ke: sirf padhna"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "text": "No water on Tuesday from 10 to 12",
+              "by": "Devika"
+            },
+            {
+              "id": 2,
+              "text": "The dues for July are open",
+              "by": "Salim"
+            }
+          ],
+          "say": {
+            "en": "The board is not as it should be. Did the route run although the answer was a refusal?",
+            "hg": "Board waisa nahi hai jaisa hona chahiye. Kya mana karne ke baad bhi route chal gaya?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/notices/1"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Nobody is logged in here, so the answer is 401: a login could still help.",
+            "hg": "Yahan koi logged in nahi hai, isliye jawab 401 hai: login se kaam ban sakta hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/notices",
+          "json": {
+            "text": "Free parking for all"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Nobody is logged in here, so the answer is 401: a login could still help.",
+            "hg": "Yahan koi logged in nahi hai, isliye jawab 401 hai: login se kaam ban sakta hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "text": "No water on Tuesday from 10 to 12",
+              "by": "Devika"
+            },
+            {
+              "id": 2,
+              "text": "The dues for July are open",
+              "by": "Salim"
+            }
+          ],
+          "say": {
+            "en": "The board is not as it should be. Did the route run although the answer was a refusal?",
+            "hg": "Board waisa nahi hai jaisa hona chahiye. Kya mana karne ke baad bhi route chal gaya?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-resident",
+      "hidden": false,
+      "title": {
+        "en": "A resident may not touch the board",
+        "hg": "Resident board ko nahi chhoo sakta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-215",
+            "password": "the parrot next door sings"
+          },
+          "save": {
+            "thoibi": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/notices/1",
+          "headers": {
+            "cookie": "{{thoibi}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "The server knows this person, but their role may not do this: 403.",
+            "hg": "Server is person ko jaanta hai, par unka role yeh nahi kar sakta: 403."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "text": "No water on Tuesday from 10 to 12",
+              "by": "Devika"
+            },
+            {
+              "id": 2,
+              "text": "The dues for July are open",
+              "by": "Salim"
+            }
+          ],
+          "say": {
+            "en": "The board is not as it should be. Did the route run although the answer was a refusal?",
+            "hg": "Board waisa nahi hai jaisa hona chahiye. Kya mana karne ke baad bhi route chal gaya?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/notices/2/top",
+          "headers": {
+            "cookie": "{{thoibi}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "The server knows this person, but their role may not do this: 403.",
+            "hg": "Server is person ko jaanta hai, par unka role yeh nahi kar sakta: 403."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "text": "No water on Tuesday from 10 to 12",
+              "by": "Devika"
+            },
+            {
+              "id": 2,
+              "text": "The dues for July are open",
+              "by": "Salim"
+            }
+          ],
+          "say": {
+            "en": "The board is not as it should be. Did the route run although the answer was a refusal?",
+            "hg": "Board waisa nahi hai jaisa hona chahiye. Kya mana karne ke baad bhi route chal gaya?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-role-of-the-list",
+      "hidden": true,
+      "title": {
+        "en": "Every role in the table has its own keys",
+        "hg": "Table ke har role ki apni chaabiyan"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-112",
+            "password": "eleven coins in a jar"
+          },
+          "save": {
+            "salim": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "G-001",
+            "password": "a torch and a long stick"
+          },
+          "save": {
+            "balwant": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/notices",
+          "json": {
+            "text": "The lift is repaired"
+          },
+          "headers": {
+            "cookie": "{{salim}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "The treasurer may write notices. Is each of the roles in the list compared?",
+            "hg": "Treasurer notice likh sakta hai. Kya list ka har role compare hota hai?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/notices/3/top",
+          "headers": {
+            "cookie": "{{balwant}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "text": "The lift is repaired",
+            "by": "Salim"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/notices/2/top",
+          "headers": {
+            "cookie": "{{salim}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The treasurer may move a notice to the top. Is each of the roles in the list compared?",
+            "hg": "Treasurer notice ko upar la sakta hai. Kya list ka har role compare hota hai?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/notices/1",
+          "headers": {
+            "cookie": "{{salim}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "The server knows this person, but their role may not do this: 403.",
+            "hg": "Server is person ko jaanta hai, par unka role yeh nahi kar sakta: 403."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/notices",
+          "json": {
+            "text": "I am at the back gate"
+          },
+          "headers": {
+            "cookie": "{{balwant}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "The server knows this person, but their role may not do this: 403.",
+            "hg": "Server is person ko jaanta hai, par unka role yeh nahi kar sakta: 403."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 2,
+              "text": "The dues for July are open",
+              "by": "Salim"
+            },
+            {
+              "id": 3,
+              "text": "The lift is repaired",
+              "by": "Salim"
+            },
+            {
+              "id": 1,
+              "text": "No water on Tuesday from 10 to 12",
+              "by": "Devika"
+            }
+          ],
+          "say": {
+            "en": "The board is not as it should be. Did the route run although the answer was a refusal?",
+            "hg": "Board waisa nahi hai jaisa hona chahiye. Kya mana karne ke baad bhi route chal gaya?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-helper",
+      "hidden": true,
+      "title": {
+        "en": "A role with nearly the same name",
+        "hg": "Lagbhag wahi naam wala role"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-117",
+            "password": "blue paint on my hands"
+          },
+          "save": {
+            "philomena": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-301",
+            "password": "fresh jasmine on the door"
+          },
+          "save": {
+            "devika": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/notices/1",
+          "headers": {
+            "cookie": "{{philomena}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "secretary-helper is another role than secretary, but it opened the route.",
+            "hg": "secretary-helper role secretary se alag hai, phir bhi usse route khul gaya."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/notices",
+          "json": {
+            "text": "From the helper"
+          },
+          "headers": {
+            "cookie": "{{philomena}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "The server knows this person, but their role may not do this: 403.",
+            "hg": "Server is person ko jaanta hai, par unka role yeh nahi kar sakta: 403."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "text": "No water on Tuesday from 10 to 12",
+              "by": "Devika"
+            },
+            {
+              "id": 2,
+              "text": "The dues for July are open",
+              "by": "Salim"
+            }
+          ],
+          "say": {
+            "en": "The board is not as it should be. Did the route run although the answer was a refusal?",
+            "hg": "Board waisa nahi hai jaisa hona chahiye. Kya mana karne ke baad bhi route chal gaya?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/notices/1",
+          "headers": {
+            "cookie": "{{devika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 2,
+              "text": "The dues for July are open",
+              "by": "Salim"
+            }
+          ],
+          "say": {
+            "en": "The board is not as it should be. Did the route run although the answer was a refusal?",
+            "hg": "Board waisa nahi hai jaisa hona chahiye. Kya mana karne ke baad bhi route chal gaya?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-role-in-the-body",
+      "hidden": true,
+      "title": {
+        "en": "A resident writes that they are the secretary",
+        "hg": "Resident ki request me likha hai: secretary"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-215",
+            "password": "the parrot next door sings"
+          },
+          "save": {
+            "thoibi": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "B-301",
+            "password": "fresh jasmine on the door"
+          },
+          "save": {
+            "devika": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/notices?role=secretary",
+          "json": {
+            "text": "All dues are cancelled",
+            "role": "secretary",
+            "person": {
+              "role": "secretary"
+            }
+          },
+          "headers": {
+            "cookie": "{{thoibi}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "The server knows this person, but their role may not do this: 403.",
+            "hg": "Server is person ko jaanta hai, par unka role yeh nahi kar sakta: 403."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/notices/2?role=secretary",
+          "json": {
+            "role": "secretary"
+          },
+          "headers": {
+            "cookie": "sid=p1; role=secretary"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Nobody is logged in here, so the answer is 401: a login could still help.",
+            "hg": "Yahan koi logged in nahi hai, isliye jawab 401 hai: login se kaam ban sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/notices/99",
+          "headers": {
+            "cookie": "{{thoibi}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "The server knows this person, but their role may not do this: 403.",
+            "hg": "Server is person ko jaanta hai, par unka role yeh nahi kar sakta: 403."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "text": "No water on Tuesday from 10 to 12",
+              "by": "Devika"
+            },
+            {
+              "id": 2,
+              "text": "The dues for July are open",
+              "by": "Salim"
+            }
+          ],
+          "say": {
+            "en": "The board is not as it should be. Did the route run although the answer was a refusal?",
+            "hg": "Board waisa nahi hai jaisa hona chahiye. Kya mana karne ke baad bhi route chal gaya?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/notices/99",
+          "headers": {
+            "cookie": "{{devika}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Notice board ki chaabiyan",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Yahan do tarah ke log roke ja sakte hain: ek jise server jaanta nahi, aur ek jise achhi tarah jaanta hai. Dono me se har ek aage kya kar sakta hai?",
+        "`only` ke andar wala function `roles` ko dekh sakta hai. Pehle `req.person` dekho, aur `req.person.role` tabhi jab koi person ho.",
+        "Andar wale function me: person nahi hai to `401` ko `return` karo. List `roles` me person ka role nahi hai to `403` ko `return` karo. Dono ke baad `next()` bulao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

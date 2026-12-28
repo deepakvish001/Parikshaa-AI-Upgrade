@@ -1,0 +1,1150 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-parcels-at-the-gate",
+  "version": 1,
+  "title": "Parcels at the gate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "login",
+      "express",
+      "rest"
+    ],
+    "patterns": [
+      "owner-check",
+      "404-hides-existence"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Roles, and whose it is",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Everybody here is logged in. Which question do the three routes still not ask about a parcel?",
+    "Compare the parcel's flat with `req.person.flat`. If they differ, act as if `findParcel` had found nothing.",
+    "Write one function that gives the parcel only if it exists and is for my flat, and use it in both routes with an id, before the question whether it was collected. For the list, `filter` first and count what is left."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "parcels.js",
+        "content": {
+          "$file": "start/parcels.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "login.js",
+        "content": {
+          "$file": "start/login.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "parcels.json",
+        "content": {
+          "$file": "start/parcels.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.js",
+        "content": {
+          "$file": "start/people.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hash.js",
+        "content": {
+          "$file": "start/hash.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "parcels.js",
+      "content": {
+        "$file": "reference/parcels.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "says-403",
+      "why": "Refuses with 403, which tells a stranger that the parcel is there.",
+      "files": [
+        {
+          "path": "parcels.js",
+          "content": {
+            "$file": "wrong/says-403/parcels.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "flat-from-the-address",
+      "why": "Lists the flat that the sender writes after ?flat=, so anybody reads any flat's list.",
+      "files": [
+        {
+          "path": "parcels.js",
+          "content": {
+            "$file": "wrong/flat-from-the-address/parcels.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "collect-forgets",
+      "why": "Guards the reading, but anybody can still collect any parcel by its id.",
+      "files": [
+        {
+          "path": "parcels.js",
+          "content": {
+            "$file": "wrong/collect-forgets/parcels.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tells-by-409",
+      "why": "Asks whether it was collected before asking whose it is, so a stranger gets 409 and knows it was there.",
+      "files": [
+        {
+          "path": "parcels.js",
+          "content": {
+            "$file": "wrong/tells-by-409/parcels.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "my-parcels",
+      "hidden": false,
+      "title": {
+        "en": "My list, my count, my parcel",
+        "hg": "Meri list, meri ginti, mera parcel"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-205",
+            "password": "the kettle whistles at five"
+          },
+          "save": {
+            "raghav": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/parcels",
+          "headers": {
+            "cookie": "{{raghav}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 1,
+            "parcels": [
+              {
+                "id": 42,
+                "flat": "C-205",
+                "from": "City Medicines",
+                "shelf": 1,
+                "collected": false
+              }
+            ]
+          },
+          "say": {
+            "en": "The list and its count must hold the parcels of this person's flat, and no others.",
+            "hg": "List aur uski ginti me sirf is person ke flat ke parcels hone chahiye, aur koi nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-204",
+            "password": "a boat made of newspaper"
+          },
+          "save": {
+            "nafisa": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/parcels",
+          "headers": {
+            "cookie": "{{nafisa}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 2,
+            "parcels": [
+              {
+                "id": 41,
+                "flat": "C-204",
+                "from": "Blue Lamp Books",
+                "shelf": 2,
+                "collected": false
+              },
+              {
+                "id": 43,
+                "flat": "C-204",
+                "from": "Aunt in Kochi",
+                "shelf": 5,
+                "collected": false
+              }
+            ]
+          },
+          "say": {
+            "en": "The list and its count must hold the parcels of this person's flat, and no others.",
+            "hg": "List aur uski ginti me sirf is person ke flat ke parcels hone chahiye, aur koi nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parcels/43",
+          "headers": {
+            "cookie": "{{nafisa}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 43,
+            "flat": "C-204",
+            "from": "Aunt in Kochi",
+            "shelf": 5,
+            "collected": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-number-less",
+      "hidden": false,
+      "title": {
+        "en": "Another number in the address",
+        "hg": "Address me doosra number"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-205",
+            "password": "the kettle whistles at five"
+          },
+          "save": {
+            "raghav": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/parcels/99",
+          "headers": {
+            "cookie": "{{raghav}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "A parcel of another flat must get the same answer as an id that does not exist: 404.",
+            "hg": "Doosre flat ke parcel ko wahi jawab milna chahiye jo us id ko jo hai hi nahi: 404."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such parcel"
+          },
+          "say": {
+            "en": "Both kinds of 404 must have exactly the same body. Any difference tells a stranger that the parcel is there.",
+            "hg": "Dono tarah ke 404 ki body bilkul ek jaisi honi chahiye. Koi bhi farak anjaan aadmi ko bata deta hai ki parcel wahan hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parcels/41",
+          "headers": {
+            "cookie": "{{raghav}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "A parcel of another flat must get the same answer as an id that does not exist: 404.",
+            "hg": "Doosre flat ke parcel ko wahi jawab milna chahiye jo us id ko jo hai hi nahi: 404."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such parcel"
+          },
+          "say": {
+            "en": "Both kinds of 404 must have exactly the same body. Any difference tells a stranger that the parcel is there.",
+            "hg": "Dono tarah ke 404 ki body bilkul ek jaisi honi chahiye. Koi bhi farak anjaan aadmi ko bata deta hai ki parcel wahan hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parcels/42",
+          "headers": {
+            "cookie": "{{raghav}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 42,
+            "flat": "C-205",
+            "from": "City Medicines",
+            "shelf": 1,
+            "collected": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "collect-mine",
+      "hidden": false,
+      "title": {
+        "en": "I collect my parcel, once",
+        "hg": "Main apna parcel leta hoon, ek baar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-204",
+            "password": "a boat made of newspaper"
+          },
+          "save": {
+            "nafisa": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/parcels/41/collect",
+          "headers": {
+            "cookie": "{{nafisa}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 41,
+            "flat": "C-204",
+            "from": "Blue Lamp Books",
+            "shelf": 2,
+            "collected": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/parcels/41/collect",
+          "headers": {
+            "cookie": "{{nafisa}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/parcels",
+          "headers": {
+            "cookie": "{{nafisa}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 2,
+            "parcels": [
+              {
+                "id": 41,
+                "flat": "C-204",
+                "from": "Blue Lamp Books",
+                "shelf": 2,
+                "collected": true
+              },
+              {
+                "id": 43,
+                "flat": "C-204",
+                "from": "Aunt in Kochi",
+                "shelf": 5,
+                "collected": false
+              }
+            ]
+          },
+          "say": {
+            "en": "The list and its count must hold the parcels of this person's flat, and no others.",
+            "hg": "List aur uski ginti me sirf is person ke flat ke parcels hone chahiye, aur koi nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "collect-the-neighbours",
+      "hidden": true,
+      "title": {
+        "en": "Collecting the neighbour's parcel",
+        "hg": "Padosi ka parcel lena"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-205",
+            "password": "the kettle whistles at five"
+          },
+          "save": {
+            "raghav": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-204",
+            "password": "a boat made of newspaper"
+          },
+          "save": {
+            "nafisa": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/parcels/43/collect",
+          "headers": {
+            "cookie": "{{raghav}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "A parcel of another flat must get the same answer as an id that does not exist: 404.",
+            "hg": "Doosre flat ke parcel ko wahi jawab milna chahiye jo us id ko jo hai hi nahi: 404."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such parcel"
+          },
+          "say": {
+            "en": "Both kinds of 404 must have exactly the same body. Any difference tells a stranger that the parcel is there.",
+            "hg": "Dono tarah ke 404 ki body bilkul ek jaisi honi chahiye. Koi bhi farak anjaan aadmi ko bata deta hai ki parcel wahan hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parcels/43",
+          "headers": {
+            "cookie": "{{nafisa}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 43,
+            "flat": "C-204",
+            "from": "Aunt in Kochi",
+            "shelf": 5,
+            "collected": false
+          },
+          "say": {
+            "en": "Somebody from another flat has collected this parcel.",
+            "hg": "Yeh parcel kisi doosre flat wale ne collect kar liya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/parcels/43/collect",
+          "headers": {
+            "cookie": "{{nafisa}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 43,
+            "flat": "C-204",
+            "from": "Aunt in Kochi",
+            "shelf": 5,
+            "collected": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/parcels/42/collect",
+          "headers": {
+            "cookie": "{{raghav}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 42,
+            "flat": "C-205",
+            "from": "City Medicines",
+            "shelf": 1,
+            "collected": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "collected-before",
+      "hidden": true,
+      "title": {
+        "en": "A stranger asks about a collected parcel",
+        "hg": "Anjaan aadmi liye ja chuke parcel ke baare me poochta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-205",
+            "password": "the kettle whistles at five"
+          },
+          "save": {
+            "raghav": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-101",
+            "password": "white pebbles in the pond"
+          },
+          "save": {
+            "edwina": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/parcels/44/collect",
+          "headers": {
+            "cookie": "{{raghav}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "A parcel of another flat must get the same answer as an id that does not exist: 404.",
+            "hg": "Doosre flat ke parcel ko wahi jawab milna chahiye jo us id ko jo hai hi nahi: 404."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such parcel"
+          },
+          "say": {
+            "en": "Both kinds of 404 must have exactly the same body. Any difference tells a stranger that the parcel is there.",
+            "hg": "Dono tarah ke 404 ki body bilkul ek jaisi honi chahiye. Koi bhi farak anjaan aadmi ko bata deta hai ki parcel wahan hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/parcels/99/collect",
+          "headers": {
+            "cookie": "{{raghav}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "A parcel of another flat must get the same answer as an id that does not exist: 404.",
+            "hg": "Doosre flat ke parcel ko wahi jawab milna chahiye jo us id ko jo hai hi nahi: 404."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such parcel"
+          },
+          "say": {
+            "en": "Both kinds of 404 must have exactly the same body. Any difference tells a stranger that the parcel is there.",
+            "hg": "Dono tarah ke 404 ki body bilkul ek jaisi honi chahiye. Koi bhi farak anjaan aadmi ko bata deta hai ki parcel wahan hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/parcels/44/collect",
+          "headers": {
+            "cookie": "{{edwina}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "This parcel is Edwina's, and it was collected before: 409.",
+            "hg": "Yeh parcel Edwina ka hai aur pehle hi liya ja chuka hai: 409."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parcels/44",
+          "headers": {
+            "cookie": "{{raghav}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "A parcel of another flat must get the same answer as an id that does not exist: 404.",
+            "hg": "Doosre flat ke parcel ko wahi jawab milna chahiye jo us id ko jo hai hi nahi: 404."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such parcel"
+          },
+          "say": {
+            "en": "Both kinds of 404 must have exactly the same body. Any difference tells a stranger that the parcel is there.",
+            "hg": "Dono tarah ke 404 ki body bilkul ek jaisi honi chahiye. Koi bhi farak anjaan aadmi ko bata deta hai ki parcel wahan hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-flat-from-the-sender",
+      "hidden": true,
+      "title": {
+        "en": "The sender writes another flat",
+        "hg": "Bhejne wala doosra flat likhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-205",
+            "password": "the kettle whistles at five"
+          },
+          "save": {
+            "raghav": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-204",
+            "password": "a boat made of newspaper"
+          },
+          "save": {
+            "nafisa": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/parcels?flat=C-204",
+          "headers": {
+            "cookie": "{{raghav}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 1,
+            "parcels": [
+              {
+                "id": 42,
+                "flat": "C-205",
+                "from": "City Medicines",
+                "shelf": 1,
+                "collected": false
+              }
+            ]
+          },
+          "say": {
+            "en": "The list and its count must hold the parcels of this person's flat, and no others.",
+            "hg": "List aur uski ginti me sirf is person ke flat ke parcels hone chahiye, aur koi nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parcels/41?flat=C-204",
+          "headers": {
+            "cookie": "{{raghav}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "A parcel of another flat must get the same answer as an id that does not exist: 404.",
+            "hg": "Doosre flat ke parcel ko wahi jawab milna chahiye jo us id ko jo hai hi nahi: 404."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such parcel"
+          },
+          "say": {
+            "en": "Both kinds of 404 must have exactly the same body. Any difference tells a stranger that the parcel is there.",
+            "hg": "Dono tarah ke 404 ki body bilkul ek jaisi honi chahiye. Koi bhi farak anjaan aadmi ko bata deta hai ki parcel wahan hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/parcels/41/collect?flat=C-204",
+          "json": {
+            "flat": "C-204",
+            "person": {
+              "flat": "C-204"
+            }
+          },
+          "headers": {
+            "cookie": "{{raghav}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "A parcel of another flat must get the same answer as an id that does not exist: 404.",
+            "hg": "Doosre flat ke parcel ko wahi jawab milna chahiye jo us id ko jo hai hi nahi: 404."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such parcel"
+          },
+          "say": {
+            "en": "Both kinds of 404 must have exactly the same body. Any difference tells a stranger that the parcel is there.",
+            "hg": "Dono tarah ke 404 ki body bilkul ek jaisi honi chahiye. Koi bhi farak anjaan aadmi ko bata deta hai ki parcel wahan hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parcels",
+          "headers": {
+            "cookie": "{{nafisa}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 2,
+            "parcels": [
+              {
+                "id": 41,
+                "flat": "C-204",
+                "from": "Blue Lamp Books",
+                "shelf": 2,
+                "collected": false
+              },
+              {
+                "id": 43,
+                "flat": "C-204",
+                "from": "Aunt in Kochi",
+                "shelf": 5,
+                "collected": false
+              }
+            ]
+          },
+          "say": {
+            "en": "The list and its count must hold the parcels of this person's flat, and no others.",
+            "hg": "List aur uski ginti me sirf is person ke flat ke parcels hone chahiye, aur koi nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parcels"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "another-day",
+      "hidden": true,
+      "title": {
+        "en": "Other parcels, and a flat without any",
+        "hg": "Doosre parcels, aur ek flat jiska koi parcel nahi"
+      },
+      "files": {
+        "parcels.json": "[{\"id\":7,\"flat\":\"C-205\",\"from\":\"City Medicines\",\"shelf\":1,\"collected\":false},{\"id\":70,\"flat\":\"D-101\",\"from\":\"Blue Lamp Books\",\"shelf\":2,\"collected\":false},{\"id\":71,\"flat\":\"C-205\",\"from\":\"Aunt in Kochi\",\"shelf\":5,\"collected\":true}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-204",
+            "password": "a boat made of newspaper"
+          },
+          "save": {
+            "nafisa": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/parcels",
+          "headers": {
+            "cookie": "{{nafisa}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 0,
+            "parcels": []
+          },
+          "say": {
+            "en": "The list and its count must hold the parcels of this person's flat, and no others.",
+            "hg": "List aur uski ginti me sirf is person ke flat ke parcels hone chahiye, aur koi nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parcels/7",
+          "headers": {
+            "cookie": "{{nafisa}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "A parcel of another flat must get the same answer as an id that does not exist: 404.",
+            "hg": "Doosre flat ke parcel ko wahi jawab milna chahiye jo us id ko jo hai hi nahi: 404."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such parcel"
+          },
+          "say": {
+            "en": "Both kinds of 404 must have exactly the same body. Any difference tells a stranger that the parcel is there.",
+            "hg": "Dono tarah ke 404 ki body bilkul ek jaisi honi chahiye. Koi bhi farak anjaan aadmi ko bata deta hai ki parcel wahan hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-205",
+            "password": "the kettle whistles at five"
+          },
+          "save": {
+            "raghav": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/parcels",
+          "headers": {
+            "cookie": "{{raghav}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "count": 2,
+            "parcels": [
+              {
+                "id": 7,
+                "flat": "C-205",
+                "from": "City Medicines",
+                "shelf": 1,
+                "collected": false
+              },
+              {
+                "id": 71,
+                "flat": "C-205",
+                "from": "Aunt in Kochi",
+                "shelf": 5,
+                "collected": true
+              }
+            ]
+          },
+          "say": {
+            "en": "The list and its count must hold the parcels of this person's flat, and no others.",
+            "hg": "List aur uski ginti me sirf is person ke flat ke parcels hone chahiye, aur koi nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/parcels/70",
+          "headers": {
+            "cookie": "{{raghav}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "A parcel of another flat must get the same answer as an id that does not exist: 404.",
+            "hg": "Doosre flat ke parcel ko wahi jawab milna chahiye jo us id ko jo hai hi nahi: 404."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such parcel"
+          },
+          "say": {
+            "en": "Both kinds of 404 must have exactly the same body. Any difference tells a stranger that the parcel is there.",
+            "hg": "Dono tarah ke 404 ki body bilkul ek jaisi honi chahiye. Koi bhi farak anjaan aadmi ko bata deta hai ki parcel wahan hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-101",
+            "password": "white pebbles in the pond"
+          },
+          "save": {
+            "edwina": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/parcels/70",
+          "headers": {
+            "cookie": "{{edwina}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 70,
+            "flat": "D-101",
+            "from": "Blue Lamp Books",
+            "shelf": 2,
+            "collected": false
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Gate par rakhe parcels",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Yahan sab logged in hain. Teeno routes parcel ke baare me kaunsa sawaal ab bhi nahi poochte?",
+        "Parcel ke flat ko `req.person.flat` se compare karo. Alag hon to aise chalo jaise `findParcel` ko kuch mila hi nahi.",
+        "Ek function likho jo parcel tabhi de jab wo ho aur mere flat ka ho. Id wale dono routes me use lagao, collected wale sawaal se pehle. List ke liye pehle `filter` karo, phir jo bache use gino."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
