@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-spread-out-first-depots",
+  "version": 1,
+  "title": "First depots that keep apart",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "clustering",
+      "sampling"
+    ],
+    "patterns": [
+      "weighted-sampling",
+      "cumulative-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is k-means++ seeding (Arthur and Vassilvitskii, 2007).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "k-means and friends",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d k`, then `n` lines with the `d` coordinates of a stall, then one line with the `k` values of `u`.",
+  "output_format": "For every case two lines: the `k` indices in the order chosen, then the final sum of weights.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ n ≤ 20000, k ≤ 60, 1 ≤ d ≤ 4`\n- `the sum of n over all cases ≤ 20000`\n- `0 ≤ coordinate ≤ 1000, whole numbers`\n- `0 ≤ u ≤ 9999, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 0,
+      "max": 9999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one stall and one depot.",
+    "ties": "The smallest index whose running sum is strictly larger than the target; when all weights are 0, the smallest index not chosen yet.",
+    "floating": "All answers are whole numbers and are compared exactly."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newest-depot-only.py"
+      },
+      "expect": "WA",
+      "why": "Weighs every stall by its distance to the newest depot only, so a stall beside an older depot looks far away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lands-on-zero-weight.py"
+      },
+      "expect": "WA",
+      "why": "Accepts a running sum equal to the target, so with u = 0 it picks a stall of weight 0, even one that is a depot already."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-distance-not-squared.py"
+      },
+      "expect": "WA",
+      "why": "Uses the plain distance as the weight, which gives far stalls a smaller share of the chance than the rule says."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 2 2\n0 0\n3 4\n0 1\n6 8\n0 5000\n3 1 2\n7\n7\n7\n9999 2000\n",
+          "expected": "0 3\n26\n2 0\n0\n",
+          "explanation": "Case 1: the first depot is stall 0, the weights are 0, 25, 1, 100 and the target is 63. The running sum 0, 25, 26, 126 passes it at stall 3; then 25 + 1 is left. Case 2: all weights are 0, so the smallest free index 0 follows stall 2."
+        },
+        {
+          "input": "1\n5 1 3\n0\n1\n2\n10\n11\n5000 100 9000\n",
+          "expected": "2 0 4\n2\n",
+          "explanation": "The first depot is stall 2. The weights 4, 1, 0, 64, 81 sum to 150 and the target 1.5 is passed at stall 0. Then 0, 1, 0, 64, 81 sum to 146 and 131.4 is passed at stall 4. Stalls 1 and 3 are left with 1 each."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n5\n9999\n",
+          "note": "one stall, one depot"
+        },
+        {
+          "input": "1\n2 2 2\n0 0\n1000 1000\n4999 0\n",
+          "note": "two stalls, both become depots"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 4 3\n0 0 0 0\n1000 1000 1000 1000\n0 1000 0 1000\n0 0 0\n3 4 3\n0 0 0 0\n1000 1000 1000 1000\n0 1000 0 1000\n9999 9999 9999\n",
+          "note": "u at both ends, largest coordinates"
+        },
+        {
+          "input": "1\n6 1 6\n3\n1\n4\n1\n5\n9\n2000 0 9999 5000 1 7000\n",
+          "note": "every stall becomes a depot"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2 3\n1 1\n1 1\n1 1\n2 2\n5 5\n0 0 0\n",
+          "note": "u = 0 while the first stalls have weight 0"
+        },
+        {
+          "input": "1\n4 1 2\n0\n1\n1\n2\n0 5000\n",
+          "note": "the target falls exactly on a running sum"
+        },
+        {
+          "input": "1\n5 1 4\n2\n2\n8\n8\n8\n9000 0 5000 5000\n",
+          "note": "fewer different places than depots"
+        },
+        {
+          "input": "1\n6 1 4\n0\n1\n500\n501\n999\n1000\n0 9999 5000 5000\n",
+          "note": "a stall beside an old depot must stay light"
+        },
+        {
+          "input": "1\n6 3 2\n4 4 4\n4 4 4\n4 4 4\n4 4 4\n4 4 5\n4 4 4\n1700 9999\n",
+          "note": "only one stall stands away from the pile"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          4,
+          "tiny"
+        ],
+        [
+          12,
+          40,
+          7,
+          7,
+          "same"
+        ],
+        [
+          13,
+          40,
+          8,
+          5,
+          "wide"
+        ],
+        [
+          14,
+          30,
+          12,
+          6,
+          "zero"
+        ],
+        [
+          15,
+          20,
+          9,
+          9,
+          "same0"
+        ],
+        [
+          16,
+          30,
+          15,
+          8,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          60,
+          "full"
+        ],
+        [
+          22,
+          4,
+          5000,
+          60,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          40,
+          "same"
+        ],
+        [
+          32,
+          1,
+          20000,
+          60,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When one new depot is placed, which part of each stall's weight can change? You do not need the older depots again.",
+    "Keep one array with each stall's squared distance to its nearest depot. After a new depot, take the smaller of the old value and the distance to the new one.",
+    "A running sum of that array rises only at stalls with a positive weight. Find the first place where 10000 times the running sum is strictly above `u[j]` times the total."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n k^2 d)",
+      "space": "O(n)",
+      "summary": "For every new depot, measure each stall against all depots chosen so far, then walk along the weights until the running sum passes the target."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n k d)",
+      "space": "O(n)",
+      "summary": "Keep each stall's smallest squared distance and lower it with the newest depot only; a cumulative sum and one search give the next depot."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight stalls A to H on a map with stall B as the first depot. A strip below is cut into pieces as long as each stall's weight. The slider moves the lucky number along the strip, and the piece it lands in becomes the next depot.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"u","kind":"slider","label":{"en":"Second lucky number","hi-Latn":"Doosra lucky number"},"values":["0.01","0.1","0.2","0.35","0.5","0.6","0.7","0.8","0.9"],"start":4}],"marks":[{"type":"segments","pairs":[[1,2,2,3],[3,1.5,2,3],[8,8,2,3],[9,6.5,2,3],[7,1,2,3],[8.5,2,2,3],[2,8,2,3]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,2],[3,1.5],[8,8],[9,6.5],[7,1],[8.5,2],[2,8]],"tone":"second","big":true},{"type":"dots","points":[[2,3]],"tone":"main","shape":"square","big":true},{"type":"words","at":[1.1,2.75],"text":{"en":"A"},"tone":"mute"},{"type":"words","at":[2.1,3.75],"text":{"en":"B"},"tone":"mute"},{"type":"words","at":[3.1,2.25],"text":{"en":"C"},"tone":"mute"},{"type":"words","at":[8.1,8.75],"text":{"en":"D"},"tone":"mute"},{"type":"words","at":[9.1,7.25],"text":{"en":"E"},"tone":"mute"},{"type":"words","at":[7.1,1.75],"text":{"en":"F"},"tone":"mute"},{"type":"words","at":[8.6,2.75],"text":{"en":"G"},"tone":"mute"},{"type":"words","at":[2.1,8.75],"text":{"en":"H"},"tone":"mute"},{"type":"rects","boxes":[[0,0.7,0.008899,1.5]],"tone":"third"},{"type":"rects","boxes":[[0.008899,0.7,0.02336,1.5]],"tone":"third"},{"type":"rects","boxes":[[0.02336,0.7,0.2948,1.5]],"tone":"second"},{"type":"words","at":[0.1591,0.25],"text":{"en":"D"},"tone":"mute"},{"type":"rects","boxes":[[0.2948,0.7,0.5673,1.5]],"tone":"third"},{"type":"words","at":[0.431,0.25],"text":{"en":"E"},"tone":"mute"},{"type":"rects","boxes":[[0.5673,0.7,0.6963,1.5]],"tone":"second"},{"type":"words","at":[0.6318,0.25],"text":{"en":"F"},"tone":"mute"},{"type":"rects","boxes":[[0.6963,0.7,0.8888,1.5]],"tone":"third"},{"type":"words","at":[0.7925,0.25],"text":{"en":"G"},"tone":"mute"},{"type":"rects","boxes":[[0.8888,0.7,1,1.5]],"tone":"second"},{"type":"words","at":[0.9444,0.25],"text":{"en":"H"},"tone":"mute"},{"type":"dots","points":[[1,2],[8,8],[9,6.5],[7,1],[8.5,2],[2,8]],"tone":"second","big":true},{"type":"dots","points":[[3,1.5]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[0.008899,0.7,0.02336,1.5]],"tone":"good"},{"type":"arrows","pairs":[[0.01,2.3,0.01,1.1]],"tone":"main"},{"type":"segments","pairs":[[1,2,2,3],[8,8,2,3],[9,6.5,3,1.5],[7,1,3,1.5],[8.5,2,3,1.5],[2,8,2,3]],"tone":"mute","dashed":true},{"type":"dots","points":[[2,3],[3,1.5]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[0,0.7,0.01022,1.5]],"tone":"third"},{"type":"rects","boxes":[[0.01022,0.7,0.3218,1.5]],"tone":"second"},{"type":"words","at":[0.166,0.25],"text":{"en":"D"},"tone":"mute"},{"type":"rects","boxes":[[0.3218,0.7,0.6335,1.5]],"tone":"third"},{"type":"words","at":[0.4777,0.25],"text":{"en":"E"},"tone":"mute"},{"type":"rects","boxes":[[0.6335,0.7,0.7165,1.5]],"tone":"second"},{"type":"words","at":[0.675,0.25],"text":{"en":"F"},"tone":"mute"},{"type":"rects","boxes":[[0.7165,0.7,0.8723,1.5]],"tone":"third"},{"type":"words","at":[0.7944,0.25],"text":{"en":"G"},"tone":"mute"},{"type":"rects","boxes":[[0.8723,0.7,1,1.5]],"tone":"second"},{"type":"words","at":[0.9361,0.25],"text":{"en":"H"},"tone":"mute"},{"type":"dots","points":[[1,2],[8,8],[7,1],[8.5,2],[2,8]],"tone":"second","big":true},{"type":"dots","points":[[9,6.5]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[0.3218,0.7,0.6335,1.5]],"tone":"good"},{"type":"arrows","pairs":[[0.6,2.3,0.6,1.1]],"tone":"main"},{"type":"dots","points":[[1,2],[3,1.5],[9,6.5],[7,1],[8.5,2],[2,8]],"tone":"second","big":true},{"type":"dots","points":[[8,8]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[0.02336,0.7,0.2948,1.5]],"tone":"good"},{"type":"arrows","pairs":[[0.1,2.3,0.1,1.1]],"tone":"main"},{"type":"segments","pairs":[[1,2,2,3],[3,1.5,2,3],[9,6.5,8,8],[7,1,2,3],[8.5,2,8,8],[2,8,2,3]],"tone":"mute","dashed":true},{"type":"dots","points":[[2,3],[8,8]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[0,0.7,0.02025,1.5]],"tone":"third"},{"type":"rects","boxes":[[0.02025,0.7,0.05316,1.5]],"tone":"third"},{"type":"rects","boxes":[[0.05316,0.7,0.08608,1.5]],"tone":"third"},{"type":"rects","boxes":[[0.08608,0.7,0.3797,1.5]],"tone":"second"},{"type":"words","at":[0.2329,0.25],"text":{"en":"F"},"tone":"mute"},{"type":"rects","boxes":[[0.3797,0.7,0.7468,1.5]],"tone":"third"},{"type":"words","at":[0.5633,0.25],"text":{"en":"G"},"tone":"mute"},{"type":"rects","boxes":[[0.7468,0.7,1,1.5]],"tone":"second"},{"type":"words","at":[0.8734,0.25],"text":{"en":"H"},"tone":"mute"},{"type":"dots","points":[[1,2],[3,1.5],[9,6.5],[7,1],[2,8]],"tone":"second","big":true},{"type":"dots","points":[[8.5,2]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[0.3797,0.7,0.7468,1.5]],"tone":"good"},{"type":"arrows","pairs":[[0.2,2.3,0.2,1.1]],"tone":"main"},{"type":"dots","points":[[1,2],[3,1.5],[8,8],[7,1],[8.5,2],[2,8]],"tone":"second","big":true},{"type":"rects","boxes":[[0.2948,0.7,0.5673,1.5]],"tone":"good"},{"type":"arrows","pairs":[[0.35,2.3,0.35,1.1]],"tone":"main"},{"type":"segments","pairs":[[1,2,2,3],[3,1.5,2,3],[8,8,9,6.5],[7,1,2,3],[8.5,2,9,6.5],[2,8,2,3]],"tone":"mute","dashed":true},{"type":"dots","points":[[2,3],[9,6.5]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[0,0.7,0.0241,1.5]],"tone":"third"},{"type":"rects","boxes":[[0.0241,0.7,0.06325,1.5]],"tone":"third"},{"type":"rects","boxes":[[0.06325,0.7,0.1024,1.5]],"tone":"second"},{"type":"rects","boxes":[[0.1024,0.7,0.4518,1.5]],"tone":"second"},{"type":"words","at":[0.2771,0.25],"text":{"en":"F"},"tone":"mute"},{"type":"rects","boxes":[[0.4518,0.7,0.6988,1.5]],"tone":"third"},{"type":"words","at":[0.5753,0.25],"text":{"en":"G"},"tone":"mute"},{"type":"rects","boxes":[[0.6988,0.7,1,1.5]],"tone":"second"},{"type":"words","at":[0.8494,0.25],"text":{"en":"H"},"tone":"mute"},{"type":"dots","points":[[1,2],[3,1.5],[8,8],[7,1],[2,8]],"tone":"second","big":true},{"type":"rects","boxes":[[0.4518,0.7,0.6988,1.5]],"tone":"good"},{"type":"arrows","pairs":[[0.5,2.3,0.5,1.1]],"tone":"main"},{"type":"dots","points":[[1,2],[3,1.5],[8,8],[9,6.5],[8.5,2],[2,8]],"tone":"second","big":true},{"type":"dots","points":[[7,1]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[0.5673,0.7,0.6963,1.5]],"tone":"good"},{"type":"segments","pairs":[[1,2,2,3],[3,1.5,2,3],[8,8,7,1],[9,6.5,7,1],[8.5,2,7,1],[2,8,2,3]],"tone":"mute","dashed":true},{"type":"dots","points":[[2,3],[7,1]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[0,0.7,0.01699,1.5]],"tone":"third"},{"type":"rects","boxes":[[0.01699,0.7,0.04459,1.5]],"tone":"third"},{"type":"rects","boxes":[[0.04459,0.7,0.4692,1.5]],"tone":"second"},{"type":"words","at":[0.2569,0.25],"text":{"en":"D"},"tone":"mute"},{"type":"rects","boxes":[[0.4692,0.7,0.7601,1.5]],"tone":"third"},{"type":"words","at":[0.6146,0.25],"text":{"en":"E"},"tone":"mute"},{"type":"rects","boxes":[[0.7601,0.7,0.7877,1.5]],"tone":"third"},{"type":"rects","boxes":[[0.7877,0.7,1,1.5]],"tone":"second"},{"type":"words","at":[0.8938,0.25],"text":{"en":"H"},"tone":"mute"},{"type":"dots","points":[[1,2],[3,1.5],[8,8],[8.5,2],[2,8]],"tone":"second","big":true},{"type":"rects","boxes":[[0.4692,0.7,0.7601,1.5]],"tone":"good"},{"type":"dots","points":[[1,2],[3,1.5],[8,8],[9,6.5],[7,1],[2,8]],"tone":"second","big":true},{"type":"rects","boxes":[[0.6963,0.7,0.8888,1.5]],"tone":"good"},{"type":"arrows","pairs":[[0.7,2.3,0.7,1.1]],"tone":"main"},{"type":"segments","pairs":[[1,2,2,3],[3,1.5,2,3],[8,8,8.5,2],[9,6.5,8.5,2],[7,1,8.5,2],[2,8,2,3]],"tone":"mute","dashed":true},{"type":"dots","points":[[2,3],[8.5,2]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[0,0.7,0.02216,1.5]],"tone":"third"},{"type":"rects","boxes":[[0.02216,0.7,0.05817,1.5]],"tone":"third"},{"type":"rects","boxes":[[0.05817,0.7,0.4598,1.5]],"tone":"second"},{"type":"words","at":[0.259,0.25],"text":{"en":"D"},"tone":"mute"},{"type":"rects","boxes":[[0.4598,0.7,0.687,1.5]],"tone":"third"},{"type":"words","at":[0.5734,0.25],"text":{"en":"E"},"tone":"mute"},{"type":"rects","boxes":[[0.687,0.7,0.723,1.5]],"tone":"second"},{"type":"rects","boxes":[[0.723,0.7,1,1.5]],"tone":"second"},{"type":"words","at":[0.8615,0.25],"text":{"en":"H"},"tone":"mute"},{"type":"rects","boxes":[[0.4598,0.7,0.687,1.5]],"tone":"good"},{"type":"arrows","pairs":[[0.8,2.3,0.8,1.1]],"tone":"main"},{"type":"dots","points":[[1,2],[3,1.5],[8,8],[9,6.5],[7,1],[8.5,2]],"tone":"second","big":true},{"type":"dots","points":[[2,8]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[0.8888,0.7,1,1.5]],"tone":"good"},{"type":"arrows","pairs":[[0.9,2.3,0.9,1.1]],"tone":"main"},{"type":"segments","pairs":[[1,2,2,3],[3,1.5,2,3],[8,8,2,8],[9,6.5,2,8],[7,1,2,3],[8.5,2,2,3]],"tone":"mute","dashed":true},{"type":"dots","points":[[2,3],[2,8]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[0,0.7,0.01214,1.5]],"tone":"third"},{"type":"rects","boxes":[[0.01214,0.7,0.03187,1.5]],"tone":"third"},{"type":"rects","boxes":[[0.03187,0.7,0.2504,1.5]],"tone":"second"},{"type":"words","at":[0.1411,0.25],"text":{"en":"D"},"tone":"mute"},{"type":"rects","boxes":[[0.2504,0.7,0.5615,1.5]],"tone":"third"},{"type":"words","at":[0.4059,0.25],"text":{"en":"E"},"tone":"mute"},{"type":"rects","boxes":[[0.5615,0.7,0.7375,1.5]],"tone":"second"},{"type":"words","at":[0.6495,0.25],"text":{"en":"F"},"tone":"mute"},{"type":"rects","boxes":[[0.7375,0.7,1,1.5]],"tone":"third"},{"type":"words","at":[0.8687,0.25],"text":{"en":"G"},"tone":"mute"},{"type":"dots","points":[[1,2],[3,1.5],[8,8],[9,6.5],[8.5,2]],"tone":"second","big":true},{"type":"rects","boxes":[[0.5615,0.7,0.7375,1.5]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Stall B is the first depot. Each piece of the strip is as long as a stall's squared distance to B.","hi-Latn":"Stall B pehla depot hai. Patti ka har tukda us stall ki B se squared distance jitna lamba hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,13,14,15,16,17,18,19,20,21,22],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"The lucky number 0.01 lands in the piece of C, which holds 1% of the strip.","hi-Latn":"Lucky number 0.01 C ke tukde par girta hai, jo patti ka 1% hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,23,2,24,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,25,13,14,15,16,17,18,19,20,21,22,26],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of C","value":"3.2","tone":"good"},{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"With C placed, stalls near it lose weight. The total falls from 224.8 to 195.8.","hi-Latn":"C rakhne ke baad uske paas ke stalls ka weight ghatta hai. Total 224.8 se 195.8 ho jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[27,23,28,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[29,30,31,32,33,34,35,36,37,38,39],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"195.8","tone":"main"}]},{"caption":{"en":"For the third depot the lucky number is 0.60. It lands in the piece of E.","hi-Latn":"Teesre depot ke liye lucky number 0.60 hai. Wo E ke tukde par girta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[27,40,28,41,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[29,30,31,42,33,34,35,36,37,38,39,43],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of E","value":"61.0","tone":"good"},{"label":"Total weight","value":"195.8","tone":"main"}]}]},{"frames":[{"caption":{"en":"Stall B is the first depot. Each piece of the strip is as long as a stall's squared distance to B.","hi-Latn":"Stall B pehla depot hai. Patti ka har tukda us stall ki B se squared distance jitna lamba hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,13,14,15,16,17,18,19,20,21,22],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"The lucky number 0.10 lands in the piece of D, which holds 27% of the strip.","hi-Latn":"Lucky number 0.10 D ke tukde par girta hai, jo patti ka 27% hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,44,2,45,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,46,14,15,16,17,18,19,20,21,22,47],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of D","value":"61.0","tone":"good"},{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"With D placed, stalls near it lose weight. The total falls from 224.8 to 98.8.","hi-Latn":"D rakhne ke baad uske paas ke stalls ka weight ghatta hai. Total 224.8 se 98.8 ho jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[48,44,49,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[50,51,52,53,54,55,56,57,58],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"98.8","tone":"main"}]},{"caption":{"en":"For the third depot the lucky number is 0.60. It lands in the piece of G.","hi-Latn":"Teesre depot ke liye lucky number 0.60 hai. Wo G ke tukde par girta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[48,59,49,60,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[50,51,52,53,54,61,56,57,58,43],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of G","value":"36.2","tone":"good"},{"label":"Total weight","value":"98.8","tone":"main"}]}]},{"frames":[{"caption":{"en":"Stall B is the first depot. Each piece of the strip is as long as a stall's squared distance to B.","hi-Latn":"Stall B pehla depot hai. Patti ka har tukda us stall ki B se squared distance jitna lamba hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,13,14,15,16,17,18,19,20,21,22],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"The lucky number 0.20 lands in the piece of D, which holds 27% of the strip.","hi-Latn":"Lucky number 0.20 D ke tukde par girta hai, jo patti ka 27% hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,44,2,45,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,46,14,15,16,17,18,19,20,21,22,62],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of D","value":"61.0","tone":"good"},{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"With D placed, stalls near it lose weight. The total falls from 224.8 to 98.8.","hi-Latn":"D rakhne ke baad uske paas ke stalls ka weight ghatta hai. Total 224.8 se 98.8 ho jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[48,44,49,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[50,51,52,53,54,55,56,57,58],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"98.8","tone":"main"}]},{"caption":{"en":"For the third depot the lucky number is 0.60. It lands in the piece of G.","hi-Latn":"Teesre depot ke liye lucky number 0.60 hai. Wo G ke tukde par girta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[48,59,49,60,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[50,51,52,53,54,61,56,57,58,43],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of G","value":"36.2","tone":"good"},{"label":"Total weight","value":"98.8","tone":"main"}]}]},{"frames":[{"caption":{"en":"Stall B is the first depot. Each piece of the strip is as long as a stall's squared distance to B.","hi-Latn":"Stall B pehla depot hai. Patti ka har tukda us stall ki B se squared distance jitna lamba hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,13,14,15,16,17,18,19,20,21,22],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"The lucky number 0.35 lands in the piece of E, which holds 27% of the strip.","hi-Latn":"Lucky number 0.35 E ke tukde par girta hai, jo patti ka 27% hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,63,2,41,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,13,14,64,16,17,18,19,20,21,22,65],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of E","value":"61.2","tone":"good"},{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"With E placed, stalls near it lose weight. The total falls from 224.8 to 83.0.","hi-Latn":"E rakhne ke baad uske paas ke stalls ka weight ghatta hai. Total 224.8 se 83.0 ho jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[66,63,67,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[68,69,70,71,72,73,74,75,76],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"83.0","tone":"main"}]},{"caption":{"en":"For the third depot the lucky number is 0.60. It lands in the piece of G.","hi-Latn":"Teesre depot ke liye lucky number 0.60 hai. Wo G ke tukde par girta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[66,77,67,60,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[68,69,70,71,72,78,74,75,76,43],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of G","value":"20.5","tone":"good"},{"label":"Total weight","value":"83.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"Stall B is the first depot. Each piece of the strip is as long as a stall's squared distance to B.","hi-Latn":"Stall B pehla depot hai. Patti ka har tukda us stall ki B se squared distance jitna lamba hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,13,14,15,16,17,18,19,20,21,22],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"The lucky number 0.50 lands in the piece of E, which holds 27% of the strip.","hi-Latn":"Lucky number 0.50 E ke tukde par girta hai, jo patti ka 27% hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,63,2,41,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,13,14,64,16,17,18,19,20,21,22,79],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of E","value":"61.2","tone":"good"},{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"With E placed, stalls near it lose weight. The total falls from 224.8 to 83.0.","hi-Latn":"E rakhne ke baad uske paas ke stalls ka weight ghatta hai. Total 224.8 se 83.0 ho jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[66,63,67,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[68,69,70,71,72,73,74,75,76],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"83.0","tone":"main"}]},{"caption":{"en":"For the third depot the lucky number is 0.60. It lands in the piece of G.","hi-Latn":"Teesre depot ke liye lucky number 0.60 hai. Wo G ke tukde par girta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[66,77,67,60,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[68,69,70,71,72,78,74,75,76,43],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of G","value":"20.5","tone":"good"},{"label":"Total weight","value":"83.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"Stall B is the first depot. Each piece of the strip is as long as a stall's squared distance to B.","hi-Latn":"Stall B pehla depot hai. Patti ka har tukda us stall ki B se squared distance jitna lamba hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,13,14,15,16,17,18,19,20,21,22],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"The lucky number 0.60 lands in the piece of F, which holds 13% of the strip.","hi-Latn":"Lucky number 0.60 F ke tukde par girta hai, jo patti ka 13% hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,80,2,81,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,13,14,15,16,82,18,19,20,21,22,43],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of F","value":"29.0","tone":"good"},{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"With F placed, stalls near it lose weight. The total falls from 224.8 to 117.8.","hi-Latn":"F rakhne ke baad uske paas ke stalls ka weight ghatta hai. Total 224.8 se 117.8 ho jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[83,80,84,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[85,86,87,88,89,90,91,92,93],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"117.8","tone":"main"}]},{"caption":{"en":"For the third depot the lucky number is 0.60. It lands in the piece of E.","hi-Latn":"Teesre depot ke liye lucky number 0.60 hai. Wo E ke tukde par girta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[83,94,84,41,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[85,86,87,88,95,90,91,92,93,43],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of E","value":"34.2","tone":"good"},{"label":"Total weight","value":"117.8","tone":"main"}]}]},{"frames":[{"caption":{"en":"Stall B is the first depot. Each piece of the strip is as long as a stall's squared distance to B.","hi-Latn":"Stall B pehla depot hai. Patti ka har tukda us stall ki B se squared distance jitna lamba hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,13,14,15,16,17,18,19,20,21,22],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"The lucky number 0.70 lands in the piece of G, which holds 19% of the strip.","hi-Latn":"Lucky number 0.70 G ke tukde par girta hai, jo patti ka 19% hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,96,2,60,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,13,14,15,16,17,18,97,20,21,22,98],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of G","value":"43.2","tone":"good"},{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"With G placed, stalls near it lose weight. The total falls from 224.8 to 90.2.","hi-Latn":"G rakhne ke baad uske paas ke stalls ka weight ghatta hai. Total 224.8 se 90.2 ho jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[99,96,100,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[101,102,103,104,105,106,107,108,109],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"90.2","tone":"main"}]},{"caption":{"en":"For the third depot the lucky number is 0.60. It lands in the piece of E.","hi-Latn":"Teesre depot ke liye lucky number 0.60 hai. Wo E ke tukde par girta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[99,77,100,41,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[101,102,103,104,110,106,107,108,109,43],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of E","value":"20.5","tone":"good"},{"label":"Total weight","value":"90.2","tone":"main"}]}]},{"frames":[{"caption":{"en":"Stall B is the first depot. Each piece of the strip is as long as a stall's squared distance to B.","hi-Latn":"Stall B pehla depot hai. Patti ka har tukda us stall ki B se squared distance jitna lamba hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,13,14,15,16,17,18,19,20,21,22],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"The lucky number 0.80 lands in the piece of G, which holds 19% of the strip.","hi-Latn":"Lucky number 0.80 G ke tukde par girta hai, jo patti ka 19% hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,96,2,60,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,13,14,15,16,17,18,97,20,21,22,111],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of G","value":"43.2","tone":"good"},{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"With G placed, stalls near it lose weight. The total falls from 224.8 to 90.2.","hi-Latn":"G rakhne ke baad uske paas ke stalls ka weight ghatta hai. Total 224.8 se 90.2 ho jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[99,96,100,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[101,102,103,104,105,106,107,108,109],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"90.2","tone":"main"}]},{"caption":{"en":"For the third depot the lucky number is 0.60. It lands in the piece of E.","hi-Latn":"Teesre depot ke liye lucky number 0.60 hai. Wo E ke tukde par girta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[99,77,100,41,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[101,102,103,104,110,106,107,108,109,43],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of E","value":"20.5","tone":"good"},{"label":"Total weight","value":"90.2","tone":"main"}]}]},{"frames":[{"caption":{"en":"Stall B is the first depot. Each piece of the strip is as long as a stall's squared distance to B.","hi-Latn":"Stall B pehla depot hai. Patti ka har tukda us stall ki B se squared distance jitna lamba hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,13,14,15,16,17,18,19,20,21,22],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"The lucky number 0.90 lands in the piece of H, which holds 11% of the strip.","hi-Latn":"Lucky number 0.90 H ke tukde par girta hai, jo patti ka 11% hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,112,2,113,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[11,12,13,14,15,16,17,18,19,20,114,22,115],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of H","value":"25.0","tone":"good"},{"label":"Total weight","value":"224.8","tone":"main"}]},{"caption":{"en":"With H placed, stalls near it lose weight. The total falls from 224.8 to 164.8.","hi-Latn":"H rakhne ke baad uske paas ke stalls ka weight ghatta hai. Total 224.8 se 164.8 ho jaata hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[116,112,117,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[118,119,120,121,122,123,124,125,126,127],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Total weight","value":"164.8","tone":"main"}]},{"caption":{"en":"For the third depot the lucky number is 0.60. It lands in the piece of F.","hi-Latn":"Teesre depot ke liye lucky number 0.60 hai. Wo F ke tukde par girta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[116,128,117,81,3,4,5,6,7,8,9,10],"xLabel":"km east","yLabel":"km north","title":{"en":"Depots are squares","hi-Latn":"Depot chaukor hain"}},{"type":"plot","x":[0,1],"y":[0,2.5],"marks":[118,119,120,121,122,123,129,125,126,127,43],"xLabel":"share of the total weight","title":{"en":"Longer piece, bigger chance","hi-Latn":"Lamba tukda, zyada chance"}}],"readouts":[{"label":"Weight of F","value":"29.0","tone":"good"},{"label":"Total weight","value":"164.8","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does k-means++ choose the next starting centre?",
+    "back": "Give each point its squared distance to the nearest centre chosen so far as a weight, then draw one point with a chance in proportion to it. Only the newest centre can lower the weights."
+  },
+  "related": [
+    "ml-tea-stall-nearest-depot",
+    "ml-depot-nobody-visits",
+    "ml-poster-few-paints"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehle depot jo door door rahen",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d k` ki line se shuru hota hai, phir `n` lines mein ek ek stall ke `d` coordinates, phir ek line mein `u` ki `k` values.",
+      "output_format": "Har case ke liye do lines: chune gaye kram mein `k` indices, phir weights ka aakhri sum.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ n ≤ 20000, k ≤ 60, 1 ≤ d ≤ 4`\n- `the sum of n over all cases ≤ 20000`\n- `0 ≤ coordinate ≤ 1000, whole numbers`\n- `0 ≤ u ≤ 9999, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek stall aur ek depot hamesha hota hai.",
+        "ties": "Sabse chhota index jiska running sum target se strictly bada ho; saare weights 0 hon to sabse chhota index jo abhi nahi chuna gaya.",
+        "floating": "Saare jawab whole numbers hain aur exactly compare hote hain."
+      },
+      "hints": [
+        "Ek naya depot rakhne par har stall ke weight ka kaunsa hissa badal sakta hai? Purane depots ki dobara zaroorat nahi hai.",
+        "Ek array rakho jismein har stall ki apne sabse paas wale depot se squared distance ho. Naye depot ke baad purani value aur naye depot ki distance mein se chhoti lo.",
+        "Us array ka running sum sirf positive weight wale stalls par badhta hai. Wo pehli jagah dhoondo jahan running sum ka 10000 guna, total ke `u[j]` guna se strictly zyada ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har naye depot ke liye har stall ko ab tak ke saare depots se naapo, phir weights par chalo jab tak running sum target se aage na nikle."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har stall ki sabse chhoti squared distance rakho aur use sirf naye depot se ghatao; cumulative sum aur ek search se agla depot mil jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: pehla depot stall 0 hai, weights 0, 25, 1, 100 hain aur target 63 hai. Running sum 0, 25, 26, 126 use stall 3 par paar karta hai; phir 25 + 1 bachta hai. Case 2: saare weights 0 hain, isliye stall 2 ke baad sabse chhota khaali index 0 aata hai."
+            },
+            {
+              "explanation": "Pehla depot stall 2 hai. Weights 4, 1, 0, 64, 81 ka sum 150 hai aur target 1.5 stall 0 par paar hota hai. Phir 0, 1, 0, 64, 81 ka sum 146 hai aur 131.4 stall 4 par paar hota hai. Stalls 1 aur 3 mein se har ek par 1 bachta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Map par A se H tak aath stalls hain aur stall B pehla depot hai. Neeche ek patti har stall ke weight jitne lambe tukdon mein kati hai. Slider lucky number ko patti par chalata hai, aur jis tukde par wo girta hai wahi agla depot banta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "k-means++ agla starting centre kaise chunta hai?",
+        "back": "Har point ko ab tak chune gaye sabse paas wale centre se uski squared distance ka weight do, phir usi anupaat ke chance se ek point nikaalo. Weights ko sirf sabse naya centre ghata sakta hai."
+      }
+    }
+  }
+}

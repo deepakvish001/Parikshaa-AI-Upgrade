@@ -1,0 +1,415 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-cheapest-merge-every-time",
+  "version": 1,
+  "title": "Join the two groups that lose the least",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "numpy",
+      "clustering",
+      "hierarchical-clustering"
+    ],
+    "patterns": [
+      "agglomerative-clustering",
+      "distance-matrix-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, tie rule and tests; the classic idea is agglomerative clustering with Ward's 1963 merge cost.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "More clustering",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d`; then come `n` lines with `d` whole numbers each.",
+  "output_format": "For every case `n - 1` lines, one for each join in order: `a b cost size`, the cost with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 600`\n- `the sum of n over all cases ≤ 600`\n- `1 ≤ d ≤ 5`\n- `-100 ≤ every coordinate ≤ 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 600,
+      "note": "the sum over all cases is at most 600"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two stalls, so there is at least one join.",
+    "ties": "Costs within 0.000001 of the smallest are equal; the smallest a wins, then the smallest b.",
+    "floating": "The cost is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-group-sizes.py"
+      },
+      "expect": "WA",
+      "why": "Uses half the squared distance of the centres for every pair, which is right only for two single stalls."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-middle-of-two-centres.py"
+      },
+      "expect": "WA",
+      "why": "Puts the new centre halfway between the two old centres, although the bigger group should pull it closer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reports-a-distance.py"
+      },
+      "expect": "WA",
+      "why": "Reports the square root of twice the cost, the height that some libraries print, and not the rise in spread."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-group-takes-old-place.py"
+      },
+      "expect": "WA",
+      "why": "Lets the new group stand first in the table, so on a tie the newest group is taken before older ones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1\n0\n2\n7\n11\n",
+          "expected": "0 1 2.000000 2\n2 3 8.000000 2\n4 5 64.000000 4\n",
+          "explanation": "Joining 0 and 2 costs 1 + 1 = 2, the least. Next, 7 and 11 cost 4 + 4 = 8, while the group with centre 1 and the stall at 7 would cost 24. The centres 1 and 9 are left: cost 64."
+        },
+        {
+          "input": "2\n4 2\n0 0\n0 2\n2 0\n2 2\n3 1\n0\n4\n3\n",
+          "expected": "0 1 2.000000 2\n2 3 2.000000 2\n4 5 4.000000 4\n1 2 0.500000 2\n0 3 8.166667 3\n",
+          "explanation": "In the square four pairs cost 2, so the smallest numbers win: 0 and 1, then 2 and 3. In case 2 the stalls at 4 and 3 join first, and their centre 3.5 joins the stall at 0 for (1 · 2 / 3) · 12.25."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n5\n8\n",
+          "note": "two stalls"
+        },
+        {
+          "input": "1\n2 3\n1 2 3\n1 2 3\n",
+          "note": "two stalls at one place"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 5\n-100 -100 -100 -100 -100\n100 100 100 100 100\n100 100 100 100 -100\n",
+          "note": "the far corners in five dimensions"
+        },
+        {
+          "input": "3\n2 1\n-100\n100\n2 1\n0\n0\n3 1\n0\n100\n-100\n",
+          "note": "many tiny cases in one input"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2\n4 4\n4 4\n4 4\n4 4\n4 4\n4 4\n",
+          "note": "all stalls at one place: every cost is 0 and only the tie rule decides"
+        },
+        {
+          "input": "1\n8 1\n0\n1\n2\n3\n4\n5\n6\n7\n",
+          "note": "an even street: ties at every step"
+        },
+        {
+          "input": "1\n7 1\n0\n0\n0\n0\n10\n19\n30\n",
+          "note": "a big group and a lone stall: the size decides who joins first"
+        },
+        {
+          "input": "1\n6 2\n50 50\n1 1\n2 1\n1 2\n2 2\n-3 0\n",
+          "note": "the lone stall comes first in the input"
+        },
+        {
+          "input": "1\n3 5\n1 0 0 0 9\n0 1 0 0 9\n0 0 7 0 9\n",
+          "note": "more columns than rows"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          7,
+          "grid"
+        ],
+        [
+          12,
+          20,
+          7,
+          "heavy"
+        ],
+        [
+          13,
+          20,
+          7,
+          "real"
+        ],
+        [
+          14,
+          12,
+          10,
+          "heavy"
+        ],
+        [
+          15,
+          12,
+          10,
+          "grid"
+        ],
+        [
+          16,
+          10,
+          10,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          600,
+          "full"
+        ],
+        [
+          22,
+          2,
+          300,
+          "knots"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          600,
+          "knots"
+        ],
+        [
+          32,
+          40,
+          15,
+          "grid"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out the cost of joining two single stalls by hand. How does it depend on the distance between them?",
+    "The cost needs only the two sizes and the two centres: it is $\\frac{|A||B|}{|A|+|B|}\\|c_A - c_B\\|^2$. No stall has to be looked at again.",
+    "Keep a table of costs between living groups. After a join only one row is new. If you drop the two old rows and put the new one last, the table stays in order of group number and the first smallest entry is the right pair."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^4 d)",
+      "space": "O(n d)",
+      "summary": "Every evening, for every pair of groups, put their stalls together and measure the three spreads from the stalls themselves."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3) simple steps, all inside NumPy",
+      "space": "O(n^2)",
+      "summary": "Keep the table of costs between living groups, sorted by group number; each join removes two rows and adds one, worked out from sizes and centres alone."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight stalls on a map and a bar for each evening. Step by step two groups are joined; lines run from every stall to the centre of its group, and the bars show what each join cost.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"map","kind":"choice","label":{"en":"Map","hi-Latn":"Map"},"values":["three knots","a long street"],"start":0}],"marks":[{"type":"dots","points":[[1,1],[2,1.6],[1.4,2.6],[7.6,1.2],[8.8,2],[4,7],[5,7.8],[5.4,6.4]],"tone":"mute","big":true},{"type":"segments","pairs":[[1.5,1.3,1,1],[1.5,1.3,2,1.6]],"tone":"main"},{"type":"arrows","pairs":[[1,1,2,1.6]],"tone":"second","dashed":true},{"type":"dots","points":[[1.4,2.6],[7.6,1.2],[8.8,2],[4,7],[5,7.8],[5.4,6.4]],"tone":"mute","big":true},{"type":"dots","points":[[1,1],[2,1.6]],"tone":"main","big":true},{"type":"dots","points":[[1.5,1.3]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[1.5,1.3,1,1],[1.5,1.3,2,1.6]],"tone":"mute"},{"type":"segments","pairs":[[4.5,7.4,4,7],[4.5,7.4,5,7.8]],"tone":"main"},{"type":"arrows","pairs":[[4,7,5,7.8]],"tone":"second","dashed":true},{"type":"dots","points":[[1.4,2.6],[7.6,1.2],[8.8,2],[5.4,6.4],[1,1],[2,1.6]],"tone":"mute","big":true},{"type":"dots","points":[[4,7],[5,7.8]],"tone":"main","big":true},{"type":"dots","points":[[4.5,7.4]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[1.5,1.3,1,1],[1.5,1.3,2,1.6],[4.5,7.4,4,7],[4.5,7.4,5,7.8]],"tone":"mute"},{"type":"segments","pairs":[[8.2,1.6,7.6,1.2],[8.2,1.6,8.8,2]],"tone":"main"},{"type":"arrows","pairs":[[7.6,1.2,8.8,2]],"tone":"second","dashed":true},{"type":"dots","points":[[1.4,2.6],[5.4,6.4],[1,1],[2,1.6],[4,7],[5,7.8]],"tone":"mute","big":true},{"type":"dots","points":[[7.6,1.2],[8.8,2]],"tone":"main","big":true},{"type":"dots","points":[[8.2,1.6]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[4.5,7.4,4,7],[4.5,7.4,5,7.8],[8.2,1.6,7.6,1.2],[8.2,1.6,8.8,2]],"tone":"mute"},{"type":"segments","pairs":[[1.467,1.733,1.4,2.6],[1.467,1.733,1,1],[1.467,1.733,2,1.6]],"tone":"main"},{"type":"arrows","pairs":[[1.4,2.6,1.5,1.3]],"tone":"second","dashed":true},{"type":"dots","points":[[5.4,6.4],[4,7],[5,7.8],[7.6,1.2],[8.8,2]],"tone":"mute","big":true},{"type":"dots","points":[[1.4,2.6],[1,1],[2,1.6]],"tone":"main","big":true},{"type":"dots","points":[[1.467,1.733]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[8.2,1.6,7.6,1.2],[8.2,1.6,8.8,2],[1.467,1.733,1.4,2.6],[1.467,1.733,1,1],[1.467,1.733,2,1.6]],"tone":"mute"},{"type":"segments","pairs":[[4.8,7.067,5.4,6.4],[4.8,7.067,4,7],[4.8,7.067,5,7.8]],"tone":"main"},{"type":"arrows","pairs":[[5.4,6.4,4.5,7.4]],"tone":"second","dashed":true},{"type":"dots","points":[[7.6,1.2],[8.8,2],[1.4,2.6],[1,1],[2,1.6]],"tone":"mute","big":true},{"type":"dots","points":[[5.4,6.4],[4,7],[5,7.8]],"tone":"main","big":true},{"type":"dots","points":[[4.8,7.067]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[1.467,1.733,1.4,2.6],[1.467,1.733,1,1],[1.467,1.733,2,1.6]],"tone":"mute"},{"type":"segments","pairs":[[6.16,4.88,7.6,1.2],[6.16,4.88,8.8,2],[6.16,4.88,5.4,6.4],[6.16,4.88,4,7],[6.16,4.88,5,7.8]],"tone":"main"},{"type":"arrows","pairs":[[8.2,1.6,4.8,7.067]],"tone":"second","dashed":true},{"type":"dots","points":[[1.4,2.6],[1,1],[2,1.6]],"tone":"mute","big":true},{"type":"dots","points":[[7.6,1.2],[8.8,2],[5.4,6.4],[4,7],[5,7.8]],"tone":"main","big":true},{"type":"dots","points":[[6.16,4.88]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[4.4,3.7,1.4,2.6],[4.4,3.7,1,1],[4.4,3.7,2,1.6],[4.4,3.7,7.6,1.2],[4.4,3.7,8.8,2],[4.4,3.7,5.4,6.4],[4.4,3.7,4,7],[4.4,3.7,5,7.8]],"tone":"main"},{"type":"arrows","pairs":[[1.467,1.733,6.16,4.88]],"tone":"second","dashed":true},{"type":"dots","points":[[4.4,3.7]],"tone":"main","shape":"square"},{"type":"dots","points":[[1.4,2.6],[1,1],[2,1.6],[7.6,1.2],[8.8,2],[5.4,6.4],[4,7],[5,7.8]],"tone":"main","big":true},{"type":"dots","points":[[4.4,3.7]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.6,4],[1.6,4.3],[2.8,3.8],[4.2,4.2],[5.3,3.9],[6.9,4.2],[8.1,3.8],[9.5,4.1]],"tone":"mute","big":true},{"type":"segments","pairs":[[1.1,4.15,0.6,4],[1.1,4.15,1.6,4.3]],"tone":"main"},{"type":"arrows","pairs":[[0.6,4,1.6,4.3]],"tone":"second","dashed":true},{"type":"dots","points":[[2.8,3.8],[4.2,4.2],[5.3,3.9],[6.9,4.2],[8.1,3.8],[9.5,4.1]],"tone":"mute","big":true},{"type":"dots","points":[[0.6,4],[1.6,4.3]],"tone":"main","big":true},{"type":"dots","points":[[1.1,4.15]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[1.1,4.15,0.6,4],[1.1,4.15,1.6,4.3]],"tone":"mute"},{"type":"segments","pairs":[[4.75,4.05,4.2,4.2],[4.75,4.05,5.3,3.9]],"tone":"main"},{"type":"arrows","pairs":[[4.2,4.2,5.3,3.9]],"tone":"second","dashed":true},{"type":"dots","points":[[2.8,3.8],[6.9,4.2],[8.1,3.8],[9.5,4.1],[0.6,4],[1.6,4.3]],"tone":"mute","big":true},{"type":"dots","points":[[4.2,4.2],[5.3,3.9]],"tone":"main","big":true},{"type":"dots","points":[[4.75,4.05]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[1.1,4.15,0.6,4],[1.1,4.15,1.6,4.3],[4.75,4.05,4.2,4.2],[4.75,4.05,5.3,3.9]],"tone":"mute"},{"type":"segments","pairs":[[7.5,4,6.9,4.2],[7.5,4,8.1,3.8]],"tone":"main"},{"type":"arrows","pairs":[[6.9,4.2,8.1,3.8]],"tone":"second","dashed":true},{"type":"dots","points":[[2.8,3.8],[9.5,4.1],[0.6,4],[1.6,4.3],[4.2,4.2],[5.3,3.9]],"tone":"mute","big":true},{"type":"dots","points":[[6.9,4.2],[8.1,3.8]],"tone":"main","big":true},{"type":"dots","points":[[7.5,4]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[4.75,4.05,4.2,4.2],[4.75,4.05,5.3,3.9],[7.5,4,6.9,4.2],[7.5,4,8.1,3.8]],"tone":"mute"},{"type":"segments","pairs":[[1.667,4.033,2.8,3.8],[1.667,4.033,0.6,4],[1.667,4.033,1.6,4.3]],"tone":"main"},{"type":"arrows","pairs":[[2.8,3.8,1.1,4.15]],"tone":"second","dashed":true},{"type":"dots","points":[[9.5,4.1],[4.2,4.2],[5.3,3.9],[6.9,4.2],[8.1,3.8]],"tone":"mute","big":true},{"type":"dots","points":[[2.8,3.8],[0.6,4],[1.6,4.3]],"tone":"main","big":true},{"type":"dots","points":[[1.667,4.033]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[4.75,4.05,4.2,4.2],[4.75,4.05,5.3,3.9],[1.667,4.033,2.8,3.8],[1.667,4.033,0.6,4],[1.667,4.033,1.6,4.3]],"tone":"mute"},{"type":"segments","pairs":[[8.167,4.033,9.5,4.1],[8.167,4.033,6.9,4.2],[8.167,4.033,8.1,3.8]],"tone":"main"},{"type":"arrows","pairs":[[9.5,4.1,7.5,4]],"tone":"second","dashed":true},{"type":"dots","points":[[4.2,4.2],[5.3,3.9],[2.8,3.8],[0.6,4],[1.6,4.3]],"tone":"mute","big":true},{"type":"dots","points":[[9.5,4.1],[6.9,4.2],[8.1,3.8]],"tone":"main","big":true},{"type":"dots","points":[[8.167,4.033]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[8.167,4.033,9.5,4.1],[8.167,4.033,6.9,4.2],[8.167,4.033,8.1,3.8]],"tone":"mute"},{"type":"segments","pairs":[[2.9,4.04,4.2,4.2],[2.9,4.04,5.3,3.9],[2.9,4.04,2.8,3.8],[2.9,4.04,0.6,4],[2.9,4.04,1.6,4.3]],"tone":"main"},{"type":"arrows","pairs":[[4.75,4.05,1.667,4.033]],"tone":"second","dashed":true},{"type":"dots","points":[[9.5,4.1],[6.9,4.2],[8.1,3.8]],"tone":"mute","big":true},{"type":"dots","points":[[4.2,4.2],[5.3,3.9],[2.8,3.8],[0.6,4],[1.6,4.3]],"tone":"main","big":true},{"type":"dots","points":[[2.9,4.04]],"tone":"second","shape":"square","big":true},{"type":"segments","pairs":[[4.875,4.037,9.5,4.1],[4.875,4.037,6.9,4.2],[4.875,4.037,8.1,3.8],[4.875,4.037,4.2,4.2],[4.875,4.037,5.3,3.9],[4.875,4.037,2.8,3.8],[4.875,4.037,0.6,4],[4.875,4.037,1.6,4.3]],"tone":"main"},{"type":"arrows","pairs":[[8.167,4.033,2.9,4.04]],"tone":"second","dashed":true},{"type":"dots","points":[[4.875,4.037]],"tone":"main","shape":"square"},{"type":"dots","points":[[9.5,4.1],[6.9,4.2],[8.1,3.8],[4.2,4.2],[5.3,3.9],[2.8,3.8],[0.6,4],[1.6,4.3]],"tone":"main","big":true},{"type":"dots","points":[[4.875,4.037]],"tone":"second","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Every stall is alone, so the total spread is 0.","hi-Latn":"Har stall akela hai, isliye kul spread 0 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[0],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Groups on the map","hi-Latn":"Map par groups"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5","join 6","join 7"],"values":[0,0,0,0,0,0,0],"range":[0,65.85],"tones":["mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Cost of each join","hi-Latn":"Har jod ki cost"}}],"readouts":[{"label":"Groups left","value":"8"},{"label":"This join","value":"0.00","tone":"main"},{"label":"Total spread","value":"0.00","tone":"second"}]},{"caption":{"en":"Join 1: groups of 1 and 1. The total spread rises by 0.68.","hi-Latn":"Jod 1: 1 aur 1 stalls ke groups. Kul spread 0.68 se badhta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[1,2,3,4,5],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Groups on the map","hi-Latn":"Map par groups"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5","join 6","join 7"],"values":[0.68,0,0,0,0,0,0],"range":[0,65.85],"tones":["main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Cost of each join","hi-Latn":"Har jod ki cost"}}],"readouts":[{"label":"Groups left","value":"7"},{"label":"This join","value":"0.68","tone":"main"},{"label":"Total spread","value":"0.68","tone":"second"}]},{"caption":{"en":"Join 2: groups of 1 and 1. The total spread rises by 0.82.","hi-Latn":"Jod 2: 1 aur 1 stalls ke groups. Kul spread 0.82 se badhta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[6,7,8,9,10,11],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Groups on the map","hi-Latn":"Map par groups"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5","join 6","join 7"],"values":[0.68,0.82,0,0,0,0,0],"range":[0,65.85],"tones":["mute","main","mute","mute","mute","mute","mute"],"title":{"en":"Cost of each join","hi-Latn":"Har jod ki cost"}}],"readouts":[{"label":"Groups left","value":"6"},{"label":"This join","value":"0.82","tone":"main"},{"label":"Total spread","value":"1.50","tone":"second"}]},{"caption":{"en":"Join 3: groups of 1 and 1. The total spread rises by 1.04.","hi-Latn":"Jod 3: 1 aur 1 stalls ke groups. Kul spread 1.04 se badhta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[12,13,14,15,16,17],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Groups on the map","hi-Latn":"Map par groups"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5","join 6","join 7"],"values":[0.68,0.82,1.04,0,0,0,0],"range":[0,65.85],"tones":["mute","mute","main","mute","mute","mute","mute"],"title":{"en":"Cost of each join","hi-Latn":"Har jod ki cost"}}],"readouts":[{"label":"Groups left","value":"5"},{"label":"This join","value":"1.04","tone":"main"},{"label":"Total spread","value":"2.54","tone":"second"}]},{"caption":{"en":"Join 4: groups of 1 and 2. The total spread rises by 1.13.","hi-Latn":"Jod 4: 1 aur 2 stalls ke groups. Kul spread 1.13 se badhta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[18,19,20,21,22,23],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Groups on the map","hi-Latn":"Map par groups"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5","join 6","join 7"],"values":[0.68,0.82,1.04,1.133,0,0,0],"range":[0,65.85],"tones":["mute","mute","mute","main","mute","mute","mute"],"title":{"en":"Cost of each join","hi-Latn":"Har jod ki cost"}}],"readouts":[{"label":"Groups left","value":"4"},{"label":"This join","value":"1.13","tone":"main"},{"label":"Total spread","value":"3.67","tone":"second"}]},{"caption":{"en":"Join 5: groups of 1 and 2. The total spread rises by 1.21.","hi-Latn":"Jod 5: 1 aur 2 stalls ke groups. Kul spread 1.21 se badhta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[24,25,26,27,28,29],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Groups on the map","hi-Latn":"Map par groups"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5","join 6","join 7"],"values":[0.68,0.82,1.04,1.133,1.207,0,0],"range":[0,65.85],"tones":["mute","mute","mute","mute","main","mute","mute"],"title":{"en":"Cost of each join","hi-Latn":"Har jod ki cost"}}],"readouts":[{"label":"Groups left","value":"3"},{"label":"This join","value":"1.21","tone":"main"},{"label":"Total spread","value":"4.88","tone":"second"}]},{"caption":{"en":"Join 6: groups of 2 and 3. The total spread rises by 49.73.","hi-Latn":"Jod 6: 2 aur 3 stalls ke groups. Kul spread 49.73 se badhta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[30,31,32,33,34,35],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Groups on the map","hi-Latn":"Map par groups"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5","join 6","join 7"],"values":[0.68,0.82,1.04,1.133,1.207,49.73,0],"range":[0,65.85],"tones":["mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Cost of each join","hi-Latn":"Har jod ki cost"}}],"readouts":[{"label":"Groups left","value":"2"},{"label":"This join","value":"49.73","tone":"main"},{"label":"Total spread","value":"54.61","tone":"second"}]},{"caption":{"en":"Join 7: groups of 3 and 5. The total spread rises by 59.87.","hi-Latn":"Jod 7: 3 aur 5 stalls ke groups. Kul spread 59.87 se badhta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[36,37,38,39,40],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Groups on the map","hi-Latn":"Map par groups"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5","join 6","join 7"],"values":[0.68,0.82,1.04,1.133,1.207,49.73,59.87],"range":[0,65.85],"tones":["mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Cost of each join","hi-Latn":"Har jod ki cost"}}],"readouts":[{"label":"Groups left","value":"1"},{"label":"This join","value":"59.87","tone":"main"},{"label":"Total spread","value":"114.48","tone":"second"}]}]},{"frames":[{"caption":{"en":"Every stall is alone, so the total spread is 0.","hi-Latn":"Har stall akela hai, isliye kul spread 0 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[41],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Groups on the map","hi-Latn":"Map par groups"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5","join 6","join 7"],"values":[0,0,0,0,0,0,0],"range":[0,57.21],"tones":["mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Cost of each join","hi-Latn":"Har jod ki cost"}}],"readouts":[{"label":"Groups left","value":"8"},{"label":"This join","value":"0.00","tone":"main"},{"label":"Total spread","value":"0.00","tone":"second"}]},{"caption":{"en":"Join 1: groups of 1 and 1. The total spread rises by 0.54.","hi-Latn":"Jod 1: 1 aur 1 stalls ke groups. Kul spread 0.54 se badhta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[42,43,44,45,46],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Groups on the map","hi-Latn":"Map par groups"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5","join 6","join 7"],"values":[0.545,0,0,0,0,0,0],"range":[0,57.21],"tones":["main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Cost of each join","hi-Latn":"Har jod ki cost"}}],"readouts":[{"label":"Groups left","value":"7"},{"label":"This join","value":"0.54","tone":"main"},{"label":"Total spread","value":"0.54","tone":"second"}]},{"caption":{"en":"Join 2: groups of 1 and 1. The total spread rises by 0.65.","hi-Latn":"Jod 2: 1 aur 1 stalls ke groups. Kul spread 0.65 se badhta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[47,48,49,50,51,52],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Groups on the map","hi-Latn":"Map par groups"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5","join 6","join 7"],"values":[0.545,0.65,0,0,0,0,0],"range":[0,57.21],"tones":["mute","main","mute","mute","mute","mute","mute"],"title":{"en":"Cost of each join","hi-Latn":"Har jod ki cost"}}],"readouts":[{"label":"Groups left","value":"6"},{"label":"This join","value":"0.65","tone":"main"},{"label":"Total spread","value":"1.19","tone":"second"}]},{"caption":{"en":"Join 3: groups of 1 and 1. The total spread rises by 0.80.","hi-Latn":"Jod 3: 1 aur 1 stalls ke groups. Kul spread 0.80 se badhta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[53,54,55,56,57,58],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Groups on the map","hi-Latn":"Map par groups"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5","join 6","join 7"],"values":[0.545,0.65,0.8,0,0,0,0],"range":[0,57.21],"tones":["mute","mute","main","mute","mute","mute","mute"],"title":{"en":"Cost of each join","hi-Latn":"Har jod ki cost"}}],"readouts":[{"label":"Groups left","value":"5"},{"label":"This join","value":"0.80","tone":"main"},{"label":"Total spread","value":"1.99","tone":"second"}]},{"caption":{"en":"Join 4: groups of 1 and 2. The total spread rises by 2.01.","hi-Latn":"Jod 4: 1 aur 2 stalls ke groups. Kul spread 2.01 se badhta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[59,60,61,62,63,64],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Groups on the map","hi-Latn":"Map par groups"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5","join 6","join 7"],"values":[0.545,0.65,0.8,2.008,0,0,0],"range":[0,57.21],"tones":["mute","mute","mute","main","mute","mute","mute"],"title":{"en":"Cost of each join","hi-Latn":"Har jod ki cost"}}],"readouts":[{"label":"Groups left","value":"4"},{"label":"This join","value":"2.01","tone":"main"},{"label":"Total spread","value":"4.00","tone":"second"}]},{"caption":{"en":"Join 5: groups of 1 and 2. The total spread rises by 2.67.","hi-Latn":"Jod 5: 1 aur 2 stalls ke groups. Kul spread 2.67 se badhta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[65,66,67,68,69,70],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Groups on the map","hi-Latn":"Map par groups"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5","join 6","join 7"],"values":[0.545,0.65,0.8,2.008,2.673,0,0],"range":[0,57.21],"tones":["mute","mute","mute","mute","main","mute","mute"],"title":{"en":"Cost of each join","hi-Latn":"Har jod ki cost"}}],"readouts":[{"label":"Groups left","value":"3"},{"label":"This join","value":"2.67","tone":"main"},{"label":"Total spread","value":"6.68","tone":"second"}]},{"caption":{"en":"Join 6: groups of 2 and 3. The total spread rises by 11.41.","hi-Latn":"Jod 6: 2 aur 3 stalls ke groups. Kul spread 11.41 se badhta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[71,72,73,74,75,76],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Groups on the map","hi-Latn":"Map par groups"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5","join 6","join 7"],"values":[0.545,0.65,0.8,2.008,2.673,11.41,0],"range":[0,57.21],"tones":["mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Cost of each join","hi-Latn":"Har jod ki cost"}}],"readouts":[{"label":"Groups left","value":"2"},{"label":"This join","value":"11.41","tone":"main"},{"label":"Total spread","value":"18.09","tone":"second"}]},{"caption":{"en":"Join 7: groups of 3 and 5. The total spread rises by 52.01.","hi-Latn":"Jod 7: 3 aur 5 stalls ke groups. Kul spread 52.01 se badhta hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,9],"marks":[77,78,79,80,81],"xLabel":"km east","yLabel":"km north","equal":true,"title":{"en":"Groups on the map","hi-Latn":"Map par groups"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5","join 6","join 7"],"values":[0.545,0.65,0.8,2.008,2.673,11.41,52.01],"range":[0,57.21],"tones":["mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Cost of each join","hi-Latn":"Har jod ki cost"}}],"readouts":[{"label":"Groups left","value":"1"},{"label":"This join","value":"52.01","tone":"main"},{"label":"Total spread","value":"70.09","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does joining two groups add to the total squared distance to the centres?",
+    "back": "|A||B| / (|A| + |B|) times the squared distance of the two centres. So sizes and centres are enough, and after a join only one row of the cost table is new. All join costs together give the total scatter."
+  },
+  "related": [
+    "ml-merged-group-distance-drift",
+    "ml-cut-merge-tree",
+    "ml-four-gaps-between-flocks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo do groups jodo jinme sabse kam nuksaan ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d` wali line se shuru hota hai; phir `n` lines, har ek mein `d` poore numbers.",
+      "output_format": "Har case ke liye `n - 1` lines, har jod ke liye ek, kram se: `a b cost size`, cost 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 600`\n- `the sum of n over all cases ≤ 600`\n- `1 ≤ d ≤ 5`\n- `-100 ≤ every coordinate ≤ 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam do stalls hamesha hote hain, isliye kam se kam ek jod hota hai.",
+        "ties": "Sabse kam cost se 0.000001 tak upar wali costs barabar hain; sabse chhota a jeetta hai, phir sabse chhota b.",
+        "floating": "Cost 0.000001 ki chhoot ke saath dekhi jaati hai."
+      },
+      "hints": [
+        "Do akele stalls ko jodne ki cost haath se nikaalo. Wo unke beech ki distance par kaise nirbhar hai?",
+        "Cost ke liye sirf dono sizes aur dono centres chahiye: wo $\\frac{|A||B|}{|A|+|B|}\\|c_A - c_B\\|^2$ hai. Kisi stall ko dobara dekhna nahi padta.",
+        "Zinda groups ke beech ki costs ki table rakho. Ek jod ke baad sirf ek row nayi hoti hai. Do purani rows hata kar nayi row ant mein rakho, to table group number ke kram mein rehti hai aur pehli sabse chhoti entry hi sahi pair hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shaam har pair ke stalls ko saath rakh kar teeno spreads seedhe stalls se naapo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Zinda groups ki costs ki table group number ke kram mein rakho; har jod do rows hatata hai aur ek jodta hai, jo sirf sizes aur centres se nikalti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "0 aur 2 ko jodne ki cost 1 + 1 = 2 hai, sabse kam. Phir 7 aur 11 ki cost 4 + 4 = 8 hai, jabki centre 1 wale group aur 7 wale stall ki 24 hoti. Bache centres 1 aur 9: cost 64."
+            },
+            {
+              "explanation": "Square mein chaar pairs ki cost 2 hai, isliye sabse chhote numbers jeette hain: 0 aur 1, phir 2 aur 3. Case 2 mein 4 aur 3 wale stalls pehle judte hain, aur unka centre 3.5 phir 0 wale stall se (1 · 2 / 3) · 12.25 mein judta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Map par aath stalls aur har shaam ke liye ek bar. Har step mein do groups judte hain; har stall se uske group ke centre tak line jaati hai, aur bars har jod ki cost dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Do groups jodne se centres tak ki kul squared distance kitni badhti hai?",
+        "back": "|A||B| / (|A| + |B|) guna dono centres ki squared distance. Isliye sizes aur centres kaafi hain, aur ek jod ke baad cost table ki sirf ek row nayi hoti hai. Saari jod costs milkar kul scatter deti hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,401 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-merged-group-distance-drift",
+  "version": 1,
+  "title": "The join heights that drift away",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "numpy",
+      "clustering",
+      "debugging"
+    ],
+    "patterns": [
+      "find-the-bug",
+      "distance-matrix-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of agglomerative clustering with average linkage and its distance update.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "More clustering",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `n`. Then come `n` lines with the `n` numbers of a row of the table.",
+  "output_format": "For every case one line: the `n - 1` heights, each with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 150`\n- `the sum of n over all cases ≤ 400`\n- `1 ≤ table[i][j] ≤ 1000000 for i ≠ j, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 150,
+      "note": "the sum over all cases is at most 400"
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two stalls.",
+    "ties": "None: in each step one pair is strictly the closest.",
+    "floating": "Each height is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-it-was-given.py"
+      },
+      "expect": "WA",
+      "why": "The program as given: it takes the plain mean of the two old rows, although one may stand for many stalls and the other for one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sizes-the-wrong-way-round.py"
+      },
+      "expect": "WA",
+      "why": "Weights each row with the size of the other group."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-size-grown-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Adds the sizes up before the new row is made, so the group that stays gets too much weight."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4\n0 1 3 7\n1 0 2 6\n3 2 0 4\n7 6 4 0\n2\n0 9\n9 0\n",
+          "expected": "1.000000 2.500000 5.666667\n9.000000\n",
+          "explanation": "In case 1 stalls 0 and 1 join at 1. Stall 2 is then 3 and 2 away, mean 2.5. The last stall is 7, 6 and 4 away from the three, mean 17/3."
+        },
+        {
+          "input": "1\n5\n0 2 6 9 16\n2 0 4 7 14\n6 4 0 3 10\n9 7 3 0 7\n16 14 10 7 0\n",
+          "expected": "2.000000 3.000000 6.500000 11.750000\n",
+          "explanation": "Two pairs form first, at 2 and 3. Between them the four times 6, 9, 4 and 7 have the mean 6.5. The last stall is 16, 14, 10 and 7 away: mean 11.75."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n0 1\n1 0\n",
+          "note": "two stalls next to each other"
+        },
+        {
+          "input": "1\n3\n0 5 2\n5 0 8\n2 8 0\n",
+          "note": "three stalls"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n0 999997 1000000 999999\n999997 0 999998 1000000\n1000000 999998 0 1000000\n999999 1000000 1000000 0\n",
+          "note": "the largest times"
+        },
+        {
+          "input": "1\n4\n0 1 1000000 999999\n1 0 999000 500000\n1000000 999000 0 2\n999999 500000 2 0\n",
+          "note": "the smallest and the largest time together"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n0 9 8 50\n9 0 4 20\n8 4 0 11\n50 20 11 0\n",
+          "note": "a group of three meets a single stall"
+        },
+        {
+          "input": "1\n5\n0 40 41 43 7\n40 0 12 15 60\n41 12 0 21 80\n43 15 21 0 90\n7 60 80 90 0\n",
+          "note": "the last stall of the table is in the first join"
+        },
+        {
+          "input": "1\n6\n0 1 5 9 100 210\n1 0 6 11 130 240\n5 6 0 14 170 260\n9 11 14 0 190 290\n100 130 170 190 0 31\n210 240 260 290 31 0\n",
+          "note": "a group of four meets a pair"
+        },
+        {
+          "input": "1\n4\n0 100 3 60\n100 0 4 90\n3 4 0 10\n60 90 10 0\n",
+          "note": "times that no map could have: two stalls near a third but far from each other"
+        },
+        {
+          "input": "1\n4\n0 1 10 12\n1 0 14 17\n10 14 0 2\n12 17 2 0\n",
+          "note": "equal group sizes all the way, where the plain mean is right by luck"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          8,
+          "grow"
+        ],
+        [
+          14,
+          40,
+          8,
+          "nest"
+        ],
+        [
+          15,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          12,
+          "grow"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          150,
+          "mix"
+        ],
+        [
+          22,
+          4,
+          90,
+          "nest"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          150,
+          "grow"
+        ],
+        [
+          32,
+          2,
+          150,
+          "nest"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take four stalls on a line at 0, 1, 3 and 7 and work out the last height by hand, over all pairs. Then see which numbers the program puts together in its place.",
+    "After a join the program makes one new row from two old rows. Ask how many stalls stand behind each of the two old numbers.",
+    "A mean over 5 stalls and a mean over 1 stall must not count the same. Keep the size of every group, weight the two rows by the sizes, and add the sizes up after the join."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "Keep the groups as lists of stalls and work out every group distance from the table again in every step."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "Keep one table of group distances and the size of each group; after a join the new row is the mean of the two old rows weighted by the two sizes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of walking times between six stalls shrinks join by join. In each step the smallest cell lights up, then the two rows become one. Bars beside it collect the heights. Two different towns can be chosen.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"town","kind":"choice","label":{"en":"Town","hi-Latn":"Shehar"},"values":["one long road","two corners"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Six stalls, six groups. Each cell is the walking time between two of them.","hi-Latn":"Chhah stalls, chhah groups. Har cell do ke beech ka chalne ka time hai."},"panels":[{"type":"cells","rows":[["-","1.00","3.00","6.50","11.00","17.00"],["1.00","-","2.00","5.50","10.00","16.00"],["3.00","2.00","-","3.50","8.00","14.00"],["6.50","5.50","3.50","-","4.50","10.50"],["11.00","10.00","8.00","4.50","-","6.00"],["17.00","16.00","14.00","10.50","6.00","-"]],"tones":[["mute",null,null,null,null,null],[null,"mute",null,null,null,null],[null,null,"mute",null,null,null],[null,null,null,"mute",null,null],[null,null,null,null,"mute",null],[null,null,null,null,null,"mute"]],"rowNames":["A","B","C","D","E","F"],"colNames":["A","B","C","D","E","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[0,0,0,0,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"6"}]},{"caption":{"en":"The smallest cell is A with B: 1.00. That is the height of this join.","hi-Latn":"Sabse chhota cell A aur B ka hai: 1.00. Yahi is jod ki height hai."},"panels":[{"type":"cells","rows":[["-","1.00","3.00","6.50","11.00","17.00"],["1.00","-","2.00","5.50","10.00","16.00"],["3.00","2.00","-","3.50","8.00","14.00"],["6.50","5.50","3.50","-","4.50","10.50"],["11.00","10.00","8.00","4.50","-","6.00"],["17.00","16.00","14.00","10.50","6.00","-"]],"tones":[["mute","good","second","second","second","second"],["good","mute","second","second","second","second"],["second","second","mute",null,null,null],["second","second",null,"mute",null,null],["second","second",null,null,"mute",null],["second","second",null,null,null,"mute"]],"rowNames":["A","B","C","D","E","F"],"colNames":["A","B","C","D","E","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,0,0,0,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"6"},{"label":"Height","value":"1.00","tone":"good"}]},{"caption":{"en":"A and B are one group of 2 stalls. Its cells are means over all pairs with the other group.","hi-Latn":"A aur B ab 2 stalls ka ek group hain. Uske cells doosre group ke saath saare pairs ka mean hain."},"panels":[{"type":"cells","rows":[["-","2.50","6.00","10.50","16.50"],["2.50","-","3.50","8.00","14.00"],["6.00","3.50","-","4.50","10.50"],["10.50","8.00","4.50","-","6.00"],["16.50","14.00","10.50","6.00","-"]],"tones":[["mute","main","main","main","main"],["main","mute",null,null,null],["main",null,"mute",null,null],["main",null,null,"mute",null],["main",null,null,null,"mute"]],"rowNames":["AB","C","D","E","F"],"colNames":["AB","C","D","E","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,0,0,0,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"5"},{"label":"Height","value":"1.00","tone":"good"}]},{"caption":{"en":"The smallest cell is AB with C: 2.50. That is the height of this join.","hi-Latn":"Sabse chhota cell AB aur C ka hai: 2.50. Yahi is jod ki height hai."},"panels":[{"type":"cells","rows":[["-","2.50","6.00","10.50","16.50"],["2.50","-","3.50","8.00","14.00"],["6.00","3.50","-","4.50","10.50"],["10.50","8.00","4.50","-","6.00"],["16.50","14.00","10.50","6.00","-"]],"tones":[["mute","good","second","second","second"],["good","mute","second","second","second"],["second","second","mute",null,null],["second","second",null,"mute",null],["second","second",null,null,"mute"]],"rowNames":["AB","C","D","E","F"],"colNames":["AB","C","D","E","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,2.5,0,0,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"5"},{"label":"Height","value":"2.50","tone":"good"}]},{"caption":{"en":"AB and C are one group of 3 stalls. Its cells are means over all pairs with the other group.","hi-Latn":"AB aur C ab 3 stalls ka ek group hain. Uske cells doosre group ke saath saare pairs ka mean hain."},"panels":[{"type":"cells","rows":[["-","5.17","9.67","15.67"],["5.17","-","4.50","10.50"],["9.67","4.50","-","6.00"],["15.67","10.50","6.00","-"]],"tones":[["mute","main","main","main"],["main","mute",null,null],["main",null,"mute",null],["main",null,null,"mute"]],"rowNames":["ABC","D","E","F"],"colNames":["ABC","D","E","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,2.5,0,0,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"4"},{"label":"Height","value":"2.50","tone":"good"}]},{"caption":{"en":"The smallest cell is D with E: 4.50. That is the height of this join.","hi-Latn":"Sabse chhota cell D aur E ka hai: 4.50. Yahi is jod ki height hai."},"panels":[{"type":"cells","rows":[["-","5.17","9.67","15.67"],["5.17","-","4.50","10.50"],["9.67","4.50","-","6.00"],["15.67","10.50","6.00","-"]],"tones":[["mute","second","second",null],["second","mute","good","second"],["second","good","mute","second"],[null,"second","second","mute"]],"rowNames":["ABC","D","E","F"],"colNames":["ABC","D","E","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,2.5,4.5,0,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"4"},{"label":"Height","value":"4.50","tone":"good"}]},{"caption":{"en":"D and E are one group of 2 stalls. Its cells are means over all pairs with the other group.","hi-Latn":"D aur E ab 2 stalls ka ek group hain. Uske cells doosre group ke saath saare pairs ka mean hain."},"panels":[{"type":"cells","rows":[["-","7.42","15.67"],["7.42","-","8.25"],["15.67","8.25","-"]],"tones":[["mute","main",null],["main","mute","main"],[null,"main","mute"]],"rowNames":["ABC","DE","F"],"colNames":["ABC","DE","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,2.5,4.5,0,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"3"},{"label":"Height","value":"4.50","tone":"good"}]},{"caption":{"en":"The smallest cell is ABC with DE: 7.42. That is the height of this join.","hi-Latn":"Sabse chhota cell ABC aur DE ka hai: 7.42. Yahi is jod ki height hai."},"panels":[{"type":"cells","rows":[["-","7.42","15.67"],["7.42","-","8.25"],["15.67","8.25","-"]],"tones":[["mute","good","second"],["good","mute","second"],["second","second","mute"]],"rowNames":["ABC","DE","F"],"colNames":["ABC","DE","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,2.5,4.5,7.417,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"3"},{"label":"Height","value":"7.42","tone":"good"}]},{"caption":{"en":"ABC and DE are one group of 5 stalls. Its cells are means over all pairs with the other group.","hi-Latn":"ABC aur DE ab 5 stalls ka ek group hain. Uske cells doosre group ke saath saare pairs ka mean hain."},"panels":[{"type":"cells","rows":[["-","12.70"],["12.70","-"]],"tones":[["mute","main"],["main","mute"]],"rowNames":["ABCDE","F"],"colNames":["ABCDE","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,2.5,4.5,7.417,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"2"},{"label":"Height","value":"7.42","tone":"good"}]},{"caption":{"en":"The smallest cell is ABCDE with F: 12.70. That is the height of this join.","hi-Latn":"Sabse chhota cell ABCDE aur F ka hai: 12.70. Yahi is jod ki height hai."},"panels":[{"type":"cells","rows":[["-","12.70"],["12.70","-"]],"tones":[["mute","good"],["good","mute"]],"rowNames":["ABCDE","F"],"colNames":["ABCDE","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,2.5,4.5,7.417,12.7],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"2"},{"label":"Height","value":"12.70","tone":"good"}]}]},{"frames":[{"caption":{"en":"Six stalls, six groups. Each cell is the walking time between two of them.","hi-Latn":"Chhah stalls, chhah groups. Har cell do ke beech ka chalne ka time hai."},"panels":[{"type":"cells","rows":[["-","1.00","2.00","17.00","18.50","20.00"],["1.00","-","3.00","16.00","17.50","19.00"],["2.00","3.00","-","15.00","16.50","18.00"],["17.00","16.00","15.00","-","1.50","3.00"],["18.50","17.50","16.50","1.50","-","4.50"],["20.00","19.00","18.00","3.00","4.50","-"]],"tones":[["mute",null,null,null,null,null],[null,"mute",null,null,null,null],[null,null,"mute",null,null,null],[null,null,null,"mute",null,null],[null,null,null,null,"mute",null],[null,null,null,null,null,"mute"]],"rowNames":["A","B","C","D","E","F"],"colNames":["A","B","C","D","E","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[0,0,0,0,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"6"}]},{"caption":{"en":"The smallest cell is A with B: 1.00. That is the height of this join.","hi-Latn":"Sabse chhota cell A aur B ka hai: 1.00. Yahi is jod ki height hai."},"panels":[{"type":"cells","rows":[["-","1.00","2.00","17.00","18.50","20.00"],["1.00","-","3.00","16.00","17.50","19.00"],["2.00","3.00","-","15.00","16.50","18.00"],["17.00","16.00","15.00","-","1.50","3.00"],["18.50","17.50","16.50","1.50","-","4.50"],["20.00","19.00","18.00","3.00","4.50","-"]],"tones":[["mute","good","second","second","second","second"],["good","mute","second","second","second","second"],["second","second","mute",null,null,null],["second","second",null,"mute",null,null],["second","second",null,null,"mute",null],["second","second",null,null,null,"mute"]],"rowNames":["A","B","C","D","E","F"],"colNames":["A","B","C","D","E","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,0,0,0,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"6"},{"label":"Height","value":"1.00","tone":"good"}]},{"caption":{"en":"A and B are one group of 2 stalls. Its cells are means over all pairs with the other group.","hi-Latn":"A aur B ab 2 stalls ka ek group hain. Uske cells doosre group ke saath saare pairs ka mean hain."},"panels":[{"type":"cells","rows":[["-","2.50","16.50","18.00","19.50"],["2.50","-","15.00","16.50","18.00"],["16.50","15.00","-","1.50","3.00"],["18.00","16.50","1.50","-","4.50"],["19.50","18.00","3.00","4.50","-"]],"tones":[["mute","main","main","main","main"],["main","mute",null,null,null],["main",null,"mute",null,null],["main",null,null,"mute",null],["main",null,null,null,"mute"]],"rowNames":["AB","C","D","E","F"],"colNames":["AB","C","D","E","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,0,0,0,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"5"},{"label":"Height","value":"1.00","tone":"good"}]},{"caption":{"en":"The smallest cell is D with E: 1.50. That is the height of this join.","hi-Latn":"Sabse chhota cell D aur E ka hai: 1.50. Yahi is jod ki height hai."},"panels":[{"type":"cells","rows":[["-","2.50","16.50","18.00","19.50"],["2.50","-","15.00","16.50","18.00"],["16.50","15.00","-","1.50","3.00"],["18.00","16.50","1.50","-","4.50"],["19.50","18.00","3.00","4.50","-"]],"tones":[["mute",null,"second","second",null],[null,"mute","second","second",null],["second","second","mute","good","second"],["second","second","good","mute","second"],[null,null,"second","second","mute"]],"rowNames":["AB","C","D","E","F"],"colNames":["AB","C","D","E","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,1.5,0,0,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"5"},{"label":"Height","value":"1.50","tone":"good"}]},{"caption":{"en":"D and E are one group of 2 stalls. Its cells are means over all pairs with the other group.","hi-Latn":"D aur E ab 2 stalls ka ek group hain. Uske cells doosre group ke saath saare pairs ka mean hain."},"panels":[{"type":"cells","rows":[["-","2.50","17.25","19.50"],["2.50","-","15.75","18.00"],["17.25","15.75","-","3.75"],["19.50","18.00","3.75","-"]],"tones":[["mute",null,"main",null],[null,"mute","main",null],["main","main","mute","main"],[null,null,"main","mute"]],"rowNames":["AB","C","DE","F"],"colNames":["AB","C","DE","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,1.5,0,0,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"4"},{"label":"Height","value":"1.50","tone":"good"}]},{"caption":{"en":"The smallest cell is AB with C: 2.50. That is the height of this join.","hi-Latn":"Sabse chhota cell AB aur C ka hai: 2.50. Yahi is jod ki height hai."},"panels":[{"type":"cells","rows":[["-","2.50","17.25","19.50"],["2.50","-","15.75","18.00"],["17.25","15.75","-","3.75"],["19.50","18.00","3.75","-"]],"tones":[["mute","good","second","second"],["good","mute","second","second"],["second","second","mute",null],["second","second",null,"mute"]],"rowNames":["AB","C","DE","F"],"colNames":["AB","C","DE","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,1.5,2.5,0,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"4"},{"label":"Height","value":"2.50","tone":"good"}]},{"caption":{"en":"AB and C are one group of 3 stalls. Its cells are means over all pairs with the other group.","hi-Latn":"AB aur C ab 3 stalls ka ek group hain. Uske cells doosre group ke saath saare pairs ka mean hain."},"panels":[{"type":"cells","rows":[["-","16.75","19.00"],["16.75","-","3.75"],["19.00","3.75","-"]],"tones":[["mute","main","main"],["main","mute",null],["main",null,"mute"]],"rowNames":["ABC","DE","F"],"colNames":["ABC","DE","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,1.5,2.5,0,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"3"},{"label":"Height","value":"2.50","tone":"good"}]},{"caption":{"en":"The smallest cell is DE with F: 3.75. That is the height of this join.","hi-Latn":"Sabse chhota cell DE aur F ka hai: 3.75. Yahi is jod ki height hai."},"panels":[{"type":"cells","rows":[["-","16.75","19.00"],["16.75","-","3.75"],["19.00","3.75","-"]],"tones":[["mute","second","second"],["second","mute","good"],["second","good","mute"]],"rowNames":["ABC","DE","F"],"colNames":["ABC","DE","F"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,1.5,2.5,3.75,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"3"},{"label":"Height","value":"3.75","tone":"good"}]},{"caption":{"en":"DE and F are one group of 3 stalls. Its cells are means over all pairs with the other group.","hi-Latn":"DE aur F ab 3 stalls ka ek group hain. Uske cells doosre group ke saath saare pairs ka mean hain."},"panels":[{"type":"cells","rows":[["-","17.50"],["17.50","-"]],"tones":[["mute","main"],["main","mute"]],"rowNames":["ABC","DEF"],"colNames":["ABC","DEF"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,1.5,2.5,3.75,0],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"2"},{"label":"Height","value":"3.75","tone":"good"}]},{"caption":{"en":"The smallest cell is ABC with DEF: 17.50. That is the height of this join.","hi-Latn":"Sabse chhota cell ABC aur DEF ka hai: 17.50. Yahi is jod ki height hai."},"panels":[{"type":"cells","rows":[["-","17.50"],["17.50","-"]],"tones":[["mute","good"],["good","mute"]],"rowNames":["ABC","DEF"],"colNames":["ABC","DEF"],"title":{"en":"Mean time between groups","hi-Latn":"Groups ke beech mean time"}},{"type":"bars","names":["join 1","join 2","join 3","join 4","join 5"],"values":[1,1.5,2.5,3.75,17.5],"range":[0,15],"tones":["good","good","good","good","good"],"title":{"en":"Heights so far","hi-Latn":"Ab tak ki heights"}}],"readouts":[{"label":"Groups","value":"2"},{"label":"Height","value":"17.50","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Groups i and j are joined under average linkage. What is the new distance to a group k?",
+    "back": "The size-weighted mean: (n_i·D_ik + n_j·D_jk) / (n_i + n_j). A plain mean of the two is right only when the sizes are equal."
+  },
+  "related": [
+    "ml-four-gaps-between-flocks",
+    "ml-cut-merge-tree",
+    "ml-cheapest-merge-every-time",
+    "ml-depot-nobody-visits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Join heights jo dheere dheere bhatak jaati hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` wali line se shuru hota hai. Phir `n` lines hain, har ek mein table ki ek row ke `n` numbers.",
+      "output_format": "Har case ke liye ek line: `n - 1` heights, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 150`\n- `the sum of n over all cases ≤ 400`\n- `1 ≤ table[i][j] ≤ 1000000 for i ≠ j, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam do stalls hamesha hote hain.",
+        "ties": "Koi nahi: har step mein ek hi pair sabse paas hota hai.",
+        "floating": "Har height 0.000001 ki chhoot ke saath dekhi jaati hai."
+      },
+      "hints": [
+        "Ek line par 0, 1, 3 aur 7 par chaar stalls lo aur aakhri height haath se saare pairs par nikaalo. Phir dekho program uski jagah kaunse numbers milata hai.",
+        "Jod ke baad program do purani rows se ek nayi row banata hai. Poocho ki dono purane numbers ke peeche kitne stalls khade hain.",
+        "5 stalls ka mean aur 1 stall ka mean barabar nahi gine ja sakte. Har group ka size rakho, dono rows ko sizes se weight do, aur jod ke baad sizes jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Groups ko stalls ki lists ke roop mein rakho aur har step mein har group distance table se dobara nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Group distances ki ek table aur har group ka size rakho; jod ke baad nayi row dono purani rows ka mean hai, dono sizes se weight kiya hua."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein stalls 0 aur 1 height 1 par judte hain. Tab stall 2 unse 3 aur 2 door hai, mean 2.5. Aakhri stall teeno se 7, 6 aur 4 door hai, mean 17/3."
+            },
+            {
+              "explanation": "Pehle do pairs bante hain, 2 aur 3 par. Unke beech ke chaar time 6, 9, 4 aur 7 ka mean 6.5 hai. Aakhri stall 16, 14, 10 aur 7 door hai: mean 11.75."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhah stalls ke beech chalne ke time ki table har jod ke saath chhoti hoti hai. Har step mein sabse chhota cell jalta hai, phir do rows ek ban jaati hain. Paas ke bars heights jama karte hain. Do alag shehar chune ja sakte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Average linkage mein groups i aur j jude. Group k tak ki nayi distance kya hai?",
+        "back": "Size se weight kiya mean: (n_i·D_ik + n_j·D_jk) / (n_i + n_j). Dono ka seedha mean tabhi sahi hai jab sizes barabar hon."
+      }
+    }
+  }
+}

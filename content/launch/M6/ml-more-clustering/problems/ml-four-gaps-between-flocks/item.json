@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-four-gaps-between-flocks",
+  "version": 1,
+  "title": "Four gaps between two flocks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "clustering",
+      "distance"
+    ],
+    "patterns": [
+      "pairwise-distance",
+      "linkage"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of single, complete, average and Ward linkage between two clusters.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "More clustering",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line of `n`, `m` and `d`. Then come `n` lines with the `d` coordinates of the birds of `A`, and `m` lines for the birds of `B`.",
+  "output_format": "For every case one line: single, complete, average and Ward, each with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 800`\n- `1 ≤ d ≤ 8`\n- `the sum of n · m over all cases ≤ 640000`\n- `-1000 ≤ coordinate ≤ 1000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 800
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 800
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "coordinate",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Each flock always has at least one bird.",
+    "floating": "Each number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ward-without-sizes.py"
+      },
+      "expect": "WA",
+      "why": "Gives the squared distance of the two means and forgets the factor made of the flock sizes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-of-means.py"
+      },
+      "expect": "WA",
+      "why": "Takes the distance between the two mean points as the average distance; the mean of the pair distances is larger in general."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-root.py"
+      },
+      "expect": "WA",
+      "why": "Reads the table before the square root, so the first three answers are squared distances."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 1 2\n0 0\n0 6\n4 3\n2 2 1\n1\n3\n7\n9\n",
+          "expected": "5.000000 5.000000 5.000000 10.666667\n4.000000 8.000000 6.000000 36.000000\n",
+          "explanation": "In case 1 both birds of `A` are 5 away from the one bird of `B`. The means are (0, 3) and (4, 3), so Ward is 2/3 of 16. In case 2 the distances are 6, 8, 4, 6 and Ward is 4/4 of 36."
+        },
+        {
+          "input": "1\n1 3 2\n0 0\n3 4\n-3 -4\n0 5\n",
+          "expected": "5.000000 5.000000 5.000000 2.083333\n",
+          "explanation": "All three birds of `B` are 5 away from the bird of `A`. The mean of `B` is (0, 5/3), so Ward is 3/4 of 25/9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n2\n-5\n",
+          "note": "one bird in each flock, one coordinate"
+        },
+        {
+          "input": "1\n1 1 3\n4 4 4\n4 4 4\n",
+          "note": "one bird in each flock, on the same place"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 8\n-1000 -1000 -1000 -1000 -1000 -1000 -1000 -1000\n1000 1000 1000 1000 1000 1000 1000 1000\n1000 1000 1000 1000 1000 1000 1000 999\n",
+          "note": "the farthest corners in eight coordinates"
+        },
+        {
+          "input": "1\n3 2 1\n-1000\n-1000\n1000\n1000\n-1000\n",
+          "note": "one coordinate, both ends of the range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n-3 0\n3 0\n0 -4\n0 4\n",
+          "note": "different flocks with the same mean point: Ward is 0, the others are not"
+        },
+        {
+          "input": "1\n3 3 2\n0 0\n5 1\n2 7\n0 0\n5 1\n2 7\n",
+          "note": "the same flock twice"
+        },
+        {
+          "input": "1\n6 1 2\n0 0\n1 0\n0 1\n1 1\n2 0\n0 2\n10 10\n",
+          "note": "flocks of very different size"
+        },
+        {
+          "input": "1\n2 2 2\n1 9\n4 2\n8 3\n6 30\n",
+          "note": "as many birds as coordinates, so a wrong axis still runs"
+        },
+        {
+          "input": "1\n4 1 2\n-10 -10\n-10 10\n10 -10\n10 10\n1 0\n",
+          "note": "one flock lies inside the other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          6,
+          2,
+          "tiny"
+        ],
+        [
+          13,
+          30,
+          6,
+          3,
+          2,
+          "over"
+        ],
+        [
+          14,
+          30,
+          7,
+          7,
+          4,
+          "far"
+        ],
+        [
+          15,
+          40,
+          3,
+          9,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          9,
+          2,
+          8,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          800,
+          800,
+          8,
+          "full"
+        ],
+        [
+          22,
+          30,
+          140,
+          140,
+          6,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          800,
+          800,
+          1,
+          "thin"
+        ],
+        [
+          32,
+          60,
+          100,
+          100,
+          3,
+          "over"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Three of the four answers come from the same table: one row for each bird of `A`, one column for each bird of `B`, the distance in the cell.",
+    "Put a new axis into `A`, so its shape is `(n, 1, d)`, and subtract `B`. Square, add over the last axis, take the root: that is the table.",
+    "Ward does not use the table. Take the mean of each flock over the rows, square the difference of the two means and add up, then multiply by `n * m / (n + m)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * m * d)",
+      "space": "O(d)",
+      "summary": "Walk over every pair in plain loops for the first three; for Ward compute the squared spread of each flock and of the joined flock and subtract."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * m * d)",
+      "space": "O(n * m * d)",
+      "summary": "Build the whole table of distances with one broadcast subtraction and read its min, max and mean; Ward comes from the two mean points and the two sizes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two small flocks on a field, four birds and three birds. Choose one of the four gaps and step through the pairs: the pair being measured is drawn, and the lines that decide the answer stay lit.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"gap","kind":"choice","label":{"en":"Which gap","hi-Latn":"Kaunsa gap"},"values":["single","complete","average","Ward"],"start":0}],"marks":[{"type":"segments","pairs":[[1,2,7,4]],"tone":"main","dashed":true},{"type":"dots","points":[[1,2],[2,5],[3,3],[2,1]],"tone":"second","big":true},{"type":"dots","points":[[7,4],[9,6],[8,2]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[1,2,7,4]],"tone":"good"},{"type":"segments","pairs":[[1,2,9,6]],"tone":"main","dashed":true},{"type":"segments","pairs":[[1,2,8,2]],"tone":"main","dashed":true},{"type":"segments","pairs":[[2,5,7,4]],"tone":"main","dashed":true},{"type":"segments","pairs":[[2,5,7,4]],"tone":"good"},{"type":"segments","pairs":[[2,5,9,6]],"tone":"main","dashed":true},{"type":"segments","pairs":[[2,5,8,2]],"tone":"main","dashed":true},{"type":"segments","pairs":[[3,3,7,4]],"tone":"main","dashed":true},{"type":"segments","pairs":[[3,3,7,4]],"tone":"good"},{"type":"segments","pairs":[[3,3,9,6]],"tone":"main","dashed":true},{"type":"segments","pairs":[[3,3,8,2]],"tone":"main","dashed":true},{"type":"segments","pairs":[[2,1,7,4]],"tone":"main","dashed":true},{"type":"segments","pairs":[[2,1,9,6]],"tone":"main","dashed":true},{"type":"segments","pairs":[[2,1,8,2]],"tone":"main","dashed":true},{"type":"segments","pairs":[[1,2,9,6]],"tone":"good"},{"type":"segments","pairs":[[1,2,7,4],[1,2,9,6]],"tone":"good"},{"type":"segments","pairs":[[1,2,7,4],[1,2,9,6],[1,2,8,2]],"tone":"good"},{"type":"segments","pairs":[[1,2,7,4],[1,2,9,6],[1,2,8,2],[2,5,7,4]],"tone":"good"},{"type":"segments","pairs":[[1,2,7,4],[1,2,9,6],[1,2,8,2],[2,5,7,4],[2,5,9,6]],"tone":"good"},{"type":"segments","pairs":[[1,2,7,4],[1,2,9,6],[1,2,8,2],[2,5,7,4],[2,5,9,6],[2,5,8,2]],"tone":"good"},{"type":"segments","pairs":[[1,2,7,4],[1,2,9,6],[1,2,8,2],[2,5,7,4],[2,5,9,6],[2,5,8,2],[3,3,7,4]],"tone":"good"},{"type":"segments","pairs":[[1,2,7,4],[1,2,9,6],[1,2,8,2],[2,5,7,4],[2,5,9,6],[2,5,8,2],[3,3,7,4],[3,3,9,6]],"tone":"good"},{"type":"segments","pairs":[[1,2,7,4],[1,2,9,6],[1,2,8,2],[2,5,7,4],[2,5,9,6],[2,5,8,2],[3,3,7,4],[3,3,9,6],[3,3,8,2]],"tone":"good"},{"type":"segments","pairs":[[1,2,7,4],[1,2,9,6],[1,2,8,2],[2,5,7,4],[2,5,9,6],[2,5,8,2],[3,3,7,4],[3,3,9,6],[3,3,8,2],[2,1,7,4]],"tone":"good"},{"type":"segments","pairs":[[1,2,7,4],[1,2,9,6],[1,2,8,2],[2,5,7,4],[2,5,9,6],[2,5,8,2],[3,3,7,4],[3,3,9,6],[3,3,8,2],[2,1,7,4],[2,1,9,6]],"tone":"good"},{"type":"segments","pairs":[[1,2,2,2.75],[2,5,2,2.75],[3,3,2,2.75],[2,1,2,2.75]],"tone":"second"},{"type":"segments","pairs":[[7,4,8,4],[9,6,8,4],[8,2,8,4]],"tone":"third"},{"type":"dots","points":[[2,2.75]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[8,4]],"tone":"third","shape":"cross","big":true},{"type":"segments","pairs":[[1,2,4.571,3.286],[2,5,4.571,3.286],[3,3,4.571,3.286],[2,1,4.571,3.286],[7,4,4.571,3.286],[9,6,4.571,3.286],[8,2,4.571,3.286]],"tone":"main"},{"type":"dots","points":[[4.571,3.286]],"tone":"main","shape":"cross","big":true},{"type":"arrows","pairs":[[2,2.75,8,4]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Bird A1 to bird B1 is 6.32; smallest so far: 6.32.","hi-Latn":"Panchhi A1 se panchhi B1 6.32 door hai; ab tak sabse chhoti: 6.32."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[0,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32",null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good",null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"single","value":"6.32","tone":"good"},{"label":"This pair","value":"6.32","tone":"main"}]},{"caption":{"en":"Bird A1 to bird B2 is 8.94; smallest so far: 6.32.","hi-Latn":"Panchhi A1 se panchhi B2 8.94 door hai; ab tak sabse chhoti: 6.32."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[3,4,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94",null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good","main",null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"single","value":"6.32","tone":"good"},{"label":"This pair","value":"8.94","tone":"main"}]},{"caption":{"en":"Bird A1 to bird B3 is 7.00; smallest so far: 6.32.","hi-Latn":"Panchhi A1 se panchhi B3 7.00 door hai; ab tak sabse chhoti: 6.32."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[3,5,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good",null,"main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"single","value":"6.32","tone":"good"},{"label":"This pair","value":"7.00","tone":"main"}]},{"caption":{"en":"Bird A2 to bird B1 is 5.10; smallest so far: 5.10.","hi-Latn":"Panchhi A2 se panchhi B1 5.10 door hai; ab tak sabse chhoti: 5.10."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[6,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10",null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],["good",null,null],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"single","value":"5.10","tone":"good"},{"label":"This pair","value":"5.10","tone":"main"}]},{"caption":{"en":"Bird A2 to bird B2 is 7.07; smallest so far: 5.10.","hi-Latn":"Panchhi A2 se panchhi B2 7.07 door hai; ab tak sabse chhoti: 5.10."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[7,8,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07",null],[null,null,null],[null,null,null]],"tones":[[null,null,null],["good","main",null],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"single","value":"5.10","tone":"good"},{"label":"This pair","value":"7.07","tone":"main"}]},{"caption":{"en":"Bird A2 to bird B3 is 6.71; smallest so far: 5.10.","hi-Latn":"Panchhi A2 se panchhi B3 6.71 door hai; ab tak sabse chhoti: 5.10."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[7,9,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],[null,null,null],[null,null,null]],"tones":[[null,null,null],["good",null,"main"],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"single","value":"5.10","tone":"good"},{"label":"This pair","value":"6.71","tone":"main"}]},{"caption":{"en":"Bird A3 to bird B1 is 4.12; smallest so far: 4.12.","hi-Latn":"Panchhi A3 se panchhi B1 4.12 door hai; ab tak sabse chhoti: 4.12."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[10,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12",null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],["good",null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"single","value":"4.12","tone":"good"},{"label":"This pair","value":"4.12","tone":"main"}]},{"caption":{"en":"Bird A3 to bird B2 is 6.71; smallest so far: 4.12.","hi-Latn":"Panchhi A3 se panchhi B2 6.71 door hai; ab tak sabse chhoti: 4.12."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[11,12,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12","6.71",null],[null,null,null]],"tones":[[null,null,null],[null,null,null],["good","main",null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"single","value":"4.12","tone":"good"},{"label":"This pair","value":"6.71","tone":"main"}]},{"caption":{"en":"Bird A3 to bird B3 is 5.10; smallest so far: 4.12.","hi-Latn":"Panchhi A3 se panchhi B3 5.10 door hai; ab tak sabse chhoti: 4.12."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[11,13,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12","6.71","5.10"],[null,null,null]],"tones":[[null,null,null],[null,null,null],["good",null,"main"],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"single","value":"4.12","tone":"good"},{"label":"This pair","value":"5.10","tone":"main"}]},{"caption":{"en":"Bird A4 to bird B1 is 5.83; smallest so far: 4.12.","hi-Latn":"Panchhi A4 se panchhi B1 5.83 door hai; ab tak sabse chhoti: 4.12."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[11,14,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12","6.71","5.10"],["5.83",null,null]],"tones":[[null,null,null],[null,null,null],["good",null,null],["main",null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"single","value":"4.12","tone":"good"},{"label":"This pair","value":"5.83","tone":"main"}]},{"caption":{"en":"Bird A4 to bird B2 is 8.60; smallest so far: 4.12.","hi-Latn":"Panchhi A4 se panchhi B2 8.60 door hai; ab tak sabse chhoti: 4.12."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[11,15,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12","6.71","5.10"],["5.83","8.60",null]],"tones":[[null,null,null],[null,null,null],["good",null,null],[null,"main",null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"single","value":"4.12","tone":"good"},{"label":"This pair","value":"8.60","tone":"main"}]},{"caption":{"en":"Bird A4 to bird B3 is 6.08; smallest so far: 4.12.","hi-Latn":"Panchhi A4 se panchhi B3 6.08 door hai; ab tak sabse chhoti: 4.12."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[11,16,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12","6.71","5.10"],["5.83","8.60","6.08"]],"tones":[[null,null,null],[null,null,null],["good",null,null],[null,null,"main"]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"single","value":"4.12","tone":"good"},{"label":"This pair","value":"6.08","tone":"main"}]}]},{"frames":[{"caption":{"en":"Bird A1 to bird B1 is 6.32; largest so far: 6.32.","hi-Latn":"Panchhi A1 se panchhi B1 6.32 door hai; ab tak sabse badi: 6.32."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[0,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32",null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good",null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"complete","value":"6.32","tone":"good"},{"label":"This pair","value":"6.32","tone":"main"}]},{"caption":{"en":"Bird A1 to bird B2 is 8.94; largest so far: 8.94.","hi-Latn":"Panchhi A1 se panchhi B2 8.94 door hai; ab tak sabse badi: 8.94."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[4,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94",null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,"good",null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"complete","value":"8.94","tone":"good"},{"label":"This pair","value":"8.94","tone":"main"}]},{"caption":{"en":"Bird A1 to bird B3 is 7.00; largest so far: 8.94.","hi-Latn":"Panchhi A1 se panchhi B3 7.00 door hai; ab tak sabse badi: 8.94."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[17,5,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,"good","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"complete","value":"8.94","tone":"good"},{"label":"This pair","value":"7.00","tone":"main"}]},{"caption":{"en":"Bird A2 to bird B1 is 5.10; largest so far: 8.94.","hi-Latn":"Panchhi A2 se panchhi B1 5.10 door hai; ab tak sabse badi: 8.94."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[17,6,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10",null,null],[null,null,null],[null,null,null]],"tones":[[null,"good",null],["main",null,null],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"complete","value":"8.94","tone":"good"},{"label":"This pair","value":"5.10","tone":"main"}]},{"caption":{"en":"Bird A2 to bird B2 is 7.07; largest so far: 8.94.","hi-Latn":"Panchhi A2 se panchhi B2 7.07 door hai; ab tak sabse badi: 8.94."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[17,8,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07",null],[null,null,null],[null,null,null]],"tones":[[null,"good",null],[null,"main",null],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"complete","value":"8.94","tone":"good"},{"label":"This pair","value":"7.07","tone":"main"}]},{"caption":{"en":"Bird A2 to bird B3 is 6.71; largest so far: 8.94.","hi-Latn":"Panchhi A2 se panchhi B3 6.71 door hai; ab tak sabse badi: 8.94."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[17,9,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],[null,null,null],[null,null,null]],"tones":[[null,"good",null],[null,null,"main"],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"complete","value":"8.94","tone":"good"},{"label":"This pair","value":"6.71","tone":"main"}]},{"caption":{"en":"Bird A3 to bird B1 is 4.12; largest so far: 8.94.","hi-Latn":"Panchhi A3 se panchhi B1 4.12 door hai; ab tak sabse badi: 8.94."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[17,10,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12",null,null],[null,null,null]],"tones":[[null,"good",null],[null,null,null],["main",null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"complete","value":"8.94","tone":"good"},{"label":"This pair","value":"4.12","tone":"main"}]},{"caption":{"en":"Bird A3 to bird B2 is 6.71; largest so far: 8.94.","hi-Latn":"Panchhi A3 se panchhi B2 6.71 door hai; ab tak sabse badi: 8.94."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[17,12,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12","6.71",null],[null,null,null]],"tones":[[null,"good",null],[null,null,null],[null,"main",null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"complete","value":"8.94","tone":"good"},{"label":"This pair","value":"6.71","tone":"main"}]},{"caption":{"en":"Bird A3 to bird B3 is 5.10; largest so far: 8.94.","hi-Latn":"Panchhi A3 se panchhi B3 5.10 door hai; ab tak sabse badi: 8.94."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[17,13,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12","6.71","5.10"],[null,null,null]],"tones":[[null,"good",null],[null,null,null],[null,null,"main"],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"complete","value":"8.94","tone":"good"},{"label":"This pair","value":"5.10","tone":"main"}]},{"caption":{"en":"Bird A4 to bird B1 is 5.83; largest so far: 8.94.","hi-Latn":"Panchhi A4 se panchhi B1 5.83 door hai; ab tak sabse badi: 8.94."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[17,14,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12","6.71","5.10"],["5.83",null,null]],"tones":[[null,"good",null],[null,null,null],[null,null,null],["main",null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"complete","value":"8.94","tone":"good"},{"label":"This pair","value":"5.83","tone":"main"}]},{"caption":{"en":"Bird A4 to bird B2 is 8.60; largest so far: 8.94.","hi-Latn":"Panchhi A4 se panchhi B2 8.60 door hai; ab tak sabse badi: 8.94."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[17,15,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12","6.71","5.10"],["5.83","8.60",null]],"tones":[[null,"good",null],[null,null,null],[null,null,null],[null,"main",null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"complete","value":"8.94","tone":"good"},{"label":"This pair","value":"8.60","tone":"main"}]},{"caption":{"en":"Bird A4 to bird B3 is 6.08; largest so far: 8.94.","hi-Latn":"Panchhi A4 se panchhi B3 6.08 door hai; ab tak sabse badi: 8.94."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[17,16,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12","6.71","5.10"],["5.83","8.60","6.08"]],"tones":[[null,"good",null],[null,null,null],[null,null,null],[null,null,"main"]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"complete","value":"8.94","tone":"good"},{"label":"This pair","value":"6.08","tone":"main"}]}]},{"frames":[{"caption":{"en":"Bird A1 to bird B1 is 6.32; mean so far: 6.32.","hi-Latn":"Panchhi A1 se panchhi B1 6.32 door hai; ab tak ka mean: 6.32."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[0,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32",null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good",null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"average","value":"6.32","tone":"good"},{"label":"This pair","value":"6.32","tone":"main"}]},{"caption":{"en":"Bird A1 to bird B2 is 8.94; mean so far: 7.63.","hi-Latn":"Panchhi A1 se panchhi B2 8.94 door hai; ab tak ka mean: 7.63."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[3,4,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94",null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good","good",null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"average","value":"7.63","tone":"good"},{"label":"This pair","value":"8.94","tone":"main"}]},{"caption":{"en":"Bird A1 to bird B3 is 7.00; mean so far: 7.42.","hi-Latn":"Panchhi A1 se panchhi B3 7.00 door hai; ab tak ka mean: 7.42."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[18,5,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good","good","good"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"average","value":"7.42","tone":"good"},{"label":"This pair","value":"7.00","tone":"main"}]},{"caption":{"en":"Bird A2 to bird B1 is 5.10; mean so far: 6.84.","hi-Latn":"Panchhi A2 se panchhi B1 5.10 door hai; ab tak ka mean: 6.84."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[19,6,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10",null,null],[null,null,null],[null,null,null]],"tones":[["good","good","good"],["good",null,null],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"average","value":"6.84","tone":"good"},{"label":"This pair","value":"5.10","tone":"main"}]},{"caption":{"en":"Bird A2 to bird B2 is 7.07; mean so far: 6.89.","hi-Latn":"Panchhi A2 se panchhi B2 7.07 door hai; ab tak ka mean: 6.89."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[20,8,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07",null],[null,null,null],[null,null,null]],"tones":[["good","good","good"],["good","good",null],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"average","value":"6.89","tone":"good"},{"label":"This pair","value":"7.07","tone":"main"}]},{"caption":{"en":"Bird A2 to bird B3 is 6.71; mean so far: 6.86.","hi-Latn":"Panchhi A2 se panchhi B3 6.71 door hai; ab tak ka mean: 6.86."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[21,9,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],[null,null,null],[null,null,null]],"tones":[["good","good","good"],["good","good","good"],[null,null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"average","value":"6.86","tone":"good"},{"label":"This pair","value":"6.71","tone":"main"}]},{"caption":{"en":"Bird A3 to bird B1 is 4.12; mean so far: 6.47.","hi-Latn":"Panchhi A3 se panchhi B1 4.12 door hai; ab tak ka mean: 6.47."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[22,10,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12",null,null],[null,null,null]],"tones":[["good","good","good"],["good","good","good"],["good",null,null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"average","value":"6.47","tone":"good"},{"label":"This pair","value":"4.12","tone":"main"}]},{"caption":{"en":"Bird A3 to bird B2 is 6.71; mean so far: 6.50.","hi-Latn":"Panchhi A3 se panchhi B2 6.71 door hai; ab tak ka mean: 6.50."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[23,12,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12","6.71",null],[null,null,null]],"tones":[["good","good","good"],["good","good","good"],["good","good",null],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"average","value":"6.50","tone":"good"},{"label":"This pair","value":"6.71","tone":"main"}]},{"caption":{"en":"Bird A3 to bird B3 is 5.10; mean so far: 6.34.","hi-Latn":"Panchhi A3 se panchhi B3 5.10 door hai; ab tak ka mean: 6.34."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[24,13,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12","6.71","5.10"],[null,null,null]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],[null,null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"average","value":"6.34","tone":"good"},{"label":"This pair","value":"5.10","tone":"main"}]},{"caption":{"en":"Bird A4 to bird B1 is 5.83; mean so far: 6.29.","hi-Latn":"Panchhi A4 se panchhi B1 5.83 door hai; ab tak ka mean: 6.29."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[25,14,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12","6.71","5.10"],["5.83",null,null]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["good",null,null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"average","value":"6.29","tone":"good"},{"label":"This pair","value":"5.83","tone":"main"}]},{"caption":{"en":"Bird A4 to bird B2 is 8.60; mean so far: 6.50.","hi-Latn":"Panchhi A4 se panchhi B2 8.60 door hai; ab tak ka mean: 6.50."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[26,15,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12","6.71","5.10"],["5.83","8.60",null]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["good","good",null]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"average","value":"6.50","tone":"good"},{"label":"This pair","value":"8.60","tone":"main"}]},{"caption":{"en":"Bird A4 to bird B3 is 6.08; mean so far: 6.47.","hi-Latn":"Panchhi A4 se panchhi B3 6.08 door hai; ab tak ka mean: 6.47."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[27,16,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"cells","rows":[["6.32","8.94","7.00"],["5.10","7.07","6.71"],["4.12","6.71","5.10"],["5.83","8.60","6.08"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"]],"rowNames":["A1","A2","A3","A4"],"colNames":["B1","B2","B3"],"title":{"en":"Distance of each pair","hi-Latn":"Har pair ki distance"}}],"readouts":[{"label":"average","value":"6.47","tone":"good"},{"label":"This pair","value":"6.08","tone":"main"}]}]},{"frames":[{"caption":{"en":"Each bird is tied to the mean point (cross) of its own flock.","hi-Latn":"Har panchhi apne jhund ke mean point (cross) se juda hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[28,29,30,31,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"bars","names":["A","B","joined"],"values":[10.75,10,0],"range":[0,93.66],"tones":["second","third","mute"],"title":{"en":"Total squared length of the ties","hi-Latn":"Ties ki squared length ka total"}}],"readouts":[{"label":"A + B","value":"20.75"}]},{"caption":{"en":"As one flock, all seven are tied to one mean point. The squared total is now 85.14.","hi-Latn":"Ek jhund ban kar saaton ek hi mean point se jude hain. Squared total ab 85.14 hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[32,33,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"bars","names":["A","B","joined"],"values":[10.75,10,85.14],"range":[0,93.66],"tones":["second","third","main"],"title":{"en":"Total squared length of the ties","hi-Latn":"Ties ki squared length ka total"}}],"readouts":[{"label":"A + B","value":"20.75"},{"label":"Joined","value":"85.14","tone":"main"}]},{"caption":{"en":"The growth is the Ward gap: 85.14 - 20.75 = 64.39.","hi-Latn":"Badhat hi Ward gap hai: 85.14 - 20.75 = 64.39."},"panels":[{"type":"plot","x":[0,10],"y":[0,7],"marks":[34,30,31,1,2],"xLabel":"east","yLabel":"north","equal":true,"title":{"en":"Flock A: circles, flock B: squares","hi-Latn":"Jhund A: gol, jhund B: chaukor"}},{"type":"bars","names":["A + B","growth","joined"],"values":[20.75,64.39,85.14],"range":[0,93.66],"tones":["mute","good","main"],"title":{"en":"Spread before, growth, spread after","hi-Latn":"Pehle ka phailaav, badhat, baad ka"}}],"readouts":[{"label":"Ward","value":"64.39","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Name the four usual gaps between two clusters and what each one reads.",
+    "back": "Single: smallest pair distance. Complete: largest. Average: mean over all pairs. Ward: n·m/(n+m) times the squared distance of the two means, which is the growth of the squared spread."
+  },
+  "related": [
+    "ml-depot-travel-bill-split",
+    "ml-tea-stall-nearest-depot",
+    "ml-merged-group-distance-drift"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do jhundon ke beech chaar gap",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `m` aur `d` wali line se shuru hota hai. Phir `n` lines mein `A` ke panchhiyon ke `d` coordinates hain, aur phir `m` lines `B` ke panchhiyon ki.",
+      "output_format": "Har case ke liye ek line: single, complete, average aur Ward, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 800`\n- `1 ≤ d ≤ 8`\n- `the sum of n · m over all cases ≤ 640000`\n- `-1000 ≤ coordinate ≤ 1000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Har jhund mein hamesha kam se kam ek panchhi hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Chaar mein se teen jawab ek hi table se milte hain: `A` ke har panchhi ki ek row, `B` ke har panchhi ka ek column, cell mein distance.",
+        "`A` mein ek nayi axis daalo taaki shape `(n, 1, d)` ho, aur `B` ghatao. Square karo, aakhri axis par jodo, root lo: yahi table hai.",
+        "Ward ko table nahi chahiye. Har jhund ka rows par mean lo, dono means ke farq ka square karke jodo, phir `n * m / (n + m)` se guna karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle teen ke liye har pair par simple loop chalao; Ward ke liye har jhund ka aur jude hue jhund ka squared phailaav nikaal kar ghatao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek broadcast subtraction se distances ki poori table banao aur uska min, max aur mean padho; Ward do mean points aur do sizes se aata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein `A` ke dono panchhi `B` ke ek panchhi se 5 door hain. Means (0, 3) aur (4, 3) hain, isliye Ward 16 ka 2/3 hai. Case 2 mein distances 6, 8, 4, 6 hain aur Ward 36 ka 4/4 hai."
+            },
+            {
+              "explanation": "`B` ke teeno panchhi `A` ke panchhi se 5 door hain. `B` ka mean (0, 5/3) hai, isliye Ward 25/9 ka 3/4 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Maidan mein do chhote jhund, chaar aur teen panchhi. Chaar gap mein se ek chuno aur pairs par step karo: jo pair naapa ja raha hai wo khinchta hai, aur jo lines jawab tay karti hain wo jali rehti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Do clusters ke beech ke chaar aam gap batao aur har ek kya padhta hai?",
+        "back": "Single: sabse chhoti pair distance. Complete: sabse badi. Average: saare pairs ka mean. Ward: n·m/(n+m) guna dono means ki squared distance, yaani squared phailaav ki badhat."
+      }
+    }
+  }
+}
