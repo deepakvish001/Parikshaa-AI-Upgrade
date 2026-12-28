@@ -7,6 +7,25 @@
 //
 // To try it: a PIN code from 19... is sent back the first time, and one from 99... every time.
 const sendOrder = (() => {
+  // Answers on their way. The button "2 seconds later" brings them now, so that nobody has to wait.
+  const waiting = new Map();
+
+  function bring(id) {
+    const answer = waiting.get(id);
+    waiting.delete(id);
+    clearTimeout(id);
+    if (answer) answer();
+  }
+
+  function answerLater(answer) {
+    const id = setTimeout(() => bring(id), 2000);
+    waiting.set(id, answer);
+  }
+
+  document.querySelector("#later").addEventListener("click", () => {
+    for (const id of [...waiting.keys()]) setTimeout(() => bring(id), 0);
+  });
+
   const triedBefore = new Set();
   let arrived = 0;
   let accepted = 0;
@@ -28,13 +47,13 @@ const sendOrder = (() => {
     document.querySelector("#reached").append(line);
 
     const error = answerTo(String(order.pin));
-    setTimeout(() => {
+    answerLater(() => {
       if (error !== null) {
         done(error);
       } else {
         accepted += 1;
         done(null, `P-${100 + accepted}`);
       }
-    }, 2000);
+    });
   };
 })();
