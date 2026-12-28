@@ -1,4 +1,4 @@
-A bangle shop shows two lists: colours, which are plain texts, and sets, which are objects. One picker serves both. **Write `PickerOptions` and `createPicker(box, options)` in `picker.ts`.** The other files are fixed; `box` is a list with `role="listbox"`.
+A bangle shop lists colours, plain texts, and sets, which are objects. One picker serves both. **Write `PickerOptions` and `createPicker(box, options)` in `picker.ts`.** The other files are fixed; `box` is a list with `role="listbox"`.
 
 **The options**
 

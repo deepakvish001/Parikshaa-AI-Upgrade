@@ -1,4 +1,4 @@
-Form, kitchen screen aur bill, teeno ek hi tiffin order dikhate hain. Ek object use sambhalta hai aur sabko batata hai. **`store.ts` me `createStore` likho.** Baaki files fixed hain.
+Form, kitchen screen aur bill, teeno ek hi tiffin order dikhate hain. Ek object use sambhalta hai. **`store.ts` me `createStore` likho.** Baaki files fixed hain.
 
 `createStore(start)` teen functions wala object deta hai:
 

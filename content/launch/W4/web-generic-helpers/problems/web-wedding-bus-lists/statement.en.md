@@ -1,4 +1,4 @@
-Three buses take the guests to a wedding. The page groups them by bus or by stop, and a desk finds a guest by token. **Write `groupBy` and `indexBy` in `groups.ts`.** The other files are fixed.
+A wedding page groups the guests by bus or by stop, and a desk finds one by token. **Write `groupBy` and `indexBy` in `groups.ts`.** The other files are fixed.
 
 Both take `(items, keyOf)`, where `keyOf(item)` gives the key of one item, and both give a `Map`, with `items` left as it is:
 
@@ -8,4 +8,4 @@ Both take `(items, keyOf)`, where `keyOf(item)` gives the key of one item, and b
 
 **The types must agree.** The map keeps the exact type of the key and of the item. `rules.ts` holds lines that must be refused, such as asking for a Green bus, each under `@ts-expect-error`. If your types let one through, that comment is itself an error, and Submit fails. Do not use `any` or `as` in `groups.ts`.
 
-**Example.** On the bride's side the first box is `Blue bus` with Farida, Kavita and Lata, then `Maroon bus` with Joseph and Imran. Harpreet has no bus yet, so is in no box. Token 14 was given twice; the desk says `Token 14: Joseph, Maroon bus`.
+**Example.** On the bride's side the first box is `Blue bus` with Farida, Kavita and Lata, then `Maroon bus` with Joseph and Imran. Harpreet has no bus, so is in no box. Token 14 was given twice; the desk says `Token 14: Joseph, Maroon bus`.

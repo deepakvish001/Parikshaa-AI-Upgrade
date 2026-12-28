@@ -1,0 +1,531 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-coaching-sms-blanks",
+  "version": 1,
+  "title": "Blanks in the coaching SMS",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "typescript",
+      "strings"
+    ],
+    "patterns": [
+      "conditional-types-infer",
+      "template-literal-types",
+      "single-pass-replace"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, templates, rules, checks and editorial; the public idea of reading names out of a text's type is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Types from types",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The type has to find the first blank in the text and then do the same with what comes after it. The example with `Day` shows how to name a part.",
+    "Ask whether `T` looks like any text, `{`, a name, `}` and a rest, with `infer` for the name and for the rest. Join the name to the blanks of the rest with `|`.",
+    "For the message, go over the template once with a pattern that finds every blank, and let a function choose what goes there: the value, or the blank itself when the value is empty."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "templates.ts",
+        "content": {
+          "$file": "start/templates.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rules.ts",
+        "content": {
+          "$file": "start/rules.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sms.ts",
+        "content": {
+          "$file": "start/sms.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "sms.ts",
+      "content": {
+        "$file": "reference/sms.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-after-another",
+      "why": "Fills one name after another in the same text, so a value that holds a blank is filled again.",
+      "files": [
+        {
+          "path": "sms.ts",
+          "content": {
+            "$file": "wrong/one-after-another/sms.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "once-each",
+      "why": "Replaces a plain text, which changes only the first place where a blank stands.",
+      "files": [
+        {
+          "path": "sms.ts",
+          "content": {
+            "$file": "wrong/once-each/sms.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-vanishes",
+      "why": "Falls back only for a missing value, so an empty one makes its blank vanish.",
+      "files": [
+        {
+          "path": "sms.ts",
+          "content": {
+            "$file": "wrong/empty-vanishes/sms.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-blanks",
+      "why": "Lets `Blanks` be `any`, so a missing or misspelt blank is not refused.",
+      "files": [
+        {
+          "path": "sms.ts",
+          "content": {
+            "$file": "wrong/any-blanks/sms.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "class-reminder",
+      "hidden": false,
+      "title": {
+        "en": "The class reminder, with the time in both places",
+        "hg": "Class reminder, time dono jagah"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#preview"
+          },
+          "is": "Hello Ishita, class at 5 pm in Room 2. Please come before 5 pm."
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Time"
+          },
+          "text": "6.30 pm",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#preview"
+          },
+          "is": "Hello Ishita, class at 6.30 pm in Room 2. Please come before 6.30 pm."
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "empty-value",
+      "hidden": false,
+      "title": {
+        "en": "An empty value leaves its blank",
+        "hg": "Khaali value apna blank chhodti hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#preview"
+          },
+          "is": "Hello {name}, class at 5 pm in Room 2. Please come before 5 pm."
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": "Rehan",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#preview"
+          },
+          "is": "Hello Rehan, class at 5 pm in Room 2. Please come before 5 pm."
+        }
+      ]
+    },
+    {
+      "id": "other-messages",
+      "hidden": false,
+      "title": {
+        "en": "The other messages, and one with no blanks",
+        "hg": "Baaki messages, aur ek bina blank ka"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Message"
+          },
+          "value": "fee"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#preview"
+          },
+          "is": "We have received ₹1500 from Ishita. Thank you."
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Message"
+          },
+          "value": "absent"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#preview"
+          },
+          "is": "Dear parent of Ishita, your child was not in the Physics class today. Has Ishita been unwell?"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Message"
+          },
+          "value": "holiday"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#preview"
+          },
+          "is": "The centre is closed tomorrow. Classes start again on Monday."
+        }
+      ]
+    },
+    {
+      "id": "blank-as-value",
+      "hidden": true,
+      "title": {
+        "en": "A value that looks like a blank",
+        "hg": "Value jo blank jaisi dikhti hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": "{time}",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Time"
+          },
+          "text": "{room}",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#preview"
+          },
+          "is": "Hello {time}, class at {room} in Room 2. Please come before {room}."
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Message"
+          },
+          "value": "absent"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": "{subject}",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#preview"
+          },
+          "is": "Dear parent of {subject}, your child was not in the Physics class today. Has {subject} been unwell?"
+        }
+      ]
+    },
+    {
+      "id": "dollar-signs",
+      "hidden": true,
+      "title": {
+        "en": "Dollar signs go in as typed",
+        "hg": "Dollar ke nishaan jaise likhe waise"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Message"
+          },
+          "value": "fee"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Amount"
+          },
+          "text": "$$40 $& $1",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#preview"
+          },
+          "is": "We have received $$40 $& $1 from Ishita. Thank you."
+        }
+      ]
+    },
+    {
+      "id": "empty-twice",
+      "hidden": true,
+      "title": {
+        "en": "An empty name that stands twice, on a phone",
+        "hg": "Do baar aane wala khaali naam, phone par"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Message"
+          },
+          "value": "absent"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Name"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Subject"
+          },
+          "text": "Maths",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#preview"
+          },
+          "is": "Dear parent of {name}, your child was not in the Maths class today. Has {name} been unwell?"
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No `any` and no `as`",
+        "hg": "`any` aur `as` nahi"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "sms.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in sms.ts: let the types show what is wrong.",
+            "hg": "sms.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "sms.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in sms.ts: let the types show what is wrong.",
+            "hg": "sms.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "sms.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in sms.ts: let the types show what is wrong.",
+            "hg": "sms.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "sms.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in sms.ts: let the types show what is wrong.",
+            "hg": "sms.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "sms.ts",
+          "lacks": "=> any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in sms.ts: let the types show what is wrong.",
+            "hg": "sms.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "sms.ts",
+          "lacks": "| any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in sms.ts: let the types show what is wrong.",
+            "hg": "sms.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "sms.ts",
+          "lacks": "= any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in sms.ts: let the types show what is wrong.",
+            "hg": "sms.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "sms.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in sms.ts: let the types show what is wrong.",
+            "hg": "sms.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "sms.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` comments in sms.ts: let the types show what is wrong.",
+            "hg": "sms.ts me `any`, `as` aur `@ts-` comments mat lagao: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A type asks `T extends { id: infer X } ? X : never`. What does `infer` do there?",
+    "back": "It gives a name to the part of `T` that stands there. If `T` has that shape, `X` is that part; if not, the answer is `never`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Coaching ke SMS ke blanks",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Type ko text ka pehla blank dhoondhna hai, phir uske baad wale hisse ke saath wahi karna hai. `Day` wala example dikhata hai ki hisse ko naam kaise dete hain.",
+        "Poochho ki kya `T` aisa dikhta hai: koi bhi text, `{`, ek naam, `}` aur baaki; naam aur baaki dono ke liye `infer`. Naam ko baaki ke blanks se `|` se jodo.",
+        "Message ke liye template par ek hi baar chalo, aise pattern se jo har blank dhoondhe, aur ek function ko chunne do ki wahan kya jaaye: value, ya value khaali ho to blank khud."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Ek type poochhti hai `T extends { id: infer X } ? X : never`. Yahan `infer` kya karta hai?",
+        "back": "Wo `T` ke us hisse ko naam deta hai jo wahan hai. `T` ka shape waisa ho to `X` wahi hissa hai; nahi to jawab `never` hai."
+      }
+    }
+  }
+}

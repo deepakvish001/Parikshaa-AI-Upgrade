@@ -1,4 +1,4 @@
-Choodiyon ki dukaan do lists dikhati hai: colours, jo saade texts hain, aur sets, jo objects hain. Dono ke liye ek hi picker hai. **`picker.ts` me `PickerOptions` aur `createPicker(box, options)` likho.** Baaki files fixed hain; `box` ek list hai jisme `role="listbox"` hai.
+Choodiyon ki dukaan colours dikhati hai, jo saade texts hain, aur sets, jo objects hain. Dono ke liye ek hi picker hai. **`picker.ts` me `PickerOptions` aur `createPicker(box, options)` likho.** Baaki files fixed hain; `box` ek list hai jisme `role="listbox"` hai.
 
 **Options**
 

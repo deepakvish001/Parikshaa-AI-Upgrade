@@ -1,4 +1,4 @@
-Teen buses mehmaanon ko shaadi me le jaati hain. Page unhe bus ya stop ke hisaab se group karta hai, aur ek desk token se mehmaan dhoondhta hai. **`groups.ts` me `groupBy` aur `indexBy` likho.** Baaki files fixed hain.
+Shaadi ka page mehmaanon ko bus ya stop ke hisaab se group karta hai, aur ek desk token se mehmaan dhoondhta hai. **`groups.ts` me `groupBy` aur `indexBy` likho.** Baaki files fixed hain.
 
 Dono `(items, keyOf)` lete hain, jahan `keyOf(item)` ek item ki key deta hai, aur dono ek `Map` dete hain, `items` ko waisa hi chhodkar:
 
