@@ -17,9 +17,9 @@ Read the second one from the inside. `typeof runningStatus` is the function's ty
 export function remember<A extends readonly unknown[], R>(ask: (...args: A) => Promise<R>): (...args: A) => Promise<R>
 ```
 
-For `seatsLeft`, `A` is a text and a number, and `R` is `number`. For the notice, `A` is an empty list.
+For `seatsLeft`, `A` is a text and a number, and `R` is `number`. For the lost desk, `A` is two texts.
 
-**2. Make one key for each question.** `JSON.stringify(args)` keeps the quotes and the commas, so train `421` with coach 12 and train `4211` with coach 2 stay apart.
+**2. Make one key for each question.** `JSON.stringify(args)` puts each text in quotes, so a comma inside a text and a comma between two texts look different.
 
 **3. Keep the promise, not the answer.** This is the heart of it:
 
@@ -35,8 +35,8 @@ The promise is there at once, long before the answer. When the second board asks
 ## Common mistakes
 
 - **Waiting first, keeping after.** Both boards look before the first answer is in, so the server is asked twice.
-- **Keeping the failed promise.** The notice then fails for ever, though the line is free again.
-- **`args.join("")`.** `421` and 12 become the same text as `4211` and 2. One coach gets the seats of another.
+- **Keeping the failed promise.** The lost desk then fails for ever, though the line is free again.
+- **`args.join(",")`.** `umbrella,black` and `hall` become the same text as `umbrella` and `black,hall`. With `args.join("")` even `421` and 12 become `4211` and 2: one coach gets the seats of another.
 - **`any`.** Everything runs, but `askSeats("421", "12")` is no longer refused.
 
 ## The whole solution

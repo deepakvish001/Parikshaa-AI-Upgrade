@@ -1,17 +1,19 @@
 import { remember, statusLine, type Question, type Status } from "./enquiry";
-import { asked, noticeOfTheDay, runningStatus, seatsLeft } from "./server";
+import { asked, lostThing, runningStatus, seatsLeft } from "./server";
 
 const find = (id: string) => document.getElementById(id)!;
 const train = document.querySelector<HTMLSelectElement>("#train")!;
 const day = document.querySelector<HTMLSelectElement>("#day")!;
 const coach = document.querySelector<HTMLInputElement>("#coach")!;
+const thing = document.querySelector<HTMLInputElement>("#thing")!;
+const place = document.querySelector<HTMLInputElement>("#place")!;
 
 const askStatus = remember(runningStatus);
 const askSeats = remember(seatsLeft);
-const askNotice = remember(noticeOfTheDay);
+const askLost = remember(lostThing);
 
 function showAsked(): void {
-  find("asked").textContent = `status ${asked.status}, seats ${asked.seats}, notice ${asked.notice}`;
+  find("asked").textContent = `status ${asked.status}, seats ${asked.seats}, lost ${asked.lost}`;
 }
 
 const latest = new Map<string, number>();
@@ -43,12 +45,15 @@ function showStatus(): void {
 }
 
 function showSeats(): void {
-  const [number, place] = [train.value, coach.valueAsNumber];
-  void answerIn("seats", async () => `${number}, coach ${place}: ${(await askSeats(number, place)).toFixed(0)} seats left`);
+  const [number, wagon] = [train.value, coach.valueAsNumber];
+  void answerIn("seats", async () => `${number}, coach ${wagon}: ${(await askSeats(number, wagon)).toFixed(0)} seats left`);
 }
 
 find("ask-status").addEventListener("click", showStatus);
 find("ask-seats").addEventListener("click", showSeats);
-find("ask-notice").addEventListener("click", () => void answerIn("notice", () => askNotice()));
+find("ask-lost").addEventListener("click", () => {
+  const question = [thing.value, place.value] as const;
+  void answerIn("lost", () => askLost(...question));
+});
 showStatus();
 showAsked();
