@@ -80,6 +80,7 @@ export const PB = {
   solvedBy: ["solved by {n}"],
   companiesAsked: ["Asked at {names}"],
   noMatch: ["No problem matches these filters."],
+  unwritten: ["These problems are still being written. Open another stage or chapter."],
   noneTitle: ["No problems here yet"],
   noneBody: ["When the site's team publishes problems, they show here."],
   allSolved: ["You have solved every problem here."],
@@ -115,6 +116,7 @@ export const PV = {
   fewerFilters: "Fewer filters",
   views: { all: "All", company: "By company", pattern: "By pattern", asked: "Most asked" },
   colAsked: "Asked",
+  colChapter: "Chapter",
   colSave: "Bookmark",
   save: "Bookmark {title}",
   more: "+{n} more",
@@ -365,7 +367,12 @@ export interface Filters {
   readonly lang?: string | undefined;
 }
 
-/** The problems a filter keeps, in the site's order. */
+/** The chapter an ML or a web problem stands in: its title is a story, so its row and its search say it. Null for any other. */
+const chapterOf = (p: ProblemSummary): string | null => (p.part?.id === undefined ? null : p.part.title);
+/** A topic of fewer problems than this has no chip on ML and Web Problems: the writers' words there are free, hundreds of them. */
+const CHIP_LEAST = 8;
+
+/** The problems a filter keeps, in the site's order. The words are looked for in the title, and for ML and web problems in the chapter and the topics too. */
 export function filterProblems(
   all: readonly ProblemSummary[],
   { text, level, status, topic, pattern, company, lang }: Filters,
@@ -373,7 +380,7 @@ export function filterProblems(
   const words = text.trim().toLowerCase();
   return all.filter(
     (p) =>
-      (words === "" || p.title.toLowerCase().includes(words)) &&
+      (words === "" || p.title.toLowerCase().includes(words) || (chapterOf(p) !== null && [chapterOf(p)!, ...topicNames(p)].some((name) => name.toLowerCase().includes(words)))) &&
       (level === "all" || p.difficulty === level) &&
       (status === "all" || (status === "todo" ? p.status === null : p.status === status)) &&
       (topic === null || p.tags.some((tag) => sameTopic(tag, topic)) || topicNames(p).includes(topic)) &&
@@ -527,7 +534,7 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
   const chapterOn = stageOn === null || params.chapter === undefined ? null : (stageOn.chapters[params.chapter - 1] ?? null);
   const within = useMemo(() => (stageOn === null ? null : new Set(chapterOn === null ? stageOn.chapters.map((c) => c.index) : [chapterOn.index])), [stageOn, chapterOn]);
   const kept = useCallback((list: readonly ProblemSummary[]) => (within === null ? list : list.filter((p) => p.part !== undefined && within.has(p.part.index))), [within]);
-  const topics = useMemo(() => topicsOf(kept(all)), [all, kept]);
+  const topics = useMemo(() => topicsOf(kept(all)).filter(([, n]) => parts.length === 0 || n >= CHIP_LEAST), [all, kept, parts]);
   // A link names a topic by its tag (`linear-algebra`): of ML and Web Problems that is the chip of the same name.
   const topic = useMemo(() => (asked === null || parts.length === 0 ? asked : (topics.find(([name]) => tagSlug(name) === tagSlug(asked))?.[0] ?? asked)), [asked, parts, topics]);
   const patterns = useMemo(() => [...new Set(all.flatMap((p) => p.patterns))].sort(byName), [all]);
@@ -691,7 +698,7 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
           <div className="pk-bar" role="search">
             <Finder
               label={t(PB.search)}
-              placeholder={fill(t(PB.searchIn), { n: count(within === null ? all.length : scope.length) })}
+              placeholder={within !== null && scope.length === 0 ? t(PB.search) : fill(t(PB.searchIn), { n: count(within === null ? all.length : scope.length) })}
               value={text}
               onChange={(next) => {
                 setText(next);
@@ -777,7 +784,7 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
           )}
           {/* Said to a reader always; on the page once a filter makes it news (the pages' line has the rest). */}
           <div className={filtered ? "lp-count" : "ln-sr"}>
-            <p role="status">{fill(t(PB.count), { shown: shown.length, n: scope.length })}</p>
+            <p role="status">{within !== null && scope.length === 0 ? null : fill(t(PB.count), { shown: shown.length, n: scope.length })}</p>
             {filtered ? (
               <button type="button" className="ln-btn ln-btn-sm" onClick={clear}>
                 {t(PB.clear)}
@@ -791,13 +798,13 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
           </div>
           <div ref={list} className="lp-list">
             {shown.length === 0 ? (
-              <p className="pk-none">{t(PB.noMatch)}</p>
+              <p className="pk-none">{t(within !== null && scope.length === 0 ? PB.unwritten : PB.noMatch)}</p>
             ) : grouped !== null ? (
               <Groups groups={groups} without={grouped.without} by={view as "company" | "pattern"} listIn={listIn} levels={levels} first={at === 0} />
             ) : rows.length === 0 ? (
               <p className="pk-none">{PV.noCompanyReports}</p>
             ) : (
-              <ProblemTable problems={listed} listIn={listIn} levels={levels} asked={view === "asked"} course={inCourse && !inOther} />
+              <ProblemTable problems={listed} listIn={listIn} levels={levels} asked={view === "asked"} course={inCourse && !inOther} chapters={parts.length > 0} />
             )}
           </div>
           {total > PAGE_SIZES[0] ? (
@@ -869,6 +876,7 @@ const ProblemTable = memo(function ProblemTable({
   levels,
   asked,
   course = false,
+  chapters = false,
 }: {
   readonly problems: readonly ProblemSummary[];
   readonly listIn: TextLang;
@@ -876,12 +884,15 @@ const ProblemTable = memo(function ProblemTable({
   readonly asked: boolean;
   /** Problems of the course: each opens with its order beside it. */
   readonly course?: boolean;
+  /** ML and Web Problems: a row says its chapter in the topic's place. */
+  readonly chapters?: boolean;
 }) {
   const { t } = useLearn();
   const { signedIn } = useLearnData();
   const saved = useBookmarks(signedIn);
   const row = (p: ProblemSummary, i: number) => {
-    const topics = topicNames(p);
+    const chapter = chapters ? chapterOf(p) : null;
+    const topics = chapter === null ? topicNames(p) : [chapter, ...topicNames(p)];
     // The first of a stage on this page, for the strip to bring the list to.
     const stage = p.part?.stage ?? null;
     return (
@@ -899,6 +910,11 @@ const ProblemTable = memo(function ProblemTable({
             )}
             <span lang={langOf(servedIn(listIn, p.textLanguages))}>{p.title}</span>
           </ScreenLink>
+          {chapter === null ? null : (
+            <span className="lp-co lp-chapter" aria-hidden="true">
+              {chapter}
+            </span>
+          )}
           {p.companies.length === 0 ? null : (
             <span className="lp-co">
               <Names names={p.companies.map((c) => c.name)} lead={fill(t(PB.companiesAsked), { names: "" })} />
@@ -944,7 +960,7 @@ const ProblemTable = memo(function ProblemTable({
             </th>
             <th scope="col">{t(PB.colTitle)}</th>
             <th scope="col" className="pk-c-topic">
-              {t(PB.colTopic)}
+              {chapters ? PV.colChapter : t(PB.colTopic)}
             </th>
             <th scope="col" className="pk-c-rate">
               {t(PB.colAcceptance)}

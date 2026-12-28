@@ -722,11 +722,27 @@ describe("ML Problems and Web Problems", () => {
     await userEvent.click(within(path).getByRole("button", { name: /Floating point traps/ }));
     expect(rows()).toBe(1);
     expect(window.location.search).toContain("chapter=2");
-    // The topics are those of what is chosen, as a reader says them.
-    expect(within(screen.getByRole("group", { name: TT.topics })).getAllByRole("button").map((b) => b.textContent)).toEqual([TT.all, "PCA1"]);
+    // A topic of a few problems has no chip; a row says its chapter, and the search finds chapters and topics.
+    expect(screen.queryByRole("group", { name: TT.topics })).toBeNull();
+    expect(screen.getByRole("columnheader", { name: PV.colChapter })).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /Too small to add.*Floating point traps/ })).toBeInTheDocument();
     await userEvent.click(within(path).getByRole("button", { name: FP.all }));
     expect(rows()).toBe(4);
     expect(window.location.search).not.toContain("stage");
+  });
+
+  it("searches chapters and topics too, and gives a chip only to a topic of eight problems", async () => {
+    const many = Array.from({ length: 8 }, (_, i) => ml(`ml-many-${i}`, `Story ${i}`, 5 + i, 2, { tags: ["numpy", "dot-product"] }));
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [...LIST, ...many], course: { track: "ml", total: 12, modules: PARTS } } });
+    at("/ml");
+    renderLearn();
+    const search = await screen.findByRole("searchbox", { name: en(PB.search) });
+    expect(within(screen.getByRole("group", { name: TT.topics })).getAllByRole("button").map((b) => b.textContent)).toEqual([TT.all, "Dot product8"]);
+    await userEvent.type(search, "floating");
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 12 problems");
+    await userEvent.clear(search);
+    await userEvent.type(search, "pca");
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 12 problems");
   });
 
   it("opens a stage from a link, one with no problem yet too, and says it is being written", async () => {
@@ -736,7 +752,7 @@ describe("ML Problems and Web Problems", () => {
     expect(within(path).getByRole("button", { name: /^M11 / })).toHaveAttribute("aria-pressed", "true");
     expect(within(path).getByText(FP.soonStage)).toBeInTheDocument();
     expect(within(path).getByText("Tokenizers").closest("button")).toBeNull();
-    expect(screen.getByText(en(PB.noMatch))).toBeInTheDocument();
+    expect(screen.getByText(en(PB.unwritten))).toBeInTheDocument();
   });
 
   it("names the whole path before the first problem is there, with no count", async () => {

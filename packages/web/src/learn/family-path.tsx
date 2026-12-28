@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { CoursePart, ProblemSummary } from "../practice/client.ts";
 import { Bar, toneAt, toneClass } from "./box.tsx";
 import { lookOf, type Look } from "./catalog-look.ts";
@@ -95,6 +96,16 @@ export function FamilyPath({
   const begun = stages.some((s) => s.done > 0);
   // Its chapters stand open: the stage chosen, else where the learner is, else the first.
   const open = on ?? here ?? stages[0]!;
+  // On a phone the stages move sideways: the open one is brought into sight, and nothing moves up or down.
+  const row = useRef<HTMLOListElement>(null);
+  const at = stages.indexOf(open);
+  useEffect(() => {
+    const list = row.current;
+    const item = list?.children[at] as HTMLElement | undefined;
+    if (list === null || item === undefined || list.scrollWidth <= list.clientWidth) return;
+    const from = item.getBoundingClientRect().left - list.getBoundingClientRect().left;
+    if (from < 0 || from + item.offsetWidth > list.clientWidth) list.scrollLeft += from - 14;
+  }, [at]);
   return (
     <section className="vk-box fp" aria-labelledby="fp-title">
       <div className="vk-bh">
@@ -108,7 +119,7 @@ export function FamilyPath({
           </button>
         )}
       </div>
-      <ol className="fp-stages">
+      <ol className="fp-stages" ref={row}>
         {stages.map((s) => (
           <li key={s.key}>
             <button type="button" className={`fp-stage ${toneClass(s.look.tone)}${s.n === 0 ? " fp-soon" : ""}`} aria-pressed={on === s} onClick={() => choose(on === s ? null : s, null)}>
