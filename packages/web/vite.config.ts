@@ -33,6 +33,9 @@ export default defineConfig(({ command }) => ({
       "@parikshaa/core/visual": fileURLToPath(new URL("../core/src/visuals.ts", import.meta.url)),
       // Code Studio's files and checks: in Studio's own lazy chunk, never the browser barrel's.
       "@parikshaa/core/web": fileURLToPath(new URL("../core/src/web.ts", import.meta.url)),
+      // Code Studio's compiler, its own part of the lazy worker (compile.worker.ts): from source, as the page's core is.
+      "@parikshaa/studio-kit/kit": fileURLToPath(new URL("../studio-kit/kit", import.meta.url)),
+      "@parikshaa/studio-kit": fileURLToPath(new URL("../studio-kit/src/index.ts", import.meta.url)),
       // Core's marker helpers (Learn's visuals.tsx): from source while serving and testing; a build takes the built
       // module (package exports), a module apart from the browser barrel's own, which keeps the entry whole
       // (src/learn/chunks.test.ts).

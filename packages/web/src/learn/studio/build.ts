@@ -18,7 +18,10 @@ export interface PreviewAsset {
   readonly text: string;
 }
 
-const TYPE = { html: "text/html", css: "text/css", js: "text/javascript", json: "application/json", svg: "image/svg+xml", txt: "text/plain" } as const;
+const TYPE = { html: "text/html", css: "text/css", js: "text/javascript", jsx: "text/javascript", ts: "text/javascript", tsx: "text/javascript", json: "application/json", svg: "image/svg+xml", txt: "text/plain" } as const;
+
+/** A script's own kinds: the compiler has made each plain JavaScript by now, under the name the learner gave it. */
+const isScript = (path: string): boolean => ["js", "jsx", "ts", "tsx"].includes(webFileKind(path));
 
 /** `ref` as a path of the project, read from the file `from`; null when it is not one (another site, a data: URL, a fragment). */
 export function projectPath(from: string, ref: string, files: WebFiles): string | null {
@@ -41,9 +44,11 @@ const attribute = (tag: string, name: string): string | null => {
 /** A tag with one attribute's value replaced, its quotes and everything else as written. */
 const withAttribute = (tag: string, name: string, value: string): string => tag.replace(new RegExp(`(\\s${name}\\s*=\\s*)(?:"[^"]*"|'[^']*'|[^\\s"'>]+)`, "i"), (_m, head: string) => `${head}"${value}"`);
 
-export function buildPage(files: WebFiles, setup: Pick<ShimSetup, "id" | "to" | "entry">): PreviewPage {
+/** `modules`: our own React (studio-kit's `reactModules`), by the names the page imports it by; each a blob beside the project's. */
+export function buildPage(files: WebFiles, setup: Pick<ShimSetup, "id" | "to" | "entry">, modules: readonly (readonly [string, string])[] = []): PreviewPage {
   const paths = Object.keys(files);
   const token = (path: string) => `parikshaa-${setup.id}-${paths.indexOf(path)}-`;
+  const kit = (i: number) => `parikshaa-${setup.id}-kit${i}-`;
   const bare = (path: string) => `#project/${path}`;
   const css = (path: string, text: string): string =>
     text
@@ -83,11 +88,11 @@ export function buildPage(files: WebFiles, setup: Pick<ShimSetup, "id" | "to" | 
     return to === null ? all : withAttribute(all, name, token(to));
   });
 
-  const imports = Object.fromEntries(paths.filter((p) => webFileKind(p) === "js").map((p) => [bare(p), token(p)]));
+  const imports = Object.fromEntries([...paths.filter(isScript).map((p) => [bare(p), token(p)]), ...modules.map(([name], i) => [name, kit(i)])]);
   const blobs = Object.fromEntries(paths.filter((p) => webFileKind(p) !== "html").map((p) => [p, token(p)]));
   const json = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
   // Both take themselves out, so a check that counts the page's scripts counts the learner's.
-  const shim: ShimSetup = { id: setup.id, to: setup.to, entry: setup.entry, paths, guard: GUARD };
+  const shim: ShimSetup = { id: setup.id, to: setup.to, entry: setup.entry, paths, guard: GUARD, kit: modules.map((_m, i) => kit(i)) };
   const first = `<script type="importmap">${json({ imports })}</script><script>${shimSource()}(${json(shim)},${webProbeSource()},${json(blobs)});document.currentScript.previousElementSibling.remove();document.currentScript.remove();</script>`;
   const head = /<head\b[^>]*>/i.exec(html) ?? /<html\b[^>]*>/i.exec(html) ?? /<!doctype[^>]*>/i.exec(html);
   const at = head === null ? 0 : head.index + head[0].length;
@@ -101,10 +106,10 @@ export function buildPage(files: WebFiles, setup: Pick<ShimSetup, "id" | "to" | 
   for (const path of paths) if (webFileKind(path) === "css") take(path, []);
   return {
     html: html.slice(0, at) + first + html.slice(at),
-    assets: ordered.map((path) => {
+    assets: [...modules.map(([, text], i) => ({ token: kit(i), type: TYPE.js, text })), ...ordered.map((path) => {
       const kind = webFileKind(path);
       const text = files[path]!;
-      return { token: token(path), type: TYPE[kind], text: kind === "js" ? `${script(path, text)}\n//# sourceURL=${path}` : kind === "css" ? `${css(path, text)}\n/*# sourceURL=${path} */` : text };
-    }),
+      return { token: token(path), type: TYPE[kind], text: isScript(path) ? `${script(path, text)}\n//# sourceURL=${path}` : kind === "css" ? `${css(path, text)}\n/*# sourceURL=${path} */` : text };
+    })],
   };
 }

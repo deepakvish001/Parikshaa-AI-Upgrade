@@ -1,4 +1,4 @@
-import type { WebFiles } from "@parikshaa/core";
+import type { WebFiles } from "@parikshaa/core/web";
 
 /** The packages a project may import: our own React (kit/react.json), by the names it is imported by. */
 export const PACKAGES = ["react", "react-dom", "react-dom/client"] as const;

@@ -1,5 +1,6 @@
 import { css } from "@codemirror/lang-css";
 import { html } from "@codemirror/lang-html";
+import { javascript } from "@codemirror/lang-javascript";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import type { Extension } from "@codemirror/state";
 import { tags } from "@lezer/highlight";
@@ -17,11 +18,12 @@ const page = syntaxHighlighting(
   ]),
 );
 
-/** HTML (with the CSS and JS inside it) and CSS; undefined where CodeEditor knows the language itself. */
+/** HTML (with the CSS and JS inside it), CSS, TypeScript and JSX; undefined where CodeEditor knows the language itself. */
 export function modeOf(path: string): Extension | undefined {
   const kind = webFileKind(path);
   if (kind === "css") return [css(), page];
   if (kind === "html" || kind === "svg") return [html({ autoCloseTags: true }), page];
+  if (kind === "ts" || kind === "tsx" || kind === "jsx") return [javascript({ typescript: kind !== "jsx", jsx: kind !== "ts" }), page];
   return undefined;
 }
-export const languageOf = (path: string): string => (["js", "json"].includes(webFileKind(path)) ? "javascript" : "text");
+export const languageOf = (path: string): string => (["js", "json", "jsx", "ts", "tsx"].includes(webFileKind(path)) ? "javascript" : "text");

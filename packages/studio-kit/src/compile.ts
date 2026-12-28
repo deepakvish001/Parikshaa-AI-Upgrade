@@ -1,5 +1,5 @@
 import type TS from "typescript-js";
-import { needsBuild, webFileKind, type WebFiles } from "@parikshaa/core";
+import { needsBuild, webFileKind, type WebFiles } from "@parikshaa/core/web";
 import { PACKAGES } from "./react.js";
 
 /**

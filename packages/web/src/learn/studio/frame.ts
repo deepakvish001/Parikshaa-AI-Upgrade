@@ -1,3 +1,4 @@
+import type { Built } from "@parikshaa/studio-kit";
 import type { WebAction, WebFiles, WebHost, WebProbeAnswer, WebProbeOp } from "@parikshaa/core/web";
 import { buildPage } from "./build.ts";
 import type { FromFrame, ToFrame } from "./shim.ts";
@@ -55,6 +56,17 @@ export function readMessage(data: unknown, id: string): FromFrame | null {
   }
 }
 
+/**
+ * A message with the learner's own lines in it: a built script's lines are the compiler's. An error's text names them too,
+ * in its stack (`app.tsx:12:5`); the column is dropped there, as it is not theirs.
+ */
+export function ownLines(message: FromFrame, lines: Built["lines"]): FromFrame {
+  if (message.kind !== "log" && message.kind !== "crash") return message;
+  const own = (path: string, line: number): number => (Object.hasOwn(lines, path) ? (lines[path]![line - 1] ?? line) : line);
+  const text = message.text.replace(/([\w./-]+\.(?:tsx?|jsx?)):(\d+)(?::\d+)?/g, (all, path: string, line: string) => (Object.hasOwn(lines, path) ? `${path}:${own(path, Number(line))}` : all));
+  return message.kind === "log" ? { ...message, text } : { ...message, text, line: own(message.file, message.line) };
+}
+
 export interface PreviewFrame {
   /** Settles once the page and what it loads are there; refused when it never comes or gets stuck. */
   readonly loaded: Promise<void>;
@@ -73,6 +85,9 @@ export class PageStuck extends Error {
 export function openFrame(options: {
   readonly into: HTMLElement;
   readonly files: WebFiles;
+  /** What the compiler made beside the files: where each line came from, and our React. */
+  readonly lines?: Built["lines"];
+  readonly modules?: readonly (readonly [string, string])[];
   readonly entry: string;
   readonly title: string;
   readonly width?: number;
@@ -84,7 +99,7 @@ export function openFrame(options: {
   readonly stuck?: () => void;
 }): PreviewFrame {
   const id = crypto.randomUUID();
-  const page = buildPage(options.files, { id, to: window.location.origin, entry: options.entry });
+  const page = buildPage(options.files, { id, to: window.location.origin, entry: options.entry }, options.modules);
   const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts");
   frame.setAttribute("referrerpolicy", "no-referrer");
@@ -115,8 +130,9 @@ export function openFrame(options: {
       send({ kind: "load", html: page.html, assets: page.assets });
       return;
     }
-    const message = readMessage(event.data, id);
-    if (message === null) return;
+    const told = readMessage(event.data, id);
+    if (told === null) return;
+    const message = options.lines === undefined ? told : ownLines(told, options.lines);
     heard = Date.now();
     if (message.kind === "loaded") settle.done();
     else if (message.kind === "crash") errors.push(message.text);

@@ -71,3 +71,34 @@ describe("buildPage", () => {
     expect(buildPage({ "index.html": "", "a.css": '@import "b.css";', "b.css": '@import "a.css";' }, at).assets).toHaveLength(2);
   });
 });
+
+describe("a project the compiler has built", () => {
+  const files = {
+    "index.html": `<!doctype html><html><head></head><body><script type="module" src="app.tsx"></script></body></html>`,
+    // As compile.ts writes them: every relative import from the page's root, whole name and all.
+    "app.tsx": `import { jsx } from "react/jsx-runtime";\nimport { a } from "./lib/a.ts";\nfor (;;) a(jsx);`,
+    "lib/a.ts": `import { b } from "../b.jsx";\nimport { c } from "../lib/c.ts";\nexport const a = b + c;`,
+    "lib/c.ts": "export const c = 1;",
+    "b.jsx": "export const b = 1;",
+  };
+  const made = buildPage(files, at, [["#react", "export const React = {};"], ["react/jsx-runtime", `import { Jsx } from "#react";`]]);
+  const map = JSON.parse(/<script type="importmap">(.*?)<\/script>/.exec(made.html)![1]!) as { imports: Record<string, string> };
+
+  it("names each script by the learner's file, guarded, and finds an import from any folder", () => {
+    const app = made.assets.find((a) => a.text.endsWith("//# sourceURL=app.tsx"))!;
+    expect(app.type).toBe("text/javascript");
+    expect(app.text).toContain(`from "#project/lib/a.ts"`);
+    expect(app.text).toContain("__parikshaaTurn()");
+    const nested = made.assets.find((a) => a.text.endsWith("//# sourceURL=lib/a.ts"))!.text;
+    expect(nested).toContain(`from "#project/b.jsx"`);
+    expect(nested).toContain(`from "#project/lib/c.ts"`);
+    expect(made.html).toContain(`src="${map.imports["#project/app.tsx"]}"`);
+  });
+
+  it("has our React by its names, untouched, and never as a file of the project", () => {
+    const kit = made.assets.slice(0, 2);
+    expect(kit.map((a) => a.text)).toEqual(["export const React = {};", `import { Jsx } from "#react";`]);
+    expect([map.imports["#react"], map.imports["react/jsx-runtime"]]).toEqual(kit.map((a) => a.token));
+    expect(made.html).toContain(`"kit":["${kit[0]!.token}","${kit[1]!.token}"]`);
+  });
+});

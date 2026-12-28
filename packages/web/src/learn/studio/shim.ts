@@ -21,6 +21,8 @@ export interface ShimSetup {
   readonly paths: readonly string[];
   readonly entry: string;
   readonly guard: string;
+  /** Our own modules' addresses (React): never named to the learner as a file. */
+  readonly kit: readonly string[];
 }
 
 /**
@@ -36,7 +38,7 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
   const later = window.setTimeout.bind(window);
   const tell = (message: object): void => post({ ...message, p: setup.id }, setup.to);
   const pathOf = new Map(Object.entries(blobs).map(([path, url]) => [url, path]));
-  const readable = (text: string): string => text.replace(/blob:[^\s"')]+?(?=:\d|[\s"')]|$)/g, (url) => pathOf.get(url) ?? url);
+  const readable = (text: string): string => text.replace(/blob:[^\s"')]+?(?=:\d|[\s"')]|$)/g, (url) => pathOf.get(url) ?? (setup.kit.includes(url) ? "react" : url));
 
   let logs = 0;
   const log = (level: string, text: string): void => {

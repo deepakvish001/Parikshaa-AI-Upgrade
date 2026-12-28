@@ -129,3 +129,8 @@ hands it the files on standard input and takes modules or errors from its output
 | Break out through a bug in the compiler | It finds the slot's empty uid in an empty network: the checks and the token are in the parent's process |
 | Hand back something other than modules | The parent takes only the names it sent, as text, within sizes; what comes back is still a hostile page, and is treated as one |
 | Pass by switching checking off (`any`, `@ts-ignore`) | It is TypeScript, so it builds. A problem that cares says so and holds it with a `source` check |
+
+**In Studio** (`packages/web/src/learn/studio`): `compile.worker.ts` is the compiler's thread, `compile-serve.ts` what it does, `builder.ts` Studio's side of it. Nothing of them is fetched for a
+project without `.ts`, `.tsx` or `.jsx`. A project is built 0.3 s after the last key, and only the newest is type-checked. While it does not build, the preview keeps the last page that did, under a strip that
+says so, and Run leads to the **Problems** panel: each error with its place, a click opens the file there, and the editor underlines it (`marks.ts`). A run-time error names the learner's own line
+(`ownLines`); our React is never named as a file. The judge's "did not build" shows as the same list.
