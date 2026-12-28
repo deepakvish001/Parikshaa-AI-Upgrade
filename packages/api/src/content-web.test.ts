@@ -2,7 +2,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { DEFAULT_LEARN_CONFIG, decodeWebFiles, encodeWebFiles, readWebSetup, type CodeQuestion } from "@parikshaa/core";
+import { DEFAULT_LEARN_CONFIG, decodeRun, decodeWebFiles, encodeWebFiles, readWebSetup, type CodeQuestion } from "@parikshaa/core";
 import type { RunRequest } from "@parikshaa/runner";
 import { pgliteExecutor } from "@parikshaa/store";
 import { schemaProblems } from "./content-bundle.js";
@@ -10,7 +10,7 @@ import { runGates } from "./content-gates.js";
 import { project, projectIn, projectionProblems } from "./content-publish.js";
 import { ruleProblems, webVersions } from "./content-rules.js";
 import type { WebItem } from "./content/types.js";
-import { webItem, webJudge } from "./testing/content-fixtures.js";
+import { serverItem, webItem, webJudge } from "./testing/content-fixtures.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /** A web problem (docs/content/WEB-PROBLEM.md): its rules, gates and publishing, then on a site, behind its switch. */
@@ -193,5 +193,127 @@ describe("a web problem on a site", () => {
     await turn(false);
     expect(await list()).toEqual([]);
     expect((await call("GET", asha, P)).statusCode).toBe(404);
+  });
+});
+
+describe("a web problem with a server side", () => {
+  const server = (over: Record<string, unknown> = {}) => serverItem(over) as unknown as WebItem;
+  const faults = (over: Record<string, unknown>) => ruleProblems("web-problem", serverItem(over)).errors.join("\n");
+
+  it("has rules of its own: how it starts, what it may import, and checks that ask a server", () => {
+    expect(schemaProblems("web-problem", serverItem({ placement: [] }))).toEqual([]);
+    expect(faults({})).toBe("");
+    const { setup, checks } = server();
+    expect(faults({ setup: { ...setup, start: "node other.js" } })).toMatch(/setup.start/);
+    expect(faults({ setup: { ...setup, packages: ["left-pad"] } })).toMatch(/setup.packages/);
+    expect(faults({ setup: { ...setup, runs: undefined } })).toMatch(/setup.start: only for a server/);
+    expect(faults({ checks: [{ ...checks[0], width: 300 }, ...checks.slice(1)] })).toMatch(/checks one: width/);
+    expect(faults({ checks: [{ ...checks[0], steps: [{ expect: "count", on: { css: "p" } }] }, ...checks.slice(1)] })).toMatch(/checks one: step 1/);
+    expect(faults({ checks: [{ ...checks[0], steps: [{ do: "request", path: "/" }, { expect: "db", in: "orders", count: 1 }] }, ...checks.slice(1)] })).toMatch(/has no seed/);
+  });
+
+  it("goes through the same gates, and tells the judge how it runs", async () => {
+    const seen: RunRequest[] = [];
+    const out = await runGates("web-problem", serverItem(), (r) => (seen.push(r), webJudge(r)));
+    expect([out.problems, out.warnings]).toEqual([[], []]);
+    expect(seen).toHaveLength(4);
+    expect(decodeRun(seen[0]!.source)).toEqual({ runs: "server", start: "node server.js", packages: ["express"], env: { SHOP: "Asha" } });
+    expect(JSON.parse(out.built.tests![3]!.input)).toMatchObject({ files: { "hidden-data.txt": "the-hidden-orders" } });
+  });
+
+  describe("on a site", () => {
+    const S = "/practice/nit-server";
+    const P = `${S}/problems/web-tiffin-orders-api`;
+    const good = webVersions(server()).reference;
+    const seen: RunRequest[] = [];
+    let db: PGlite;
+    let app: FastifyInstance;
+    let asha: string;
+    let hold: Promise<void> = Promise.resolve();
+    const call = (method: "GET" | "POST", url: string, payload?: object, token: string | null = asha) => app.inject({ method, url, headers: token === null ? {} : bearer(token), ...(payload === undefined ? {} : { payload }) });
+    const run = (files: Record<string, string>, input?: unknown) => call("POST", `${P}/run`, { language: "web", source: encodeWebFiles(files), ...(input === undefined ? {} : { input: typeof input === "string" ? input : JSON.stringify(input) }) });
+
+    beforeAll(async () => {
+      db = await freshDatabase();
+      const wired = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner: { run: async (r) => (seen.push(r), await hold, webJudge(r)) } });
+      app = wired.app;
+      const org = await addOrganisation(wired.identity, "org-a", "NIT");
+      await addStaff(wired.identity, org, "owner@nit.test", "owner");
+      const { built } = await runGates("web-problem", serverItem(), webJudge);
+      const p = project("web-problem", serverItem(), built);
+      expect(projectionProblems(p)).toEqual([]);
+      if (p.kind !== "problem") throw new Error("not a problem");
+      await db.query(`INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, tags, editorial) VALUES ('org-a', 'p-server', $1, $2, $3::jsonb, 'easy', '{express}', $4)`, [p.problem.slug, p.problem.title, JSON.stringify({ ...p.problem.question, id: "p-server" }), p.problem.editorial]);
+      await db.exec(`SET ROLE parikshaa_app`);
+      const owner = await signIn(app, "owner@nit.test");
+      await enrolTotp(app, owner);
+      const put = (url: string, payload: object) => app.inject({ method: "PUT", url, headers: bearer(owner), payload });
+      await put("/practice-admin/site", { slug: "nit-server", title: "NIT", welcome: "", open: true });
+      expect((await put("/practice-admin/learn-config", { version: 0, config: { ...DEFAULT_LEARN_CONFIG, features: { ...DEFAULT_LEARN_CONFIG.features, webStudio: true } } })).statusCode).toBe(200);
+      asha = (await call("POST", `${S}/signup`, { name: "Asha", email: "asha@example.com", password: "a long enough password" }, null)).json().token;
+    }, 60_000);
+    afterAll(async () => {
+      await app.close();
+      await db.close();
+    });
+
+    it("shows how it runs, and nothing of a hidden check", async () => {
+      const res = await call("GET", P);
+      expect(res.statusCode, res.payload).toBe(200);
+      expect(readWebSetup(res.json().question.starters.web)).toMatchObject({ runs: "server", start: "node server.js", packages: ["express"] });
+      for (const secret of ["the-hidden-orders", "Answers /4", "forgets the later"]) expect(res.payload).not.toContain(secret);
+    });
+
+    it("runs the shown checks on the judge, each request with its answer, and records nothing", async () => {
+      const res = await run({ ...good, "store.js": "changed" });
+      expect(res.statusCode, res.payload).toBe(200);
+      const { results } = res.json();
+      expect(results.map((r: { status: string }) => r.status)).toEqual(["passed", "passed", "passed"]);
+      expect(JSON.parse(results[0].stdout)).toMatchObject({ log: "runs node server.js", seen: [{ step: 0, request: { method: "GET", path: "/1" }, answer: { status: 200, body: "1" } }] });
+      expect(seen.at(-1)!.tests).toHaveLength(3);
+      expect(decodeWebFiles(seen.at(-1)!.source)!["store.js"]).toBe("export const slow = 30;\n");
+      expect((await call("GET", `${P}/submissions`)).json().submissions).toEqual([]);
+    });
+
+    it("sends the learner's own requests, one start for them all, and only what a check could do", async () => {
+      const res = await run(good, { cookies: true, steps: [{ do: "request", path: "/2", save: { n: "$" } }, { do: "request", path: "/{{n}}" }] });
+      expect(res.statusCode, res.payload).toBe(200);
+      expect(res.json().results).toHaveLength(1);
+      expect(res.json().results[0]).toMatchObject({ status: "ran", expectedOutput: null });
+      expect(JSON.parse(res.json().results[0].stdout).seen.map((s: { answer: { body: string } }) => s.answer.body)).toEqual(["2", "2"]);
+      const asked = seen.length;
+      for (const bad of ["not json", { steps: [] }, { steps: [{ do: "run" }] }, { steps: [{ expect: "status", is: 200 }] }, { steps: [{ do: "request", path: "/" }], env: { SHOP: "x" } }, { steps: Array.from({ length: 11 }, () => ({ do: "request", path: "/" })) }]) expect((await run(good, bad)).statusCode, JSON.stringify(bad)).toBe(422);
+      expect(seen).toHaveLength(asked);
+    });
+
+    it("keeps how it runs the problem's own, whatever a learner sends", async () => {
+      const source = JSON.stringify({ files: good, run: { runs: "program", start: "node -e 1", packages: ["mongodb"] } });
+      expect((await call("POST", `${P}/run`, { language: "web", source })).statusCode).toBe(200);
+      expect(decodeRun(seen.at(-1)!.source)).toMatchObject({ runs: "server", start: "node server.js", packages: ["express"] });
+    });
+
+    it("judges a Submit on every check, a hidden one by its verdict alone", async () => {
+      const res = await call("POST", `${P}/submit`, { answer: encodeWebFiles(webVersions(server()).wrong[0]!.files), language: "web" });
+      expect(res.json(), res.payload).toMatchObject({ status: "wrong_answer", passed: 4, total: 5 });
+      expect(res.json().cases[3]).toMatchObject({ visible: false, status: "wrong_answer", input: null, expectedOutput: null, stdout: null, stderr: null });
+      expect(JSON.parse(res.json().cases[0].stdout).seen).toHaveLength(1);
+      expect(res.payload).not.toContain("the-hidden-orders");
+      expect((await call("POST", `${P}/submit`, { answer: encodeWebFiles(good), language: "web" })).json()).toMatchObject({ status: "passed", passed: 5 });
+    });
+
+    it("says how many are before a run, and does one at a time", async () => {
+      const ahead = async () => (await call("GET", `${P}/queue`)).json().ahead as number;
+      expect(await ahead()).toBe(0);
+      let go = () => {};
+      hold = new Promise((resolve) => (go = resolve));
+      const began = seen.length;
+      const two = [run(good), run(good)];
+      await expect.poll(ahead).toBe(2);
+      expect(seen).toHaveLength(began + 1);
+      go();
+      expect((await Promise.all(two)).map((r) => r.statusCode)).toEqual([200, 200]);
+      expect(await ahead()).toBe(0);
+      expect((await call("GET", `${P}/queue`, undefined, null)).statusCode).toBe(401);
+    });
   });
 });

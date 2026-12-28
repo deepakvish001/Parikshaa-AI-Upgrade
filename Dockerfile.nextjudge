@@ -1,0 +1,60 @@
+# The Next.js judge (docs/content/NEXT-PROBLEM.md): the web judge's image (Dockerfile.webjudge) with Next.js in it, for a machine of its own
+# (docker-compose.nextjudge.yml). By the same rules: gVisor (runtime: runsc) with cap_add: [SYS_ADMIN], and nothing else to reach. It builds and judges
+# a site of its own at start and does not serve if that fails (packages/webjudge/src/next-main.ts). See docs/learn/WEB-STUDIO.md, "Next.js".
+FROM node:26-bookworm-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json tsconfig.base.json ./
+COPY packages/core/package.json     packages/core/
+COPY packages/viva/package.json     packages/viva/
+COPY packages/store/package.json    packages/store/
+COPY packages/api/package.json      packages/api/
+COPY packages/verify/package.json   packages/verify/
+COPY packages/web/package.json      packages/web/
+COPY packages/console/package.json  packages/console/
+COPY packages/runner/package.json   packages/runner/
+COPY packages/webjudge/package.json packages/webjudge/
+COPY packages/mongo-lite/package.json packages/mongo-lite/
+COPY packages/studio-kit/package.json packages/studio-kit/
+RUN npm ci
+COPY packages/core packages/core
+COPY packages/runner packages/runner
+COPY packages/studio-kit packages/studio-kit
+COPY packages/mongo-lite packages/mongo-lite
+COPY packages/webjudge packages/webjudge
+# The compiler and React it serves are made here, from the versions in the lock file (packages/studio-kit/build.mjs).
+RUN npx tsc -b packages/webjudge \
+ && node packages/studio-kit/build.mjs \
+ && npm prune --omit=dev
+# Next.js, from its own lock file, without what is for another system or resizes pictures.
+RUN cd packages/webjudge/next-kit \
+ && npm ci --no-audit --no-fund --ignore-scripts \
+ && rm -rf node_modules/@img node_modules/@next/swc-*-musl
+
+# Bookworm, as the runner: a newer util-linux's `unshare` wants pidfd_open, which older gVisor releases do not have.
+FROM node:26-bookworm-slim AS runtime
+# The headless shell where Debian has it (it starts in half the time), else the whole browser; both come with their
+# security updates. Fonts: one family of each kind with Latin and Devanagari, so a page measures alike on every build.
+RUN apt-get update \
+ && (apt-get install -y --no-install-recommends chromium-headless-shell || apt-get install -y --no-install-recommends chromium) \
+ && apt-get install -y --no-install-recommends python3 util-linux procps fontconfig fonts-liberation fonts-noto-core \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/packages/core/dist ./packages/core/dist
+COPY --from=build /app/packages/core/package.json ./packages/core/package.json
+COPY --from=build /app/packages/runner/dist ./packages/runner/dist
+COPY --from=build /app/packages/runner/package.json ./packages/runner/package.json
+COPY --from=build /app/packages/studio-kit/dist ./packages/studio-kit/dist
+COPY --from=build /app/packages/studio-kit/kit ./packages/studio-kit/kit
+COPY --from=build /app/packages/studio-kit/package.json ./packages/studio-kit/package.json
+COPY --from=build /app/packages/mongo-lite/dist ./packages/mongo-lite/dist
+COPY --from=build /app/packages/mongo-lite/package.json ./packages/mongo-lite/package.json
+COPY --from=build /app/packages/webjudge/dist ./packages/webjudge/dist
+COPY --from=build /app/packages/webjudge/package.json ./packages/webjudge/package.json
+COPY --from=build /app/packages/webjudge/next-kit ./packages/webjudge/next-kit
+# The framework's part of the compiler's cache, made here, by the Node and at the path the judge builds with.
+RUN node packages/webjudge/dist/next-warm.js
+ENV NODE_ENV=production RUNNER_WORKDIR=/tmp/parikshaa-next PORT=4000
+EXPOSE 4000
+# Root inside gVisor's sandbox, so each browser can be dropped to its own uid.
+CMD ["node", "packages/webjudge/dist/next-main.js"]

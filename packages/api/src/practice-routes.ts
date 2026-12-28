@@ -481,7 +481,9 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       schema: {
         tags: PRACTICE,
         summary: "Run code on the examples, or on input of the learner's own",
-        description: "Hidden tests are never run on request. Nothing is recorded.",
+        description:
+          "Hidden tests are never run on request. Nothing is recorded. A web problem with a server side runs its shown checks on the judge; there `input` is JSON, the learner's own " +
+          'requests in a check\'s form (`{"cookies": true, "steps": [{"do": "request", "path": "/"}]}`), and each result\'s `stdout` is JSON: `message` (why it failed), `step`, `seen` (each request with its answer, or each run with its output) and `log`. Any other web problem runs in the browser (422).',
         security: LEARNER,
         params: problemParams,
         body: runBody,
@@ -494,6 +496,26 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       if (learner === null) return;
       const { language, source, input, contest } = request.body;
       return reply.send(await practice.run(site, learner, request.params.problem, { language, source }, input, contest));
+    },
+  );
+
+  routes.get(
+    "/practice/:site/problems/:problem/queue",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "How many are before me at the judge",
+        description: "For a problem that runs on the judge: the submissions and runs it does before one sent now, 0 when it would start at once.",
+        security: LEARNER,
+        params: problemParams,
+        response: { 200: z.object({ ahead: z.number().int().min(0) }), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const site = await siteOf(request);
+      const learner = await learnerOf(site, request, reply);
+      if (learner === null) return;
+      return reply.send({ ahead: await practice.queueAhead(site, request.params.problem) });
     },
   );
 
