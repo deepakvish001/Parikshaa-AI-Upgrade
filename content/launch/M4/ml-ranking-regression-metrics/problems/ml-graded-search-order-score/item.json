@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-graded-search-order-score",
+  "version": 1,
+  "title": "The best pickle should be on top",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1570,
+  "tags": {
+    "topics": [
+      "numpy",
+      "metrics",
+      "ranking"
+    ],
+    "patterns": [
+      "stable-sort",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic discounted cumulative gain (DCG) and its normalised form (NDCG).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Judging ranks and numbers",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `q`, `m` and `k`. Then come `q` lines with `m` scores each, then `q` lines with `m` grades each.",
+  "output_format": "For every search of every case one line: its DCG and its NDCG, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ q ≤ 5000`\n- `1 ≤ m ≤ 60000`\n- `the sum of q · m over all cases ≤ 60000`\n- `1 ≤ k ≤ 60000`\n- `0 ≤ score ≤ 1, at most 4 decimals`\n- `0 ≤ grade ≤ 5, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum of q times m over all cases is at most 60000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "grade",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one search with one pickle.",
+    "ties": "Equal scores are shown with the smaller column index first.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ideal-from-the-shown-page.py"
+      },
+      "expect": "WA",
+      "why": "Builds the ideal order only from the k pickles that were shown, so a good pickle left off the page costs nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-the-rising-sort-around.py"
+      },
+      "expect": "WA",
+      "why": "Sorts in rising order and reads it backwards, which shows the larger index first when scores are equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-calls-an-empty-shelf-perfect.py"
+      },
+      "expect": "WA",
+      "why": "Gives 1 instead of 0 to a search in which no pickle has a grade above 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 2\n0.9000 0.4000 0.7000\n0.6000 0.8000 0.1000\n3 0 1\n2 1 0\n",
+          "expected": "7.630930 1.000000\n2.892789 0.796708\n",
+          "explanation": "Search 1 shows the grades 3 and 1: 7/1 + 1/1.584963 = 7.630930, which is also the ideal. Search 2 shows 1 and 2: 1 + 3/1.584963 = 2.892789, while the ideal is 3 + 1/1.584963 = 3.630930."
+        },
+        {
+          "input": "1\n1 4 4\n0.5000 0.5000 0.3000 0.9000\n1 1 2 0\n",
+          "expected": "2.422959 0.586541\n",
+          "explanation": "The screen shows the grades 0, 1, 1, 2: 0 + 0.630930 + 0.5 + 3/2.321928 = 2.422959. The ideal order 2, 1, 1, 0 gives 4.130930."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0.5000\n4\n",
+          "note": "one pickle with a grade"
+        },
+        {
+          "input": "1\n1 1 1\n0.0000\n0\n",
+          "note": "one pickle nobody asked for"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 60000\n1.0000 0.0000 0.5000\n0.0000 1.0000 0.5000\n5 5 0\n5 0 5\n",
+          "note": "k far larger than the row, highest grades"
+        },
+        {
+          "input": "1\n3 2 1\n0.0000 1.0000\n1.0000 0.0000\n1.0000 1.0000\n5 1\n5 1\n1 5\n",
+          "note": "k is 1, scores at both ends"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 3\n0.5000 0.5000 0.5000 0.5000 0.5000\n0.0000 0.0000 0.0000 0.0000 0.0000\n0 1 2 3 4\n4 3 2 1 0\n",
+          "note": "all scores equal: the columns stay in their order"
+        },
+        {
+          "input": "1\n3 3 2\n0.1000 0.2000 0.3000\n0.3000 0.2000 0.1000\n0.9000 0.8000 0.7000\n0 0 0\n0 0 5\n0 0 0\n",
+          "note": "a search with nothing good beside a good one"
+        },
+        {
+          "input": "1\n1 6 2\n0.9000 0.8000 0.7000 0.6000 0.5000 0.1000\n1 1 0 0 2 5\n",
+          "note": "the best pickle is never shown"
+        },
+        {
+          "input": "1\n4 1 2\n0.1000\n0.2000\n0.3000\n0.4000\n0\n1\n2\n3\n",
+          "note": "one column, many searches"
+        },
+        {
+          "input": "1\n2 4 2\n0.9000 0.4000 0.4000 0.4000\n0.4000 0.9000 0.1000 0.4000\n1 0 3 2\n2 1 0 5\n",
+          "note": "a tie right at the cut"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          5,
+          6,
+          "poor"
+        ],
+        [
+          14,
+          40,
+          3,
+          9,
+          "tie"
+        ],
+        [
+          15,
+          40,
+          7,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          4,
+          15,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          12,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1,
+          60000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          300,
+          200,
+          "same"
+        ],
+        [
+          32,
+          1,
+          200,
+          300,
+          "cut"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out the points and the divisors of one search by hand, in the order of the screen. Which part depends on the pickle and which only on the place?",
+    "The divisors are the same for every search, so one row of them serves the whole matrix. For the ideal, think about which pickle you would put on place 1 if you knew the grades.",
+    "Sort each row by falling score with a sort that keeps equal scores in their old order, take the grades along, and cut at `k`. For the ideal, sort the grades themselves over the whole row, and only then cut at `k`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q m log m)",
+      "space": "O(m)",
+      "summary": "For each search sort the pickles by hand-made keys in plain Python and add the terms of the formula one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q m log m)",
+      "space": "O(q m)",
+      "summary": "One stable sort along the rows gives all the shown orders, a second sort of the grades gives all the ideal orders, and one row of divisors turns both into sums."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six pickles in the order of the screen, with a bar for the points each place gives. Play swaps two neighbours that stand the wrong way round, one swap a step, until the order is ideal. You choose how many places count and where the swaps begin.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"k","kind":"choice","label":{"en":"Places that count","hi-Latn":"Jo jagahein ginti hain"},"values":["3","6"],"start":0},{"id":"side","kind":"choice","label":{"en":"Swaps begin at the","hi-Latn":"Swap kahan se shuru"},"values":["top","bottom"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The screen's order. The first 3 places give 5.42 of the ideal 12.92.","hi-Latn":"Screen ka order. Pehli 3 jagahein ideal 12.92 mein se 5.42 deti hain."},"panels":[{"type":"cells","rows":[["A","B","C","D","E","F"],["1","3","0","2","3","1"],["1.00","0.63","0.50","0","0","0"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["second","second","second","mute","mute","mute"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1,4.417,0,0,0,0],"range":[0,7],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"5.42","tone":"main"},{"label":"Ideal","value":"12.92","tone":"second"},{"label":"NDCG","value":"0.419","tone":"good"}]},{"caption":{"en":"Places 1 and 2 change: the sum goes from 5.42 to 7.63.","hi-Latn":"Jagah 1 aur 2 badle: sum 5.42 se 7.63 hua."},"panels":[{"type":"cells","rows":[["B","A","C","D","E","F"],["3","1","0","2","3","1"],["1.00","0.63","0.50","0","0","0"]],"tones":[["main","main",null,null,null,null],["main","main",null,null,null,null],["second","second","second","mute","mute","mute"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,0.6309,0,0,0,0],"range":[0,7],"tones":["main","main","good","mute","mute","mute"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"7.63","tone":"main"},{"label":"Ideal","value":"12.92","tone":"second"},{"label":"NDCG","value":"0.591","tone":"good"}]},{"caption":{"en":"Places 3 and 4 change: the sum goes from 7.63 to 9.13.","hi-Latn":"Jagah 3 aur 4 badle: sum 7.63 se 9.13 hua."},"panels":[{"type":"cells","rows":[["B","A","D","C","E","F"],["3","1","2","0","3","1"],["1.00","0.63","0.50","0","0","0"]],"tones":[[null,null,"main","main",null,null],[null,null,"main","main",null,null],["second","second","second","mute","mute","mute"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,0.6309,1.5,0,0,0],"range":[0,7],"tones":["good","good","main","main","mute","mute"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"9.13","tone":"main"},{"label":"Ideal","value":"12.92","tone":"second"},{"label":"NDCG","value":"0.707","tone":"good"}]},{"caption":{"en":"Places 2 and 3 change: the sum goes from 9.13 to 9.39.","hi-Latn":"Jagah 2 aur 3 badle: sum 9.13 se 9.39 hua."},"panels":[{"type":"cells","rows":[["B","D","A","C","E","F"],["3","2","1","0","3","1"],["1.00","0.63","0.50","0","0","0"]],"tones":[[null,"main","main",null,null,null],[null,"main","main",null,null,null],["second","second","second","mute","mute","mute"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,1.893,0.5,0,0,0],"range":[0,7],"tones":["good","main","main","mute","mute","mute"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"9.39","tone":"main"},{"label":"Ideal","value":"12.92","tone":"second"},{"label":"NDCG","value":"0.727","tone":"good"}]},{"caption":{"en":"Places 4 and 5 change, but both are outside the first 3: the sum stays 9.39.","hi-Latn":"Jagah 4 aur 5 badle, par dono pehli 3 ke bahar hain: sum 9.39 hi raha."},"panels":[{"type":"cells","rows":[["B","D","A","E","C","F"],["3","2","1","3","0","1"],["1.00","0.63","0.50","0","0","0"]],"tones":[[null,null,null,"main","main",null],[null,null,null,"main","main",null],["second","second","second","mute","mute","mute"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,1.893,0.5,0,0,0],"range":[0,7],"tones":["good","good","good","main","main","mute"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"9.39","tone":"main"},{"label":"Ideal","value":"12.92","tone":"second"},{"label":"NDCG","value":"0.727","tone":"good"}]},{"caption":{"en":"Places 3 and 4 change: the sum goes from 9.39 to 12.39.","hi-Latn":"Jagah 3 aur 4 badle: sum 9.39 se 12.39 hua."},"panels":[{"type":"cells","rows":[["B","D","E","A","C","F"],["3","2","3","1","0","1"],["1.00","0.63","0.50","0","0","0"]],"tones":[[null,null,"main","main",null,null],[null,null,"main","main",null,null],["second","second","second","mute","mute","mute"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,1.893,3.5,0,0,0],"range":[0,7],"tones":["good","good","main","main","mute","mute"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"12.39","tone":"main"},{"label":"Ideal","value":"12.92","tone":"second"},{"label":"NDCG","value":"0.959","tone":"good"}]},{"caption":{"en":"Places 2 and 3 change: the sum goes from 12.39 to 12.92.","hi-Latn":"Jagah 2 aur 3 badle: sum 12.39 se 12.92 hua."},"panels":[{"type":"cells","rows":[["B","E","D","A","C","F"],["3","3","2","1","0","1"],["1.00","0.63","0.50","0","0","0"]],"tones":[[null,"main","main",null,null,null],[null,"main","main",null,null,null],["second","second","second","mute","mute","mute"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,4.417,1.5,0,0,0],"range":[0,7],"tones":["good","main","main","mute","mute","mute"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"12.92","tone":"main"},{"label":"Ideal","value":"12.92","tone":"second"},{"label":"NDCG","value":"1.000","tone":"good"}]},{"caption":{"en":"Places 5 and 6 change, but both are outside the first 3: the sum stays 12.92.","hi-Latn":"Jagah 5 aur 6 badle, par dono pehli 3 ke bahar hain: sum 12.92 hi raha."},"panels":[{"type":"cells","rows":[["B","E","D","A","F","C"],["3","3","2","1","1","0"],["1.00","0.63","0.50","0","0","0"]],"tones":[[null,null,null,null,"main","main"],[null,null,null,null,"main","main"],["second","second","second","mute","mute","mute"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,4.417,1.5,0,0,0],"range":[0,7],"tones":["good","good","good","mute","main","main"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"12.92","tone":"main"},{"label":"Ideal","value":"12.92","tone":"second"},{"label":"NDCG","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"The screen's order. The first 3 places give 5.42 of the ideal 12.92.","hi-Latn":"Screen ka order. Pehli 3 jagahein ideal 12.92 mein se 5.42 deti hain."},"panels":[{"type":"cells","rows":[["A","B","C","D","E","F"],["1","3","0","2","3","1"],["1.00","0.63","0.50","0","0","0"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["second","second","second","mute","mute","mute"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1,4.417,0,0,0,0],"range":[0,7],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"5.42","tone":"main"},{"label":"Ideal","value":"12.92","tone":"second"},{"label":"NDCG","value":"0.419","tone":"good"}]},{"caption":{"en":"Places 4 and 5 change, but both are outside the first 3: the sum stays 5.42.","hi-Latn":"Jagah 4 aur 5 badle, par dono pehli 3 ke bahar hain: sum 5.42 hi raha."},"panels":[{"type":"cells","rows":[["A","B","C","E","D","F"],["1","3","0","3","2","1"],["1.00","0.63","0.50","0","0","0"]],"tones":[[null,null,null,"main","main",null],[null,null,null,"main","main",null],["second","second","second","mute","mute","mute"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1,4.417,0,0,0,0],"range":[0,7],"tones":["good","good","good","main","main","mute"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"5.42","tone":"main"},{"label":"Ideal","value":"12.92","tone":"second"},{"label":"NDCG","value":"0.419","tone":"good"}]},{"caption":{"en":"Places 3 and 4 change: the sum goes from 5.42 to 8.92.","hi-Latn":"Jagah 3 aur 4 badle: sum 5.42 se 8.92 hua."},"panels":[{"type":"cells","rows":[["A","B","E","C","D","F"],["1","3","3","0","2","1"],["1.00","0.63","0.50","0","0","0"]],"tones":[[null,null,"main","main",null,null],[null,null,"main","main",null,null],["second","second","second","mute","mute","mute"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1,4.417,3.5,0,0,0],"range":[0,7],"tones":["good","good","main","main","mute","mute"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"8.92","tone":"main"},{"label":"Ideal","value":"12.92","tone":"second"},{"label":"NDCG","value":"0.690","tone":"good"}]},{"caption":{"en":"Places 4 and 5 change, but both are outside the first 3: the sum stays 8.92.","hi-Latn":"Jagah 4 aur 5 badle, par dono pehli 3 ke bahar hain: sum 8.92 hi raha."},"panels":[{"type":"cells","rows":[["A","B","E","D","C","F"],["1","3","3","2","0","1"],["1.00","0.63","0.50","0","0","0"]],"tones":[[null,null,null,"main","main",null],[null,null,null,"main","main",null],["second","second","second","mute","mute","mute"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1,4.417,3.5,0,0,0],"range":[0,7],"tones":["good","good","good","main","main","mute"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"8.92","tone":"main"},{"label":"Ideal","value":"12.92","tone":"second"},{"label":"NDCG","value":"0.690","tone":"good"}]},{"caption":{"en":"Places 5 and 6 change, but both are outside the first 3: the sum stays 8.92.","hi-Latn":"Jagah 5 aur 6 badle, par dono pehli 3 ke bahar hain: sum 8.92 hi raha."},"panels":[{"type":"cells","rows":[["A","B","E","D","F","C"],["1","3","3","2","1","0"],["1.00","0.63","0.50","0","0","0"]],"tones":[[null,null,null,null,"main","main"],[null,null,null,null,"main","main"],["second","second","second","mute","mute","mute"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1,4.417,3.5,0,0,0],"range":[0,7],"tones":["good","good","good","mute","main","main"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"8.92","tone":"main"},{"label":"Ideal","value":"12.92","tone":"second"},{"label":"NDCG","value":"0.690","tone":"good"}]},{"caption":{"en":"Places 1 and 2 change: the sum goes from 8.92 to 11.13.","hi-Latn":"Jagah 1 aur 2 badle: sum 8.92 se 11.13 hua."},"panels":[{"type":"cells","rows":[["B","A","E","D","F","C"],["3","1","3","2","1","0"],["1.00","0.63","0.50","0","0","0"]],"tones":[["main","main",null,null,null,null],["main","main",null,null,null,null],["second","second","second","mute","mute","mute"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,0.6309,3.5,0,0,0],"range":[0,7],"tones":["main","main","good","mute","mute","mute"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"11.13","tone":"main"},{"label":"Ideal","value":"12.92","tone":"second"},{"label":"NDCG","value":"0.862","tone":"good"}]},{"caption":{"en":"Places 2 and 3 change: the sum goes from 11.13 to 11.92.","hi-Latn":"Jagah 2 aur 3 badle: sum 11.13 se 11.92 hua."},"panels":[{"type":"cells","rows":[["B","E","A","D","F","C"],["3","3","1","2","1","0"],["1.00","0.63","0.50","0","0","0"]],"tones":[[null,"main","main",null,null,null],[null,"main","main",null,null,null],["second","second","second","mute","mute","mute"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,4.417,0.5,0,0,0],"range":[0,7],"tones":["good","main","main","mute","mute","mute"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"11.92","tone":"main"},{"label":"Ideal","value":"12.92","tone":"second"},{"label":"NDCG","value":"0.923","tone":"good"}]},{"caption":{"en":"Places 3 and 4 change: the sum goes from 11.92 to 12.92.","hi-Latn":"Jagah 3 aur 4 badle: sum 11.92 se 12.92 hua."},"panels":[{"type":"cells","rows":[["B","E","D","A","F","C"],["3","3","2","1","1","0"],["1.00","0.63","0.50","0","0","0"]],"tones":[[null,null,"main","main",null,null],[null,null,"main","main",null,null],["second","second","second","mute","mute","mute"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,4.417,1.5,0,0,0],"range":[0,7],"tones":["good","good","main","main","mute","mute"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"12.92","tone":"main"},{"label":"Ideal","value":"12.92","tone":"second"},{"label":"NDCG","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"The screen's order. The first 6 places give 9.77 of the ideal 13.73.","hi-Latn":"Screen ka order. Pehli 6 jagahein ideal 13.73 mein se 9.77 deti hain."},"panels":[{"type":"cells","rows":[["A","B","C","D","E","F"],["1","3","0","2","3","1"],["1.00","0.63","0.50","0.43","0.39","0.36"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["second","second","second","second","second","second"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1,4.417,0,1.292,2.708,0.3562],"range":[0,7],"tones":["good","good","good","good","good","good"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"9.77","tone":"main"},{"label":"Ideal","value":"13.73","tone":"second"},{"label":"NDCG","value":"0.712","tone":"good"}]},{"caption":{"en":"Places 1 and 2 change: the sum goes from 9.77 to 11.99.","hi-Latn":"Jagah 1 aur 2 badle: sum 9.77 se 11.99 hua."},"panels":[{"type":"cells","rows":[["B","A","C","D","E","F"],["3","1","0","2","3","1"],["1.00","0.63","0.50","0.43","0.39","0.36"]],"tones":[["main","main",null,null,null,null],["main","main",null,null,null,null],["second","second","second","second","second","second"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,0.6309,0,1.292,2.708,0.3562],"range":[0,7],"tones":["main","main","good","good","good","good"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"11.99","tone":"main"},{"label":"Ideal","value":"13.73","tone":"second"},{"label":"NDCG","value":"0.873","tone":"good"}]},{"caption":{"en":"Places 3 and 4 change: the sum goes from 11.99 to 12.20.","hi-Latn":"Jagah 3 aur 4 badle: sum 11.99 se 12.20 hua."},"panels":[{"type":"cells","rows":[["B","A","D","C","E","F"],["3","1","2","0","3","1"],["1.00","0.63","0.50","0.43","0.39","0.36"]],"tones":[[null,null,"main","main",null,null],[null,null,"main","main",null,null],["second","second","second","second","second","second"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,0.6309,1.5,0,2.708,0.3562],"range":[0,7],"tones":["good","good","main","main","good","good"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"12.20","tone":"main"},{"label":"Ideal","value":"13.73","tone":"second"},{"label":"NDCG","value":"0.888","tone":"good"}]},{"caption":{"en":"Places 2 and 3 change: the sum goes from 12.20 to 12.46.","hi-Latn":"Jagah 2 aur 3 badle: sum 12.20 se 12.46 hua."},"panels":[{"type":"cells","rows":[["B","D","A","C","E","F"],["3","2","1","0","3","1"],["1.00","0.63","0.50","0.43","0.39","0.36"]],"tones":[[null,"main","main",null,null,null],[null,"main","main",null,null,null],["second","second","second","second","second","second"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,1.893,0.5,0,2.708,0.3562],"range":[0,7],"tones":["good","main","main","good","good","good"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"12.46","tone":"main"},{"label":"Ideal","value":"13.73","tone":"second"},{"label":"NDCG","value":"0.907","tone":"good"}]},{"caption":{"en":"Places 4 and 5 change: the sum goes from 12.46 to 12.76.","hi-Latn":"Jagah 4 aur 5 badle: sum 12.46 se 12.76 hua."},"panels":[{"type":"cells","rows":[["B","D","A","E","C","F"],["3","2","1","3","0","1"],["1.00","0.63","0.50","0.43","0.39","0.36"]],"tones":[[null,null,null,"main","main",null],[null,null,null,"main","main",null],["second","second","second","second","second","second"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,1.893,0.5,3.015,0,0.3562],"range":[0,7],"tones":["good","good","good","main","main","good"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"12.76","tone":"main"},{"label":"Ideal","value":"13.73","tone":"second"},{"label":"NDCG","value":"0.929","tone":"good"}]},{"caption":{"en":"Places 3 and 4 change: the sum goes from 12.76 to 13.18.","hi-Latn":"Jagah 3 aur 4 badle: sum 12.76 se 13.18 hua."},"panels":[{"type":"cells","rows":[["B","D","E","A","C","F"],["3","2","3","1","0","1"],["1.00","0.63","0.50","0.43","0.39","0.36"]],"tones":[[null,null,"main","main",null,null],[null,null,"main","main",null,null],["second","second","second","second","second","second"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,1.893,3.5,0.4307,0,0.3562],"range":[0,7],"tones":["good","good","main","main","good","good"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"13.18","tone":"main"},{"label":"Ideal","value":"13.73","tone":"second"},{"label":"NDCG","value":"0.960","tone":"good"}]},{"caption":{"en":"Places 2 and 3 change: the sum goes from 13.18 to 13.70.","hi-Latn":"Jagah 2 aur 3 badle: sum 13.18 se 13.70 hua."},"panels":[{"type":"cells","rows":[["B","E","D","A","C","F"],["3","3","2","1","0","1"],["1.00","0.63","0.50","0.43","0.39","0.36"]],"tones":[[null,"main","main",null,null,null],[null,"main","main",null,null,null],["second","second","second","second","second","second"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,4.417,1.5,0.4307,0,0.3562],"range":[0,7],"tones":["good","main","main","good","good","good"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"13.70","tone":"main"},{"label":"Ideal","value":"13.73","tone":"second"},{"label":"NDCG","value":"0.998","tone":"good"}]},{"caption":{"en":"Places 5 and 6 change: the sum goes from 13.70 to 13.73.","hi-Latn":"Jagah 5 aur 6 badle: sum 13.70 se 13.73 hua."},"panels":[{"type":"cells","rows":[["B","E","D","A","F","C"],["3","3","2","1","1","0"],["1.00","0.63","0.50","0.43","0.39","0.36"]],"tones":[[null,null,null,null,"main","main"],[null,null,null,null,"main","main"],["second","second","second","second","second","second"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,4.417,1.5,0.4307,0.3869,0],"range":[0,7],"tones":["good","good","good","good","main","main"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"13.73","tone":"main"},{"label":"Ideal","value":"13.73","tone":"second"},{"label":"NDCG","value":"1.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"The screen's order. The first 6 places give 9.77 of the ideal 13.73.","hi-Latn":"Screen ka order. Pehli 6 jagahein ideal 13.73 mein se 9.77 deti hain."},"panels":[{"type":"cells","rows":[["A","B","C","D","E","F"],["1","3","0","2","3","1"],["1.00","0.63","0.50","0.43","0.39","0.36"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["second","second","second","second","second","second"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1,4.417,0,1.292,2.708,0.3562],"range":[0,7],"tones":["good","good","good","good","good","good"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"9.77","tone":"main"},{"label":"Ideal","value":"13.73","tone":"second"},{"label":"NDCG","value":"0.712","tone":"good"}]},{"caption":{"en":"Places 4 and 5 change: the sum goes from 9.77 to 9.95.","hi-Latn":"Jagah 4 aur 5 badle: sum 9.77 se 9.95 hua."},"panels":[{"type":"cells","rows":[["A","B","C","E","D","F"],["1","3","0","3","2","1"],["1.00","0.63","0.50","0.43","0.39","0.36"]],"tones":[[null,null,null,"main","main",null],[null,null,null,"main","main",null],["second","second","second","second","second","second"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1,4.417,0,3.015,1.161,0.3562],"range":[0,7],"tones":["good","good","good","main","main","good"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"9.95","tone":"main"},{"label":"Ideal","value":"13.73","tone":"second"},{"label":"NDCG","value":"0.724","tone":"good"}]},{"caption":{"en":"Places 3 and 4 change: the sum goes from 9.95 to 10.43.","hi-Latn":"Jagah 3 aur 4 badle: sum 9.95 se 10.43 hua."},"panels":[{"type":"cells","rows":[["A","B","E","C","D","F"],["1","3","3","0","2","1"],["1.00","0.63","0.50","0.43","0.39","0.36"]],"tones":[[null,null,"main","main",null,null],[null,null,"main","main",null,null],["second","second","second","second","second","second"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1,4.417,3.5,0,1.161,0.3562],"range":[0,7],"tones":["good","good","main","main","good","good"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"10.43","tone":"main"},{"label":"Ideal","value":"13.73","tone":"second"},{"label":"NDCG","value":"0.760","tone":"good"}]},{"caption":{"en":"Places 4 and 5 change: the sum goes from 10.43 to 10.56.","hi-Latn":"Jagah 4 aur 5 badle: sum 10.43 se 10.56 hua."},"panels":[{"type":"cells","rows":[["A","B","E","D","C","F"],["1","3","3","2","0","1"],["1.00","0.63","0.50","0.43","0.39","0.36"]],"tones":[[null,null,null,"main","main",null],[null,null,null,"main","main",null],["second","second","second","second","second","second"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1,4.417,3.5,1.292,0,0.3562],"range":[0,7],"tones":["good","good","good","main","main","good"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"10.56","tone":"main"},{"label":"Ideal","value":"13.73","tone":"second"},{"label":"NDCG","value":"0.769","tone":"good"}]},{"caption":{"en":"Places 5 and 6 change: the sum goes from 10.56 to 10.60.","hi-Latn":"Jagah 5 aur 6 badle: sum 10.56 se 10.60 hua."},"panels":[{"type":"cells","rows":[["A","B","E","D","F","C"],["1","3","3","2","1","0"],["1.00","0.63","0.50","0.43","0.39","0.36"]],"tones":[[null,null,null,null,"main","main"],[null,null,null,null,"main","main"],["second","second","second","second","second","second"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1,4.417,3.5,1.292,0.3869,0],"range":[0,7],"tones":["good","good","good","good","main","main"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"10.60","tone":"main"},{"label":"Ideal","value":"13.73","tone":"second"},{"label":"NDCG","value":"0.771","tone":"good"}]},{"caption":{"en":"Places 1 and 2 change: the sum goes from 10.60 to 12.81.","hi-Latn":"Jagah 1 aur 2 badle: sum 10.60 se 12.81 hua."},"panels":[{"type":"cells","rows":[["B","A","E","D","F","C"],["3","1","3","2","1","0"],["1.00","0.63","0.50","0.43","0.39","0.36"]],"tones":[["main","main",null,null,null,null],["main","main",null,null,null,null],["second","second","second","second","second","second"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,0.6309,3.5,1.292,0.3869,0],"range":[0,7],"tones":["main","main","good","good","good","good"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"12.81","tone":"main"},{"label":"Ideal","value":"13.73","tone":"second"},{"label":"NDCG","value":"0.933","tone":"good"}]},{"caption":{"en":"Places 2 and 3 change: the sum goes from 12.81 to 13.60.","hi-Latn":"Jagah 2 aur 3 badle: sum 12.81 se 13.60 hua."},"panels":[{"type":"cells","rows":[["B","E","A","D","F","C"],["3","3","1","2","1","0"],["1.00","0.63","0.50","0.43","0.39","0.36"]],"tones":[[null,"main","main",null,null,null],[null,"main","main",null,null,null],["second","second","second","second","second","second"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,4.417,0.5,1.292,0.3869,0],"range":[0,7],"tones":["good","main","main","good","good","good"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"13.60","tone":"main"},{"label":"Ideal","value":"13.73","tone":"second"},{"label":"NDCG","value":"0.990","tone":"good"}]},{"caption":{"en":"Places 3 and 4 change: the sum goes from 13.60 to 13.73.","hi-Latn":"Jagah 3 aur 4 badle: sum 13.60 se 13.73 hua."},"panels":[{"type":"cells","rows":[["B","E","D","A","F","C"],["3","3","2","1","1","0"],["1.00","0.63","0.50","0.43","0.39","0.36"]],"tones":[[null,null,"main","main",null,null],[null,null,"main","main",null,null],["second","second","second","second","second","second"]],"rowNames":["pickle","grade","weight"],"colNames":["1","2","3","4","5","6"]},{"type":"bars","names":["1","2","3","4","5","6"],"values":[7,4.417,1.5,0.4307,0.3869,0],"range":[0,7],"tones":["good","good","main","main","good","good"],"title":{"en":"Points from each place","hi-Latn":"Har jagah se points"}}],"readouts":[{"label":"DCG","value":"13.73","tone":"main"},{"label":"Ideal","value":"13.73","tone":"second"},{"label":"NDCG","value":"1.000","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How is NDCG at k worked out?",
+    "back": "Add (2^grade - 1) / log2(place + 1) over the first k places. Divide by the same sum for the best order of all items, not only of the shown ones. Decide what a search with an ideal of 0 gets."
+  },
+  "related": [
+    "ml-many-good-results-average-precision",
+    "ml-pairs-in-right-order",
+    "ml-search-first-good-result"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse achha achaar sabse upar hona chahiye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `q`, `m` aur `k` ki line se shuru hota hai. Phir `q` lines, har ek mein `m` scores, phir `q` lines, har ek mein `m` grades.",
+      "output_format": "Har case ki har search ke liye ek line: uski DCG aur NDCG, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ q ≤ 5000`\n- `1 ≤ m ≤ 60000`\n- `the sum of q · m over all cases ≤ 60000`\n- `1 ≤ k ≤ 60000`\n- `0 ≤ score ≤ 1, at most 4 decimals`\n- `0 ≤ grade ≤ 5, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek search aur usmein ek achaar hamesha hota hai.",
+        "ties": "Barabar scores mein chhota column index pehle dikhta hai.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek search ke points aur divisors haath se nikaalo, screen ke order mein. Kaunsa hissa achaar par depend karta hai aur kaunsa sirf jagah par?",
+        "Divisors har search ke liye same hain, isliye unki ek row poori matrix ke kaam aati hai. Ideal ke liye socho: grades pata hote to jagah 1 par kaunsa achaar rakhte?",
+        "Har row ko ghatte score se aise sort karo ki barabar scores apne purane order mein rahein, grades ko saath le jao, aur `k` par kaato. Ideal ke liye poori row ke grades ko hi sort karo, aur uske baad `k` par kaato."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har search ke liye plain Python mein achaar ko sort karo aur formula ke terms ek ek karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rows par ek stable sort saare dikhaye gaye orders deta hai, grades ka doosra sort saare ideal orders, aur divisors ki ek row dono ko sums mein badal deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Search 1 grades 3 aur 1 dikhati hai: 7/1 + 1/1.584963 = 7.630930, aur yahi ideal bhi hai. Search 2 grades 1 aur 2 dikhati hai: 1 + 3/1.584963 = 2.892789, jabki ideal 3 + 1/1.584963 = 3.630930 hai."
+            },
+            {
+              "explanation": "Screen par grades 0, 1, 1, 2 dikhte hain: 0 + 0.630930 + 0.5 + 3/2.321928 = 2.422959. Ideal order 2, 1, 1, 0 se 4.130930 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe achaar screen ke order mein, aur har jagah se milne wale points ka bar. Play ek step mein do galat khade padosiyon ko badalta hai, jab tak order ideal na ho jaaye. Kitni jagahein ginti hain aur swap kahan se shuru hon, ye tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "NDCG at k kaise nikalta hai?",
+        "back": "Pehli k jagahon par (2^grade - 1) / log2(place + 1) jodo. Isi sum se divide karo jo saare items ke sabse achhe order se banta hai, sirf dikhe hue items se nahi. Ideal 0 wali search ko kya milega, ye tay karo."
+      }
+    }
+  }
+}
